@@ -1,0 +1,251 @@
+pack "world"
+
+item "Cone Seed" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Needle Tip" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Rain Cap" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Drip Cap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Swiftlet Nest" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Cleft Shrimp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cone Seed" {
+    group "grain"
+    from how="forage" id="The Silver Ground"
+}
+
+find "Cone Seed" {
+    location "The Silver Ground"
+    hours 6 18
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+ingredient "Needle Tip" {
+    group "greens"
+    from how="forage" id="The Wet Rim"
+}
+
+find "Needle Tip" {
+    location "The Wet Rim"
+    hours 5 18
+    rule "wakes" amount=180 condition="alert"
+}
+
+ingredient "Rain Cap" {
+    group "mushroom"
+    from how="forage" id="The Wet Rim"
+    raw-risk "food-poisoned"
+}
+
+ingredient "Drip Cap" {
+    group "mushroom"
+    from how="forage" id="The Wet Rim"
+    raw-risk "poisoning"
+}
+
+find "Rain Cap" {
+    location "The Wet Rim"
+    hours 6 18
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Drip Cap" cooked-as="Drip Cap Stew" difficulty=580 chance=350 harm="poisoning" trained="Rain Cap and Drip Cap are the same brown and the same size, and the Drip Cap is a little paler at the edge; the stalk tells them, bare on the Rain Cap and wearing a ring on the Drip Cap."
+}
+
+ingredient "Swiftlet Nest" {
+    group "sweet"
+    from how="forage" id="The Wet Rim"
+    raw-risk "food-poisoned"
+    prepare "soak"
+}
+
+find "Swiftlet Nest" {
+    location "The Wet Rim"
+    hours 6 18
+    rule "settles-stomach"
+}
+
+ingredient "Cleft Shrimp" {
+    group "fish"
+    from how="fish" id="The Cleft Pool"
+    raw-risk "food-poisoned"
+}
+
+item "Parched Cone Seed" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Parched Cone Seed" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Parched Cone Seed" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "parched-cone-seed" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Parched Cone Seed" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cone Seed" 3
+    servings 2
+}
+
+item "Fried Beck Minnows" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Fried Beck Minnows" {
+    savour "fish"
+    price 18
+}
+
+fare-rule "Fried Beck Minnows" {
+    rule "fills-more" amount=2
+}
+
+recipe "fried-beck-minnows" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fried Beck Minnows" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Beck Minnow" 3
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Rain Loach Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Rain Loach Broth" {
+    savour "fish"
+    price 18
+}
+
+fare-rule "Rain Loach Broth" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "rain-loach-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rain Loach Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rain Loach" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Smoked Cleft Eel" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Smoked Cleft Eel" {
+    savour "fish"
+    price 18
+}
+
+fare-rule "Smoked Cleft Eel" {
+    rule "fills-more" amount=2
+}
+
+recipe "smoked-cleft-eel" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Smoked Cleft Eel" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cleft Eel" 2
+    servings 2
+}
+
+item "Drip Cap Stew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Drip Cap Stew" {
+    savour "greens"
+    price 18
+}
+
+recipe "drip-cap-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Drip Cap Stew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Drip Cap" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+creature-taste "Cache Raven" {
+    loves "Cone Seed" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A raven at the edge of its stretch will stop for cone seed thrown down on the pavement and pick at it until it is gone, and vinegar splashed on a cracked slab sends it off along the clint."
+}
+
+gift-rule "Needle Tip" {
+    welcome "curiosity" 0
+}
+
+gift-rule "Drip Cap" {
+    slight "sociability" 0
+}

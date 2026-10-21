@@ -1,0 +1,292 @@
+pack "world"
+
+item "Glass Minnow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5812
+    sell-price 5812
+}
+
+fish "Glass Minnow" {
+    raw-risk "food-poisoned" chance=600
+}
+
+item "Warm Bullhead" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 6115
+    sell-price 6115
+}
+
+fish "Warm Bullhead" {
+    raw-risk "food-poisoned" chance=600
+}
+
+item "Weir Carp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 6671
+    sell-price 6671
+}
+
+fish "Weir Carp" {
+    raw-risk "food-poisoned" chance=600
+}
+
+item "Weir Tench" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7050
+    sell-price 7050
+}
+
+fish "Weir Tench" {
+    raw-risk "food-poisoned" chance=600
+}
+
+item "Weir Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 25478
+    sell-price 25478
+}
+
+fish "Weir Eel" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Rim Trout" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 6823
+    sell-price 6823
+}
+
+fish "Rim Trout" {
+}
+
+item "Lip Chub" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7075
+    sell-price 7075
+}
+
+fish "Lip Chub" {
+}
+
+item "Old Grease" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 714598
+    sell-price 714598
+}
+
+fish "Old Grease" {
+    named #true
+    strength 950
+    lore "Said at the Fleece Weirs to lie under the lowest weir, fed on the skimmings since the first fleece was scoured there, and to be as thick as a shearer's thigh; nobody has seen the water move over him."
+}
+
+item "Lipholder" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 714598
+    sell-price 714598
+}
+
+fish "Lipholder" {
+    named #true
+    strength 950
+    lore "Said at the Threads to hold at the very lip of one thread, facing upstream, and to let the whole run go by him; and which thread it is, nobody counts as the same one twice."
+}
+
+water "The Warm Runs" {
+    location "The Beef Flat"
+    describe "The springs and the runs of the core and middle hills, clear and warm and silky with green weed, fished by hand and net where the water comes out of the stone. The Glass Minnow shoals over the sinter in the spring-heads and the Warm Bullhead lies on the warm gravel."
+    stock-per-day 110
+    catch "Glass Minnow" weight=520 min-proficiency=0
+    catch "Warm Bullhead" weight=480 min-proficiency=350
+}
+
+water "The Fleece Weirs" {
+    location "Danac"
+    describe "The stepped race below the town, where the main's return falls over five spring-stone weirs and the fleeces come out clean. Below the weirs the water is warm and slicked with grease, and the heavy fish of the floor lie there: the carp in the drift of the wash, the tench in the mud of the second pool, the eel under the lowest weir."
+    stock-per-day 90
+    named-fish "Old Grease"
+    catch "Weir Carp" weight=480 min-proficiency=0
+    catch "Weir Tench" weight=320 min-proficiency=350
+    catch "Weir Eel" weight=199 min-proficiency=480
+    catch "Old Grease" weight=1 min-proficiency=950 from-hour=18 to-hour=23 weather="overcast" bait="Skimmings Bait"
+}
+
+water "The Threads" {
+    location "The Soft Rim"
+    describe "The pools above the lip of the rim, where each run stands cool and fast over gravel before it is combed into three or four threads and goes over. The Rim Trout hold in the runs' tails and the Lip Chub, bold and fat, holds in the last pool and takes anything."
+    stock-per-day 70
+    named-fish "Lipholder"
+    catch "Rim Trout" weight=560 min-proficiency=0
+    catch "Lip Chub" weight=439 min-proficiency=450
+    catch "Lipholder" weight=1 min-proficiency=950 from-hour=5 to-hour=10 weather="clear" bait="Run Shrimp Bait"
+}
+
+battle {
+    cue "old-grease-mouths-the-skimmings"
+    status "work-old-grease-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-old-grease-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-grease-mouths-the-skimmings" specificity=1
+        telegraph at=12 cue="old-grease-mouths-the-skimmings" specificity=2
+        telegraph at=24 cue="old-grease-mouths-the-skimmings" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-old-grease-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "old-grease-turns-in-the-weir-pool"
+    status "work-old-grease-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-old-grease-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-grease-turns-in-the-weir-pool" specificity=1
+        telegraph at=12 cue="old-grease-turns-in-the-weir-pool" specificity=2
+        telegraph at=24 cue="old-grease-turns-in-the-weir-pool" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-old-grease-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "old-grease-rolls-in-the-scum"
+    status "work-old-grease-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-old-grease-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-grease-rolls-in-the-scum" specificity=1
+        telegraph at=12 cue="old-grease-rolls-in-the-scum" specificity=2
+        telegraph at=24 cue="old-grease-rolls-in-the-scum" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-old-grease-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-old-grease" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-old-grease-phase-1"
+        ability "work-old-grease-phase-2"
+        ability "work-old-grease-phase-3"
+    }
+    work-bout "work-old-grease" kind="line" title="Old Grease" worker="work-worker" challenge="work-old-grease" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Old Grease" {
+        grades 30 50 70 90
+        phase "the eel mouthing the skimmings under the lowest weir" ability="work-old-grease-phase-1" response="work-give-line" cue="old-grease-mouths-the-skimmings" mishap="work-old-grease-line-fouled"
+        phase "the eel turning back into the black of the weir pool" ability="work-old-grease-phase-2" response="work-turn-the-fish" cue="old-grease-turns-in-the-weir-pool" mishap="work-old-grease-line-snagged"
+        phase "the black back rolling in the grease scum" ability="work-old-grease-phase-3" response="work-strike" cue="old-grease-rolls-in-the-scum" mishap="work-old-grease-hook-slipped"
+    }
+    cue "lipholder-lifts-at-the-lip"
+    status "work-lipholder-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-lipholder-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lipholder-lifts-at-the-lip" specificity=1
+        telegraph at=12 cue="lipholder-lifts-at-the-lip" specificity=2
+        telegraph at=24 cue="lipholder-lifts-at-the-lip" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-lipholder-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "lipholder-holds-against-the-run"
+    status "work-lipholder-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-lipholder-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lipholder-holds-against-the-run" specificity=1
+        telegraph at=12 cue="lipholder-holds-against-the-run" specificity=2
+        telegraph at=24 cue="lipholder-holds-against-the-run" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-lipholder-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "lipholder-flashes-at-the-fall"
+    status "work-lipholder-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-lipholder-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lipholder-flashes-at-the-fall" specificity=1
+        telegraph at=12 cue="lipholder-flashes-at-the-fall" specificity=2
+        telegraph at=24 cue="lipholder-flashes-at-the-fall" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-lipholder-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-lipholder" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-lipholder-phase-1"
+        ability "work-lipholder-phase-2"
+        ability "work-lipholder-phase-3"
+    }
+    work-bout "work-lipholder" kind="line" title="Lipholder" worker="work-worker" challenge="work-lipholder" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Lipholder" {
+        grades 30 50 70 90
+        phase "the trout lifting at the lip of the thread" ability="work-lipholder-phase-1" response="work-give-line" cue="lipholder-lifts-at-the-lip" mishap="work-lipholder-line-fouled"
+        phase "the trout holding against the whole run" ability="work-lipholder-phase-2" response="work-turn-the-fish" cue="lipholder-holds-against-the-run" mishap="work-lipholder-line-snagged"
+        phase "the long flank flashing at the edge of the fall" ability="work-lipholder-phase-3" response="work-strike" cue="lipholder-flashes-at-the-fall" mishap="work-lipholder-hook-slipped"
+    }
+}

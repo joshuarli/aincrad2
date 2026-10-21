@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Wolf-Hair Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 9180
+        sell-price 2295
+    }
+
+    remedy "Wolf-Hair Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Boiled Curd Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 8900
+        sell-price 2225
+    }
+
+    remedy "Boiled Curd Broth" {
+        kind "slow-draught"
+        heals 2140
+    }
+
+    item "Sagewort Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 11800
+        sell-price 2950
+    }
+
+    remedy "Sagewort Antidote" {
+        kind "antidote"
+    }
+
+    item "Pepper Whey Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 14300
+        sell-price 3575
+    }
+
+    remedy "Pepper Whey Tonic" {
+        kind "tonic"
+    }
+
+    item "Sagewort Smudge Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 8700
+        sell-price 2175
+    }
+
+    remedy "Sagewort Smudge Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Horsehair Loop Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 10400
+        sell-price 2600
+    }
+
+    remedy "Horsehair Loop Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "wolf-hair-dressing" ability="bind-wound" mirrors-item="Wolf-Hair Dressing"
+    item "boiled-curd-broth" ability="drink-slow-draught" mirrors-item="Boiled Curd Broth"
+    item "sagewort-antidote" ability="drink-antidote" mirrors-item="Sagewort Antidote"
+    item "pepper-whey-tonic" ability="drink-tonic" mirrors-item="Pepper Whey Tonic"
+    item "sagewort-smudge-pot" ability="throw-smoke" mirrors-item="Sagewort Smudge Pot"
+    item "horsehair-loop-net" ability="throw-net" mirrors-item="Horsehair Loop Net"
+}

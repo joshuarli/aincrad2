@@ -1,0 +1,215 @@
+// Imported from content cards.
+// Grove Eater, the field boss of floor 45, whose fall opens the way into its labyrinth. A silkworm grown to the size of an ox in the oldest mulberry bank at the end of the Long Dyke, where the sound of rain is its feeding and can be heard from the foot of the dyke. It is the town's own animal, grown beyond any tray.
+
+world {
+    pattern "Feeding" {
+    }
+
+    pattern "Spinning" {
+    }
+
+    pattern "The Cocoon Sleep" {
+    }
+
+    boss "Grove Eater" {
+        location "Hoarbank"
+        sentinel "Silkworm"
+        reward "Grove Eater Cocoon Cloak"
+        recommended-power 8480
+        xp 414450
+        col 254160
+        raid-min-level 52
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Feeding" hp=1501
+        phase 2 below-hp=450 pattern="Spinning" hp=1228
+    }
+}
+
+battle {
+    cue "grove-eater-jaws-working-along-a-bough"
+    cue "grove-eater-bough-sagging-over-the-party"
+    cue "grove-eater-head-turning-to-the-nearest"
+    cue "grove-eater-silk-drawn-in-long-strands"
+    cue "grove-eater-head-swinging-round-the-ring"
+    cue "grove-eater-silk-thickening-round-the-body"
+    cue "grove-eater-wound-body-heaving-over"
+    cue "grove-eater-hewn-silk-splitting-from-within"
+
+    // The worm strips a bough and lets the whole of it fall on the dyke, the weight of the wood coming down on whoever is under it.
+    ability "grove-eater-bough-fall" tags="melee heavy blunt natural feeding" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3100 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=84
+            }
+        }
+        telegraph at=0 cue="grove-eater-jaws-working-along-a-bough" specificity=2
+        telegraph at=15 cue="grove-eater-bough-sagging-over-the-party" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A thread spat from the head across the nearest fighter and drawn tight, so that the dyke under him is no longer his own.
+    ability "grove-eater-thread-spit" tags="melee skill blunt natural feeding" {
+        intent "damage" "control" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=84
+            }
+        }
+        telegraph at=0 cue="grove-eater-head-turning-to-the-nearest" specificity=2
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // The worm swings its head round the bank spinning, and the silk goes out across every fighter on it.
+    ability "grove-eater-room-thread" tags="melee area blunt natural spinning" {
+        intent "damage" "control" "area"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=80
+            }
+        }
+        telegraph at=0 cue="grove-eater-silk-drawn-in-long-strands" specificity=2
+        telegraph at=11 cue="grove-eater-head-swinging-round-the-ring" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The worm rolls its half-spun cocoon over the ground, a body as big as an ox wound in its own silk, and whoever is in the way goes under it.
+    ability "grove-eater-cocoon-roll" tags="melee heavy blunt natural spinning" {
+        intent "damage" "control" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=40
+            }
+        }
+        telegraph at=0 cue="grove-eater-silk-thickening-round-the-body" specificity=2
+        telegraph at=16 cue="grove-eater-wound-body-heaving-over" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // The thing the cocoon was thought to hold asleep rises through the silk the raid has hewn, and what it comes up under is the fighter hewing.
+    ability "grove-eater-sleeper-rising" tags="melee heavy blunt natural the-cocoon-sleep" {
+        intent "damage" "control" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=70
+            }
+        }
+        telegraph at=0 cue="grove-eater-silk-thickening-round-the-body" specificity=2
+        telegraph at=16 cue="grove-eater-hewn-silk-splitting-from-within" specificity=3
+        cooldown 360
+    }
+
+    equipment "grove-eater-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=6 channel="slash" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "grove-eater-bough-fall"
+        grants "grove-eater-thread-spit"
+        grants "grove-eater-room-thread"
+        grants "grove-eater-cocoon-roll"
+        grants "grove-eater-sleeper-rising"
+    }
+
+    equipment "grove-eater-body" slot="natural" natural=#true {
+        weapon family="slam" power=6 channel="blunt" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "grove-eater-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 8
+        }
+    }
+
+    // The jaws work along a bough before it falls, and the fighters under it have a breath to leave. When it begins to wind itself in silk it fights on, and a cocoon that is hewn at thickens with every blow and has something awake in it. The head carries its jaws and its silk glands; take the head and the spinning stops.
+    species "grove-eater" body="grub" doctrine="warden" bulk=3600 tags="grub boss fieldboss" {
+        attribute "might" 17
+        attribute "agility" 8
+        attribute "endurance" 18
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "grove-eater-jaws"
+        natural "grove-eater-body"
+        natural "grove-eater-hide"
+        ability "advance"
+    }
+
+    // Strips the boughs of the oldest trees and lets them fall on the dyke, spits thread at whoever stands near, and sheds silkworms from the fallen boughs that spit at the raid from the edge.
+    doctrine "grove-eater-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="grove-eater-bough-fall" target="highest(threat)"
+        rule do="grove-eater-thread-spit" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Winds itself in its own silk so that a cocoon grows round it, throws the thread of the whole bank at the raid, and rolls the cocoon over the ground.
+    doctrine "grove-eater-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="grove-eater-cocoon-roll" target="highest(threat)"
+        rule do="grove-eater-room-thread"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Grove Eater" species="grove-eater" sentinel="silkworm" {
+        phase below=1000 doctrine="grove-eater-phase-1" {
+            reinforcement species="silkworm" count=3
+        }
+        phase below=450 doctrine="grove-eater-phase-2" {
+        }
+        pattern "Feeding" tag="feeding"
+        pattern "Spinning" tag="spinning"
+        pattern "The Cocoon Sleep" tag="the-cocoon-sleep"
+        drop part="head" item="Grove Eater's Silk Glands"
+    }
+}
+
+text {
+    term "cue" "grove-eater-jaws-working-along-a-bough" "the jaws working along a bough"
+    term "cue" "grove-eater-bough-sagging-over-the-party" "a stripped bough sagging out over the party"
+    term "cue" "grove-eater-head-turning-to-the-nearest" "the great head turning to the nearest fighter"
+    term "cue" "grove-eater-silk-drawn-in-long-strands" "silk drawn out of the head in long strands"
+    term "cue" "grove-eater-head-swinging-round-the-ring" "the head swinging round the whole ring of the bank"
+    term "cue" "grove-eater-silk-thickening-round-the-body" "silk thickening round the body"
+    term "cue" "grove-eater-wound-body-heaving-over" "the wound body heaving over onto the dyke"
+    term "cue" "grove-eater-hewn-silk-splitting-from-within" "hewn silk splitting open from inside"
+    term "ability" "grove-eater-bough-fall" "bough fall"
+    term "ability" "grove-eater-thread-spit" "thread spit"
+    term "ability" "grove-eater-room-thread" "room thread"
+    term "ability" "grove-eater-cocoon-roll" "cocoon roll"
+    term "ability" "grove-eater-sleeper-rising" "sleeper rising"
+    term "equipment" "grove-eater-jaws" "jaws"
+    term "equipment" "grove-eater-body" "great body"
+    term "species" "grove-eater" "grove eater" plural="grove eaters"
+}

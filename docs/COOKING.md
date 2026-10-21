@@ -14,21 +14,21 @@ human. Paths under `life/`, `bridge/` and `guild_works.rs` are in `crates/sim/sr
 - Three tiers of food: raw ingredient, food that keeps, cooked meal (§3). A cooked meal
   belongs to a **sitting** at a table and is lost with it; what travels is the `well-fed`
   condition and food that keeps (§4).
-- Shops sell raw ingredients, seeds, fuel, station access and drinks, never a dish or food that
-  keeps (§2). Anyone with the makings and a fire makes **plain fare**; a slotted cooking skill
+- Shops sell raw ingredients, seeds, fuel, station access, drinks and book-named preserved
+  food, never a cooked meal (§2). Anyone with the makings and a fire makes **plain fare**; a slotted cooking skill
   gives finer dishes and a skill that grows (§5).
 - Meals reach people from their own pot, a host's table, a guild hall, a **counter** (house,
   stall or bar), a soup kitchen or a cook-off feast (§8). Gatherers supply the better
   ingredients (§7).
-- Some ingredients harm raw or unprepared, and look-alike doubles harm even cooked. Harm is
+- Some ingredients harm raw or unprepared, and cooking does not remove look-alike harm. Harm is
   learned, never announced, and no ordinary act may deliver food the actor knows harms (§6).
 
 ## 2. Rules that bind
 
 | Rule | Why | Enforced by |
 |---|---|---|
-| No shop stocks a cooked dish or food that keeps. No drop, boss part, quest or errand reward, or table of item origins (drop, boss, quest, chest, find) yields a dish. The one exception is a `genuine` favourite found in a chest. | Shops that sell meals at a few col make cooking pointless. A guard on the compiled tables, not on files, stops a later overlay, card import or floor reopening the door. | `crates/cardinal/src/origins.rs` (any `ItemKind::Food` in a stock is refused); the battle bridge check refuses a boss part that yields a dish |
-| Food that keeps is made by cooks only. | Keeps "shops sell raw only" free of exceptions. Adventurers depend on a cook or cook their own plain fare. | Same guard |
+| No shop stocks a cooked meal. No drop, boss part, quest or errand reward, or table of item origins (drop, boss, quest, chest, find) yields a dish. The one exception is a `genuine` favourite found in a chest. A shop may stock non-genuine food that keeps where the floor's book names it. | Shops that sell meals at a few col make cooking pointless. Preserved provisions named as trade goods remain available to the floors that depend on them. | `crates/cardinal/src/origins.rs` and the battle bridge check |
+| Food that keeps is made by cooks; a shop may also stock it where the floor's book names it. | Cooks still produce provisions, while authored trade routes can carry preserves between floors. | Recipe checks and `crates/cardinal/src/origins.rs` |
 | No unplayed "inn cook". | It is a shop meal by another name. The cold start is solved by plain fare and street stalls. | Design |
 | Raw < food that keeps < cooked meal is a **feeding-quality** ordering (how long it feeds, the best grade it reaches, what it does besides filling), not a price ordering. | A global price ranking would force a rare ingredient to cost less than porridge. | Property test in `life/larder/provisions.rs` over the authored content |
 | A cooked serving exists only inside its holder's open sitting (§4). | A meal carried round the world makes the table nothing. Binding it to a checkable sitting makes the rule an invariant, not a habit. | `validate_sittings` in `validate_life` |
@@ -121,7 +121,7 @@ State: `Larder.sitting: Option<Sitting { at, day, memory }>` (`life/sitting.rs`)
   verdict, the codex to give the reason of every non-safe one, and most to be safe raw.
 - **Hazard.** `Content.hazards`, keyed by item so a fish carries one like any ingredient:
   `raw-risk "<condition>" chance=N` (no chance means `raw-risk` in `fare.kdl`), optionally
-  `prepare "soak|boil|dress"`. Conditions: `food-poisoned`, `violent-sickness`, `poisoning`; the
+  `prepare "soak|boil|dress|cook-through"`. Conditions: `food-poisoned`, `violent-sickness`, `poisoning`; the
   last two have no meal slot, so a meal eaten ill feeds and does not cure. Eaten raw, an
   ingredient strikes with its chance, otherwise only stops hunger. A hazard with no step is
   removed by cooking alone.
@@ -129,16 +129,22 @@ State: `Larder.sitting: Option<Sitting { at, day, memory }>` (`life/sitting.rs`)
   (`Content.recipe_steps`, `step "..."`, `Content::sound_in`). Cardinal refuses a food or drink
   recipe that names such an ingredient without its step, and a step that prepares nothing. Each
   prepared ingredient fails with the hazard's chance scaled by the share of the cook's craft
-  that does not reach, so a master never fails (`preparation_slips`).
+  that does not reach, so a master never fails (`preparation_slips`). `cook-through` records the
+  thorough cooking required by an ingredient's judgement; it must be named in the recipe like
+  soaking, boiling or dressing.
 - **Bad servings.** When the step fails for a cooked dish, the pot looks sound and every
   serving is bad (`Larder.bad`, `life/bad_servings.rs`): it carries the hazard's condition and its
   cook as server, passes with the serving from hand to hand, is eaten first, and is shown to
   nobody. For food that keeps and for drink, the batch is spoiled at the making and the cook
   sickened.
-- **Doubles.** A double is a real ingredient with its own item, cooked dish, recipe and codex
-  line (a countryside find with `lookalike`). `identify_find` and a garden's `stray` swap it for
-  its twin unless the finder knows it or reach plus `Notice` beats its difficulty. The pantry
-  shows the double under its own name, so the error is an error of belief.
+- **Doubles.** A double is a real ingredient with its own item and codex line (a countryside
+  find with `look-alike`). A `cooked-as` dish records its poisoned cooked form. An
+  `outcome="poisonous"` double has no edible counterpart and no food group. The compiler
+  refuses a food or drink recipe that accepts it by name. `identify_find` and a garden's `stray`
+  swap it for its twin unless the finder knows it or reach plus `Notice` beats its difficulty.
+  A garden crop and its stray may use a no-rule `find` at the plot's location to record the
+  same pair; the crop still yields only through gardening.
+  The pantry shows the double under its own name, so the error is an error of belief.
 - **The belief.** Fact `ingredient-harm` (an item; 1 = eating it harms). Taking a double for its
   twin records 0 at the lowest confidence a belief can have; being made ill by it records 1 at
   full confidence; trusted telling spreads it. Held, it is acted on: the finder spots the
@@ -177,8 +183,9 @@ State: `Larder.sitting: Option<Sitting { at, day, memory }>` (`life/sitting.rs`)
   (`crates/release/src/links.rs`) requires every game to be in exactly one `kind="stalk"` bout.
 - **Gardens** (`garden.kdl`, `content/garden/`, `floors/<n>/gardens.kdl`, `life/garden.rs`). A
   plot belongs to a dwelling with a `garden` feature (its tenant, or a member of the guild whose
-  hall it is) or is a town allotment rented per crop. One verb, `garden(plot, work)`: `sow(seed)`,
-  `tend`, `harvest`. Sowing sets a ready day as a batch does, so no second scheduler exists.
+  hall it is), a town allotment anyone may rent per crop, or common ground open at its
+  location without rent. One verb, `garden(plot, work)`: `sow(seed)`, `tend`, `harvest`.
+  Sowing sets a ready day as a batch does, so no second scheduler exists.
   `day_garden` reads the day's one weather draw: frost kills a non-hardy crop, dryness past the
   crop's thirst plus the soil's hold is drought, neglect lowers care until the crop is lost, and
   blight comes on wet days (`RngTag::Garden`). Yield and grade come from soil, season share, care

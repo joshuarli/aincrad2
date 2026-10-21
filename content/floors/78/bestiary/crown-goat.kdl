@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Crown Goat. A lighter nanny that climbed into the crown of an umbrella tree for the leaf and stayed, because nothing that hunts kids can climb a trunk smeared with resin. She stands in the crown over the party and shakes it.
+
+world {
+    monster "Crown Goat" {
+        level 89
+        col-min 486000
+        col-max 494000
+        drop "Crown Goat Fleece" chance=600 quantity=1
+        drop "Crown Goat Shin-Bone" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "crown-goat-crown-moving-in-still-air"
+    cue "crown-goat-patter-on-the-leaves-with-no-rain"
+
+    // The nanny rocks the rib of the crown under her and the mist it has combed comes down in a cold sheet with resin in it, and the ground under it goes slick.
+    ability "crown-goat-crown-shake" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "soaked" ticks=96
+                effect "apply-status" "off-balance" ticks=48
+            }
+        }
+        telegraph at=0 cue="crown-goat-crown-moving-in-still-air" specificity=2
+        telegraph at=16 cue="crown-goat-patter-on-the-leaves-with-no-rain" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // A single bough let go over the party, with a few heavy drops of resin from the tuft, from the same trembling of the crown.
+    ability "crown-goat-resin-drip" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=30
+            }
+        }
+        telegraph at=0 cue="crown-goat-crown-moving-in-still-air" specificity=1
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    equipment "crown-goat-horns" slot="jaws" natural=#true {
+        weapon family="butting-horn" power=5 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "crown-goat-crown-shake"
+        grants "crown-goat-resin-drip"
+    }
+
+    equipment "crown-goat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // A crown that moves in still air, with a patter on the leaves like rain from a sky with none, is the nanny shaking it: the cold sheet that follows soaks and leaves the footing slick under it. She throws the heavy shake first and the drip between; she goes when she is hurt. The rib that is taken from her is from the body.
+    species "crown-goat" body="ox" doctrine="thrower" bulk=650 tags="beast ox skirmisher" mirrors-monster="Crown Goat" {
+        attribute "might" 13
+        attribute "agility" 15
+        attribute "endurance" 13
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "crown-goat-horns"
+        natural "crown-goat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "crown-goat-crown-moving-in-still-air" "a crown moving in still air"
+    term "cue" "crown-goat-patter-on-the-leaves-with-no-rain" "a patter on the leaves like rain on cloth, from a sky with none"
+    term "ability" "crown-goat-crown-shake" "crown rocking"
+    term "ability" "crown-goat-resin-drip" "tuft drip"
+    term "equipment" "crown-goat-horns" "horns"
+    term "species" "crown-goat" "crown goat" plural="crown goats"
+}

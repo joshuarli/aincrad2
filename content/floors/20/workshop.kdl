@@ -1,0 +1,851 @@
+world {
+    material "Leaf Wing" {
+        stock "fibre"
+        worth 54
+    }
+
+    material "Seam Chitin" {
+        stock "bone"
+        worth 55
+    }
+
+    material "Twig Husk" {
+        stock "bone"
+        worth 57
+    }
+
+    material "Pig Bristle" {
+        stock "fibre"
+        worth 58
+    }
+
+    material "Mast Pigskin" {
+        stock "hide"
+        worth 60
+    }
+
+    material "Oak Gall" {
+        stock "wood"
+        worth 61
+    }
+
+    material "Oak Hornet Wing" {
+        stock "fibre"
+        worth 63
+    }
+
+    material "Jay Feather" {
+        stock "fibre"
+        worth 64
+    }
+
+    material "Goshawk Pinion" {
+        stock "fibre"
+        worth 66
+    }
+
+    material "Mastiff Hide" {
+        stock "hide"
+        worth 67
+    }
+
+    material "Cork Wolf Pelt" {
+        stock "hide"
+        worth 69
+    }
+
+    material "Beaver Incisor" {
+        stock "bone"
+        worth 70
+    }
+
+    material "Frost Cur Pelt" {
+        stock "hide"
+        worth 72
+    }
+
+    material "Leaf Spur" {
+        stock "bone"
+        worth 106
+    }
+
+    material "Oak Boar Tusk" {
+        stock "bone"
+        worth 116
+    }
+
+    material "Goshawk Talon" {
+        stock "bone"
+        worth 126
+    }
+
+    material "Mastiff Collar Spike" {
+        stock "metal"
+        worth 136
+    }
+
+    material "Cork Wolf Fang" {
+        stock "bone"
+        worth 146
+    }
+
+    material "Gnawed Birch Root" {
+        stock "wood"
+        worth 156
+    }
+
+    material "Tarred Leg Hide" {
+        stock "hide"
+        worth 166
+    }
+
+    key "Black Boar's Left Tusk" {
+        from how="boss-part" id="The Black Boar"
+        harvest part="left-tusk" state="broken"
+        chance 1000
+    }
+
+    key "Cork Mantis's Spur Hook" {
+        from how="boss-part" id="The Cork Mantis"
+        harvest part="left-forelimb" state="broken"
+        chance 1000
+    }
+
+    key "Bark Mantis Elbow Joint" {
+        from how="drop" id="Bark Mantis"
+        harvest part="left-forelimb" state="broken"
+        chance 350
+    }
+
+    key "Goshawk's Approach Pinion" {
+        from how="drop" id="Oak Goshawk"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    item "Brown Nase Fin" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Brown Nase Fin" {
+        from how="fish" id="Dunstan's Pond"
+        chance 1000
+    }
+
+    item "Roof Pike Tooth" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Roof Pike Tooth" {
+        from how="fish" id="Yardley's Fall"
+        chance 1000
+    }
+
+    item "Strawberry Tree Stave" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Strawberry Tree Stave" {
+        from how="chest" id="dunstan-oak-root-cache"
+        chance 1000
+    }
+
+    item "Quilter's Gatepost Head" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Quilter's Gatepost Head" {
+        from how="chest" id="quilters-pound-notch-cache"
+        chance 1000
+    }
+
+    item "Count House Seal" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Count House Seal" {
+        from how="quest" id="galls-by-the-weight"
+        chance 1000
+    }
+
+    item "Drove Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-drove-hook" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Drove Hook" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "wood" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Iron to a Sliver"
+    }
+
+    item "Hatchet-Iron Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hatchet-iron-sword" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Hatchet-Iron Sword" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "bone" 107
+        part "grip" 1
+        in-book "Iron to a Sliver"
+    }
+
+    item "Hook-Butt Hatchet" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hook-butt-hatchet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Hook-Butt Hatchet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "wood" 214
+        part "grip" 1
+        in-book "Iron to a Sliver"
+    }
+
+    item "Oak-Root Maul" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-oak-root-maul" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Oak-Root Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "bone" 107
+        part "fittings" 1
+        in-book "Under the Cork"
+    }
+
+    item "Tusk-Tipped Spear" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "spear"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tusk-tipped-spear" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Tusk-Tipped Spear" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 880
+        fuel "metal" 118
+        part "haft" 1
+        part "grip" 1
+        in-book "Iron to a Sliver"
+    }
+
+    item "Stag-Hide Gloves" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-stag-hide-gloves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Stag-Hide Gloves" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 823
+        fuel "fibre" 353
+        part "fittings" 1
+        in-book "Oak-Bark Leather"
+    }
+
+    item "Bristle-Crested Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-bristle-crested-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Bristle-Crested Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Oak-Bark Leather"
+    }
+
+    item "Skirted Brazier Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Skirted Brazier Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-skirted-brazier-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Skirted Brazier Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Under the Cork"
+    }
+
+    item "Covered Fire Pot" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Covered Fire Pot" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-covered-fire-pot" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Covered Fire Pot" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 823
+        fuel "metal" 118
+        part "fittings" 1
+        in-book "Iron to a Sliver"
+    }
+
+    item "Glade Pole Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Glade Pole Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-glade-pole-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Glade Pole Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Under the Cork"
+    }
+
+    item "Tusk-Set Spear" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tusk-set-spear" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Tusk-Set Spear" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Black Boar's Left Tusk" 1
+        in-book "Beneath the Boar's Rub"
+    }
+
+    item "Elbow-Hook Billhook" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-elbow-hook-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Elbow-Hook Billhook" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Bark Mantis Elbow Joint" 1
+        in-book "Beneath the Boar's Rub"
+    }
+
+    item "Wedge-Butt Splitter" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-wedge-butt-splitter" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Wedge-Butt Splitter" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        in-book "A Wedge for the Butt"
+    }
+
+    item "Goshawk Pinion Cloak" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-goshawk-pinion-cloak" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Goshawk Pinion Cloak" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Goshawk's Approach Pinion" 1
+        in-book "The Pinion Cloak"
+    }
+
+    item "Ear-Notch Board" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Ear-Notch Board" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-ear-notch-board" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Ear-Notch Board" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Quilter's Gatepost Head" 1
+        in-book "Under the Cork"
+    }
+
+    item "Count House Ink Stand" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Count House Ink Stand" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-count-house-ink-stand" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Count House Ink Stand" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Count House Seal" 1
+        in-book "Under the Cork"
+    }
+
+    item "Dunstan's Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Dunstan's Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Acorn Nase"
+        opens "The Roof Pike"
+    }
+
+    recipe "make-dunstans-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Dunstan's Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Strawberry Tree Stave" 1
+        in-book "Under the Cork"
+    }
+
+    item "Nase Wake Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Nase Wake Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-nase-wake-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Nase Wake Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Brown Nase Fin" 1
+        ingredient "Glade Leek" 2
+        ingredient-of "greens" 3
+        in-book "Strawberry and Acorn"
+    }
+
+    item "Spur-Hook Halberd" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-spur-hook-halberd" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Spur-Hook Halberd" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Cork Mantis's Spur Hook" 1
+        key "Roof Pike Tooth" 1
+        in-book "The Mantis in the Crown"
+    }
+
+    item "Pigskin Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pigskin-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Pigskin Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Oak-Bark Leather"
+    }
+
+    item "Cork-Plank Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-cork-plank-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Cork-Plank Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 440
+        fuel "hide" 120
+        in-book "Oak-Bark Leather"
+    }
+
+    recipe "shape-oak-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Under the Cork"
+    }
+
+    recipe "fit-wedge-iron-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Iron to a Sliver"
+    }
+}
+
+battle {
+    equipment "drove-hook" slot="main-hand" integrity=358 encumbrance=9 tags="able-to-parry" mirrors-item="Drove Hook" {
+        weapon family="halberd" power=32 channel="slash" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "hatchet-iron-sword" slot="main-hand" integrity=352 encumbrance=5 tags="able-to-parry" mirrors-item="Hatchet-Iron Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=110 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "hook-butt-hatchet" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Hook-Butt Hatchet" {
+        weapon family="hand-axe" power=32 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+
+    equipment "oak-root-maul" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Oak-Root Maul" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "tusk-tipped-spear" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Tusk-Tipped Spear" {
+        weapon family="spear" power=32 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "stag-hide-gloves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Stag-Hide Gloves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "bristle-crested-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Bristle-Crested Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    equipment "tusk-set-spear" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Tusk-Set Spear" {
+        weapon family="spear" power=34 channel="pierce" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "elbow-hook-billhook" slot="main-hand" integrity=360 encumbrance=4 mirrors-item="Elbow-Hook Billhook" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "wedge-butt-splitter" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Wedge-Butt Splitter" {
+        weapon family="hand-axe" power=34 channel="slash" penetration=200 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "goshawk-pinion-cloak" slot="torso" integrity=440 encumbrance=8 mirrors-item="Goshawk Pinion Cloak" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "spur-hook-halberd" slot="main-hand" integrity=380 encumbrance=9 tags="able-to-parry" mirrors-item="Spur-Hook Halberd" {
+        weapon family="halberd" power=37 channel="slash" penetration=180 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "pigskin-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Pigskin Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    equipment "cork-plank-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Cork-Plank Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+}
+
+text {
+    term "equipment" "drove-hook" "Drove Hook"
+    term "equipment" "hatchet-iron-sword" "Hatchet-Iron Sword"
+    term "equipment" "hook-butt-hatchet" "Hook-Butt Hatchet"
+    term "equipment" "oak-root-maul" "Oak-Root Maul"
+    term "equipment" "tusk-tipped-spear" "Tusk-Tipped Spear"
+    term "equipment" "stag-hide-gloves" "Stag-Hide Gloves"
+    term "equipment" "bristle-crested-cap" "Bristle-Crested Cap"
+    term "equipment" "tusk-set-spear" "Tusk-Set Spear"
+    term "equipment" "elbow-hook-billhook" "Elbow-Hook Billhook"
+    term "equipment" "wedge-butt-splitter" "Wedge-Butt Splitter"
+    term "equipment" "goshawk-pinion-cloak" "Goshawk Pinion Cloak"
+    term "equipment" "spur-hook-halberd" "Spur-Hook Halberd"
+    term "equipment" "pigskin-jerkin" "Pigskin Jerkin"
+    term "equipment" "cork-plank-cap" "Cork-Plank Cap"
+}

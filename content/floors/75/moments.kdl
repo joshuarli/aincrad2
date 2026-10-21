@@ -1,0 +1,317 @@
+pack "world"
+
+moment "The Rim in glare" {
+    title "The Rim in glare"
+    describe "At the hour the glare is worst people go out to the White Rim with a slat of plaited esparto over the eyes and one slit cut in it. The sun stands high and a little to the open side, the cloud below lights from underneath, and in the spray where the four threads land a ring of colour stands in the white, a ring and not an arch, low enough that a child walks into the end of it."
+    location "The White Rim"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Torn pitchers at the Swallow" {
+    title "Torn pitchers at the Swallow"
+    describe "Along the rim wall and about the hole at the end of the Trough lie red-veined cups the length of a hand, lips waxed and curled, brought down the four threads from a cliff nobody on the floor has climbed. A child who finds the first of the year has a cup in each fist before the wards are up, and some of them still hold a mouthful."
+    location "The White Rim"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 9
+    days 14 65535
+    notice 450
+    keepsake "Torn pitcher cup"
+}
+
+item "Torn pitcher cup" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The ninth niche" {
+    title "The ninth niche"
+    describe "In the ninth niche of the Great Gate, last on the east wall before the sand, a carved fighter holds its stone sword point down, and an old iron sword lies at its feet. The sweepers go along the niches every morning with their brooms and go round this one."
+    location "The Outer Wall"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 10
+    days 28 65535
+    notice 450
+}
+
+moment "Sand over the east lip" {
+    title "Sand over the east lip"
+    describe "At sunrise the last ring of the raking is flung out through the east arch, and the dawn wind takes it down the stone-lined Sweep to the lip. Children with esparto brooms push on what does not reach, and the yellow-white grit goes over the edge in a thin trail and is gone into the cloud."
+    location "The Outer Wall"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 7
+    days 42 65535
+    notice 450
+    weather "clear"
+}
+
+moment "The oval at night" {
+    title "The oval at night"
+    describe "When the wards have shut themselves into the arches the oval is a bowl of dark with the roar going on in it, the wind that pitches differently in every wedge of the tiers. Nobody crosses the sand and nobody sits in the unlit tiers, and a lamp in one high window is the only light the bowl has."
+    location "Collinia"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 20 23
+    days 0 65535
+    notice 350
+}
+
+moment "Mist with no draught" {
+    title "Mist with no draught"
+    describe "On the top level of the undercroft a cold white mist lies in the passages with no draught to carry it, and the drip from the roof stands in puddles as black as ink. The cast skins in the drifts lie as they were left, all with their heads one way, and nothing in the passage stirs."
+    location "Husk Passages"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 0 23
+    days 14 65535
+    notice 350
+}
+
+moment "The Margin at dusk" {
+    title "The Margin at dusk"
+    describe "Under the lowest tier runs a band two strides wide that the rake never reaches, damp from the seep of the cistern steps, and in it a grey rosette holds one small cream bell on a bare thread, open at dusk. The Pit-Keepers' children, who sit there, can say what it is for and nothing more."
+    location "The Sand"
+    occasion "forage"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 20
+    days 28 65535
+    notice 350
+    keepsake "Margin rosette"
+}
+
+item "Margin rosette" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Water drawn by night" {
+    title "Water drawn by night"
+    describe "At night the treadwheels turn behind the lids of the cistern steps and the lifted water comes down the stone channels with the lids on them, cold and unseen. The Well-Keepers draw in the dark because cold water loses least in the carrying, and the steps are wet under the lamp."
+    location "The Cistern Steps"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 21 23
+    days 42 65535
+    notice 350
+}
+
+moment "A Keeper opens a standpost" {
+    title "A Keeper opens a standpost"
+    describe "At the hour set for a ward the Keeper comes along the gallery with the key and lifts the stone plug of the standpost out of its fountain, and the ward draws as many jars as its column on the wall allows, no more. Nobody asks for another, and the Keeper counts aloud."
+    location "Collinia"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 9
+    days 0 65535
+    notice 400
+}
+
+moment "Five things at the gate" {
+    title "Five things at the gate"
+    describe "The gatekeeper stops each stranger in the vaulted passage and says the same five things in the same order: do not be first on the sand, do not draw on it unless you mean to be answered, do not stand in a ring, do not lean to the steps, do not step over a bone. He says them to a child in the same voice as to a raid."
+    location "The Outer Wall"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 17
+    days 14 65535
+    notice 400
+}
+
+moment "Carts out before light" {
+    title "Carts out before light"
+    describe "The grit carts leave the quarry for the Great Gate in the dark with their salt boar and cut stone, each wheel in its own groove of the pavement, and the carters walk beside the mules and do not speak. The ruts in the road are deep enough that the carts need no steering."
+    location "Barkam"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 3 6
+    days 28 65535
+    notice 400
+}
+
+moment "The Pit-Keepers' bones" {
+    title "The Pit-Keepers' bones"
+    describe "Along the grates of the cell ring two families of the Brown Ward come down with a barrow of salt boar and push it through to the three lions, and break the bones on a flat stone in the passage for the kennels. Nobody pays them and nobody has asked them to stop, and they are the only people in the city who go below the sand on an ordinary day."
+    location "Cell Ring"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 16
+    days 42 65535
+    notice 400
+}
+
+moment "Children read the sand" {
+    title "Children read the sand"
+    describe "At dawn the wards come out onto the tiers to watch the Raker lay its rings from the wall inward, and the children read the sand for bends and set a white pebble beside each. A ring that bends round something is not stepped over."
+    location "The Sand"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 7
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Sheep at the trough" {
+    title "Sheep at the trough"
+    describe "At dusk the cliff sheep come down to the Trough one behind another, grey and sure-footed, and drink with their forefeet in the cold water while the last of the light goes off the wall. One of them always stands on the lip over the drop and is not at all afraid of it."
+    location "The White Rim"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 19
+    days 14 65535
+    notice 400
+}
+
+moment "Hares at the pocket walls" {
+    title "Hares at the pocket walls"
+    describe "Where a pocket of red earth is walled in white stone against them, the esparto hares sit along the foot of the wall in the last light, fat from the beans, and watch the road with one ear each. When the wind drops they go over the wall in a line."
+    location "The White Rim"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 20
+    days 28 65535
+    notice 400
+}
+
+moment "Pigeons going up" {
+    title "Pigeons going up"
+    describe "As the light goes the arch pigeons come down off the rim in twos and threes and go up into the holes of the upper arches one after another, with a clatter of wings in the stone. The figs of the wall are loud with them for the length of a long breath and then still."
+    location "The Outer Wall"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 20
+    days 42 65535
+    notice 400
+}
+
+moment "Jars knocking on stone" {
+    title "Jars knocking on stone"
+    describe "At the hour of a ward the standpost runs and every household of the wedge draws its jars, and the sound of the city is jars knocking on stone, a bronze ring under all of it from the standard in its niche in the Jar Court. Each jar is held against the cup before it is filled."
+    location "Collinia"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 9
+    days 14 65535
+    notice 400
+}
+
+moment "A wedge along its holes" {
+    title "A wedge along its holes"
+    describe "In the white face of the quarry a cutter drives iron wedges along a line of drilled holes with a maul, a blow to each in turn, until the stone parts with a crack that runs the length of the line. The offcuts go to fill the ruts of the road."
+    location "Barkam"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 12
+    days 28 65535
+    notice 400
+}
+
+moment "The lime drawn" {
+    title "The lime drawn"
+    describe "The lime-burners draw a kiln at the edge of the yard in a cloud of white that settles on everything, and slake what comes out in the trough with water carried up from the road. The charcoal that fired it came up the stair, and the stack beside the door is counted twice a day."
+    location "Barkam"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 5 10
+    days 42 65535
+    notice 400
+}
+
+moment "Esparto twisted into cord" {
+    title "Esparto twisted into cord"
+    describe "On the gallery steps of the Jar Court a ward's women twist esparto into cord on a walk of forty paces, walking backward with the fibre paying out of the bundle at the waist. The cord is for the jars' mats, the awnings and the lashings of everything the floor cannot make of wood."
+    location "Collinia"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 15
+    days 56 65535
+    notice 400
+}
+
+moment "Pigeon pie at the Sash House" {
+    title "Pigeon pie at the Sash House"
+    describe "The pies come to the long tables of the Sash House in the evening on boards, golden over a heap of pigeon and fig, and the cups of fig wine go round after them. Under the beams every champion's sash hangs faded to the same grey, with the year pinned to it."
+    location "Collinia"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 18 21
+    days 0 65535
+    notice 400
+}
+
+moment "Figs on the tier-tops" {
+    title "Figs on the tier-tops"
+    describe "In the weeks of the fruit the figs are split and laid out on cloths on the tier-tops to dry, and the wards sleep up there among them in the heat. By the end of the fruit every roof in the wedge is sweet-smelling and sticky and the wasps are drunk."
+    location "Collinia"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 16
+    days 14 65535
+    notice 400
+    weather "heat"
+}
+
+moment "Bean stew at the Wedge Table" {
+    title "Bean stew at the Wedge Table"
+    describe "The quarrymen and lime-burners of Barkam eat at the long table in the shed in the order of the work they have done, the carters last, and the bean and onion stew with savory comes round from the same pot as the porridge. The wedge-marks in the table are scored all over."
+    location "Barkam"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 18 20
+    days 28 65535
+    notice 400
+}
+
+moment "Figs from the wall" {
+    title "Figs from the wall"
+    describe "In the weeks of the fruit people climb the arena wall by the joints of its stones to take the figs that root in them, and bring them down in a fold of the tunic still warm from the sun. A boy who is quick can fill a tunic before the wardens are up."
+    location "The Outer Wall"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 11
+    days 42 65535
+    notice 450
+    keepsake "Tier fig leaf"
+}
+
+item "Tier fig leaf" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}

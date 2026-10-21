@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Ibex Buck. A buck with scimitar horns half the length of his body, who stands side-on in a ledge the width of his own flanks and rakes along it once. The herdsmen give a buck on a ledge a wide berth, and take the wall side when they must pass.
+
+world {
+    monster "Ibex Buck" {
+        level 30
+        col-min 39200
+        col-max 41600
+        drop "Ibex Hair" chance=600 quantity=1
+        drop "Ibex Horn Splinter" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "ibex-buck-standing-side-on"
+    cue "ibex-buck-head-sinking-along-the-ledge"
+    cue "ibex-buck-horns-sweeping-back"
+    cue "ibex-buck-near-shoulder-turning-in"
+
+    // The head comes down and round and the long horns rake the whole width of the ledge once, and whatever stood in it is carried a band along the rake.
+    ability "ibex-buck-horn-sweep" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="ibex-buck-standing-side-on" specificity=1
+        telegraph at=14 cue="ibex-buck-head-sinking-along-the-ledge" specificity=2
+        telegraph at=22 cue="ibex-buck-horns-sweeping-back" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A shoulder into the nearest fighter, driven sideways against whatever the ledge has for a wall, with the weight of the buck behind it.
+    ability "ibex-buck-wall-shoulder" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=140
+            }
+        }
+        telegraph at=0 cue="ibex-buck-near-shoulder-turning-in" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "ibex-buck-horns" slot="jaws" natural=#true {
+        weapon family="ibex-horns" power=6 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "ibex-buck-horn-sweep"
+        grants "ibex-buck-wall-shoulder"
+    }
+
+    equipment "ibex-buck-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // The horn sweep is a long wind-up of the buck standing side-on and the head sinking along the ledge, and it throws a fighter a band back and off balance; he follows it with a shoulder that drains poise. A broken horn comes away whole.
+    species "ibex-buck" body="ox" doctrine="mob" bulk=900 tags="beast ox bruiser" mirrors-monster="Ibex Buck" {
+        attribute "might" 17
+        attribute "agility" 12
+        attribute "endurance" 15
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "ibex-buck-horns"
+        natural "ibex-buck-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "ibex-buck-standing-side-on" "the buck standing side-on in the ledge"
+    term "cue" "ibex-buck-head-sinking-along-the-ledge" "the head sinking along the line of the ledge"
+    term "cue" "ibex-buck-horns-sweeping-back" "the scimitar horns sweeping back at the height of a hip"
+    term "cue" "ibex-buck-near-shoulder-turning-in" "the near shoulder turning in"
+    term "ability" "ibex-buck-horn-sweep" "horn sweep"
+    term "ability" "ibex-buck-wall-shoulder" "wall shoulder"
+    term "equipment" "ibex-buck-horns" "horns"
+    term "species" "ibex-buck" "ibex buck" plural="ibex bucks"
+}

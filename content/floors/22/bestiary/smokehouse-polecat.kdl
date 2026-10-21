@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Smokehouse Polecat. A dark polecat with a pale mask and a long supple back that lives on the roof of a roofless smokehouse, where the old fish bring in the voles. It carries a stench gland under its tail and uses it from across the room.
+
+world {
+    monster "Smokehouse Polecat" {
+        level 24
+        col-min 31150
+        col-max 32200
+        drop "Polecat Pelt" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "smokehouse-polecat-tail-lifting"
+    cue "smokehouse-polecat-rump-turning"
+    cue "smokehouse-polecat-hind-feet-setting"
+    cue "smokehouse-polecat-roof-edge-crouch"
+    cue "smokehouse-polecat-forefeet-leaving"
+
+    // The tail goes up and the rump turns on the edge of the roof, and a jet of musk from the gland under it breaks in the face of the nearest fighter, who goes blind and sick and stands where he is.
+    ability "smokehouse-polecat-roof-spray" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=120
+            }
+        }
+        telegraph at=0 cue="smokehouse-polecat-tail-lifting" specificity=1
+        telegraph at=10 cue="smokehouse-polecat-rump-turning" specificity=2
+        telegraph at=17 cue="smokehouse-polecat-hind-feet-setting" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The polecat comes down off the edge of the roof onto the weakest fighter in reach, teeth first, and is back up the wall before the answer lands.
+    ability "smokehouse-polecat-roof-drop" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce"
+        telegraph at=0 cue="smokehouse-polecat-roof-edge-crouch" specificity=1
+        telegraph at=8 cue="smokehouse-polecat-forefeet-leaving" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "smokehouse-polecat-teeth" slot="jaws" natural=#true {
+        weapon family="bite" power=2 channel="pierce" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "smokehouse-polecat-roof-spray"
+        grants "smokehouse-polecat-roof-drop"
+    }
+
+    equipment "smokehouse-polecat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Do not stand in a line: the spray breaks in the face of the first fighter in reach, who goes dazed and sick. It closes only on the weakest, to finish him, so keep the hurt behind the line and take the polecat at the foot of the wall.
+    species "smokehouse-polecat" body="tailed-quadruped" doctrine="thrower" bulk=350 tags="beast tailed-quadruped skirmisher" mirrors-monster="Smokehouse Polecat" {
+        attribute "might" 7
+        attribute "agility" 15
+        attribute "endurance" 9
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "smokehouse-polecat-teeth"
+        natural "smokehouse-polecat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "smokehouse-polecat-tail-lifting" "the tail lifted straight over the back"
+    term "cue" "smokehouse-polecat-rump-turning" "the rump swung round toward the fighters"
+    term "cue" "smokehouse-polecat-hind-feet-setting" "the hind feet set wide on the ridge of the roof"
+    term "cue" "smokehouse-polecat-roof-edge-crouch" "the polecat crouching at the edge of the roof"
+    term "cue" "smokehouse-polecat-forefeet-leaving" "the forefeet leaving the tiles"
+    term "ability" "smokehouse-polecat-roof-spray" "roof spray"
+    term "ability" "smokehouse-polecat-roof-drop" "roof drop"
+    term "equipment" "smokehouse-polecat-teeth" "teeth"
+    term "species" "smokehouse-polecat" "smokehouse polecat" plural="smokehouse polecats"
+}

@@ -1,0 +1,787 @@
+world {
+    material "Spar Wyvern Scale" {
+        stock "hide"
+        worth 100
+    }
+
+    material "Ledge Whelp Hide" {
+        stock "hide"
+        worth 102
+    }
+
+    material "Geode Hermit Chitin" {
+        stock "bone"
+        worth 104
+    }
+
+    material "Seam Chewer Hide" {
+        stock "hide"
+        worth 106
+    }
+
+    material "Rust Louse Chitin" {
+        stock "bone"
+        worth 108
+    }
+
+    material "Adit Bear Fur" {
+        stock "fibre"
+        worth 110
+    }
+
+    material "Snow Bear Fur" {
+        stock "fibre"
+        worth 112
+    }
+
+    material "Vug Bear Pelt" {
+        stock "hide"
+        worth 114
+    }
+
+    material "Spoil Wolf Pelt" {
+        stock "hide"
+        worth 116
+    }
+
+    material "Rail Hound Coat" {
+        stock "fibre"
+        worth 118
+    }
+
+    material "Spar Angler Skin" {
+        stock "hide"
+        worth 120
+    }
+
+    material "Spar Wyvern Claw" {
+        stock "bone"
+        worth 180
+    }
+
+    material "Geode Hermit Pincer" {
+        stock "bone"
+        worth 196
+    }
+
+    material "Seam Chewer Mill-Plate" {
+        stock "bone"
+        worth 212
+    }
+
+    material "Rust Louse Mandible" {
+        stock "bone"
+        worth 228
+    }
+
+    material "Adit Bear Claw" {
+        stock "bone"
+        worth 244
+    }
+
+    material "Vug Bear Fang" {
+        stock "bone"
+        worth 260
+    }
+
+    material "Spoil Wolf Fang" {
+        stock "bone"
+        worth 276
+    }
+
+    item "Rowan Helve Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Long Steel Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Ore Steel Pick" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Forge Sledge" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Steel-Headed Rowan Spear" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "spear"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Scaled Hide Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Carter Hide Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Forge Mitts" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Scale-Plated Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pale Bream Wax Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Silver Char Gill-Thread" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pumpman's Float Weight" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Old Vug's Amethyst Lining" {
+        from how="boss-part" id="The Old Vug"
+        harvest part="shell" state="broken"
+        chance 1000
+    }
+
+    key "Dragon's Crest" {
+        from how="boss-part" id="The Dragon"
+        harvest part="crest" state="broken"
+        chance 1000
+    }
+
+    key "Spar Wyvern's Wing-Shard" {
+        from how="drop" id="Spar Wyvern"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Vug Bear's Claw" {
+        from how="drop" id="Vug Bear"
+        harvest part="left-foreleg" state="broken"
+        chance 300
+    }
+
+    key "Rust Louse's Jaw" {
+        from how="drop" id="Rust Louse"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Geode Hermit's Geode" {
+        from how="drop" id="Geode Hermit"
+        harvest part="shell" state="broken"
+        chance 300
+    }
+
+    key "Pale Bream Wax Scale" {
+        from how="fish" id="The Adit Pond"
+        chance 1000
+    }
+
+    key "Silver Char Gill-Thread" {
+        from how="fish" id="The Intake Tarn"
+        chance 1000
+    }
+
+    key "Pumpman's Float Weight" {
+        from how="chest" id="the-pump-level-float-box"
+        chance 1000
+    }
+
+    recipe "shape-rowan-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Rowan Helve and Wedge"
+    }
+
+    recipe "fit-ore-steel-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Ore Steel and Coal"
+    }
+
+    recipe "make-rowan-helve-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Rowan Helve Staff" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Rowan Helve and Wedge"
+    }
+
+    recipe "make-long-steel-knife" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Long Steel Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Ore Steel and Coal"
+    }
+
+    recipe "make-ore-steel-pick" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Ore Steel Pick" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Ore Steel and Coal"
+    }
+
+    recipe "make-forge-sledge" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Forge Sledge" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Ore Steel and Coal"
+    }
+
+    recipe "make-steel-headed-rowan-spear" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Steel-Headed Rowan Spear" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Ore Steel and Coal"
+    }
+
+    recipe "make-scaled-hide-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Scaled Hide Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Hide, Scale and Mitt"
+    }
+
+    recipe "make-carter-hide-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Carter Hide Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Hide, Scale and Mitt"
+    }
+
+    recipe "make-forge-mitts" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Forge Mitts" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Hide, Scale and Mitt"
+    }
+
+    recipe "make-scale-plated-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Scale-Plated Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Hide, Scale and Mitt"
+    }
+
+    item "Rowan Slab Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Rowan Slab Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-rowan-slab-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Rowan Slab Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Rowan Helve and Wedge"
+    }
+
+    item "Wall Tallow Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Wall Tallow Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-wall-tallow-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Wall Tallow Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Ore Steel and Coal"
+    }
+
+    item "Rowan Pole Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Rowan Pole Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-rowan-pole-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Rowan Pole Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Rowan Helve and Wedge"
+    }
+
+    item "Shard-Bladed Knife" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-shard-bladed-knife" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Shard-Bladed Knife" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Spar Wyvern's Wing-Shard" 1
+        in-book "The Assayer's Margins"
+    }
+
+    item "Claw-Headed Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-claw-headed-pick" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Claw-Headed Pick" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Vug Bear's Claw" 1
+        in-book "The Assayer's Margins"
+    }
+
+    item "Geode Hearth Lamp" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Geode Hearth Lamp" {
+        kind "lamp"
+        comfort 2
+    }
+
+    recipe "make-geode-hearth-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Geode Hearth Lamp" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Geode Hermit's Geode" 1
+        in-book "The Assayer's Margins"
+    }
+
+    item "Jaw-Shod Staff" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-jaw-shod-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Jaw-Shod Staff" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Rust Louse's Jaw" 1
+        in-book "The Tarn Rod"
+    }
+
+    item "Tarn Pole Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Tarn Pole Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Pale Bream"
+        opens "The Silver Char"
+    }
+
+    recipe "make-tarn-pole-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Tarn Pole Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Pumpman's Float Weight" 1
+        in-book "The Tarn Rod"
+    }
+
+    item "Amethyst-Faced Hood" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 28
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-amethyst-faced-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Amethyst-Faced Hood" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 900
+        fuel "bone" 300
+        part "fittings" 1
+        key "Old Vug's Amethyst Lining" 1
+        in-book "Lens and Lining"
+    }
+
+    item "Wax-Scale Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Wax-Scale Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-wax-scale-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Wax-Scale Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Pale Bream Wax Scale" 1
+        ingredient "Shaft Cress" 2
+        ingredient-of "greens" 3
+        in-book "Cress and Rowan"
+    }
+
+    item "Crest-Faced Sledge" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-crest-faced-sledge" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Crest-Faced Sledge" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "Dragon's Crest" 1
+        key "Silver Char Gill-Thread" 1
+        in-book "Crest and Thread"
+    }
+}
+
+battle {
+    equipment "rowan-helve-staff" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Rowan Helve Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "long-steel-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Long Steel Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "ore-steel-pick" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Ore Steel Pick" {
+        weapon family="war-pick" power=32 channel="pierce" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "forge-sledge" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Forge Sledge" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "steel-headed-rowan-spear" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Steel-Headed Rowan Spear" {
+        weapon family="spear" power=32 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "scaled-hide-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Scaled Hide Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "carter-hide-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Carter Hide Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "forge-mitts" slot="arms" integrity=410 encumbrance=4 mirrors-item="Forge Mitts" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "scale-plated-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Scale-Plated Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+    equipment "shard-bladed-knife" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Shard-Bladed Knife" {
+        weapon family="knife" power=34 channel="pierce" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "claw-headed-pick" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Claw-Headed Pick" {
+        weapon family="war-pick" power=34 channel="pierce" penetration=260 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "jaw-shod-staff" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Jaw-Shod Staff" {
+        weapon family="staff" power=34 channel="blunt" penetration=90 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "amethyst-faced-hood" slot="head" integrity=420 encumbrance=5 mirrors-item="Amethyst-Faced Hood" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 10
+            protection "pierce" 8
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+    equipment "crest-faced-sledge" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Crest-Faced Sledge" {
+        weapon family="hammer" power=37 channel="blunt" penetration=200 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+}
+
+text {
+    term "equipment" "rowan-helve-staff" "Rowan Helve Staff"
+    term "equipment" "long-steel-knife" "Long Steel Knife"
+    term "equipment" "ore-steel-pick" "Ore Steel Pick"
+    term "equipment" "forge-sledge" "Forge Sledge"
+    term "equipment" "steel-headed-rowan-spear" "Steel-Headed Rowan Spear"
+    term "equipment" "scaled-hide-jerkin" "Scaled Hide Jerkin"
+    term "equipment" "carter-hide-cap" "Carter Hide Cap"
+    term "equipment" "forge-mitts" "Forge Mitts"
+    term "equipment" "scale-plated-cap" "Scale-Plated Cap"
+    term "equipment" "shard-bladed-knife" "Shard-Bladed Knife"
+    term "equipment" "claw-headed-pick" "Claw-Headed Pick"
+    term "equipment" "jaw-shod-staff" "Jaw-Shod Staff"
+    term "equipment" "amethyst-faced-hood" "Amethyst-Faced Hood"
+    term "equipment" "crest-faced-sledge" "Crest-Faced Sledge"
+}

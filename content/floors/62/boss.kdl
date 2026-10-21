@@ -1,0 +1,317 @@
+// Imported from content cards.
+// Curator, lord of floor 62. A lead figure twice a man's height at the head of the Castellum's top stair, a folding rod of nine joints in one hand and a plumb in the other, and the line's stamp on his chest where a man would wear a chain. He holds the line from the room where it was divided, and nobody on the floor knows whose office he kept or whose stamp it is.
+
+world {
+    pattern "Folded" {
+    }
+
+    pattern "Half Drawn" {
+    }
+
+    pattern "The Whole Line" {
+    }
+
+    pattern "The Measured Reach" {
+    }
+
+    boss "Curator" {
+        location "Dividing Room"
+        sentinel "Line Walker"
+        reward "Curator's Nine-Joint Rod"
+        recommended-power 29200
+        xp 6782700
+        col 1456430
+        raid-min-level 73
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Folded" hp=5518
+        phase 2 below-hp=650 pattern="Half Drawn" hp=5518
+        phase 3 below-hp=300 pattern="The Whole Line" hp=4730
+    }
+}
+
+battle {
+    cue "curator-click-of-the-first-joint"
+    cue "curator-stamp-chest-turned-to-the-raid"
+    cue "curator-plumb-swinging-out-from-the-left-hand"
+    cue "curator-clicks-running-down-the-rod"
+    cue "curator-rod-at-a-spear-s-length"
+    cue "curator-rod-swinging-level-from-the-hip"
+    cue "curator-nine-clicks-in-a-row"
+    cue "curator-rod-open-to-the-whole"
+    cue "curator-rod-raised-over-the-head-open"
+
+    // The rod is carried shut to an arm's length and driven out in a single jab, a click sounding at the moment the first joint opens.
+    ability "curator-folded-jab" tags="melee heavy pointed natural folded" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "poisoned" ticks=80
+            }
+        }
+        telegraph at=0 cue="curator-click-of-the-first-joint" specificity=2
+        telegraph at=14 cue="curator-stamp-chest-turned-to-the-raid" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The plumb in the left hand is swung out on its cord at whoever is nearest, with the rod held back.
+    ability "curator-plumb-swing" tags="melee skill blunt natural folded" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="curator-plumb-swinging-out-from-the-left-hand" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The rod is drawn to the length of a spear with a run of clicks and thrust out over the front of the raid.
+    ability "curator-half-drawn-thrust" tags="melee heavy pointed natural half-drawn" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "stunned" ticks=50
+            }
+        }
+        telegraph at=0 cue="curator-clicks-running-down-the-rod" specificity=2
+        telegraph at=15 cue="curator-rod-at-a-spear-s-length" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The half-drawn rod is swung level from the hip across the front, each joint clicking as it passes.
+    ability "curator-joint-click-sweep" tags="melee area blunt natural half-drawn" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="curator-clicks-running-down-the-rod" specificity=2
+        telegraph at=11 cue="curator-rod-swinging-level-from-the-hip" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A short extension of one more joint, laid along whoever stands at the edge of the spear's length.
+    ability "curator-measuring-reach" tags="melee skill pointed natural half-drawn" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="curator-clicks-running-down-the-rod" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // With all nine joints open the rod is swung the length of the room, a grey dust shaken off the lead by the sweep.
+    ability "curator-whole-line-sweep" tags="melee area blunt natural the-whole-line" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+                effect "apply-status" "poisoned" ticks=36
+            }
+        }
+        telegraph at=0 cue="curator-nine-clicks-in-a-row" specificity=2
+        telegraph at=12 cue="curator-rod-open-to-the-whole" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The rod, open to its whole length, is raised over the head and brought down on the line of the raid.
+    ability "curator-open-rod-drop" tags="melee heavy blunt natural the-whole-line" {
+        intent "damage" "control" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "stunned" ticks=84
+            }
+        }
+        telegraph at=0 cue="curator-nine-clicks-in-a-row" specificity=2
+        telegraph at=17 cue="curator-rod-raised-over-the-head-open" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The plumb is let go from the left hand and falls on the place where a fighter stood, breaking a grey dust.
+    ability "curator-plumb-fall" tags="melee skill blunt natural the-whole-line" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=96
+            }
+        }
+        telegraph at=0 cue="curator-plumb-swinging-out-from-the-left-hand" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // The jab as a crew that stands one pace beyond the folded rod believes it to be, a thrust that stops at the length of the rod and does no more.
+    ability "curator-reach-stop" tags="melee heavy pointed natural the-measured-reach" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "poisoned" ticks=80
+            }
+        }
+        telegraph at=0 cue="curator-click-of-the-first-joint" specificity=2
+        telegraph at=14 cue="curator-stamp-chest-turned-to-the-raid" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "curator-rod" slot="natural" natural=#true {
+        weapon family="slam" power=7 channel="pierce" penetration=240 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "curator-folded-jab"
+        grants "curator-plumb-swing"
+        grants "curator-half-drawn-thrust"
+        grants "curator-joint-click-sweep"
+        grants "curator-measuring-reach"
+        grants "curator-whole-line-sweep"
+        grants "curator-open-rod-drop"
+        grants "curator-plumb-fall"
+        grants "curator-reach-stop"
+    }
+
+    equipment "curator-plumb" slot="jaws" natural=#true {
+        weapon family="weighted-cord" power=6 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "curator-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 8
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    // The click is the tell: every joint that opens is heard, one for the folded rod, a run of three for the half-drawn, and nine in a row for the open line. The rod is longer than it looks, since he opens a joint as he steps, so a raid that stands one pace beyond the folded length is within the half-drawn. His wounds are grey with lead dust that poisons; strike the right arm that holds the rod and the jointed rod comes away whole.
+    species "curator" body="statue" doctrine="warden" bulk=12000 tags="statue boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 9
+        attribute "endurance" 20
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 17
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "curator-rod"
+        natural "curator-plumb"
+        natural "curator-hide"
+        ability "advance"
+    }
+
+    // Carries the rod shut to the length of an arm and jabs with it a single click at a time, the plumb swinging out from the other hand at whoever stands near.
+    doctrine "curator-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="curator-folded-jab" target="highest(threat)"
+        rule do="curator-plumb-swing" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The joints open down the rod in a run of three until it is the length of a spear, and it is carried out over the front of the raid and swung level at the hip when the line stands close.
+    doctrine "curator-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="curator-half-drawn-thrust" target="highest(threat)"
+        rule do="curator-measuring-reach" target="highest(threat)"
+        rule do="curator-joint-click-sweep" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Opens all nine joints with a click each, swings the rod the length of the room and brings it down on the line, while the inspector comes up the Brine Stair from his round to tap the armour of the raid.
+    doctrine "curator-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="curator-open-rod-drop" target="highest(threat)"
+        rule do="curator-plumb-fall" target="highest(threat)"
+        rule do="curator-whole-line-sweep" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Curator" species="curator" sentinel="line-walker" {
+        phase below=1000 doctrine="curator-phase-1" {
+        }
+        phase below=650 doctrine="curator-phase-2" {
+        }
+        phase below=300 doctrine="curator-phase-3" {
+            reinforcement species="line-walker" count=1
+        }
+        pattern "Folded" tag="folded"
+        pattern "Half Drawn" tag="half-drawn"
+        pattern "The Whole Line" tag="the-whole-line"
+        pattern "The Measured Reach" tag="the-measured-reach"
+        drop part="right-arm" item="Curator's Jointed Rod"
+    }
+}
+
+text {
+    term "cue" "curator-click-of-the-first-joint" "a single click from the rod and the shut length coming up"
+    term "cue" "curator-stamp-chest-turned-to-the-raid" "the stamp on the chest turning square to the raid"
+    term "cue" "curator-plumb-swinging-out-from-the-left-hand" "the plumb swinging out from the left hand on its cord"
+    term "cue" "curator-clicks-running-down-the-rod" "three clicks running down the rod as the joints open"
+    term "cue" "curator-rod-at-a-spear-s-length" "the rod held out at the length of a spear"
+    term "cue" "curator-rod-swinging-level-from-the-hip" "the half-drawn rod swinging level from the hip"
+    term "cue" "curator-nine-clicks-in-a-row" "nine clicks sounding one after another down the rod"
+    term "cue" "curator-rod-open-to-the-whole" "the rod open to its whole length and swinging out"
+    term "cue" "curator-rod-raised-over-the-head-open" "the open rod raised high over the lead head"
+    term "ability" "curator-folded-jab" "folded jab"
+    term "ability" "curator-plumb-swing" "plumb swing"
+    term "ability" "curator-half-drawn-thrust" "half-drawn thrust"
+    term "ability" "curator-joint-click-sweep" "joint-click sweep"
+    term "ability" "curator-measuring-reach" "measuring reach"
+    term "ability" "curator-whole-line-sweep" "whole-line sweep"
+    term "ability" "curator-open-rod-drop" "open-rod drop"
+    term "ability" "curator-plumb-fall" "plumb fall"
+    term "ability" "curator-reach-stop" "reach stop"
+    term "equipment" "curator-rod" "jointed rod"
+    term "equipment" "curator-plumb" "plumb"
+    term "species" "curator" "curator" plural="curators"
+}

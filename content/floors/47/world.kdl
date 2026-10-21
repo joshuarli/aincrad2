@@ -1,0 +1,234 @@
+pack "world"
+
+// Imported from content cards.
+
+// The east rim of the floor, where the meadows run on to the last yard of sand and the seed heads hang over the drop. A kerb of black slag stands ten paces inside it with a long bench of slag blocks set against the kerb, worn smooth and facing out, and the Lip-keeper's hut behind; the day wind blows in over the bench and the dawn draught pours out past it, and either takes a scent before it has gone ten paces.
+location "The Meadow Lip" {
+    kind "field"
+    safe #false
+    level-min 54
+    level-max 55
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Meadow Lip"
+}
+
+// The foot of the east rim, where the sheet from the last mill of the floor above lands in a deep cold pond and drifts inland as spray on the day wind. A dozen turf huts stand on a black drift of hammer scale beside a sluice and a catch pit where the scale settles out, with a waste gate that lets the surplus go back over the rim and the first mile of the gutter running out of the pond on its west side.
+location "Bluefall" {
+    kind "field"
+    safe #false
+    level-min 54
+    level-max 55
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Bluefall"
+}
+
+// The open middle of the floor, flats and long swells of red sand under sun daisies and cream daisies with dark eyes, mostly leaf and seed and orange only in the week of the bloom, with glass mats lying like spilt beads between them and old grey-pink outcrops standing through the sand like loaves. The gutter runs across it in its stone-lined bed, a hand's breadth lower every hundred paces, and the strips of hoed sand between rows of cane stakes are the only tracks.
+location "Daisy Meadows" {
+    kind "field"
+    safe #false
+    level-min 54
+    level-max 55
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Daisy Meadows"
+}
+
+// The long low hill south of the meadows, green-black where the rock is rotten with copper, with the spoil of its diggings run down the slope in fans and Copperbed on its shoulder. Ring lizards lie on the warm scree, the bloom bats roost in a cleft of its north face, and the flower that shows the vein grows on the green spoil.
+location "Copper Hill" {
+    kind "field"
+    safe #false
+    level-min 54
+    level-max 55
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Copper Hill"
+}
+
+// Level sand a mile north-west of Floria that the first branch of the gutter once watered, laid out as forty-six narrow beds in a line along a walk, each a body long and a body wide and kerbed with the same grey pebbles, with a different plant in every bed and the soil of each its own. A stone of its own kind stands at each of the four corners of the whole, red sandstone, grey granite, black basalt and pale limestone, none worked and none from this floor, and one family keeps the ground.
+location "The Sample Ground" {
+    kind "field"
+    safe #false
+    level-min 54
+    level-max 55
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Sample Ground"
+}
+
+// The dim round the Pool, a forest of dead grey stalks, ridged and corky and thick as trees, with their broken heads standing as dry cups against the roof and a quarter-mile ring of green-brown water walled with cane at the middle. The great flowers that eat grow in the dim, each taking what the next leaves, so that there is almost no ground between them that is safe: the Corpse Blooms hold the east bank, the Pool Pitcher the south shore under the Stem, and the cane is thickest on the west bank, where the cutters work.
+location "The Bowers" {
+    kind "field"
+    safe #false
+    level-min 54
+    level-max 55
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Bowers"
+}
+
+// The bowl at the top of the Stem, a wide floor of black soil and rotted petal under a ring of broken stalk, open to the roof, where a bloom as wide as a threshing floor lies on its vines. The draught that sweeps the floor of the bowl blows all one way, toward a gap in the roof where the stair goes on.
+location "The Petal Bowl" {
+    kind "boss"
+    safe #false
+    level-min 55
+    level-max 55
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-47-route-0" {
+    from "Bluefall"
+    to "The Meadow Lip"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-47-route-1" {
+    from "Bluefall"
+    to "Daisy Meadows"
+    minutes 80
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-47-route-2" {
+    from "Daisy Meadows"
+    to "Floria"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-47-route-3" {
+    from "Daisy Meadows"
+    to "The Sample Ground"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-47-route-4" {
+    from "Daisy Meadows"
+    to "The Bowers"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-47-route-5" {
+    from "Copper Hill"
+    to "Daisy Meadows"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-47-route-6" {
+    from "Copper Hill"
+    to "Copperbed"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-47-route-7" {
+    from "Floria"
+    to "The Sample Ground"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-47-route-8" {
+    from "Floria"
+    to "The Bowers"
+    minutes 70
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-47-labyrinth-door" {
+    from "Stem Foot"
+    to "The Bowers"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Meadow Lip" {
+    group "Burst Pod" count=1 weight=23
+    group "Burst Pod" count=2 weight=11
+    group "Violet Bee" count=1 weight=23
+    group "Violet Bee" count=2 weight=11
+    group "Spider Wasp" count=1 weight=20
+    group "Spider Wasp" count=2 weight=10
+}
+
+encounter-table "Bluefall" {
+    group "Sword Mantis" count=1 weight=35
+    group "Spider Wasp" count=1 weight=20
+    group "Spider Wasp" count=2 weight=10
+    group "Burst Pod" count=2 weight=13
+    group "Burst Pod" count=3 weight=6
+    group "Midday Flower" count=1 weight=10
+    group "Midday Flower" count=2 weight=5
+}
+
+encounter-table "Daisy Meadows" {
+    group "Midday Flower" count=1 weight=20
+    group "Midday Flower" count=2 weight=10
+    group "Snap Lily" count=1 weight=16
+    group "Snap Lily" count=2 weight=8
+    group "Sword Mantis" count=1 weight=20
+    group "Violet Bee" count=1 weight=16
+    group "Violet Bee" count=2 weight=8
+}
+
+encounter-table "Copper Hill" {
+    group "Ring Lizard" count=1 weight=26
+    group "Ring Lizard" count=2 weight=13
+    group "Spider Wasp" count=1 weight=25
+    group "Bloom Bat" count=2 weight=13
+    group "Bloom Bat" count=3 weight=6
+    group "Midday Flower" count=1 weight=10
+    group "Midday Flower" count=2 weight=5
+}
+
+encounter-table "The Sample Ground" {
+    group "Pitcher Bloom" count=1 weight=20
+    group "Pitcher Bloom" count=2 weight=10
+    group "Snap Lily" count=1 weight=13
+    group "Snap Lily" count=2 weight=6
+    group "Sword Mantis" count=1 weight=25
+    group "Bloom Bat" count=2 weight=12
+    group "Bloom Bat" count=3 weight=8
+    group "Bloom Bat" count=4 weight=4
+}
+
+encounter-table "The Bowers" {
+    group "Corpse Bloom" count=1 weight=20
+    group "Corpse Bloom" count=2 weight=10
+    group "Pitcher Bloom" count=1 weight=16
+    group "Pitcher Bloom" count=2 weight=8
+    group "Snap Lily" count=1 weight=20
+    group "Violet Bee" count=1 weight=16
+    group "Violet Bee" count=2 weight=8
+}
+

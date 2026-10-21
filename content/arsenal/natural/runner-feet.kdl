@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The runner feet, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // The great clawed feet of a bird that has given up flight for the ground: a kick from a standing start or off a run, with a long thigh behind it.
+    family "runner-feet" {
+        ability "runner-kick"
+    }
+
+    // One leg thrown forward from the hip with the weight of the whole body behind it, and the foot drawn back under the bird as it lands.
+    ability "runner-kick" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1100 accuracy=2 channel="blunt"
+    }
+}
+
+text {
+    term "family" "runner-feet" "runner feet"
+    term "ability" "runner-kick" "kick of the running bird"
+    verbs "runner-feet" family="runner-feet" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "kicked" "drove a foot into" "struck with the heel"
+        tier 2 "kicked" "drove a foot into" "struck with the heel"
+        tier 3 "kicked" "drove a foot into" "struck with the heel"
+        finisher "struck down" "felled"
+    }
+}

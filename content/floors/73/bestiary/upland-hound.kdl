@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Upland Hound. A tall grey hound of the lords' seats, strayed down the stair with the drummers, that lives in the Drum House on the crabs that climb its stilts at every rise. It runs wide of the line and looks at nobody.
+
+world {
+    monster "Upland Hound" {
+        level 86
+        col-min 401000
+        col-max 409000
+        drop "Grey Hound Hair" chance=560 quantity=1
+        drop "Upland Hound Fang" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "upland-hound-looking-at-nobody"
+    cue "upland-hound-running-wide-of-the-line"
+    cue "upland-hound-lips-lifting"
+
+    // It runs wide of the line and comes in on the one who is the worst hurt, with a single bite at the place where he is hurt worst.
+    ability "upland-hound-wound-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=144
+            }
+        }
+        telegraph at=0 cue="upland-hound-looking-at-nobody" specificity=1
+        telegraph at=10 cue="upland-hound-running-wide-of-the-line" specificity=2
+        telegraph at=18 cue="upland-hound-lips-lifting" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // It holds on after the first bite and shakes its head once.
+    ability "upland-hound-worry" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="upland-hound-looking-at-nobody" specificity=1
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    equipment "upland-hound-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=6 channel="pierce" penetration=130 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "upland-hound-wound-bite"
+        grants "upland-hound-worry"
+    }
+
+    equipment "upland-hound-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // A hound that looks at nobody while all of them are whole is the Upland Hound. It runs wide, comes in on the weakest of the party with one bite, and goes off again, and a wound sends it away. A broken head gives up a fang whole.
+    species "upland-hound" body="quadruped" doctrine="carrion" bulk=800 tags="beast quadruped packhunter" mirrors-monster="Upland Hound" {
+        attribute "might" 15
+        attribute "agility" 15
+        attribute "endurance" 12
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "upland-hound-jaws"
+        natural "upland-hound-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "upland-hound-looking-at-nobody" "a grey hound looking at nobody while all of them are whole"
+    term "cue" "upland-hound-running-wide-of-the-line" "the hound running wide of the line"
+    term "cue" "upland-hound-lips-lifting" "the lips lifting from the long teeth"
+    term "ability" "upland-hound-wound-bite" "wound bite"
+    term "ability" "upland-hound-worry" "worry"
+    term "equipment" "upland-hound-jaws" "jaws"
+    term "species" "upland-hound" "upland hound" plural="upland hounds"
+}

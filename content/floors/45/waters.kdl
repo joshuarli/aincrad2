@@ -1,0 +1,282 @@
+pack "world"
+
+item "Rust Crucian" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2940
+    sell-price 2940
+}
+
+fish "Rust Crucian" {
+}
+
+item "Ditch Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3080
+    sell-price 3080
+}
+
+fish "Ditch Loach" {
+}
+
+item "Milk Carp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3380
+    sell-price 3380
+}
+
+fish "Milk Carp" {
+}
+
+item "Pupa Bream" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3000
+    sell-price 3000
+}
+
+fish "Pupa Bream" {
+}
+
+item "Leaf Carp" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 12870
+    sell-price 12870
+}
+
+fish "Leaf Carp" {
+}
+
+item "Mud Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 12700
+    sell-price 12700
+}
+
+fish "Mud Eel" {
+}
+
+item "Old Gold" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 360700
+    sell-price 360700
+}
+
+fish "Old Gold" {
+    named #true
+    strength 950
+    lore "Said at Sweetmud to be the last of the stocking the ponds came from, the colour of beaten brass, to lie in the Pit Pond where no line has found the bottom, and never to have been landed."
+}
+
+item "The Pale Rope" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 360700
+    sell-price 360700
+}
+
+fish "The Pale Rope" {
+    named #true
+    strength 950
+    lore "Said at Palebank to be a white eel as long as the pour is in the dry weeks, to lie under the last sill of the Milk Ponds, and to go over the lip in the dark."
+}
+
+water "The Rustwater" {
+    location "The Rustwater"
+    describe "The six head ponds on the outer belt, wide and rust-brown over grey-blue clay, fished from the dyke clay stained red under the falls. The water is cold and runs toward the next sill, and the crucian and the loach work the clay of the heads."
+    stock-per-day 100
+    catch "Rust Crucian" weight=540 min-proficiency=0
+    catch "Ditch Loach" weight=460 min-proficiency=350
+}
+
+water "The Milk Ponds" {
+    location "The Milk Ponds"
+    describe "The last twelve ponds of the chain, white-green with gum and warm to the hand, fished from the dykes below the boiling rooms where the outfalls run in. The carp and the bream lie under the outfalls for what the rooms give back, the leaf carp come to the cut leaf the keepers throw in, and under the last sill a white shape is said to lie in the dark."
+    stock-per-day 90
+    named-fish "The Pale Rope"
+    catch "Milk Carp" weight=450 min-proficiency=0
+    catch "Pupa Bream" weight=350 min-proficiency=400
+    catch "Leaf Carp" weight=199 min-proficiency=480
+    catch "The Pale Rope" weight=1 min-proficiency=950 from-hour=20 to-hour=23 weather="clear" bait="Silk Pupae"
+}
+
+water "The Pit Pond" {
+    location "Sweetmud"
+    describe "The first pond dug and the deepest, black and still under Sweetmud, fished from the bank where the diggers wash their baskets with a heavy line and a weight. The mud eel lies on the bottom for the frogs, and nobody has found where the bottom ends."
+    stock-per-day 70
+    named-fish "Old Gold"
+    catch "Mud Eel" weight=999 min-proficiency=0
+    catch "Old Gold" weight=1 min-proficiency=950 from-hour=5 to-hour=9 weather="fog" bait="Pit Snail Bait"
+}
+
+battle {
+
+    cue "old-gold-mouths-the-snail-below-the-sill"
+    status "work-old-gold-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-old-gold-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-gold-mouths-the-snail-below-the-sill" specificity=1
+        telegraph at=12 cue="old-gold-mouths-the-snail-below-the-sill" specificity=2
+        telegraph at=24 cue="old-gold-mouths-the-snail-below-the-sill" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-old-gold-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "old-gold-turns-over-the-black-mud"
+    status "work-old-gold-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-old-gold-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-gold-turns-over-the-black-mud" specificity=1
+        telegraph at=12 cue="old-gold-turns-over-the-black-mud" specificity=2
+        telegraph at=24 cue="old-gold-turns-over-the-black-mud" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-old-gold-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "old-gold-breaks-bright-out-of-the-pit"
+    status "work-old-gold-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-old-gold-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-gold-breaks-bright-out-of-the-pit" specificity=1
+        telegraph at=12 cue="old-gold-breaks-bright-out-of-the-pit" specificity=2
+        telegraph at=24 cue="old-gold-breaks-bright-out-of-the-pit" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-old-gold-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-old-gold" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-old-gold-phase-1"
+        ability "work-old-gold-phase-2"
+        ability "work-old-gold-phase-3"
+    }
+    work-bout "work-old-gold" kind="line" title="Old Gold" worker="work-worker" challenge="work-old-gold" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Old Gold" {
+        grades 30 50 70 90
+        phase "the brass carp mouthing the snail below the sill" ability="work-old-gold-phase-1" response="work-give-line" cue="old-gold-mouths-the-snail-below-the-sill" mishap="work-old-gold-line-fouled"
+        phase "the carp turning over on the black mud" ability="work-old-gold-phase-2" response="work-turn-the-fish" cue="old-gold-turns-over-the-black-mud" mishap="work-old-gold-line-snagged"
+        phase "the carp breaking bright out of the pit" ability="work-old-gold-phase-3" response="work-strike" cue="old-gold-breaks-bright-out-of-the-pit" mishap="work-old-gold-hook-slipped"
+    }
+
+    cue "pale-rope-noses-the-pupa-under-the-last-sill"
+    status "work-the-pale-rope-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-pale-rope-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="pale-rope-noses-the-pupa-under-the-last-sill" specificity=1
+        telegraph at=12 cue="pale-rope-noses-the-pupa-under-the-last-sill" specificity=2
+        telegraph at=24 cue="pale-rope-noses-the-pupa-under-the-last-sill" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-pale-rope-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "pale-rope-coils-through-the-sill-gap"
+    status "work-the-pale-rope-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-pale-rope-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="pale-rope-coils-through-the-sill-gap" specificity=1
+        telegraph at=12 cue="pale-rope-coils-through-the-sill-gap" specificity=2
+        telegraph at=24 cue="pale-rope-coils-through-the-sill-gap" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-pale-rope-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "pale-rope-runs-white-for-the-lip"
+    status "work-the-pale-rope-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-pale-rope-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="pale-rope-runs-white-for-the-lip" specificity=1
+        telegraph at=12 cue="pale-rope-runs-white-for-the-lip" specificity=2
+        telegraph at=24 cue="pale-rope-runs-white-for-the-lip" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-pale-rope-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-pale-rope" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-pale-rope-phase-1"
+        ability "work-the-pale-rope-phase-2"
+        ability "work-the-pale-rope-phase-3"
+    }
+    work-bout "work-the-pale-rope" kind="line" title="The Pale Rope" worker="work-worker" challenge="work-the-pale-rope" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Pale Rope" {
+        grades 30 50 70 90
+        phase "the white eel nosing the pupa under the last sill" ability="work-the-pale-rope-phase-1" response="work-give-line" cue="pale-rope-noses-the-pupa-under-the-last-sill" mishap="work-the-pale-rope-line-fouled"
+        phase "the eel coiling through the gap of the sill" ability="work-the-pale-rope-phase-2" response="work-turn-the-fish" cue="pale-rope-coils-through-the-sill-gap" mishap="work-the-pale-rope-line-snagged"
+        phase "the eel running white for the lip" ability="work-the-pale-rope-phase-3" response="work-strike" cue="pale-rope-runs-white-for-the-lip" mishap="work-the-pale-rope-hook-slipped"
+    }
+}

@@ -1,0 +1,28 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 69 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "gate-apothecary" {
+    stock "Mint Gut Draught" price=73700
+    stock "Jujube Throat Syrup" price=91700
+    stock "Salted Hare-Skin Dressing" price=64300
+    stock "Brine Sting Wash" price=108700
+    stock "Tamarisk Smoke Pot" price=69500
+    stock "Camel-Hair Throw Net" price=75700
+}
+
+shelf "gate-armorer" {
+    stock "Brined Camel-Hide Sleeves" price=672000
+    stock "Cured Gazelle Leggings" price=724000
+}
+
+shelf "gate-smith" {
+    stock "Caravan Spear" price=185300
+    stock "Drover's Staff" price=190300
+    stock "Horn Bow" price=196500
+    stock "Weigher's Knife" price=203800
+    stock "Below-Steel Sabre" price=228000
+    stock "Bough Hatchet" price=189600
+}
+

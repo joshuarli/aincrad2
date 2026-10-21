@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Yearling Giant. A giant of the lowest rank, not yet as tall as a hut, set at a boundary stone of the Flat with a heap of throwing stones at his feet. He throws before he is on his feet, at whatever comes inside the line of the stones.
+
+world {
+    monster "Yearling Giant" {
+        level 28
+        col-min 36400
+        col-max 38200
+        drop "Milk Tooth" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "yearling-giant-hand-down-to-the-heap"
+    cue "yearling-giant-boulder-at-the-hip"
+    cue "yearling-giant-empty-arm-drawn-back"
+
+    // He stoops to the heap at his feet and throws a boulder with all his weight, and the fighter it hits is carried back a band.
+    ability "yearling-giant-heap-boulder" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1750 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="yearling-giant-hand-down-to-the-heap" specificity=1
+        telegraph at=12 cue="yearling-giant-boulder-at-the-hip" specificity=3
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // With nothing left in the hand he swings the arm round like a gate, and it lands on whoever has come close.
+    ability "yearling-giant-backhand-cuff" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=100
+            }
+        }
+        telegraph at=0 cue="yearling-giant-empty-arm-drawn-back" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "yearling-giant-stones" slot="jaws" natural=#true {
+        weapon family="yearling-stones" power=4 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "yearling-giant-heap-boulder"
+        grants "yearling-giant-backhand-cuff"
+    }
+
+    equipment "yearling-giant-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // Every stone comes one at a time from the heap at his feet, and he keeps the heap's boulder and the backhand with the empty arm for when he is hurt below two fifths of his strength.
+    species "yearling-giant" body="giant" doctrine="bold" bulk=3500 tags="giant fodder" mirrors-monster="Yearling Giant" {
+        attribute "might" 18
+        attribute "agility" 8
+        attribute "endurance" 16
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "yearling-giant-stones"
+        natural "yearling-giant-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "yearling-giant-hand-down-to-the-heap" "a hand going down to the heap at his feet"
+    term "cue" "yearling-giant-boulder-at-the-hip" "a boulder lifted to the hip with both arms"
+    term "cue" "yearling-giant-empty-arm-drawn-back" "the empty arm drawn back past the shoulder"
+    term "ability" "yearling-giant-heap-boulder" "boulder from the heap"
+    term "ability" "yearling-giant-backhand-cuff" "backhand cuff"
+    term "equipment" "yearling-giant-stones" "stones"
+    term "species" "yearling-giant" "yearling giant" plural="yearling giants"
+}

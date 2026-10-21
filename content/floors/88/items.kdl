@@ -1,0 +1,107 @@
+pack "world"
+
+item "Salt Cat's Pelt" {
+    rarity "common"
+    kind "material"
+    buy-price 0
+    sell-price 210000
+}
+
+item "Salt Cat's Ear Tuft" {
+    rarity "rare"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Vicuña Stud's Hoof" {
+    rarity "rare"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Salt Puma's Haunch Sinew" {
+    rarity "rare"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Lip Condor's Wing Quill" {
+    rarity "rare"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "The Mirror Fish" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+item "The Blue Eye" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+item "Mirror Fish's Scale" {
+    rarity "epic"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Blue Eye's Scale" {
+    rarity "epic"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Salt-Baked Viscacha" {
+    rarity "common"
+    kind "food"
+    buy-price 280000
+    sell-price 70000
+}
+
+dish "Salt-Baked Viscacha" {
+    savour "red-meat"
+    price 280000
+}
+
+item "Quinoa Beer" {
+    rarity "common"
+    kind "drink"
+    buy-price 5000
+    sell-price 1250
+}
+
+drink "Quinoa Beer" {
+    kind "ale"
+    strength 250
+}
+
+item "Salt Tea" {
+    rarity "common"
+    kind "drink"
+    buy-price 3000
+    sell-price 750
+}
+
+item "Grey Lane Salt" {
+    rarity "common"
+    kind "material"
+    buy-price 0
+    sell-price 0
+}
+
+drink "Salt Tea" {
+    kind "soft"
+    strength 0
+}

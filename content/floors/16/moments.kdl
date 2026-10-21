@@ -1,0 +1,344 @@
+pack "world"
+
+moment "Red leaves against the baulks" {
+    title "Red leaves against the baulks"
+    describe "The stubble is bare along the rim and the winter wheat a green haze on the ploughland, and red vine leaves lie against the baulks and the feet of the stacks where they fell out of the cloud beyond the lip. Kemble calls them wine-leaf, and nobody on the plain can say whose hills they come from."
+    location "Tasker's Mills"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 10
+    days 0 65535
+    notice 450
+    keepsake "Red wine-leaf"
+}
+
+item "Red wine-leaf" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Wheat to the horizon, cloud the other way" {
+    title "Wheat to the horizon, cloud the other way"
+    describe "From the lip beside the spill-race the plain is gold with dust, wheat to the horizon one way and cloud the other, and the chaff of the afternoon goes out over the edge beside you in one long smoke."
+    location "Tasker's Mills"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 19
+    days 14 65535
+    notice 450
+    weather "clear"
+}
+
+moment "The Swallow's one note" {
+    title "The Swallow's one note"
+    describe "The last tail of the Cut goes down the round hole with a single hollow note lower than any millstone, and standing at the worn stone of the lip the whole rumble of the plain can be heard coming to its end in it."
+    location "Rudge Mill"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 9
+    days 28 65535
+    notice 450
+    weather "clear"
+}
+
+moment "A cream flower on a bare cap" {
+    title "A cream flower on a bare cap"
+    describe "On the flat cap of a staddle stone left standing in the stubble, in the thin skin of flour dust and bird lime, a small cream flower on a stalk like a hair is open, one to the cap. It opens at noon and is shut again by evening."
+    location "Tasker's Mills"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 42 65535
+    notice 450
+    temperament "curiosity" at=350
+    keepsake "Cream flower"
+}
+
+item "Cream flower" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The idle stones ring" {
+    title "The idle stones ring"
+    describe "At dusk the sluice-boards go down at Kemble and the low growl of the plain thins to a high ringing, and among the thirty mills of the Reach it can be counted by ear: stone after stone ringing with nothing between it and its mate."
+    location "Bushell's Reach"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 20
+    days 0 65535
+    notice 350
+}
+
+moment "The pawl drops a tooth" {
+    title "The pawl drops a tooth"
+    describe "In a gust the lifted board of the spill-race shifts in its slot, the pawl drops one tooth of the rack with a knock, and the board does not move again until the next gust."
+    location "Tasker's Mills"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 17
+    days 21 65535
+    notice 350
+    weather "wind"
+}
+
+moment "Chaff going out" {
+    title "Chaff going out"
+    describe "In the afternoon the wind blows outward from the core across the ring, and the chaff lying on every beaten disc lifts a hand's breadth and goes out over its own edge, and no flake crosses to the floor beside it."
+    location "Pargeter's Floor"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 14 18
+    days 35 65535
+    notice 350
+}
+
+moment "Flour in a bar of sun" {
+    title "Flour in a bar of sun"
+    describe "Round the mills of the Reach the air is white with flour so fine that the sun comes through it in a bar, and where a wheel turns the flour falls on the water in a skin and goes away down the Cut."
+    location "Bushell's Reach"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 12
+    days 49 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The dish in the Toll Room" {
+    title "The dish in the Toll Room"
+    describe "Every pint in the Toll Room is drawn through the stone dish the miller's share was measured in, and the keeper tilts the dish at the end of the pour so that the ring of the old measure shows bright round its rim."
+    location "Kemble"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 22
+    days 14 65535
+    notice 350
+}
+
+moment "The poise on the beam" {
+    title "The poise on the beam"
+    describe "A long beam runs under the roof-tree of the Steelyard with its poise still hanging from the end, and a keeper setting down his mug touches it to swing, and it ticks on its hook until the room has stopped talking."
+    location "Nesbit's Granary"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 22
+    days 28 65535
+    notice 350
+}
+
+moment "Perch under the board" {
+    title "Perch under the board"
+    describe "Under the sluice-board of the pond a shoal of striped perch hangs in the shade, and one rises to take the shadow of a leaf, turns, and the whole shoal drops a hand's breadth together."
+    location "Bushell's Reach"
+    occasion "fish"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 10 15
+    days 7 65535
+    notice 350
+}
+
+moment "A grayling out of the Rise" {
+    title "A grayling out of the Rise"
+    describe "A grayling lifted from the glide under the scarp lies glass-clear in the hand, with a back fin tall as a sail, and the water that ran off it is cold enough to numb the fingers."
+    location "Kemble"
+    occasion "fish"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 10
+    days 21 65535
+    notice 350
+}
+
+moment "Oven Row at four" {
+    title "Oven Row at four"
+    describe "At four in the morning the chimneys of Oven Row are the only warm thing in Kemble, and the smell of crust comes down the street ahead of the carts, with a baker's boy at every door and a board of loaves cooling on the sill."
+    location "Kemble"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 3 6
+    days 0 65535
+    notice 350
+}
+
+moment "Garlic from the baulks" {
+    title "Garlic from the baulks"
+    describe "On the turf baulks between the floors the pickers pull field garlic one stem at a time, crush a leaf under the thumb and smell it, and the white-starred ones they leave standing."
+    location "Pargeter's Floor"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 15
+    days 14 65535
+    notice 350
+}
+
+moment "Cress at the springs" {
+    title "Cress at the springs"
+    describe "At the first springs the cress comes up in a green rug over the stones, and a picker cuts it with a hand gone numb in the water, holding each bunch under the surface until it is clean."
+    location "Tasker's Mills"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 10
+    days 28 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Stack caps in the wet" {
+    title "Stack caps in the wet"
+    describe "After rain the stack caps stand pale round the foot of a rotted stack, and the pickers pinch each one at the base of its stem to feel for a cup under the ground."
+    location "Pargeter's Floor"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 7 14
+    days 56 65535
+    notice 350
+    weather "rain"
+}
+
+moment "A seal struck in clay" {
+    title "A seal struck in clay"
+    describe "In the weigh-house a clerk presses a household's matrix into the clay on the lashing of each weighed sack with the heel of his hand and lifts it off in one move, so that the mark stands raised and sharp."
+    location "Kemble"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 14 65535
+    notice 350
+    keepsake "Clay seal"
+}
+
+item "Clay seal" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The tilt-hammer draws a bloom" {
+    title "The tilt-hammer draws a bloom"
+    describe "At the first fall of the river the tilt-hammer, the weight of a cart, lifts on its cam and comes down on a bloom held in tongs, and every blow sends off a scale of black and a spray of sparks that the smith's boy sweeps into a pan."
+    location "Kemble"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 28 65535
+    notice 350
+    keepsake "Bloom scale"
+}
+
+item "Bloom scale" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Sieve Street at the stitch" {
+    title "Sieve Street at the stitch"
+    describe "On Sieve Street the sack-sewers sit in a row at their doors, each drawing the hemp twine through with a turn of the wrist that knots it, so that the street sounds of thread pulled tight."
+    location "Kemble"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 42 65535
+    notice 350
+    keepsake "Twine end"
+}
+
+item "Twine end" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A staddle cap dressed" {
+    title "A staddle cap dressed"
+    describe "A mason on a ladder dresses the cap of a new staddle with a point and a mallet, tilting the stone to the light after every blow, and cuts the brim until it stands out like the rim of a hat."
+    location "Nesbit's Granary"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 56 65535
+    notice 350
+    keepsake "Staddle chip"
+}
+
+item "Staddle chip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A ladder drawn up" {
+    title "A ladder drawn up"
+    describe "At dusk each keeper climbs his granary ladder, draws it up after him and lays it along the boards, and the ground under every staddle is empty. Talk along the row stops ladder by ladder, and the last keeper up gets no answer when he calls goodnight."
+    location "Nesbit's Granary"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 20
+    days 7 65535
+    notice 350
+}
+
+moment "Garlic on the doors" {
+    title "Garlic on the doors"
+    describe "At dusk the string of garlic goes up on each granary door at Kemble and the door is shut, and the last keeper holds the string by its end until it hangs still, then lets it go."
+    location "Kemble"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 20
+    days 21 65535
+    notice 350
+}
+
+moment "A rake at the grating" {
+    title "A rake at the grating"
+    describe "A miller stands at the grating at the head of his race with a rake, lifting the leaves that have caught on it, one armful and then another, before the water can back up behind them."
+    location "Kemble"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 9 17
+    days 35 65535
+    notice 350
+}
+
+moment "Seven marks on the first loaf" {
+    title "Seven marks on the first loaf"
+    describe "At the Head Mill, seven round impressions cross the crust of the first loaf. In the oven-house kitchen, an oak board as long as a forearm hangs at hand height, with seven holes in a line, each a thumb's breadth from the next."
+    location "Kemble"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 19
+    days 0 65535
+    notice 450
+}

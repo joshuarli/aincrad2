@@ -496,7 +496,8 @@ mod tests {
     /// another, and every card of every floor is in its table.
     #[test]
     fn the_life_of_the_floors_nobody_builds_compiles_with_every_card_in_its_table() {
-        let whole = crate::import::Reading::whole(&root().join("content")).unwrap();
+        let dir = tree("life-every-floor");
+        let whole = crate::import::Reading::whole(&dir).unwrap();
         let world = a2_cardinal::compile(whole.path()).unwrap_or_else(|error| panic!("the world pack compiles with every floor: {error:?}"));
         let battle = a2_cardinal::battle::compile_battle(whole.path()).unwrap_or_else(|error| panic!("the battle pack compiles with every floor: {error:?}"));
         a2_cardinal::battle::text::compile_text(whole.path(), &battle).unwrap_or_else(|error| panic!("the narration pack compiles with every floor: {error:?}"));
@@ -538,6 +539,8 @@ mod tests {
         // spear its smith sells, which is two points in a fight.
         let power = |name: &str| battle.equipment.iter().find(|equipment| equipment.name == name).and_then(|equipment| match &equipment.kind { a2_battle::pack::EquipKind::Weapon(weapon) => Some(weapon.power), a2_battle::pack::EquipKind::Armor(_) => None }).unwrap_or_else(|| panic!("{name} is a weapon of the battle pack"));
         assert_eq!(power("horn-ferrule-spear"), power("redstone-spear") + 2);
+        drop(whole);
+        std::fs::remove_dir_all(dir.parent().unwrap()).unwrap();
     }
 
     #[test]

@@ -1,0 +1,282 @@
+pack "world"
+
+item "Adit Gudgeon" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4920
+    sell-price 4920
+}
+
+fish "Adit Gudgeon" {
+}
+
+item "Race Bream" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5540
+    sell-price 5540
+}
+
+fish "Race Bream" {
+    raw-risk "food-poisoned"
+}
+
+item "Cut Bullhead" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5170
+    sell-price 5170
+}
+
+fish "Cut Bullhead" {
+}
+
+item "Cut Grayling" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 21600
+    sell-price 21600
+}
+
+fish "Cut Grayling" {
+}
+
+item "Intake Char" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5810
+    sell-price 5810
+}
+
+fish "Intake Char" {
+}
+
+item "Intake Burbot" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 21700
+    sell-price 21700
+}
+
+fish "Intake Burbot" {
+    raw-risk "food-poisoned"
+    prepare "dress"
+}
+
+item "The Pale Bream" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 607400
+    sell-price 607400
+}
+
+fish "The Pale Bream" {
+    named #true
+    strength 950
+    lore "Said at the Drying House to be white as candle wax, to lie in the warm water where the Drain Adit empties into the pond and never to leave it, and to have outlasted every boy who stood on the iron stakes."
+}
+
+item "The Silver Char" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 607400
+    sell-price 607400
+}
+
+fish "The Silver Char" {
+    named #true
+    strength 950
+    lore "Said at the Bear Door to carry a thread of silver down its flank from the Lode that runs under the tarn, to lie where the black water is deepest, and to have been seen once from a pole road and never since."
+}
+
+water "The Adit Pond" {
+    location "Granzam"
+    describe "The pond at the head of the Race, warm and shallow and steaming in the cold, where the Drain Adit empties and the water spreads before the first wheel; the High Tier boys fish it all winter long from the iron stakes round its edge with a short line and a lump of bait. The gudgeon work the shallows over the gravel and the bream lie on the bottom where the warm water comes in."
+    stock-per-day 110
+    named-fish "The Pale Bream"
+    catch "Adit Gudgeon" weight=520 min-proficiency=0
+    catch "Race Bream" weight=479 min-proficiency=350
+    catch "The Pale Bream" weight=1 min-proficiency=950 from-hour=5 to-hour=9 weather="fog" bait="Pond Midge Bait"
+}
+
+water "The Melt Cut" {
+    location "Granzam"
+    describe "The long cold ditch dug along the ledge line to gather the snow-melt of the dome, brown in the thaw and clear in the frost, fished by anyone with a line from the plank bridges that cross it. The bullhead lie under the stones of the bed and the grayling rise to what drifts on the top."
+    stock-per-day 90
+    catch "Cut Bullhead" weight=560 min-proficiency=0
+    catch "Cut Grayling" weight=440 min-proficiency=450
+}
+
+water "The Intake Tarn" {
+    location "Shaftfoot"
+    describe "The black pool at the head of the Melt Cut under the Snowfield, deep and cold, reached by a pole road and fished by the Bear Watch in turns from the stone lip where the road ends. The char hold in the upper water over the lice and the burbot lie below them on the bottom."
+    stock-per-day 70
+    named-fish "The Silver Char"
+    catch "Intake Char" weight=560 min-proficiency=0
+    catch "Intake Burbot" weight=439 min-proficiency=450
+    catch "The Silver Char" weight=1 min-proficiency=950 from-hour=18 to-hour=23 weather="snow" bait="Water Louse Bait"
+}
+
+battle {
+
+    cue "pale-bream-lips-the-midge-in-the-steam"
+    status "work-the-pale-bream-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-pale-bream-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="pale-bream-lips-the-midge-in-the-steam" specificity=1
+        telegraph at=12 cue="pale-bream-lips-the-midge-in-the-steam" specificity=2
+        telegraph at=24 cue="pale-bream-lips-the-midge-in-the-steam" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-pale-bream-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "pale-bream-runs-for-the-iron-stakes"
+    status "work-the-pale-bream-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-pale-bream-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="pale-bream-runs-for-the-iron-stakes" specificity=1
+        telegraph at=12 cue="pale-bream-runs-for-the-iron-stakes" specificity=2
+        telegraph at=24 cue="pale-bream-runs-for-the-iron-stakes" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-pale-bream-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "pale-bream-rolls-white-at-the-adit-mouth"
+    status "work-the-pale-bream-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-pale-bream-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="pale-bream-rolls-white-at-the-adit-mouth" specificity=1
+        telegraph at=12 cue="pale-bream-rolls-white-at-the-adit-mouth" specificity=2
+        telegraph at=24 cue="pale-bream-rolls-white-at-the-adit-mouth" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-pale-bream-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-pale-bream" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-pale-bream-phase-1"
+        ability "work-the-pale-bream-phase-2"
+        ability "work-the-pale-bream-phase-3"
+    }
+    work-bout "work-the-pale-bream" kind="line" title="The Pale Bream" worker="work-worker" challenge="work-the-pale-bream" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Pale Bream" {
+        grades 30 50 70 90
+        phase "the bream lipping the midge in the steam" ability="work-the-pale-bream-phase-1" response="work-give-line" cue="pale-bream-lips-the-midge-in-the-steam" mishap="work-the-pale-bream-line-fouled"
+        phase "the bream running for the iron stakes" ability="work-the-pale-bream-phase-2" response="work-turn-the-fish" cue="pale-bream-runs-for-the-iron-stakes" mishap="work-the-pale-bream-line-snagged"
+        phase "the bream rolling white at the mouth of the adit" ability="work-the-pale-bream-phase-3" response="work-strike" cue="pale-bream-rolls-white-at-the-adit-mouth" mishap="work-the-pale-bream-hook-slipped"
+    }
+
+    cue "silver-char-mouths-the-louse-in-the-black-water"
+    status "work-the-silver-char-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-silver-char-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="silver-char-mouths-the-louse-in-the-black-water" specificity=1
+        telegraph at=12 cue="silver-char-mouths-the-louse-in-the-black-water" specificity=2
+        telegraph at=24 cue="silver-char-mouths-the-louse-in-the-black-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-silver-char-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "silver-char-sounds-under-the-lode"
+    status "work-the-silver-char-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-silver-char-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="silver-char-sounds-under-the-lode" specificity=1
+        telegraph at=12 cue="silver-char-sounds-under-the-lode" specificity=2
+        telegraph at=24 cue="silver-char-sounds-under-the-lode" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-silver-char-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "silver-char-flashes-at-the-snow-line"
+    status "work-the-silver-char-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-silver-char-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="silver-char-flashes-at-the-snow-line" specificity=1
+        telegraph at=12 cue="silver-char-flashes-at-the-snow-line" specificity=2
+        telegraph at=24 cue="silver-char-flashes-at-the-snow-line" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-silver-char-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-silver-char" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-silver-char-phase-1"
+        ability "work-the-silver-char-phase-2"
+        ability "work-the-silver-char-phase-3"
+    }
+    work-bout "work-the-silver-char" kind="line" title="The Silver Char" worker="work-worker" challenge="work-the-silver-char" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Silver Char" {
+        grades 30 50 70 90
+        phase "the char mouthing the louse in the black water" ability="work-the-silver-char-phase-1" response="work-give-line" cue="silver-char-mouths-the-louse-in-the-black-water" mishap="work-the-silver-char-line-fouled"
+        phase "the char sounding under the lode" ability="work-the-silver-char-phase-2" response="work-turn-the-fish" cue="silver-char-sounds-under-the-lode" mishap="work-the-silver-char-line-snagged"
+        phase "the char flashing at the snow line" ability="work-the-silver-char-phase-3" response="work-strike" cue="silver-char-flashes-at-the-snow-line" mishap="work-the-silver-char-hook-slipped"
+    }
+
+}

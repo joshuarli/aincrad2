@@ -1,0 +1,109 @@
+pack "world"
+
+dwelling "The Rope Team Loft" {
+    location "Coral"
+    rung "let-room"
+    rent-weekly 24100
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A loft above the shed where haul-ropes hang drying, a bench under the gable window and the three hundred paces of rollers running away below to the Second Lake."
+    drawback "The rope team goes out at every boat that comes up, and the shouts of the count carry through the boards at any hour of the night."
+}
+
+dwelling "The Rib Berth" {
+    location "Coral"
+    rung "let-room"
+    rent-weekly 32400
+    beds 2
+    comfort 4
+    feature "view"
+    furnish-slots 4
+    describe "A berth between two ribs of the Stuck Hull, with the turned bottom of the barge for a ceiling and a window cut in the planking that looks along the jetty to the island."
+    drawback "The hull ticks as it dries in the wind off the First Lake, and in a gale the whole house sways on its crest."
+}
+
+dwelling "The Rack End House" {
+    location "Coral"
+    rung "lease"
+    rent-weekly 163000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "The house at the end of the Carry, beside the rack where the town hangs a fish for every boat hauled, with a hearth that burns driftwood under a hood of clay, a smoking rack across the roof-tree and a bench along the south wall."
+    drawback "The rack is stripped by gulls from first light, and the quarrel over each fish comes in at the shutters."
+}
+
+dwelling "The Esker House" {
+    location "Coral"
+    rung "deed"
+    price 14559000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The house on the crest of the esker above the town, built of windfall pine on sand, with a cellar dug into the gravel where the cold of the First Lake's springs comes through, a kitchen with a clay hood and a bench under the north window that looks over the water to the island."
+    drawback "The sand of the crest creeps into every sill, and the pines overhead drop their needles on the roof in every wind."
+}
+
+dwelling "The Slag Beach Room" {
+    location "Smokefall"
+    rung "let-room"
+    rent-weekly 22600
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A room built into the lee of a smokehouse wall at the head of the slag beach, warm from the flue behind the plaster and with a bench under the window for mending nets."
+    drawback "The ore boats land at dawn, and the whole beach clinks and rattles as the slag is raked."
+}
+
+dwelling "The Alder Shed House" {
+    location "Smokefall"
+    rung "lease"
+    rent-weekly 148000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    furnish-slots 6
+    describe "A smokehouse turned into a dwelling, with the half-open roof left as it was and a pitched board across the draught, a rack of alder poles over the hearth and a kitchen that uses the smoke of the stack."
+    drawback "The smoke stands in the house from the first fire of the week to the last, and nothing in it is ever clear of the smell of alder."
+}
+
+dwelling "The Twine Loft" {
+    location "Lostnet"
+    rung "let-room"
+    rent-weekly 20900
+    beds 1
+    comfort 2
+    feature "loom"
+    furnish-slots 3
+    describe "A loft over a net-maker's floor with a loom frame against the gable, hemp twine hanging in hanks from the beams and the brown smell of alder-bark tan in every board."
+    drawback "The net-makers work from first light, and the knotting is a tapping that comes up through the floor all day."
+}
+
+dwelling "The Diver's House" {
+    location "Lostnet"
+    rung "lease"
+    rent-weekly 134000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    feature "garden"
+    furnish-slots 6
+    describe "The house at the head of the plank path to the Last Bay, with weighted ropes coiled by the door, a kitchen where the diver's blue hands are warmed after the bay, a cellar cut into the gravel and a plot behind the house."
+    drawback "The low-water divers are hauled up at all hours of the summer, and the house takes in their cold and their coughing."
+}

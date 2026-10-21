@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Nuptial Queen. A winged queen, heavy with fat, that waits in a cleared plaza for the flight and runs for the rim and the open air when anything comes near. Her fat is what the stratum fries.
+
+world {
+    monster "Nuptial Queen" {
+        level 54
+        col-min 150400
+        col-max 165000
+        drop "Queen Wing Membrane" chance=620 quantity=1
+        drop "Queen Wing Vein" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "nuptial-queen-wings-whirring-up"
+    cue "nuptial-queen-turning-toward-the-lip"
+    cue "nuptial-queen-body-swinging-round"
+
+    // The queen turns away from whatever is near her and goes for the rim at a heavy run with her wings whirring, and she is quicker than she looks.
+    ability "nuptial-queen-rim-run" tags="melee utility edged natural" {
+        intent "defense"
+        phases startup=12 resolve=1 recovery=14
+        cost stamina=4
+        effect "apply-status" "hasted" ticks=80 who="actor"
+        telegraph at=0 cue="nuptial-queen-wings-whirring-up" specificity=2
+        telegraph at=6 cue="nuptial-queen-turning-toward-the-lip" specificity=3
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // A swing of the whole fat body against whoever has cut her off, a push and not a blow.
+    ability "nuptial-queen-fat-barge" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=32
+            }
+        }
+        telegraph at=0 cue="nuptial-queen-body-swinging-round" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "nuptial-queen-mandibles" slot="jaws" natural=#true {
+        weapon family="mandible-grind" power=4 channel="slash" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "nuptial-queen-rim-run"
+        grants "nuptial-queen-fat-barge"
+    }
+
+    equipment "nuptial-queen-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // She does not fight; she runs for the lip and flies if she reaches it, so the party that would have her must be between her and the rim. Cornered she barges and nips. The wing that comes off whole is one broken before she has reached the air.
+    species "nuptial-queen" body="insect" doctrine="sentinel" bulk=140 tags="insect elite" mirrors-monster="Nuptial Queen" {
+        attribute "might" 10
+        attribute "agility" 14
+        attribute "endurance" 14
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "nuptial-queen-mandibles"
+        natural "nuptial-queen-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "nuptial-queen-wings-whirring-up" "the wings of the queen whirring up on her back"
+    term "cue" "nuptial-queen-turning-toward-the-lip" "the queen turning toward the open rim"
+    term "cue" "nuptial-queen-body-swinging-round" "the heavy body swinging round on its legs"
+    term "ability" "nuptial-queen-rim-run" "rim run"
+    term "ability" "nuptial-queen-fat-barge" "fat barge"
+    term "equipment" "nuptial-queen-mandibles" "mandibles"
+    term "species" "nuptial-queen" "nuptial queen" plural="nuptial queens"
+}

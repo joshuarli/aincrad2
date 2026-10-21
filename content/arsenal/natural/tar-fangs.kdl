@@ -1,0 +1,35 @@
+// Imported from content cards.
+// The tar fangs, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // The ordinary teeth of a wolf, carried on legs and flanks that are black with kiln tar: whatever the wolf touches, it leaves tarred.
+    family "tar-fangs" {
+        ability "tarred-snap"
+    }
+
+    // The wolf's black-legged rush and snap, with the tar of the kiln pit smeared off its legs onto whoever it passes.
+    ability "tarred-snap" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "tarred" ticks=60
+            }
+        }
+    }
+}
+
+text {
+    term "family" "tar-fangs" "tar fangs"
+    term "ability" "tarred-snap" "tar-black snap"
+    verbs "tar-fangs" family="tar-fangs" {
+        tier 0 "pricked" "grazed"
+        tier 1 "snapped at" "tore at" "worried"
+        tier 2 "snapped at" "tore at" "worried"
+        tier 3 "snapped at" "tore at" "worried"
+        finisher "ran through" "felled"
+    }
+}

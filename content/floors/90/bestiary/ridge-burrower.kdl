@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Ridge Burrower. A grey-pink clay worm, banded and as thick as an arm, that follows the soft heart of a ridge. It hollows the foot of a crest until a slab falls on whoever is crossing there, then bites once from the cut face before working back in.
+
+world {
+    monster "Ridge Burrower" {
+        level 95
+        col-min 900000
+        col-max 947112
+        drop "Ridge Burrower Mouth Plate" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "ridge-burrower-dust-thread"
+    cue "ridge-burrower-dust-thickens"
+    cue "ridge-burrower-cut-face-opens"
+    cue "ridge-burrower-mouth-plate"
+
+    // The worm empties the softened crest's foot and the top skin breaks into a slab, falling on fighters on the ridge or beneath its face.
+    ability "ridge-burrower-crest-slab" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=20 resolve=3 recovery=36
+        cost stamina=18
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=32
+                effect "apply-status" "dust-choked" ticks=40
+            }
+        }
+        telegraph at=0 cue="ridge-burrower-dust-thread" specificity=1
+        telegraph at=12 cue="ridge-burrower-dust-thickens" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // Exposed in the cut, the burrower snaps once before slipping back into the ridge.
+    ability "ridge-burrower-cut-face-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=1 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=24
+            }
+        }
+        telegraph at=0 cue="ridge-burrower-cut-face-opens" specificity=2
+        telegraph at=10 cue="ridge-burrower-mouth-plate" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "ridge-burrower-maw" slot="jaws" natural=#true {
+        weapon family="worm-maw" power=6 channel="pierce" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "ridge-burrower-crest-slab"
+        grants "ridge-burrower-cut-face-bite"
+    }
+
+    equipment "ridge-burrower-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+
+    // A fine thread of dust starts down the ridge face and thickens for a count before the slab goes. A fighter on the crest or beneath it is in the fall; the gully floor between ridges is clear.
+    species "ridge-burrower" body="burrower" doctrine="lurk" bulk=900 tags="burrower ambusher" mirrors-monster="Ridge Burrower" {
+        attribute "might" 16
+        attribute "agility" 8
+        attribute "endurance" 17
+        attribute "perception" 15
+        attribute "experience" 19
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "ridge-burrower-maw"
+        natural "ridge-burrower-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "ridge-burrower-dust-thread" "a fine thread of dust running down from the crest"
+    term "cue" "ridge-burrower-dust-thickens" "the dust thread thickening into a stripe down the face"
+    term "cue" "ridge-burrower-cut-face-opens" "the newly fallen slab exposing a banded grey-pink worm"
+    term "cue" "ridge-burrower-mouth-plate" "the worm's pale mouth plate turning toward the party"
+    term "ability" "ridge-burrower-crest-slab" "crest slab fall"
+    term "ability" "ridge-burrower-cut-face-bite" "cut-face bite"
+    term "equipment" "ridge-burrower-maw" "maw"
+    term "species" "ridge-burrower" "ridge burrower" plural="ridge burrowers"
+}

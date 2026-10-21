@@ -58,12 +58,12 @@ early cues and differ late can be mistaken for one another; that is where knowin
 technique pays. The world pack names the type too, under the family's name: every world
 weapon says which type it is, and an aptitude is for one.
 
-```kdl path=arsenal/flail.kdl
-// The flail: slow to start, hard to stop with a guard, and it wraps round a shield.
+```kdl path=arsenal/fetter-maul.kdl
+// The fetter maul: slow to start, hard to stop with a guard, and it wraps round a shield.
 
 world {
-    weapon-type "flail" {
-        title "Flail"
+    weapon-type "fetter-maul" {
+        title "Fetter Maul"
     }
 }
 
@@ -71,12 +71,12 @@ battle {
     cue "chain-gathering"
     cue "head-circling"
 
-    family "flail" {
-        ability "flail-swing"
-        ability "flail-wrap"
+    family "fetter-maul" {
+        ability "fetter-swing"
+        ability "fetter-wrap"
     }
 
-    ability "flail-swing" tags="melee basic blunt" {
+    ability "fetter-swing" tags="melee basic blunt" {
         intent "damage" "single"
         phases startup=12 resolve=2 recovery=20
         cost stamina=7
@@ -86,7 +86,7 @@ battle {
     }
 
     // The chain goes over the top of a guard: what it costs in time it gets back in poise.
-    ability "flail-wrap" tags="melee skill blunt" {
+    ability "fetter-wrap" tags="melee skill blunt" {
         intent "damage" "single"
         phases startup=18 resolve=2 recovery=28
         cost stamina=15
@@ -102,19 +102,19 @@ battle {
         proficiency 300
     }
 
-    equipment "flail" slot="main-hand" integrity=120 encumbrance=8 {
-        weapon family="flail" power=15 channel="blunt" penetration=150 reach=0 hands=1 block=3
+    equipment "fetter-maul" slot="main-hand" integrity=120 encumbrance=8 {
+        weapon family="fetter-maul" power=15 channel="blunt" penetration=150 reach=0 hands=1 block=3
     }
 }
 
 text {
-    term "family" "flail" "flail"
-    term "equipment" "flail" "flail"
-    term "ability" "flail-swing" "swing of the flail"
-    term "ability" "flail-wrap" "wrapping blow" known="Chain Wrap"
+    term "family" "fetter-maul" "fetter maul"
+    term "equipment" "fetter-maul" "fetter maul"
+    term "ability" "fetter-swing" "swing of the maul"
+    term "ability" "fetter-wrap" "wrapping blow" known="Chain Wrap"
     term "cue" "chain-gathering" "the chain gathered short"
-    term "cue" "head-circling" "the flail's head going round"
-    verbs "flail" family="flail" channel="blunt" {
+    term "cue" "head-circling" "the maul's head going round on its chain"
+    verbs "fetter-maul" family="fetter-maul" channel="blunt" {
         tier 0 "clipped" "glanced off"
         tier 1 "struck" "clouted" "caught"
         tier 2 "smashed into" "hammered" "wrapped round and struck"
@@ -134,14 +134,14 @@ The world owns the item (cost, upgrades); the battle pack says what it is in a f
 `mirrors-item`; the narration pack says what it is called. `check-bridge` fails if a world
 weapon or armor has no counterpart.
 
-```kdl path=floors/1/wardens-flail.kdl
-// A flail the town watch carries: a named piece of the plain kind.
+```kdl path=floors/1/wardens-fetter-maul.kdl
+// A fetter maul the town watch carries: a named piece of the plain kind.
 
 world {
-    item "Warden's Flail" {
+    item "Warden's Fetter Maul" {
         rarity "uncommon"
         kind "weapon"
-        weapon-type "flail"
+        weapon-type "fetter-maul"
         attack 30
         per-plus 4
         max-plus 6
@@ -152,13 +152,13 @@ world {
 }
 
 battle {
-    equipment "wardens-flail" slot="main-hand" integrity=120 encumbrance=8 mirrors-item="Warden's Flail" {
-        weapon family="flail" power=16 channel="blunt" penetration=150 reach=0 hands=1 block=3
+    equipment "wardens-fetter-maul" slot="main-hand" integrity=120 encumbrance=8 mirrors-item="Warden's Fetter Maul" {
+        weapon family="fetter-maul" power=16 channel="blunt" penetration=150 reach=0 hands=1 block=3
     }
 }
 
 text {
-    term "equipment" "wardens-flail" "Warden's Flail"
+    term "equipment" "wardens-fetter-maul" "Warden's Fetter Maul"
 }
 ```
 
@@ -173,22 +173,22 @@ mounted on a slot its body has; a natural weapon names a `family`, which grants 
 exactly as a sword does. A status only this creature causes and a doctrine only it fights
 by live in its file too.
 
-```kdl path=floors/1/bestiary/marsh-toad.kdl
-// Marsh toad: sits still until something is in reach of its tongue, then does not let go.
+```kdl path=floors/1/bestiary/hollow-chameleon.kdl
+// Hollow chameleon: sits still until something is in reach of its tongue, then does not let go.
 
 world {
-    item "Toad Skin" {
+    item "Chameleon Skin" {
         rarity "common"
         kind "material"
         buy-price 24
         sell-price 6
     }
 
-    monster "Marsh Toad" {
+    monster "Hollow Chameleon" {
         level 4
         col-min 12
         col-max 24
-        drop "Toad Skin" chance=600 quantity=1
+        drop "Chameleon Skin" chance=600 quantity=1
     }
 }
 
@@ -196,12 +196,12 @@ battle {
     cue "throat-swelling"
     cue "mouth-gaping"
 
-    family "toad-tongue" {
-        ability "tongue-lash"
-        ability "toad-gulp"
+    family "chameleon-tongue" {
+        ability "snare-lash"
+        ability "chameleon-gulp"
     }
 
-    ability "tongue-lash" tags="melee basic natural" {
+    ability "snare-lash" tags="melee basic natural" {
         intent "damage" "single"
         phases startup=8 resolve=2 recovery=18
         cost stamina=5
@@ -209,13 +209,13 @@ battle {
         selector "enemy"
         effect "damage" scale=1000 {
             on-hit {
-                effect "apply-status" "mired" ticks=40
+                effect "apply-status" "gummed" ticks=40
             }
         }
     }
 
     // Its one heavy thing: slow, plain to see, and worth getting out of the way of.
-    ability "toad-gulp" tags="melee heavy natural" {
+    ability "chameleon-gulp" tags="melee heavy natural" {
         intent "damage" "single"
         phases startup=24 resolve=2 recovery=34
         cost stamina=12
@@ -228,26 +228,26 @@ battle {
     }
 
     // Stuck with it: slower to get clear, easier to hit.
-    status "mired" tags="mire" {
+    status "gummed" tags="gum" {
         duration 40
-        modifier stat="fleet" kind="permille" amount=-300 category="mire"
-        modifier stat="evasion" kind="permille" amount=-100 category="mire"
+        modifier stat="fleet" kind="permille" amount=-300 category="gum"
+        modifier stat="evasion" kind="permille" amount=-100 category="gum"
     }
 
-    equipment "toad-tongue" slot="jaws" natural=#true {
-        weapon family="toad-tongue" power=4 channel="blunt" hands=0
+    equipment "chameleon-tongue" slot="jaws" natural=#true {
+        weapon family="chameleon-tongue" power=4 channel="blunt" hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
     // Holds its ground and lets them come; the gulp for whoever it has already caught.
-    doctrine "toad-lurk" {
-        rule do="toad-gulp" target="highest(threat)" when="in-range(engaged)"
+    doctrine "perch-wait" {
+        rule do="chameleon-gulp" target="highest(threat)" when="in-range(engaged)"
         rule do="tag:basic" target="nearest"
         utility damage=1000 defense=200 idle=50
         boldness 700
     }
 
-    species "marsh-toad" body="quadruped" doctrine="toad-lurk" bulk=600 tags="beast" mirrors-monster="Marsh Toad" {
+    species "hollow-chameleon" body="quadruped" doctrine="perch-wait" bulk=600 tags="beast" mirrors-monster="Hollow Chameleon" {
         attribute "might" 8
         attribute "agility" 8
         attribute "endurance" 5
@@ -255,21 +255,21 @@ battle {
         attribute "experience" 4
         attribute "will" 7
         gauges "blood" "stamina" "shock" "poise"
-        natural "toad-tongue"
+        natural "chameleon-tongue"
         ability "advance"
     }
 }
 
 text {
-    term "species" "marsh-toad" "marsh toad"
-    term "family" "toad-tongue" "tongue"
-    term "equipment" "toad-tongue" "tongue"
-    term "ability" "tongue-lash" "lash of the tongue"
-    term "ability" "toad-gulp" "gulp"
+    term "species" "hollow-chameleon" "hollow chameleon"
+    term "family" "chameleon-tongue" "tongue"
+    term "equipment" "chameleon-tongue" "tongue"
+    term "ability" "snare-lash" "lash of the tongue"
+    term "ability" "chameleon-gulp" "gulp"
     term "cue" "throat-swelling" "a throat swelling"
     term "cue" "mouth-gaping" "a mouth gaping wide"
-    term "status" "mired" "stuck fast"
-    verbs "toad" family="toad-tongue" {
+    term "status" "gummed" "stuck fast"
+    verbs "chameleon" family="chameleon-tongue" {
         tier 0 "flicked" "brushed"
         tier 1 "lashed" "slapped" "caught"
         tier 2 "wrapped" "yanked" "slammed into"
@@ -278,7 +278,7 @@ text {
     }
 
     // A status is told as what was seen, not as a label.
-    phrase "status-applied" when="status=mired" {
+    phrase "status-applied" when="status=gummed" {
         text "{actor} could not pull free of it."
         text "The tongue stuck where it struck, and {actor} with it."
     }
@@ -286,24 +286,24 @@ text {
     // A story shape: what a moment means, said once, from what came before it.
     storylet "caught-then-gulped" kind="observe" {
         anchor on="attack-resolved" where="landed" tagged="heavy"
-        role "toad" from="event-actor"
+        role "chameleon" from="event-actor"
         role "caught" from="event-target"
-        require "tagged" of="toad" tag="beast"
-        require "different-side" a="toad" b="caught"
-        before ticks=60 kind="status-applied" tagged="mire" on="caught"
+        require "tagged" of="chameleon" tag="beast"
+        require "different-side" a="chameleon" b="caught"
+        before ticks=60 kind="status-applied" tagged="gum" on="caught"
         weight 650
         present "caught-then-gulped"
     }
     phrase "caught-then-gulped" {
-        text "{caught} had been held where the blow would land, and {toad} had only to wait for it."
-        text "That was what the tongue was for. {caught} was still stuck when the rest of {toad} arrived."
+        text "{caught} had been held where the blow would land, and {chameleon} had only to wait for it."
+        text "That was what the tongue was for. {caught} was still stuck when the rest of {chameleon} arrived."
     }
 }
 ```
 
-To meet it in the world, add a `group "Marsh Toad" count=1 weight=20` line to an
+To meet it in the world, add a `group "Hollow Chameleon" count=1 weight=20` line to an
 `encounter-table` in the floor's `world.kdl`. To see how it fights first, write a scenario
-under `tests/battle/scenarios/` (`combatant "t" species="marsh-toad"`) and sweep it. Start
+under `tests/battle/scenarios/` (`combatant "t" species="hollow-chameleon"`) and sweep it. Start
 from the numbers of the nearest existing creature of the floor, then tune against a party
 of its level until it is a fight people usually win and sometimes do not.
 
@@ -337,6 +337,55 @@ Each is shown in the creature above; the rules for each:
   miss it; at `promote-threshold` (`content/rules/text/settings.kdl`) and above it reaches
   a life story. Fixtures that craft a log and check a storylet's cast are in
   `crates/battlelab/src/storylet_tests.rs`.
+
+## Writing moves a doctrine can use
+
+A doctrine fires a move only if one of its rules names it, so a move the doctrine cannot
+reach is dead weight. Each point below is what the engine does with the shipped doctrines
+(`content/rules/battle/doctrines.kdl`, `crates/battle/src/decide.rs`).
+
+- **A rule picks one move.** `tag:<tag>` takes, among the moves legal now that carry the tag,
+  the one the weapon in hand grants, then the lowest ability id. A second move with the same
+  tag is never reached by that rule, and a rule whose move has no legal target is skipped, not
+  passed to the next move of the tag.
+- **A move's kind is its tag.** The import tags a creature's move with its kind: `basic`,
+  `skill`, `heavy`, `area`, `counter` (a defensive move), `movement` (mobility) or `utility`,
+  and `aimed` for a basic move that can be placed and is not the weapon's plain attack. The
+  shipped doctrines name `basic`, `skill`, `heavy`, `area` and (`opportunist`) `aimed`, beside
+  the tags of a weapon type's own moves. None names `counter`, `movement` or `utility`.
+- **So some kinds do not fire.** A defensive, mobility or utility move of an ordinary creature
+  can be thrown only by the `utility` weights, which are read only when no rule fires. Every
+  shipped doctrine ends in a rule that fires whenever it is reached (`tag:basic`, or `watch` or
+  `wait` after a conditional one), so in practice such a move is never thrown. Give a creature
+  one only under a doctrine written for it.
+- **Heavy and area need the right doctrine.** `tag:heavy` appears in `mob`, `lurk`, `herd` and
+  `carrion`, and `tag:area` in `lurk` alone. Under `bold`, `skilled`, `cautious`, `wolf-pack`,
+  `vanguard`, `captain` and the rest no rule names a heavy move, so by the same reasoning it is
+  not thrown. `tag:skill` is in `bold` (only below 40% vitality), `opportunist`, `skilled`,
+  `honorable`, `duelist`, `lurk`, `herd` and `carrion`; `cautious`, `wolf-pack`, `vanguard`,
+  `captain`, `support`, `medic` and `mob` never throw a skill. Choose the doctrine for the moves
+  the creature has, or the moves for the doctrine.
+- **A weapon family's moves come before a creature's own.** Whatever weapon a creature fights
+  with grants every move of its family (`family` in `arsenal/`), natural weapon or not, and a
+  `tag:` rule takes the lowest ability id among the legal moves with the tag. The ids of the
+  families in `arsenal/` are written before any floor's, so a creature with a natural horn that
+  also has its own heavy move throws the horn's `horn-charge` whenever it is ready and its own
+  only while that one cools down; the same holds for `skill`, `area` and `basic`. A weapon held
+  in the hand goes before every natural one, whatever the ids. The import of a floor above the
+  tenth names each such move in its notes (`comes out second under the doctrine`); a boss is not
+  affected, because its phase doctrines name its moves by id. To make a signature move the one
+  that fires, give the creature a weapon type of its own whose moves it is, or give the move a
+  kind that the family has none of and the doctrine names.
+- **A boss phase lists its moves by damage, highest first.** The import writes one rule for
+  each move of the phase that is not basic or defensive, with no `when`, then `tag:basic`. The
+  first rule whose move is legal fires every time, so a move with a `cooldown` of 0 and the
+  highest damage of its phase is thrown whenever its stamina and range allow, and every move
+  below it, and the plain blow, are hidden. Give each move of a phase except the last a cooldown;
+  the import gives a natural heavy move with none 400 ticks and a natural area move 300, and
+  says so. A defensive move of a boss is never listed, so it can fire only by the `utility`
+  weights.
+- **A phase may change its ground.** Set `ground="soft"` to add soft footing or `ground="dim"`
+  to dim the arena. A later phase without a ground clears the preceding phase's ground.
 
 ## When a fight changed and you did not mean it
 

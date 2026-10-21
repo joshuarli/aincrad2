@@ -1,0 +1,744 @@
+{
+ "part": "floor-29-places",
+ "cards": [
+  {
+   "card": "level",
+   "id": "tick-stair",
+   "name": "Tick Stair",
+   "floor": 29,
+   "labyrinth": "tick-stair",
+   "order": 1,
+   "level_min": 32,
+   "level_max": 33,
+   "stair_difficulty": 520,
+   "barred_by": "black-pool-leech",
+   "describe": "The flooded first stair of the tower, black water to the ankle with spruce needles afloat on it and, over every doorway, a lintel hung with ticks swollen to the size of a pea; one lintel is bare, with a draught coming down it colder than the rest.",
+   "ground": [
+    "dark",
+    "deep-water"
+   ],
+   "encounters": [
+    {
+     "monster": "spruce-tick",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 40
+    },
+    {
+     "monster": "mire-leech",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "pitcher-clump",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 30
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [
+    "tick-stair-bare-lintel-box"
+   ],
+   "holds": "The way on is the bare lintel with the cold draught, and the doorway under it goes up."
+  },
+  {
+   "card": "level",
+   "id": "plank-gallery",
+   "name": "Plank Gallery",
+   "floor": 29,
+   "labyrinth": "tick-stair",
+   "order": 2,
+   "level_min": 32,
+   "level_max": 33,
+   "stair_difficulty": 560,
+   "barred_by": null,
+   "describe": "A long gallery floored with planks over standing water, red-brown tamarack and grey rotted spruce laid together, with a pitcher clump in a wet corner; the red planks hold and the grey ones do not.",
+   "ground": [
+    "narrow",
+    "loose-footing"
+   ],
+   "encounters": [
+    {
+     "monster": "pitcher-clump",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "raft-spider",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "hummock-peeper",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 20
+    },
+    {
+     "monster": "spruce-marten",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [
+    "plank-gallery-red-plank-box"
+   ],
+   "holds": "The way on is the line of red planks, which leads to the stair at the far end of the gallery."
+  },
+  {
+   "card": "level",
+   "id": "ice-stair",
+   "name": "Ice Stair",
+   "floor": 29,
+   "labyrinth": "tick-stair",
+   "order": 3,
+   "level_min": 32,
+   "level_max": 33,
+   "stair_difficulty": 600,
+   "barred_by": null,
+   "describe": "A dry cold stair with ice on the landings in the middle of summer, hoof prints in the rime and a skin of snow in every corner, and in one corner drift a small white animal that has come down a stair it does not know.",
+   "ground": [
+    "narrow",
+    "heights"
+   ],
+   "encounters": [
+    {
+     "monster": "bog-lynx",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 30
+    },
+    {
+     "monster": "spruce-marten",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "hungry-bear",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    },
+    {
+     "monster": "trap-lynx",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [],
+   "holds": "The way on is the flight that carries the hoof prints end to end, and the way up is the way they came down."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "boardwalks-end",
+   "ground": [
+    "open",
+    "heights"
+   ],
+   "note": "The last board hangs out over the water and the rim is a hand beyond it, so that a fighter knocked back along the way goes off the end of the planks and into the last pool."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "dropped-pack",
+   "ground": [
+    "wooded",
+    "overlooked"
+   ],
+   "note": "The spruce close over the planks until their crowns touch, so that anything on a limb has the whole bend under it, and the planks are one board wide and a hand off the water."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "pickers-hand",
+   "ground": [
+    "open",
+    "loose-footing"
+   ],
+   "note": "The cane is waist-high and hides whatever lies in it, and the sphagnum between the crowns gives to the knee, so that off the dry ground a fighter cannot plant his feet."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "loud-planks",
+   "ground": [
+    "narrow",
+    "deep-water"
+   ],
+   "note": "The planks are one board wide with a pool on either hand, and the din of the frogs drowns every footfall and every call."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "wide-water",
+   "ground": [
+    "open",
+    "deep-water"
+   ],
+   "note": "The causeway of stacked planks is a plank's width over deep water with nothing at its edge to hold, and the open skin of the pool lies in front of it."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "the-black-pool",
+   "ground": [
+    "dark",
+    "deep-water"
+   ],
+   "note": "The spur is a single plank's width over black water with no floor under it, in a stand of drowned trees so dim and still that the beards hang without moving."
+  },
+  {
+   "card": "creature-kinds",
+   "floor": 29,
+   "of": [
+    {
+     "creature": "mire-leech",
+     "kinds": [
+      "serpent"
+     ]
+    },
+    {
+     "creature": "blackfly-cloud",
+     "kinds": [
+      "swarm"
+     ]
+    },
+    {
+     "creature": "bull-fly",
+     "kinds": [
+      "insect"
+     ]
+    },
+    {
+     "creature": "spruce-tick",
+     "kinds": [
+      "spider"
+     ]
+    },
+    {
+     "creature": "hungry-bear",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "berry-bear",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "bog-lynx",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "trap-lynx",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "spruce-marten",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "plank-moose",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "hummock-peeper",
+     "kinds": [
+      "amphibian"
+     ]
+    },
+    {
+     "creature": "pitcher-clump",
+     "kinds": [
+      "plant"
+     ]
+    },
+    {
+     "creature": "raft-spider",
+     "kinds": [
+      "spider"
+     ]
+    },
+    {
+     "creature": "black-pool-leech",
+     "kinds": [
+      "serpent"
+     ]
+    },
+    {
+     "creature": "thatchback-the-mire-bear",
+     "kinds": [
+      "beast"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "remedy",
+   "id": "lichen-pack",
+   "name": "Lichen Pack",
+   "floor": 29,
+   "rarity": "common",
+   "kind": "bandage",
+   "describe": "Beard lichen from the spruce, washed in the muskeg water and packed into a wound under a strip of moose-hide, the way Cartfast has dressed a cut since before it had a name. It stops bleeding and does nothing for a poison or a break.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "bleeding",
+   "gives": null,
+   "lasts_ticks": null,
+   "price": 9580,
+   "sold_by": [
+    "cartfast-apothecary"
+   ],
+   "making": {
+    "craft": "tailoring",
+    "station": "loom",
+    "difficulty": 372,
+    "minutes": 50,
+    "makes_qty": 2,
+    "ingredients": [],
+    "fuel": [
+     {
+      "stock": "hide",
+      "amount": 3
+     },
+     {
+      "stock": "fibre",
+      "amount": 4
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "cranberry-steep",
+   "name": "Cranberry Steep",
+   "floor": 29,
+   "rarity": "common",
+   "kind": "slow-draught",
+   "describe": "Muskeg cranberries and a handful of fireweed leaf simmered in sour water until the pot sets, ladled out to a carrier come in off the night crossing with his feet in a bucket of hot water. It mends a body slowly after a long fall and leaves poison and open wounds to other remedies.",
+   "heals": 2210,
+   "over_ticks": 2400,
+   "treats": null,
+   "gives": null,
+   "lasts_ticks": null,
+   "price": 9150,
+   "sold_by": [
+    "cartfast-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "kitchen",
+    "difficulty": 410,
+    "minutes": 90,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": null,
+      "group": "fruit",
+      "qty": 1
+     },
+     {
+      "id": null,
+      "group": "greens",
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "wood",
+      "amount": 1
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "gum-and-fat-salve",
+   "name": "Gum and Fat Salve",
+   "floor": 29,
+   "rarity": "common",
+   "kind": "antidote",
+   "describe": "Spruce gum worked into rendered fat over a slow fire and spread on a bite gone bad, the carriers' salve for a spider's bite and the sting of a fly. It ends the poisoning; it will not close a cut.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "poisoned",
+   "gives": null,
+   "lasts_ticks": 600,
+   "price": 17400,
+   "sold_by": [
+    "cartfast-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "still",
+    "difficulty": 440,
+    "minutes": 65,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": null,
+      "group": "spice",
+      "qty": 2
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "wood",
+      "amount": 1
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "pole-bearers-tonic",
+   "name": "Pole-Bearer's Tonic",
+   "floor": 29,
+   "rarity": "common",
+   "kind": "tonic",
+   "describe": "Fireweed leaf and cloudberry steeped in hot water and drunk standing, the last cup before the night crossing. It sets a carrier's feet and clears the winded breath after a hard stretch, and it does not heal him.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "winded",
+   "gives": "braced",
+   "lasts_ticks": 600,
+   "price": 21400,
+   "sold_by": [
+    "cartfast-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "kitchen",
+    "difficulty": 480,
+    "minutes": 70,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": null,
+      "group": "greens",
+      "qty": 1
+     },
+     {
+      "id": null,
+      "group": "fruit",
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "wood",
+      "amount": 1
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "field-tool",
+   "id": "smudge-tin",
+   "name": "Smudge Tin",
+   "floor": 29,
+   "rarity": "common",
+   "kind": "smoke-pot",
+   "describe": "Rotten spruce punk packed in a flat tin with a coal laid on it, the thing every house in Cartfast keeps by its door in the fly months. Where it lands it smoulders for hours in a thick grey smoke, and whatever stands in the smoke has water running from its eyes.",
+   "puts": "smoke-blind",
+   "lasts_ticks": 450,
+   "price": 9330,
+   "sold_by": [
+    "cartfast-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "kitchen",
+    "difficulty": 380,
+    "minutes": 40,
+    "makes_qty": 2,
+    "ingredients": [],
+    "fuel": [
+     {
+      "stock": "wood",
+      "amount": 5
+     }
+    ],
+    "parts": [
+     {
+      "id": "pot",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  {
+   "card": "field-tool",
+   "id": "coal-tin",
+   "name": "Coal Tin",
+   "floor": 29,
+   "rarity": "common",
+   "kind": "fire-flask",
+   "describe": "A tin of dry punk and pitch with a live coal shut inside it, that a carrier throws at what holds the planks; it flares where it lands and burns what it lands on.",
+   "puts": "burning",
+   "lasts_ticks": 120,
+   "price": 10700,
+   "sold_by": [
+    "cartfast-apothecary"
+   ],
+   "making": {
+    "craft": "smithing",
+    "station": "forge",
+    "difficulty": 400,
+    "minutes": 60,
+    "makes_qty": 2,
+    "ingredients": [],
+    "fuel": [
+     {
+      "stock": "metal",
+      "amount": 6
+     },
+     {
+      "stock": "wood",
+      "amount": 3
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "dwelling",
+   "id": "cartfast-axle-shed-room",
+   "name": "Axle Shed Room",
+   "floor": 29,
+   "zone": "cartfast",
+   "rung": "let-room",
+   "rent_weekly": 26400,
+   "price": null,
+   "beds": 2,
+   "comfort": 2,
+   "features": [],
+   "furnish_slots": 3,
+   "describe": "A lean-to room against the old axle shed behind the Sunk Wheel, with a floor of split tamarack over the gravel and a door that opens on the street where the cart's tongue stands.",
+   "drawback": "The street wakes at first light for the loads, and every cart that goes by shakes the shed."
+  },
+  {
+   "card": "dwelling",
+   "id": "cartfast-smudge-loft",
+   "name": "Smudge Loft",
+   "floor": 29,
+   "zone": "cartfast",
+   "rung": "let-room",
+   "rent_weekly": 33200,
+   "price": null,
+   "beds": 2,
+   "comfort": 3,
+   "features": [
+    "bench"
+   ],
+   "furnish_slots": 4,
+   "describe": "A loft over a smudge-maker's, where punk is split, dried and packed into tins, with a bench under the roof and the smell of smouldering spruce in every board.",
+   "drawback": "The pots are kept lit through the night in the fly months and the smoke comes up between the boards."
+  },
+  {
+   "card": "dwelling",
+   "id": "cartfast-salt-hole-window",
+   "name": "Salt Hole Window",
+   "floor": 29,
+   "zone": "cartfast",
+   "rung": "let-room",
+   "rent_weekly": 41700,
+   "price": null,
+   "beds": 3,
+   "comfort": 3,
+   "features": [
+    "view"
+   ],
+   "furnish_slots": 5,
+   "describe": "A room on the yard side of the Patched Pane with a window onto the Salt Hole, where the moose stand at dusk licking the white ground.",
+   "drawback": "The moose come at dusk all year, and a tenant who frightens one is not thanked in the street."
+  },
+  {
+   "card": "dwelling",
+   "id": "cartfast-veil-room",
+   "name": "Veil Room",
+   "floor": 29,
+   "zone": "cartfast",
+   "rung": "let-room",
+   "rent_weekly": 52800,
+   "price": null,
+   "beds": 3,
+   "comfort": 4,
+   "features": [
+    "bench"
+   ],
+   "furnish_slots": 5,
+   "describe": "A room hung from rafter to floor with horsehair veils against the flies, with a bench along the wall and a smudge pot at the door.",
+   "drawback": "The veils hold the smoke and the damp, and the room smells of horsehair and wet punk in every season."
+  },
+  {
+   "card": "dwelling",
+   "id": "cartfast-wheelwrights-house",
+   "name": "Wheelwright's House",
+   "floor": 29,
+   "zone": "cartfast",
+   "rung": "lease",
+   "rent_weekly": 232000,
+   "price": null,
+   "beds": 6,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "cellar",
+    "bench"
+   ],
+   "furnish_slots": 7,
+   "describe": "The long log house of the cartfolk's wheelwright at the foot of the knoll, with a cellar dug two men deep into the gravel where the cold water comes in, a kitchen on the common hearth and a bench for trueing spokes.",
+   "drawback": "The cellar fills with cold water within the hour, and the tenant keeps a bucket by the stair."
+  },
+  {
+   "card": "dwelling",
+   "id": "cartfast-pelt-buyers-house",
+   "name": "Pelt Buyer's House",
+   "floor": 29,
+   "zone": "cartfast",
+   "rung": "lease",
+   "rent_weekly": 198000,
+   "price": null,
+   "beds": 5,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "curing-rack",
+    "shopfront"
+   ],
+   "furnish_slots": 7,
+   "describe": "A house with a shopfront on the street, where pelts are weighed and bought from the trappers who come down in the cold half, a rack under the roof to dry them and a hearth for the buyer's pot.",
+   "drawback": "The pelts come in green, and the whole house smells of them until they are baled."
+  },
+  {
+   "card": "dwelling",
+   "id": "flyyear-stove-house-shelf",
+   "name": "Stove-House Shelf",
+   "floor": 29,
+   "zone": "flyyear",
+   "rung": "let-room",
+   "rent_weekly": 26300,
+   "price": null,
+   "beds": 2,
+   "comfort": 2,
+   "features": [],
+   "furnish_slots": 3,
+   "describe": "A pair of shelves along the wall of the stove-house, one over the other, with a curtain of moose-hide and the warmth of the great stove through the log wall at the head.",
+   "drawback": "The stove is fed through the night, and whoever wakes first rakes the ash."
+  },
+  {
+   "card": "dwelling",
+   "id": "flyyear-grading-shed-loft",
+   "name": "Grading Shed Loft",
+   "floor": 29,
+   "zone": "flyyear",
+   "rung": "let-room",
+   "rent_weekly": 32600,
+   "price": null,
+   "beds": 2,
+   "comfort": 3,
+   "features": [
+    "bench"
+   ],
+   "furnish_slots": 4,
+   "describe": "A loft over the grading shed where pelts are stretched, weighed and graded, with a bench under the ridge and the smell of dressed fur.",
+   "drawback": "The graders begin at first light in the cold half, and the boards ring under their boots."
+  },
+  {
+   "card": "dwelling",
+   "id": "flyyear-cabin-row-room",
+   "name": "Cabin Row Room",
+   "floor": 29,
+   "zone": "flyyear",
+   "rung": "let-room",
+   "rent_weekly": 40500,
+   "price": null,
+   "beds": 3,
+   "comfort": 3,
+   "features": [
+    "view"
+   ],
+   "furnish_slots": 5,
+   "describe": "The end cabin of the row of low cabins on the knoll, with a window to the south down the string of pools and the tower beyond them.",
+   "drawback": "The cabins stand empty from the thaw to the quiet, and the room is a cold room for the first week it is let."
+  },
+  {
+   "card": "dwelling",
+   "id": "flyyear-line-keepers-room",
+   "name": "Line-Keepers' Room",
+   "floor": 29,
+   "zone": "flyyear",
+   "rung": "let-room",
+   "rent_weekly": 51400,
+   "price": null,
+   "beds": 3,
+   "comfort": 4,
+   "features": [
+    "bench"
+   ],
+   "furnish_slots": 5,
+   "describe": "A room kept by the line-keepers where the marks burned into the stove-house door are copied out each year, with a bench for the sets' iron and a long window on the spruce ridge.",
+   "drawback": "The line-keepers argue marks aloud in the evening, and a tenant of no line hears every one."
+  },
+  {
+   "card": "dwelling",
+   "id": "flyyear-winter-camp-house",
+   "name": "Winter Camp House",
+   "floor": 29,
+   "zone": "flyyear",
+   "rung": "lease",
+   "rent_weekly": 226000,
+   "price": null,
+   "beds": 6,
+   "comfort": 4,
+   "features": [
+    "kitchen",
+    "cellar",
+    "bench"
+   ],
+   "furnish_slots": 7,
+   "describe": "The largest house of the camp, opened each autumn by the first six who come up the way, with a kitchen on a stove, a cellar cut into the gravel over the well and a bench for the sets' wire.",
+   "drawback": "It is shut with a stone on its latch from the thaw to the quiet, and for the first days the tenant sweeps out a summer's dust."
+  },
+  {
+   "card": "dwelling",
+   "id": "flyyear-sinew-house",
+   "name": "Sinew House",
+   "floor": 29,
+   "zone": "flyyear",
+   "rung": "lease",
+   "rent_weekly": 190000,
+   "price": null,
+   "beds": 5,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "larder",
+    "curing-rack"
+   ],
+   "furnish_slots": 7,
+   "describe": "The house where the sinew that comes down from Sledgemark is split and twisted into snare cord, with long tables, a larder behind and a rack under the rafters for the cord to dry.",
+   "drawback": "Sinew smells until it is dry, and it is never all dry."
+  }
+ ]
+}

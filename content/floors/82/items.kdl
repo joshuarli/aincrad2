@@ -1,0 +1,103 @@
+pack "world"
+
+item "Brown Monitor Hide" {
+    rarity "common"
+    kind "material"
+    buy-price 0
+    sell-price 49000
+}
+
+item "Binding Roll" {
+    rarity "common"
+    kind "material"
+    buy-price 180000
+    sell-price 45000
+}
+
+item "Brown Monitor Jaw Plate" {
+    rarity "uncommon"
+    kind "key"
+    buy-price 0
+    sell-price 74000
+}
+
+item "Nest Mother Throat Scale" {
+    rarity "uncommon"
+    kind "key"
+    buy-price 0
+    sell-price 76000
+}
+
+item "Palm Hatchling Forefoot" {
+    rarity "uncommon"
+    kind "key"
+    buy-price 0
+    sell-price 78000
+}
+
+item "Nest Mother Eggshell" {
+    rarity "common"
+    kind "material"
+    buy-price 0
+    sell-price 48000
+}
+
+item "Palm Hatchling Skin" {
+    rarity "common"
+    kind "material"
+    buy-price 0
+    sell-price 46000
+}
+
+item "Waterhole Monitor Tail Bone" {
+    rarity "rare"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Tor Dam Hind Claw" {
+    rarity "epic"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Cup Bleak Scale" {
+    rarity "epic"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Mud Tilapia Dorsal Spine" {
+    rarity "epic"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Seed Cake" {
+    rarity "common"
+    kind "food"
+    buy-price 68200
+    sell-price 17050
+}
+
+dish "Seed Cake" {
+    savour "grain"
+    price 68200
+    keeps #true
+}
+
+item "Fermented Stand Sap" {
+    rarity "common"
+    kind "drink"
+    buy-price 3600
+    sell-price 900
+}
+
+drink "Fermented Stand Sap" {
+    kind "soft"
+    strength 0
+}

@@ -1,0 +1,56 @@
+// Imported from content cards.
+
+world {
+    item "Still Balm Sting Salve" {
+        rarity "common"
+        kind "consumable"
+        buy-price 220000
+        sell-price 55000
+    }
+
+    remedy "Still Balm Sting Salve" {
+        kind "antidote"
+    }
+
+    item "Plum Cordial Cough Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 340000
+        sell-price 85000
+    }
+
+    remedy "Plum Cordial Cough Draught" {
+        kind "slow-draught"
+        heals 6620
+    }
+
+    item "Mint Gut Tea" {
+        rarity "common"
+        kind "consumable"
+        buy-price 260000
+        sell-price 65000
+    }
+
+    remedy "Mint Gut Tea" {
+        kind "tonic"
+    }
+
+    item "Honey Burn Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 300000
+        sell-price 75000
+    }
+
+    remedy "Honey Burn Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+}
+battle {
+    item "still-balm-sting-salve" ability="drink-antidote" mirrors-item="Still Balm Sting Salve"
+    item "plum-cordial-cough-draught" ability="drink-slow-draught" mirrors-item="Plum Cordial Cough Draught"
+    item "mint-gut-tea" ability="drink-tonic" mirrors-item="Mint Gut Tea"
+    item "honey-burn-dressing" ability="bind-wound" mirrors-item="Honey Burn Dressing"
+}

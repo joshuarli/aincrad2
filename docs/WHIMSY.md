@@ -100,9 +100,10 @@ to the world's dishes, fish and game.
   ordinary work keeps its quick reckoning. The grade is capped by craft and ingredient
   limits; an authored Moon Milk input can raise it once, to superb at most. Output capacity
   is checked at the actual grade before payment and before ingredients are spent.
-- **The line.** Each named fish fights with runs, dives and sulks; the angler gives line,
-  strikes and turns it. A named fish is landed when its bout reaches
-  `rare_fish_success_grade`; ordinary catches keep the quick reckoning.
+- **The line.** Each catchable named fish fights with runs, dives and sulks; the angler gives
+  line, strikes and turns it. A named fish is landed when its bout reaches
+  `rare_fish_success_grade`; named fish absent from every catch table are lore only, and
+  ordinary catches keep the quick reckoning.
 - **The stalk.** Game never fights back: it notices, startles and runs. Reading a sign late
   leaves the kill bolted, winded or tainted. Every head of game is taken in a bout; the
   three stalking profiles (small game, deer, boar) list the game they take, and

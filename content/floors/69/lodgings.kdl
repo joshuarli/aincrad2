@@ -1,0 +1,159 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 69 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Niche Bed Room" {
+    location "Weigher's Gate"
+    rung "let-room"
+    rent-weekly 189000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room over the beasts' stalls in the Beast-Keeper's Court, with a bed cut into a niche in the wall and a lamp-shelf beside it, so that the lodger sleeps over a camel and hears it shift in the night."
+    drawback "The stalls below are mucked out at first light, and the lodger learns by the smell which beast is nearest."
+}
+
+dwelling "Arch Watch Room" {
+    location "Weigher's Gate"
+    rung "let-room"
+    rent-weekly 236500
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room cut in the rock beside the Receiver's Arch with a slit that looks along the pavement, where the drivers' stones are laid on the two cairns at the road's start and the pavement round them is swept every morning."
+    drawback "The sweeper begins before it is light, and the broom is a stiff one."
+}
+
+dwelling "Flour Room" {
+    location "Weigher's Gate"
+    rung "let-room"
+    rent-weekly 305000
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 5
+    describe "A back room of a cut front where the Gate's grain is ground between querns of the Fronts' own stone, the pair set in the floor and a stone bench worn smooth along the wall; the flour lies in the corners like frost."
+    drawback "The querns are turned from before dawn by the household next door, and the whole of the room hums with the stone."
+}
+
+dwelling "Weighing Gallery Room" {
+    location "Weigher's Gate"
+    rung "let-room"
+    rent-weekly 392000
+    beds 3
+    comfort 4
+    feature "bench"
+    feature "view"
+    furnish-slots 5
+    describe "A room in the gallery over the Weighing Court, from whose window the Great Beam can be seen across the yard, black with oil and dished at its pivot, and whose floor shakes when a beast is led under it."
+    drawback "The court is full on the mornings of the weighing, and the bargaining under the window goes on from the first load to the last."
+}
+
+dwelling "Receiver's Front House" {
+    location "Weigher's Gate"
+    rung "lease"
+    rent-weekly 1236000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A whole front of three rooms and a kitchen cut back into the rock behind it, with a cellar going down under the floor where the cold of the stone keeps the soured milk, and a bench in the first room where the day's loads are tallied."
+    drawback "The front looks on the Arch, and the household must keep its lamp in the window lit for the night caravans."
+}
+
+dwelling "Salt Store House" {
+    location "Weigher's Gate"
+    rung "lease"
+    rent-weekly 1372000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A front with a counter at its door for the sale of rock salt in slabs and of salted hare and gazelle skins, a rack in the roof where the skins dry and a larder cut deep into the rock behind for the salt that must be kept dry."
+    drawback "The salt draws damp from the air, and in the wet half of the year the house is cold and the walls sweat."
+}
+
+dwelling "Slope Side Room" {
+    location "Well-Wardens' Stage"
+    rung "let-room"
+    rent-weekly 185500
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room in the row of houses at the foot of the Long Dune, built of red stone dressed with the Fronts' chisel marks, with the dune lying just outside the back wall and silent on this side."
+    drawback "The sand creeps under the door in the west wind and the lodger sweeps it out before light, as the Stage does."
+}
+
+dwelling "Drain Slab Room" {
+    location "Well-Wardens' Stage"
+    rung "let-room"
+    rent-weekly 230000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room at the head of the covered channel that carries the measured thread to the Stage, with a slab removed from the floor at the well so that the thread can be heard going by in the dark."
+    drawback "The thread goes by under the floor all night, and a lodger who is not used to it lies awake counting it."
+}
+
+dwelling "Rope-Keeper's Room" {
+    location "Well-Wardens' Stage"
+    rung "let-room"
+    rent-weekly 298000
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 5
+    describe "A room beside the well where the ropes are kept, three of them coiled on pegs, each worn deeper in the stone lip than the last, with a bench for splicing and mending and a smell of wet hemp."
+    drawback "The ropes are taken down for the morning's water and put back at night, and the lodger sleeps to the sound of them."
+}
+
+dwelling "Shoulder Watch Room" {
+    location "Well-Wardens' Stage"
+    rung "let-room"
+    rent-weekly 380000
+    beds 3
+    comfort 4
+    feature "bench"
+    feature "view"
+    furnish-slots 5
+    describe "A room at the top of the row looking out over the shoulder of the dune, where the warden of the first light walks out to stamp and listen, and a bench along the window where the sand is watched from."
+    drawback "The warden is up in the dark to go out, and a lodger in the next bed is woken by the stair."
+}
+
+dwelling "Well-Wardens' House" {
+    location "Well-Wardens' Stage"
+    rung "lease"
+    rent-weekly 1192000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of the households that keep the slabs of the drain, the ropes and the trough, with a kitchen over a stone hearth, a cellar for the soured milk and a bench in the yard for mending the lamps that hang at the wells."
+    drawback "The household keeps the lamps of all three wells, and the house is up at dusk and again at midnight to see to them."
+}
+
+dwelling "Camel Yard House" {
+    location "Well-Wardens' Stage"
+    rung "lease"
+    rent-weekly 1284000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A low house of red stone on the herd's side of the Stage, with a yard for the camels at the back, a larder cut deep in the stone for the skins of milk and a rack under the eaves where gazelle is cut in strips and dried."
+    drawback "The herd is brought in at dusk and the yard is loud with it, and the dust of it comes into the house on the wind."
+}
+

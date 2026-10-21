@@ -1,0 +1,285 @@
+world {
+
+    item "Bird Fat" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1600
+        sell-price 400
+    }
+
+    ingredient "Bird Fat" {
+        group "spice"
+        from how="shop" id="ruhtara-grocer"
+    }
+
+    item "Runner Meat" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 2500
+        sell-price 625
+    }
+
+    ingredient "Runner Meat" {
+        group "red-meat"
+        from how="drop" id="Fern Runner"
+        raw-risk "food-poisoned"
+    }
+
+    item "Fern Heart" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 18
+        sell-price 4
+    }
+
+    ingredient "Fern Heart" {
+        group "greens"
+        from how="forage" id="The Fern Flats"
+    }
+
+    item "Fern Root" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 18
+        sell-price 4
+    }
+
+    ingredient "Fern Root" {
+        group "grain"
+        from how="forage" id="The Fern Flats"
+        raw-risk "food-poisoned"
+        prepare "boil"
+    }
+
+    item "Cliff Berry" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 18
+        sell-price 4
+    }
+
+    ingredient "Cliff Berry" {
+        group "fruit"
+        from how="forage" id="The Berry Belt"
+        season "autumn"
+    }
+
+    item "Stalk Fruit" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 18
+        sell-price 4
+    }
+
+    ingredient "Stalk Fruit" {
+        group "fruit"
+        from how="forage" id="The Fern Flats"
+        season "autumn"
+    }
+
+    item "Stalk Tip" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 18
+        sell-price 4
+    }
+
+    ingredient "Stalk Tip" {
+        group "spice"
+        from how="forage" id="The Fern Flats"
+    }
+
+    item "Cooked Root Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 3300
+        sell-price 825
+    }
+
+    ingredient "Cooked Root Bait" {
+        group "bait"
+        from how="shop" id="ruhtara-general"
+    }
+
+    item "Midge Grub Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 3200
+        sell-price 800
+    }
+
+    ingredient "Midge Grub Bait" {
+        group "bait"
+        from how="shop" id="ruhtara-general"
+    }
+
+    recipe "potted-hen" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Potted Hen" qty=1
+        difficulty 468
+        minutes 60
+        ingredient "Game Bird" 2
+        ingredient "Bird Fat" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Trough Board"
+    }
+
+    item "Root Cake" {
+        rarity "common"
+        kind "food"
+        buy-price 55900
+        sell-price 13975
+    }
+
+    dish "Root Cake" {
+        savour "grain"
+        price 55900
+    }
+
+    recipe "root-cake" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Root Cake" qty=1
+        difficulty 462
+        minutes 50
+        ingredient "Fern Root" 3
+        ingredient "Salt" 1
+        step "boil"
+        servings 3
+        in-book "The Trough Board"
+    }
+
+    item "Crook Fern with a Bone" {
+        rarity "common"
+        kind "food"
+        buy-price 57800
+        sell-price 14450
+    }
+
+    dish "Crook Fern with a Bone" {
+        savour "greens"
+        price 57800
+    }
+
+    recipe "crook-fern-with-a-bone" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Crook Fern with a Bone" qty=1
+        difficulty 466
+        minutes 70
+        ingredient "Crook Fern" 3
+        ingredient "Runner Meat" 1
+        ingredient "Salt" 1
+        step "boil"
+        servings 3
+        in-book "The Trough Board"
+    }
+
+    item "Fern Heart with Pepper Leaf" {
+        rarity "common"
+        kind "food"
+        buy-price 56700
+        sell-price 14175
+    }
+
+    dish "Fern Heart with Pepper Leaf" {
+        savour "greens"
+        price 56700
+    }
+
+    recipe "fern-heart-with-pepper-leaf" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Fern Heart with Pepper Leaf" qty=1
+        difficulty 464
+        minutes 40
+        ingredient "Fern Heart" 3
+        ingredient "Bank Pepper" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Trough Board"
+    }
+
+    item "Pigeon in the Hot Stones" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 184000
+        sell-price 46000
+    }
+
+    dish "Pigeon in the Hot Stones" {
+        savour "red-meat"
+        price 184000
+    }
+
+    recipe "pigeon-in-the-hot-stones" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Pigeon in the Hot Stones" qty=1
+        difficulty 652
+        minutes 100
+        ingredient "Game Bird" 2
+        ingredient "Stalk Tip" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Trough Board"
+    }
+
+    item "Currants Stewed in Fat" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 179000
+        sell-price 44750
+    }
+
+    dish "Currants Stewed in Fat" {
+        savour "sweet"
+        price 179000
+    }
+
+    recipe "currants-stewed-in-fat" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Currants Stewed in Fat" qty=1
+        difficulty 650
+        minutes 90
+        ingredient "Bank Currant" 3
+        ingredient "Bird Fat" 1
+        servings 3
+        in-book "The Trough Board"
+    }
+
+    recipe "pine-tip-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Pine-Tip Tea" qty=1
+        difficulty 440
+        minutes 20
+        ingredient "Stalk Tip" 3
+        in-book "Pine Tea and Currant"
+    }
+
+    recipe "currant-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Currant Wine" qty=1
+        difficulty 650
+        minutes 60
+        ingredient "Bank Currant" 4
+        batch-days 5
+        ages #true
+        needs-cask #true
+        in-book "Pine Tea and Currant"
+    }
+
+}

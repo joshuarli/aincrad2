@@ -1,0 +1,246 @@
+// Imported from content cards.
+// The weapons and armor of floor 28: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A pole of river willow as long as two men with a loop of plaited horsehair on the end and a shoe of iron below it, the herder's one tool for taking a horse or a rider off the grass; the iron is the dear part, drawn at Holdweir for the shoe of a pole and for nothing else.
+    item "Iron-Shod Loop-Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "loop-pole"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 24807
+        sell-price 8269
+    }
+
+    // Two willow staves with horn laid over the belly and sinew over the back, the horn come up the stairs from the pastures of 26 and the sinew down from the reindeer of 30; it draws slowly and throws far, and in the weeks of the felting the glue lets go in the damp and the bow is kept in a felt sleeve.
+    item "Willow-and-Horn Bow" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "bow"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 25692
+        sell-price 8564
+    }
+
+    // A knife of Holdweir steel with a hilt of hoof horn, one of the three things a herder is never without; it cuts mutton, cuts rope and cuts the throat of a horse that has broken a leg, and rides at the belt in a sheath on a loop of horsehair braid.
+    item "Horn-Hilt Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 26577
+        sell-price 8859
+    }
+
+    // A curved sword of the Lakes' steel that the carriers bring up the Bank Door for their own protection and sell when they have a better one; there are few of them and they cost what they cost, and the sheath is stitched felt, since a leather one would rot on the damp stair.
+    item "Carrier's Sabre" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 27462
+        sell-price 9154
+    }
+
+    // The pole a roll of wet wool is wound on, willow as thick as an arm and as long as the man who beats the fleece, worn pale along its length by the horsehair rope; swung at a wolf it is a staff, and every household on the plain has one in the tent.
+    item "Felting Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 28347
+        sell-price 9449
+    }
+
+    // A maul with a head of river stone bound in raw hide to a willow haft, made to drive the iron picket pins into the sod of the plain and to knock the frame of a tent home; the head is the weight of a lamb.
+    item "Picket-Pin Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 29232
+        sell-price 9744
+    }
+
+    // A small hatchet of Holdweir steel on a willow helve, for the stint of willow every household cuts from the river and no more; the helve is notched for the count, and a household that has cut its notches puts the hatchet away.
+    item "Stint Hatchet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 30117
+        sell-price 10039
+    }
+
+    // A leaf-headed spear on a willow shaft with a loop of rope at the butt to tie it to the wrist, carried by whoever sits up with the herd after dark; the head is a bought one, and the herder is careful whom he lends it to.
+    item "Watch Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 31002
+        sell-price 10334
+    }
+
+    // A blade curved like a line of grass bent by the wind, its edge drawn from a Wind Wolf's fang and its grip wound in the grey felt of an old man's mantle; it is light in the hand and quick.
+    item "Wind Wolf Sabre" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 52000
+    }
+
+    // A round shield of the hide of the worm's back, laid over a willow hoop and dried in the wind until it was a board, ridged across like turf that a body has run under; it takes a blow the way the worm's back took the weight of the plain, and the ridges turn a point aside.
+    item "Worm Ridge Targe" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 36000
+    }
+
+    // Sleeves of felt quilted in lines and laced up the forearm, with plates of horsehide stitched over the outer face and grey and stiff from the bitter salt; the felt takes the blow and the plates turn the edge.
+    item "Plated Felt Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 85689
+        sell-price 28563
+    }
+
+    // Leggings of horsehide soaked at Bitter Well and boiled down in the iron pans until the hide is grey and stiff as a board, laced up the outside of each leg and bent at the knee by wearing, not by working.
+    item "Salt-Tanned Leggings" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 94689
+        sell-price 31563
+    }
+
+}
+
+battle {
+    equipment "iron-shod-loop-pole" slot="main-hand" integrity=360 encumbrance=9 mirrors-item="Iron-Shod Loop-Pole" {
+        weapon family="loop-pole" power=32 channel="blunt" penetration=100 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "willow-and-horn-bow" slot="main-hand" integrity=350 encumbrance=6 mirrors-item="Willow-and-Horn Bow" {
+        weapon family="bow" power=33 channel="pierce" penetration=300 reach=1 hands=2 block=5
+    }
+
+    equipment "horn-hilt-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Horn-Hilt Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "carriers-sabre" slot="main-hand" integrity=352 encumbrance=5 tags="able-to-parry" mirrors-item="Carrier's Sabre" {
+        weapon family="curved-sword" power=30 channel="slash" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "felting-pole" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Felting Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=40 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "picket-pin-maul" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Picket-Pin Maul" {
+        weapon family="hammer" power=31 channel="blunt" penetration=90 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "stint-hatchet" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Stint Hatchet" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+    }
+
+    equipment "watch-spear" slot="main-hand" integrity=346 encumbrance=5 tags="able-to-parry" mirrors-item="Watch Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "wind-wolf-sabre" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Wind Wolf Sabre" {
+        weapon family="curved-sword" power=32 channel="slash" penetration=240 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "worm-ridge-targe" slot="off-hand" integrity=440 encumbrance=7 mirrors-item="Worm Ridge Targe" {
+        armor layer=1 {
+            covers "arm" 420
+            covers "torso" 336
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "plated-felt-sleeves" slot="arms" integrity=400 encumbrance=3 mirrors-item="Plated Felt Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "salt-tanned-leggings" slot="legs" integrity=396 encumbrance=4 mirrors-item="Salt-Tanned Leggings" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "iron-shod-loop-pole" "Iron-Shod Loop-Pole"
+    term "equipment" "willow-and-horn-bow" "Willow-and-Horn Bow"
+    term "equipment" "horn-hilt-knife" "Horn-Hilt Knife"
+    term "equipment" "carriers-sabre" "Carrier's Sabre"
+    term "equipment" "felting-pole" "Felting Pole"
+    term "equipment" "picket-pin-maul" "Picket-Pin Maul"
+    term "equipment" "stint-hatchet" "Stint Hatchet"
+    term "equipment" "watch-spear" "Watch Spear"
+    term "equipment" "wind-wolf-sabre" "Wind Wolf Sabre"
+    term "equipment" "worm-ridge-targe" "Worm Ridge Targe"
+    term "equipment" "plated-felt-sleeves" "Plated Felt Sleeves"
+    term "equipment" "salt-tanned-leggings" "Salt-Tanned Leggings"
+}

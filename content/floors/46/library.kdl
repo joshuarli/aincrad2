@@ -1,0 +1,185 @@
+pack "world"
+
+item "Pole and Stave" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 29900
+    sell-price 7475
+}
+
+book "Pole and Stave" {
+    craft "carpentry"
+    teaches "shape-elbowwood-haft"
+    teaches "make-elbowwood-walking-staff"
+    teaches "make-bearer-mandible-knife"
+    teaches "make-slab-top-table"
+    teaches "make-ditch-net-rod"
+    min-proficiency 0
+    from how="shop" id="redwalk-general"
+    price 29900
+}
+
+item "Pegs and Pole Shoes" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 42800
+    sell-price 10700
+}
+
+book "Pegs and Pole Shoes" {
+    craft "smithing"
+    teaches "fit-iron-shoe-fittings"
+    teaches "make-elbow-haft-hammer"
+    teaches "make-roadside-billhook"
+    teaches "make-hooked-peg-lamp"
+    min-proficiency 0
+    from how="shop" id="redwalk-general"
+    price 42800
+}
+
+item "Quilt and Chitin" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 29900
+    sell-price 7475
+}
+
+book "Quilt and Chitin" {
+    craft "tailoring"
+    teaches "make-dun-leather-jerkin"
+    teaches "make-milkbark-cured-hood"
+    teaches "make-silk-quilted-mitts"
+    teaches "make-chitin-plated-cap"
+    teaches "make-palm-fibre-sling"
+    min-proficiency 0
+    from how="shop" id="redwalk-general"
+    price 29900
+}
+
+item "The Sour Cup Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 25600
+    sell-price 6400
+}
+
+book "The Sour Cup Board" {
+    craft "cooking"
+    teaches "fried-queens"
+    teaches "hen-with-sour-ant"
+    teaches "cavy-in-gourd"
+    teaches "basin-fry"
+    teaches "pickled-killifish"
+    teaches "darter-broth"
+    teaches "ditch-knife-steaks"
+    teaches "clay-plate-and-bean"
+    teaches "deer-in-palm-fruit"
+    teaches "sill-pot"
+    teaches "salted-cavy-strips"
+    teaches "the-redwalk-table"
+    min-proficiency 0
+    from how="shop" id="redwalk-general"
+    price 25600
+}
+
+item "Sour Water and Palm" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 29900
+    sell-price 7475
+}
+
+book "Sour Water and Palm" {
+    craft "mixing"
+    teaches "ditch-palm-wine"
+    teaches "make-cichlid-scale-salve"
+    min-proficiency 0
+    from how="shop" id="redwalk-general"
+    price 29900
+}
+
+item "Basin, Tank and Ditch" {
+    rarity "common"
+    kind "book"
+    buy-price 17100
+    sell-price 4275
+}
+
+book "Basin, Tank and Ditch" {
+    fact "The Yellow Basin is in Yellowfall and begins a fresh day with ninety catches."
+    fact "Pollen tetra rise to the pollen where it lies, and fall cichlid is taken only by an angler who knows the water."
+    fact "The Gold Cichlid takes pollen paste bait in clear weather between hours 11 and 15."
+    fact "The Sour Tank is in Sourpost and begins a fresh day with seventy catches."
+    fact "Sour killifish rise to anything that falls, and tank darter is taken only by an angler who knows the water."
+    fact "The Long Ditch is in The Spouts and begins a fresh day with one hundred and ten catches."
+    fact "Ditch knife and clay plate lie in the dams, pool bream browses the sill, and mud lungfish is taken only by an angler who knows the water."
+    fact "Old Sleeper takes guest grub bait under an overcast sky between hours 5 and 9."
+    fact "Neither The Gold Cichlid nor Old Sleeper can be held on any rod but the Pipe-Ring Rod."
+    fact "Verge cavy lies out on the ditch banks of The Spouts all year, and ditch hen keeps to the palm rows there."
+    fact "Scrub deer comes down to the ditches of The Spouts in autumn and winter, and wants the Hunting Bow."
+    min-proficiency 0
+    from how="shop" id="redwalk-general"
+    price 17100
+}
+
+item "Under the Plate" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Under the Plate" {
+    craft "smithing"
+    teaches "make-anchor-jaw-billhook"
+    min-proficiency 760
+    from how="chest" id="yellowfall-gate-clay-box"
+    copies 2
+}
+
+item "Plate on Silk" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Plate on Silk" {
+    craft "tailoring"
+    teaches "make-major-plate-cuirass"
+    min-proficiency 760
+    from how="chest" id="black-heaps-old-face-cache"
+    copies 1
+}
+
+item "The Pipe-Ring Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Pipe-Ring Rod" {
+    craft "carpentry"
+    teaches "make-pipe-ring-rod"
+    teaches "make-wing-vein-bow"
+    teaches "make-guides-peg-board"
+    teaches "make-ledger-rack"
+    min-proficiency 760
+    from how="quest" id="jar-seals-for-the-tank-store"
+}
+
+item "The Sleeping Plate" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Sleeping Plate" {
+    craft "smithing"
+    teaches "make-brood-plate-maul"
+    min-proficiency 890
+    from how="find" id="The Chamber"
+    copies 1
+}

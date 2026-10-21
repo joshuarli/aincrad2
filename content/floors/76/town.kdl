@@ -1,0 +1,204 @@
+pack "world"
+
+floor-life "76" {
+    weather "fog" 360
+    weather "overcast" 250
+    weather "rain" 180
+    weather "clear" 130
+    weather "wind" 80
+    weather-note "The cloud takes the sun and gives it back from every side, so that no party throws a shadow and every slot looks alike from both ends; it beads on every rock face and drips from it, a thin ceaseless rain with no sky behind it, and it thins for an hour at noon on a clear day and shuts again. The rain proper is the dry river of the floor above reaching the brink, which floods the nearest slots for a day and leaves the sand wet for a week."
+    scarce "wood"
+    tempering-key "Great Cairn's Pale Hide"
+    tempering-key "Diving Matron's Lamp Bell"
+    tempering-key "Maze Spider's Anchor Line"
+}
+
+location "Kamarai" {
+    kind "town"
+    safe #true
+    level-min 88
+    level-max 88
+    inn-price 43002
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 660 780
+    tavern-session 1080 1200
+    tavern-session 1200 1320
+}
+
+location "Cloud Cord" {
+    kind "village"
+    safe #true
+    level-min 88
+    level-max 88
+    inn-price 43002
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 600 720
+    tavern-session 1110 1260
+}
+
+edge "floor-76-stair" {
+    from "Hypogeum Crown"
+    to "Kamarai"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-76-net-road" {
+    from "Kamarai"
+    to "Cloud Cord"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+town "Kamarai" {
+    tavern "The Black Kettle"
+    describe "A hearth and a copper of heath tea steeped to the colour of a pool under the lip of the Wedge, serving cavy stewed with chive, quail baked on a hot slab and wheat cooked in the tea; the back wall has a peg for every guide the cleft has lost, each hung with a bare cord."
+    house-dish "Cavy and Chive"
+    house-drink "Heath Tea"
+    kitchen-fee 8
+    market-day 4
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+town "Cloud Cord" {
+    tavern "The Net Bench"
+    describe "A plank bench under the last pole of the Cloud Cord with a hollow stone of burning peat at its foot, where the net-menders eat wheat cooked in tea out of the wind and the cloud comes up over the lip and goes through the cloak."
+    house-dish "Tea Wheat"
+    house-drink "Raikora Tea"
+    kitchen-fee 8
+    market-day 2
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+vendor "kamarai-tavern" {
+    location "Kamarai"
+    smith #false
+    stock "Small Beer" price=30
+    stock "Table Wine" price=320
+    stock "Heath Tea" price=1400
+}
+
+vendor "kamarai-grocer" {
+    location "Kamarai"
+    smith #false
+    stock "Flour" price=110
+    stock "Salt" price=210
+    stock "Cleft Honey" price=3030
+    stock "Stair Wheat" price=150
+    stock "Trough Kale Seed" price=6
+    stock "Trough Turnip Seed" price=6
+    stock "Slot Chive Sets" price=7
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "kamarai-smith" {
+    location "Kamarai"
+    smith #true
+}
+
+vendor "kamarai-armorer" {
+    location "Kamarai"
+    smith #false
+}
+
+vendor "kamarai-general" {
+    location "Kamarai"
+    smith #false
+    stock "Pitcher Water Draught" price=129014
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Pool Midge Bait" price=3940
+    stock "Slot Beetle Bait" price=3940
+    stock "Heath and Peg" price=120500
+    stock "Hook and Glass" price=171900
+    stock "Feather and Steep" price=120500
+    stock "The Black Kettle Board" price=103200
+    stock "Heath and Honey" price=120500
+    stock "Pool, Joint and Fall" price=69000
+}
+
+vendor "kamarai-apothecary" {
+    location "Kamarai"
+    smith #false
+}
+
+vendor "cloudcord-tavern" {
+    location "Cloud Cord"
+    smith #false
+    stock "Small Beer" price=31
+    stock "Table Wine" price=330
+    stock "Raikora Tea" price=1450
+}
+
+vendor "cloudcord-grocer" {
+    location "Cloud Cord"
+    smith #false
+    stock "Flour" price=114
+    stock "Salt" price=216
+    stock "Cleft Honey" price=3090
+    stock "Stair Wheat" price=154
+    stock "Trough Kale Seed" price=6
+    stock "Trough Turnip Seed" price=6
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "The Cloud Edge at Dawn" {
+    location "Cloud Cord"
+    describe "The brink is a bare lip of rock with a net of black cord hung between two poles every twenty paces, each net beaded with cloud, and past the lip there is nothing: the cloud below is lit from the side by the sun under the roof, so that the floor of the world is a white field with a gold edge. On a clear morning a very long way down the plateau of the floor below shows through a break in it as a white tongue, and to the east the Fall Head sends the table's water over without a sound."
+    best-at "dawn"
+}
+
+vista "The Needle Out of the Maze" {
+    location "The Needle Slots"
+    describe "For an hour at noon on a clear day the cloud thins, and the Needle stands up out of the maze like a bone with the sun on its head and the slots at its foot as dim as dusk. Then the cloud shuts again over the blocks and the pillar goes into it."
+    best-at "noon"
+}
+
+errand "pegs-for-the-cut-pitchers" {
+    title "Pegs for the Cut Pitchers"
+    giver "Kamarai"
+    summary "Every crack along the path that has had its red pitcher cut is marked with a heath peg, and the guide who keeps the count wants to know how many stand uncut. He asks for the lids of the red pitchers and the roots of the weeds under them, a few of each, and gives the peg he marks a crack with."
+    needs "Red Pitcher Lid" 6
+    needs "Pale Weed Root" 5
+    reward-key "Marking Heath Peg"
+    reward-col 80600
+}
+
+errand "pins-for-the-cords" {
+    title "Pins for the Cords"
+    giver "Cloud Cord"
+    summary "A spine through the loose end of a cord keeps the end from running, and every cord of Kamarai has four or five through it. The net-menders have used the last of the pins that fell with the water, and want the spines of the pods on the Spine Flight in their place, and pay in honey from the stair."
+    needs "Pod Spine" 12
+    reward-ingredient "Cleft Honey"
+    reward-col 77200
+}
+
+errand "hides-for-the-steep" {
+    title "Hides for the Steep"
+    giver "Kamarai"
+    summary "The Steep is a pool where cords and hides are soaked and the black water boiled down to tannin, and it wants more hide than the goat flocks above send down. The guides ask for the bladders of the Roll Frogs and the scraps of the Tarn Skins' black film, and give the book of the long cords and lines in return."
+    needs "Roll Frog Bladder" 6
+    needs "Black Film Scrap" 5
+    reward-book "Root and Line"
+    reward-col 85300
+}

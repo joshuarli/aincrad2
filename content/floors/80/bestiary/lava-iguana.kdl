@@ -1,0 +1,98 @@
+// Imported from content cards.
+// Lava Iguana. A black, spined lizard as long as a man's leg that wades into the Lagoon to graze weed off the ledges and lies belly-down on the warm rock afterwards. It does not move for a person and does not leave its ledge.
+
+world {
+    monster "Lava Iguana" {
+        level 90
+        col-min 534000
+        col-max 542000
+        drop "Iguana Back Hide" chance=570 quantity=1
+        drop "Iguana Spine Comb" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "lava-iguana-nose-crust-wet"
+    cue "lava-iguana-chest-swelling"
+    cue "lava-iguana-head-snapping-up"
+    cue "lava-iguana-belly-lifting"
+    cue "lava-iguana-head-lowered-at-the-shin"
+
+    // A spray of the Lagoon's salt, taken in with the weed and given out from the glands over the nose, into the face of whoever stands near.
+    ability "lava-iguana-salt-sneeze" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=72
+            }
+        }
+        telegraph at=0 cue="lava-iguana-nose-crust-wet" specificity=1
+        telegraph at=12 cue="lava-iguana-chest-swelling" specificity=2
+        telegraph at=20 cue="lava-iguana-head-snapping-up" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // Warm, it comes off the ledge head first and rams the front fighter low.
+    ability "lava-iguana-head-ram" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=3 recovery=26
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=30
+            }
+        }
+        telegraph at=0 cue="lava-iguana-belly-lifting" specificity=1
+        telegraph at=8 cue="lava-iguana-head-lowered-at-the-shin" specificity=3
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "lava-iguana-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "lava-iguana-salt-sneeze"
+        grants "lava-iguana-head-ram"
+    }
+
+    equipment "lava-iguana-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // It will not leave the ledge, and a party that goes round the ledge is not troubled; what stands near it is sprayed in the face with the Lagoon's salt first, and then rammed low. The crust at the nostril is white and dry when it has fed and rested and wet when it has just come out. A broken head gives up a nape spine.
+    species "lava-iguana" body="lizard" doctrine="unafraid" bulk=500 tags="lizard skirmisher" mirrors-monster="Lava Iguana" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 14
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lava-iguana-jaws"
+        natural "lava-iguana-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lava-iguana-nose-crust-wet" "the crust at the nostril wet and bright"
+    term "cue" "lava-iguana-chest-swelling" "the chest swelling with a breath"
+    term "cue" "lava-iguana-head-snapping-up" "the head snapping up with the nostrils flared"
+    term "cue" "lava-iguana-belly-lifting" "the belly lifting off the ledge"
+    term "cue" "lava-iguana-head-lowered-at-the-shin" "the head lowered at the shin"
+    term "ability" "lava-iguana-salt-sneeze" "salt sneeze"
+    term "ability" "lava-iguana-head-ram" "head ram"
+    term "equipment" "lava-iguana-jaws" "jaws"
+    term "species" "lava-iguana" "lava iguana" plural="lava iguanas"
+}

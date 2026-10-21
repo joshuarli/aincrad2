@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The gorge eagle talons, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Talons as long as a man's fingers on legs like rope: they close on the shoulders of a man on a weir stone and lift.
+    family "gorge-eagle-talons" {
+        ability "wall-stoop"
+        ability "gorge-eagle-talons-break-off"
+    }
+
+    // The feet thrown out at the end of a long stoop from the gorge wall, the great talons closed on the shoulders.
+    ability "wall-stoop" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="pierce"
+    }
+
+    // The eagle spreads onto the updraught and is carried up the gorge wall without a wingbeat, turning once at the top.
+    ability "gorge-eagle-talons-break-off" tags="melee utility pointed natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "gorge-eagle-talons" "gorge eagle talons"
+    term "ability" "wall-stoop" "stoop from the wall"
+    term "ability" "gorge-eagle-talons-break-off" "up the current"
+    verbs "gorge-eagle-talons" family="gorge-eagle-talons" {
+        tier 0 "pricked" "grazed"
+        tier 1 "struck" "stooped on" "tore at"
+        tier 2 "struck" "stooped on" "tore at"
+        tier 3 "struck" "stooped on" "tore at"
+        finisher "ran through" "felled"
+    }
+}

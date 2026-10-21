@@ -1,0 +1,192 @@
+pack "world"
+
+floor-life "37" {
+    weather "clear" 330
+    weather "overcast" 250
+    weather "fog" 170
+    weather "rain" 140
+    weather "wind" 110
+    weather-note "The pavement's weather is the roof's: at dusk the underside of the swamp begins to weep, the white stone goes dark with wet and every pit with a throat over it roars until the cold has drawn the damp out, while by day the limestone gives back every grain of light and the pits are a green dim with mist glowing in it; the wind that crosses the bare blocks never reaches a pit floor."
+    scarce "wood"
+    tempering-key "Long Rope's Heart Coil"
+    tempering-key "Great Roost's Mother-Skin"
+    tempering-key "Pavement Snail's Chalk Door"
+}
+
+location "Farrim" {
+    kind "town"
+    safe #true
+    level-min 42
+    level-max 42
+    inn-price 6414
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Pitless" {
+    kind "village"
+    safe #true
+    level-min 42
+    level-max 42
+    inn-price 6414
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1320
+}
+
+edge "floor-37-stair" {
+    from "Three Stretches"
+    to "Farrim"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-37-laid-road" {
+    from "Farrim"
+    to "Pitless"
+    minutes 240
+    hidden #false
+    encounter-rate 0
+}
+
+town "Farrim" {
+    tavern "The Basket Hook"
+    describe "The tavern stands under the Haul where the baskets land, a low house of laid limestone washed with lime, and by its door runs a rail of pegs with a hook for every hauler's cup, so that a hauler hangs his cup on his own peg on the way in and has it from the barkeeper full when the rope stops; the loquat wine is ladled from a crock kept in the cool of the north wall."
+    house-dish "Shell-Stewed Lip Snail"
+    house-drink "Loquat Wine"
+    kitchen-fee 7
+    market-day 4
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+town "Pitless" {
+    tavern "The Shell Row"
+    describe "Five barrel shells lie on their sides in a row in the lee of the kilns, each with a door cut in its mouth and a bed on its curved floor, and the tavern is the end shell with its bed taken out and a bench built round the curve; the wind off the dish sets the shells ringing a little, each in its own note, and the pomelo water is dipped from a crock set in the cistern behind to keep it cold."
+    house-dish "Limed Egg"
+    house-drink "Pomelo Water"
+    kitchen-fee 7
+    market-day 2
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+    grocer-lacks "Eggs"
+}
+
+vendor "farrim-tavern" {
+    location "Farrim"
+    smith #false
+    stock "Small Beer" price=9
+    stock "Table Wine" price=96
+    stock "Loquat Wine" price=1900
+}
+
+vendor "farrim-grocer" {
+    location "Farrim"
+    smith #false
+    stock "Flour" price=48
+    stock "Salt" price=92
+    stock "Duck" price=1300
+    stock "Duck Egg" price=300
+    stock "Taro Corms" price=5
+    stock "Loquat Grafts" price=6
+    stock "Pomelo Grafts" price=6
+}
+
+vendor "farrim-smith" {
+    location "Farrim"
+    smith #true
+}
+
+vendor "farrim-armorer" {
+    location "Farrim"
+    smith #false
+}
+
+vendor "farrim-general" {
+    location "Farrim"
+    smith #false
+    stock "Pomelo Draught" price=19242
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Bed Slug Bait" price=420
+    stock "Hangmoss" price=40
+    stock "Box and Bamboo Work" price=17967
+    stock "Peg and Pick" price=25650
+    stock "Limed Leather and Shell" price=17967
+    stock "The Basket Hook Board" price=15393
+    stock "Loquat and Star" price=17953
+    stock "The Pool, the Tufa and the Sump" price=10271
+}
+
+vendor "farrim-apothecary" {
+    location "Farrim"
+    smith #false
+}
+
+vendor "pitless-tavern" {
+    location "Pitless"
+    smith #false
+    stock "Small Beer" price=10
+    stock "Table Wine" price=100
+    stock "Pomelo Water" price=820
+}
+
+vendor "pitless-grocer" {
+    location "Pitless"
+    smith #false
+    stock "Flour" price=52
+    stock "Salt" price=98
+    stock "Shell Lime" price=60
+    stock "Taro Corms" price=5
+}
+
+vista "The Shaft on the Sun Floor" {
+    location "Lipless"
+    describe "At noon the sun comes in over the north lip level and low, strikes the white south wall of the pit and is thrown down it, and a band of white light lies across the Floor Pool and the bare ground of the north shore among the household stones, the only direct light the pit has. The mist of the falls stands in it like smoke, the black water of the pool goes pale to the bottom, and the roar of the three falls sounds as a wall."
+    best-at "noon"
+}
+
+vista "Dusk Over the Lip" {
+    location "The Pit Lip"
+    describe "As the sun goes behind the rim, shadow fills the pits behind the sill from the bottom up, the shallow ones first, and for a while the floor is a white plain with black holes in it; then only the lip stones show, washed with lime, a ring of white round each dark. The roost of the Great Pit empties across the pavement in a river of wings and goes out over the sill above the cloud with a long dry hiss like sand poured."
+    best-at "dusk"
+}
+
+errand "ropes-for-the-haul" {
+    title "Ropes for the Haul"
+    giver "Farrim"
+    summary "The Hauler keeps the tally of everything the baskets carry on a knotted cord hung in the Well House, and the cord wears through in a season where the drums chafe it. He pays for the inner bast of the False Rope, which is soft and does not stretch, to tie a new one, and for the hair of the Rope Ape, which he plaits into the loops, and he gives the tally-knot of the oldest cord to whoever brings them."
+    needs "False Rope Bast" 6
+    needs "Rope Ape Hair" 3
+    reward-key "Hauler's Tally"
+    reward-col 10800
+}
+
+errand "limewash-for-the-whitener" {
+    title "Limewash for the Whitener"
+    giver "Pitless"
+    summary "The Whitener goes round the lips at dusk with a pot of limewash and keeps every stone on the floor white, and Pitless pays him in lime, which is burnt finest from shell. He wants the shell of the big snails and the small to feed the kilns that the wind does not stock, and gives a book of the old cutters' work for it."
+    needs "Pavement Snail Shell" 4
+    needs "Dart Snail Shell" 4
+    reward-book "The Rung and the Rope"
+    reward-col 12200
+}
+
+errand "silk-for-the-ladders" {
+    title "Silk for the Ladders"
+    giver "Pitless"
+    summary "The households that hold the ladders to the lesser pits splice every rung with silk, since silk is the one thread that does not rot in the wet of a pit, and the web of the Shaft Weaver is the stoutest to be had. They pay for the silk and for the wing-skin of the Pit Bat to wrap the splices, and in kiln ash, which the burners sweep out at every drawing."
+    needs "Shaft Weaver Silk" 4
+    needs "Pit Bat Wing-Skin" 6
+    reward-ingredient "Kiln Ash"
+    reward-col 11500
+}

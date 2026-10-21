@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Guide's Hide-Bound Flail" {
+    location "Kamarai"
+    needs "Great Cairn's Pale Hide"
+    quantity 1
+    reward "Hide-Bound Flail"
+}

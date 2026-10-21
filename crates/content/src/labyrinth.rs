@@ -8,7 +8,7 @@ use crate::{ChestDef, Content, LocationKind, TraitAbout};
 spelled!(
     /// What the ground of a place is to whoever crosses or fights on it. A fear may be of
     /// any of these, as it may be of a kind of place.
-    Ground { Open => "open", Wooded => "wooded", Narrow => "narrow", Overlooked => "overlooked", LooseFooting => "loose-footing", Dark => "dark", DeepWater => "deep-water", Heights => "heights" }
+    Ground { Open => "open", Wooded => "wooded", Narrow => "narrow", Overlooked => "overlooked", LooseFooting => "loose-footing", Dark => "dark", DeepWater => "deep-water", Heights => "heights", Broken => "broken", Slick => "slick" }
 );
 
 /// What the ground of one place is, and in `note` what makes it so. A place has at most
@@ -114,7 +114,7 @@ mod tests {
         content.grounds = vec![GroundDef { location: CAVE, ground: vec![Ground::Dark, Ground::Narrow], note: String::new() }, GroundDef { location: SECOND, ground: vec![Ground::Heights], note: String::new() }];
         let fear = |id: TraitId, name: &str, places: Vec<LocationKind>, ground: Vec<Ground>| TraitDef { family: TraitFamily::Fear, about: TraitAbout::Feared(FearedDef { what: name.into(), creatures: Vec::new(), places, ground }), ..TraitDef::axis(id, name) };
         content.traits = vec![fear(DARK, "afraid-of-dark-places", vec![LocationKind::Boss], vec![Ground::Dark]), fear(HEIGHTS, "afraid-of-heights", Vec::new(), vec![Ground::Heights])];
-        content.chests = vec![ChestDef { id: ChestId(0), name: "coffer".into(), location: SECOND, describe: String::new(), searching_min: 0, book: None, key: None, gear: None, col: 0 }];
+        content.chests = vec![ChestDef { id: ChestId(0), name: "coffer".into(), location: SECOND, describe: String::new(), searching_min: 0, book: None, key: None, gear: None, items: Vec::new(), col: 0 }];
         content.fighting = FightingDef { afraid: None, feared_danger_per_level: 2 };
         content
     }
@@ -148,6 +148,16 @@ mod tests {
         assert_eq!(fear(&[(HEIGHTS, 4)], FIRST), 0);
         assert_eq!(content.feared_danger_at([(HEIGHTS, 3)].into_iter(), SECOND), 6);
         assert_eq!(Ground::parse("loose-footing"), Some(Ground::LooseFooting));
-        assert_eq!(Ground::ALL.len(), 8);
+        assert_eq!(Ground::parse("broken"), Some(Ground::Broken));
+        assert_eq!(Ground::parse("slick"), Some(Ground::Slick));
+        assert_eq!(Ground::ALL.len(), 10);
+    }
+
+    #[test]
+    fn slick_ground_round_trips_in_world_pack() {
+        let mut content = content();
+        content.grounds.push(GroundDef { location: FIRST, ground: vec![Ground::Slick], note: String::new() });
+        let loaded = Content::from_bytes(&content.to_bytes()).unwrap();
+        assert_eq!(loaded.ground(FIRST), [Ground::Slick]);
     }
 }

@@ -770,10 +770,15 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
         if reachable[edge.to.index()]&&!reachable[edge.from.index()]{reachable[edge.from.index()]=true;changed=true;}}
         if !changed{break reachable;}}};
     let reachable=reach(None);
-    if reachable.iter().filter(|reached|**reached).count()!=pack.locations.iter().filter(|def|!pack.is_retired(def.id)).count() {return Err(fail("location graph is disconnected from the start"));}
+    let disconnected=pack.locations.iter().filter(|location|!pack.is_retired(location.id)&&!reachable[location.id.index()]).map(|location|location.name.as_str()).collect::<Vec<_>>();
+    if !disconnected.is_empty() {return Err(fail(&format!("location graph is disconnected from the start: {}",disconnected.join(", "))));}
     for location in pack.locations.iter().filter(|def|!pack.is_retired(def.id)) {
         if location.level_min>location.level_max{return Err(fail("invalid location level band"));}
-        if matches!(location.kind,LocationKind::Field|LocationKind::Labyrinth) && (location.encounter_table.is_none() || location.spawn_pool==0 || location.encounters_per_hour==0) {return Err(fail("dangerous locations need encounters and a finite spawn pool"));}
+        if matches!(location.kind,LocationKind::Field|LocationKind::Labyrinth) {
+            let quiet=location.encounter_table.is_none()&&location.encounters_per_hour==0&&location.spawn_pool==0&&location.respawn_per_hour==0;
+            let active=location.encounter_table.is_some()&&location.encounters_per_hour>0&&location.spawn_pool>0;
+            if !quiet&&!active {return Err(fail("dangerous locations need encounters and a finite spawn pool, or no spawn settings at all"));}
+        }
         if let Some(table)=location.encounter_table {
             let mut seen=BTreeSet::new();
             for group in &pack.encounter_tables[table.index()].groups {
@@ -803,7 +808,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     for pair in labyrinth.windows(2) {
         // Each floor's labyrinth is its own climb.
         if floor_of(pair[0].id)!=floor_of(pair[1].id) {continue;}
-        if reach(Some(pair[0].id))[pair[1].id.index()] {return Err(fail("labyrinth tiers must be reachable only through their preceding tier"));}
+        if reach(Some(pair[0].id))[pair[1].id.index()] {return Err(fail(&format!("labyrinth tier {:?} is reachable without its preceding tier {:?}",pack.locations[pair[1].id.index()].name,pack.locations[pair[0].id.index()].name)));}
     }
     for table in pack.encounter_tables.iter().filter(|def|!pack.is_retired(def.id)) {if table.groups.is_empty() || table.groups.iter().any(|group|group.weight==0 || group.count==0 || group.count>4){return Err(fail("encounter groups require positive weights and 1..4 monsters"));}}
     for item in pack.items.iter().filter(|def|!pack.is_retired(def.id)) {match item.kind {

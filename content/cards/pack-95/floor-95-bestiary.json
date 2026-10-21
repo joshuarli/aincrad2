@@ -1,0 +1,1570 @@
+{
+  "part": "floor-95-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "pane-bee",
+      "name": "Pane Bee",
+      "plural": "Pane Bees",
+      "floor": 95,
+      "zones": [
+        "the-glass-end",
+        "the-palm-court",
+        "the-long-range"
+      ],
+      "level": 97,
+      "role": "swarm",
+      "body": "swarm",
+      "bulk": 350,
+      "attributes": {
+        "might": 8,
+        "agility": 17,
+        "endurance": 8,
+        "perception": 17,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "pane-bee-crowd",
+          "name": "crowd",
+          "type": "crowd-bites",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "pane-bee-sting-cloud",
+        "pane-bee-warm-draught"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "The swarm goes to the fighter nearest the stove flue or a vent's draught. When a cord opens a louvre, it streams out and the encounter ends."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-flank",
+          "drop": "pane-bee-wing-case",
+          "disables": []
+        }
+      ],
+      "drops": [],
+      "col_min": 1095239,
+      "col_max": 1100000,
+      "world": {
+        "hp": 4656,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Six clumps of dark bees work the flowers behind one pane and no other country. The swarm follows warmth through the house.",
+      "tell": "A pane's hum stops when its swarm lifts from the flowers; follow the louvre cord to send the bees out, then endure the cold lane it opens.",
+      "verbs": [
+        "stung",
+        "closed around",
+        "poured toward the vent"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "aphid-shepherd",
+      "name": "Aphid Shepherd",
+      "plural": "Aphid Shepherds",
+      "floor": 95,
+      "zones": [
+        "the-glass-end",
+        "the-long-range"
+      ],
+      "level": 97,
+      "role": "guardian",
+      "body": "runner",
+      "bulk": 1100,
+      "attributes": {
+        "might": 13,
+        "agility": 10,
+        "endurance": 13,
+        "perception": 12,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "aphid-shepherd-mandibles",
+          "name": "mandibles",
+          "type": "mandible-grind",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "aphid-shepherd-formic-spit",
+        "aphid-shepherd-herd-shift"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Six ants ring a potted cluster of aphids. They spit formic acid only at a fighter within three bands; when the herd is struck they carry it to another plant and the ring moves with it."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": "aphid-shepherd-jaw",
+          "disables": []
+        }
+      ],
+      "drops": [],
+      "col_min": 1100000,
+      "col_max": 1120000,
+      "world": {
+        "hp": 4704,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Six hand-long ants stand around a pot of glossy aphids and milk their honeydew. They hold the potted herd, spitting acid only at someone who comes close.",
+      "tell": "Go around the potted herd; the ants reach three bands from it, and striking the cluster makes them move it onto the path you took.",
+      "verbs": [
+        "spat acid",
+        "closed around the pot",
+        "carried the aphids"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "orchid-mantis",
+      "name": "Orchid Mantis",
+      "plural": "Orchid Mantises",
+      "floor": 95,
+      "zones": [
+        "the-long-range"
+      ],
+      "level": 98,
+      "role": "ambusher",
+      "body": "mantis",
+      "bulk": 900,
+      "attributes": {
+        "might": 14,
+        "agility": 16,
+        "endurance": 12,
+        "perception": 16,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "orchid-mantis-claws",
+          "name": "forelimbs",
+          "type": "cat-claws",
+          "power": 6,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "orchid-mantis-cup-open",
+        "orchid-mantis-petal-fan"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 750,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "It sits among closed Cup Orchids and is hardest to tell from them at night. A vent left open slows it to half speed."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-forelimb",
+          "drop": "orchid-mantis-petal-limb",
+          "disables": []
+        }
+      ],
+      "drops": [],
+      "col_min": 1120000,
+      "col_max": 1140000,
+      "world": {
+        "hp": 4704,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Its body is pink and white like a Cup Orchid, with petal limbs folded to a cup. It sits on the orchid bench until the petals fan across the front rank.",
+      "tell": "By day a Cup Orchid begins to open slowly while the others stay shut; at night the bench is open and the mantis is only clear when it strikes.",
+      "verbs": [
+        "fanned its petal limbs",
+        "opened across the bench",
+        "clawed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "putty-termite",
+      "name": "Putty Termite",
+      "plural": "Putty Termites",
+      "floor": 95,
+      "zones": [
+        "the-long-range"
+      ],
+      "level": 98,
+      "role": "ambusher",
+      "body": "grub",
+      "bulk": 500,
+      "attributes": {
+        "might": 10,
+        "agility": 13,
+        "endurance": 11,
+        "perception": 15,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "putty-termite-jaws",
+          "name": "jaws",
+          "type": "mandible-grind",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "putty-termite-pellet-rain",
+        "putty-termite-bar-crawl"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Four clusters live above the party in the Vinery bars. A killed cluster lets a pane slip a round later, so the fighter beneath it should step clear."
+      },
+      "group_min": 1,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": "putty-termite-paste",
+          "disables": []
+        }
+      ],
+      "drops": [],
+      "col_min": 1140000,
+      "col_max": 1160000,
+      "world": {
+        "hp": 4704,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Termites eat the pine sash bars and pack the hollows with their chewed paste. Four clusters rain pellets on the ranks below them.",
+      "tell": "When a cluster dies, leave the fighter below it clear: the paste crumbles and the glass slides a round later.",
+      "verbs": [
+        "rained paste",
+        "crawled along the bar",
+        "crumbled"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-pot-bound-nepent",
+      "title": "The Pot-Bound Nepent",
+      "floor": 95,
+      "room": "the-palm-court",
+      "creature": {
+        "verbs": [
+          "lowered a pitcher",
+          "coiled its roots",
+          "tipped its load"
+        ],
+        "id": "the-pot-bound-nepent",
+        "name": "The Pot-Bound Nepent",
+        "plural": "The Pot-Bound Nepents",
+        "floor": 95,
+        "zones": [
+          "the-palm-court"
+        ],
+        "level": 97,
+        "role": "field-boss",
+        "body": "fungus",
+        "bulk": 4500,
+        "attributes": {
+          "might": 18,
+          "agility": 7,
+          "endurance": 20,
+          "perception": 14,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-pot-bound-nepent-pitchers",
+            "name": "pitchers",
+            "type": "pitcher-leaves",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 100
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 2,
+          "fire": 0
+        },
+        "moves": [
+          "nepent-lowered-pitcher",
+          "nepent-floor-drain",
+          "nepent-full-vessel",
+          "nepent-vine-turn",
+          "nepent-roof-drop"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 700,
+          "retreat_below": 0,
+          "focus": "nearest",
+          "notes": "A swinging pitcher bows its vine under the weight before it drops. Its roots take the ankles when the floor drain phase begins."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "cap",
+            "drop": "nepent-lid",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 15600,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A pitcher plant has outgrown its tub in the Palm Court, and its roots have gone through the drain under every bed. Long pitchers hang from the lantern and swing low enough to cover one fighter.",
+        "tell": "A pitcher swinging heavy bows its vine before it falls; breaking one brings away its lid whole."
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Lowered Pitcher",
+          "moves": [
+            "nepent-lowered-pitcher",
+            "nepent-vine-turn",
+            "nepent-roof-drop"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "A lowered pitcher covers one fighter at a time and draws that fighter up to the rim."
+        },
+        {
+          "below": 500,
+          "pattern": "The Floor Drain",
+          "moves": [
+            "nepent-floor-drain",
+            "nepent-vine-turn"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The roots take the floor and the ankles, so the fight is the ground."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Watering",
+        "moves": [
+          "nepent-full-vessel"
+        ]
+      },
+      "reward": "nepent-lid",
+      "recommended_party": 8,
+      "recommended_level": 98
+    },
+    {
+      "card": "boss",
+      "id": "the-marked-queen",
+      "title": "The Marked Queen",
+      "floor": 95,
+      "room": "the-glass-gallery",
+      "creature": {
+        "id": "the-marked-queen",
+        "name": "The Marked Queen",
+        "plural": "The Marked Queens",
+        "floor": 95,
+        "zones": [
+          "the-glass-gallery"
+        ],
+        "level": 98,
+        "role": "field-boss",
+        "body": "swarm",
+        "bulk": 10000,
+        "attributes": {
+          "might": 17,
+          "agility": 17,
+          "endurance": 18,
+          "perception": 18,
+          "will": 19,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-marked-queen-sting",
+            "name": "crowd",
+            "type": "crowd-bites",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 2,
+            "penetration": 180
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 2,
+          "pierce": 2,
+          "blunt": 1,
+          "fire": 0
+        },
+        "moves": [
+          "queen-nurse-fan",
+          "queen-cell-call",
+          "queen-comb-sting",
+          "queen-louvre-surge",
+          "queen-cell-step",
+          "queen-wax-sweep",
+          "queen-dot-turn",
+          "queen-rumor-death",
+          "queen-dying-buzz"
+        ],
+        "behavior": {
+          "doctrine": "mob",
+          "boldness": 700,
+          "retreat_below": 0,
+          "focus": "nearest",
+          "notes": "The queen sits while nurses fan at the louvre in the first phase; a new queen steps out of each unopened cell as the raid reaches it."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-flank",
+            "drop": "queen-cell",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 47040,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The marked queen sits in the Eldest Skep at the head of the Glass Gallery, with a dot of white on her back and the hive packed around her. When she falls, the first of eight queen cells opens and another queen walks out.",
+        "tell": "The louvre above the skep hums while the nurses fan; when it stops, the hive comes out. A new queen carries the same white dot.",
+        "verbs": [
+          "stung",
+          "fanned the hive",
+          "walked from the cell"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Nurses",
+          "moves": [
+            "queen-nurse-fan",
+            "queen-louvre-surge",
+            "queen-dying-buzz"
+          ],
+          "adds": {
+            "monster": "pane-bee",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "The nurses fan at the louvre and swarm toward the warmest fighter while the queen sits on the comb.",
+          "ground": null
+        },
+        {
+          "below": 660,
+          "pattern": "The Cells",
+          "moves": [
+            "queen-cell-call",
+            "queen-cell-step",
+            "queen-dot-turn"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "A new queen comes out of the next unbroken cell as the raid reaches it.",
+          "ground": null
+        },
+        {
+          "below": 330,
+          "pattern": "The Comb",
+          "moves": [
+            "queen-comb-sting",
+            "queen-wax-sweep",
+            "queen-dot-turn"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The last queen stands alone on the wax and attacks from the comb.",
+          "ground": null
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Queen's Death",
+        "moves": [
+          "queen-rumor-death"
+        ]
+      },
+      "reward": "queen-cell",
+      "recommended_party": 20,
+      "recommended_level": 98
+    },
+    {
+      "card": "move",
+      "id": "pane-bee-sting-cloud",
+      "name": "needling sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 1,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 8,
+          "cue": "pane-bee-cloud-gathers",
+          "looks_like": "the swarm tightening into a dark knot",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "pane-bee-cloud-descends",
+          "looks_like": "the knot dropping toward the warmest fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "needled",
+        "stung",
+        "closed over"
+      ],
+      "description": "The swarm tightens and pours its small stings onto the warmest fighter."
+    },
+    {
+      "card": "move",
+      "id": "pane-bee-warm-draught",
+      "name": "rush the warm draught",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 13,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 8,
+          "cue": "pane-bee-warm-draught",
+          "looks_like": "the swarm bending toward a flue or open louvre",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "pane-bee-warm-draught-drops",
+          "looks_like": "a black stream driving down the vent lane",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rushed",
+        "drove through",
+        "stung"
+      ],
+      "description": "The bees stream down the warm lane at the fighter nearest the vent."
+    },
+    {
+      "card": "move",
+      "id": "aphid-shepherd-formic-spit",
+      "name": "formic acid spit",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "fire",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 10,
+          "cue": "aphid-shepherd-abdomen-lifts",
+          "looks_like": "six ant abdomens rising around the pot",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "aphid-shepherd-acid-beads",
+          "looks_like": "a clear bead gathering at each ant's mouth",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "spat",
+        "spattered",
+        "scored"
+      ],
+      "description": "The ants spit formic acid at a fighter who comes within three bands of the aphid pot."
+    },
+    {
+      "card": "move",
+      "id": "aphid-shepherd-herd-shift",
+      "name": "carry the herd",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 15,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 12,
+      "cooldown": 190,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 8,
+          "cue": "aphid-shepherd-feelers-turn",
+          "looks_like": "the ants turning their feelers toward the next plant",
+          "specificity": 1
+        },
+        {
+          "at": 13,
+          "cue": "aphid-shepherd-herd-lifts",
+          "looks_like": "the aphid cluster lifting in the ants' jaws",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "carried",
+        "shifted",
+        "bit"
+      ],
+      "description": "The ants lift the aphid cluster and carry it onto the path the party took."
+    },
+    {
+      "card": "move",
+      "id": "orchid-mantis-cup-open",
+      "name": "cup opens",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 15,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 14,
+      "cooldown": 210,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 8,
+          "cue": "orchid-mantis-first-petal",
+          "looks_like": "one pink petal lifting from a closed cup",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "orchid-mantis-cup-opens",
+          "looks_like": "the cup spreading into two hooked limbs",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "opened",
+        "snapped wide",
+        "cut"
+      ],
+      "description": "The mantis opens its folded forelimbs as one Cup Orchid begins to bloom."
+    },
+    {
+      "card": "move",
+      "id": "orchid-mantis-petal-fan",
+      "name": "petal fan",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 10,
+          "cue": "orchid-mantis-petals-fold-back",
+          "looks_like": "the petal limbs folding back over the bench",
+          "specificity": 1
+        },
+        {
+          "at": 19,
+          "cue": "orchid-mantis-petal-fan",
+          "looks_like": "both limbs fanning across the front row",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "fanned",
+        "swept",
+        "raked"
+      ],
+      "description": "The petal limbs sweep across everyone standing before the bench."
+    },
+    {
+      "card": "move",
+      "id": "putty-termite-pellet-rain",
+      "name": "pellet rain",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 3,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 230,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 8,
+          "cue": "putty-termite-bar-vibrates",
+          "looks_like": "the sash bar trembling above the ranks",
+          "specificity": 1
+        },
+        {
+          "at": 15,
+          "cue": "putty-termite-pellets-fall",
+          "looks_like": "grey pellets pattering onto the ranks below",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rained",
+        "peppered",
+        "choked"
+      ],
+      "description": "A cluster shakes its paste down onto everyone below the sash bar."
+    },
+    {
+      "card": "move",
+      "id": "putty-termite-bar-crawl",
+      "name": "crawl along the bar",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 1,
+      "startup": 14,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 13,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 7,
+          "cue": "putty-termite-bar-crawl",
+          "looks_like": "the cluster moving along a pine sash",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "putty-termite-hollows-open",
+          "looks_like": "the pale putty seam opening beneath the jaws",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "crawled",
+        "bit",
+        "spattered"
+      ],
+      "description": "The termites crawl along the sash and spit chewed paste from the bar."
+    },
+    {
+      "card": "move",
+      "id": "nepent-lowered-pitcher",
+      "name": "lower a pitcher",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 12,
+          "cue": "nepent-vine-bows",
+          "looks_like": "a hanging vine bowing under its pitcher",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "nepent-pitcher-lowers",
+          "looks_like": "the pitcher dropping over one fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lowered",
+        "covered",
+        "drew up"
+      ],
+      "description": "A heavy pitcher drops over one fighter and draws him toward the rim."
+    },
+    {
+      "card": "move",
+      "id": "nepent-floor-drain",
+      "name": "take the floor",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 380,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 12,
+          "cue": "nepent-drain-cracks",
+          "looks_like": "the tub's drain shuddering under the flags",
+          "specificity": 1
+        },
+        {
+          "at": 25,
+          "cue": "nepent-roots-rise",
+          "looks_like": "roots lifting the floor around the party's ankles",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "heaved",
+        "coiled",
+        "caught"
+      ],
+      "description": "Runners spread beneath the iron grating and yank upward at the legs of anyone crossing it."
+    },
+    {
+      "card": "move",
+      "id": "nepent-full-vessel",
+      "name": "tip the full pitcher",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 10,
+          "cue": "nepent-lantern-shakes",
+          "looks_like": "a pitcher bowing its vine as it swings",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "nepent-pitcher-tips",
+          "looks_like": "the full mouth turning down over the ranks",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "nepent-roof-drop",
+      "verbs": [
+        "tipped",
+        "poured",
+        "drenched"
+      ],
+      "description": "The pitcher tips its load over the fighter below it."
+    },
+    {
+      "card": "move",
+      "id": "nepent-vine-turn",
+      "name": "vine turns",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 1,
+      "startup": 16,
+      "active": 2,
+      "recovery": 27,
+      "stamina": 13,
+      "cooldown": 210,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 8,
+          "cue": "nepent-vines-tighten",
+          "looks_like": "the vines drawing tight above the tubs",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "nepent-vine-turn",
+          "looks_like": "a long vine cutting down across one rank",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "turned",
+        "snared",
+        "lashed"
+      ],
+      "description": "A hanging vine lashes down across one rank."
+    },
+    {
+      "card": "move",
+      "id": "nepent-roof-drop",
+      "name": "roof drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 250,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 9,
+          "cue": "nepent-lantern-shakes",
+          "looks_like": "the palm lantern trembling above the tub",
+          "specificity": 1
+        },
+        {
+          "at": 17,
+          "cue": "nepent-roof-drop",
+          "looks_like": "pitchers plunging from the lantern together",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped",
+        "struck",
+        "spattered"
+      ],
+      "description": "Hanging pitchers fall across the Palm Court floor."
+    },
+    {
+      "card": "move",
+      "id": "queen-nurse-fan",
+      "name": "nurses fan",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 10,
+          "cue": "queen-louvre-hums",
+          "looks_like": "the louvre above the skep humming",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "queen-nurses-fan",
+          "looks_like": "nurses beating their wings toward the warmest fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "fanned",
+        "swarmed",
+        "stung"
+      ],
+      "description": "Nurse bees fan at the louvre and sweep toward the warmest fighter."
+    },
+    {
+      "card": "move",
+      "id": "queen-cell-call",
+      "name": "call from the cell",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 1,
+      "startup": 15,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 13,
+      "cooldown": 210,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 7,
+          "cue": "queen-cell-rings",
+          "looks_like": "the capped cells ringing against the skep wall",
+          "specificity": 1
+        },
+        {
+          "at": 13,
+          "cue": "queen-cell-opens",
+          "looks_like": "wax splitting around a pale queen",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "called",
+        "opened",
+        "stung"
+      ],
+      "description": "The queen calls from behind the next capped cell."
+    },
+    {
+      "card": "move",
+      "id": "queen-comb-sting",
+      "name": "comb sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 2,
+      "startup": 27,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 12,
+          "cue": "queen-wings-fold",
+          "looks_like": "the queen folding her wings against the comb",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "queen-sting-rises",
+          "looks_like": "the queen raising her abdomen toward one fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "pierced",
+        "drove through"
+      ],
+      "description": "The queen drives her sting into one fighter from the comb."
+    },
+    {
+      "card": "move",
+      "id": "queen-louvre-surge",
+      "name": "surge through the louvre",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 10,
+          "cue": "queen-hive-stirs",
+          "looks_like": "the skep wall shivering with wings",
+          "specificity": 1
+        },
+        {
+          "at": 19,
+          "cue": "queen-louvre-surge",
+          "looks_like": "the nurses pouring out beneath the louvre",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "surged",
+        "poured",
+        "stung"
+      ],
+      "description": "The nurses leave the skep together and stream through the louvre."
+    },
+    {
+      "card": "move",
+      "id": "queen-cell-step",
+      "name": "step from the cell",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 1,
+      "startup": 16,
+      "active": 2,
+      "recovery": 27,
+      "stamina": 14,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 8,
+          "cue": "queen-cell-warms",
+          "looks_like": "one capped cell warming against the skep",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "queen-cell-step",
+          "looks_like": "a queen stepping onto the wax",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stepped",
+        "emerged",
+        "stung"
+      ],
+      "description": "A new queen steps from an unopened cell and moves onto the wax."
+    },
+    {
+      "card": "move",
+      "id": "queen-wax-sweep",
+      "name": "sweep the wax",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 35,
+      "stamina": 16,
+      "cooldown": 330,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 11,
+          "cue": "queen-comb-shudders",
+          "looks_like": "the comb flexing under the queen's feet",
+          "specificity": 1
+        },
+        {
+          "at": 21,
+          "cue": "queen-wax-sweep",
+          "looks_like": "the queen sweeping across the wax shelf",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "struck",
+        "scattered"
+      ],
+      "description": "The queen sweeps the comb in front of the skep."
+    },
+    {
+      "card": "move",
+      "id": "queen-dot-turn",
+      "name": "turn the marked back",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 1,
+      "startup": 16,
+      "active": 2,
+      "recovery": 27,
+      "stamina": 13,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 8,
+          "cue": "queen-white-dot-shows",
+          "looks_like": "the pale dot turning into view",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "queen-dot-turn",
+          "looks_like": "the marked back turning toward one fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "turned",
+        "drove",
+        "stung"
+      ],
+      "description": "The queen turns her marked back and strikes from the opposite side of the comb."
+    },
+    {
+      "card": "move",
+      "id": "queen-dying-buzz",
+      "name": "dying buzz",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 17,
+      "cooldown": 350,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 12,
+          "cue": "queen-buzz-thins",
+          "looks_like": "the hive's hum thinning beneath the louvre",
+          "specificity": 2
+        },
+        {
+          "at": 23,
+          "cue": "queen-dying-buzz",
+          "looks_like": "the queen dropping from the comb in a cloud",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "buzzed",
+        "dropped",
+        "surged"
+      ],
+      "description": "The queen drops from the comb as the hive's hum thins."
+    },
+    {
+      "card": "move",
+      "id": "queen-rumor-death",
+      "name": "queen falls and hive disperses",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 27,
+      "active": 2,
+      "recovery": 39,
+      "stamina": 17,
+      "cooldown": 350,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 12,
+          "cue": "queen-buzz-thins",
+          "looks_like": "the hive falling quiet around the skep",
+          "specificity": 1
+        },
+        {
+          "at": 24,
+          "cue": "queen-rumor-death",
+          "looks_like": "the queen dropping as the swarm scatters",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "queen-dying-buzz",
+      "verbs": [
+        "fell",
+        "scattered",
+        "stung"
+      ],
+      "description": "The queen falls while the hive scatters from the skep."
+    }
+  ]
+}

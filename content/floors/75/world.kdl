@@ -1,0 +1,148 @@
+pack "world"
+
+// Imported from content cards.
+
+// The ring of bare limestone round the edge of the plateau, bright and windy, split by cracks a hand wide and a forearm deep, with grey esparto in rings that never touch and juniper crooked in the clefts. On the north it is the Fall Rim, wet with spray and green with moss, where the Rim Trough runs forty paces to the Swallow and the torn pitchers lie along the wall in the wet weeks.
+location "The White Rim" {
+    kind "field"
+    safe #false
+    level-min 88
+    level-max 88
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The White Rim"
+}
+
+// The drum of the arena seen from outside: three storeys of white arches, figs rooted in the joints of the wall and pigeons in the holes of the upper arches, and at the south foot the Great Gate, a tall arch with a long vaulted passage behind it and nine niches along its walls, each with a carved fighter in it, a stone sword at its side and a stone shield on its arm.
+location "The Outer Wall" {
+    kind "field"
+    safe #false
+    level-min 88
+    level-max 89
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Outer Wall"
+}
+
+// The oval inside the Ledger Wall, laid with a hand's depth of yellow-white grit over the vault of the cell ring and raked into rings from the wall inward to the seven well lids. The Margin runs under the lowest tier two strides wide, where the rake never reaches; the Marshal's Podium stands at the north head with the Beast Gate under it, and the cistern steps go down at the rim.
+location "The Sand" {
+    kind "field"
+    safe #false
+    level-min 88
+    level-max 89
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Sand"
+}
+
+// The first cistern, cut in steps at the rim of the sand and lidded over its green still water, with the stair going down to it black with wet and a seep running from it to the Margin. The walls are white scale to the height of a hand, and the sound of the wind in the tiers stops at the top step.
+location "The Cistern Steps" {
+    kind "field"
+    safe #false
+    level-min 88
+    level-max 88
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Cistern Steps"
+}
+
+// A domed chamber cut into the roof stone above the north wall, where the roof weeps through a ring of cracks into a round pool in the floor and the drifts of cast skins lie against the walls to the height of a man. Past the dome the stair climbs on, through the roof stone, beside the drip.
+location "Hypogeum Crown" {
+    kind "boss"
+    safe #false
+    level-min 89
+    level-max 89
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-75-route-0" {
+    from "Barkam"
+    to "The White Rim"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-75-route-1" {
+    from "The Outer Wall"
+    to "The White Rim"
+    minutes 60
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-75-route-2" {
+    from "Collinia"
+    to "The Outer Wall"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-75-route-3" {
+    from "The Outer Wall"
+    to "The Sand"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-75-route-4" {
+    from "The Cistern Steps"
+    to "The Sand"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-75-labyrinth-door" {
+    from "Cell Ring"
+    to "The Sand"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The White Rim" {
+    group "Pit Hound" count=3 weight=36
+    group "Pit Hound" count=4 weight=18
+    group "Sand Scorpion" count=1 weight=30
+    group "Sand Scorpion" count=2 weight=15
+}
+
+encounter-table "The Outer Wall" {
+    group "Niche Champion" count=1 weight=40
+    group "Sand Scorpion" count=1 weight=16
+    group "Sand Scorpion" count=2 weight=8
+    group "Pit Hound" count=2 weight=23
+    group "Pit Hound" count=3 weight=11
+}
+
+encounter-table "The Sand" {
+    group "Arena Lion" count=1 weight=15
+    group "Sand Raker" count=1 weight=30
+    group "Sand Scorpion" count=2 weight=20
+    group "Sand Scorpion" count=3 weight=10
+    group "Pit Hound" count=3 weight=16
+    group "Pit Hound" count=4 weight=8
+}
+
+encounter-table "The Cistern Steps" {
+    group "Water Bearer" count=1 weight=45
+    group "Husk Centipede" count=1 weight=23
+    group "Husk Centipede" count=2 weight=11
+    group "Pit Hound" count=1 weight=13
+    group "Pit Hound" count=2 weight=6
+}
+

@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The grub bodies, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A soft body thrown against what is in its way: it is heavy for its size and slow, and drops from a thread to be somewhere else.
+    family "grub-bodies" {
+        ability "grub-thrash"
+        ability "grub-bodies-break-off"
+    }
+
+    // The whole length of the body flung sideways and back, which is all a creature with no limbs has.
+    ability "grub-thrash" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=16
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=850 channel="blunt"
+    }
+
+    // The grub lets go of its hold and hangs from a single thread, out of the way, until it chooses to climb back.
+    ability "grub-bodies-break-off" tags="melee utility blunt natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "grub-bodies" "grub bodies"
+    term "ability" "grub-thrash" "thrash of the soft body"
+    term "ability" "grub-bodies-break-off" "drop on a thread"
+    verbs "grub-bodies" family="grub-bodies" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "thrashed against" "heaved at" "rolled over"
+        tier 2 "thrashed against" "heaved at" "rolled over"
+        tier 3 "thrashed against" "heaved at" "rolled over"
+        finisher "struck down" "felled"
+    }
+}

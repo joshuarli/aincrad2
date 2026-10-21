@@ -1,0 +1,239 @@
+{
+  "part": "floor-81-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-turf",
+      "name": "The Turf",
+      "floor": 81,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 90,
+      "level_max": 91,
+      "description": "The horseshoe of cropped grass on the high ground round the bowl, springy underfoot and tilted a little inward, ringing hollow wherever puffins have undercut it and furred with Ledge Thrift where the sheep have not been. Its inner edge is the lip of the Wall, where the upper ledges are white with the fulmars' oil, and the skuas nest on the flat's far end.",
+      "connects": [
+        {
+          "to": "ropehead",
+          "minutes": 15
+        },
+        {
+          "to": "the-foot-shingle",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "turf-puffin",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 40
+        },
+        {
+          "monster": "ledge-fulmar",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "stack-skua",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-foot-shingle",
+      "name": "The Foot Shingle",
+      "floor": 81,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 90,
+      "level_max": 91,
+      "description": "The floor of the bowl, grey shingle and fallen block greased with the Wall's runoff, dim and still, with the Foot Pools at its west end and the three Stacks standing out of it in a line toward the Notch. The lower faces of the Wall are white with the guillemots' rows, and on the shelf of bare rock at the foot of the third spire nothing grows.",
+      "connects": [
+        {
+          "to": "the-turf",
+          "minutes": 40
+        },
+        {
+          "to": "ropehead",
+          "minutes": 25
+        },
+        {
+          "to": "the-low-hall",
+          "minutes": 10
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "wall-guillemot",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "stack-gannet",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "stack-skua",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-landing",
+      "name": "The Landing",
+      "floor": 81,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 91,
+      "level_max": 91,
+      "description": "The top of the First Stack, where the last stair comes out on white stone slick with oil to the lip, under the roof that hangs low over the Third Stack's needle. It is a narrow shelf, and a fulmar the size of a ram sits on it on one egg.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "fowlers-gaff",
+      "name": "Fowler's Gaff",
+      "type": "halberd",
+      "floor": 81,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 150,
+      "durability": 358,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 352500,
+      "sell_price": 117500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ropehead-smith"
+        }
+      ],
+      "flavor": "A long pole of dead bristlecone with a steel hook at its head, from the forges of Dukhmalt, made for hooking a bird off its ledge or a sheep from the lip, and carried by every fowler who goes over on a rope."
+    },
+    {
+      "card": "weapon",
+      "id": "sheep-bone-lance",
+      "name": "Sheep-Bone Lance",
+      "type": "spear",
+      "floor": 81,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 190,
+      "durability": 352,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 340500,
+      "sell_price": 113500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ropehead-smith"
+        }
+      ],
+      "flavor": "A fowler's lance, a bristlecone shaft tipped with a sheep's shin bone ground to a point and bound in with wet sinew that shrinks as it dries, of the kind the households carry down a rope for the colonies."
+    },
+    {
+      "card": "weapon",
+      "id": "peg-setters-pick",
+      "name": "Peg-Setter's Pick",
+      "type": "war-pick",
+      "floor": 81,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 280,
+      "durability": 374,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 650000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-old-fulmar"
+        }
+      ],
+      "flavor": "A pick of old iron hafted at the middle in dead bristlecone and sharpened at the one end, stained white to the head with the Landing's oil, that opens a crack in the face of the Wall for the first peg to be driven into."
+    },
+    {
+      "card": "armor",
+      "id": "down-faced-sleeves",
+      "name": "Down-Faced Sleeves",
+      "floor": 81,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 790,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 1179000,
+      "sell_price": 393000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ropehead-armorer"
+        }
+      ],
+      "flavor": "Sleeves of quilted down faced with gannet-neck skin, sewn with sinew and laced to the shoulder, that a fowler wears where a rope lies on the lip."
+    },
+    {
+      "card": "armor",
+      "id": "neck-skin-boots",
+      "name": "Neck-Skin Boots",
+      "floor": 81,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 1239000,
+      "sell_price": 413000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ropehead-armorer"
+        }
+      ],
+      "flavor": "Boots soled and faced with gannet-neck skin over a quilt of down, worn by the fowlers for the white ledges of the Wall and the greased shingle of the Foot."
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+// Imported from content cards.
+// The Great Snapper, the field boss of floor 14, whose fall opens the way into its labyrinth. A black snapping turtle as broad as a turf barge, lying in Haldane's Eye with her head at the edge of the last span of the Planks, where nobody gets across to the Holm. She is the Black Snapper grown past all measure, and her bite does what theirs does and does not let go.
+
+world {
+    pattern "At the Lip" {
+    }
+
+    pattern "On the Planks" {
+    }
+
+    pattern "The Breathing Pool" {
+    }
+
+    boss "The Great Snapper" {
+        location "Haldane's Eye"
+        sentinel "Black Pool Newt"
+        reward "Snapper Scute Shield"
+        recommended-power 2400
+        xp 2050
+        col 56000
+        raid-min-level 14
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="At the Lip" hp=412
+        phase 2 below-hp=450 pattern="On the Planks" hp=337
+    }
+}
+
+battle {
+    cue "the-great-snapper-water-sheeting"
+    cue "the-great-snapper-beak-gaping"
+    cue "the-great-snapper-neck-sliding"
+    cue "the-great-snapper-forelegs-reaching"
+    cue "the-great-snapper-planks-groaning"
+    cue "the-great-snapper-shell-tilting"
+    cue "the-great-snapper-tail-rising"
+    cue "the-great-snapper-bubble-under-plank"
+
+    // The head draws in and the water sheets off her back, and the beak comes up from the edge of the planks round a fighter's leg and shuts and does not open; she hauls back toward the Eye and takes the leg with her.
+    ability "the-great-snapper-lip-bite" tags="melee heavy blunt natural at-the-lip" {
+        intent "damage" "control" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=140
+                effect "drain" gauge="poise" amount=160
+            }
+        }
+        telegraph at=0 cue="the-great-snapper-water-sheeting" specificity=2
+        telegraph at=16 cue="the-great-snapper-beak-gaping" specificity=3
+        cooldown 240
+    }
+
+    // Between the long bites the neck shoots out flat along the edge of the planks at the fighter nearest the water, a quick snap that opens a wound and is back under before he can reply.
+    ability "the-great-snapper-lip-snap" tags="melee skill pointed natural at-the-lip" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="the-great-snapper-neck-sliding" specificity=1
+        interrupt by="stagger"
+    }
+
+    // She heaves her whole front onto the span and the planks go down under her and spring back, and everything standing on that stretch of them is thrown aside by the wood.
+    ability "the-great-snapper-plank-heave" tags="melee heavy blunt natural on-the-planks" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "off-balance" ticks=63
+            }
+        }
+        telegraph at=0 cue="the-great-snapper-forelegs-reaching" specificity=1
+        telegraph at=16 cue="the-great-snapper-planks-groaning" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Slow and wide, she swings the long tail and the rim of the shell across the whole width of the causeway, a sweep nobody can pass and everybody can stand clear of.
+    ability "the-great-snapper-span-sweep" tags="melee area blunt natural on-the-planks" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=140
+            }
+        }
+        telegraph at=0 cue="the-great-snapper-shell-tilting" specificity=2
+        telegraph at=12 cue="the-great-snapper-tail-rising" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The pop that comes up under a plank when a raid is timing its blows is not the pool breathing: it is her head already under the span, and the bite that follows it is the same bite.
+    ability "the-great-snapper-breathing-rise" tags="melee heavy blunt natural the-breathing-pool" {
+        intent "damage" "control" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=140
+                effect "drain" gauge="poise" amount=160
+            }
+        }
+        telegraph at=0 cue="the-great-snapper-water-sheeting" specificity=2
+        telegraph at=16 cue="the-great-snapper-bubble-under-plank" specificity=3
+        cooldown 240
+    }
+
+    equipment "the-great-snapper-beak" slot="jaws" natural=#true {
+        weapon family="bite" power=7 channel="blunt" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "the-great-snapper-lip-bite"
+        grants "the-great-snapper-lip-snap"
+        grants "the-great-snapper-plank-heave"
+        grants "the-great-snapper-span-sweep"
+        grants "the-great-snapper-breathing-rise"
+    }
+
+    equipment "the-great-snapper-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 10
+            protection "pierce" 10
+            protection "blunt" 4
+            protection "fire" 4
+        }
+    }
+
+    // The tell is the water: it sheets off her back as the head draws in, and a sheet is the bite; hit the hook of her beak with a hammer while she holds and she lets go, and the hook comes away whole.
+    species "the-great-snapper" body="turtle" doctrine="lurk" bulk=5000 tags="turtle boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 6
+        attribute "endurance" 17
+        attribute "perception" 9
+        attribute "experience" 14
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1116
+        scale "blood" 837
+        scale "shock" 558
+        scale "poise" 558
+        natural "the-great-snapper-beak"
+        natural "the-great-snapper-hide"
+        ability "advance"
+    }
+
+    // Lies with only her head above the water at the plank's edge, takes a leg from the span and holds it, and hauls back; between the long bites the head shoots out along the planks at whoever is nearest.
+    doctrine "the-great-snapper-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-great-snapper-lip-bite" target="highest(threat)"
+        rule do="the-great-snapper-lip-snap" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Drags herself up onto the last span and fights on dry wood, slow and wide, the planks groaning under her, while the newts of the Eye come up the causeway behind her.
+    doctrine "the-great-snapper-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-great-snapper-plank-heave" target="highest(threat)"
+        rule do="the-great-snapper-span-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Great Snapper" species="the-great-snapper" sentinel="black-pool-newt" {
+        phase below=1000 doctrine="the-great-snapper-phase-1" {
+        }
+        phase below=450 doctrine="the-great-snapper-phase-2" {
+            reinforcement species="black-pool-newt" count=2
+        }
+        pattern "At the Lip" tag="at-the-lip"
+        pattern "On the Planks" tag="on-the-planks"
+        pattern "The Breathing Pool" tag="the-breathing-pool"
+        drop part="head" item="Great Snapper's Beak Hook"
+    }
+}
+
+text {
+    term "cue" "the-great-snapper-water-sheeting" "water sheeting off her back as the head draws in"
+    term "cue" "the-great-snapper-beak-gaping" "the beak gaping, the hook of it pale under the surface"
+    term "cue" "the-great-snapper-neck-sliding" "the neck sliding out along the planks like a pole"
+    term "cue" "the-great-snapper-forelegs-reaching" "the forelegs reaching up onto the planks"
+    term "cue" "the-great-snapper-planks-groaning" "the planks groaning down onto their sleepers"
+    term "cue" "the-great-snapper-shell-tilting" "the shell tilting toward one side of the span"
+    term "cue" "the-great-snapper-tail-rising" "the tail coming up off the planks"
+    term "cue" "the-great-snapper-bubble-under-plank" "a bubble opening under the planks with a small wet pop"
+    term "ability" "the-great-snapper-lip-bite" "lip bite"
+    term "ability" "the-great-snapper-lip-snap" "lip snap"
+    term "ability" "the-great-snapper-plank-heave" "plank heave"
+    term "ability" "the-great-snapper-span-sweep" "span sweep"
+    term "ability" "the-great-snapper-breathing-rise" "breathing rise"
+    term "equipment" "the-great-snapper-beak" "beak"
+    term "species" "the-great-snapper" "the great snapper" plural="great snappers"
+}

@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Pressed Petal Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 24400
+        sell-price 6100
+    }
+
+    remedy "Pressed Petal Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Syrup and Sand Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 32300
+        sell-price 8075
+    }
+
+    remedy "Syrup and Sand Broth" {
+        kind "slow-draught"
+        heals 3470
+    }
+
+    item "Thorn Charcoal Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 38700
+        sell-price 9675
+    }
+
+    remedy "Thorn Charcoal Antidote" {
+        kind "antidote"
+    }
+
+    item "Night Stock Water" {
+        rarity "common"
+        kind "consumable"
+        buy-price 29800
+        sell-price 7450
+    }
+
+    remedy "Night Stock Water" {
+        kind "tonic"
+    }
+
+    item "Cane Smoke Jar" {
+        rarity "common"
+        kind "consumable"
+        buy-price 25800
+        sell-price 6450
+    }
+
+    remedy "Cane Smoke Jar" {
+        kind "smoke-pot"
+    }
+
+    item "Reeled-Silk Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 27700
+        sell-price 6925
+    }
+
+    remedy "Reeled-Silk Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "pressed-petal-dressing" ability="bind-wound" mirrors-item="Pressed Petal Dressing"
+    item "syrup-and-sand-broth" ability="drink-slow-draught" mirrors-item="Syrup and Sand Broth"
+    item "thorn-charcoal-antidote" ability="drink-antidote" mirrors-item="Thorn Charcoal Antidote"
+    item "night-stock-water" ability="drink-tonic" mirrors-item="Night Stock Water"
+    item "cane-smoke-jar" ability="throw-smoke" mirrors-item="Cane Smoke Jar"
+    item "reeled-silk-net" ability="throw-net" mirrors-item="Reeled-Silk Net"
+}

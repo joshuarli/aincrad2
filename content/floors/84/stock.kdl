@@ -1,0 +1,24 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 84 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "fog-netline-apothecary" {
+    stock "Palm-Cord Binding" price=135700
+    stock "Salt-Sore Seal Oil" price=158700
+    stock "Net-Water Sting Cloth" price=209500
+    stock "Throat Steep" price=178500
+    stock "Fog Beard Smoke Pot" price=144600
+    stock "Cord-Mesh Throw Net" price=157500
+}
+
+shelf "fog-netline-armorer" {
+    stock "Monitor-Hide Gaiters" price=1400000
+    stock "Sealskin Net-Mittens" price=1330000
+}
+
+shelf "fog-netline-smith" {
+    stock "Shard Knife" price=418000
+    stock "Shard Spear" price=410000
+}
+

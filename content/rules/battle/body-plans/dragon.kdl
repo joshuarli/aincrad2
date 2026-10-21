@@ -1,0 +1,48 @@
+pack "battle"
+
+// Imported from content cards.
+
+// A long body on four legs with two wings, a long neck, a tail and a crest: the wings and the tail can be struck off, a broken wing grounds it, the crest is a part of its own on the head, and the breath weapon is mounted on the head.
+body-plan "dragon" engage=4 {
+    part "body" weight=30 integrity=180 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "neck" parent="body" weight=6 integrity=80 tags="vital limb" vital-share=800 {
+    }
+    part "head" source=0 parent="neck" weight=7 integrity=90 tags="vital head sense" severable=#true vital-share=1500 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "crest" parent="head" weight=4 integrity=60 tags="horn" severable=#true vital-share=100 {
+        slot "horns"
+    }
+    part "left-wing" parent="body" weight=12 integrity=90 tags="wing limb" severable=#true vital-share=250 side="left" {
+        capacity "mobility" 166
+        slot "wings"
+    }
+    part "right-wing" parent="body" weight=12 integrity=90 tags="wing limb" severable=#true vital-share=250 side="right" {
+        capacity "mobility" 166
+    }
+    part "left-foreleg" parent="body" weight=6 integrity=70 tags="limb leg" severable=#true vital-share=400 side="left" {
+        capacity "mobility" 166
+        capacity "balance" 250
+        slot "claws"
+    }
+    part "right-foreleg" parent="body" weight=6 integrity=70 tags="limb leg" severable=#true vital-share=400 side="right" {
+        capacity "mobility" 166
+        capacity "balance" 250
+    }
+    part "left-hindleg" parent="body" weight=8 integrity=80 tags="limb leg" severable=#true vital-share=500 side="left" {
+        capacity "mobility" 166
+        capacity "balance" 250
+    }
+    part "right-hindleg" parent="body" weight=8 integrity=80 tags="limb leg" severable=#true vital-share=500 side="right" {
+        capacity "mobility" 166
+        capacity "balance" 250
+    }
+    part "tail" parent="body" weight=9 integrity=85 tags="tail" severable=#true vital-share=150 {
+        slot "tail"
+    }
+}

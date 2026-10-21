@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Glowrot. A cold green glow in soft white lime, spreading in the wood of a log that is going to punk, whose dust is its spore. The pickers cut the punk for their jars, and by night every log that is going soft shows as a pale green length.
+
+world {
+    monster "Glowrot" {
+        level 38
+        col-min 55900
+        col-max 57000
+        drop "Glowrot Punk" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "glowrot-knee-glow"
+    cue "glowrot-pale-wet-wood"
+
+    // Wet dust of rotten lime thrown from the log, which sticks to a sleeve and a collar and glows there in the dim so that the one wearing it is plain to every eye.
+    ability "glowrot-clinging-dust" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=108
+            }
+        }
+        telegraph at=0 cue="glowrot-knee-glow" specificity=1
+        telegraph at=7 cue="glowrot-pale-wet-wood" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    // A thin green haze of spore let go over the near side of the whole log, cold and harmless but for the breath it fogs.
+    ability "glowrot-glow-haze" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=14 resolve=3 recovery=26
+        cost stamina=8
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=900 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=64
+            }
+        }
+        telegraph at=0 cue="glowrot-knee-glow" specificity=1
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "glowrot-dust-pores" slot="jaws" natural=#true {
+        weapon family="fungus-puff" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "glowrot-clinging-dust"
+        grants "glowrot-glow-haze"
+    }
+
+    equipment "glowrot-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // By day the log is pale and wet and takes a thumb like cheese, and a glow at the height of a knee is not a jar; wipe the dust off a sleeve with moss, for a fighter who wears it is struck more easily for a spell.
+    species "glowrot" body="fungus" doctrine="lurk" bulk=400 tags="fungus fodder" mirrors-monster="Glowrot" {
+        attribute "might" 4
+        attribute "agility" 3
+        attribute "endurance" 9
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 5
+        gauges "blood" "stamina" "shock" "poise"
+        natural "glowrot-dust-pores"
+        natural "glowrot-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "glowrot-knee-glow" "a green glow at the height of a knee"
+    term "cue" "glowrot-pale-wet-wood" "the log pale and wet and soft as cheese"
+    term "ability" "glowrot-clinging-dust" "clinging dust"
+    term "ability" "glowrot-glow-haze" "glow haze"
+    term "equipment" "glowrot-dust-pores" "dust pores"
+    term "species" "glowrot" "glowrot" plural="glowrots"
+}

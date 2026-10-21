@@ -1,0 +1,120 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 97 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// Round sarcophagi bear the names of kings. The way on is the unfinished door, with point marks across its jamb and its leaf left ajar.
+location "Hall of Reigns" {
+    kind "labyrinth"
+    safe #false
+    level-min 98
+    level-max 99
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A spiral gallery branches at each turn. In blind branches the niche figures sleep with shut eyes; the ones on the rising path look up the stair.
+location "Sleepers' Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 98
+    level-max 99
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The narrow stair climbs inside the dome in darkness. Hay lies in the upper dust, and a grille bar bends outward beside the smell of musk.
+location "Lantern Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 98
+    level-max 99
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Lantern Stair"
+}
+
+edge "floor-97-level-1-stair" {
+    from "Hall of Reigns"
+    to "Sleepers' Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-97-level-2-stair" {
+    from "Sleepers' Gallery"
+    to "Lantern Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-97-level-3-stair" {
+    from "Lantern Stair"
+    to "Warden's Chamber"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Lantern Stair" {
+    group "Basket Cobra" count=1 weight=100
+}
+
+labyrinth "Hall of Reigns" {
+    entrance "floor-97-labyrinth-door"
+    level "Hall of Reigns" stair="floor-97-level-1-stair" difficulty=520 barred-by="Pointing Frame" {
+        describe "Round sarcophagi bear the names of kings. The way on is the unfinished door, with point marks across its jamb and its leaf left ajar."
+        holds "The unfinished jamb still carries the point marks, and its door is the only leaf left ajar."
+    }
+    level "Sleepers' Gallery" stair="floor-97-level-2-stair" difficulty=560 {
+        describe "A spiral gallery branches at each turn. In blind branches the niche figures sleep with shut eyes; the ones on the rising path look up the stair."
+        holds "The figures on the way upward have their eyes open and look toward the stair."
+    }
+    level "Lantern Stair" stair="floor-97-level-3-stair" difficulty=600 {
+        describe "The narrow stair climbs inside the dome in darkness. Hay lies in the upper dust, and a grille bar bends outward beside the smell of musk."
+        holds "Only one flight is blackened by a carried lamp; it leads to the Warden's Chamber."
+    }
+}
+
+ground "Statuary Walk" {
+    is "open"
+    is "loose-footing"
+    note "The gravel keeps prints, the wind passes through hollow statues, and the Balustrade drops away at the court edge."
+}
+
+ground "The Middle Court" {
+    is "open"
+    is "slick"
+    note "Polished wet flags border the lawn. The saw-scored Yard is dusty, and chalk corners mark the paving that rings hollow."
+}
+
+ground "The Mausoleum and Vault" {
+    is "dark"
+    is "narrow"
+    note "The vault is cold and still. Its flagged channel drains toward the Sump, and the Mausoleum stair turns through rooms that look alike."
+}
+
+ground "Hall of Reigns" {
+    is "dark"
+    is "narrow"
+}
+
+ground "Sleepers' Gallery" {
+    is "dark"
+    is "narrow"
+}
+
+ground "Lantern Stair" {
+    is "dark"
+    is "narrow"
+}
+

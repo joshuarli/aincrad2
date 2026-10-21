@@ -1,0 +1,215 @@
+// Imported from content cards.
+// The Lagoon Bull, the field boss of floor 80, whose fall opens the way into its labyrinth. The harem master of the Long Sand, big as a cart, with a neck like a barrel and a domed skull, who lies across the way to the Cone's north door and has never met anything that hunts him. The camp tells that he holds only the wet sand.
+
+world {
+    pattern "On the Sand" {
+    }
+
+    pattern "In the Water" {
+    }
+
+    pattern "The Wet Line" {
+    }
+
+    boss "The Lagoon Bull" {
+        location "Lagoon"
+        sentinel "Bachelor Sea Lion"
+        reward "Bull-Neck Hide Mantle"
+        recommended-power 14560
+        xp 83938750
+        col 1402030
+        raid-min-level 90
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="On the Sand" hp=2598
+        phase 2 below-hp=450 pattern="In the Water" hp=2126
+    }
+}
+
+battle {
+    cue "lagoon-bull-rising-on-the-foreflippers"
+    cue "lagoon-bull-head-thrown-back"
+    cue "lagoon-bull-chest-coming-up-the-wet-line"
+    cue "lagoon-bull-slowing-at-the-beachs-end"
+    cue "lagoon-bull-flippers-dragging"
+    cue "lagoon-bull-water-humping"
+    cue "lagoon-bull-wake-running-at-the-fighter"
+    cue "lagoon-bull-head-breaking-the-surface"
+    cue "lagoon-bull-rolling-in-the-water"
+    cue "lagoon-bull-teeth-at-the-surface"
+    cue "lagoon-bull-falling-short-of-the-dry-sand"
+
+    // The whole chest of the bull comes up the beach at the front fighter, and a long breath of recovery follows before he can turn.
+    ability "the-lagoon-bull-sand-line-charge" tags="melee heavy blunt natural on-the-sand" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=42
+            }
+        }
+        telegraph at=0 cue="lagoon-bull-rising-on-the-foreflippers" specificity=1
+        telegraph at=14 cue="lagoon-bull-head-thrown-back" specificity=2
+        telegraph at=24 cue="lagoon-bull-chest-coming-up-the-wet-line" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // Slow to turn at the end of the beach, he swings his whole bulk round on the nearest fighter.
+    ability "the-lagoon-bull-beach-end-slew" tags="melee skill blunt natural on-the-sand" {
+        intent "damage" "single"
+        phases startup=16 resolve=3 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1700 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=56
+            }
+        }
+        telegraph at=0 cue="lagoon-bull-slowing-at-the-beachs-end" specificity=2
+        telegraph at=10 cue="lagoon-bull-flippers-dragging" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // Drawn into the Lagoon he is quicker, and comes out of the water at the fighter nearest the edge.
+    ability "the-lagoon-bull-surf-charge" tags="melee heavy blunt natural in-the-water" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=48
+            }
+        }
+        telegraph at=0 cue="lagoon-bull-water-humping" specificity=1
+        telegraph at=10 cue="lagoon-bull-wake-running-at-the-fighter" specificity=2
+        telegraph at=16 cue="lagoon-bull-head-breaking-the-surface" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // Rolling in the Lagoon he closes his jaws on whatever leg is nearest the surface and shakes it.
+    ability "the-lagoon-bull-water-bite" tags="melee skill pointed natural in-the-water" {
+        intent "damage" "single"
+        phases startup=10 resolve=3 recovery=22
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=128
+            }
+        }
+        telegraph at=0 cue="lagoon-bull-rolling-in-the-water" specificity=1
+        telegraph at=6 cue="lagoon-bull-teeth-at-the-surface" specificity=3
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // A heavy that is not what the camp thinks it is: he rears up at the wet line and comes down on it.
+    ability "the-lagoon-bull-wet-line-stand" tags="melee heavy blunt natural the-wet-line" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt"
+        telegraph at=0 cue="lagoon-bull-rising-on-the-foreflippers" specificity=1
+        telegraph at=14 cue="lagoon-bull-head-thrown-back" specificity=2
+        telegraph at=24 cue="lagoon-bull-falling-short-of-the-dry-sand" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    equipment "the-lagoon-bull-chest" slot="jaws" natural=#true {
+        weapon family="ox-tread" power=7 channel="blunt" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-lagoon-bull-sand-line-charge"
+        grants "the-lagoon-bull-beach-end-slew"
+        grants "the-lagoon-bull-surf-charge"
+        grants "the-lagoon-bull-water-bite"
+        grants "the-lagoon-bull-wet-line-stand"
+    }
+
+    equipment "the-lagoon-bull-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    // He rises on his foreflippers to look before he goes. On the sand he charges with a long wind-up and a long recovery, and between charges slews round on the nearest fighter; drawn into the Lagoon he is quicker, and two bachelors come into the water beside him. A broken head gives up the neck hide.
+    species "the-lagoon-bull" body="seal" doctrine="unafraid" bulk=5500 tags="seal boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 9
+        attribute "endurance" 20
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "the-lagoon-bull-chest"
+        natural "the-lagoon-bull-hide"
+        ability "advance"
+    }
+
+    // Lies on the Long Sand and charges the length of the beach at the front fighter, with a long wind-up and a long recovery before he can turn again.
+    doctrine "the-lagoon-bull-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-lagoon-bull-sand-line-charge" target="highest(threat)"
+        rule do="the-lagoon-bull-beach-end-slew" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Drawn into the Lagoon he is quicker, and two bachelors slip off the Bachelor Sand into the water beside him.
+    doctrine "the-lagoon-bull-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-lagoon-bull-surf-charge" target="highest(threat)"
+        rule do="the-lagoon-bull-water-bite" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Lagoon Bull" species="the-lagoon-bull" sentinel="bachelor-sea-lion" {
+        phase below=1000 doctrine="the-lagoon-bull-phase-1" {
+        }
+        phase below=450 doctrine="the-lagoon-bull-phase-2" {
+            reinforcement species="bachelor-sea-lion" count=2
+        }
+        pattern "On the Sand" tag="on-the-sand"
+        pattern "In the Water" tag="in-the-water"
+        pattern "The Wet Line" tag="the-wet-line"
+        drop part="head" item="The Lagoon Bull's Neck Hide"
+    }
+}
+
+text {
+    term "cue" "lagoon-bull-rising-on-the-foreflippers" "the bull rising on his foreflippers to look"
+    term "cue" "lagoon-bull-head-thrown-back" "the great head thrown back"
+    term "cue" "lagoon-bull-chest-coming-up-the-wet-line" "a chest like a barrel coming up the wet line"
+    term "cue" "lagoon-bull-slowing-at-the-beachs-end" "the bull slowing at the end of the beach"
+    term "cue" "lagoon-bull-flippers-dragging" "the foreflippers dragging in the sand"
+    term "cue" "lagoon-bull-water-humping" "the water humping at the shallows"
+    term "cue" "lagoon-bull-wake-running-at-the-fighter" "a wake running at the fighter"
+    term "cue" "lagoon-bull-head-breaking-the-surface" "the great head breaking the surface"
+    term "cue" "lagoon-bull-rolling-in-the-water" "the bull rolling on his side in the water"
+    term "cue" "lagoon-bull-teeth-at-the-surface" "the teeth at the surface"
+    term "cue" "lagoon-bull-falling-short-of-the-dry-sand" "the bull dropping back on the wet sand"
+    term "ability" "the-lagoon-bull-sand-line-charge" "sand-line charge"
+    term "ability" "the-lagoon-bull-beach-end-slew" "beach-end slew"
+    term "ability" "the-lagoon-bull-surf-charge" "surf charge"
+    term "ability" "the-lagoon-bull-water-bite" "water bite"
+    term "ability" "the-lagoon-bull-wet-line-stand" "wet-line stand"
+    term "equipment" "the-lagoon-bull-chest" "chest"
+    term "species" "the-lagoon-bull" "the lagoon bull" plural="lagoon bulls"
+}

@@ -1,0 +1,83 @@
+pack "world"
+
+dwelling "The Nail Loft" {
+    location "Blindpath"
+    rung "let-room"
+    rent-weekly 47600
+    beds 2
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 3
+    describe "A loft over the end of the Tally House where the boards are kept between the dusks, with rows of spare nails driven into the rafters and the white shells of keepers the leaf has had still hanging on theirs; a lodger sleeps under the slab roof with the Counter's tread below and the smell of wet bark cloth drying on the poles."
+    drawback "The Counter walks the boards at dusk and again at the turn of the air, and each time he stops under the loft to count the nails."
+}
+
+dwelling "The Scour Window Room" {
+    location "Blindpath"
+    rung "let-room"
+    rent-weekly 64200
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A slab room on the gravel side of the fan with a window cut toward the Scour, shuttered in waxed cloth, from which the bare ground and the line of wells show on one side and a wall of leaf on the other; the cold off the wells sinks into the room at night and the leaf-stuffed tick keeps it off."
+    drawback "The wells draw the cold air down over the fan every night and the shutter breathes with it, in and out, until the turn."
+}
+
+dwelling "The Reach House" {
+    location "Blindpath"
+    rung "lease"
+    rent-weekly 323100
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "The house of the household that holds the Stair Reach, a long slab house roofed in curled leaf laid in rows, with a hearth under a slab hood that burns charcoal and nothing else, a rack of billhook handles along the beam and a bench worn smooth where the blades are whetted every dusk."
+    drawback "The household is up before the turn of the air to cut the Reach, and a lodger hears the billhook go into the stem before there is any light."
+}
+
+dwelling "The Slab House" {
+    location "Blindpath"
+    rung "deed"
+    price 28825000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The oldest house on the shelf above the Scour: limestone slab a hand thick, a double roof of curled leaf, a cellar cut down to the cold of the wells and a stone hearth in the kitchen. The bench in the window looks across the fan to the mouth of the First Tunnel."
+    drawback "The roof is wetted from the wells every dry month, and a night on which the bucket line is forgotten ends with the household on the gravel."
+}
+
+dwelling "The Fir-Pole Room" {
+    location "Afterturn"
+    rung "let-room"
+    rent-weekly 51200
+    beds 1
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A room framed in poles of head fir and roofed in fir bark, with the roar of the fall in the walls and a bench of red wood along them where a keeper sits to knock the wet from his sleeves; the bed is a tick stuffed with leaf and the door is a waxed cloth."
+    drawback "Nothing in the room can be said to anyone in it without a shout, and the lodger learns to say it with his hands."
+}
+
+dwelling "The Basin House" {
+    location "Afterturn"
+    rung "lease"
+    rent-weekly 287400
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    feature "garden"
+    furnish-slots 6
+    describe "A house of fir pole and slab at the rim of the clearing, a few steps from the Plunge Pool; water comes to the kitchen from the basin in a trough of red wood, the cellar is dug into the moss, and the sounding poles are shod on the bench along the wall."
+    drawback "The spray reaches the doorstep on every wind and the step is green and cold from the first frost to the last."
+}

@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Lawn Ring. Pale caps form a ring in the mown grass, ten paces wide at first. The dark grass within it lies over dead roots and the ring spreads into the lawn.
+
+world {
+    monster "Lawn Ring" {
+        level 97
+        col-min 1092000
+        col-max 1096000
+    }
+}
+
+battle {
+    cue "lawn-ring-cap-breath-early"
+    cue "lawn-ring-cap-breath-late"
+    cue "lawn-ring-cap-burst-early"
+    cue "lawn-ring-cap-burst-late"
+
+    // The caps breathe spore across the ground within the ring and choke the breath.
+    ability "lawn-ring-cap-breath" tags="melee heavy blunt area natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=56
+            }
+        }
+        telegraph at=0 cue="lawn-ring-cap-breath-early" specificity=1
+        telegraph at=7 cue="lawn-ring-cap-breath-late" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // A cap bursts when struck and throws a short cloud of spore around itself.
+    ability "lawn-ring-cap-burst" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=1 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=36
+            }
+        }
+        telegraph at=0 cue="lawn-ring-cap-burst-early" specificity=1
+        telegraph at=7 cue="lawn-ring-cap-burst-late" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "lawn-ring-natural-weapon" slot="jaws" natural=#true {
+        weapon family="fungus-puff" power=5 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "lawn-ring-cap-breath"
+        grants "lawn-ring-cap-burst"
+    }
+
+    equipment "lawn-ring-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    // White stones placed at dusk mark the ring's edge. If a stone lies inside the caps at dawn, the ring has grown.
+    species "lawn-ring" body="fungus" doctrine="lurk" bulk=2100 tags="fungus ambusher" mirrors-monster="Lawn Ring" {
+        attribute "might" 15
+        attribute "agility" 12
+        attribute "endurance" 16
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lawn-ring-natural-weapon"
+        natural "lawn-ring-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lawn-ring-cap-breath-early" "The pale caps bow in one line around the ring."
+    term "cue" "lawn-ring-cap-breath-late" "The pale caps bow in one line around the ring."
+    term "cue" "lawn-ring-cap-burst-early" "One pale cap swells and splits along its crown."
+    term "cue" "lawn-ring-cap-burst-late" "One pale cap swells and splits along its crown."
+    term "ability" "lawn-ring-cap-breath" "cap breath"
+    term "ability" "lawn-ring-cap-burst" "cap burst"
+    term "equipment" "lawn-ring-natural-weapon" "caps"
+    term "species" "lawn-ring" "lawn ring" plural="lawn rings"
+}

@@ -1,0 +1,15 @@
+pack "world"
+
+world {
+    key "Head Parker Notch-End" {
+        from how="boss-part" id="Head Parker"
+        harvest part="right-arm" state="broken"
+        chance 1000
+    }
+
+    key "Unhunted Stag Tine" {
+        from how="boss-part" id="The Unhunted Stag"
+        harvest part="horns" state="broken"
+        chance 1000
+    }
+}

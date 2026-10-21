@@ -1,0 +1,246 @@
+// Imported from content cards.
+// The weapons and armor of floor 14: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A pole of Carr alder as long as the man who carries it, shod with iron at the foot. Everyone who goes out on the moss takes one to prove the ground ahead and to vault a narrow cutting, and it has no edge for the moss to turn.
+    item "Wading Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 12600
+        sell-price 4200
+    }
+
+    // A maul with a head of dug bog oak, black and hard as iron, bound to an alder haft with eel skin. It was made to drive stakes and break the crust of a baulk, and it is the one arm on the floor that answers a snapper's shell.
+    item "Bog-Oak Beater" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 376
+        buy-price 12900
+        sell-price 4300
+    }
+
+    // A short blade ground thin from Kemble's bar and hung in a bog-deal handle, the knife the reed-cutters take to the edge of the drain. It is sharpened so often that it has lost a finger's width of blade since it was bought, and it is quicker for it.
+    item "Reed Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 13200
+        sell-price 4400
+    }
+
+    // A three-tined eel spear on a yew pole, the barbs filed to run backward, taken to the hurdle weir on the dark nights of autumn. On any other ground the barbs hold what the point goes into, and the pole is long enough to be used from the planks.
+    item "Eel Gleave" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 13500
+        sell-price 4500
+    }
+
+    // A hatchet with a head of Kemble iron on a haft cut from the Carr, made for poles and for the pegs that pin scraw thatch, with a bearded edge where the thatcher hooks the reed. Poles are all the Landing has for timber, and everyone owns one.
+    item "Alder Hatchet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 13800
+        sell-price 4600
+    }
+
+    // The cutter's spade, its blade ground thin from Kemble's bar on an alder shaft and its back sharpened to a point, so that the push that cuts black turf finds the gap in a fighter's mail. Nobody on the floor is without one, and the oldest are worn to a sliver.
+    item "Peat Spade" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 376
+        buy-price 14100
+        sell-price 4700
+    }
+
+    // A knotted club lifted whole from the root of a Carr alder, the root-ball left on for a head and hardened for a winter in the rafters over a turf fire. It is the cheapest thing on the counter and the roughest, and it hits with the whole root.
+    item "Alderroot Club" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 356
+        buy-price 14400
+        sell-price 4800
+    }
+
+    // The cutter's slane: a flat blade a hand wide with a wing turned at one edge to slice the turf, ground down at the Landing's smithy until it has the length of a short sword. It is the only straight blade the moss makes, and a spade first.
+    item "Slane" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 14700
+        sell-price 4900
+    }
+
+    // The long iron rake the Haldane stokers drew roasting ore across the racks with, its tines bent by a hundred years of it and its haft burned black at the end that went into the kiln. Its hook draws a fighter's footing the way it drew ore.
+    item "Haldane's Ore Rake" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 0
+        sell-price 22000
+    }
+
+    // A shield of the broad horn plates of the Great Snapper's shell, laced edge to edge with eel gut on a frame of dug oak and heavy enough to be carried only on the forearm. It turns edges and points the way the shell turned them, and gives under a hammer the way the shell did.
+    item "Snapper Scute Shield" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 18000
+    }
+
+    // Sleeves of Taft wool felted thick and dressed with eel oil against the wet, heavy to carry and slow to soak through; the oil also turns a glancing blow off the forearm better than wool alone would.
+    item "Eel-Oil Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 392
+        buy-price 43200
+        sell-price 14400
+    }
+
+    // Gaiters of eel-oiled hide with an alder board strapped under each boot, broad as a spread hand, to spread a fighter's weight over the moss. The boards are the Landing's armor for the feet, and no sensible person crosses a lawn of bright green in anything else.
+    item "Mossboard Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 402
+        buy-price 46800
+        sell-price 15600
+    }
+
+}
+
+battle {
+    equipment "wading-pole" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Wading Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=40 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "bog-oak-beater" slot="main-hand" integrity=376 encumbrance=9 tags="able-to-parry" mirrors-item="Bog-Oak Beater" {
+        weapon family="hammer" power=31 channel="blunt" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "reed-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Reed Knife" {
+        weapon family="knife" power=31 channel="slash" penetration=160 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "eel-gleave" slot="main-hand" integrity=346 encumbrance=5 tags="able-to-parry" mirrors-item="Eel Gleave" {
+        weapon family="spear" power=31 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "alder-hatchet" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Alder Hatchet" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+    }
+
+    equipment "peat-spade" slot="main-hand" integrity=376 encumbrance=7 tags="able-to-parry" mirrors-item="Peat Spade" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=290 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "alderroot-club" slot="main-hand" integrity=356 encumbrance=6 tags="able-to-parry" mirrors-item="Alderroot Club" {
+        weapon family="mace" power=31 channel="blunt" penetration=100 reach=0 hands=1 block=4
+    }
+
+    equipment "slane" slot="main-hand" integrity=350 encumbrance=5 tags="able-to-parry" mirrors-item="Slane" {
+        weapon family="sword" power=31 channel="slash" penetration=110 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "haldanes-ore-rake" slot="main-hand" integrity=360 encumbrance=9 tags="able-to-parry" mirrors-item="Haldane's Ore Rake" {
+        weapon family="halberd" power=34 channel="slash" penetration=220 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "snapper-scute-shield" slot="off-hand" integrity=420 encumbrance=7 mirrors-item="Snapper Scute Shield" {
+        armor layer=2 {
+            covers "arm" 410
+            covers "torso" 328
+            protection "slash" 10
+            protection "pierce" 9
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "eel-oil-sleeves" slot="arms" integrity=392 encumbrance=3 mirrors-item="Eel-Oil Sleeves" {
+        armor layer=1 {
+            covers "arm" 760
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "mossboard-gaiters" slot="legs" integrity=402 encumbrance=5 mirrors-item="Mossboard Gaiters" {
+        armor layer=1 {
+            covers "leg" 780
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "wading-pole" "Wading Pole"
+    term "equipment" "bog-oak-beater" "Bog-Oak Beater"
+    term "equipment" "reed-knife" "Reed Knife"
+    term "equipment" "eel-gleave" "Eel Gleave"
+    term "equipment" "alder-hatchet" "Alder Hatchet"
+    term "equipment" "peat-spade" "Peat Spade"
+    term "equipment" "alderroot-club" "Alderroot Club"
+    term "equipment" "slane" "Slane"
+    term "equipment" "haldanes-ore-rake" "Haldane's Ore Rake"
+    term "equipment" "snapper-scute-shield" "Snapper Scute Shield"
+    term "equipment" "eel-oil-sleeves" "Eel-Oil Sleeves"
+    term "equipment" "mossboard-gaiters" "Mossboard Gaiters"
+}

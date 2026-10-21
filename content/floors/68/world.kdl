@@ -1,0 +1,186 @@
+pack "world"
+
+// Imported from content cards.
+
+// The crest of the north crag, where the last row of seats runs along the lip with nothing behind it and the Purifier's Basin sits in its bowl of dressed stone on the shelf beside it. The fall from the floor above is broken to spray by the wind before it arrives, and the spray lies over the stone all day as a cold wet that grows moss and old laurel; the eagles' ledges are in the face above, and the cloud lies level a long way below the rim.
+location "The Top Row" {
+    kind "field"
+    safe #false
+    level-min 79
+    level-max 80
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Top Row"
+}
+
+// The round of white flags at the foot of the rows with its white kerb, and the long stone stage that stands out over the Cleft's lip behind it on eight arches. The paving outside the kerb is grey, so the Hollow knows the line by the colour of the flag; a slot along the back of the stage lets the gas up through the boards, and the bronze lid of the Prompter's box is the square in front of the stage's centre.
+location "The Orchestra" {
+    kind "field"
+    safe #false
+    level-min 79
+    level-max 80
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Orchestra"
+}
+
+// The processional road, a paved zigzag of seven reaches down the terraces, each reach straight and each ending in a turn, with the square plinths of a hundred dedications beside it cut with the names of donors nobody now reads. The salvagers cut bronze from fallen figures in the grass beside the Way, and kermes scrub covers the banks between the reaches.
+location "The Sacred Way" {
+    kind "field"
+    safe #false
+    level-min 79
+    level-max 80
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Sacred Way"
+}
+
+// Eleven long steps cut in the slope below the Way, each walled in dry stone shoulder high and planted in lentils and onions along the sluices of the Leat, with a fold for the herds at the end of each and kermes scrub and laurel on the banks. There is no village on them, and at the foot of the lowest step the Leat goes into the Swallow with a long slow noise.
+location "The Foldmaster's Steps" {
+    kind "field"
+    safe #false
+    level-min 79
+    level-max 80
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Foldmaster's Steps"
+}
+
+// The gorge across the middle of the floor below the stage, sixty paces wide and as deep, its walls banded grey and ochre and its floor clean pebble where the Leat runs, with a low pale haze lying over the water. A gas rises from the cracks of the floor and the walls, sweet and heavier than air, so that the air is still and the shimmer stands at the stage's back; the gorge pinches to a throat the width of a cart where the Slab lies across it, and Cleft Billy holds the bare apron before it.
+location "Stage Cleft" {
+    kind "field"
+    safe #false
+    level-min 79
+    level-max 80
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Stage Cleft"
+}
+
+// A round of paving at the top of the drum of the Tripod Tower, where a victor's tripod once stood, with a stone at its centre and five places marked round it in a ring. It is the orchestra made small, open at the edge to the roof and the notch of sky, and the stair to the floor above goes on behind the figure that stands on it.
+location "Tripod Platform" {
+    kind "boss"
+    safe #false
+    level-min 80
+    level-max 80
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-68-route-0" {
+    from "Dresser's Row"
+    to "The Top Row"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-68-route-1" {
+    from "The Orchestra"
+    to "The Top Row"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-68-route-2" {
+    from "Prompter's Hollow"
+    to "The Orchestra"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-68-route-3" {
+    from "Stage Cleft"
+    to "The Orchestra"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-68-route-4" {
+    from "Prompter's Hollow"
+    to "The Sacred Way"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-68-route-5" {
+    from "The Foldmaster's Steps"
+    to "The Sacred Way"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-68-route-6" {
+    from "Stage Cleft"
+    to "The Foldmaster's Steps"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-68-route-7" {
+    from "Dresser's Row"
+    to "The Foldmaster's Steps"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-68-labyrinth-door" {
+    from "Footing Cells"
+    to "Stage Cleft"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Top Row" {
+    group "Fold Goat" count=3 weight=40
+    group "Fold Goat" count=4 weight=20
+    group "Crag Eagles" count=1 weight=40
+}
+
+encounter-table "The Orchestra" {
+    group "Stage Buck" count=1 weight=25
+    group "Chorus Dancers" count=1 weight=25
+    group "Prompter" count=1 weight=25
+    group "Mask Bearer" count=1 weight=25
+}
+
+encounter-table "The Sacred Way" {
+    group "Bronze Charioteer" count=1 weight=40
+    group "Fold Goat" count=2 weight=23
+    group "Fold Goat" count=3 weight=11
+    group "Crag Eagles" count=1 weight=25
+}
+
+encounter-table "The Foldmaster's Steps" {
+    group "Fold Goat" count=2 weight=36
+    group "Fold Goat" count=3 weight=18
+    group "Crag Eagles" count=1 weight=45
+}
+
+encounter-table "Stage Cleft" {
+    group "Cleft Viper" count=1 weight=40
+    group "Cleft Viper" count=2 weight=20
+    group "Fold Goat" count=1 weight=26
+    group "Fold Goat" count=2 weight=13
+}
+

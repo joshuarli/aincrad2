@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Bone-Fat Bandage" {
+        rarity "common"
+        kind "consumable"
+        buy-price 10070
+        sell-price 2517
+    }
+
+    remedy "Bone-Fat Bandage" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Bone-Fat Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 9610
+        sell-price 2402
+    }
+
+    remedy "Bone-Fat Broth" {
+        kind "slow-draught"
+        heals 2280
+    }
+
+    item "Fell Rasp Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 18290
+        sell-price 4572
+    }
+
+    remedy "Fell Rasp Antidote" {
+        kind "antidote"
+    }
+
+    item "Herd Moss Cough Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 22480
+        sell-price 5620
+    }
+
+    remedy "Herd Moss Cough Tonic" {
+        kind "tonic"
+    }
+
+    item "Wet-Moss Smudge" {
+        rarity "common"
+        kind "consumable"
+        buy-price 9810
+        sell-price 2452
+    }
+
+    remedy "Wet-Moss Smudge" {
+        kind "smoke-pot"
+    }
+
+    item "Sinew Snare Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 11240
+        sell-price 2810
+    }
+
+    remedy "Sinew Snare Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "bone-fat-bandage" ability="bind-wound" mirrors-item="Bone-Fat Bandage"
+    item "bone-fat-broth" ability="drink-slow-draught" mirrors-item="Bone-Fat Broth"
+    item "fell-rasp-antidote" ability="drink-antidote" mirrors-item="Fell Rasp Antidote"
+    item "herd-moss-cough-tonic" ability="drink-tonic" mirrors-item="Herd Moss Cough Tonic"
+    item "wet-moss-smudge" ability="throw-smoke" mirrors-item="Wet-Moss Smudge"
+    item "sinew-snare-net" ability="throw-net" mirrors-item="Sinew Snare Net"
+}

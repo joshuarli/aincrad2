@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Lantern Moth. A pale powdery moth the size of a palm that every loft in the rock breeds and loses, and that has made the nearest flame its home; dozens come to a party's lamp at once and the dust of their wings hangs in the air round it, so that a fighter at the lamp sees less each time they beat.
+
+world {
+    monster "Lantern Moth" {
+        level 30
+        col-min 39800
+        col-max 40900
+        drop "Powder Wing" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "lantern-moth-flame-yellowing"
+    cue "lantern-moth-wings-closing-on-glass"
+    cue "lantern-moth-ring-drifting-to-bearer"
+    cue "lantern-moth-roof-gone-pale"
+    cue "lantern-moth-powder-sifting"
+
+    // The moths come in off the walls to the party's lamp and close round the glass, every beat of their wings throwing off a scale of dust; the light sinks, and the fighter who carries it sees less of the passage than the moths do.
+    ability "lantern-moth-lamp-ring" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "smoke-blind" ticks=160
+            }
+        }
+        telegraph at=0 cue="lantern-moth-flame-yellowing" specificity=1
+        telegraph at=12 cue="lantern-moth-wings-closing-on-glass" specificity=2
+        telegraph at=20 cue="lantern-moth-ring-drifting-to-bearer" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // The moths on the roof let go together and the powder of the whole flock comes down in one sheet on whoever stands under it, to be breathed and blinked at for a count after the last moth is gone.
+    ability "lantern-moth-powder-fall" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=112
+            }
+        }
+        telegraph at=0 cue="lantern-moth-roof-gone-pale" specificity=1
+        telegraph at=14 cue="lantern-moth-powder-sifting" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "lantern-moth-wings" slot="natural" natural=#true {
+        weapon family="moth-wing-dust" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "lantern-moth-lamp-ring"
+        grants "lantern-moth-powder-fall"
+    }
+
+    equipment "lantern-moth-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+        }
+    }
+
+    // A flame that turns low and yellow in a clear passage is moths on it, and the dust that makes it so lies on every eye for a count after the moths are down. Put the lamp behind a shoulder and take them at the glass.
+    species "lantern-moth" body="swarm" doctrine="mob" bulk=250 tags="insect swarm swarm" mirrors-monster="Lantern Moth" {
+        attribute "might" 7
+        attribute "agility" 15
+        attribute "endurance" 8
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lantern-moth-wings"
+        natural "lantern-moth-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lantern-moth-flame-yellowing" "the lamp's flame turning low and yellow in a passage with no draught to bend it"
+    term "cue" "lantern-moth-wings-closing-on-glass" "a ring of pale wings closing round the lamp glass"
+    term "cue" "lantern-moth-ring-drifting-to-bearer" "the ring of wings drifting off the glass toward the fighter who carries it"
+    term "cue" "lantern-moth-roof-gone-pale" "the roof of the passage gone pale and moving above the lamp"
+    term "cue" "lantern-moth-powder-sifting" "a fine powder sifting down through the lamplight like flour through a cloth"
+    term "ability" "lantern-moth-lamp-ring" "lamp ring"
+    term "ability" "lantern-moth-powder-fall" "powder fall"
+    term "equipment" "lantern-moth-wings" "wings"
+    term "species" "lantern-moth" "lantern moth" plural="lantern moths"
+}

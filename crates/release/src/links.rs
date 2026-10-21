@@ -34,7 +34,7 @@ fn check_bridge(world: &a2_content::Content, pack: &BattlePack) -> Result<(), St
     let mut problems = Vec::new();
     if world.countryside.tastes.iter().any(|taste|taste.hated_response==a2_content::CreatureResponse::Enraged)&&!pack.statuses.iter().any(|status|status.name=="berserk") {problems.push("enraging a creature requires the authored berserk status".into());}
     if !pack.work.is_empty() {
-        for fish in world.fish.iter().filter(|fish|fish.named) {
+        for fish in world.fish.iter().filter(|fish|fish.named&&named_fish_can_be_caught(world,fish.item)) {
             let name=&world.items[fish.item.index()].name;
             if pack.work.iter().filter(|profile|profile.kind==a2_battle::work::Kind::Line&&profile.fish.as_ref()==Some(name)).count()!=1 {problems.push(format!("named fish {name} requires exactly one line bout"));}
         }
@@ -170,4 +170,29 @@ fn check_bridge(world: &a2_content::Content, pack: &BattlePack) -> Result<(), St
     }
     for mapped in &bridge.bosses { if !world.bosses.iter().any(|boss| boss.name == mapped.mirrors) { problems.push(format!("the battle pack maps a boss \"{}\" the world pack does not define", mapped.mirrors)); } }
     if problems.is_empty() { Ok(()) } else { Err(format!("the battle pack does not cover the world pack:\n  {}", problems.join("\n  "))) }
+}
+
+fn named_fish_can_be_caught(world: &a2_content::Content, fish: a2_base::ids::ItemKindId) -> bool {
+    world.waters.iter().any(|water|water.catches.iter().any(|catch|catch.fish==fish))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_named_fish_in_a_catch_table_require_a_line_bout() {
+        let mut world=a2_content::Content::empty("line-bout-link");
+        let caught=a2_base::ids::ItemKindId(0);
+        let uncaught=a2_base::ids::ItemKindId(1);
+        world.waters.push(a2_content::WaterDef {
+            id:a2_base::ids::WaterId(0), name:"Pool".into(), location:a2_base::ids::LocationId(0), hidden:false,
+            describe:String::new(), stock_per_day:1, named_fish:Some(uncaught), catches:vec![a2_content::CatchDef {
+                fish:caught, weight:1, min_proficiency:0, hours:None, weather:None, bait:None,
+            }],
+        });
+
+        assert!(named_fish_can_be_caught(&world,caught));
+        assert!(!named_fish_can_be_caught(&world,uncaught));
+    }
 }

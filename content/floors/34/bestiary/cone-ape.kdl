@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Cone Ape. A young ape of the cedar floor above that came down the stair after a falling cone and is living badly on it, on cedar cones and bark and nothing else it has found. Its bark is the call of a floor where every glade is the glade before.
+
+world {
+    monster "Cone Ape" {
+        level 38
+        col-min 56400
+        col-max 57600
+        drop "Cone Ape Fur" chance=550 quantity=1
+    }
+}
+
+battle {
+    cue "cone-ape-arm-raised-with-bark"
+    cue "cone-ape-slab-swinging-back"
+    cue "cone-ape-hand-full-of-cones"
+
+    // A slab of stair-bark torn from the wall and thrown with both arms from the landing above, hard enough to dent a helm.
+    ability "cone-ape-bark-slab" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=56
+            }
+        }
+        telegraph at=0 cue="cone-ape-arm-raised-with-bark" specificity=1
+        telegraph at=14 cue="cone-ape-slab-swinging-back" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A handful of cones thrown one after another down the flight at the nearest fighter, each small and the whole of them a rain.
+    ability "cone-ape-cone-volley" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=18
+            }
+        }
+        telegraph at=0 cue="cone-ape-hand-full-of-cones" specificity=1
+        interrupt by="stagger"
+        cooldown 60
+    }
+
+    equipment "cone-ape-thrown-cones" slot="jaws" natural=#true {
+        weapon family="thrown-limb" power=3 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "cone-ape-bark-slab"
+        grants "cone-ape-cone-volley"
+    }
+
+    equipment "cone-ape-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // It throws from the landing above and is out of reach, so shield the front of the file and climb; alone it does nothing but throw, and the red strings hung on the landings are no part of it.
+    species "cone-ape" body="giant" doctrine="thrower" bulk=1200 tags="beast giant skirmisher" mirrors-monster="Cone Ape" {
+        attribute "might" 12
+        attribute "agility" 12
+        attribute "endurance" 11
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cone-ape-thrown-cones"
+        natural "cone-ape-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "cone-ape-arm-raised-with-bark" "an arm raised with a slab of bark"
+    term "cue" "cone-ape-slab-swinging-back" "the slab swinging back over the shoulder"
+    term "cue" "cone-ape-hand-full-of-cones" "a hand full of cones"
+    term "ability" "cone-ape-bark-slab" "bark slab"
+    term "ability" "cone-ape-cone-volley" "cone volley"
+    term "equipment" "cone-ape-thrown-cones" "thrown cones"
+    term "species" "cone-ape" "cone ape" plural="cone apes"
+}

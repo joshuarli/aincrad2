@@ -1,0 +1,885 @@
+world {
+    material "Porter Wool Net" {
+        stock "fibre"
+        worth 164
+    }
+
+    material "Turnkey Chain Link" {
+        stock "metal"
+        worth 166
+    }
+
+    material "Bier Pole Yew" {
+        stock "wood"
+        worth 168
+    }
+
+    material "Thurifer Surplice Lace" {
+        stock "fibre"
+        worth 170
+    }
+
+    material "Effigy Chip" {
+        stock "bone"
+        worth 172
+    }
+
+    material "Vent Bat Wing-Skin" {
+        stock "hide"
+        worth 174
+    }
+
+    material "Niche Spider Silk" {
+        stock "fibre"
+        worth 176
+    }
+
+    material "Yard Hound Hide" {
+        stock "hide"
+        worth 178
+    }
+
+    material "Slit Jackdaw Feather" {
+        stock "fibre"
+        worth 180
+    }
+
+    material "Rotted Banner Rag" {
+        stock "fibre"
+        worth 182
+    }
+
+    material "Hinge Pin Iron" {
+        stock "metal"
+        worth 262
+    }
+
+    material "Grate Bar Iron" {
+        stock "metal"
+        worth 278
+    }
+
+    material "Censer Resin Crumb" {
+        stock "wood"
+        worth 294
+    }
+
+    material "Stone Dog's Tooth" {
+        stock "bone"
+        worth 310
+    }
+
+    material "Vent Bat Fang" {
+        stock "bone"
+        worth 326
+    }
+
+    material "Niche Spider Fang" {
+        stock "bone"
+        worth 342
+    }
+
+    material "Collar Staple Iron" {
+        stock "metal"
+        worth 358
+    }
+
+    item "Yew Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Chandler's Wick Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Verger's Sling" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "sling"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Row Lead Mace" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "mace"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Yew-Wright's Billhook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Three-Fold Quilted Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tawed Sheepskin Hood" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tawed Sheepskin Mitts" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Nail-Studded Gorget" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Yew Board Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Yew Board Table" {
+        kind "table"
+        comfort 2
+    }
+
+    item "Rushlight Stand" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Rushlight Stand" {
+        kind "lamp"
+        comfort 1
+    }
+
+    item "Stew Reed Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Stew Reed Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-yew-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Yew Pole" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Yew Work"
+    }
+
+    recipe "make-chandlers-wick-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Chandler's Wick Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Yew Work"
+    }
+
+    recipe "make-vergers-sling" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Verger's Sling" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 614
+        fuel "hide" 214
+        part "fittings" 1
+        in-book "Wool and Sheepskin"
+    }
+
+    recipe "make-row-lead-mace" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Row Lead Mace" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Iron and Lead"
+    }
+
+    recipe "make-yew-wrights-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Yew-Wright's Billhook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Iron and Lead"
+    }
+
+    recipe "make-three-fold-quilted-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Three-Fold Quilted Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Wool and Sheepskin"
+    }
+
+    recipe "make-tawed-sheepskin-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Tawed Sheepskin Hood" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Wool and Sheepskin"
+    }
+
+    recipe "make-tawed-sheepskin-mitts" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Tawed Sheepskin Mitts" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Wool and Sheepskin"
+    }
+
+    recipe "make-nail-studded-gorget" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Nail-Studded Gorget" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "metal" 260
+        part "fittings" 1
+        in-book "Wool and Sheepskin"
+    }
+
+    recipe "make-yew-board-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Yew Board Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Yew Work"
+    }
+
+    recipe "make-rushlight-stand" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Rushlight Stand" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Iron and Lead"
+    }
+
+    recipe "make-stew-reed-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Stew Reed Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Yew Work"
+    }
+
+    key "Lychgate Grim's Collar" {
+        from how="boss-part" id="The Lychgate Grim"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "Seneschal's Ring" {
+        from how="boss-part" id="The Seneschal"
+        harvest part="left-hand" state="broken"
+        chance 1000
+    }
+
+    key "Porter's Bar-Shoe" {
+        from how="drop" id="Postern Porter"
+        harvest part="right-hand" state="broken"
+        chance 300
+    }
+
+    key "Turnkey's Bright Key" {
+        from how="drop" id="Turnkey"
+        harvest part="left-hand" state="broken"
+        chance 300
+    }
+
+    key "Bearer's Pole-Cap" {
+        from how="drop" id="Bier Bearers"
+        harvest part="left-hand" state="broken"
+        chance 300
+    }
+
+    key "Thurifer's Censer Lid" {
+        from how="drop" id="Thurifer"
+        harvest part="right-hand" state="broken"
+        chance 300
+    }
+
+    key "Tomb Knight's Nape Pin" {
+        from how="drop" id="Tomb Knight"
+        harvest part="pin" state="broken"
+        chance 300
+    }
+
+    key "Vigil Carp Pewter-Scale" {
+        from how="fish" id="The Stews"
+        chance 1000
+    }
+
+    key "Lime Eel Skin" {
+        from how="fish" id="The Vault Cistern"
+        chance 1000
+    }
+
+    key "Charnel Gate Hasp" {
+        from how="chest" id="the-long-charnel-hasp-niche-box"
+        chance 1000
+    }
+
+    key "Vent Gallery Wick-Stub" {
+        from how="chest" id="the-vent-galleries-wick-box"
+        chance 1000
+    }
+
+    key "Lodge Wedge Pair" {
+        from how="quest" id="wedges-for-the-leaf"
+        chance 1000
+    }
+
+    recipe "shape-yew-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Yew Work"
+    }
+
+    recipe "fit-ward-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Iron and Lead"
+    }
+
+    item "Bar-Shoe Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "maul"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-bar-shoe-maul" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Bar-Shoe Maul" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Porter's Bar-Shoe" 1
+        in-book "Shoe, Key and Pin"
+    }
+
+    item "Cell-Key Dirk" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-cell-key-dirk" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Cell-Key Dirk" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Turnkey's Bright Key" 1
+        in-book "Shoe, Key and Pin"
+    }
+
+    item "Capped Bier-Pole" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-capped-bier-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Capped Bier-Pole" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Bearer's Pole-Cap" 1
+        in-book "Pole, Hasp and Wedge"
+    }
+
+    item "Nape-Pin Sword" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "sword"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-nape-pin-sword" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Nape-Pin Sword" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Tomb Knight's Nape Pin" 1
+        in-book "Shoe, Key and Pin"
+    }
+
+    item "Lid-Plate Hood" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-lid-plate-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Lid-Plate Hood" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Thurifer's Censer Lid" 1
+        in-book "Lid and Collar"
+    }
+
+    item "Collar-Banded Sleeves" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-collar-banded-sleeves" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Collar-Banded Sleeves" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Lychgate Grim's Collar" 1
+        in-book "Lid and Collar"
+    }
+
+    item "Hasped Charnel Chest" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Hasped Charnel Chest" {
+        kind "chest"
+        comfort 2
+    }
+
+    recipe "make-hasped-charnel-chest" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Hasped Charnel Chest" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Charnel Gate Hasp" 1
+        in-book "Pole, Hasp and Wedge"
+    }
+
+    item "Wick-Stub Lantern" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Wick-Stub Lantern" {
+        kind "lamp"
+        comfort 2
+    }
+
+    recipe "make-wick-stub-lantern" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Wick-Stub Lantern" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Vent Gallery Wick-Stub" 1
+        in-book "Shoe, Key and Pin"
+    }
+
+    item "Wedge-Forked Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Wedge-Forked Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Vigil Carp"
+        opens "The Lime Eel"
+    }
+
+    recipe "make-wedge-forked-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Wedge-Forked Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Lodge Wedge Pair" 1
+        in-book "Pole, Hasp and Wedge"
+    }
+
+    item "Eelskin Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Eelskin Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-eelskin-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Eelskin Salve" qty=3
+        difficulty 840
+        minutes 90
+        ingredient "Curtain Pennywort" 2
+        ingredient-of "greens" 3
+        key "Lime Eel Skin" 1
+        in-book "Sorrel and Aril"
+    }
+
+    item "Steward's Ring-Flail" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "flail"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-stewards-ring-flail" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Steward's Ring-Flail" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "fibre" 215
+        part "fittings" 1
+        key "Seneschal's Ring" 1
+        key "Vigil Carp Pewter-Scale" 1
+        in-book "The Steward's Ring"
+    }
+
+}
+
+battle {
+    equipment "yew-pole" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Yew Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "chandlers-wick-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Chandler's Wick Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "vergers-sling" slot="main-hand" integrity=372 encumbrance=2 tags="able-to-parry" mirrors-item="Verger's Sling" {
+        weapon family="sling" power=31 channel="blunt" penetration=110 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "row-lead-mace" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Row Lead Mace" {
+        weapon family="mace" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+
+    equipment "yew-wrights-billhook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Yew-Wright's Billhook" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "three-fold-quilted-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Three-Fold Quilted Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    equipment "tawed-sheepskin-hood" slot="head" integrity=380 encumbrance=3 mirrors-item="Tawed Sheepskin Hood" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+
+    equipment "tawed-sheepskin-mitts" slot="arms" integrity=410 encumbrance=4 mirrors-item="Tawed Sheepskin Mitts" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "nail-studded-gorget" slot="head" integrity=400 encumbrance=4 mirrors-item="Nail-Studded Gorget" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    equipment "bar-shoe-maul" slot="main-hand" integrity=360 encumbrance=9 tags="able-to-parry" mirrors-item="Bar-Shoe Maul" {
+        weapon family="maul" power=36 channel="blunt" penetration=190 reach=0 hands=2 block=4
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "cell-key-dirk" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Cell-Key Dirk" {
+        weapon family="knife" power=34 channel="pierce" penetration=250 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "capped-bier-pole" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Capped Bier-Pole" {
+        weapon family="spear" power=34 channel="pierce" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "nape-pin-sword" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Nape-Pin Sword" {
+        weapon family="sword" power=34 channel="slash" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "lid-plate-hood" slot="head" integrity=420 encumbrance=5 mirrors-item="Lid-Plate Hood" {
+        armor layer=1 {
+            covers "head" 820
+            protection "slash" 9
+            protection "pierce" 9
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "collar-banded-sleeves" slot="arms" integrity=420 encumbrance=5 mirrors-item="Collar-Banded Sleeves" {
+        armor layer=2 {
+            covers "arm" 840
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "stewards-ring-flail" slot="main-hand" integrity=380 encumbrance=8 tags="able-to-parry" mirrors-item="Steward's Ring-Flail" {
+        weapon family="flail" power=37 channel="blunt" penetration=280 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+}
+
+text {
+    term "equipment" "yew-pole" "Yew Pole"
+    term "equipment" "chandlers-wick-knife" "Chandler's Wick Knife"
+    term "equipment" "vergers-sling" "Verger's Sling"
+    term "equipment" "row-lead-mace" "Row Lead Mace"
+    term "equipment" "yew-wrights-billhook" "Yew-Wright's Billhook"
+    term "equipment" "three-fold-quilted-jerkin" "Three-Fold Quilted Jerkin"
+    term "equipment" "tawed-sheepskin-hood" "Tawed Sheepskin Hood"
+    term "equipment" "tawed-sheepskin-mitts" "Tawed Sheepskin Mitts"
+    term "equipment" "nail-studded-gorget" "Nail-Studded Gorget"
+    term "equipment" "bar-shoe-maul" "Bar-Shoe Maul"
+    term "equipment" "cell-key-dirk" "Cell-Key Dirk"
+    term "equipment" "capped-bier-pole" "Capped Bier-Pole"
+    term "equipment" "nape-pin-sword" "Nape-Pin Sword"
+    term "equipment" "lid-plate-hood" "Lid-Plate Hood"
+    term "equipment" "collar-banded-sleeves" "Collar-Banded Sleeves"
+    term "equipment" "stewards-ring-flail" "Steward's Ring-Flail"
+}

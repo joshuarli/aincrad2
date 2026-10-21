@@ -1,0 +1,53 @@
+pack "world"
+
+dwelling "The Loft Back Mat" {
+    location "Drinkwater"
+    rung "let-room"
+    rent-weekly 440000
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A palm-fibre mat at the rear of the Carriers' Loft, with a hide to lie under and the Stair Cleft's cold breath moving through the open rafters."
+    drawback "The carriers set their jars down before first light, and every one of them crosses the boards above the mat."
+}
+
+dwelling "The Cup-Side Shelf" {
+    location "Drinkwater"
+    rung "let-room"
+    rent-weekly 590000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room on the first shelf above the Cup, its shutter looking over the sill-bank to the smooth top of the Post and the Mud beyond it."
+    drawback "The fetchers fill their jars below the window and wait there whenever the old doe barks."
+}
+
+dwelling "The Hide Shed House" {
+    location "Drinkwater"
+    rung "lease"
+    rent-weekly 2890000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "bench"
+    furnish-slots 6
+    describe "A stone house joined to the Hide Shed, with a kitchen under a palm-stem roof, a larder in the Tor's cool face and a bench where the hide is scraped before drying."
+    drawback "The work starts with the morning fetch, and the wet hide is stretched beside the door until it dries."
+}
+
+dwelling "The Long Stand Deed" {
+    location "Drinkwater"
+    rung "deed"
+    price 261000000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "view"
+    furnish-slots 8
+    describe "A house on the upper shelf, roofed in palm stem and leaf, with a cellar cut into the Tor and a narrow view down the green line of the Thread to the Long Stand."
+    drawback "At dusk the deer come off the Stand, and their hooves pass close below the shelf through the night."
+}

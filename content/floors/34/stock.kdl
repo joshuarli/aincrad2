@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 34 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "sunless-apothecary" {
+    stock "Bound Tinder Pad" price=11830
+    stock "Warmed Resin Press" price=12340
+    stock "Charcoal Slurry" price=22260
+    stock "Moss Garlic Breath Tonic" price=25360
+    stock "Bark-Cord Snare Net" price=13960
+    stock "Rust Tuft Phial" price=17820
+}
+
+shelf "sunless-armorer" {
+    stock "Pool-Tanned Hide Bracers" price=112200
+    stock "Boar-Hide Gaiters" price=123600
+}
+
+shelf "sunless-smith" {
+    stock "Iron-Shod Knock-Maul" price=33300
+    stock "Iron Picking Knife" price=33930
+    stock "Windfall Hand-Axe" price=34560
+    stock "Iron-Forked Turning-Pole" price=35190
+    stock "Roe Stave Bow" price=35820
+    stock "Cord-Cutting Billhook" price=36450
+    stock "Sounding Staff" price=37080
+}
+

@@ -1,0 +1,53 @@
+pack "world"
+
+moment "Yellow at the Mouth" {
+    title "Yellow at the Mouth"
+    describe "The returning swiftlets enter the Mouth in a dark stream and vanish into the Hall. The cloud follows them over the lip until only the row of yellow windows remains against the cave."
+    location "Lampmouth"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 19
+    days 0 65535
+    notice 430
+    weather "fog"
+}
+
+moment "The Sun Bar Moves East" {
+    title "The Sun Bar Moves East"
+    describe "The Skylight cuts a bar across the Doline floor, and the pale flower at the river's head has turned with it. At the Chimney's foot the direction gives the cave's hour even after the lamp fails."
+    location "The Nest Hall"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 0 65535
+    notice 440
+    weather "clear"
+}
+
+moment "A Salt Plate Breaks" {
+    title "A Salt Plate Breaks"
+    describe "A plate of salt crust turns over the Doorstep, edge first, and strikes the slabs with the crash of a dropped dish. The pieces spread white through the cracks. Before dusk the river will take the last shard not picked up."
+    location "Lampmouth"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 12 18
+    days 0 65535
+    notice 420
+    weather "wind"
+}
+
+moment "The Iron Pegs" {
+    title "The Iron Pegs"
+    describe "A line of red-brown iron pegs climbs the east wall from the Plunge Basin ledge toward the Skylight. Each top is worn hollow like a spoon, beside pale bristlecone pegs."
+    location "The Pegged Wall"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 0 65535
+    notice 440
+    weather "clear"
+}

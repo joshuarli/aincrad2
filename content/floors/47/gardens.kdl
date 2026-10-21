@@ -1,0 +1,133 @@
+pack "world"
+
+plot "The Stillmaster's House" {
+    dwelling "The Stillmaster's House"
+    area 3
+    soil "sand"
+}
+
+plot "The First House" {
+    dwelling "The First House"
+    area 4
+    soil "sand"
+}
+
+plot "Floria allotment 1" {
+    location "Floria"
+    rent 6
+    area 2
+    soil "sand"
+}
+
+plot "Floria allotment 2" {
+    location "Floria"
+    rent 9
+    area 2
+    soil "sand"
+}
+
+plot "Floria allotment 3" {
+    location "Floria"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Copperbed allotment 1" {
+    location "Copperbed"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Copperbed allotment 2" {
+    location "Copperbed"
+    rent 9
+    area 2
+    soil "sand"
+}
+
+plot "Copperbed allotment 3" {
+    location "Copperbed"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Sandbulb Corms" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Sun Daisy Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Night Stock Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Glass Leaf Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+crop "Sandbulb" {
+    seed "Sandbulb Corms"
+    days 75
+    yield 3
+    season "winter" yield=1000
+    season "spring" yield=900
+    season "autumn" yield=500
+    hardy #true
+    thirst 2
+    blight 4
+    stray "Pied Bulb" chance=120
+}
+
+crop "Sun Daisy Petal" {
+    seed "Sun Daisy Seed"
+    days 60
+    yield 3
+    season "winter" yield=800
+    season "spring" yield=1000
+    season "summer" yield=300
+    thirst 3
+    blight 5
+    stray "Ragged Daisy" chance=120
+}
+
+crop "Stock Seed" {
+    seed "Night Stock Seed"
+    days 55
+    yield 3
+    season "spring" yield=700
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=300
+    thirst 2
+    blight 3
+}
+
+crop "Glass Leaf" {
+    seed "Glass Leaf Cuttings"
+    days 65
+    yield 3
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=600
+    hardy #true
+    thirst 1
+    blight 3
+}

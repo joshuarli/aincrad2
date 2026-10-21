@@ -1,0 +1,180 @@
+pack "world"
+
+// Imported from content cards.
+
+// The edge of the floor, a swell of close red-and-white clover that rolls over the last bank in a lip overhanging the cliff, so that a person lying on the slope sees sky and cloud and nothing under them. A steady cool wind comes off the cloud, the yellow dust lies in a bloom after a fall, and the thirty Threads smoke along the rim to either hand where the warm water leaves it.
+location "The Soft Rim" {
+    kind "field"
+    safe #false
+    level-min 68
+    level-max 69
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Soft Rim"
+}
+
+// The pair of hills to the west of the core whose turf is a honeycomb of burrows, with the netters' ditches and walls cut across the slopes. The rabbits hold it, a big old buck keeps the mouth of each warren, and the sward moves when a thousand of them come up to the short grass at dusk.
+location "The Netters' Warren" {
+    kind "field"
+    safe #false
+    level-min 68
+    level-max 69
+    inn-price 0
+    encounters-per-hour 4
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Netters' Warren"
+}
+
+// The pitted country of the north heft, where the spring-stone has dissolved into hollows the size of a cart-bed with their sides eaten away, and the clover grows thickest in the bottoms. A ewe lies down in one to rub and cannot get her legs under her, and the first sight of her is the hooves above the lip.
+location "The Cast Hollows" {
+    kind "field"
+    safe #false
+    level-min 68
+    level-max 69
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Cast Hollows"
+}
+
+// The broad level between two swells where the old beef steers graze, shorn short by them all the year, with a dyke across its lower end and a stand of run alder in the gully beside it. The children of Danac sit in the shade of the bullock, and the flat is empty of anything else that could shade them.
+location "The Beef Flat" {
+    kind "field"
+    safe #false
+    level-min 68
+    level-max 69
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Beef Flat"
+}
+
+// The long bare swell behind Shearers' Rest, the highest ground of the core, with a spring-stone outcrop at the top where a hawk's nest as broad as a cartwheel has stood for thirty years. The back door of the Shearing Shed, a loading door for bales, opens onto it by a ramp.
+location "The Shearers' Ridge" {
+    kind "field"
+    safe #false
+    level-min 68
+    level-max 69
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Shearers' Ridge"
+}
+
+// The third loft of the Shearing Shed, a barn of a loft under the roof-boards with the loading door standing open on the ridge and the ramp outside it, floored with old hay and the grease of ten years' fleece. The stair up begins at its far side.
+location "The Top Loft" {
+    kind "boss"
+    safe #false
+    level-min 69
+    level-max 69
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-59-route-0" {
+    from "Danac"
+    to "The Soft Rim"
+    minutes 70
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-59-route-1" {
+    from "Shearers' Rest"
+    to "The Soft Rim"
+    minutes 60
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-59-route-2" {
+    from "Danac"
+    to "The Netters' Warren"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-59-route-3" {
+    from "Shearers' Rest"
+    to "The Cast Hollows"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-59-route-4" {
+    from "The Beef Flat"
+    to "The Cast Hollows"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-59-route-5" {
+    from "Danac"
+    to "The Beef Flat"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-59-route-6" {
+    from "Shearers' Rest"
+    to "The Shearers' Ridge"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-59-labyrinth-door" {
+    from "Holding Pens"
+    to "The Shearers' Ridge"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Soft Rim" {
+    group "Hill Ram" count=1 weight=30
+    group "Lead Wether" count=1 weight=25
+    group "Hogget Flock" count=1 weight=25
+    group "Hill Hawk" count=1 weight=20
+}
+
+encounter-table "The Netters' Warren" {
+    group "Warren Swarm" count=1 weight=23
+    group "Warren Swarm" count=2 weight=11
+    group "Burrow Buck" count=1 weight=25
+    group "Form Hare" count=1 weight=20
+    group "Hill Hawk" count=1 weight=20
+}
+
+encounter-table "The Cast Hollows" {
+    group "Cast Ewe" count=1 weight=30
+    group "Cast Ewe" count=2 weight=15
+    group "Hogget Flock" count=1 weight=30
+    group "Lead Wether" count=1 weight=25
+}
+
+encounter-table "The Beef Flat" {
+    group "Hill Bullock" count=1 weight=40
+    group "Lead Wether" count=1 weight=25
+    group "Hogget Flock" count=1 weight=20
+    group "Hill Hawk" count=1 weight=15
+}
+
+encounter-table "The Shearers' Ridge" {
+    group "Hill Ram" count=1 weight=45
+    group "Lead Wether" count=1 weight=30
+    group "Hill Hawk" count=1 weight=25
+}
+

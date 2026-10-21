@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Gaunt Hound. A herd dog gone wild and gaunt, four to a pack, that runs a party down as it once ran sheep, the leader ahead and the others closing behind, and takes the weakest fighter first.
+
+world {
+    monster "Gaunt Hound" {
+        level 30
+        col-min 38900
+        col-max 40800
+        drop "Gaunt Hound Pelt" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "gaunt-hound-leader-running-out-ahead"
+    cue "gaunt-hound-leader-wheeling-in-across-the-line"
+    cue "gaunt-hound-pack-closing-in-behind"
+
+    // The leader runs out ahead and wheels in across the line, and the fighter it meets is turned a band toward the gully.
+    ability "gaunt-hound-gully-drive" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=1 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="gaunt-hound-leader-running-out-ahead" specificity=1
+        telegraph at=6 cue="gaunt-hound-leader-wheeling-in-across-the-line" specificity=2
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // The pack closes behind the turned fighter, each dog at a heel, and the snap comes at the back of the knee.
+    ability "gaunt-hound-closing-snap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=40
+            }
+        }
+        telegraph at=0 cue="gaunt-hound-pack-closing-in-behind" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "gaunt-hound-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "gaunt-hound-gully-drive"
+        grants "gaunt-hound-closing-snap"
+    }
+
+    equipment "gaunt-hound-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // They fight in fours with the plain bite and the pack shares one target, the weakest fighter. Only the bite is thrown in a fight; the leader's run and the closing snap are the way they once drove sheep.
+    species "gaunt-hound" body="quadruped" doctrine="wolf-pack" bulk=700 tags="beast quadruped packhunter" mirrors-monster="Gaunt Hound" {
+        attribute "might" 12
+        attribute "agility" 15
+        attribute "endurance" 11
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "gaunt-hound-jaws"
+        natural "gaunt-hound-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "gaunt-hound-leader-running-out-ahead" "the leader running out ahead of the party"
+    term "cue" "gaunt-hound-leader-wheeling-in-across-the-line" "the leader wheeling in across the line"
+    term "cue" "gaunt-hound-pack-closing-in-behind" "the rest of the pack closing in behind"
+    term "ability" "gaunt-hound-gully-drive" "gully drive"
+    term "ability" "gaunt-hound-closing-snap" "closing snap"
+    term "equipment" "gaunt-hound-jaws" "jaws"
+    term "species" "gaunt-hound" "gaunt hound" plural="gaunt hounds"
+}

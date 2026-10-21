@@ -1,0 +1,7 @@
+{
+  "part": "shared",
+  "cards": [
+    {"card": "weapon-type", "id": "runner-feet", "name": "runner feet", "plural": "runner feet", "hands": 1, "reach": "short", "channels": ["blunt"], "identity": "The great clawed feet of a bird that has given up flight for the ground: a kick from a standing start or off a run, with a long thigh behind it.", "basic_move": "runner-kick", "moves": ["runner-kick"], "first_floor": 78},
+    {"card": "move", "id": "runner-kick", "name": "kick of the running bird", "known_as": null, "user": "runner-feet", "kind": "basic", "channel": "blunt", "damage": 1100, "accuracy": 2, "startup": 10, "active": 2, "recovery": 20, "stamina": 7, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false, "effects": [], "tells": [], "lookalike_of": null, "verbs": ["kicked", "drove a foot into", "struck with the heel"], "description": "One leg thrown forward from the hip with the weight of the whole body behind it, and the foot drawn back under the bird as it lands."}
+  ]
+}

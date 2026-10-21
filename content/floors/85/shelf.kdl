@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Lime-Water Row Bandage" {
+        rarity "common"
+        kind "consumable"
+        buy-price 154000
+        sell-price 38500
+    }
+
+    remedy "Lime-Water Row Bandage" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Warm Plum Cup" {
+        rarity "common"
+        kind "consumable"
+        buy-price 171000
+        sell-price 42750
+    }
+
+    remedy "Warm Plum Cup" {
+        kind "slow-draught"
+        heals 6130
+    }
+
+    item "Kindler Resin Steep" {
+        rarity "common"
+        kind "consumable"
+        buy-price 225000
+        sell-price 56250
+    }
+
+    remedy "Kindler Resin Steep" {
+        kind "antidote"
+    }
+
+    item "Glare Cup" {
+        rarity "common"
+        kind "consumable"
+        buy-price 190000
+        sell-price 47500
+    }
+
+    remedy "Glare Cup" {
+        kind "tonic"
+    }
+
+    item "Kindler Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 148000
+        sell-price 37000
+    }
+
+    remedy "Kindler Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Palm-Fibre Cast Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 163000
+        sell-price 40750
+    }
+
+    remedy "Palm-Fibre Cast Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "lime-water-row-bandage" ability="bind-wound" mirrors-item="Lime-Water Row Bandage"
+    item "warm-plum-cup" ability="drink-slow-draught" mirrors-item="Warm Plum Cup"
+    item "kindler-resin-steep" ability="drink-antidote" mirrors-item="Kindler Resin Steep"
+    item "glare-cup" ability="drink-tonic" mirrors-item="Glare Cup"
+    item "kindler-smoke-pot" ability="throw-smoke" mirrors-item="Kindler Smoke Pot"
+    item "palm-fibre-cast-net" ability="throw-net" mirrors-item="Palm-Fibre Cast Net"
+}

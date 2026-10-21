@@ -1,0 +1,81 @@
+// Imported from content cards.
+
+world {
+    item "Smokehouse Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 8900
+        sell-price 2225
+    }
+
+    remedy "Smokehouse Broth" {
+        kind "slow-draught"
+        heals 1720
+    }
+
+    item "Dill Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 11800
+        sell-price 2950
+    }
+
+    remedy "Dill Antidote" {
+        kind "antidote"
+    }
+
+    item "Cranberry Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 13200
+        sell-price 3300
+    }
+
+    remedy "Cranberry Tonic" {
+        kind "tonic"
+    }
+
+    item "Kept Lamp Cordial" {
+        rarity "common"
+        kind "consumable"
+        buy-price 14400
+        sell-price 3600
+    }
+
+    remedy "Kept Lamp Cordial" {
+        kind "nerve-draught"
+        eases 15
+        condition "steadied"
+    }
+
+    item "Lostnet Cast Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 7400
+        sell-price 1850
+    }
+
+    remedy "Lostnet Cast Net" {
+        kind "net"
+    }
+
+    item "Smokehouse Smudge Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 6600
+        sell-price 1650
+    }
+
+    remedy "Smokehouse Smudge Pot" {
+        kind "smoke-pot"
+    }
+
+}
+battle {
+    item "smokehouse-broth" ability="drink-slow-draught" mirrors-item="Smokehouse Broth"
+    item "dill-antidote" ability="drink-antidote" mirrors-item="Dill Antidote"
+    item "cranberry-tonic" ability="drink-tonic" mirrors-item="Cranberry Tonic"
+    item "kept-lamp-cordial" ability="drink-nerve" mirrors-item="Kept Lamp Cordial"
+    item "lostnet-cast-net" ability="throw-net" mirrors-item="Lostnet Cast Net"
+    item "smokehouse-smudge-pot" ability="throw-smoke" mirrors-item="Smokehouse Smudge Pot"
+}

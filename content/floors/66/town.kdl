@@ -1,0 +1,206 @@
+pack "world"
+
+floor-life "66" {
+    weather "rain" 380
+    weather "overcast" 240
+    weather "wind" 200
+    weather "clear" 110
+    weather "fog" 70
+    weather-note "A fine slant rain comes through the joints of the roof a hundred metres up, blown to mist in the fall, and it never stops and is never heavy; on the Walk the wind off the cloud rides on it and cracks every rag on every pole in the ring, and in the Hall and in the courts under the Keep there is only the drip, with a green dusk at the middle of the day."
+    scarce "wood"
+    tempering-key "Pikeman's Pike-Head"
+    tempering-key "Wall Rider's Girth"
+    tempering-key "Castellan's Pin"
+}
+
+location "Chamberlain's Hall" {
+    kind "town"
+    safe #true
+    level-min 77
+    level-max 77
+    inn-price 26401
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Ostler's Yard" {
+    kind "village"
+    safe #true
+    level-min 77
+    level-max 77
+    inn-price 26401
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1260
+}
+
+edge "floor-66-stair" {
+    from "Seneschal's Landing"
+    to "Chamberlain's Hall"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-66-yard-road" {
+    from "Chamberlain's Hall"
+    to "Ostler's Yard"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+town "Chamberlain's Hall" {
+    tavern "The Ewery"
+    describe "A vaulted room off the Hall with a stone basin let into the wall and the Press-Master's key hung on a hook beside it, where the household once washed its hands before meat. The basin still runs, the benches are the household's own, and what is ladled out is hare stewed with leek and lentil and a small sour red drink of steeped walk-figs."
+    house-dish "Hare with Leek and Lentil"
+    house-drink "Walk-Fig Water"
+    kitchen-fee 29
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Ostler's Yard" {
+    tavern "The Sacked Door"
+    describe "A stall of the Yard's stone range given over to benches, with the manger kept for a counter and a sack hung across the door against the night; the pots stand on a hearth built under the slab roof, and the ponies' heads look in over the half-door at the diners."
+    house-dish "Fig Jam on Flat Bread"
+    house-drink "Walk-Fig Water"
+    kitchen-fee 29
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "chamberlains-hall-tavern" {
+    location "Chamberlain's Hall"
+    smith #false
+    stock "Small Beer" price=38
+    stock "Table Wine" price=460
+    stock "Walk-Fig Water" price=4800
+}
+
+vendor "chamberlains-hall-grocer" {
+    location "Chamberlain's Hall"
+    smith #false
+    stock "Flour" price=120
+    stock "Salt" price=150
+    stock "Solar Leek Sets" price=5
+    stock "Solar Lentil Seed" price=5
+    stock "Gutter Cress Seed" price=7
+    stock "Vinegar" price=30
+    stock "Leaven" price=22
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "chamberlains-hall-smith" {
+    location "Chamberlain's Hall"
+    smith #true
+}
+
+vendor "chamberlains-hall-armorer" {
+    location "Chamberlain's Hall"
+    smith #false
+}
+
+vendor "chamberlains-hall-general" {
+    location "Chamberlain's Hall"
+    smith #false
+    stock "Trough Cress Draught" price=79200
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Stank Midge Bait" price=2800
+    stock "Well Shrimp Bait" price=2800
+    stock "Fig Whip Work" price=85600
+    stock "Rivet and Hook" price=122200
+    stock "Quilt and Brocade" price=85600
+    stock "The Ewery Table" price=73300
+    stock "Fig and Cress" price=85600
+    stock "Stank, Pond and Well" price=49000
+}
+
+vendor "chamberlains-hall-apothecary" {
+    location "Chamberlain's Hall"
+    smith #false
+}
+
+vendor "ostlers-yard-tavern" {
+    location "Ostler's Yard"
+    smith #false
+    stock "Small Beer" price=40
+    stock "Table Wine" price=480
+    stock "Walk-Fig Water" price=5000
+}
+
+vendor "ostlers-yard-grocer" {
+    location "Ostler's Yard"
+    smith #false
+    stock "Flour" price=126
+    stock "Salt" price=156
+    stock "Solar Leek Sets" price=5
+    stock "Solar Lentil Seed" price=5
+    stock "Gutter Cress Seed" price=7
+    stock "Vinegar" price=32
+    stock "Leaven" price=22
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "The Horn at Noon" {
+    location "The Walk"
+    describe "When the copper bowl touches the floor of its jar and rings once, the hornsman blows his one note out over the cloud with the wind at its height and every rag on the ring cracking together, and then turns his head and listens. Down and out, the ring of the floor below lies as a dark line of yews and a white strip of turf."
+    best-at "noon"
+}
+
+vista "The Court Gulping" {
+    location "Hall Court"
+    describe "After dark, with the wind down and the banners hanging, the nine tanks of the Conduit Court take their turns, one gulp and then another across the court as each siphon takes and lets go, and the sound goes down through the flags under the boots. The drip goes on between them, and the Keep stands up black against the roof."
+    best-at "night"
+}
+
+errand "rivets-for-the-selmburg-forge" {
+    title "Rivets for the Selmburg Forge"
+    giver "Chamberlain's Hall"
+    summary "The forge at Selmburg works the Hall's iron into hinges and hooks, and sends up word each season for the rivets drawn from the plate of the wall and the scrap of the gate-holes, by the count. The pickers weigh what they bring and are paid in a bundle of cress from the Hall's own troughs."
+    needs "Pikeman Rivet" 10
+    needs "Gate Plate Scrap" 4
+    reward-ingredient "Gutter Cress"
+    reward-col 61200
+}
+
+errand "rags-for-the-banner-book" {
+    title "Rags for the Banner Book"
+    giver "Chamberlain's Hall"
+    summary "The Press-Master wants the rotted brocade from the poles of the harnesses and the nets of the dead in the Marshal's Hall, to patch the covers of the Banner Book and to set against the moth in the presses. He pays by the count and adds the tally-stick he cuts the Book's days on."
+    needs "Brocade Rag" 6
+    needs "Livery Net" 2
+    reward-key "Tally Stick"
+    reward-col 58200
+}
+
+errand "pelts-for-the-stall-doors" {
+    title "Pelts for the Stall Doors"
+    giver "Ostler's Yard"
+    summary "The ostlers sack the stall doors at night so that a pony will not answer the Rider's hooves, and the sacks wear through in a season. They want the pelts of the Stair Macaque to line them and the wing-skin of the Banner Bat to stop the draught, and give the ostlers' book of rods and cords in return."
+    needs "Stair Macaque Pelt" 5
+    needs "Banner Bat Wing-Skin" 3
+    reward-book "Rod and Rope"
+    reward-col 64800
+}

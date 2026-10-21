@@ -1,0 +1,101 @@
+// Imported from content cards.
+// Pit Ape. A stump-tailed ape, short, deep-chested and red in the face, that lives on a pit floor in a troop on fig, snail and the roaches of the Shelves. It neither throws nor waits, and a troop met in a pit is on one fighter at once.
+
+world {
+    monster "Pit Ape" {
+        level 43
+        col-min 66100
+        col-max 67600
+        drop "Pit Ape Hide" chance=600 quantity=1
+        drop "Pit Ape Canine" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "pit-ape-chest-slap"
+    cue "pit-ape-troop-leaning-in"
+    cue "pit-ape-hands-going-up"
+    cue "pit-ape-lips-peeling"
+    cue "pit-ape-jaw-dropping"
+
+    // The whole troop closes on one fighter with its hands out, and he is borne down under them while the blows come in from every side.
+    ability "pit-ape-hand-pile" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=35
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="pit-ape-chest-slap" specificity=1
+        telegraph at=14 cue="pit-ape-troop-leaning-in" specificity=2
+        telegraph at=22 cue="pit-ape-hands-going-up" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // An ape takes a forearm in both hands and sets its teeth in it, worrying the bite as a dog does.
+    ability "pit-ape-tooth-grip" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=48
+            }
+        }
+        telegraph at=0 cue="pit-ape-lips-peeling" specificity=1
+        telegraph at=16 cue="pit-ape-jaw-dropping" specificity=2
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    equipment "pit-ape-fists" slot="jaws" natural=#true {
+        weapon family="ape-fists" power=5 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "pit-ape-hand-pile"
+        grants "pit-ape-tooth-grip"
+    }
+
+    equipment "pit-ape-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // The troop's anvil is a flat stone with a hollow worn in its top, ringed with the cracked white shells of snails; when the shells at its foot are wet the troop is within a hundred paces. They go for the fighter who threatens them most, so put the one who can take it where it falls and keep the rest off his back.
+    species "pit-ape" body="giant" doctrine="mob" bulk=850 tags="beast giant bruiser" mirrors-monster="Pit Ape" {
+        attribute "might" 13
+        attribute "agility" 12
+        attribute "endurance" 13
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pit-ape-fists"
+        natural "pit-ape-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "pit-ape-chest-slap" "a flat hand slapped on the chest"
+    term "cue" "pit-ape-troop-leaning-in" "every ape of the troop leaning toward one fighter"
+    term "cue" "pit-ape-hands-going-up" "a dozen hands going up together"
+    term "cue" "pit-ape-lips-peeling" "the lips peeled back from the teeth"
+    term "cue" "pit-ape-jaw-dropping" "the jaw dropping wide over a forearm"
+    term "ability" "pit-ape-hand-pile" "hand pile"
+    term "ability" "pit-ape-tooth-grip" "tooth grip"
+    term "equipment" "pit-ape-fists" "fists"
+    term "species" "pit-ape" "pit ape" plural="pit apes"
+}

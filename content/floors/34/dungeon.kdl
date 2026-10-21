@@ -1,0 +1,179 @@
+pack "world"
+
+trap "trunk-top-rot-patch" {
+    location "The Noon Lane"
+    kind "pit"
+    difficulty 450
+    describe "A patch of grey wood on the top of a fallen trunk that looks like the rest of it and is only a skin over a hollow, a hand thick and wet to the heart, that swallows a boot to the knee and keeps it. The sound wood on either side answers dull and short."
+}
+
+trap "notched-step-gap" {
+    location "The Trunk Road"
+    kind "pit"
+    difficulty 500
+    describe "A gap where one trunk crosses another, spanned by a split shake that has been turned over and lies bark upward, so that it looks laid and is not. It rolls under a heel and the road goes down two men into the litter."
+}
+
+trap "cord-in-the-litter" {
+    location "The Windfall"
+    kind "snare"
+    difficulty 550
+    describe "A black cord as thick as a finger laid across the litter at the height of an ankle, drawn tight from a log to a root and hidden under a skin of leaf, that closes on the boot that crosses it and holds it to the ground."
+}
+
+trap "cap-ring-sink" {
+    location "The Cap Groves"
+    kind "pit"
+    difficulty 600
+    describe "A ring of table caps standing round a hollow where a log has rotted to a skin of bark, with the litter heaped over it as level as the rest, that drops a man to the thigh and lets the spore of the caps down on his head."
+}
+
+trap "rim-plank-crack" {
+    location "The Fallen Giant"
+    kind "pit"
+    difficulty 650
+    describe "A crack along the silver top of the trunk where the last third hangs out over cloud, a hair wide and dark with damp, that the wind has widened by a finger in a season. A heel set on the wrong side of it feels the plank shift."
+}
+
+trap "tunnel-floor-give" {
+    location "The Door Log"
+    kind "pit"
+    difficulty 700
+    describe "A stretch of the floor of the hollow giant where the borer has been through under it and left a shell of wood a finger thick, that rings like the rest and gives under the weight of a man with the sound of a dropped basket."
+}
+
+trap "hook-wire-snare" {
+    location "Bracket Stair"
+    kind "snare"
+    difficulty 700
+    describe "A loop of jar wire strung across a landing at the height of a shin, hung from an iron hook that someone let into the wood and did not use, that takes a boot at the ankle and brings its owner down on the horn-hard step."
+}
+
+trap "spray-slick-bracket" {
+    location "Wall Rooms"
+    kind "pit"
+    difficulty 750
+    describe "A bracket of the stair that stands out from the wall of a chamber and looks like the rest, wet with the spray of the curtain and slick as soap, which sheds a boot into the gap between the ledge and the wall."
+}
+
+trap "mat-hollow-skin" {
+    location "Cord Rooms"
+    kind "pit"
+    difficulty 800
+    describe "A patch of the white mat that has been undercut by the cords below it and is a skin over nothing, a body's length deep, with the cords running polished along its edge and none across its middle."
+}
+
+hidden-room "under-the-root-plate-rainless" {
+    location "The Fallen Giant"
+    difficulty 1300
+    describe "The hollow under the upright root-plate of the Fallen Giant, where the plate leans out over the pit the tree left and the roof of the floor is whole above it, so that no drip falls. The tinder of the town is kept dry here, as far down the road from the Oven House as the road goes, by a household that keeps its count to itself, and six can lie on its dry shelf."
+    rest
+}
+
+hidden-room "oak-knoll-logless" {
+    location "The Cap Groves"
+    difficulty 1350
+    describe "A knoll of bare grey rock a half-day from the groves, where the water runs off and the wood does not rot, with a stand of living oak on it and no log lying in sight and no limb dropped in memory. The boletes and the best truffles come up under the oaks, and nothing that hunts by the cords comes there."
+    quiet
+}
+
+hidden-room "split-basket-hollow" {
+    location "The Windfall"
+    difficulty 1250
+    describe "A hollow between two propped trunks where a picker's basket was set down and the log above it settled, leaving the baskets of one autumn plaited in red string, rotted to the rims, with a few coins in the bottom of the nearest where a picker dropped his fare."
+    cache col=3960
+}
+
+hidden-room "roost-under-the-bark" {
+    location "The Trunk Road"
+    difficulty 1400
+    describe "A pocket under the loose bark of a standing trunk beside the road, black with droppings like rice and warm to the hand, where a roost that has not been struck hangs in the dark and hums through the day."
+    lair "Hollow Bat" count=3
+}
+
+chance-at "The Noon Lane" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Trunk Road" {
+    happens "met-in-the-dark" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Windfall" {
+    happens "collapsed-passage" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "The Cap Groves" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Fallen Giant" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "The Door Log" {
+    happens "met-in-the-dark" odds=50
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Bracket Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Wall Rooms" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Cord Rooms" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "fallen-giant-seat-box" {
+    location "The Fallen Giant"
+    describe "A box of pool oak sealed with a rind of spruce resin is wedged in the root-plate of the Fallen Giant above the sixth seat, behind a stone that every picker has sat beside and nobody has lifted, with a hank of red cedar string tied round the lid."
+    searching-min 700
+    book "Bark Cloth and Bracket"
+    col 10900
+}
+
+chest "windfall-split-basket" {
+    location "The Windfall"
+    describe "A basket of red cedar string, rotted to the rim and caught between two trunks a man's chest high off the litter and closed with a slab of bark, where a picker who never came back for it laid a bundle wrapped in waxed cloth."
+    searching-min 820
+    book "Tooth and Jaw"
+    col 20700
+}
+
+chest "bracket-stair-hook-niche" {
+    location "Bracket Stair"
+    describe "Behind the hook at the turn of the stair, in a niche the first pickers cut in the wall of the Bole to keep a spare jar, an iron hook of the old pattern lies in a rag of bark cloth, with the sign of a household cut on its bend."
+    searching-min 900
+    key "Iron Jar Hook"
+    col 32100
+}
+
+chest "wall-rooms-gnawed-ledge-box" {
+    location "Wall Rooms"
+    describe "On the gnawed ledge of the ninth chamber, where the borers have eaten round it and left it standing, a stave of pool oak as long as an arm is bound in cedar string and sealed in resin, with a bat's roost humming over it."
+    searching-min 1000
+    key "Sealed Pool-Oak Stave"
+    col 41100
+}
+
+chest "cord-rooms-mat-cache" {
+    location "Cord Rooms"
+    describe "Under a polished cord at the edge of the white mat, in a place where the cords have grown round it without closing, a cap of boar hide with plates of dried bracket laced across the crown lies in a sack of waxed bark cloth."
+    searching-min 1100
+    gear "Conk-Plate Cap"
+    col 50000
+}

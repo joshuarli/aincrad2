@@ -1,0 +1,189 @@
+// Imported from content cards.
+// The weapons and armor of floor 72: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A long steel head on a casuarina shaft with a hook below the socket for the top of a wall, made after the spears of the Old Steps and kept by the washers for the road under them.
+    item "Terrace Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 368
+        buy-price 252000
+        sell-price 84000
+    }
+
+    // A long-hafted sledge of black-sand steel hung on a casuarina haft, the shop's copy of the hammer that knocks a bloom out of a stack, slow in the swing and flat on the landing.
+    item "Bloom Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 238000
+        sell-price 79333
+    }
+
+    // A straight steel blade with flakes of volcanic glass set along the edge in a groove, struck from the Glass Slope by the knappers and bedded in black pitch; it takes a fine edge and loses its teeth to a hard parry.
+    item "Glass-Toothed Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 262000
+        sell-price 87333
+    }
+
+    // A steel-shod digging blade on a casuarina haft, the tool the households use on the flooded strips of the Taro Steps, with an edge kept for the corm and a hooked heel for a gap in a wall.
+    item "Taro Spade" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 376
+        buy-price 219000
+        sell-price 73000
+    }
+
+    // A knife of one flake of clear volcanic glass struck at a fresh break on the Glass Slope, set in a casuarina grip and sold wrapped in leaf; it goes in like a needle and snaps like one.
+    item "Glass-Flake Dirk" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 226000
+        sell-price 75333
+    }
+
+    // A short-hafted hammer with a square steel head scarred by the billets it has worked, cut after the one the Master swings on the anvil of the Tapping Gallery; the head is hot to the hand in the first hour after a fight and the haft is casuarina gone black.
+    item "Bloom Master's Billet-Hammer" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 376
+        buy-price 0
+        sell-price 480000
+    }
+
+    // A breastplate cut from the shed ash-cake of a great boar's back and bound with steel hoops over a coat of quilted cloth, grey and cracked and heavy as a door. The smelters of the Row of Stacks say it turns an edge as the boar did.
+    item "Tusker Plate Cuirass" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 283500
+    }
+
+    // Sleeves of plain quilted cloth faced with reptile hide tanned in mangrove bark, tea-brown and stiff, brought down from Senumdi and stitched in Dukhmalt; the smelters wear them at the stacks, where the sparks come.
+    item "Tanned-Hide Quilt Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 880000
+        sell-price 293333
+    }
+
+    // Leggings of plain cloth quilted thick and waxed at the knee, laced below it, the sort the washers wear to stand all day in the warm grey slip of the channels; they are stiff when dry and soak through in a morning.
+    item "Wash-Walkers' Leggings" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 760000
+        sell-price 253333
+    }
+
+}
+
+battle {
+    equipment "terrace-spear" slot="main-hand" integrity=368 encumbrance=6 tags="able-to-parry" mirrors-item="Terrace Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=190 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "bloom-hammer" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Bloom Hammer" {
+        weapon family="hammer" power=31 channel="blunt" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "glass-toothed-sword" slot="main-hand" integrity=364 encumbrance=5 tags="able-to-parry" mirrors-item="Glass-Toothed Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "taro-spade" slot="main-hand" integrity=376 encumbrance=6 mirrors-item="Taro Spade" {
+        weapon family="billhook" power=30 channel="slash" penetration=170 reach=0 hands=1 block=4
+    }
+
+    equipment "glass-flake-dirk" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Glass-Flake Dirk" {
+        weapon family="knife" power=31 channel="pierce" penetration=210 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "bloom-masters-billet-hammer" slot="main-hand" integrity=376 encumbrance=9 tags="able-to-parry" mirrors-item="Bloom Master's Billet-Hammer" {
+        weapon family="hammer" power=33 channel="blunt" penetration=160 reach=0 hands=1 block=7
+    }
+
+    equipment "tusker-plate-cuirass" slot="torso" integrity=440 encumbrance=7 mirrors-item="Tusker Plate Cuirass" {
+        armor layer=3 {
+            covers "torso" 840
+            protection "slash" 10
+            protection "pierce" 9
+            protection "blunt" 8
+            protection "fire" 2
+        }
+    }
+
+    equipment "tanned-hide-quilt-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Tanned-Hide Quilt Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "wash-walkers-leggings" slot="legs" integrity=396 encumbrance=5 mirrors-item="Wash-Walkers' Leggings" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "terrace-spear" "Terrace Spear"
+    term "equipment" "bloom-hammer" "Bloom Hammer"
+    term "equipment" "glass-toothed-sword" "Glass-Toothed Sword"
+    term "equipment" "taro-spade" "Taro Spade"
+    term "equipment" "glass-flake-dirk" "Glass-Flake Dirk"
+    term "equipment" "bloom-masters-billet-hammer" "Bloom Master's Billet-Hammer"
+    term "equipment" "tusker-plate-cuirass" "Tusker Plate Cuirass"
+    term "equipment" "tanned-hide-quilt-sleeves" "Tanned-Hide Quilt Sleeves"
+    term "equipment" "wash-walkers-leggings" "Wash-Walkers' Leggings"
+}

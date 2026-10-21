@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Cord Shed's Adder-Horn Pick" {
+    location "Netline"
+    needs "Buried Adder's Horn"
+    quantity 1
+    reward "Adder-Horn Pick"
+}

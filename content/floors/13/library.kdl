@@ -1,0 +1,183 @@
+pack "world"
+
+item "Iron Up the Kiln Stair" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 7950
+    sell-price 1987
+}
+
+book "Iron Up the Kiln Stair" {
+    craft "smithing"
+    teaches "make-windfall-axe"
+    teaches "make-bar-end-sabre"
+    teaches "make-almond-crackers-maul"
+    teaches "make-press-oil-lamp"
+    teaches "fit-sedley-iron-fittings"
+    min-proficiency 0
+    from how="shop" id="venns-yard-general"
+    price 7950
+}
+
+item "Oil and Sacking" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 5570
+    sell-price 1392
+}
+
+book "Oil and Sacking" {
+    craft "tailoring"
+    teaches "make-oil-dressed-jerkin"
+    teaches "make-paper-lined-hood"
+    teaches "make-cane-ribbed-leggings"
+    teaches "make-oiled-sacking-pallet"
+    min-proficiency 0
+    from how="shop" id="venns-yard-general"
+    price 5570
+}
+
+item "What the Baskets Held" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 4770
+    sell-price 1192
+}
+
+book "What the Baskets Held" {
+    craft "cooking"
+    teaches "yard-fig-and-almond-bar"
+    teaches "lisle-bay-snails"
+    teaches "chicory-and-olives"
+    teaches "partridge-with-fig"
+    teaches "wall-rabbit-with-mallow"
+    teaches "crucian-in-oil"
+    teaches "dormice-with-figs"
+    teaches "eel-and-bay"
+    teaches "the-drop-morning-pot"
+    teaches "the-rent-table"
+    min-proficiency 0
+    from how="shop" id="venns-yard-general"
+    price 4770
+}
+
+item "Houseleek and Maidenhair" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 5570
+    sell-price 1392
+}
+
+book "Houseleek and Maidenhair" {
+    craft "mixing"
+    teaches "yard-fig-wine"
+    teaches "wall-weep-water"
+    min-proficiency 0
+    from how="shop" id="venns-yard-general"
+    price 5570
+}
+
+item "The Channels, the Tank and the Spill" {
+    rarity "common"
+    kind "book"
+    buy-price 3180
+    sell-price 795
+}
+
+book "The Channels, the Tank and the Spill" {
+    fact "The First Channel is in The First Terrace and begins a fresh day with one hundred and twenty catches."
+    fact "Weep eel comes to the line between hours 20 and 23."
+    fact "Yeo's Tank is in Marden's Olives and begins a fresh day with ninety catches."
+    fact "Tank carp bites between hours 5 and 10."
+    fact "Old Ledger takes fig paste bait in the heat between hours 11 and 16."
+    fact "Sherrard's Spill is in Venn's Yard and begins a fresh day with one hundred and ten catches."
+    fact "Spill pike bites between hours 5 and 9."
+    fact "Wall Walker takes olive cake bait in the rain between hours 21 and 23."
+    fact "Neither Old Ledger nor Wall Walker can be held on any rod but the Cold-Store Rod."
+    fact "Terrace Partridge keeps to Cobbold's Almonds all year, and Olive Thrush to Marden's Olives in winter."
+    fact "Wall Rabbit comes out in Tarrant's Flights between hours 17 and 7."
+    min-proficiency 0
+    from how="shop" id="venns-yard-general"
+    price 3180
+}
+
+item "A Rod of the Wall" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "A Rod of the Wall" {
+    craft "carpentry"
+    teaches "make-wall-rod-staff"
+    teaches "shape-olive-haft"
+    min-proficiency 760
+    from how="quest" id="bars-for-the-menders"
+}
+
+item "Olive, Almond and Fig" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Olive, Almond and Fig" {
+    craft "carpentry"
+    teaches "make-drying-tray-table"
+    teaches "make-cane-rod"
+    teaches "make-cold-store-rod"
+    teaches "make-bay-wood-shelf"
+    min-proficiency 760
+    from how="chest" id="olive-hollow-mender-box"
+    copies 1
+}
+
+item "What the Pressmen Made" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "What the Pressmen Made" {
+    craft "smithing"
+    teaches "make-needle-barb-rapier"
+    teaches "make-thumb-claw-hook"
+    teaches "make-tusk-headed-mattock"
+    min-proficiency 760
+    from how="chest" id="mill-floor-wedge-box"
+    copies 2
+}
+
+item "What the Nest Is Made Of" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "What the Nest Is Made Of" {
+    craft "tailoring"
+    teaches "make-hornet-paper-mantle"
+    teaches "make-wing-skin-gloves"
+    min-proficiency 760
+    from how="chest" id="flights-wall-heart-case"
+    copies 1
+}
+
+item "A Coat of Scales" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "A Coat of Scales" {
+    craft "tailoring"
+    teaches "make-ledger-scale-coat"
+    min-proficiency 890
+    from how="find" id="The Roost"
+    copies 1
+}

@@ -1,0 +1,84 @@
+// Imported from content cards.
+// Heath Lurcher. A long-legged coursing dog, ribby and grey and the height of a man's hip, that went wild on the heath when its keepers were gone, and which nobody feeds and nobody owns. It runs with its head low and its tongue out, and by the time it is heard it is already running.
+
+world {
+    monster "Heath Lurcher" {
+        level 16
+        col-min 22700
+        col-max 23800
+        drop "Lurcher Pelt" chance=600 quantity=1
+        drop "Lurcher Sinew" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "heath-lurcher-hocks-bunching"
+    cue "heath-lurcher-eyes-on-one-back"
+
+    // Against a fighter who has broken from the line it is out at full stretch before he has run three strides, and takes him by the back of the thigh and does not let go until it is shaken.
+    ability "heath-lurcher-run-down" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=72
+            }
+        }
+        telegraph at=0 cue="heath-lurcher-hocks-bunching" specificity=1
+        telegraph at=8 cue="heath-lurcher-eyes-on-one-back" specificity=3
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // Against a line that holds, it only snaps at the guard arm of the nearest fighter and falls back; it will not close with what stands, and it saves its run for a back that turns.
+    ability "heath-lurcher-line-snap" tags="melee aimed edged natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=16
+        cost stamina=4
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=2 channel="slash"
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "heath-lurcher-jaws" slot="jaws" natural=#true {
+        weapon family="wolf-jaws" power=5 channel="slash" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "heath-lurcher-run-down"
+        grants "heath-lurcher-line-snap"
+    }
+
+    equipment "heath-lurcher-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // It takes only what runs: stand in the line and a lurcher only snaps and falls back, but the fighter who breaks from the line is run down from behind and bitten through the thigh.
+    species "heath-lurcher" body="quadruped" doctrine="opportunist" bulk=450 tags="beast quadruped packhunter" mirrors-monster="Heath Lurcher" {
+        attribute "might" 9
+        attribute "agility" 14
+        attribute "endurance" 9
+        attribute "perception" 13
+        attribute "experience" 16
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "heath-lurcher-jaws"
+        natural "heath-lurcher-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "heath-lurcher-hocks-bunching" "the hocks bunching under the long flank"
+    term "cue" "heath-lurcher-eyes-on-one-back" "its eyes fixed on the back of one fighter"
+    term "ability" "heath-lurcher-run-down" "run down"
+    term "ability" "heath-lurcher-line-snap" "line snap"
+    term "equipment" "heath-lurcher-jaws" "jaws"
+    term "species" "heath-lurcher" "heath lurcher" plural="heath lurchers"
+}

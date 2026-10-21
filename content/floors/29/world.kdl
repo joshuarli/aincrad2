@@ -1,0 +1,223 @@
+pack "world"
+
+// Imported from content cards.
+
+// The plank way ends at the lip of the last pool, beside the notch in the peat where the floor's one brown channel goes over the rim, with a single board hung out over the water and the cloud in front of it. Blackfly breed only where water runs over stone, and the channel's lip is the stone, so the flies keep to this end of the floor.
+location "Boardwalk's End" {
+    kind "field"
+    safe #false
+    level-min 32
+    level-max 33
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Boardwalk's End"
+}
+
+// The first bend of the way north of Cartfast, where it turns round the one thick tamarack for a mile and the black spruce lean in over the planks from both sides until their crowns touch. A pool lies close on the far side of the planks, and it was across that pool that a lynx once ran with a carrier's pack.
+location "Dropped Pack" {
+    kind "field"
+    safe #false
+    level-min 32
+    level-max 33
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Dropped Pack"
+}
+
+// A mile of cloudberry on the dry crowns east of the way, the cane waist-high and the berries amber at the tips in the late weeks of summer, with sedge and wet between one crown and the next. Nothing on it stands taller than the cane, and a picker reaching in for the best berry does not see what is lying under it.
+location "Picker's Hand" {
+    kind "field"
+    safe #false
+    level-min 32
+    level-max 33
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Picker's Hand"
+}
+
+// A pool whose lip is thick with frogs, from which a roar runs down the whole string of pools and covers every footfall. The planks run along its lip, and on a hummock beside them a clump of red pitchers stands where a trapper's boot once went in to the ankle and stayed.
+location "Loud Planks" {
+    kind "field"
+    safe #false
+    level-min 32
+    level-max 33
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Loud Planks"
+}
+
+// The one open pool in the middle of the floor, a long jump across, where the way bends round on a causeway of stacked planks and the skin of the water gives back the roof. The sedge at its edge is thick with perch, and the raft spiders hunt the skin.
+location "Wide Water" {
+    kind "field"
+    safe #false
+    level-min 32
+    level-max 33
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Wide Water"
+}
+
+// The black pool in the core, ringed by the drowned spruce, silver and barkless, a forest of masts. The tower stands on a drowned hummock at the pool's side, and a spur of planks runs out across the water to its first window, whose sill has been worn to a step by everyone who has climbed in over it.
+location "The Black Pool" {
+    kind "field"
+    safe #false
+    level-min 32
+    level-max 33
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Black Pool"
+}
+
+// The round hall at the top of the tower, floored with boards on beams over a pool that fills the whole of it, with the slap of water under the boards its one sound and a mound of moss grown up through them at the middle. The stair out goes up from the far wall.
+location "Plank Hall" {
+    kind "boss"
+    safe #false
+    level-min 33
+    level-max 33
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-29-route-0" {
+    from "Boardwalk's End"
+    to "Cartfast"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-29-route-1" {
+    from "Cartfast"
+    to "Dropped Pack"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-29-route-2" {
+    from "Dropped Pack"
+    to "Picker's Hand"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-29-route-3" {
+    from "Loud Planks"
+    to "Picker's Hand"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-29-route-4" {
+    from "Loud Planks"
+    to "Wide Water"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-29-route-5" {
+    from "The Black Pool"
+    to "Wide Water"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-29-route-6" {
+    from "Flyyear"
+    to "Wide Water"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-29-route-7" {
+    from "Flyyear"
+    to "The Black Pool"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-29-labyrinth-door" {
+    from "The Black Pool"
+    to "Tick Stair"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "Boardwalk's End" {
+    group "Blackfly Cloud" count=1 weight=30
+    group "Bull Fly" count=1 weight=16
+    group "Bull Fly" count=2 weight=8
+    group "Mire Leech" count=1 weight=16
+    group "Mire Leech" count=2 weight=8
+    group "Hummock Peeper" count=2 weight=13
+    group "Hummock Peeper" count=3 weight=6
+}
+
+encounter-table "Dropped Pack" {
+    group "Bog Lynx" count=1 weight=30
+    group "Spruce Marten" count=1 weight=16
+    group "Spruce Marten" count=2 weight=8
+    group "Spruce Tick" count=1 weight=16
+    group "Spruce Tick" count=2 weight=8
+    group "Hungry Bear" count=1 weight=20
+}
+
+encounter-table "Picker's Hand" {
+    group "Berry Bear" count=1 weight=30
+    group "Trap Lynx" count=1 weight=16
+    group "Trap Lynx" count=2 weight=8
+    group "Bull Fly" count=1 weight=16
+    group "Bull Fly" count=2 weight=8
+    group "Hungry Bear" count=1 weight=20
+}
+
+encounter-table "Loud Planks" {
+    group "Hummock Peeper" count=3 weight=20
+    group "Hummock Peeper" count=4 weight=10
+    group "Plank Moose" count=1 weight=20
+    group "Pitcher Clump" count=1 weight=16
+    group "Pitcher Clump" count=2 weight=8
+    group "Spruce Marten" count=1 weight=16
+    group "Spruce Marten" count=2 weight=8
+}
+
+encounter-table "Wide Water" {
+    group "Raft Spider" count=1 weight=23
+    group "Raft Spider" count=2 weight=11
+    group "Mire Leech" count=2 weight=16
+    group "Mire Leech" count=3 weight=8
+    group "Blackfly Cloud" count=1 weight=20
+    group "Spruce Tick" count=1 weight=13
+    group "Spruce Tick" count=2 weight=6
+}
+
+encounter-table "The Black Pool" {
+    group "Mire Leech" count=1 weight=20
+    group "Mire Leech" count=2 weight=10
+    group "Plank Moose" count=1 weight=25
+    group "Bog Lynx" count=1 weight=20
+    group "Raft Spider" count=1 weight=16
+    group "Raft Spider" count=2 weight=8
+}
+

@@ -1,0 +1,98 @@
+// Imported from content cards.
+// Log Borer. A pale grub the length of a man's leg, with a head like a block of brown jaw, that eats the heart out of the great fallen trunks until they are shells of bark. It has no armour, and nothing that keeps to the dry wood is as heavy.
+
+world {
+    monster "Log Borer" {
+        level 39
+        col-min 57400
+        col-max 59000
+        drop "Borer Grub Hide" chance=580 quantity=1
+        drop "Borer Jaw Plate" chance=260 quantity=1
+    }
+}
+
+battle {
+    cue "log-borer-ticking-stops"
+    cue "log-borer-frass-sliding"
+    cue "log-borer-bark-bulging"
+    cue "log-borer-brown-jaw-gaping"
+    cue "log-borer-grub-rearing"
+
+    // The borer bursts out through the side of the trunk the party stands on or beside, and the footing goes with the wood.
+    ability "log-borer-trunk-burst" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=150
+            }
+        }
+        telegraph at=0 cue="log-borer-ticking-stops" specificity=2
+        telegraph at=18 cue="log-borer-frass-sliding" specificity=2
+        telegraph at=26 cue="log-borer-bark-bulging" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The block of jaw that hollowed the trunk comes down on one fighter in a single bite, and the grub is slow to draw back from it.
+    ability "log-borer-jaw-block-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=44
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1800 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=112
+            }
+        }
+        telegraph at=0 cue="log-borer-brown-jaw-gaping" specificity=2
+        telegraph at=12 cue="log-borer-grub-rearing" specificity=3
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "log-borer-jaws" slot="jaws" natural=#true {
+        weapon family="mandible-grind" power=6 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "log-borer-trunk-burst"
+        grants "log-borer-jaw-block-bite"
+    }
+
+    equipment "log-borer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Fresh frass heaped at the foot of a trunk, pale as flour, and a ticking in the wood under the palm that stops a breath before the burst. Once it is out it is slow, so give it the first blow of the bite and take the next.
+    species "log-borer" body="insect" doctrine="lurk" bulk=1000 tags="insect ambusher" mirrors-monster="Log Borer" {
+        attribute "might" 14
+        attribute "agility" 4
+        attribute "endurance" 14
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "log-borer-jaws"
+        natural "log-borer-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "log-borer-ticking-stops" "the ticking in the wood stopping"
+    term "cue" "log-borer-frass-sliding" "pale frass sliding down the foot of the trunk"
+    term "cue" "log-borer-bark-bulging" "the bark of the trunk bulging out like a blister"
+    term "cue" "log-borer-brown-jaw-gaping" "the brown block of its jaw gaping"
+    term "cue" "log-borer-grub-rearing" "the pale length of the grub rearing back"
+    term "ability" "log-borer-trunk-burst" "trunk burst"
+    term "ability" "log-borer-jaw-block-bite" "jaw block bite"
+    term "equipment" "log-borer-jaws" "jaws"
+    term "species" "log-borer" "log borer" plural="log borers"
+}

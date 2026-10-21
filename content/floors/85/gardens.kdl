@@ -1,0 +1,77 @@
+pack "world"
+
+plot "The Kiln-Lip House" {
+    dwelling "The Kiln-Lip House"
+    area 4
+    soil "loam"
+}
+
+plot "Limeburn allotment 1" {
+    location "Limeburn"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Limeburn allotment 2" {
+    location "Limeburn"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Limeburn allotment 3" {
+    location "Limeburn"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Lee Plum Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 19
+    sell-price 4
+}
+
+item "Turf Sedge Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Turf Nut" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Turf Nut" {
+    group "grain"
+    from how="garden"
+}
+
+crop "Lee Plum" {
+    seed "Lee Plum Cuttings"
+    days 140
+    yield 2
+    season "summer" yield=800
+    season "autumn" yield=1000
+    hardy #true
+    thirst 4
+    blight 6
+    stray "Blade Plum" chance=120
+}
+
+crop "Turf Nut" {
+    seed "Turf Sedge Sets"
+    days 90
+    yield 4
+    season "spring" yield=1000
+    season "summer" yield=900
+    season "autumn" yield=900
+    thirst 3
+    blight 4
+}

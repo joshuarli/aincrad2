@@ -1,0 +1,226 @@
+// Imported from content cards.
+// The weapons and armor of floor 47: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A pick hammer of Copperbed copper edged at the point with a sliver of Holdweir steel, since copper by itself takes no edge, the haft cut from pool cane and bound with dyed cord; the diggers carry it in a loop on the belt and use it on the face of the seam and on whatever comes at them.
+    item "Digger's Pick Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 72000
+        sell-price 24000
+    }
+
+    // A short blade of Copperbed copper with a steel sliver set in the edge, that the pickers use to cut a stalk at midnight by a shaded lantern, with a grip of cane wound in strips of petal-stained hide; it is kept sharp for the stalks and does not mind the other work.
+    item "Flower-Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 63000
+        sell-price 21000
+    }
+
+    // A lance of pool cane twice a man's height, jointed like a reed, with a leaf-shaped head of Copperbed copper pinned on at the top; it reaches over the lip of a pitcher and keeps its holder out of the hold of a lily.
+    item "Copper-Headed Cane Lance" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 67200
+        sell-price 22400
+    }
+
+    // A long pole of pool cane with a copper hook lashed on at the end, made for dragging down a corpse bloom's petals from upwind of the smell, and used afterwards on whatever is nearer than the flower.
+    item "Hooked Cane Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 362
+        buy-price 65100
+        sell-price 21700
+    }
+
+    // The broad-faced hammer the still-makers of Lindarth use to beat a pot out of Copperbed cake, the head cast of the same copper and the haft of cane worn dark at the grip, that rings on a bone and dents a shell without marking it.
+    item "Coppersmith's Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 368
+        buy-price 69000
+        sell-price 23000
+    }
+
+    // One of the swords that come up the stair from Lindarth and are scarce here, a straight blade of steel with a guard of Copperbed copper, that the smith keeps on the wall behind the counter and sells to whoever can pay for the steel in it.
+    item "Lindarth Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 78000
+        sell-price 26000
+    }
+
+    // A pole of pool cane cut to the height of the one who will carry it and shod at the foot with a ring of Copperbed copper, that the cutters plant in the sand to cross a soft place and swing at whatever rises out of one.
+    item "Copper-Shod Cane Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 64200
+        sell-price 21400
+    }
+
+    // A flail on a handle of pool cane with a chain of Mother Nepent's own vine twisted into a cord, and at the end of it the dried head of one of her seed pods, hard as wood and the size of a fist, that comes round on the cord with the weight of the vine behind it.
+    item "Pod-Headed Vine Flail" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "flail"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 378
+        buy-price 0
+        sell-price 104100
+    }
+
+    // A round targe cut from a sheet of the Pool Pitcher's dried lid and bound at the rim with Copperbed copper, that sheds a blow along its face and stays sweet to the nose for a season after it is cut.
+    item "Pitcher Lid Targe" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 83970
+    }
+
+    // Gloves cut from buck hide and dyed in whatever the vat of the week held, so that a Floria glove is violet one season and yellow the next, with a cuff laced up the forearm in dyed cord that turns a bite and a blade.
+    item "Vat-Dyed Buck Gloves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 252000
+        sell-price 84000
+    }
+
+    // Chaps of hare hide tanned soft and sewn in two layers, with a band of dyed cord at the knee and the hem stained to the colour of the last vat, that the pickers wear for the low flowers and the wasps that hunt along the ground.
+    item "Hare-Hide Chaps" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 270000
+        sell-price 90000
+    }
+
+}
+
+battle {
+    equipment "diggers-pick-hammer" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Digger's Pick Hammer" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "flower-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Flower-Knife" {
+        weapon family="knife" power=31 channel="slash" penetration=110 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "copper-headed-cane-lance" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Copper-Headed Cane Lance" {
+        weapon family="spear" power=31 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "hooked-cane-pole" slot="main-hand" integrity=362 encumbrance=5 mirrors-item="Hooked Cane Pole" {
+        weapon family="billhook" power=30 channel="slash" penetration=130 reach=0 hands=1 block=4
+    }
+
+    equipment "coppersmiths-hammer" slot="main-hand" integrity=368 encumbrance=6 tags="able-to-parry" mirrors-item="Coppersmith's Hammer" {
+        weapon family="hammer" power=31 channel="blunt" penetration=120 reach=0 hands=1 block=7
+    }
+
+    equipment "lindarth-sword" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Lindarth Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "copper-shod-cane-staff" slot="main-hand" integrity=350 encumbrance=6 tags="able-to-parry" mirrors-item="Copper-Shod Cane Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=70 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "pod-headed-vine-flail" slot="main-hand" integrity=378 encumbrance=7 mirrors-item="Pod-Headed Vine Flail" {
+        weapon family="flail" power=35 channel="blunt" penetration=220 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "pitcher-lid-targe" slot="off-hand" integrity=420 encumbrance=6 mirrors-item="Pitcher Lid Targe" {
+        armor layer=1 {
+            covers "arm" 390
+            covers "torso" 312
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 10
+        }
+    }
+
+    equipment "vat-dyed-buck-gloves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Vat-Dyed Buck Gloves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "hare-hide-chaps" slot="legs" integrity=396 encumbrance=5 mirrors-item="Hare-Hide Chaps" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "diggers-pick-hammer" "Digger's Pick Hammer"
+    term "equipment" "flower-knife" "Flower-Knife"
+    term "equipment" "copper-headed-cane-lance" "Copper-Headed Cane Lance"
+    term "equipment" "hooked-cane-pole" "Hooked Cane Pole"
+    term "equipment" "coppersmiths-hammer" "Coppersmith's Hammer"
+    term "equipment" "lindarth-sword" "Lindarth Sword"
+    term "equipment" "copper-shod-cane-staff" "Copper-Shod Cane Staff"
+    term "equipment" "pod-headed-vine-flail" "Pod-Headed Vine Flail"
+    term "equipment" "pitcher-lid-targe" "Pitcher Lid Targe"
+    term "equipment" "vat-dyed-buck-gloves" "Vat-Dyed Buck Gloves"
+    term "equipment" "hare-hide-chaps" "Hare-Hide Chaps"
+}

@@ -1,0 +1,148 @@
+pack "world"
+
+plot "The Mallet Front House" {
+    dwelling "The Mallet Front House"
+    area 3
+    soil "loam"
+}
+
+plot "The Trough Stair House" {
+    dwelling "The Trough Stair House"
+    area 4
+    soil "loam"
+}
+
+plot "Weigher's Gate allotment 1" {
+    location "Weigher's Gate"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Weigher's Gate allotment 2" {
+    location "Weigher's Gate"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Weigher's Gate allotment 3" {
+    location "Weigher's Gate"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+plot "Well-Wardens' Stage allotment 1" {
+    location "Well-Wardens' Stage"
+    rent 6
+    area 2
+    soil "sand"
+}
+
+plot "Well-Wardens' Stage allotment 2" {
+    location "Well-Wardens' Stage"
+    rent 9
+    area 2
+    soil "sand"
+}
+
+plot "Well-Wardens' Stage allotment 3" {
+    location "Well-Wardens' Stage"
+    rent 9
+    area 3
+    soil "sand"
+}
+
+item "Cistern Chickpea Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Cistern Barley Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Cistern Mint Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 7
+    sell-price 1
+}
+
+item "Cistern Chickpea" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Cistern Chickpea" {
+    group "grain"
+    from how="garden"
+}
+
+item "Cistern Barley" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Cistern Barley" {
+    group "grain"
+    from how="garden"
+}
+
+item "Cistern Mint" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7
+    sell-price 1
+}
+
+ingredient "Cistern Mint" {
+    group "spice"
+    from how="garden"
+}
+
+crop "Cistern Chickpea" {
+    seed "Cistern Chickpea Seed"
+    days 80
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=800
+    season "autumn" yield=600
+    hardy #true
+    thirst 3
+    blight 5
+}
+
+crop "Cistern Barley" {
+    seed "Cistern Barley Seed"
+    days 90
+    yield 4
+    season "spring" yield=900
+    season "autumn" yield=1000
+    season "winter" yield=800
+    hardy #true
+    thirst 4
+    blight 6
+}
+
+crop "Cistern Mint" {
+    seed "Cistern Mint Sets"
+    days 50
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=900
+    season "autumn" yield=900
+    season "winter" yield=400
+    thirst 6
+    blight 4
+}

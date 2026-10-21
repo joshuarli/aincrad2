@@ -1,0 +1,410 @@
+pack "world"
+
+item "Pocket Apricot" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Pocket Apricot" {
+    group "fruit"
+    from how="forage" id="The Face"
+}
+
+find "Pocket Apricot" {
+    location "The Face"
+    hours 7 19
+    rule "eases-homesick"
+}
+
+item "Pocket Grape" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Pocket Grape" {
+    group "fruit"
+    from how="forage" id="The Face"
+}
+
+find "Pocket Grape" {
+    location "The Face"
+    hours 8 18
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+item "Pocket Lentil" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Pocket Lentil" {
+    group "grain"
+    from how="forage" id="The Face"
+}
+
+find "Pocket Lentil" {
+    location "The Face"
+    hours 0 23
+    rule "fills-more" amount=2
+}
+
+item "Pocket Cucumber" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Pocket Cucumber" {
+    group "greens"
+    from how="forage" id="The Face"
+}
+
+item "Spit Gourd" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Spit Gourd" {
+    group "greens"
+    from how="forage" id="The Face"
+}
+
+find "Pocket Cucumber" {
+    location "The Face"
+    hours 6 18
+    rule "settles-stomach"
+    look-alike "Spit Gourd" cooked-as="Spit Gourd Brine" difficulty=540 chance=350 harm="violent-sickness" trained="Pocket Cucumber hangs on the cleft wall in smooth green fruit with a pale bloom and no hair on it; Spit Gourd is a ridged, hairy fruit of the same green, and its ripe ones lean toward the hand that reaches for them."
+}
+
+item "Terebinth Berry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Terebinth Berry" {
+    group "grain"
+    from how="forage" id="The Crown"
+    raw-risk "food-poisoned"
+}
+
+find "Terebinth Berry" {
+    location "The Crown"
+    hours 6 12
+    rule "wakes" amount=180 condition="alert"
+}
+
+item "Terebinth Resin" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Terebinth Resin" {
+    group "spice"
+    from how="forage" id="The Crown"
+}
+
+find "Terebinth Resin" {
+    location "The Crown"
+    hours 0 23
+    rule "gives-light" amount=60 condition="lantern-light"
+}
+
+item "Loft Cap" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Loft Cap" {
+    group "mushroom"
+    from how="forage" id="The Long Stair"
+}
+
+item "Loft Shroud" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Loft Shroud" {
+    group "mushroom"
+    from how="forage" id="The Long Stair"
+}
+
+find "Loft Cap" {
+    location "The Long Stair"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Loft Shroud" cooked-as="Loft Shroud Fry" difficulty=600 chance=350 harm="poisoning" trained="Loft Cap is round, white and thick-stemmed, with a cap that is sound to the thumb and a smell of damp straw; Loft Shroud is slender and white, with a ring on the stem and a smell of nothing, and comes up on the same bed."
+}
+
+item "Stewed Pocket Apricots" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Stewed Pocket Apricots" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Stewed Pocket Apricots" {
+    rule "eases-homesick"
+}
+
+recipe "stewed-pocket-apricots" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Stewed Pocket Apricots" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pocket Apricot" 1
+    ingredient "Grape Must" 1
+    servings 2
+}
+
+item "Grapes in Must" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Grapes in Must" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Grapes in Must" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "grapes-in-must" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Grapes in Must" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pocket Grape" 1
+    ingredient "Grape Must" 1
+    servings 2
+}
+
+item "Pocket Pottage" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pocket Pottage" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Pocket Pottage" {
+    rule "fills-more" amount=2
+}
+
+recipe "pocket-pottage" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pocket Pottage" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pocket Lentil" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Cucumber in Brine" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Cucumber in Brine" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Cucumber in Brine" {
+    rule "settles-stomach"
+}
+
+recipe "cucumber-in-brine" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cucumber in Brine" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pocket Cucumber" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Resin Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Resin Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Resin Tea" {
+    rule "gives-light" amount=60 condition="lantern-light"
+}
+
+recipe "resin-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Resin Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Terebinth Resin" 1
+    ingredient "Grape Must" 1
+    servings 2
+}
+
+fare-rule "Dark Terebinth" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+fare-rule "Loft Cap in Squab Fat" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+creature-taste "Lantern Moth" {
+    loves "Wick Cloth" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A moth's grubs live on wick, felt and feather, and the adult comes to a twist of wick cloth held out as to a flame and stops on it. A splash of vinegar on the lamp-glass sends the flock up into the roof."
+}
+
+creature-taste "Gallery Bat" {
+    loves "Moth Bait" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A bat that hunts the lit sills takes a pinch of moth bait thrown ahead of it and turns for it in the air. Pepper blown into an arch sends the whole colony out over the cloud, sneezing."
+}
+
+creature-taste "Cistern Spider" {
+    loves "Moth Bait" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A spider on a shaft's web comes up the silk to a moth struggling in it, and to moth bait laid on the web in the same way. The smell of vinegar rises through the skin and sends it down under the rim."
+}
+
+creature-taste "Tuff Scorpion" {
+    loves "Beetle Grub Bait" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A scorpion lives on the beetle grubs of the Crown's lofts and leaves its hollow for a grub bait thrown across the dust. Pepper in the dust makes it dig in and stay down."
+}
+
+creature-taste "Guano Beetle" {
+    loves "Loft Squab" does="stops-to-eat"
+    hates "Salt" does="driven-off"
+    note "A beetle that eats the dead squab under the lofts stops for a squab held out as for one fallen from the nest. A pinch of salt thrown on its shell is a thing it will not walk through."
+}
+
+creature-taste "Tuff Worm" {
+    loves "Beetle Grub Bait" does="stops-to-eat"
+    hates "Salt" does="driven-off"
+    note "A worm that eats the dung-soaked paste and the grubs in it comes to the surface for a grub bait laid on the floor. Salt on a run turns it back down the way it came."
+}
+
+creature-taste "Lamp Kobold" {
+    loves "Eggs" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A kobold of the lamps takes eggs from the lower lofts whenever he can and stops for one held out, though his band is throwing. Pepper in the lamp smoke makes him cough himself out of the fight."
+}
+
+creature-taste "Cell Kobold" {
+    loves "Loft Cap" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A digger will leave a fight for the loft cap of his own beds and carry it to his hole. The smell of vinegar in a hole he is about to come out of sends him back into it."
+}
+
+creature-taste "Dovecall" {
+    loves "Loft Squab" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A dovecall lives on the squabs it calls off the nest and stops its call for one held out in the dark. Pepper on the air closes the throat that swells to call."
+}
+
+gift-rule "Pocket Apricot" {
+    welcome "sociability" 0
+}
+
+gift-rule "Loft Shroud" {
+    slight "sociability" 0
+}
+
+item "Spit Gourd Brine" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Spit Gourd Brine" {
+    savour "greens"
+}
+
+recipe "spit-gourd-brine" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Spit Gourd Brine" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Spit Gourd" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Loft Shroud Fry" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Loft Shroud Fry" {
+    savour "greens"
+}
+
+recipe "loft-shroud-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Loft Shroud Fry" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Loft Shroud" 1
+    ingredient "Squab Fat" 1
+    servings 2
+}

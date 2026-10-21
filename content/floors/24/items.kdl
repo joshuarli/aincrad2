@@ -1,0 +1,234 @@
+world {
+    item "Grebe Down" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4081
+    }
+
+    item "Spineback Spine" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4223
+    }
+
+    item "Frog Skin Fold" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4365
+    }
+
+    item "Constrictor Slough" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4506
+    }
+
+    item "Crab Carapace" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4648
+    }
+
+    item "Cormorant Pinion" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4790
+    }
+
+    item "Caracara Quill" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4931
+    }
+
+    item "Diver Webbing" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 5073
+    }
+
+    item "Hunter Cord" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 5215
+    }
+
+    item "Elder Herb Bag" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 5357
+    }
+
+    item "Basin Scute" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 5498
+    }
+
+    item "Dry Raider Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 5640
+    }
+
+    item "Drumhead Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 5782
+    }
+
+    item "Bone Spear Tip" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 6462
+    }
+
+    item "Cord Weight Stone" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 6699
+    }
+
+    item "Willow Drum Frame" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 6936
+    }
+
+    item "Shear Claw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 7173
+    }
+
+    item "Cormorant Hook" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 7410
+    }
+
+    item "Beak Sheath" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 7647
+    }
+
+    item "Bone Spoon" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 7884
+    }
+
+    item "Reed-Grown Scute" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 27340
+    }
+
+    item "Sagskin's Folded Hide" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 51010
+    }
+
+    item "Dry Raider Spear" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Whole Drum-Skin" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bay Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 10203
+        sell-price 3401
+    }
+
+    remedy "Bay Draught" {
+        kind "quick-draught"
+        heals 930
+    }
+
+    item "Grit-Bed Sturgeon" {
+        rarity "common"
+        kind "food"
+        buy-price 5324
+        sell-price 1331
+    }
+
+    dish "Grit-Bed Sturgeon" {
+        savour "fish"
+        price 5324
+    }
+
+    item "Float Bleak in Oil" {
+        rarity "common"
+        kind "food"
+        buy-price 5178
+        sell-price 1294
+    }
+
+    dish "Float Bleak in Oil" {
+        savour "fish"
+        price 5178
+    }
+
+    item "Steeped Bitter" {
+        rarity "common"
+        kind "drink"
+        buy-price 584
+        sell-price 146
+    }
+
+    drink "Steeped Bitter" {
+        kind "soft"
+        strength 0
+    }
+
+    item "Lily Mash Ale" {
+        rarity "common"
+        kind "drink"
+        buy-price 700
+        sell-price 175
+    }
+
+    drink "Lily Mash Ale" {
+        kind "ale"
+        strength 250
+    }
+
+}
+
+battle {
+    item "bay-draught" ability="drink-draught" mirrors-item="Bay Draught"
+}

@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Lake Grebe. A diving bird with stubs for wings that never leaves the water, and fights in rafts of eight. Each has one stab of the long bill.
+
+world {
+    monster "Lake Grebe" {
+        level 26
+        col-min 34300
+        col-max 35400
+        drop "Grebe Down" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "lake-grebe-raft-going-under-together"
+    cue "lake-grebe-ring-surfacing-round-the-party"
+    cue "lake-grebe-eight-bills-levelled"
+    cue "lake-grebe-necks-stretching-before-the-dive"
+
+    // Eight bills come up out of the water round the party in the same breath, and every one of them strikes.
+    ability "lake-grebe-ring-stab" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=30
+            }
+        }
+        telegraph at=0 cue="lake-grebe-raft-going-under-together" specificity=1
+        telegraph at=12 cue="lake-grebe-ring-surfacing-round-the-party" specificity=2
+        telegraph at=20 cue="lake-grebe-eight-bills-levelled" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The raft stabs once as it goes under, with the necks stretched flat, and is gone from the place the blow came.
+    ability "lake-grebe-raft-dive" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=30
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=3 channel="pierce"
+        effect "apply-status" "braced" ticks=80 who="actor"
+        telegraph at=0 cue="lake-grebe-necks-stretching-before-the-dive" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "lake-grebe-long-bills" slot="natural" natural=#true {
+        weapon family="grebe-bills" power=3 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "lake-grebe-ring-stab"
+        grants "lake-grebe-raft-dive"
+    }
+
+    equipment "lake-grebe-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // When all eight go under at once the ring is five breaths off, and that is the time to get out of the middle. The stabs come all together, so be out of the ring before it closes.
+    species "lake-grebe" body="swarm" doctrine="mob" bulk=400 tags="bird swarm swarm" mirrors-monster="Lake Grebe" {
+        attribute "might" 8
+        attribute "agility" 16
+        attribute "endurance" 9
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lake-grebe-long-bills"
+        natural "lake-grebe-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lake-grebe-raft-going-under-together" "the whole raft going under together"
+    term "cue" "lake-grebe-ring-surfacing-round-the-party" "a ring of heads surfacing round the party"
+    term "cue" "lake-grebe-eight-bills-levelled" "eight long bills levelled inward"
+    term "cue" "lake-grebe-necks-stretching-before-the-dive" "the necks stretching before the dive"
+    term "ability" "lake-grebe-ring-stab" "ring stab"
+    term "ability" "lake-grebe-raft-dive" "raft dive"
+    term "equipment" "lake-grebe-long-bills" "long bills"
+    term "species" "lake-grebe" "lake grebe" plural="lake grebes"
+}

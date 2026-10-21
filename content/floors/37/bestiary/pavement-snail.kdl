@@ -1,0 +1,97 @@
+// Imported from content cards.
+// Pavement Snail. A Lip Snail that has lived: a shell the size of a barrel on a foot as wide as a door, grazing the lichen off the pavement all night and sealed to the stone by day with a chalk door. Nothing eats it, and it holds the laid roads, the only level ground on the floor.
+
+world {
+    monster "Pavement Snail" {
+        level 43
+        col-min 95500
+        col-max 99900
+        drop "Pavement Snail Shell" chance=600 quantity=1
+        drop "Pavement Snail Rasp" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "pavement-snail-eye-stalks-folding"
+    cue "pavement-snail-shell-tilting"
+    cue "pavement-snail-chalk-door-swinging"
+    cue "pavement-snail-foot-sliding-wide"
+    cue "pavement-snail-slime-shining"
+
+    // The whole shell tips over onto the fighter nearest and leans there with the weight of a barrel of water.
+    ability "pavement-snail-shell-lean" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="pavement-snail-eye-stalks-folding" specificity=1
+        telegraph at=20 cue="pavement-snail-shell-tilting" specificity=2
+        telegraph at=28 cue="pavement-snail-chalk-door-swinging" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The foot slides across the fighter's boots and leaves its slime on them, thick and cold, so that every step after is a dragged step.
+    ability "pavement-snail-slime-lay" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=32
+        cost stamina=11
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=-1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=144
+            }
+        }
+        telegraph at=0 cue="pavement-snail-foot-sliding-wide" specificity=1
+        telegraph at=10 cue="pavement-snail-slime-shining" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "pavement-snail-foot" slot="jaws" natural=#true {
+        weapon family="snail-foot" power=5 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "pavement-snail-shell-lean"
+        grants "pavement-snail-slime-lay"
+    }
+
+    equipment "pavement-snail-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 7
+        }
+    }
+
+    // A bright line of dried slime across the slabs that ends at the snail is its trail; by day the barrel with the chalk disc across its mouth is asleep and can be walked round. The shell turns most blows, the slime it lays behind slows whoever follows through it, and its rasp is slow.
+    species "pavement-snail" body="turtle" doctrine="warden" bulk=2600 tags="turtle elite" mirrors-monster="Pavement Snail" {
+        attribute "might" 13
+        attribute "agility" 3
+        attribute "endurance" 17
+        attribute "perception" 7
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pavement-snail-foot"
+        natural "pavement-snail-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "pavement-snail-eye-stalks-folding" "the eye-stalks folding into the head"
+    term "cue" "pavement-snail-shell-tilting" "the barrel of the shell tilting over the road"
+    term "cue" "pavement-snail-chalk-door-swinging" "the chalk door swinging past the fighter's shoulder"
+    term "cue" "pavement-snail-foot-sliding-wide" "the foot sliding wide over the slabs"
+    term "cue" "pavement-snail-slime-shining" "a bright sheet of slime shining behind the foot"
+    term "ability" "pavement-snail-shell-lean" "shell lean"
+    term "ability" "pavement-snail-slime-lay" "slime lay"
+    term "equipment" "pavement-snail-foot" "foot"
+    term "species" "pavement-snail" "pavement snail" plural="pavement snails"
+}

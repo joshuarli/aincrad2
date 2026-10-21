@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Glass Gaffer. A glass master standing in the far yard of Examiner's Row, clear all through but for a core of red glass low in the body that shows through him like a banked fire. He has never been seen to turn from the dead furnace behind him, and what he blows on his pipe is meant for the front rank.
+
+world {
+    monster "Glass Gaffer" {
+        level 74
+        col-min 241900
+        col-max 243800
+        drop "Gaffer Cullet" chance=600 quantity=1
+        drop "Gaffer Red Core" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "glass-gaffer-bubble-clear-on-the-pipe"
+    cue "glass-gaffer-bubble-wall-gone-cloudy"
+    cue "glass-gaffer-sky-bruised-through-the-bubble"
+    cue "glass-gaffer-pipe-hand-drawing-back"
+
+    // The bubble on the pipe has swelled through a long count, and it bursts over the front rank in a spray of shards that open every hand and cheek they reach.
+    ability "glass-gaffer-bubble-burst" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=36 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=160
+            }
+        }
+        telegraph at=0 cue="glass-gaffer-bubble-clear-on-the-pipe" specificity=1
+        telegraph at=14 cue="glass-gaffer-bubble-wall-gone-cloudy" specificity=2
+        telegraph at=28 cue="glass-gaffer-sky-bruised-through-the-bubble" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // While the next bubble is gathered he turns the pipe in a short round, and the iron end of it comes across at the nearest fighter's knee.
+    ability "glass-gaffer-pipe-twirl" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=48
+            }
+        }
+        telegraph at=0 cue="glass-gaffer-pipe-hand-drawing-back" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "glass-gaffer-blowpipe" slot="jaws" natural=#true {
+        weapon family="bone-spear" power=5 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "glass-gaffer-bubble-burst"
+        grants "glass-gaffer-pipe-twirl"
+    }
+
+    equipment "glass-gaffer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 1
+            protection "fire" 6
+        }
+    }
+
+    // The wall of the bubble on his pipe keeps the count: clear at the start, a faint bloom the width of a thumbnail as it thins, and when the sky shows through it as a bruise it has a breath left. A blow that staggers him while it swells stops the burst, and the arm that holds the pipe is the part.
+    species "glass-gaffer" body="statue" doctrine="warden" bulk=1100 tags="statue guardian" mirrors-monster="Glass Gaffer" {
+        attribute "might" 15
+        attribute "agility" 8
+        attribute "endurance" 14
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "glass-gaffer-blowpipe"
+        natural "glass-gaffer-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "glass-gaffer-bubble-clear-on-the-pipe" "a bubble swelling clear on the end of the pipe"
+    term "cue" "glass-gaffer-bubble-wall-gone-cloudy" "the wall of the bubble gone faintly cloudy, a thumbnail wide"
+    term "cue" "glass-gaffer-sky-bruised-through-the-bubble" "the sky showing through the bubble as a bruise"
+    term "cue" "glass-gaffer-pipe-hand-drawing-back" "the pipe-hand drawing back along the arm"
+    term "ability" "glass-gaffer-bubble-burst" "bubble burst"
+    term "ability" "glass-gaffer-pipe-twirl" "pipe twirl"
+    term "equipment" "glass-gaffer-blowpipe" "blowpipe"
+    term "species" "glass-gaffer" "glass gaffer" plural="glass gaffers"
+}

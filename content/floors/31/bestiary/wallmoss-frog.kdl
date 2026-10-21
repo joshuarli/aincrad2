@@ -1,0 +1,86 @@
+// Imported from content cards.
+// Wallmoss Frog. A grey-green moss frog the size of a hand, brought down the stair from the floor above by the cloud on the draught, that lives badly on a wet wall where there is moss and no cloud. The cushion it sits in is darker and wetter than the moss round it.
+
+world {
+    monster "Wallmoss Frog" {
+        level 35
+        col-min 48500
+        col-max 49900
+        drop "Wallmoss Frog Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "wallmoss-frog-throat-swelling-in-the-moss"
+    cue "wallmoss-frog-eyes-fixing-on-an-arm"
+
+    // A tongue flicks out of the wet moss and catches a fighter's arm and holds it against his side for a breath.
+    ability "wallmoss-frog-tongue-pin" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=20 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=54
+            }
+        }
+        telegraph at=0 cue="wallmoss-frog-throat-swelling-in-the-moss" specificity=1
+        telegraph at=12 cue="wallmoss-frog-eyes-fixing-on-an-arm" specificity=2
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // The frog leaps from its cushion at the face of the nearest fighter and drops back to the wet wall.
+    ability "wallmoss-frog-moss-leap" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "winded" ticks=40
+            }
+        }
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "wallmoss-frog-tongue" slot="jaws" natural=#true {
+        weapon family="frog-strike" power=4 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "wallmoss-frog-tongue-pin"
+        grants "wallmoss-frog-moss-leap"
+    }
+
+    equipment "wallmoss-frog-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "blunt" 1
+        }
+    }
+
+    // The cushion of moss that is darker and wetter than the rest is the frog's, and a throat swells in it before the tongue goes out. The tongue pins an arm once, and the frog stays in its cushion and follows no one, so there is nothing to chase up the stair.
+    species "wallmoss-frog" body="amphibian" doctrine="lurk" bulk=20 tags="amphibian ambusher" mirrors-monster="Wallmoss Frog" {
+        attribute "might" 9
+        attribute "agility" 15
+        attribute "endurance" 10
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "wallmoss-frog-tongue"
+        natural "wallmoss-frog-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "wallmoss-frog-throat-swelling-in-the-moss" "a cushion of moss on the wall with a throat swelling in it"
+    term "cue" "wallmoss-frog-eyes-fixing-on-an-arm" "two eyes fixed on a fighter's arm"
+    term "ability" "wallmoss-frog-tongue-pin" "tongue pin"
+    term "ability" "wallmoss-frog-moss-leap" "moss leap"
+    term "equipment" "wallmoss-frog-tongue" "tongue"
+    term "species" "wallmoss-frog" "wallmoss frog" plural="wallmoss frogs"
+}

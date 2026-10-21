@@ -1,0 +1,438 @@
+world {
+    item "Loft Squab" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1100
+        sell-price 275
+    }
+
+    ingredient "Loft Squab" {
+        group "fowl"
+        from how="shop" id="ronbaru-grocer"
+        raw-risk "food-poisoned" chance=350
+    }
+
+    item "Squab Fat" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 170
+        sell-price 42
+    }
+
+    ingredient "Squab Fat" {
+        group "spice"
+        from how="shop" id="ronbaru-grocer"
+    }
+
+    item "Dried Apricot" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1020
+        sell-price 255
+    }
+
+    ingredient "Dried Apricot" {
+        group "fruit"
+        from how="shop" id="ronbaru-grocer"
+    }
+
+    item "Grape Must" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 640
+        sell-price 160
+    }
+
+    ingredient "Grape Must" {
+        group "sweet"
+        from how="shop" id="shutdoor-grocer"
+    }
+
+    item "Sour Goat Milk" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 250
+        sell-price 62
+    }
+
+    ingredient "Sour Goat Milk" {
+        group "dairy"
+        from how="shop" id="shutdoor-grocer"
+    }
+
+    item "Pickled Dove Egg" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 900
+        sell-price 225
+    }
+
+    ingredient "Pickled Dove Egg" {
+        group "fowl"
+        from how="quest" id="hides-for-the-cap-cellars"
+    }
+
+    item "Moth Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 470
+        sell-price 118
+    }
+
+    ingredient "Moth Bait" {
+        group "bait"
+        from how="drop" id="Lantern Moth"
+        raw-risk "food-poisoned"
+    }
+
+    item "Beetle Grub Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 470
+        sell-price 118
+    }
+
+    ingredient "Beetle Grub Bait" {
+        group "bait"
+        from how="drop" id="Guano Beetle"
+        raw-risk "food-poisoned"
+    }
+
+    item "Crumb Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 470
+        sell-price 118
+    }
+
+    ingredient "Crumb Bait" {
+        group "bait"
+        from how="shop" id="ronbaru-general"
+    }
+
+    recipe "ash-pot-squab" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Ash-Pot Squab" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Loft Squab" 2
+        ingredient "Squab Fat" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Oil Store Table"
+    }
+
+    recipe "loft-cap-in-squab-fat" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Loft Cap in Squab Fat" qty=1
+        difficulty 466
+        minutes 50
+        ingredient "Loft Cap" 3
+        ingredient "Squab Fat" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Oil Store Table"
+    }
+
+    item "Apricot Lentils" {
+        rarity "common"
+        kind "food"
+        buy-price 5800
+        sell-price 1450
+    }
+
+    dish "Apricot Lentils" {
+        savour "grain"
+        price 5800
+    }
+
+    recipe "apricot-lentils" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Apricot Lentils" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Pocket Lentil" 2
+        ingredient "Dried Apricot" 1
+        ingredient "Squab Fat" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Oil Store Table"
+    }
+
+    item "Pocket Hare Stew" {
+        rarity "common"
+        kind "food"
+        buy-price 6020
+        sell-price 1505
+    }
+
+    dish "Pocket Hare Stew" {
+        savour "red-meat"
+        price 6020
+    }
+
+    recipe "pocket-hare-stew" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Pocket Hare Stew" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Pocket Lentil" 2
+        ingredient "Pocket Cucumber" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Oil Store Table"
+    }
+
+    item "Flatbread and Sour Milk" {
+        rarity "common"
+        kind "food"
+        buy-price 5700
+        sell-price 1425
+    }
+
+    dish "Flatbread and Sour Milk" {
+        savour "grain"
+        price 5700
+    }
+
+    recipe "flatbread-and-sour-milk" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Flatbread and Sour Milk" qty=1
+        difficulty 462
+        minutes 30
+        ingredient "Flour" 3
+        ingredient "Sour Goat Milk" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Oil Store Table"
+    }
+
+    item "Roach with Dried Apricot" {
+        rarity "common"
+        kind "food"
+        buy-price 5840
+        sell-price 1460
+    }
+
+    dish "Roach with Dried Apricot" {
+        savour "fish"
+        price 5840
+    }
+
+    recipe "roach-with-dried-apricot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Roach with Dried Apricot" qty=1
+        difficulty 462
+        minutes 60
+        ingredient "High Roach" 2
+        ingredient "Dried Apricot" 1
+        ingredient "Squab Fat" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Oil Store Table"
+    }
+
+    item "Tench in Squab Fat" {
+        rarity "common"
+        kind "food"
+        buy-price 5900
+        sell-price 1475
+    }
+
+    dish "Tench in Squab Fat" {
+        savour "fish"
+        price 5900
+    }
+
+    recipe "tench-in-squab-fat" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Tench in Squab Fat" qty=1
+        difficulty 464
+        minutes 60
+        ingredient "Black Tench" 2
+        ingredient "Squab Fat" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Oil Store Table"
+    }
+
+    item "Loach and Shrimp Pot" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 17200
+        sell-price 4300
+    }
+
+    dish "Loach and Shrimp Pot" {
+        savour "fish"
+        price 17200
+    }
+
+    recipe "loach-and-shrimp-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Loach and Shrimp Pot" qty=1
+        difficulty 650
+        minutes 70
+        ingredient "Drip Loach" 1
+        ingredient "Drip Shrimp" 2
+        ingredient "Vinegar" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Oil Store Table"
+    }
+
+    item "Cliff Dove in Resin" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 17800
+        sell-price 4450
+    }
+
+    dish "Cliff Dove in Resin" {
+        savour "red-meat"
+        price 17800
+    }
+
+    recipe "cliff-dove-in-resin" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Cliff Dove in Resin" qty=1
+        difficulty 652
+        minutes 100
+        ingredient "Game Bird" 2
+        ingredient "Terebinth Resin" 1
+        ingredient "Squab Fat" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Oil Store Table"
+    }
+
+    item "Partridge in Grape Must" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 18500
+        sell-price 4625
+    }
+
+    dish "Partridge in Grape Must" {
+        savour "red-meat"
+        price 18500
+    }
+
+    recipe "partridge-in-grape-must" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Partridge in Grape Must" qty=1
+        difficulty 656
+        minutes 100
+        ingredient "Game Bird" 2
+        ingredient "Grape Must" 1
+        ingredient "Pocket Grape" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Oil Store Table"
+    }
+
+    item "Squab with Apricot and Resin" {
+        rarity "rare"
+        kind "food"
+        buy-price 29500
+        sell-price 7375
+    }
+
+    dish "Squab with Apricot and Resin" {
+        savour "red-meat"
+        price 29500
+    }
+
+    recipe "squab-with-apricot-and-resin" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Squab with Apricot and Resin" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Loft Squab" 2
+        ingredient "Dried Apricot" 1
+        ingredient "Terebinth Resin" 1
+        ingredient "Grape Must" 1
+        servings 4
+        in-book "The Oil Store Table"
+    }
+
+    item "The Crown Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 29500
+        sell-price 7375
+    }
+
+    dish "The Crown Table" {
+        savour "fish"
+        price 29500
+    }
+
+    recipe "the-crown-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Crown Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Lamp Carp" 1
+        ingredient "The Shut Pike" 1
+        ingredient "Loft Squab" 3
+        ingredient "Dried Apricot" 2
+        ingredient "Pickled Dove Egg" 2
+        ingredient "Flour" 2
+        servings 12
+        in-book "The Oil Store Table"
+    }
+
+    recipe "dark-terebinth" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Dark Terebinth" qty=1
+        difficulty 452
+        minutes 25
+        ingredient "Terebinth Berry" 3
+        ingredient "Grape Must" 1
+        in-book "Must and Berry"
+    }
+
+    recipe "noon-coin-must" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Noon Coin Must" qty=1
+        difficulty 640
+        minutes 60
+        ingredient "Pocket Grape" 6
+        ingredient "Grape Must" 2
+        ingredient "Leaven" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Must and Berry"
+    }
+}

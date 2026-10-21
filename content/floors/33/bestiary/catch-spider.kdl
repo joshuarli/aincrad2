@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Catch Spider. A spider that strings ladder webs across a gully below the track to catch what falls into it. What is caught it bites and wraps.
+
+world {
+    monster "Catch Spider" {
+        level 37
+        col-min 54600
+        col-max 55600
+        drop "Catch Spider Silk" chance=620 quantity=1
+        drop "Catch Spider Fang" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "catch-spider-thread-humming"
+    cue "catch-spider-body-sliding-down-the-thread"
+    cue "catch-spider-forelegs-drawing-silk"
+
+    // The spider runs down its own thread to whatever has touched the web and bites it as it hangs.
+    ability "catch-spider-thread-descent" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=90
+            }
+        }
+        telegraph at=0 cue="catch-spider-thread-humming" specificity=1
+        telegraph at=12 cue="catch-spider-body-sliding-down-the-thread" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // A web of fine rungs cast across the gap and over a fighter's legs, holding them for a moment.
+    ability "catch-spider-ladder-cast" tags="melee skill blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=48
+            }
+        }
+        telegraph at=0 cue="catch-spider-thread-humming" specificity=1
+        telegraph at=6 cue="catch-spider-forelegs-drawing-silk" specificity=2
+    }
+
+    equipment "catch-spider-fangs" slot="jaws" natural=#true {
+        weapon family="spider-fangs" power=4 channel="pierce" penetration=130 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "catch-spider-thread-descent"
+        grants "catch-spider-ladder-cast"
+    }
+
+    equipment "catch-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // A single silk thread is tied to the root of a fern at the lip and runs down into the leaves, bright and taut, and it hums when a boot comes near. The spinnerets are what the thread comes from, and one struck off can be taken home.
+    species "catch-spider" body="spider" doctrine="lurk" bulk=150 tags="spider ambusher" mirrors-monster="Catch Spider" {
+        attribute "might" 9
+        attribute "agility" 14
+        attribute "endurance" 10
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "catch-spider-fangs"
+        natural "catch-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "catch-spider-thread-humming" "a bright taut silk thread humming at the root of a fern"
+    term "cue" "catch-spider-body-sliding-down-the-thread" "a pale body sliding down the thread"
+    term "cue" "catch-spider-forelegs-drawing-silk" "the forelegs drawing silk across the gap"
+    term "ability" "catch-spider-thread-descent" "thread descent"
+    term "ability" "catch-spider-ladder-cast" "ladder cast"
+    term "equipment" "catch-spider-fangs" "fangs"
+    term "species" "catch-spider" "catch spider" plural="catch spiders"
+}

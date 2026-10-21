@@ -1,0 +1,144 @@
+world {
+    item "Grike-Cable Strand" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 84068
+    }
+
+    item "Raven Pinion-Down" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 87008
+    }
+
+    item "Swiftlet Dark Down" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 89948
+    }
+
+    item "Midge Wing-Gauze" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 92888
+    }
+
+    item "Pale Shrimp Shell" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 95828
+    }
+
+    item "Polished Root-Wood" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 133236
+    }
+
+    item "Raven Bill-Horn" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 138127
+    }
+
+    item "Swiftlet Click-Bone" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 143018
+    }
+
+    item "Midge Brood-Pearl" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 147909
+    }
+
+    item "Cleft Tail-Spine" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 152800
+    }
+
+    item "Grike Root's Knot" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Cache Raven's Pinion" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Stair Swiftlet's Wing-Claw" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Keening Raven's Throat-Feather" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 562950
+    }
+
+    item "Taproot's Gall-Resin" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 1050750
+    }
+
+    item "Houseleek Juice Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 208600
+        sell-price 69533
+    }
+    remedy "Houseleek Juice Draught" {
+        kind "quick-draught"
+        heals 3100
+    }
+
+    item "Floor-Baked Flatbread" {
+        rarity "common"
+        kind "food"
+        buy-price 93300
+        sell-price 23325
+    }
+    dish "Floor-Baked Flatbread" {
+        savour "grain"
+        price 93300
+    }
+
+    item "Needle Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 3100
+        sell-price 775
+    }
+    drink "Needle Tea" {
+        kind "soft"
+        strength 0
+    }
+
+}
+
+battle {
+    item "houseleek-juice-draught" ability="drink-draught" mirrors-item="Houseleek Juice Draught"
+}

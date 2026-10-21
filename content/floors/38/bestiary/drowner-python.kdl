@@ -1,0 +1,106 @@
+// Imported from content cards.
+// Drowner Python. A thick coiler that lies in the black water among the cypress knees like a log, rubbed bare of the green skin that everything else in the water wears. It needs no anchor but the water, and it takes under whoever wades or steps from a hull.
+
+world {
+    monster "Drowner Python" {
+        level 44
+        col-min 72000
+        col-max 73200
+        drop "Drowner Python Skin" chance=520 quantity=1
+        drop "Python Rib" chance=220 quantity=1
+    }
+}
+
+battle {
+    status "held-under" tags="restraint wet drowning" {
+        duration 100
+        modifier stat="wind" kind="permille" amount=-700 category="restraint"
+        modifier stat="evasion" kind="permille" amount=-500 category="restraint"
+        modifier stat="guard" kind="permille" amount=-400 category="restraint"
+        modifier stat="fleet" kind="permille" amount=-600 category="restraint"
+        every 20 {
+            effect "damage" power=12 channel="blunt" unavoidable=#true
+        }
+        control immunity=120
+    }
+
+    cue "drowner-python-bare-log-turning"
+    cue "drowner-python-coils-gathering-at-the-legs"
+    cue "drowner-python-water-closing-over-the-knees"
+
+    // Out of the black water among the knees it throws two coils round the legs of the fighter who wades or has stepped from a hull and takes him under.
+    ability "drowner-python-coil-and-take" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "held-under" ticks=85
+            }
+        }
+        telegraph at=0 cue="drowner-python-bare-log-turning" specificity=1
+        telegraph at=12 cue="drowner-python-coils-gathering-at-the-legs" specificity=2
+        telegraph at=20 cue="drowner-python-water-closing-over-the-knees" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A single loose turn of the body about the knees, which does little harm in itself and tightens when the fighter pulls against it.
+    ability "drowner-python-knee-wrap" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=28
+        cost stamina=11
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=98
+            }
+        }
+        telegraph at=0 cue="drowner-python-bare-log-turning" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "drowner-python-coils" slot="jaws" natural=#true {
+        weapon family="snake-coil" power=6 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "drowner-python-coil-and-take"
+        grants "drowner-python-knee-wrap"
+    }
+
+    equipment "drowner-python-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // A log with no moss on it, lying across a lane that was clear yesterday, is the python: everything still in the water wears a skin of green, and the python is rubbed bare by moving. A fighter on a plank or a hull is no ground for it, and one it takes under is drained, slowed and open to every blow for as long as the hold lasts.
+    species "drowner-python" body="serpent" doctrine="lurk" bulk=1900 tags="serpent ambusher" mirrors-monster="Drowner Python" {
+        attribute "might" 18
+        attribute "agility" 10
+        attribute "endurance" 16
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "drowner-python-coils"
+        natural "drowner-python-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "status" "held-under" "dragged beneath the surface and held there"
+    term "cue" "drowner-python-bare-log-turning" "the bare log turning over in the water"
+    term "cue" "drowner-python-coils-gathering-at-the-legs" "wet coils gathering round the legs"
+    term "cue" "drowner-python-water-closing-over-the-knees" "the water closing over the knees"
+    term "ability" "drowner-python-coil-and-take" "coil and take"
+    term "ability" "drowner-python-knee-wrap" "knee wrap"
+    term "equipment" "drowner-python-coils" "coils"
+    term "species" "drowner-python" "drowner python" plural="drowner pythons"
+}

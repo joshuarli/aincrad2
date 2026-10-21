@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Violet Bee. A black-violet carpenter bee as big as a fist, loud, and the male of its kind, who has no sting and guards the stalk his mate is sealed in. He rams from a dive at anything that comes near, and hangs where he has struck.
+
+world {
+    monster "Violet Bee" {
+        level 54
+        col-min 106800
+        col-max 108800
+        drop "Violet Bee Fuzz" chance=600 quantity=1
+        drop "Violet Bee Mandible" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "violet-bee-loud-climb"
+    cue "violet-bee-wings-folding"
+    cue "violet-bee-hanging-overhead"
+
+    // The bee climbs a few paces, folds his wings and drops head-first on the fighter below him, the horned head going in like a mallet.
+    ability "violet-bee-diving-ram" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=-1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=84
+            }
+        }
+        telegraph at=0 cue="violet-bee-loud-climb" specificity=1
+        telegraph at=12 cue="violet-bee-wings-folding" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The bee hangs over the head of the fighter he rammed and drops again before the fighter has found his feet.
+    ability "violet-bee-hanging-slam" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=32
+            }
+        }
+        telegraph at=0 cue="violet-bee-loud-climb" specificity=1
+        telegraph at=10 cue="violet-bee-hanging-overhead" specificity=2
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    equipment "violet-bee-head" slot="jaws" natural=#true {
+        weapon family="beetle-shell" power=6 channel="blunt" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-51
+        grants "violet-bee-diving-ram"
+        grants "violet-bee-hanging-slam"
+    }
+
+    equipment "violet-bee-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // The hum thins as he climbs, and when the wings fold the dive is a breath away; step out of the line and the ram goes past. A hanging bee drops again at once, so hit him at the top of the climb. A blow to the wing brings him down, and the wing so struck comes away whole.
+    species "violet-bee" body="insect" doctrine="mob" bulk=60 tags="insect bruiser" mirrors-monster="Violet Bee" {
+        attribute "might" 15
+        attribute "agility" 13
+        attribute "endurance" 12
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "violet-bee-head"
+        natural "violet-bee-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "violet-bee-loud-climb" "the hum climbing and thinning as the bee gains height"
+    term "cue" "violet-bee-wings-folding" "the wings folding for the dive"
+    term "cue" "violet-bee-hanging-overhead" "the bee hanging in the air over the nearest head"
+    term "ability" "violet-bee-diving-ram" "diving ram"
+    term "ability" "violet-bee-hanging-slam" "hanging slam"
+    term "equipment" "violet-bee-head" "head"
+    term "species" "violet-bee" "violet bee" plural="violet bees"
+}

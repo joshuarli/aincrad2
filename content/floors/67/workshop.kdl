@@ -1,0 +1,1024 @@
+world {
+    material "Pillar Root-Bark" {
+        stock "fibre"
+        worth 96
+    }
+
+    material "Store Ape Pelt" {
+        stock "hide"
+        worth 98
+    }
+
+    material "Cobra Shed" {
+        stock "hide"
+        worth 100
+    }
+
+    material "Python Hide" {
+        stock "hide"
+        worth 102
+    }
+
+    material "Curtain Thread" {
+        stock "fibre"
+        worth 104
+    }
+
+    material "Reader Palm-Leaf" {
+        stock "fibre"
+        worth 106
+    }
+
+    material "Naga Sandstone Chip" {
+        stock "bone"
+        worth 108
+    }
+
+    material "Eaglet Down" {
+        stock "fibre"
+        worth 110
+    }
+
+    material "Viper Skin" {
+        stock "hide"
+        worth 112
+    }
+
+    material "Parakeet Wing Feather" {
+        stock "fibre"
+        worth 114
+    }
+
+    material "Pillar Roof-Flake" {
+        stock "bone"
+        worth 170
+    }
+
+    material "Store Ape Knuckle" {
+        stock "bone"
+        worth 186
+    }
+
+    material "Hall Cobra Rib" {
+        stock "bone"
+        worth 202
+    }
+
+    material "Root Python Rib" {
+        stock "bone"
+        worth 218
+    }
+
+    material "Reader Nape-Pin" {
+        stock "wood"
+        worth 234
+    }
+
+    material "Naga Hood-Stone" {
+        stock "bone"
+        worth 250
+    }
+
+    material "Eaglet Talon" {
+        stock "bone"
+        worth 266
+    }
+
+    material "Parakeet Beak Hook" {
+        stock "bone"
+        worth 282
+    }
+
+    item "Teak Haft Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bast-Twister's Awl" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bast Cord Sling" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "sling"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Teak Peg Maul" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Gum-Handled Pole Hook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Floss Jack" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bast Cloth Hood" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Root-Tea Pigskin Mitts" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Gum-Varnished Floss Hood" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Roll Reader's Pointer" {
+        from how="drop" id="Roll Reader"
+        harvest part="right-arm" state="broken"
+        chance 300
+    }
+
+    key "Hall Cobra's Fang" {
+        from how="drop" id="Hall Cobra"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Root Python's Shed Skin" {
+        from how="drop" id="Root Python"
+        harvest part="tail" state="broken"
+        chance 300
+    }
+
+    key "Root Curtain's Thread Hank" {
+        from how="drop" id="Root Curtain"
+        harvest part="left-vine" state="broken"
+        chance 300
+    }
+
+    key "Fig Pillar's Heart-Root" {
+        from how="drop" id="Fig Pillar"
+        harvest part="left-leg" state="broken"
+        chance 300
+    }
+
+    key "Rail Naga's Head" {
+        from how="drop" id="Rail Naga"
+        harvest part="neck" state="broken"
+        chance 300
+    }
+
+    key "Store Ape's Jar-Neck" {
+        from how="drop" id="Store Ape"
+        harvest part="right-arm" state="broken"
+        chance 300
+    }
+
+    key "Troop King's Chain Disc" {
+        from how="boss-part" id="Troop King"
+        harvest part="torso" state="broken"
+        chance 1000
+    }
+
+    key "Fig Steward's Chair Knot" {
+        from how="boss-part" id="Fig Steward"
+        harvest part="bulb" state="broken"
+        chance 1000
+    }
+
+    item "Bridgeward's Whisker" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Bridgeward's Whisker" {
+        from how="fish" id="The Moat"
+        chance 1000
+    }
+
+    item "Steward's Carp Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Steward's Carp Scale" {
+        from how="fish" id="The Fishwarden's Pool"
+        chance 1000
+    }
+
+    item "Saddle-Root Splinter" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Saddle-Root Splinter" {
+        from how="chest" id="root-stair-bare-root-box"
+        chance 1000
+    }
+
+    item "Stone Pivot Pin" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Stone Pivot Pin" {
+        from how="chest" id="muniment-rooms-fifth-door-box"
+        chance 1000
+    }
+
+    item "Seat-Sign Slab" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Seat-Sign Slab" {
+        from how="chest" id="waiting-stair-seat-box"
+        chance 1000
+    }
+
+    item "Stele Rubbing" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Stele Rubbing" {
+        from how="quest" id="chips-for-the-stele"
+        chance 1000
+    }
+
+    recipe "shape-teak-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Teak Offcuts"
+    }
+
+    recipe "fit-hook-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Hook and Hinge"
+    }
+
+    recipe "make-teak-haft-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Teak Haft Pole" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Teak Offcuts"
+    }
+
+    recipe "make-bast-twisters-awl" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Bast-Twister's Awl" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Hook and Hinge"
+    }
+
+    recipe "make-bast-cord-sling" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Bast Cord Sling" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 214
+        fuel "fibre" 614
+        part "fittings" 1
+        in-book "Teak Offcuts"
+    }
+
+    recipe "make-teak-peg-maul" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Teak Peg Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Hook and Hinge"
+    }
+
+    recipe "make-gum-handled-pole-hook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Gum-Handled Pole Hook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Hook and Hinge"
+    }
+
+    recipe "make-floss-jack" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Floss Jack" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 740
+        fuel "hide" 120
+        part "fittings" 1
+        in-book "Floss and Gum"
+    }
+
+    recipe "make-bast-cloth-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Bast Cloth Hood" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Floss and Gum"
+    }
+
+    recipe "make-root-tea-pigskin-mitts" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Root-Tea Pigskin Mitts" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "fibre" 260
+        part "fittings" 1
+        in-book "Floss and Gum"
+    }
+
+    recipe "make-gum-varnished-floss-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Gum-Varnished Floss Hood" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Floss and Gum"
+    }
+
+    item "Teak Trestle Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Teak Trestle Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-teak-trestle-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Teak Trestle Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Teak Offcuts"
+    }
+
+    item "Oven-Hood Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Oven-Hood Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-oven-hood-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Oven-Hood Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Hook and Hinge"
+    }
+
+    item "Stone-Pivot Lamp" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Stone-Pivot Lamp" {
+        kind "lamp"
+        comfort 2
+    }
+
+    recipe "make-stone-pivot-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Stone-Pivot Lamp" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Stone Pivot Pin" 1
+        in-book "Pins and Pivots"
+    }
+
+    item "Seat-Sign Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Seat-Sign Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-seat-sign-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Seat-Sign Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Seat-Sign Slab" 1
+        in-book "Pointer and Pole"
+    }
+
+    item "Stele Rubbing Frame" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Stele Rubbing Frame" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-stele-rubbing-frame" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Stele Rubbing Frame" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Stele Rubbing" 1
+        in-book "Pointer and Pole"
+    }
+
+    item "Moat Line Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Moat Line Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-moat-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Moat Line Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Teak Offcuts"
+    }
+
+    item "Root-Line Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Root-Line Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Bridgeward's Catfish"
+        opens "The Steward's Carp"
+    }
+
+    recipe "make-root-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Root-Line Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Saddle-Root Splinter" 1
+        in-book "Pointer and Pole"
+    }
+
+    item "Reader's Pointer Staff" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-reader-pointer-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Reader's Pointer Staff" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Roll Reader's Pointer" 1
+        in-book "Pointer and Pole"
+    }
+
+    item "Cobra-Fang Dirk" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-cobra-fang-dirk" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Cobra-Fang Dirk" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Hall Cobra's Fang" 1
+        in-book "Pins and Pivots"
+    }
+
+    item "Heart-Root Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-heart-root-maul" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Heart-Root Maul" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Fig Pillar's Heart-Root" 1
+        in-book "Pins and Pivots"
+    }
+
+    item "Jar-Neck Sling" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "sling"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-jar-neck-sling" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Jar-Neck Sling" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 300
+        fuel "fibre" 619
+        part "grip" 1
+        key "Store Ape's Jar-Neck" 1
+        in-book "Pointer and Pole"
+    }
+
+    item "Chain-Disc Flail" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "flail"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-chain-disc-flail" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Chain-Disc Flail" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Troop King's Chain Disc" 1
+        in-book "Pointer and Pole"
+    }
+
+    item "Red-Heart Greatsword" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "greatsword"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-red-heart-greatsword" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Red-Heart Greatsword" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "Fig Steward's Chair Knot" 1
+        key "Steward's Carp Scale" 1
+        in-book "The Steward's Roll"
+    }
+
+    item "Shed-Skin Jack" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-shed-skin-jack" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Shed-Skin Jack" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Root Python's Shed Skin" 1
+        in-book "Bark and Thread"
+    }
+
+    item "Hank-Wound Mitts" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 30
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hank-wound-mitts" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Hank-Wound Mitts" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 1411
+        fuel "hide" 353
+        part "fittings" 1
+        key "Root Curtain's Thread Hank" 1
+        in-book "Bark and Thread"
+    }
+
+    item "Naga-Crowned Helm" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-naga-crowned-helm" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Naga-Crowned Helm" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 1411
+        fuel "bone" 353
+        part "fittings" 1
+        key "Rail Naga's Head" 1
+        in-book "Pins and Pivots"
+    }
+
+    item "Catfish Whisker Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Catfish Whisker Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-catfish-whisker-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Catfish Whisker Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Bridgeward's Whisker" 1
+        ingredient "Moat Greens" 2
+        ingredient-of "greens" 3
+        in-book "Fig and Laurel"
+    }
+}
+
+battle {
+    equipment "teak-haft-pole" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Teak Haft Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "bast-twister-s-awl" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Bast-Twister's Awl" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "bast-cord-sling" slot="main-hand" integrity=372 encumbrance=2 tags="able-to-parry" mirrors-item="Bast Cord Sling" {
+        weapon family="sling" power=31 channel="blunt" penetration=110 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "teak-peg-maul" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Teak Peg Maul" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "gum-handled-pole-hook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Gum-Handled Pole Hook" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "floss-jack" slot="torso" integrity=420 encumbrance=6 mirrors-item="Floss Jack" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "bast-cloth-hood" slot="head" integrity=380 encumbrance=3 mirrors-item="Bast Cloth Hood" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "root-tea-pigskin-mitts" slot="arms" integrity=410 encumbrance=4 mirrors-item="Root-Tea Pigskin Mitts" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "gum-varnished-floss-hood" slot="head" integrity=400 encumbrance=4 mirrors-item="Gum-Varnished Floss Hood" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    equipment "reader-s-pointer-staff" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Reader's Pointer Staff" {
+        weapon family="staff" power=34 channel="blunt" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "cobra-fang-dirk" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Cobra-Fang Dirk" {
+        weapon family="knife" power=34 channel="pierce" penetration=240 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=5
+    }
+    equipment "heart-root-maul" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Heart-Root Maul" {
+        weapon family="hammer" power=34 channel="blunt" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "jar-neck-sling" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Jar-Neck Sling" {
+        weapon family="sling" power=34 channel="blunt" penetration=150 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "chain-disc-flail" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Chain-Disc Flail" {
+        weapon family="flail" power=34 channel="blunt" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "red-heart-greatsword" slot="main-hand" integrity=380 encumbrance=9 tags="able-to-parry" mirrors-item="Red-Heart Greatsword" {
+        weapon family="greatsword" power=37 channel="slash" penetration=230 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "shed-skin-jack" slot="torso" integrity=440 encumbrance=8 mirrors-item="Shed-Skin Jack" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+    equipment "hank-wound-mitts" slot="arms" integrity=410 encumbrance=5 mirrors-item="Hank-Wound Mitts" {
+        armor layer=2 {
+            covers "arm" 820
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+    equipment "naga-crowned-helm" slot="head" integrity=400 encumbrance=4 mirrors-item="Naga-Crowned Helm" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "teak-haft-pole" "Teak Haft Pole"
+    term "equipment" "bast-twister-s-awl" "Bast-Twister's Awl"
+    term "equipment" "bast-cord-sling" "Bast Cord Sling"
+    term "equipment" "teak-peg-maul" "Teak Peg Maul"
+    term "equipment" "gum-handled-pole-hook" "Gum-Handled Pole Hook"
+    term "equipment" "floss-jack" "Floss Jack"
+    term "equipment" "bast-cloth-hood" "Bast Cloth Hood"
+    term "equipment" "root-tea-pigskin-mitts" "Root-Tea Pigskin Mitts"
+    term "equipment" "gum-varnished-floss-hood" "Gum-Varnished Floss Hood"
+    term "equipment" "reader-s-pointer-staff" "Reader's Pointer Staff"
+    term "equipment" "cobra-fang-dirk" "Cobra-Fang Dirk"
+    term "equipment" "heart-root-maul" "Heart-Root Maul"
+    term "equipment" "jar-neck-sling" "Jar-Neck Sling"
+    term "equipment" "chain-disc-flail" "Chain-Disc Flail"
+    term "equipment" "red-heart-greatsword" "Red-Heart Greatsword"
+    term "equipment" "shed-skin-jack" "Shed-Skin Jack"
+    term "equipment" "hank-wound-mitts" "Hank-Wound Mitts"
+    term "equipment" "naga-crowned-helm" "Naga-Crowned Helm"
+}

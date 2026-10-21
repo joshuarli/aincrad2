@@ -1,0 +1,201 @@
+pack "world"
+
+// Imported from content cards.
+
+// The strip of the outer ring below the alp, where the moss lies thin over thick crust and the wisps of hay that have blown over the rim lie along the ground in long pale lines. Willow and bramble grow in the lee of the rises, and a mile past the ridge the flow ends at the Moss Rim, where the moss hangs over the lip in a fringe a body deep.
+location "The Hayfall" {
+    kind "field"
+    safe #false
+    level-min 65
+    level-max 66
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Hayfall"
+}
+
+// A stretch of the middle a mile across under the thickest of the white streaks on the underside of the floor above, where it drips all year and the moss is the deepest on the floor. Cold basins of clear water stand in the hollows of the lava among the hummocks, and the ground between them gives like a sponge.
+location "The Wet Roof" {
+    kind "field"
+    safe #false
+    level-min 65
+    level-max 66
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Wet Roof"
+}
+
+// The country of the fallen roofs, where a tube's crust has come in and left a hole open to the sky with a crooked grove of birch standing in the warmth of the tube below. Pillars of day drop into the dusk of the middle, the lichen hangs in grey tresses at the mouths of the tubes, and a stream runs open across the floor of the largest hole.
+location "The Skylights" {
+    kind "field"
+    safe #false
+    level-min 65
+    level-max 66
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Skylights"
+}
+
+// A mile and a half out from the town on the cairn road to the core, where four slabs of black lava stand in the moss beside a small vent that still breathes. The moss is thick and old here, the cairns knee-high in sight of one another, and the nearest upright of the slabs is warm to the hand.
+location "The Hunters' Table" {
+    kind "field"
+    safe #false
+    level-min 65
+    level-max 66
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Hunters' Table"
+}
+
+// The dim ground round the Long Tube, where the air does not move and the moss is nearly black with wet. The Run crosses it in a channel of its own, the only thing in it that is not still, and at its foot the hall of the Maw opens wide as a barn.
+location "The Core" {
+    kind "field"
+    safe #false
+    level-min 65
+    level-max 66
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Core"
+}
+
+// The last chamber of the Long Tube, a round hall whose roof lets in more water than any other place on the floor, so that a warm spring stands in a pool at its heart. A web is spun across the floor from wall to wall with the roots of the grove above hanging into it, and the flight to the floor above begins on the far side.
+location "The Spring Chamber" {
+    kind "boss"
+    safe #false
+    level-min 66
+    level-max 66
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-56-route-0" {
+    from "Pani"
+    to "The Hayfall"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-56-route-1" {
+    from "The Hayfall"
+    to "The Wet Roof"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-56-route-2" {
+    from "Pani"
+    to "The Wet Roof"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-56-route-3" {
+    from "The Skylights"
+    to "The Wet Roof"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-56-route-4" {
+    from "The Hunters' Table"
+    to "The Skylights"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-56-route-5" {
+    from "The Skylights"
+    to "Ventbake"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-56-route-6" {
+    from "Pani"
+    to "The Hunters' Table"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-56-route-7" {
+    from "The Core"
+    to "The Hunters' Table"
+    minutes 55
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-56-labyrinth-door" {
+    from "The Core"
+    to "The Maw"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Hayfall" {
+    group "Rain Moss" count=1 weight=30
+    group "Lash Worm" count=1 weight=30
+    group "Lichen Moth" count=2 weight=13
+    group "Lichen Moth" count=3 weight=6
+    group "Crust Burrower" count=1 weight=20
+}
+
+encounter-table "The Wet Roof" {
+    group "Crust Burrower" count=1 weight=20
+    group "Crust Burrower" count=2 weight=10
+    group "Rain Moss" count=1 weight=16
+    group "Rain Moss" count=2 weight=8
+    group "Lash Worm" count=1 weight=25
+    group "Lichen Moth" count=2 weight=10
+    group "Lichen Moth" count=3 weight=6
+    group "Lichen Moth" count=4 weight=3
+}
+
+encounter-table "The Skylights" {
+    group "Lichen Moth" count=2 weight=15
+    group "Lichen Moth" count=3 weight=10
+    group "Lichen Moth" count=4 weight=5
+    group "Lava Bat" count=3 weight=16
+    group "Lava Bat" count=4 weight=8
+    group "Root Weaver" count=1 weight=16
+    group "Root Weaver" count=2 weight=8
+    group "Vent Worm" count=1 weight=20
+}
+
+encounter-table "The Hunters' Table" {
+    group "Vent Worm" count=1 weight=30
+    group "Warm Mouth" count=1 weight=25
+    group "Crust Burrower" count=1 weight=16
+    group "Crust Burrower" count=2 weight=8
+    group "Rain Moss" count=1 weight=20
+}
+
+encounter-table "The Core" {
+    group "Glass Slug" count=1 weight=20
+    group "Glass Slug" count=2 weight=10
+    group "Tube Runner" count=1 weight=16
+    group "Tube Runner" count=2 weight=8
+    group "Warm Mouth" count=1 weight=25
+    group "Lava Bat" count=3 weight=13
+    group "Lava Bat" count=4 weight=6
+}
+

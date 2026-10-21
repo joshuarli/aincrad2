@@ -1,0 +1,180 @@
+pack "world"
+
+trap "lip-ridge-undercut" {
+    location "The Fell Edge"
+    kind "pit"
+    difficulty 450
+    describe "Where the wind has laid the snow in ridges away from the lip, a ridge is a shelf of crust over nothing, a drop of a body's length to the shattered stone below. The ridges on both sides are sound."
+}
+
+trap "tussock-hole" {
+    location "Closed Ring"
+    kind "pit"
+    difficulty 500
+    describe "A hole under a bog hummock where the thaw has eaten the peat, hidden by the cottongrass heads that lean over it, deep enough to take a boot to the knee and a man's weight after it."
+}
+
+trap "rag-cord-alarm" {
+    location "Third Turn"
+    kind "alarm"
+    difficulty 500
+    describe "A cord of dry antler tines strung between two of the stakes at the turn, hung with rags, that clatters at a touch and carries across the folds to every wolf that listens for it."
+}
+
+trap "lee-depth-sink" {
+    location "Back Drift"
+    kind "pit"
+    difficulty 550
+    describe "A loose depth in the lee of the great drift that looks like crust and takes a man to the hip, packed hard under him so that a heave does not free him. The crust a pace away rings."
+}
+
+trap "plate-gap" {
+    location "Worn Guard"
+    kind "pit"
+    difficulty 550
+    describe "A gap between two plates of frost-shattered stone, a hand wide and a leg deep, under a skin of crust that rattles like the rest of the plateau and does not give until the weight is on it."
+}
+
+trap "thin-plate" {
+    location "Pole's Length"
+    kind "pit"
+    difficulty 600
+    describe "A plate of new ice, black and clear, over the run from the hole, that bears a boot at the stakes and a pace beyond them gives like a drumskin. The sound ice rings; this does not."
+}
+
+trap "scrap-snare" {
+    location "Cutthrough"
+    kind "snare"
+    difficulty 650
+    describe "A loop of old sinew pegged across the treads and hidden under a skin of snow and scraps, set by nobody, that takes a boot at the ankle and holds it to the stair."
+}
+
+trap "weasel-run-crust" {
+    location "Crust Hall"
+    kind "pit"
+    difficulty 700
+    describe "A step of the stair buried under the drift whose crust is hollow over a weasel's run, so that it takes a boot to the knee with no ring in it at all and the leg is bitten before it is drawn out."
+}
+
+trap "gravel-slip" {
+    location "Gravel Stair"
+    kind "pit"
+    difficulty 750
+    describe "A tread of wet gravel with nothing under it but a root that has rotted through, which takes a foot and slides it down the turn below with the water."
+}
+
+hidden-room "under-run-blue-roof" {
+    location "Back Drift"
+    difficulty 1250
+    describe "A tunnel of blue ice and old snow at the head of the gorge, through which the whole current of the lake runs under a roof a man can stand beneath, loud with water, with ropes of ice as thick as a leg hanging from the roof; six can lie on its dry shelf, and Holefast says that a long pale shape once answered a line let down here."
+    rest
+}
+
+hidden-room "cast-fold-antler-floor" {
+    location "Worn Guard"
+    difficulty 1300
+    describe "A fold of the Far Fells where the bulls go to shed after the rut, its floor paved with antler under the snow, from which the antler of the trade is taken; a little col lies among the tines where a herder dropped it."
+    cache col=3260
+}
+
+hidden-room "loose-lashing-boulder-lee" {
+    location "Third Turn"
+    difficulty 1200
+    describe "The lee of a boulder field where the column of one autumn halted to mend a lashing, and the last man did not come on; no wind reaches it, and the clicking of the herd is not heard in it."
+    quiet
+}
+
+hidden-room "taken-hat-hollow" {
+    location "The Fell Edge"
+    difficulty 1400
+    describe "A hummock by the track where a herder bent to tie a boot and lost his hat to an owl he never saw, hollowed beneath by the wind, and the owl still sits on it."
+    lair "Snow Owl" count=2
+}
+
+chance-at "The Fell Edge" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Closed Ring" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Third Turn" {
+    happens "met-in-the-dark" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "Back Drift" {
+    happens "collapsed-passage" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "Worn Guard" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "Pole's Length" {
+    happens "met-in-the-dark" odds=50
+    happens "spring" odds=40
+}
+
+chance-at "Cutthrough" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Crust Hall" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Gravel Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "fell-edge-cairn-box" {
+    location "The Fell Edge"
+    describe "A box of birch plank sealed with tallow is wedged into the cairn at the lip, behind a stone that every walker has added and nobody has lifted, with a rag tied round the lid."
+    searching-min 700
+    book "The Fox and the Owl"
+    col 9400
+}
+
+chest "back-drift-lashing-cache" {
+    location "Back Drift"
+    describe "A cache dug into the packed bank of the great drift at the height of a man's chest, closed by a slab of antler, where a column that never came back for it left a bundle wrapped in hide."
+    searching-min 820
+    book "Under the Long Tooth"
+    col 17900
+}
+
+chest "cutthrough-scrap-cache" {
+    location "Cutthrough"
+    describe "Under the heap of scraps on the second landing, between a boot and a hank of wool, a fox's cache holds a bone tally that the fox cannot have carried alone, wrapped in a mitten."
+    searching-min 900
+    key "Cast Fold Tally"
+    col 26400
+}
+
+chest "crust-hall-weasel-run-box" {
+    location "Crust Hall"
+    describe "A box lies at the end of a weasel's run under the drift, bound with sinew to a post of the broken shutter, with a stave of old pine laid across it and a fox's skin round the stave."
+    searching-min 1000
+    key "Far Pine Stave"
+    col 33800
+}
+
+chest "worn-guard-pole-cache" {
+    location "Worn Guard"
+    describe "A cache under the last stake before the tor, in a hollow of the plates, closed by a flat stone with a rag tied through a hole in it, where a company that marched under the falcon left what it could not carry."
+    searching-min 1100
+    gear "Antler-Plate Cap"
+    col 41200
+}
+

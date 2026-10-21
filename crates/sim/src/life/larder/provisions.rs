@@ -141,7 +141,7 @@ fn tiers(content: &Content) -> [Vec<ItemKindId>; 3] {
         && !content.countryside.finds.iter().filter_map(|find| find.lookalike.as_ref()).any(|double| double.item == raw.item)).map(|raw| raw.item).collect();
     let keeps = content.dishes.iter().filter(|dish| dish.keeps && content.small_rule(dish.item).is_none()).map(|dish| dish.item).collect();
     let cooked = content.dishes.iter().filter(|dish| content.cooked_dish(dish.item) && content.small_rule(dish.item).is_none()
-        && !content.countryside.finds.iter().filter_map(|find| find.lookalike.as_ref()).any(|double| double.cooked_as == dish.item)).map(|dish| dish.item).collect();
+        && !content.countryside.finds.iter().filter_map(|find| find.lookalike.as_ref()).any(|double| double.cooked_dish() == Some(dish.item))).map(|dish| dish.item).collect();
     [raw, keeps, cooked]
 }
 

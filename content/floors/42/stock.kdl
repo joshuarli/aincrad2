@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 42 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "redwash-apothecary" {
+    stock "Paperbark Bandage" price=18400
+    stock "Purslane Broth" price=27900
+    stock "Ochre Plum Antidote" price=34600
+    stock "Mound Millet Tonic" price=22700
+    stock "Reed Smoke Pot" price=20100
+    stock "Swale Reed Net" price=25300
+}
+
+shelf "redwash-armorer" {
+    stock "Ridge-Red Bracers" price=190500
+    stock "Kiln-Hide Leggings" price=205800
+}
+
+shelf "redwash-smith" {
+    stock "Iron-Socketed Spear" price=49116
+    stock "Bitterbark Staff" price=51163
+    stock "Clay Hook Pole" price=53209
+    stock "Brick-Cutter's Adze" price=55256
+    stock "Wedge Pick" price=57302
+    stock "Clay Paring Knife" price=59349
+    stock "Brick Mallet" price=61395
+}
+

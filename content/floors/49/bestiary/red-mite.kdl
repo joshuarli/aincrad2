@@ -1,0 +1,74 @@
+// Imported from content cards.
+// Red Mite. A red film on a bush, red dust that moves, each mite too small to feel, so that the bush looks bronzed and dull where they are. They come in the dry weeks when the mist lifts, and together they drain the breath of a whole band.
+
+world {
+    monster "Red Mite" {
+        level 56
+        col-min 116100
+        col-max 117600
+        drop "Red Mite Dust" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "red-mite-bush-gone-bronze-and-dull"
+
+    // The film lifts off the leaf and spreads over everyone in reach, and each mite takes a sip of breath so small that nobody feels it until the whole band is blowing.
+    ability "red-mite-breath-film" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=14 resolve=3 recovery=28
+        cost stamina=8
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1000 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "winded" ticks=112
+            }
+        }
+        telegraph at=0 cue="red-mite-bush-gone-bronze-and-dull" specificity=2
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // A cloud of the red dust shaken off the bush into a fighter's face, that gets into the mouth with the next breath.
+    ability "red-mite-leaf-dust" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=20
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "winded" ticks=50
+            }
+        }
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "red-mite-mouths" slot="natural" natural=#true {
+        weapon family="bite" power=2 channel="pierce" hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "red-mite-breath-film"
+        grants "red-mite-leaf-dust"
+    }
+
+    // The bush has gone bronze and dull before anyone feels them. Nothing in the film is worth hitting singly; what it does is wind the band, and a winded band tires on every stroke after.
+    species "red-mite" body="swarm" doctrine="lurk" bulk=8 tags="spider swarm fodder" mirrors-monster="Red Mite" {
+        attribute "might" 3
+        attribute "agility" 10
+        attribute "endurance" 3
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 3
+        gauges "blood" "stamina" "shock" "poise"
+        natural "red-mite-mouths"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "red-mite-bush-gone-bronze-and-dull" "the bush gone bronze and dull"
+    term "ability" "red-mite-breath-film" "breath film"
+    term "ability" "red-mite-leaf-dust" "leaf dust"
+    term "equipment" "red-mite-mouths" "mouths"
+    term "species" "red-mite" "red mite" plural="red mites"
+}

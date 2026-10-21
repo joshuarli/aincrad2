@@ -1,0 +1,155 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 61 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Laver Bench Room" {
+    location "Selmburg"
+    rung "let-room"
+    rent-weekly 126000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A cell off the long white vault of the Laver, with a bench of marble along one wall for a bed and the runnel of lake water from the basins running past the door."
+    drawback "The basins are kept full and nobody keeps them, and the runnel never stops, so the room is damp and cold in the dry months and wet in the wet."
+}
+
+dwelling "Quay Lamp Room" {
+    location "Selmburg"
+    rung "let-room"
+    rent-weekly 151000
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room over a gutting table's store on the quay, with a window on the Fish Landing, a bed of alder boards and a lamp-post at the sill that is lit at the hour the lamps were lit."
+    drawback "The otters come out of the wall to the offal under the window at dusk, and the lodger sleeps to the sound of them."
+}
+
+dwelling "Cloister Window Room" {
+    location "Selmburg"
+    rung "let-room"
+    rent-weekly 198000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room off the marble cloister of the old guest-house, with a window on the lake in it, as every room of the house has, and three beds priced by the window."
+    drawback "The window faces the lake and the light off the water ripples across the ceiling all day, quick in a wind and slow in a calm."
+}
+
+dwelling "Weir Bridge Room" {
+    location "Selmburg"
+    rung "let-room"
+    rent-weekly 246000
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room in a house built on the water of the canal quarter, over a weir with a wheel under the window and a bridge at the door, with a marble bench along the wall and the sound of the water falling."
+    drawback "The wheel under the window turns all day, and the house hums with it."
+}
+
+dwelling "Silk Mill House" {
+    location "Selmburg"
+    rung "lease"
+    rent-weekly 825000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A tall house on the canal quarter's west bank with the throwing mill on the ground floor, a kitchen under a stone hood, a cellar cut in the rock below the wheel-pit and a bench along the quay wall, large enough for a guild to keep a hall in."
+    drawback "The mill's shuttles and throwing frames run through the day below the floor, and the whole house hums with the wheel."
+}
+
+dwelling "Pear Terrace House" {
+    location "Selmburg"
+    rung "lease"
+    rent-weekly 924000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A house on the castle hill's lower flank with a shopfront on the Walk, a larder cut in the white rock, a rack for curing fish under the eaves of the roof slabs, and a pear tree on the terrace behind."
+    drawback "The pear drops its fruit on the roof slabs through the autumn, and the wasps come for it."
+}
+
+dwelling "Hard Cot Room" {
+    location "Almoner's Landing"
+    rung "let-room"
+    rent-weekly 124500
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A cot room in a shed at the head of the Hard, with a plank bed and a window on the water where the blocks are loaded, white with stone dust to the sill."
+    drawback "The dressers' mallets begin at first light on the stone below the cot."
+}
+
+dwelling "Pot Side Room" {
+    location "Almoner's Landing"
+    rung "let-room"
+    rent-weekly 147000
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room built against the Almonry's gable, with the chimney of the great hearth running through the wall behind the bed so that the room is warm all night."
+    drawback "Whoever is up first fills the pot from the bin before it is light, and the lodger is woken by the filling."
+}
+
+dwelling "Goat Meadow Room" {
+    location "Almoner's Landing"
+    rung "let-room"
+    rent-weekly 188000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room above the goat-keepers' fold on the meadow, with a window that looks across the whole lake to the white city, and the smell of goat and walnut husk in the boards."
+    drawback "The goats are out at the first grey of morning, and the bell on the ram wakes the room."
+}
+
+dwelling "Barge Quay Room" {
+    location "Almoner's Landing"
+    rung "let-room"
+    rent-weekly 232000
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room over the bargemen's store at the quay head, with a bench along the wall where the poles are scraped and a window on the barges lying low at the Hard."
+    drawback "A barge goes out low in the water at every light, and the room shakes when the block is lowered into her."
+}
+
+dwelling "Quarry Masons' House" {
+    location "Almoner's Landing"
+    rung "lease"
+    rent-weekly 795000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A long house on the quarry road at the head of the Landing, built of the quarry's own offcuts, with a kitchen under a stone hood, a cellar cut in the rock, and a bench along the front wall where the masons sit; large enough for a guild to keep a hall in."
+    drawback "The quarry's wagons pass the door from first light, and the house is shaken by every block."
+}
+
+dwelling "Dressers' House" {
+    location "Almoner's Landing"
+    rung "lease"
+    rent-weekly 872000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A house at the foot of the meadow with a kitchen, a larder cut in the rock and a rack for curing fish under the eaves, where the dressers who square the blocks on the Hard live."
+    drawback "The house is white with the stone dust of the Hard to the ridge, and the dust is in the bread."
+}
+

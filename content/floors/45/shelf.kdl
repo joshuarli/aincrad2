@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Gauze Pupa-Oil Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 19900
+        sell-price 4975
+    }
+
+    remedy "Gauze Pupa-Oil Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Mulberry Leaf Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 22900
+        sell-price 5725
+    }
+
+    remedy "Mulberry Leaf Broth" {
+        kind "slow-draught"
+        heals 3330
+    }
+
+    item "Leaf Tea Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 33700
+        sell-price 8425
+    }
+
+    remedy "Leaf Tea Antidote" {
+        kind "antidote"
+    }
+
+    item "Dyke-Walker's Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 28500
+        sell-price 7125
+    }
+
+    remedy "Dyke-Walker's Tonic" {
+        kind "tonic"
+    }
+
+    item "Whiteleaf Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 21600
+        sell-price 5400
+    }
+
+    remedy "Whiteleaf Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Silk Throw Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 23500
+        sell-price 5875
+    }
+
+    remedy "Silk Throw Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "gauze-pupa-oil-dressing" ability="bind-wound" mirrors-item="Gauze Pupa-Oil Dressing"
+    item "mulberry-leaf-broth" ability="drink-slow-draught" mirrors-item="Mulberry Leaf Broth"
+    item "leaf-tea-antidote" ability="drink-antidote" mirrors-item="Leaf Tea Antidote"
+    item "dyke-walkers-tonic" ability="drink-tonic" mirrors-item="Dyke-Walker's Tonic"
+    item "whiteleaf-smoke-pot" ability="throw-smoke" mirrors-item="Whiteleaf Smoke Pot"
+    item "silk-throw-net" ability="throw-net" mirrors-item="Silk Throw Net"
+}

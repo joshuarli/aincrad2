@@ -1,0 +1,192 @@
+// Imported from content cards.
+// The weapons and armor of floor 76: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A long staff of Cleft Heath with a hook below the head and a steel shoe at the foot, that probes the sand ahead and lifts a sealed pitcher out of its crack, and swings at a thing that comes along the slot.
+    item "Hooked Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 261000
+        sell-price 87000
+    }
+
+    // A short mace with a head of black-sand steel on a haft of Cleft Heath, kept by the guides for the stones of a Cairn Thing, whose cement shatters under it and turns a blade.
+    item "Cairn Mace" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 270000
+        sell-price 90000
+    }
+
+    // A narrow blade of volcanic glass flaked from the lava of the floors below, set in a handle of heath wood and bound with black cord, that cuts a spider's sheet and the rim of a Tarn Skin and is lost when it breaks.
+    item "Glass Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 279000
+        sell-price 93000
+    }
+
+    // A sling plaited of black cord with a pouch of hide tanned in the Steep, carried with the pouch of white quartz pebbles every guide takes into the maze, to throw at a hollow or a cairn and to hear what comes back.
+    item "Guide's Sling" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sling"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 288000
+        sell-price 96000
+    }
+
+    // A hook of black-sand steel ground to a wire edge on the inside curve, on a haft of Cleft Heath, that the guides take out in the weeks before the opening to cut the green sealed pitchers at the stem.
+    item "Pitcher Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 362
+        buy-price 297000
+        sell-price 99000
+    }
+
+    // A spear whose head is one of the Diving Matron's own fangs, black and as long as a forearm, bound to a shaft of grey thorn-wood with silk from her bell, that goes into a hide the way it went into the water.
+    item "Matron's Fang Spear" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 579000
+    }
+
+    // A mantle cut from the pale soft hide of a Cairn Thing's body, flecked grey where the cement set on it, and heavy and cold on the shoulders; the cement does not come off, and it turns the edge of a blade as the heap turned it.
+    item "Cement-Flecked Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 424
+        buy-price 0
+        sell-price 345700
+    }
+
+    // Sleeves quilted of flax cloth and faced on the outer arm with the feathers of the birds above, laid like tiles, the only warm thing that stays dry in a cloud, and bound at the wrist with black cord.
+    item "Feather-Faced Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 948000
+        sell-price 316000
+    }
+
+    // Gaiters of goat hide limed and tanned in the Steep, black and stiff and long-lasting, wrapped at the shin over a quilting of flax and strapped under the knee against the wet of the sand and the bite of the slots.
+    item "Steep-Hide Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 1017000
+        sell-price 339000
+    }
+
+}
+
+battle {
+    equipment "hooked-staff" slot="main-hand" integrity=346 encumbrance=6 tags="able-to-parry" mirrors-item="Hooked Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "cairn-mace" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Cairn Mace" {
+        weapon family="mace" power=31 channel="blunt" penetration=190 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "glass-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Glass Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "guides-sling" slot="main-hand" integrity=352 encumbrance=2 mirrors-item="Guide's Sling" {
+        weapon family="sling" power=30 channel="blunt" penetration=70 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "pitcher-hook" slot="main-hand" integrity=362 encumbrance=5 mirrors-item="Pitcher Hook" {
+        weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "matrons-fang-spear" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Matron's Fang Spear" {
+        weapon family="spear" power=33 channel="pierce" penetration=280 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "cement-flecked-mantle" slot="torso" integrity=424 encumbrance=5 mirrors-item="Cement-Flecked Mantle" {
+        armor layer=1 {
+            covers "torso" 546
+            covers "arm" 312
+            protection "slash" 9
+            protection "pierce" 9
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "feather-faced-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Feather-Faced Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "steep-hide-gaiters" slot="legs" integrity=396 encumbrance=5 mirrors-item="Steep-Hide Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "hooked-staff" "Hooked Staff"
+    term "equipment" "cairn-mace" "Cairn Mace"
+    term "equipment" "glass-knife" "Glass Knife"
+    term "equipment" "guides-sling" "Guide's Sling"
+    term "equipment" "pitcher-hook" "Pitcher Hook"
+    term "equipment" "matrons-fang-spear" "Matron's Fang Spear"
+    term "equipment" "cement-flecked-mantle" "Cement-Flecked Mantle"
+    term "equipment" "feather-faced-sleeves" "Feather-Faced Sleeves"
+    term "equipment" "steep-hide-gaiters" "Steep-Hide Gaiters"
+}

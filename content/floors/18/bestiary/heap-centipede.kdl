@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Heap Centipede. A pale centipede as long as a forearm that lives in the bitter heaps at the lake's edge, where the salt draws damp and never dries. It eats the flies and the beetle grubs of the heaps.
+
+world {
+    monster "Heap Centipede" {
+        level 20
+        col-min 26300
+        col-max 27100
+        drop "Centipede Plate" chance=600 quantity=1
+        drop "Centipede Forcipule" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "heap-centipede-heap-shell-cracking"
+    cue "heap-centipede-pale-legs-showing"
+
+    // The shell of the heap breaks and the centipede comes out along the ground in one pale run, a score of small bites at the feet of everyone within an arm's length.
+    ability "heap-centipede-foot-flurry" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=10 resolve=3 recovery=22
+        cost stamina=9
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="heap-centipede-heap-shell-cracking" specificity=2
+        telegraph at=5 cue="heap-centipede-pale-legs-showing" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // Sometimes only the front of it comes out, takes a boot in its jaws and pulls the foot toward the heap.
+    ability "heap-centipede-boot-pull" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=18
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=36
+            }
+        }
+        telegraph at=0 cue="heap-centipede-heap-shell-cracking" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "heap-centipede-forcipules" slot="jaws" natural=#true {
+        weapon family="bite" power=3 channel="pierce" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "heap-centipede-foot-flurry"
+        grants "heap-centipede-boot-pull"
+    }
+
+    equipment "heap-centipede-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // A heap walked past within an arm's length comes open. A scorpion strikes once and hard; this strikes many times and lightly, at the feet, and goes back in, so give the heap room instead of giving the centipede a fight.
+    species "heap-centipede" body="insect" doctrine="lurk" bulk=360 tags="insect skirmisher" mirrors-monster="Heap Centipede" {
+        attribute "might" 9
+        attribute "agility" 14
+        attribute "endurance" 9
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "heap-centipede-forcipules"
+        natural "heap-centipede-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "heap-centipede-heap-shell-cracking" "the grey shell of the heap cracking open"
+    term "cue" "heap-centipede-pale-legs-showing" "pale legs pouring out of the heap"
+    term "ability" "heap-centipede-foot-flurry" "foot flurry"
+    term "ability" "heap-centipede-boot-pull" "boot pull"
+    term "equipment" "heap-centipede-forcipules" "forcipules"
+    term "species" "heap-centipede" "heap centipede" plural="heap centipedes"
+}

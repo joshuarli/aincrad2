@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Vicuña Stud. A slender fawn vicuña the size of a deer, with a white bib and a herd that grazes the Fringe. It whistles and trots a ring when a person nears the herd, then drives its hind hooves at anyone who rushes to break the circle.
+
+world {
+    monster "Vicuña Stud" {
+        level 95
+        col-min 778368
+        col-max 859060
+    }
+}
+
+battle {
+    cue "vicuna-stud-rings"
+    cue "vicuna-stud-hooves-lift"
+    cue "vicuna-stud-stamps"
+
+    // The stud finishes his ring and strikes backward at the fighter following behind him.
+    ability "vicuna-stud-ring-kick" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=44
+            }
+        }
+        telegraph at=0 cue="vicuna-stud-rings" specificity=1
+        telegraph at=16 cue="vicuna-stud-hooves-lift" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+        aimable
+    }
+
+    // A short charge and stamp when the herd is approached.
+    ability "vicuna-stud-warning-charge" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt"
+        telegraph at=0 cue="vicuna-stud-stamps" specificity=1
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    equipment "vicuna-stud-hooves" slot="jaws" natural=#true {
+        weapon family="kulan-hooves" power=4 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "vicuna-stud-ring-kick"
+        grants "vicuna-stud-warning-charge"
+    }
+
+    equipment "vicuna-stud-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // When the stud begins his circling whistle, let the ring close; the fighter who runs behind him is the one he kicks.
+    species "vicuna-stud" body="quadruped" doctrine="herd" bulk=950 tags="hoofed quadruped guardian" mirrors-monster="Vicuña Stud" {
+        attribute "might" 15
+        attribute "agility" 15
+        attribute "endurance" 16
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        natural "vicuna-stud-hooves"
+        natural "vicuna-stud-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "vicuna-stud-rings" "the stud trotting around the party"
+    term "cue" "vicuna-stud-hooves-lift" "the stud's hind hooves lifting behind him"
+    term "cue" "vicuna-stud-stamps" "the stud stamping once and lowering his chest"
+    term "ability" "vicuna-stud-ring-kick" "the backward ring kick"
+    term "ability" "vicuna-stud-warning-charge" "the warning charge"
+    term "equipment" "vicuna-stud-hooves" "hind hooves"
+    term "species" "vicuna-stud" "vicuña stud" plural="vicuña studs"
+}

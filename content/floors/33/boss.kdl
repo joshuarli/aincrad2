@@ -1,0 +1,311 @@
+// Imported from content cards.
+// Sarvan The Timber Centipede, lord of floor 33. A centipede the length of a felled log that nests in the heart of the Stump, whose stair is the bore of his tunnel. He eats the borers and the beetle grubs of the heartwood and one pig of its outer hollows in a season, and nothing hunts him.
+
+world {
+    pattern "Mouth" {
+    }
+
+    pattern "Coil" {
+    }
+
+    pattern "Two Lengths" {
+    }
+
+    pattern "The Cut Segment" {
+    }
+
+    boss "Sarvan The Timber Centipede" {
+        location "The Bore"
+        sentinel "Splinter Centipede"
+        reward "Stump-Heart Maul"
+        recommended-power 15200
+        xp 50950
+        col 353780
+        raid-min-level 38
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Mouth" hp=2872
+        phase 2 below-hp=650 pattern="Coil" hp=2872
+        phase 3 below-hp=300 pattern="Two Lengths" hp=2462
+    }
+}
+
+battle {
+    cue "sarvan-dry-rustle-in-the-wall"
+    cue "sarvan-dark-of-the-spiral-shifting"
+    cue "sarvan-head-filling-the-mouth"
+    cue "sarvan-coils-tightening-round-the-bore"
+    cue "sarvan-head-lifting-from-the-coil"
+    cue "sarvan-hooked-pair-lifting-behind"
+    cue "sarvan-head-and-tail-rising-together"
+    cue "sarvan-body-parting-at-the-middle"
+    cue "sarvan-forward-half-rearing"
+    cue "sarvan-hind-half-scuttling-loose"
+    cue "sarvan-two-lengths-closing-on-the-raid"
+    cue "sarvan-cut-half-halting"
+
+    // He strikes out of the dark of the spiral at the mouth of it, so that the front of the raid is fighting at a door.
+    ability "sarvan-mouth-strike" tags="melee heavy pointed natural mouth" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3100 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=63
+            }
+        }
+        telegraph at=0 cue="sarvan-dry-rustle-in-the-wall" specificity=1
+        telegraph at=16 cue="sarvan-dark-of-the-spiral-shifting" specificity=2
+        telegraph at=24 cue="sarvan-head-filling-the-mouth" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The jaws snap at the nearest leg in the doorway and draw back into the dark before the blow is answered.
+    ability "sarvan-door-snap" tags="melee skill edged natural mouth" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=70
+            }
+        }
+        telegraph at=0 cue="sarvan-dry-rustle-in-the-wall" specificity=1
+    }
+
+    // From the middle of his coil in the Bore he strikes down at the lead fighter with the weight of his forward length behind the jaws.
+    ability "sarvan-coil-strike" tags="melee heavy pointed natural coil" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="pierce" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "armor-cracked" ticks=84
+            }
+        }
+        telegraph at=0 cue="sarvan-dry-rustle-in-the-wall" specificity=1
+        telegraph at=18 cue="sarvan-coils-tightening-round-the-bore" specificity=2
+        telegraph at=26 cue="sarvan-head-lifting-from-the-coil" specificity=3
+        cooldown 320
+    }
+
+    // The hooked pair at his tail rakes across the back of whoever stands with his face to the head.
+    ability "sarvan-tail-pair-rake" tags="melee skill edged natural coil" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=70
+            }
+        }
+        telegraph at=0 cue="sarvan-hooked-pair-lifting-behind" specificity=2
+        cooldown 120
+    }
+
+    // Head and hooked tail come at the raid from opposite sides together, and the coil closes between them.
+    ability "sarvan-two-sided-coil" tags="melee area pointed natural coil" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="poise" amount=160
+            }
+        }
+        telegraph at=0 cue="sarvan-dry-rustle-in-the-wall" specificity=1
+        telegraph at=12 cue="sarvan-head-and-tail-rising-together" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // With the hindmost half run free, the forward length rears and comes down on the lead fighters with all of the strength of the front legs.
+    ability "sarvan-forward-length-lunge" tags="melee heavy pointed natural two-lengths" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3600 channel="pierce" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "off-balance" ticks=72
+            }
+        }
+        telegraph at=0 cue="sarvan-dry-rustle-in-the-wall" specificity=1
+        telegraph at=18 cue="sarvan-body-parting-at-the-middle" specificity=2
+        telegraph at=26 cue="sarvan-forward-half-rearing" specificity=3
+        cooldown 340
+    }
+
+    // The hindmost half, running as an animal of its own, rakes across the flank of the raid with its hooked claws.
+    ability "sarvan-free-half-rake" tags="melee skill edged natural two-lengths" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=70
+            }
+        }
+        telegraph at=0 cue="sarvan-hind-half-scuttling-loose" specificity=2
+        cooldown 100
+    }
+
+    // Both lengths run through the Bore at once, one on either side of the raid, and everyone in the way is taken off his feet.
+    ability "sarvan-both-lengths-through" tags="melee area pointed natural two-lengths" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="poise" amount=170
+            }
+        }
+        telegraph at=0 cue="sarvan-dry-rustle-in-the-wall" specificity=1
+        telegraph at=12 cue="sarvan-two-lengths-closing-on-the-raid" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The cut the old story tells of, after which the severed length is said to stop where it stands and the reach of him to be halved; no length of him stops.
+    ability "sarvan-cut-half-stall" tags="melee heavy pointed natural the-cut-segment" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3600 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="sarvan-dry-rustle-in-the-wall" specificity=1
+        telegraph at=18 cue="sarvan-body-parting-at-the-middle" specificity=2
+        telegraph at=26 cue="sarvan-cut-half-halting" specificity=3
+        cooldown 340
+    }
+
+    equipment "sarvan-the-timber-centipede-jaws" slot="jaws" natural=#true {
+        weapon family="mandible-grind" power=6 channel="pierce" penetration=230 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "sarvan-mouth-strike"
+        grants "sarvan-door-snap"
+        grants "sarvan-coil-strike"
+        grants "sarvan-tail-pair-rake"
+        grants "sarvan-two-sided-coil"
+        grants "sarvan-forward-length-lunge"
+        grants "sarvan-free-half-rake"
+        grants "sarvan-both-lengths-through"
+        grants "sarvan-cut-half-stall"
+    }
+
+    equipment "sarvan-the-timber-centipede-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    // A dry rustle in the wall, like many fingers on bark, comes a breath before he moves. Every length of him has legs, and a length cut from the rest goes on; strike the hooked pair off his tail and the claw comes away whole.
+    species "sarvan-the-timber-centipede" body="serpent" doctrine="bold" bulk=12000 tags="insect serpent boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 14
+        attribute "endurance" 20
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "sarvan-the-timber-centipede-jaws"
+        natural "sarvan-the-timber-centipede-hide"
+        ability "advance"
+    }
+
+    // Lies in the spiral and strikes out of the dark at the mouth of it, so that a raid fights at a door and the jaws draw back before they are answered.
+    doctrine "sarvan-the-timber-centipede-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="sarvan-mouth-strike" target="highest(threat)"
+        rule do="sarvan-door-snap" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Comes out into the Bore and coils through it, striking down from the middle of the coil and from two sides at once, the head on one and the hooked pair on the other.
+    doctrine "sarvan-the-timber-centipede-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="sarvan-coil-strike" target="highest(threat)"
+        rule do="sarvan-tail-pair-rake" target="highest(threat)"
+        rule do="sarvan-two-sided-coil"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Lets his hindmost half run free to fight as an animal of its own, so that the raid has two to deal with, the forward length rearing and the loose half raking along the flank.
+    doctrine "sarvan-the-timber-centipede-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="sarvan-forward-length-lunge" target="highest(threat)"
+        rule do="sarvan-free-half-rake" target="highest(threat)"
+        rule do="sarvan-both-lengths-through"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Sarvan The Timber Centipede" species="sarvan-the-timber-centipede" sentinel="splinter-centipede" {
+        phase below=1000 doctrine="sarvan-the-timber-centipede-phase-1" {
+        }
+        phase below=650 doctrine="sarvan-the-timber-centipede-phase-2" {
+        }
+        phase below=300 doctrine="sarvan-the-timber-centipede-phase-3" {
+            reinforcement species="splinter-centipede" count=1
+        }
+        pattern "Mouth" tag="mouth"
+        pattern "Coil" tag="coil"
+        pattern "Two Lengths" tag="two-lengths"
+        pattern "The Cut Segment" tag="the-cut-segment"
+        drop part="tail" item="Sarvan's Hooked Claw"
+    }
+}
+
+text {
+    term "cue" "sarvan-dry-rustle-in-the-wall" "a dry rustle in the wall like many fingers on bark"
+    term "cue" "sarvan-dark-of-the-spiral-shifting" "the dark at the mouth of the spiral shifting"
+    term "cue" "sarvan-head-filling-the-mouth" "the head filling the mouth of the spiral"
+    term "cue" "sarvan-coils-tightening-round-the-bore" "the coils tightening round the floor of the Bore"
+    term "cue" "sarvan-head-lifting-from-the-coil" "the head lifting from the middle of the coil"
+    term "cue" "sarvan-hooked-pair-lifting-behind" "the hooked pair at his tail lifting behind the party"
+    term "cue" "sarvan-head-and-tail-rising-together" "the head and the hooked tail rising together on opposite sides"
+    term "cue" "sarvan-body-parting-at-the-middle" "the long body parting in two at the middle"
+    term "cue" "sarvan-forward-half-rearing" "the forward half rearing over the raid"
+    term "cue" "sarvan-hind-half-scuttling-loose" "the hindmost half scuttling loose across the Bore"
+    term "cue" "sarvan-two-lengths-closing-on-the-raid" "the two lengths closing on the raid from either wall"
+    term "cue" "sarvan-cut-half-halting" "the cut half halting where it stands"
+    term "ability" "sarvan-mouth-strike" "mouth strike"
+    term "ability" "sarvan-door-snap" "door snap"
+    term "ability" "sarvan-coil-strike" "coil strike"
+    term "ability" "sarvan-tail-pair-rake" "tail pair rake"
+    term "ability" "sarvan-two-sided-coil" "two-sided coil"
+    term "ability" "sarvan-forward-length-lunge" "forward length lunge"
+    term "ability" "sarvan-free-half-rake" "free half rake"
+    term "ability" "sarvan-both-lengths-through" "both lengths through"
+    term "ability" "sarvan-cut-half-stall" "cut half stall"
+    term "equipment" "sarvan-the-timber-centipede-jaws" "jaws"
+    term "species" "sarvan-the-timber-centipede" "sarvan the timber centipede" plural="sarvans"
+}

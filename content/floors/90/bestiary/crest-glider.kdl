@@ -1,0 +1,84 @@
+// Imported from content cards.
+// Crest Glider. A flat grey-pink lizard with ribs fanned into skin, pressed to a ridge crest until it is no more than a stain on the clay. It launches into the wind, bites once in its crossing, and lands twenty paces down the gully where it has to walk back.
+
+world {
+    monster "Crest Glider" {
+        level 95
+        col-min 858150
+        col-max 900000
+        drop "Crest Glider Wing-Rib" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "crest-glider-fan-lifting"
+    cue "crest-glider-fan-full"
+
+    // The ribs open the skin fan and the glider launches from the crest into the wind, beginning its crossing attack.
+    ability "crest-glider-launching-fan" tags="melee skill blunt natural" {
+        intent "defense"
+        phases startup=16 resolve=2 recovery=24
+        cost stamina=8
+        telegraph at=0 cue="crest-glider-fan-lifting" specificity=2
+        telegraph at=10 cue="crest-glider-fan-full" specificity=3
+        interrupt by="stagger"
+        cooldown 130
+    }
+
+    // The lizard crosses the edge of its crest in the wind and bites the fighter standing in its line, then is carried down the gully.
+    ability "crest-glider-pass-and-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=28
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=18
+            }
+        }
+        telegraph at=0 cue="crest-glider-fan-lifting" specificity=1
+        telegraph at=12 cue="crest-glider-fan-full" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "crest-glider-jaws" slot="jaws" natural=#true {
+        weapon family="basking-jaws" power=5 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "crest-glider-launching-fan"
+        grants "crest-glider-pass-and-bite"
+    }
+
+    equipment "crest-glider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // The fan lifts along the crest like a sail filling. Only the fighter on the edge of the ridge in its line is bitten; step out of that line and the glider passes without reaching anyone.
+    species "crest-glider" body="lizard" doctrine="harry" bulk=180 tags="lizard skirmisher" mirrors-monster="Crest Glider" {
+        attribute "might" 10
+        attribute "agility" 19
+        attribute "endurance" 10
+        attribute "perception" 18
+        attribute "experience" 19
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "crest-glider-jaws"
+        natural "crest-glider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "crest-glider-fan-lifting" "the ribs of skin lifting along the crest like a sail taking wind"
+    term "cue" "crest-glider-fan-full" "the fan opening across the ridge line"
+    term "ability" "crest-glider-launching-fan" "launching fan"
+    term "ability" "crest-glider-pass-and-bite" "pass and bite"
+    term "equipment" "crest-glider-jaws" "jaws"
+    term "species" "crest-glider" "crest glider" plural="crest gliders"
+}

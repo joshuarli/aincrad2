@@ -1,0 +1,97 @@
+pack "world"
+
+plot "The Pan Terrace House" {
+    dwelling "The Pan Terrace House"
+    area 3
+    soil "clay"
+}
+
+plot "The Beam House" {
+    dwelling "The Beam House"
+    area 3
+    soil "clay"
+}
+
+plot "Ochre Row allotment 1" {
+    location "Ochre Row"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Ochre Row allotment 2" {
+    location "Ochre Row"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+plot "Ochre Row allotment 3" {
+    location "Ochre Row"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+plot "Washers' Pool allotment 1" {
+    location "Washers' Pool"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Washers' Pool allotment 2" {
+    location "Washers' Pool"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Washers' Pool allotment 3" {
+    location "Washers' Pool"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+item "Gorge Onion Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 8
+    sell-price 1
+}
+
+item "Pit Tomato Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+crop "Gorge Onion" {
+    seed "Gorge Onion Sets"
+    days 70
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=500
+    season "autumn" yield=700
+    season "winter" yield=300
+    hardy #true
+    thirst 3
+    blight 4
+    stray "Gorge Squill" chance=120
+}
+
+crop "Pit Tomato" {
+    seed "Pit Tomato Seed"
+    days 50
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=800
+    season "winter" yield=200
+    hardy #true
+    thirst 2
+    blight 4
+    stray "Slab Nightshade" chance=120
+}

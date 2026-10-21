@@ -1,0 +1,73 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 19 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "pitch-salve" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Pitch Salve" qty=2
+    difficulty 380
+    minutes 50
+    ingredient "Cooking Oil" 1
+    fuel "wood" 2
+}
+
+recipe "charcoal-water" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Charcoal Water" qty=3
+    difficulty 395
+    minutes 40
+    fuel "wood" 3
+}
+
+recipe "cold-leaf-poultice" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Cold Leaf Poultice" qty=2
+    difficulty 420
+    minutes 90
+    ingredient-of "greens" 2
+    fuel "wood" 1
+}
+
+recipe "pitch-pellets" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Pitch Pellets" qty=4
+    difficulty 430
+    minutes 45
+    ingredient "Cooking Oil" 1
+    fuel "wood" 2
+}
+
+recipe "pitch-flask" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Pitch Flask" qty=2
+    difficulty 400
+    minutes 55
+    ingredient "Cooking Oil" 1
+    fuel "wood" 2
+    part "pot" 1
+}
+
+recipe "clamp-smoke-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Clamp Smoke Pot" qty=2
+    difficulty 385
+    minutes 40
+    ingredient-of "greens" 1
+    fuel "fibre" 4
+    part "pot" 1
+}
+

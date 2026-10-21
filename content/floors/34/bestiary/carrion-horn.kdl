@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Carrion Horn. A stinkhorn, a stalk white as a candle topped with a cap of olive slime that smells of a dead deer, growing wherever something has died on the floor of the wood. The flies and beetles of the log come to it in numbers, and so does whatever hunts by smell.
+
+world {
+    monster "Carrion Horn" {
+        level 38
+        col-min 56000
+        col-max 57200
+        drop "Horn Stalk Pith" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "carrion-horn-flies-standing"
+    cue "carrion-horn-cap-running"
+    cue "carrion-horn-stalk-swelling"
+
+    // Olive slime thrown from the cap with a flick of the stalk, thick with spore and with the flies that follow it on to the fighter it lands on.
+    ability "carrion-horn-slime-spatter" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "fly-bitten" ticks=128
+            }
+        }
+        telegraph at=0 cue="carrion-horn-flies-standing" specificity=1
+        telegraph at=8 cue="carrion-horn-cap-running" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The cap lets go the whole of its smell at once, strong enough to reach the trunk tops, and whatever hunts by smell leaves the ridge and comes down to see.
+    ability "carrion-horn-calling-stink" tags="melee skill blunt natural" {
+        intent "control" "single"
+        phases startup=16 resolve=3 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "apply-status" "fly-bitten" ticks=200
+        effect "summon" species="windfall-wolf" count=1
+        telegraph at=0 cue="carrion-horn-flies-standing" specificity=1
+        telegraph at=10 cue="carrion-horn-stalk-swelling" specificity=3
+        interrupt by="stagger"
+        cooldown 600
+    }
+
+    equipment "carrion-horn-cap" slot="jaws" natural=#true {
+        weapon family="fungus-puff" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "carrion-horn-slime-spatter"
+        grants "carrion-horn-calling-stink"
+    }
+
+    equipment "carrion-horn-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // The smell comes before the sight, and so does a column of flies standing over a place where nothing has died. Cut the stalk and the Horn is done; the wolf that its stink brings is the fight.
+    species "carrion-horn" body="fungus" doctrine="warden" bulk=700 tags="fungus fodder" mirrors-monster="Carrion Horn" {
+        attribute "might" 5
+        attribute "agility" 3
+        attribute "endurance" 10
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "carrion-horn-cap"
+        natural "carrion-horn-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "carrion-horn-flies-standing" "a column of flies standing over a place where nothing has died"
+    term "cue" "carrion-horn-cap-running" "the olive slime running down the stalk"
+    term "cue" "carrion-horn-stalk-swelling" "the stalk swelling white under the cap"
+    term "ability" "carrion-horn-slime-spatter" "slime spatter"
+    term "ability" "carrion-horn-calling-stink" "calling stink"
+    term "equipment" "carrion-horn-cap" "cap"
+    term "species" "carrion-horn" "carrion horn" plural="carrion horns"
+}

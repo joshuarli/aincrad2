@@ -1,0 +1,1433 @@
+{
+  "part": "floor-85-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "coconut-crab",
+      "name": "Coconut Crab",
+      "plural": "Coconut Crabs",
+      "floor": 85,
+      "zones": [
+        "the-blades",
+        "blowhole-foot"
+      ],
+      "level": 92,
+      "role": "guardian",
+      "body": "turtle",
+      "bulk": 1800,
+      "attributes": {
+        "might": 17,
+        "agility": 6,
+        "endurance": 17,
+        "perception": 11,
+        "will": 11,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "coconut-crab-great-claw",
+          "name": "great claw",
+          "type": "crab-pincer",
+          "power": 8,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 6,
+        "blunt": 4,
+        "fire": 1
+      },
+      "moves": [
+        "coconut-crab-lip-reach",
+        "coconut-crab-ramp-backing"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Holds the pit it has dug and nothing past the rim: it strikes only what comes within its reach, its great claw first and the cut after it, and a party that keeps a stride from the lip is looked at and not followed."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "forelegs",
+          "drop": "coconut-crab-s-claw-tip",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "blue-grey-shell-plate",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "great-claw-splinter",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 700000,
+      "col_max": 718000,
+      "world": {
+        "hp": 4416,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A blue-grey crab as wide across the shell as a stool is high, with a great claw on the left, that digs in the soft white floors of the lime pits and sits by day in the mouth of its pit with its claws on the lip. By night it climbs the blades for the cones that fall from above.",
+      "tell": "It holds its pit and nothing past the rim. A party a stride from the lip is looked at and not followed; a fighter within reach is taken by the leg when the great claw opens wide as the crab rises on its back legs, and the cut that follows bleeds. A claw tip is taken from a broken foreleg.",
+      "verbs": [
+        "cut",
+        "gripped",
+        "sheared"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "reef-tropicbird",
+      "name": "Reef Tropicbird",
+      "plural": "Reef Tropicbirds",
+      "floor": 85,
+      "zones": [
+        "the-blades",
+        "blowhole-foot"
+      ],
+      "level": 92,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 60,
+      "attributes": {
+        "might": 10,
+        "agility": 19,
+        "endurance": 9,
+        "perception": 18,
+        "will": 10,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "reef-tropicbird-bill",
+          "name": "dagger bill",
+          "type": "loon-bill",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 170
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "reef-tropicbird-flank-stoop",
+        "reef-tropicbird-second-stoop"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 600,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Meets a party in a pair that circles once over its length of rock, then stoops with the heavy at the weakest fighter and breaks off after a hit; each bird leaves when it is hurt, below the same share of vitality."
+      },
+      "group_min": 2,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "body",
+          "drop": "tropicbird-s-streamer",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "tropicbird-breast-down",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "streamer-quill",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 705000,
+      "col_max": 722000,
+      "world": {
+        "hp": 4416,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A white bird the size of a gull with two tail streamers as long as its body, nesting in a crack of the blades, a pair to a length of rock. Its legs are so far back that on the ground it slides on its breast, and it falls from its crack into the air.",
+      "tell": "A pair holds its length of rock and nothing past it. They circle once, and when the two streamers lift together the wings are about to fold; the stoop is at the weakest fighter, and the mate comes in a beat behind at the one who ducked. They are quick and frail, and a long streamer is taken from a broken body.",
+      "verbs": [
+        "stooped on",
+        "speared",
+        "dived onto"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-old-grazer",
+      "title": "The Old Grazer",
+      "floor": 85,
+      "room": "the-neck",
+      "creature": {
+        "id": "the-old-grazer",
+        "name": "The Old Grazer",
+        "plural": "Old Grazers",
+        "floor": 85,
+        "zones": [
+          "the-neck"
+        ],
+        "level": 92,
+        "role": "field-boss",
+        "body": "turtle",
+        "bulk": 5500,
+        "attributes": {
+          "might": 20,
+          "agility": 4,
+          "endurance": 20,
+          "perception": 10,
+          "will": 14,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-old-grazer-forefoot",
+            "name": "forefoot",
+            "type": "slam",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 160
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 6,
+          "blunt": 5,
+          "fire": 1
+        },
+        "moves": [
+          "grazer-forefoot-stamp",
+          "grazer-shard-spray",
+          "grazer-hind-leg-drive",
+          "grazer-dome-lean",
+          "grazer-righting-roll"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 500,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Stands in the Road at the mouth of the Neck and walks a pace a round; in his second part he draws in and the dome comes forward along the Road."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "hindlegs",
+            "drop": "old-grazer-s-hind-plate",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 15456,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A tortoise as big as a hut, the dome grey with lichen and crusted with kindlers, the neck long and the head like a stone. He was in the way before the hamlet came, and he has eaten the Graze to the rock.",
+        "tell": "He walks a pace a round along the Road and a forefoot comes down on the lane ahead: a fighter under it is crushed flat and the shards cut those near. Drawn in, he leans and the dome comes forward along the Road, shoving everyone in the lane off it. The hind legs plant to push; the plate is taken from a broken hind leg. The story that he can be levered over is only a story: his neck rights him, and the dome comes back over the lever.",
+        "verbs": [
+          "trod on",
+          "crushed",
+          "bore back"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Stamping",
+          "moves": [
+            "grazer-forefoot-stamp",
+            "grazer-shard-spray"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Walks a pace a round along the Road and brings a forefoot down on whatever stands in the lane ahead, and the blade beneath it breaks into shards."
+        },
+        {
+          "below": 450,
+          "pattern": "Pushing",
+          "moves": [
+            "grazer-hind-leg-drive",
+            "grazer-dome-lean"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Draws in and leans, and the whole dome comes forward along the Road at a walking pace and sweeps the lane."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Upturned",
+        "moves": [
+          "grazer-righting-roll"
+        ]
+      },
+      "reward": "dome-plate-cuirass",
+      "recommended_party": 8,
+      "recommended_level": 93
+    },
+    {
+      "card": "boss",
+      "id": "the-elder-crab",
+      "title": "The Elder Crab",
+      "floor": 85,
+      "room": "the-wellhead",
+      "creature": {
+        "id": "the-elder-crab",
+        "name": "The Elder Crab",
+        "plural": "Elder Crabs",
+        "floor": 85,
+        "zones": [
+          "the-wellhead"
+        ],
+        "level": 93,
+        "role": "field-boss",
+        "body": "turtle",
+        "bulk": 9000,
+        "attributes": {
+          "might": 20,
+          "agility": 8,
+          "endurance": 19,
+          "perception": 14,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-elder-crab-great-claw",
+            "name": "great claw",
+            "type": "crab-pincer",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 200
+          },
+          {
+            "id": "the-elder-crab-lesser-claw",
+            "name": "lesser claw",
+            "type": "slam",
+            "power": 7,
+            "channel": "slash",
+            "accuracy": 0,
+            "penetration": 170
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 7,
+          "pierce": 7,
+          "blunt": 5,
+          "fire": 1
+        },
+        "moves": [
+          "elder-crab-cutting-claw-hold",
+          "elder-crab-shaft-breath",
+          "elder-crab-great-claw-crack",
+          "elder-crab-wall-drop",
+          "elder-crab-grit-fall",
+          "elder-crab-lesser-claw-snip",
+          "elder-crab-swapped-hand-crack",
+          "elder-crab-lesser-claw-reach",
+          "elder-crab-small-claw-pinch"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 700,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Holds the Wellhead and moves on the shaft's breath: in his first part he takes a fighter in the lesser claw at the lip of the shaft, in his second he climbs the walls and drops, and when the great claw is hurt he swaps hands."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "forelegs",
+            "drop": "elder-crab-s-great-claw",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 40176,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A coconut crab the size of a table, with a great claw that cracks a shield rim and a lesser claw that cuts. He sits in the round room at the top of the Dust Stair, where the pillar's shaft opens in the floor and a fine salt rain falls, and he eats what the heave throws up.",
+        "tell": "The shaft draws in a breath before every heave, and he moves on it. In the first part the lesser claw takes a fighter at the lip and the breath lays flat; in the second he climbs and drops on the middle of the room. A hurt great claw is swapped for the other, and the swap costs him a round. The great claw is taken from a broken foreleg. The lesser claw is not the weak one: the claw that cracks is the one the raid is standing at.",
+        "verbs": [
+          "cracked",
+          "pinned",
+          "dropped on"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "At the Edge",
+          "moves": [
+            "elder-crab-great-claw-crack",
+            "elder-crab-cutting-claw-hold",
+            "elder-crab-shaft-breath"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Sits at the lip of the shaft and takes the nearest fighter in the lesser claw, the breath that comes up the shaft laying the raid flat, and cracks a shield rim with the great claw."
+        },
+        {
+          "below": 640,
+          "pattern": "On the Walls",
+          "moves": [
+            "elder-crab-wall-drop",
+            "elder-crab-grit-fall",
+            "elder-crab-lesser-claw-snip"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Climbs the walls of the room and drops on whoever stands at the middle, bringing the grit down while he is up."
+        },
+        {
+          "below": 300,
+          "pattern": "The Swap",
+          "moves": [
+            "elder-crab-swapped-hand-crack",
+            "elder-crab-lesser-claw-reach"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "With the great claw hurt he swaps hands, and the swap costs him a round; the breath of the heave carries the film of the lens up the shaft in a cloud."
+        }
+      ],
+      "rumor": {
+        "phase": 3,
+        "believed": "The Small Claw",
+        "moves": [
+          "elder-crab-small-claw-pinch"
+        ]
+      },
+      "reward": "shield-cracker-hammer",
+      "recommended_party": 20,
+      "recommended_level": 93
+    },
+    {
+      "card": "move",
+      "id": "coconut-crab-lip-reach",
+      "name": "reach from the lip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "coconut-crab-claws-laid-on-the-lip",
+          "looks_like": "both claws laid flat on the lip of the pit",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "coconut-crab-rising-on-back-legs",
+          "looks_like": "the crab rising on its back legs",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "coconut-crab-great-claw-opening-wide",
+          "looks_like": "the great claw opening wide",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "closed on",
+        "pinned",
+        "gripped"
+      ],
+      "description": "The crab rises on its back legs with the great claw wide, and the claw closes on a leg above the boot and does not let go."
+    },
+    {
+      "card": "move",
+      "id": "coconut-crab-ramp-backing",
+      "name": "back down the ramp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "coconut-crab-hind-legs-settling-down-the-ramp",
+          "looks_like": "the back legs settling down the pit's ramp",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dragged over the shards",
+        "cut",
+        "opened"
+      ],
+      "description": "With the leg in its claw the crab backs down its own ramp, and the fighter goes over the lip onto the shards of the pit floor, which open the leg."
+    },
+    {
+      "card": "move",
+      "id": "reef-tropicbird-flank-stoop",
+      "name": "stoop at the flank",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "reef-tropicbird-pair-circling-once",
+          "looks_like": "the pair circling once over the length of rock",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "reef-tropicbird-streamers-lifting-together",
+          "looks_like": "the two tail streamers lifting together",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped on",
+        "speared",
+        "came down on"
+      ],
+      "description": "The streamers lift together and the wings fold, and the bird comes down beak first on the flank of the fighter it has chosen."
+    },
+    {
+      "card": "move",
+      "id": "reef-tropicbird-second-stoop",
+      "name": "second stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "reef-tropicbird-pair-circling-once",
+          "looks_like": "the pair circling once over the length of rock",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "reef-tropicbird-flank-stoop",
+      "verbs": [
+        "stabbed at",
+        "dived at",
+        "raked"
+      ],
+      "description": "The mate comes in from the other flank a beat behind the first, at the fighter who ducked."
+    },
+    {
+      "card": "move",
+      "id": "grazer-forefoot-stamp",
+      "name": "forefoot stamp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 20,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grazer-forefoot-lifting-off-the-rock",
+          "looks_like": "a forefoot as broad as a door lifting off the rock",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "grazer-shadow-of-the-foot-on-the-lane",
+          "looks_like": "the shadow of the foot lying over the lane ahead",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "crushed",
+        "trod on",
+        "stamped flat"
+      ],
+      "description": "The Old Grazer takes his one pace and a forefoot comes down on whatever stands in the lane ahead, and the fighter under it is crushed flat."
+    },
+    {
+      "card": "move",
+      "id": "grazer-shard-spray",
+      "name": "shards from the blade",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grazer-blade-cracking-under-the-foot",
+          "looks_like": "the blade under the foot cracking across",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut",
+        "scored",
+        "sprayed with shards"
+      ],
+      "description": "The blade beneath the foot breaks into shards that fly out and cut everyone standing near."
+    },
+    {
+      "card": "move",
+      "id": "grazer-hind-leg-drive",
+      "name": "drive from the hind legs",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 20,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grazer-head-drawing-in",
+          "looks_like": "the long neck drawing in under the dome",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "grazer-hind-legs-planting",
+          "looks_like": "the hind legs planting on the Road",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drove",
+        "shoved",
+        "bore back"
+      ],
+      "description": "The hind feet bite the Road. The grazer drives its weight through the file and sends anyone in its path out of line."
+    },
+    {
+      "card": "move",
+      "id": "grazer-dome-lean",
+      "name": "lean of the dome",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grazer-head-drawing-in",
+          "looks_like": "the long neck drawing in under the dome",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "grazer-dome-tilting-toward-the-lane",
+          "looks_like": "the dome tilting toward the lane",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "shoved off the Road",
+        "bore down on"
+      ],
+      "description": "The dome leans into the lane and sweeps it, and every fighter in it is shoved off the Road onto the broken blades."
+    },
+    {
+      "card": "move",
+      "id": "grazer-righting-roll",
+      "name": "roll back over the lever",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grazer-head-drawing-in",
+          "looks_like": "the long neck drawing in under the dome",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "grazer-neck-planting-on-the-blades",
+          "looks_like": "the neck planting against the blades",
+          "specificity": 3
+        },
+        {
+          "at": 22,
+          "cue": "grazer-dome-rocking-back-over-the-lever",
+          "looks_like": "the dome rocking back over the lever",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "grazer-dome-lean",
+      "verbs": [
+        "rolled over",
+        "pinned under",
+        "crushed"
+      ],
+      "description": "The neck braces against the blades and the dome rocks back over the lever, and over whoever holds it."
+    },
+    {
+      "card": "move",
+      "id": "elder-crab-cutting-claw-hold",
+      "name": "hold in the cutting claw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elder-crab-shaft-drawing-in",
+          "looks_like": "the shaft in the floor drawing in a breath",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "elder-crab-cutting-claw-lifting",
+          "looks_like": "the lesser claw lifting from the floor",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "took in the claw",
+        "pinned",
+        "cut"
+      ],
+      "description": "The lesser claw takes a fighter at the waist and holds him at the lip of the shaft."
+    },
+    {
+      "card": "move",
+      "id": "elder-crab-shaft-breath",
+      "name": "breath of the shaft",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elder-crab-shaft-drawing-in",
+          "looks_like": "the shaft in the floor drawing in a breath",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "elder-crab-salt-rain-thickening",
+          "looks_like": "the fine salt rain thickening",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "laid flat",
+        "blew down",
+        "knocked down"
+      ],
+      "description": "The breath comes up the shaft cold and wet and strong enough to lay a standing person down."
+    },
+    {
+      "card": "move",
+      "id": "elder-crab-great-claw-crack",
+      "name": "crack of the great claw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 22,
+      "cooldown": 380,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elder-crab-great-claw-rising",
+          "looks_like": "the great claw rising over the shell",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "elder-crab-great-claw-opening-wide",
+          "looks_like": "the great claw opening wide",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cracked",
+        "crushed",
+        "split"
+      ],
+      "description": "The great claw closes on the rim of a shield and cracks it."
+    },
+    {
+      "card": "move",
+      "id": "elder-crab-wall-drop",
+      "name": "drop from the wall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 36,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 20,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elder-crab-shell-climbing-the-wall",
+          "looks_like": "the shell climbing the wall of the room",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "elder-crab-legs-letting-go-overhead",
+          "looks_like": "the legs letting go overhead",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "pinned under",
+        "crushed"
+      ],
+      "description": "The crab lets go of the wall above and drops on whoever stands at the middle of the room."
+    },
+    {
+      "card": "move",
+      "id": "elder-crab-grit-fall",
+      "name": "grit from the wall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 40
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elder-crab-grit-trickling-down-the-wall",
+          "looks_like": "grit trickling down the wall",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "showered",
+        "buried in grit",
+        "battered"
+      ],
+      "description": "The crab's claws bring the salt grit of the wall down on the raid."
+    },
+    {
+      "card": "move",
+      "id": "elder-crab-lesser-claw-snip",
+      "name": "snip of the lesser claw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elder-crab-shell-climbing-the-wall",
+          "looks_like": "the shell climbing the wall of the room",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snipped",
+        "cut",
+        "sheared"
+      ],
+      "description": "The lesser claw reaches down from the wall and cuts."
+    },
+    {
+      "card": "move",
+      "id": "elder-crab-swapped-hand-crack",
+      "name": "crack with the swapped hands",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 36,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 22,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elder-crab-great-claw-hanging-hurt",
+          "looks_like": "the great claw hanging hurt from the shell",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "elder-crab-claws-trading-places",
+          "looks_like": "the claws trading places",
+          "specificity": 3
+        },
+        {
+          "at": 30,
+          "cue": "elder-crab-lesser-claw-opening-wide",
+          "looks_like": "the lesser claw opening wide",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cracked",
+        "crushed",
+        "split"
+      ],
+      "description": "With the great claw hurt, the crab swaps hands, and the swap costs it a round; the claw that comes up now cracks a rim from the side the raid is standing at."
+    },
+    {
+      "card": "move",
+      "id": "elder-crab-small-claw-pinch",
+      "name": "pinch of the small claw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 36,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elder-crab-great-claw-hanging-hurt",
+          "looks_like": "the great claw hanging hurt from the shell",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "elder-crab-claws-trading-places",
+          "looks_like": "the claws trading places",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "elder-crab-swapped-hand-crack",
+      "verbs": [
+        "pinched",
+        "snipped",
+        "nipped"
+      ],
+      "description": "The small claw pinches and does no more than a pinch, which is the claw the old story has in mind."
+    },
+    {
+      "card": "move",
+      "id": "elder-crab-lesser-claw-reach",
+      "name": "reach of the lesser claw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 16,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elder-crab-lesser-claw-lifting-off-the-wall",
+          "looks_like": "the lesser claw lifting off the wall",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "reached",
+        "cut",
+        "sheared"
+      ],
+      "description": "From the side the claws have traded to, the lesser claw reaches out and tears at the nearest fighter."
+    },
+    {
+      "card": "armor",
+      "id": "dome-plate-cuirass",
+      "name": "Dome-Plate Cuirass",
+      "floor": 85,
+      "rarity": "rare",
+      "slot": "torso",
+      "class": "scale",
+      "protection": {
+        "slash": 9,
+        "pierce": 9,
+        "blunt": 10,
+        "fire": 1
+      },
+      "coverage": 840,
+      "encumbrance": 7,
+      "durability": 430,
+      "buy_price": null,
+      "sell_price": 560000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-old-grazer"
+        }
+      ],
+      "flavor": "A breastplate laced of plates split from the dome of a dead tortoise, grey with lichen on the face and lined with felt against the cold of the Draw, that turns a blow the way the dome of the Old Grazer turns a blade."
+    },
+    {
+      "card": "material-source",
+      "item": "snail-shell-chip",
+      "floor": 85,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-blades"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "turf-beetle-wing-case",
+      "floor": 85,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-neck"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "midge-pit-film",
+      "floor": 85,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-under-flat"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "snail-whorl-core",
+      "floor": 85,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-blades"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "beetle-dung-horn",
+      "floor": 85,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-neck"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "midge-weed-bead",
+      "floor": 85,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-under-flat"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+pack "world"
+
+floor-life "99" {
+    weather "wind" 520
+    weather "clear" 250
+    weather "overcast" 150
+    weather "rain" 80
+    weather-note "Wind runs over the lead roof all day, drawing the gusts closer after dark. Rain passes through the spouts and gutters rather than falling evenly; the pools rise beneath them, and frost takes the shaded lead before midnight."
+    scarce "wood"
+}
+
+location "The Mew Loft" {
+    kind "town"
+    safe #true
+    level-min 99
+    level-max 99
+    inn-price 250000
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 360 1380
+}
+
+location "The Perch Rail" {
+    kind "field"
+    safe #true
+    level-min 99
+    level-max 99
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-99-stair" {
+    from "The Long Hundred"
+    to "The Mew Loft"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+
+
+town "The Mew Loft" {
+    tavern "The Imping Table"
+    describe "A stone room off the Lure Room, with a long oak table, a feather-box at one end and a copper at the other. The household serves pheasant pie, tench baked in a pot, stockfish soaked and boiled with mustard greens, bread, and hot mustard broth; plum cordial comes over ice."
+    house-dish "Pheasant Pie"
+    house-drink "Plum Cordial"
+    kitchen-fee 12
+    market-day 1
+    grocer-lacks "Eggs"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+}
+
+vendor "mew-loft-tavern" {
+    location "The Mew Loft"
+    smith #false
+}
+
+vendor "mew-loft-grocer" {
+    location "The Mew Loft"
+    smith #false
+}
+
+vendor "mew-loft-smith" {
+    location "The Mew Loft"
+    smith #true
+}
+
+vendor "mew-loft-armorer" {
+    location "The Mew Loft"
+    smith #false
+}
+
+vendor "mew-loft-general" {
+    location "The Mew Loft"
+    smith #false
+}
+
+vendor "mew-loft-apothecary" {
+    location "The Mew Loft"
+    smith #false
+}

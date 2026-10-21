@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Walk Spider. A broad-bodied spider strings webs between the numbered stakes along the Walk. Every three rounds it changes the web to match another wood's pattern.
+
+world {
+    monster "Walk Spider" {
+        level 97
+        col-min 1093000
+        col-max 1097000
+    }
+}
+
+battle {
+    cue "walk-spider-anchor-thread-early"
+    cue "walk-spider-anchor-thread-late"
+    cue "walk-spider-fang-bite-early"
+    cue "walk-spider-fang-bite-late"
+
+    // The spider draws its anchor thread across the path and catches a fighter's legs.
+    ability "walk-spider-web-cast" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=1 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=52
+            }
+        }
+        telegraph at=0 cue="walk-spider-anchor-thread-early" specificity=1
+        telegraph at=7 cue="walk-spider-anchor-thread-late" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // The spider bites a fighter caught in its changing web.
+    ability "walk-spider-fang-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=1 recovery=26
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="pierce"
+        telegraph at=0 cue="walk-spider-fang-bite-early" specificity=1
+        telegraph at=7 cue="walk-spider-fang-bite-late" specificity=2
+        interrupt by="stagger"
+        cooldown 130
+    }
+
+    equipment "walk-spider-natural-weapon" slot="jaws" natural=#true {
+        weapon family="spider-fangs" power=5 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "walk-spider-web-cast"
+        grants "walk-spider-fang-bite"
+    }
+
+    equipment "walk-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    // Dew shows its threads at first and last light. A pale strand tied to a stake's foot marks the spider's anchor.
+    species "walk-spider" body="spider" doctrine="lurk" bulk=900 tags="spider ambusher" mirrors-monster="Walk Spider" {
+        attribute "might" 15
+        attribute "agility" 12
+        attribute "endurance" 16
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "walk-spider-natural-weapon"
+        natural "walk-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "walk-spider-anchor-thread-early" "A pale thread pulls taut from the foot of a numbered stake."
+    term "cue" "walk-spider-anchor-thread-late" "A pale thread pulls taut from the foot of a numbered stake."
+    term "cue" "walk-spider-fang-bite-early" "The spider's front legs lift as it draws back from the web."
+    term "cue" "walk-spider-fang-bite-late" "The spider's front legs lift as it draws back from the web."
+    term "ability" "walk-spider-web-cast" "anchor-thread cast"
+    term "ability" "walk-spider-fang-bite" "fang bite"
+    term "equipment" "walk-spider-natural-weapon" "fangs"
+    term "species" "walk-spider" "walk spider" plural="walk spiders"
+}

@@ -1,0 +1,35 @@
+pack "battle"
+
+// Imported from content cards.
+
+// A loose straw coat thickens into a severable ice shell when the bear returns from the pond.
+body-plan "straw-bear" engage=3 {
+    part "body" weight=45 integrity=180 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "head" source=0 parent="body" weight=10 integrity=55 tags="vital head sense" vital-share=800 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "left-foreleg" parent="body" weight=8 integrity=60 tags="limb leg" severable=#true vital-share=400 side="left" {
+        capacity "mobility" 250
+        capacity "balance" 250
+        slot "claws"
+    }
+    part "right-foreleg" parent="body" weight=8 integrity=60 tags="limb leg" severable=#true vital-share=400 side="right" {
+        capacity "mobility" 250
+        capacity "balance" 250
+    }
+    part "left-hindleg" parent="body" weight=8 integrity=65 tags="limb leg" severable=#true vital-share=400 side="left" {
+        capacity "mobility" 250
+        capacity "balance" 250
+    }
+    part "right-hindleg" parent="body" weight=8 integrity=65 tags="limb leg" severable=#true vital-share=400 side="right" {
+        capacity "mobility" 250
+        capacity "balance" 250
+    }
+    part "ice-coat" parent="body" weight=18 integrity=100 tags="shell" severable=#true vital-share=0 {
+    }
+}

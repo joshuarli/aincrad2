@@ -1,0 +1,154 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 55 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// The lowest drift of the old mine, where the springs of the floor above break out through the roof and the old pumpmen laid iron gratings over knee-deep warm water. The steam off it is the colour of milk, the Rust Lice work at the iron of the gratings, and many of the drifts are blind.
+location "Pump Level" {
+    kind "labyrinth"
+    safe #false
+    level-min 64
+    level-max 65
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Pump Level"
+}
+
+// The worked-out chambers above the drift, a stair of ladders and landings through rooms that were once ore, with the hermits and anglers in the vugs of the walls and the Vug Bear after them. At every junction the old shift-masters cut a mark in the rock.
+location "Old Stopes" {
+    kind "labyrinth"
+    safe #false
+    level-min 64
+    level-max 65
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Old Stopes"
+}
+
+// The last level of the mine, the Lode worked up toward the summit, with crystal standing in the walls in clusters and a draught coming down from the Vein Mouth. On the stair at the top the treads are slabs of dark basalt with a green felt of moss in the joints, and the air is warm and wet.
+location "Upper Vein" {
+    kind "labyrinth"
+    safe #false
+    level-min 64
+    level-max 65
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Upper Vein"
+}
+
+edge "floor-55-level-1-stair" {
+    from "Pump Level"
+    to "Old Stopes"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-55-level-2-stair" {
+    from "Old Stopes"
+    to "Upper Vein"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-55-level-3-stair" {
+    from "Upper Vein"
+    to "Vein Mouth"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Pump Level" {
+    group "Rust Louse" count=1 weight=26
+    group "Rust Louse" count=2 weight=13
+    group "Geode Hermit" count=1 weight=30
+    group "Seam Chewer" count=1 weight=20
+    group "Seam Chewer" count=2 weight=10
+}
+
+encounter-table "Old Stopes" {
+    group "Geode Hermit" count=1 weight=23
+    group "Geode Hermit" count=2 weight=11
+    group "Spar Angler" count=1 weight=30
+    group "Vug Bear" count=1 weight=35
+}
+
+encounter-table "Upper Vein" {
+    group "Spar Wyvern" count=1 weight=26
+    group "Spar Wyvern" count=2 weight=13
+    group "Geode Hermit" count=1 weight=25
+    group "Rust Louse" count=1 weight=13
+    group "Rust Louse" count=2 weight=6
+    group "Vug Bear" count=1 weight=15
+}
+
+labyrinth "Pump Level" {
+    entrance "floor-55-labyrinth-door"
+    level "Pump Level" stair="floor-55-level-1-stair" difficulty=540 barred-by="The Old Vug" {
+        describe "The lowest drift of the old mine, where the springs of the floor above break out through the roof and the old pumpmen laid iron gratings over knee-deep warm water. The steam off it is the colour of milk, the Rust Lice work at the iron of the gratings, and many of the drifts are blind."
+        holds "The way on is the drift where the water is warm and runs toward you; in every dead drift it stands still and cold."
+    }
+    level "Old Stopes" stair="floor-55-level-2-stair" difficulty=580 {
+        describe "The worked-out chambers above the drift, a stair of ladders and landings through rooms that were once ore, with the hermits and anglers in the vugs of the walls and the Vug Bear after them. At every junction the old shift-masters cut a mark in the rock."
+        holds "The way on is marked with a crossed hammer and pick, square-cut, on the way to the cage, and a single bar on the way to dead ground; the Vug Bear has scored ragged bars across the true marks in the lower stopes, so read the square cut and not the new."
+    }
+    level "Upper Vein" stair="floor-55-level-3-stair" difficulty=620 {
+        describe "The last level of the mine, the Lode worked up toward the summit, with crystal standing in the walls in clusters and a draught coming down from the Vein Mouth. On the stair at the top the treads are slabs of dark basalt with a green felt of moss in the joints, and the air is warm and wet."
+        holds "The way on is the gallery floored with white grit that crunches underfoot, since the dragon goes in and out by it; the false galleries are swept clean by the damp."
+    }
+}
+
+ground "The Foot" {
+    is "open"
+    is "loose-footing"
+    note "The Foot is gravel that moves under a crust of wind-packed snow which holds a walker for three steps in four, with no cover on it but the willow and the Horn Posts; whatever stoops from above has the whole party in sight."
+}
+
+ground "Tip Ground" {
+    is "loose-footing"
+    is "heights"
+    note "The tips are crushed granite that gives under a boot, and a kicked stone comes down the slope; the crest gives its holder the slope and leaves the party below none, and the rock cuts of the rails have no side to step to."
+}
+
+ground "Whelp Ledges" {
+    is "narrow"
+    is "heights"
+    note "Each shelf of the face is two carts wide with a fall on one side and granite on the other, and a fighter driven back off its edge lands on the shelf below or in the scree among the hounds."
+}
+
+ground "Black Measures" {
+    is "dark"
+    is "narrow"
+    note "The adits of the Measures are low arches of rubble held by iron straps, with a wet scree below each and the damp of the coal lying in the roof of the galleries; a fighter in the portal has the lintel above his head and no room to swing."
+}
+
+ground "Lode Cuttings" {
+    is "overlooked"
+    is "loose-footing"
+    note "The white walls of the cuttings throw the light about, and the floor of each pit is quartz gravel that rolls underfoot; the vugs in the wall are the places a mouth can be, and the Snowfield above looks down on the whole of the pit."
+}
+
+ground "Pump Level" {
+    is "dark"
+    is "loose-footing"
+}
+
+ground "Old Stopes" {
+    is "narrow"
+    is "dark"
+}
+
+ground "Upper Vein" {
+    is "narrow"
+    is "overlooked"
+}
+

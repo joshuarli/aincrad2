@@ -1,0 +1,158 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 57 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// A long vault of seven aisles cut in the foot of the Wall, with shelves in the rock tier on tier where the first dairy's wheels still lie, black as coal and hard as the rock beneath. In the still aisles the rinds are furred white; in one the air draws upward and the rinds are bare, black and dry.
+location "Old Cellar" {
+    kind "labyrinth"
+    safe #false
+    level-min 66
+    level-max 67
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Old Cellar"
+}
+
+// A loft cut along the face of the Wall above the cave mouths, where the first dairy stored its hay, hoisted from the Rap Walk through six doors, each with a beam over it to carry a rope. Five of the beams carry a rusted hook, and the sixth does not.
+location "Hay Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 66
+    level-max 67
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Hay Gallery"
+}
+
+// The top of the tower, where the stair goes out of the Wall onto its open face by a path cut a body wide, with the goats' ledges forking from it at every turn, trodden bare and hung with droppings. A rock pool lies at the turn of the path, and the Horn is at its end.
+location "Wall Walk" {
+    kind "labyrinth"
+    safe #false
+    level-min 66
+    level-max 67
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Wall Walk"
+}
+
+edge "floor-57-level-1-stair" {
+    from "Old Cellar"
+    to "Hay Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-57-level-2-stair" {
+    from "Hay Gallery"
+    to "Wall Walk"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-57-level-3-stair" {
+    from "Wall Walk"
+    to "Horn Ledge"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Old Cellar" {
+    group "Rind Mite" count=1 weight=35
+    group "Cellar Rat" count=2 weight=17
+    group "Cellar Rat" count=3 weight=11
+    group "Cellar Rat" count=4 weight=5
+    group "Cave Marten" count=1 weight=20
+    group "Cave Marten" count=2 weight=10
+}
+
+encounter-table "Hay Gallery" {
+    group "Rind Gull" count=2 weight=23
+    group "Rind Gull" count=3 weight=11
+    group "Cellar Rat" count=2 weight=16
+    group "Cellar Rat" count=3 weight=8
+    group "Barn Marten" count=1 weight=13
+    group "Barn Marten" count=2 weight=6
+    group "Rind Mite" count=1 weight=20
+}
+
+encounter-table "Wall Walk" {
+    group "High Goat" count=2 weight=20
+    group "High Goat" count=3 weight=10
+    group "Alp Wolf" count=2 weight=25
+    group "Pool Seal" count=1 weight=25
+    group "Rind Gull" count=2 weight=13
+    group "Rind Gull" count=3 weight=6
+}
+
+labyrinth "Old Cellar" {
+    entrance "floor-57-labyrinth-door"
+    level "Old Cellar" stair="floor-57-level-1-stair" difficulty=520 barred-by="Queen Cow" {
+        describe "A long vault of seven aisles cut in the foot of the Wall, with shelves in the rock tier on tier where the first dairy's wheels still lie, black as coal and hard as the rock beneath. In the still aisles the rinds are furred white; in one the air draws upward and the rinds are bare, black and dry."
+        holds "The way on is the aisle where the rinds are bare, black and dry, since it is the one the stair draws its air up through."
+    }
+    level "Hay Gallery" stair="floor-57-level-2-stair" difficulty=560 {
+        describe "A loft cut along the face of the Wall above the cave mouths, where the first dairy stored its hay, hoisted from the Rap Walk through six doors, each with a beam over it to carry a rope. Five of the beams carry a rusted hook, and the sixth does not."
+        holds "The way on is behind the door whose beam carries no hook, since nothing was ever hoisted through the stair's own door."
+    }
+    level "Wall Walk" stair="floor-57-level-3-stair" difficulty=600 {
+        describe "The top of the tower, where the stair goes out of the Wall onto its open face by a path cut a body wide, with the goats' ledges forking from it at every turn, trodden bare and hung with droppings. A rock pool lies at the turn of the path, and the Horn is at its end."
+        holds "The way on is where the droppings stop and the steps begin, since a goat takes a slope and will not climb a cut stair; a ledge with droppings leads out to air."
+    }
+}
+
+ground "The Mowings" {
+    is "open"
+    is "loose-footing"
+    note "The mowings are cut turf over black grit, springy and wet, with the barns standing in them like boxes and no cover between; a boot sinks in it and a fighter driven back across it loses his footing."
+}
+
+ground "Juniper Slopes" {
+    is "wooded"
+    is "loose-footing"
+    note "The flanks are steep turf and juniper brash over roots and burrows, with a bush at every few paces to break a sight line and nothing firm to stand on; a fighter pushed down the slope goes a long way."
+}
+
+ground "The Alp" {
+    is "open"
+    is "overlooked"
+    note "The high pasture is short turf tilted to the light, with the cow-paths cut across it in steps a hoof wide and no cover but a fold wall; whatever hunts on it sees the party the whole way up."
+}
+
+ground "The Ledges" {
+    is "narrow"
+    is "heights"
+    note "The path across a face is a goat wide with the sandstone on one hand and air on the other, sweating wet, and a fighter pushed off it falls to the ledge below."
+}
+
+ground "The Sorting Yard" {
+    is "open"
+    is "overlooked"
+    note "The yard is trodden cobble inside a ring of wall with a gateway at each side, and the herd stands on the wall and in the gateways, so that the whole of the party is in sight of all of them."
+}
+
+ground "Old Cellar" {
+    is "dark"
+    is "narrow"
+}
+
+ground "Hay Gallery" {
+    is "narrow"
+    is "overlooked"
+}
+
+ground "Wall Walk" {
+    is "heights"
+    is "narrow"
+}
+

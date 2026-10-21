@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Cinder Crow. A crow black to the root of every feather and grey with ash to the knee, which walks the black behind the beaters on the day of the burn and picks over what the fire has cooked and left. It roosts in the pines of the Stone and keeps its distance from anything that is whole.
+
+world {
+    monster "Cinder Crow" {
+        level 16
+        col-min 22200
+        col-max 23000
+        drop "Cinder Quill" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "cinder-crow-head-cocking-at-the-hurt"
+    cue "cinder-crow-sidling-in"
+    cue "cinder-crow-beak-lined-on-the-face"
+
+    // It comes in sideways on the fighter with the least life left and pecks once at the place the hurt is, then hops back out of reach of the rest.
+    ability "cinder-crow-ember-peck" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=22
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=84
+            }
+        }
+        telegraph at=0 cue="cinder-crow-head-cocking-at-the-hurt" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    // When a fighter is down on one knee it goes for the eyes with its whole weight behind the beak, and has what it can take before the others have turned.
+    ability "cinder-crow-eye-take" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=45
+            }
+        }
+        telegraph at=0 cue="cinder-crow-sidling-in" specificity=1
+        telegraph at=14 cue="cinder-crow-beak-lined-on-the-face" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "cinder-crow-beak" slot="jaws" natural=#true {
+        weapon family="pecking-beak" power=4 channel="pierce" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "cinder-crow-ember-peck"
+        grants "cinder-crow-eye-take"
+    }
+
+    equipment "cinder-crow-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "fire" 2
+        }
+    }
+
+    // A cinder crow keeps to the edge while the fight goes the party's way and goes as soon as the rest turn on it; keep the lowest fighter covered and it takes nothing.
+    species "cinder-crow" body="bird" doctrine="carrion" bulk=160 tags="bird skirmisher" mirrors-monster="Cinder Crow" {
+        attribute "might" 7
+        attribute "agility" 12
+        attribute "endurance" 9
+        attribute "perception" 13
+        attribute "experience" 16
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cinder-crow-beak"
+        natural "cinder-crow-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cinder-crow-head-cocking-at-the-hurt" "the black head cocking at a fighter's hurt side"
+    term "cue" "cinder-crow-sidling-in" "the crow sidling in with its wings half open"
+    term "cue" "cinder-crow-beak-lined-on-the-face" "its beak lined up on a fighter's face"
+    term "ability" "cinder-crow-ember-peck" "ember peck"
+    term "ability" "cinder-crow-eye-take" "eye take"
+    term "equipment" "cinder-crow-beak" "beak"
+    term "species" "cinder-crow" "cinder crow" plural="cinder crows"
+}

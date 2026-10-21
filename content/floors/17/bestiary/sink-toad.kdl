@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Sink Toad. A toad the size of a calf that sits in the mouth of a sink where the cold draught comes up with crickets and beetles on it. It waits in the dark for the light and comes out onto whoever carries it.
+
+world {
+    monster "Sink Toad" {
+        level 19
+        col-min 24800
+        col-max 25800
+        drop "Toad Hide" chance=550 quantity=1
+        drop "Toad Sinew" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "sink-toad-pale-throat-swelling-in-the-dark"
+    cue "sink-toad-hind-legs-gathering"
+    cue "sink-toad-forelegs-bracing"
+
+    // Out of the dark at the mouth of the sink it comes in one leap, the whole weight of a calf landing on the one who carries the light and knocking him down.
+    ability "sink-toad-lamp-leap" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2900 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=120
+            }
+        }
+        telegraph at=0 cue="sink-toad-pale-throat-swelling-in-the-dark" specificity=1
+        telegraph at=16 cue="sink-toad-hind-legs-gathering" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // After the leap it is a plain toad: it slaps and sits on what it has, heavy, wet and unhurried.
+    ability "sink-toad-belly-slap" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1350 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=100
+            }
+        }
+        telegraph at=0 cue="sink-toad-forelegs-bracing" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "sink-toad-body" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "sink-toad-lamp-leap"
+        grants "sink-toad-belly-slap"
+    }
+
+    equipment "sink-toad-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // The leap is its one trick and it comes at the one with the light; once it has landed the toad is slow, so stand off and cut at the hindlegs.
+    species "sink-toad" body="amphibian" doctrine="lurk" bulk=800 tags="amphibian bruiser" mirrors-monster="Sink Toad" {
+        attribute "might" 13
+        attribute "agility" 6
+        attribute "endurance" 15
+        attribute "perception" 8
+        attribute "experience" 19
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "sink-toad-body"
+        natural "sink-toad-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "sink-toad-pale-throat-swelling-in-the-dark" "a pale throat swelling in the dark beside the edge of the lamplight"
+    term "cue" "sink-toad-hind-legs-gathering" "the hind legs gathering under a body the size of a calf"
+    term "cue" "sink-toad-forelegs-bracing" "the forelegs bracing wide on the wet stone"
+    term "ability" "sink-toad-lamp-leap" "lamp leap"
+    term "ability" "sink-toad-belly-slap" "belly slap"
+    term "equipment" "sink-toad-body" "heavy body"
+    term "species" "sink-toad" "sink toad" plural="sink toads"
+}

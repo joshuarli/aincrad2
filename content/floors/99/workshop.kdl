@@ -1,0 +1,52 @@
+pack "world"
+
+material "Roof Pheasant Feather" {
+    stock "fibre"
+    worth 453
+}
+
+material "Hutch Rabbit Hide" {
+    stock "hide"
+    worth 458
+}
+
+material "Bath Shrimp Shell" {
+    stock "bone"
+    worth 463
+}
+
+world {
+    key "Lure Falcon's Leg-Bell" {
+        from how="drop" id="Lure Falcon"
+        harvest part="legs" state="broken"
+        chance 250
+    }
+    key "Perch Gull's Primary" {
+        from how="drop" id="Perch Gull"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+    key "Roof Tortoise's Scute" {
+        from how="drop" id="Roof Tortoise"
+        harvest part="shell" state="broken"
+        chance 250
+    }
+    key "Roof Runner's Spur" {
+        from how="boss-part" id="The Roof Runner"
+        harvest part="legs" state="broken"
+        chance 1000
+    }
+    key "Roof Albatross's Wing-Quill" {
+        from how="boss-part" id="The Roof Albatross"
+        harvest part="left-wing" state="broken"
+        chance 1000
+    }
+    key "The Peeling Carp's Red Scale" {
+        from how="fish" id="The Spout Pool"
+        chance 1000
+    }
+    key "The Pipe Carp's Silver Scale" {
+        from how="fish" id="The Pipe Pool"
+        chance 1000
+    }
+}

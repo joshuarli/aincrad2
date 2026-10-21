@@ -1,0 +1,312 @@
+// Imported from content cards.
+// Mother Nepent, lord of floor 47. A flowering nepent grown from a seed of the first floor's, in the bowl of black soil and rotted petal at the top of the Stem, which gave it a warmth and a wet the first floor never had. Her bloom is as wide as a threshing floor and it lies on four vines as thick as a thigh.
+
+world {
+    pattern "Bloom Open" {
+    }
+
+    pattern "Vines" {
+    }
+
+    pattern "Seed Fall" {
+    }
+
+    pattern "The Night Fold" {
+    }
+
+    boss "Mother Nepent" {
+        location "The Petal Bowl"
+        sentinel "Pitcher Bloom"
+        reward "Pod-Headed Vine Flail"
+        recommended-power 22000
+        xp 548100
+        col 700520
+        raid-min-level 55
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Bloom Open" hp=4158
+        phase 2 below-hp=650 pattern="Vines" hp=4158
+        phase 3 below-hp=300 pattern="Seed Fall" hp=3564
+    }
+}
+
+battle {
+    cue "mother-nepent-scent-rising"
+    cue "mother-nepent-petals-leaning-in"
+    cue "mother-nepent-heart-opening"
+    cue "mother-nepent-lip-snapping-down"
+    cue "mother-nepent-vine-drawing-back"
+    cue "mother-nepent-vine-snapping-out"
+    cue "mother-nepent-vine-looping-wide"
+    cue "mother-nepent-two-vines-rising"
+    cue "mother-nepent-seed-heads-shaking"
+    cue "mother-nepent-seed-heads-bursting"
+    cue "mother-nepent-petals-drawing-up"
+    cue "mother-nepent-bloom-tipping-forward"
+    cue "mother-nepent-petals-shutting-to-a-fist"
+
+    // A heavy sweet scent rising from the heart of the bloom that draws every fighter in the bowl toward it and keeps them there.
+    ability "mother-nepent-scent-draw" tags="melee area blunt natural bloom-open" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "drawn" ticks=100
+            }
+        }
+        telegraph at=0 cue="mother-nepent-scent-rising" specificity=1
+        telegraph at=12 cue="mother-nepent-petals-leaning-in" specificity=2
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // The heart of the bloom opens and the lip snaps down on whoever the scent has brought nearest, with a force that cracks the plates of armour at the shoulder.
+    ability "mother-nepent-heart-bite" tags="melee heavy pointed natural bloom-open" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=126
+            }
+        }
+        telegraph at=0 cue="mother-nepent-scent-rising" specificity=1
+        telegraph at=16 cue="mother-nepent-heart-opening" specificity=2
+        telegraph at=26 cue="mother-nepent-lip-snapping-down" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A vine drawn back along the soil and thrown out straight, the thorns along it opening the fighter it meets.
+    ability "mother-nepent-vine-lash" tags="melee skill edged natural vines" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=108
+            }
+        }
+        telegraph at=0 cue="mother-nepent-vine-drawing-back" specificity=2
+        telegraph at=6 cue="mother-nepent-vine-snapping-out" specificity=3
+        cooldown 100
+    }
+
+    // A vine as thick as a thigh looped round the nearest fighter and drawn tight, and the coil stays where it is put.
+    ability "mother-nepent-vine-hold" tags="melee heavy blunt natural vines" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3100 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=128
+            }
+        }
+        telegraph at=0 cue="mother-nepent-vine-drawing-back" specificity=2
+        telegraph at=14 cue="mother-nepent-vine-looping-wide" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // A pair of vines raised together and swung flat across the bowl, so that nobody standing in it is missed.
+    ability "mother-nepent-vine-sweep" tags="melee area blunt natural vines" {
+        intent "damage" "area"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=84
+            }
+        }
+        telegraph at=0 cue="mother-nepent-vine-drawing-back" specificity=2
+        telegraph at=10 cue="mother-nepent-two-vines-rising" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A handful of the seed shaken out of the heads at the rim and flung at one fighter, a prick that goes in and leaves a taint.
+    ability "mother-nepent-seed-scatter" tags="melee skill pointed natural seed-fall" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=90
+            }
+        }
+        telegraph at=0 cue="mother-nepent-seed-heads-shaking" specificity=2
+        cooldown 140
+    }
+
+    // Every seed head at the rim of the bloom bursting at once, a fall of seed over the whole bowl, and what falls sprouts.
+    ability "mother-nepent-seed-hail" tags="melee area pointed natural seed-fall" {
+        intent "damage" "area"
+        phases startup=18 resolve=3 recovery=32
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="mother-nepent-seed-heads-shaking" specificity=2
+        telegraph at=9 cue="mother-nepent-seed-heads-bursting" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // The whole bloom, as wide as a threshing floor, lets itself fall forward over the bowl and rests its weight on the fighters under it.
+    ability "mother-nepent-bloom-fall" tags="melee heavy blunt natural seed-fall" {
+        intent "damage" "control" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=60
+            }
+        }
+        telegraph at=0 cue="mother-nepent-petals-drawing-up" specificity=2
+        telegraph at=16 cue="mother-nepent-bloom-tipping-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    // The shut bloom the raid believes she folds into when the light goes, petals closed over the heart like a fist and the vines drawn in under it; the real bloom never sleeps.
+    ability "mother-nepent-night-fold-fist" tags="melee heavy blunt natural the-night-fold" {
+        intent "damage" "control" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=84
+            }
+        }
+        telegraph at=0 cue="mother-nepent-petals-drawing-up" specificity=2
+        telegraph at=16 cue="mother-nepent-petals-shutting-to-a-fist" specificity=3
+        cooldown 380
+    }
+
+    equipment "mother-nepent-vines" slot="jaws" natural=#true {
+        weapon family="plant-lash" power=7 channel="blunt" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "mother-nepent-scent-draw"
+        grants "mother-nepent-heart-bite"
+        grants "mother-nepent-vine-lash"
+        grants "mother-nepent-vine-hold"
+        grants "mother-nepent-vine-sweep"
+        grants "mother-nepent-seed-scatter"
+        grants "mother-nepent-seed-hail"
+        grants "mother-nepent-bloom-fall"
+        grants "mother-nepent-night-fold-fist"
+    }
+
+    equipment "mother-nepent-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 7
+        }
+    }
+
+    // The scent comes first and draws the whole raid toward the heart, so a raid that stands apart is not held; a vine drawing back is a lash, and a vine looping wide is a hold. Cut a vine and it comes away whole. When the seed heads shake at the rim, little pitchers sprout in the bowl, and the great petals drawing up and in are the fall of the bloom and not a sleep.
+    species "mother-nepent" body="flowering-plant" doctrine="warden" bulk=12500 tags="plant flowering-plant boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 6
+        attribute "endurance" 20
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 17
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "mother-nepent-vines"
+        natural "mother-nepent-hide"
+        ability "advance"
+    }
+
+    // The scent rises from the heart and draws the whole raid in toward it, and the lip of the bloom snaps down on whoever the scent has brought nearest.
+    doctrine "mother-nepent-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="mother-nepent-heart-bite" target="highest(threat)"
+        rule do="mother-nepent-scent-draw"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The vines lash, loop and sweep, a pair a side, and hold the raid in the bowl while the bloom waits above it.
+    doctrine "mother-nepent-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="mother-nepent-vine-hold" target="highest(threat)"
+        rule do="mother-nepent-vine-lash" target="highest(threat)"
+        rule do="mother-nepent-vine-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The seed heads shake and burst, and what falls sprouts into little pitchers in the black soil of the bowl, until the bloom itself tips forward over the raid.
+    doctrine "mother-nepent-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="mother-nepent-bloom-fall" target="highest(threat)"
+        rule do="mother-nepent-seed-scatter" target="highest(threat)"
+        rule do="mother-nepent-seed-hail"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Mother Nepent" species="mother-nepent" sentinel="pitcher-bloom" {
+        phase below=1000 doctrine="mother-nepent-phase-1" {
+        }
+        phase below=650 doctrine="mother-nepent-phase-2" {
+        }
+        phase below=300 doctrine="mother-nepent-phase-3" {
+            reinforcement species="pitcher-bloom" count=3
+        }
+        pattern "Bloom Open" tag="bloom-open"
+        pattern "Vines" tag="vines"
+        pattern "Seed Fall" tag="seed-fall"
+        pattern "The Night Fold" tag="the-night-fold"
+        drop part="left-vine" item="Mother Nepent's Vine"
+    }
+}
+
+text {
+    term "cue" "mother-nepent-scent-rising" "a heavy sweet scent rising from the heart of the bloom"
+    term "cue" "mother-nepent-petals-leaning-in" "the great petals leaning in over the bowl"
+    term "cue" "mother-nepent-heart-opening" "the heart of the bloom opening wide"
+    term "cue" "mother-nepent-lip-snapping-down" "the lip of the bloom snapping down"
+    term "cue" "mother-nepent-vine-drawing-back" "a vine drawing back along the soil"
+    term "cue" "mother-nepent-vine-snapping-out" "the vine snapping out straight"
+    term "cue" "mother-nepent-vine-looping-wide" "the vine looping wide round the nearest fighter"
+    term "cue" "mother-nepent-two-vines-rising" "two vines rising together"
+    term "cue" "mother-nepent-seed-heads-shaking" "the seed heads shaking at the rim of the bloom"
+    term "cue" "mother-nepent-seed-heads-bursting" "the seed heads bursting at once"
+    term "cue" "mother-nepent-petals-drawing-up" "the great petals drawing up and in"
+    term "cue" "mother-nepent-bloom-tipping-forward" "the whole bloom tipping forward over the bowl"
+    term "cue" "mother-nepent-petals-shutting-to-a-fist" "the petals shutting over the heart like a fist"
+    term "ability" "mother-nepent-scent-draw" "scent draw"
+    term "ability" "mother-nepent-heart-bite" "heart bite"
+    term "ability" "mother-nepent-vine-lash" "vine lash"
+    term "ability" "mother-nepent-vine-hold" "vine hold"
+    term "ability" "mother-nepent-vine-sweep" "vine sweep"
+    term "ability" "mother-nepent-seed-scatter" "seed scatter"
+    term "ability" "mother-nepent-seed-hail" "seed hail"
+    term "ability" "mother-nepent-bloom-fall" "bloom fall"
+    term "ability" "mother-nepent-night-fold-fist" "night fold fist"
+    term "equipment" "mother-nepent-vines" "vines"
+    term "species" "mother-nepent" "mother nepent" plural="mother nepents"
+}

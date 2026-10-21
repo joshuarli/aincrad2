@@ -1,0 +1,35 @@
+// Imported from content cards.
+// The channel wolf fangs, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Lean grey fangs in a jaw that works the edge of a channel: the wolf takes a fighter by the thigh and shoulders him toward deep water.
+    family "channel-wolf-fangs" {
+        ability "channel-snap"
+    }
+
+    // A bite at the thigh from the bar side with the wolf's shoulder turned in, so that the fighter goes a step toward the water whether the teeth hold or not.
+    ability "channel-snap" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1050 channel="pierce" {
+            on-hit {
+                effect "apply-status" "soaked" ticks=60
+            }
+        }
+    }
+}
+
+text {
+    term "family" "channel-wolf-fangs" "channel wolf fangs"
+    term "ability" "channel-snap" "snap at the channel's edge"
+    verbs "channel-wolf-fangs" family="channel-wolf-fangs" {
+        tier 0 "pricked" "grazed"
+        tier 1 "snapped at" "shouldered into the channel" "worried"
+        tier 2 "snapped at" "shouldered into the channel" "worried"
+        tier 3 "snapped at" "shouldered into the channel" "worried"
+        finisher "ran through" "felled"
+    }
+}

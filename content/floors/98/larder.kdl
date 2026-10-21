@@ -1,0 +1,203 @@
+pack "world"
+
+item "Rabbit and Walnut Stew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 284000
+    sell-price 71000
+}
+
+dish "Rabbit and Walnut Stew" {
+    savour "red-meat"
+    price 284000
+}
+
+recipe "rabbit-and-walnut-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Rabbit and Walnut Stew" qty=1
+    difficulty 650
+    minutes 100
+    ingredient "Field Hare" 2
+    ingredient "Walk Walnut" 1
+    ingredient "Flour" 1
+    ingredient "Salt" 1
+    servings 3
+}
+
+item "Boiled Heap Orach" {
+    rarity "common"
+    kind "food"
+    buy-price 18200
+    sell-price 4550
+}
+
+dish "Boiled Heap Orach" {
+    savour "greens"
+    price 18200
+}
+
+recipe "boiled-heap-orach" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Heap Orach" qty=1
+    difficulty 470
+    minutes 40
+    ingredient "Heap Orach" 3
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+item "Copper-Room Flat Cakes" {
+    rarity "common"
+    kind "food"
+    buy-price 24000
+    sell-price 6000
+}
+
+dish "Copper-Room Flat Cakes" {
+    savour "grain"
+    price 24000
+    keeps #true
+}
+
+recipe "copper-room-flat-cakes" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Copper-Room Flat Cakes" qty=1
+    difficulty 455
+    minutes 50
+    ingredient "Flour" 3
+    ingredient "Lemon Pane Honey" 1
+    servings 4
+}
+
+recipe "beastmasters-mash" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Beastmaster's Mash" qty=1
+    difficulty 470
+    minutes 60
+    ingredient "Feed Goat Bone" 1
+    ingredient "Flour" 2
+    ingredient "Feed Goat Tallow" 1
+    ingredient "Salt" 1
+    servings 3
+}
+
+item "Copper-Room Fowl and Orach" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 277000
+    sell-price 69250
+}
+
+dish "Copper-Room Fowl and Orach" {
+    savour "greens"
+    price 277000
+}
+
+recipe "copper-room-fowl-and-orach" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Copper-Room Fowl and Orach" qty=1
+    difficulty 650
+    minutes 80
+    ingredient "Game Bird" 2
+    ingredient "Heap Orach" 2
+    ingredient "Salt" 1
+    step "boil"
+    servings 3
+}
+
+item "Copper-Room Eggs" {
+    rarity "common"
+    kind "food"
+    buy-price 18200
+    sell-price 4550
+}
+
+dish "Copper-Room Eggs" {
+    savour "dairy"
+    price 18200
+}
+
+recipe "copper-room-eggs" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Copper-Room Eggs" qty=1
+    difficulty 455
+    minutes 35
+    ingredient "Eggs" 3
+    ingredient "Salt" 1
+    servings 3
+}
+
+item "Salt-Baked Feeder Carp" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 228000
+    sell-price 57000
+}
+
+dish "Salt-Baked Feeder Carp" {
+    savour "fish"
+    price 228000
+}
+
+recipe "salt-baked-feeder-carp" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Salt-Baked Feeder Carp" qty=1
+    difficulty 640
+    minutes 70
+    ingredient "Feeder Carp" 2
+    ingredient "Salt" 1
+    servings 3
+}
+
+item "Ham and Salt Boar Bowl" {
+    rarity "common"
+    kind "food"
+    buy-price 251000
+    sell-price 62750
+}
+
+dish "Ham and Salt Boar Bowl" {
+    savour "red-meat"
+    price 251000
+    keeps #true
+}
+
+recipe "ham-and-salt-boar-bowl" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Ham and Salt Boar Bowl" qty=1
+    difficulty 485
+    minutes 60
+    ingredient "Ham Joint" 1
+    ingredient "Ham-Loft Salt Boar" 1
+    ingredient "Flour" 1
+    servings 3
+}
+
+recipe "copper-room-tea" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Copper Room Tea" qty=1
+    difficulty 440
+    minutes 20
+    ingredient "Tea Leaf" 1
+    ingredient "Lemon Pane Honey" 1
+    ingredient "Milk" 1
+}

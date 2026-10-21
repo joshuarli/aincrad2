@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Bladder Weed. A green thread-weed floating over a pool that looks shallow enough to wade, with a hundred small bladders along its threads. The look of the pool is the whole of its bait: nothing else on the moss looks so safe.
+
+world {
+    monster "Bladder Weed" {
+        level 15
+        col-min 21800
+        col-max 22900
+        drop "Bladderwort Thread" chance=580 quantity=1
+    }
+}
+
+battle {
+    cue "bladder-weed-bubbles-rising"
+    cue "bladder-weed-bladders-swelling"
+
+    // A hundred bladders open at once under a fighter wading in, and the pool draws the breath out of him with a sound like a long sigh; he comes up with empty lungs and heavy arms, and the weed settles back to look shallow.
+    ability "bladder-weed-bladders-open" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=16 resolve=3 recovery=30
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 channel="blunt" {
+            on-hit {
+                effect "apply-status" "winded" ticks=136
+                effect "drain" gauge="stamina" amount=220
+            }
+        }
+        telegraph at=0 cue="bladder-weed-bubbles-rising" specificity=1
+        telegraph at=10 cue="bladder-weed-bladders-swelling" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Threads of weed come up round the legs of a fighter standing in the shallows and wind on, a little tighter with every step he takes to get free.
+    ability "bladder-weed-thread-wrap" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1350 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=36
+            }
+        }
+        telegraph at=0 cue="bladder-weed-bubbles-rising" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "bladder-weed-threads" slot="jaws" natural=#true {
+        weapon family="pseudopod" power=3 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "bladder-weed-bladders-open"
+        grants "bladder-weed-thread-wrap"
+    }
+
+    equipment "bladder-weed-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "blunt" 1
+        }
+    }
+
+    // Never wade a pool because it looks shallow, since the breath goes out of a fighter in the weed all at once and he fights winded after it, and a stone thrown in first stirs the bubbles that give it away.
+    species "bladder-weed" body="plant" doctrine="lurk" bulk=350 tags="plant ambusher" mirrors-monster="Bladder Weed" {
+        attribute "might" 5
+        attribute "agility" 3
+        attribute "endurance" 10
+        attribute "perception" 7
+        attribute "experience" 15
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bladder-weed-threads"
+        natural "bladder-weed-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "bladder-weed-bubbles-rising" "a string of small bubbles rising through the weed"
+    term "cue" "bladder-weed-bladders-swelling" "the hundred small bladders swelling together"
+    term "ability" "bladder-weed-bladders-open" "bladders open"
+    term "ability" "bladder-weed-thread-wrap" "thread wrap"
+    term "equipment" "bladder-weed-threads" "threads"
+    term "species" "bladder-weed" "bladder weed" plural="bladder weeds"
+}

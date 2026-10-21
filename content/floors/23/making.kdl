@@ -1,0 +1,75 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 23 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "salmon-fat-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Salmon-Fat Dressing" qty=2
+    difficulty 372
+    minutes 50
+    ingredient-of "greens" 1
+    fuel "wood" 3
+    fuel "fibre" 4
+}
+
+recipe "nettle-broth" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Nettle Broth" qty=2
+    difficulty 410
+    minutes 90
+    ingredient-of "greens" 2
+    fuel "wood" 1
+}
+
+recipe "cabbage-vinegar-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Cabbage Vinegar Antidote" qty=2
+    difficulty 440
+    minutes 65
+    ingredient "Vinegar" 1
+    ingredient-of "greens" 2
+    fuel "wood" 1
+}
+
+recipe "cedar-tip-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Cedar-Tip Tonic" qty=2
+    difficulty 480
+    minutes 70
+    ingredient-of "greens" 1
+    ingredient-of "spice" 1
+    fuel "wood" 1
+}
+
+recipe "lamp-oil-flask" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Lamp-Oil Flask" qty=2
+    difficulty 395
+    minutes 55
+    ingredient "Cooking Oil" 1
+    fuel "fibre" 3
+    part "pot" 1
+}
+
+recipe "dip-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Dip Net" qty=1
+    difficulty 400
+    minutes 60
+    fuel "fibre" 10
+}
+

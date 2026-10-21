@@ -1,0 +1,38 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 96 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "wax-hand-salve" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Wax Hand Salve" qty=2
+    difficulty 510
+    minutes 60
+    ingredient-of "sweet" 1
+    fuel "wood" 1
+}
+
+recipe "ice-house-ice-hook" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Ice-House Ice Hook" qty=1
+    difficulty 510
+    minutes 90
+    fuel "wood" 2
+    part "haft" 1
+}
+
+recipe "ice-cutting-chisel" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Ice-Cutting Chisel" qty=1
+    difficulty 510
+    minutes 90
+    fuel "wood" 2
+}
+

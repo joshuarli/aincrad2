@@ -57,7 +57,7 @@ fn makings_for_a_brewer(view: &Deliberation, content: &Content) -> Option<Act> {
     let gathered = |kind: ItemKindId| content.ingredients.iter().any(|raw| raw.item == kind && matches!(raw.from, a2_content::Origin::Forage(_)));
     let brewed = |kind: ItemKindId| content.recipes.iter().any(|recipe| recipe.craft == mixing && recipe.batch_days > 0 && recipe.ingredients.iter().any(|(need, _)| match need {
         IngredientNeed::Item(asked) => *asked == kind, IngredientNeed::AnyOf(group) => content.food_group(kind) == Some(*group) && content.sound_in(recipe.id, kind) }));
-    let worth = |entry: &a2_protocol::Graded| a2_model::reckon::graded_worth(content, entry.kind, entry.grade) * u32::from(entry.qty);
+    let worth = |entry: &a2_protocol::Graded| i64::from(a2_model::reckon::graded_worth(content, entry.kind, entry.grade)) * i64::from(entry.qty);
     let makings = view.me.larder.pantry.iter().filter(|entry| gathered(entry.kind) && brewed(entry.kind) && !on_a_shelf(entry.kind) && !super::larder::knows_harm(view, content, entry.kind) && super::wants::promised(view, entry.kind) == 0)
         .max_by_key(|entry| (worth(entry), std::cmp::Reverse(entry.kind), std::cmp::Reverse(entry.grade)))?;
     let asked = |to: a2_base::ids::PlayerId| view.commitments.iter().any(|plan| plan.proposer == view.me.id && plan.recipient == to && matches!(plan.proposal, Proposal::Exchange { .. }) && matches!(plan.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active));
@@ -82,9 +82,9 @@ fn drink_sale(view: &Deliberation, content: &Content) -> Option<Candidate> {
     let vendor = view.here.vendors.iter().map(|vendor| vendor.vendor).min()?;
     let brewed = |kind: ItemKindId| content.recipes.iter().any(|recipe| recipe.craft == mixing && recipe.batch_days > 0 && recipe.makes == a2_content::Made::Item(kind));
     let keep = u32::from(content.crafting.stock_pieces);
-    let mut kinds: Vec<(ItemKindId, u32, u32)> = Vec::new();
+    let mut kinds: Vec<(ItemKindId, u32, i64)> = Vec::new();
     for held in view.me.larder.pantry.iter().filter(|held| content.items[held.kind.index()].kind == ItemKind::Drink && brewed(held.kind)) {
-        let worth = a2_model::reckon::graded_worth(content, held.kind, held.grade) * u32::from(held.qty);
+        let worth = i64::from(a2_model::reckon::graded_worth(content, held.kind, held.grade)) * i64::from(held.qty);
         match kinds.iter_mut().find(|(kind, _, _)| *kind == held.kind) { Some(entry) => { entry.1 += u32::from(held.qty); entry.2 += worth; }, None => kinds.push((held.kind, u32::from(held.qty), worth)) }
     }
     kinds.sort_by_key(|(kind, _, worth)| (std::cmp::Reverse(*worth), *kind));
@@ -131,7 +131,7 @@ mod brewing_tests {
         let brewer_career = brewer_view.mind.career.unwrap();
         let berries = ItemKindId(u16::try_from(content.items.len()).unwrap());
         content.items.push(ItemKindDef { id: berries, name: "berries".into(), kind: ItemKind::Ingredient, rarity: ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 0, sell_price: 2, weapon_type: None, armor_slot: None });
-        content.ingredients.push(IngredientDef { item: berries, group: FoodGroup::Fruit, from: Origin::Forage(LocationId(1)) });
+        content.ingredients.push(IngredientDef { item: berries, group: Some(FoodGroup::Fruit), from: Origin::Forage(LocationId(1)) });
         content.recipes[recipe.index()].ingredients = vec![(IngredientNeed::AnyOf(FoodGroup::Fruit), 6)];
         content.angling.ask_premium = 1200;
         content.angling.cook_premium = 1500;

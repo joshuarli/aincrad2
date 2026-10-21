@@ -1,0 +1,226 @@
+// Imported from content cards.
+// The weapons and armor of floor 37: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A climber's war-pick with a haft of ledge box, the hardest wood on the floor, and a head of Holdweir steel drawn out to a beak that goes into the lime of a wall and holds; the shelf men carry one at the belt and drive it before they trust a rung.
+    item "Ledge Pick" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 38802
+        sell-price 12934
+    }
+
+    // A short hammer with a head of steel and a box haft worn thin at the grip, used to drive the iron pegs that tie off a ladder at a lip and, when no one is looking, to strike what has gone for the climber's hand.
+    item "Peg Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 39690
+        sell-price 13230
+    }
+
+    // A broad blade with a hook at the tip, as long as a forearm, kept for cutting fall bamboo to the length of a rope or a basket; the hook drags a stem down and the edge takes it at the knot.
+    item "Cane Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 40578
+        sell-price 13526
+    }
+
+    // A hand-axe with a box haft and a thin bright head, used in the clumps at the cliff foot to split the green bamboo that the kilns burn and the Haul's baskets are woven from.
+    item "Cane-Cutter's Hand-Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 362
+        buy-price 41466
+        sell-price 13822
+    }
+
+    // A bow cut from one stem of fall bamboo and strung with twisted bamboo fibre, pulled with the foot braced against a wall because there is no room in a pit for a stance; it throws light and fast and the string is changed after a wet night.
+    item "Fibre-Strung Bamboo Bow" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "bow"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 42354
+        sell-price 14118
+    }
+
+    // A staff of split bamboo as long as the man who keeps the Haul, shod at the foot with iron to sound a cracked slab and knotted at the head where the tally cords are hung; it fends a basket off the wall and a Dart Snail off a boot.
+    item "Hauler's Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 43242
+        sell-price 14414
+    }
+
+    // A harpoon with a barbed head of steel on a haft of box, for the sucker that clings to the crust under the South Fall and for the barbel in the mouth of the Sump; the line is of bast and the head comes off the haft when it is set.
+    item "Tufa Fish-Harpoon" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "harpoon"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 44130
+        sell-price 14710
+    }
+
+    // The hooked thumb-bone of the mother of the roost, as long as a forearm and black with guano, mounted on a haft of ledge box and bound at the grip with her own wing-skin; it goes into a wall where a pick would glance and holds the weight of a man.
+    item "Roost Mother's Hook Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 380
+        buy-price 0
+        sell-price 74000
+    }
+
+    // Bracers plaited of the old rope the vine took into itself, sound after thirty years, and bound over a lining of its bast; they hold a grip on a wet line and turn a blow along the plait.
+    item "Rope-Wound Hauler's Bracers" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 48000
+    }
+
+    // Bracers of muntjac leather limed in shell lime, tanned in the bark of the camphor and laced up the forearm with duck sinew, white as the lip stones; a climber is seen in them at a lip at dusk, which is why they are worn.
+    item "Limed Muntjac Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 135003
+        sell-price 45001
+    }
+
+    // Leggings of muntjac and duck leather tanned in camphor bark until they smell of it for a year, wrapped at the shin in strips against the lichen of the slabs and bound at the knee with a thong, to keep a crack from the skin of a kneeling man.
+    item "Camphor-Tanned Leggings" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 148506
+        sell-price 49502
+    }
+
+}
+
+battle {
+    equipment "ledge-pick" slot="main-hand" integrity=364 encumbrance=6 tags="able-to-parry" mirrors-item="Ledge Pick" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=210 reach=0 hands=1 block=7
+    }
+
+    equipment "peg-hammer" slot="main-hand" integrity=366 encumbrance=8 tags="able-to-parry" mirrors-item="Peg Hammer" {
+        weapon family="hammer" power=31 channel="blunt" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "cane-knife" slot="main-hand" integrity=352 encumbrance=4 mirrors-item="Cane Knife" {
+        weapon family="billhook" power=30 channel="slash" penetration=170 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "canecutters-hand-axe" slot="main-hand" integrity=362 encumbrance=5 tags="able-to-parry" mirrors-item="Cane-Cutter's Hand-Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "fibre-strung-bamboo-bow" slot="main-hand" integrity=350 encumbrance=6 mirrors-item="Fibre-Strung Bamboo Bow" {
+        weapon family="bow" power=33 channel="pierce" penetration=180 reach=1 hands=2 block=5
+    }
+
+    equipment "haulers-staff" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Hauler's Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "tufa-fish-harpoon" slot="main-hand" integrity=358 encumbrance=6 mirrors-item="Tufa Fish-Harpoon" {
+        weapon family="harpoon" power=32 channel="pierce" penetration=150 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "roost-mothers-hook-pick" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Roost Mother's Hook Pick" {
+        weapon family="war-pick" power=33 channel="pierce" penetration=250 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "rope-wound-haulers-bracers" slot="arms" integrity=440 encumbrance=6 mirrors-item="Rope-Wound Hauler's Bracers" {
+        armor layer=1 {
+            covers "arm" 840
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "limed-muntjac-bracers" slot="arms" integrity=400 encumbrance=4 mirrors-item="Limed Muntjac Bracers" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "camphor-tanned-leggings" slot="legs" integrity=396 encumbrance=5 mirrors-item="Camphor-Tanned Leggings" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "ledge-pick" "Ledge Pick"
+    term "equipment" "peg-hammer" "Peg Hammer"
+    term "equipment" "cane-knife" "Cane Knife"
+    term "equipment" "canecutters-hand-axe" "Cane-Cutter's Hand-Axe"
+    term "equipment" "fibre-strung-bamboo-bow" "Fibre-Strung Bamboo Bow"
+    term "equipment" "haulers-staff" "Hauler's Staff"
+    term "equipment" "tufa-fish-harpoon" "Tufa Fish-Harpoon"
+    term "equipment" "roost-mothers-hook-pick" "Roost Mother's Hook Pick"
+    term "equipment" "rope-wound-haulers-bracers" "Rope-Wound Hauler's Bracers"
+    term "equipment" "limed-muntjac-bracers" "Limed Muntjac Bracers"
+    term "equipment" "camphor-tanned-leggings" "Camphor-Tanned Leggings"
+}

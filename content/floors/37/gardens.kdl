@@ -1,0 +1,135 @@
+pack "world"
+
+plot "The Terrace House" {
+    dwelling "The Terrace House"
+    area 4
+    soil "loam"
+}
+
+plot "The Shelf Hall" {
+    dwelling "The Shelf Hall"
+    area 3
+    soil "loam"
+}
+
+plot "Farrim allotment 1" {
+    location "Farrim"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Farrim allotment 2" {
+    location "Farrim"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Farrim allotment 3" {
+    location "Farrim"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+plot "Pitless allotment 1" {
+    location "Pitless"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Pitless allotment 2" {
+    location "Pitless"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+plot "Pitless allotment 3" {
+    location "Pitless"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+item "Taro Corms" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Loquat Grafts" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+item "Pomelo Grafts" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+item "Slope Loquat" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7
+    sell-price 1
+}
+
+ingredient "Slope Loquat" {
+    group "fruit"
+    from how="garden"
+}
+
+item "Slope Pomelo" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 8
+    sell-price 1
+}
+
+ingredient "Slope Pomelo" {
+    group "fruit"
+    from how="garden"
+}
+
+crop "Bench Taro" {
+    seed "Taro Corms"
+    days 90
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=800
+    thirst 3
+    blight 6
+    stray "Spray Arum" chance=120
+}
+
+crop "Slope Loquat" {
+    seed "Loquat Grafts"
+    days 120
+    yield 3
+    season "winter" yield=1000
+    season "spring" yield=900
+    season "autumn" yield=500
+    hardy #true
+    thirst 4
+    blight 6
+}
+
+crop "Slope Pomelo" {
+    seed "Pomelo Grafts"
+    days 150
+    yield 2
+    season "spring" yield=500
+    season "summer" yield=800
+    season "autumn" yield=1000
+    thirst 4
+    blight 8
+}

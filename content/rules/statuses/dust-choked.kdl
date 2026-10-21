@@ -1,0 +1,16 @@
+// Imported from content cards.
+// A state a pack of cards brought: coughing and blinking through the dust.
+
+battle {
+    status "dust-choked" tags="dust" {
+        duration 140
+        modifier stat="accuracy" kind="permille" amount=-150 category="dust"
+        modifier stat="perception" kind="permille" amount=-300 category="dust"
+        modifier stat="wind" kind="permille" amount=-300 category="dust"
+        modifier stat="rate" kind="permille" amount=-80 category="dust"
+    }
+}
+
+text {
+    term "status" "dust-choked" "coughing and blinking through the dust"
+}

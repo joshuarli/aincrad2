@@ -1,0 +1,89 @@
+pack "world"
+
+// Imported from content cards.
+
+// The horseshoe of cropped grass on the high ground round the bowl, springy underfoot and tilted a little inward, ringing hollow wherever puffins have undercut it and furred with Ledge Thrift where the sheep have not been. Its inner edge is the lip of the Wall, where the upper ledges are white with the fulmars' oil, and the skuas nest on the flat's far end.
+location "The Turf" {
+    kind "field"
+    safe #false
+    level-min 90
+    level-max 91
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Turf"
+}
+
+// The floor of the bowl, grey shingle and fallen block greased with the Wall's runoff, dim and still, with the Foot Pools at its west end and the three Stacks standing out of it in a line toward the Notch. The lower faces of the Wall are white with the guillemots' rows, and on the shelf of bare rock at the foot of the third spire nothing grows.
+location "The Foot Shingle" {
+    kind "field"
+    safe #false
+    level-min 90
+    level-max 91
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Foot Shingle"
+}
+
+// The top of the First Stack, where the last stair comes out on white stone slick with oil to the lip, under the roof that hangs low over the Third Stack's needle. It is a narrow shelf, and a fulmar the size of a ram sits on it on one egg.
+location "The Landing" {
+    kind "boss"
+    safe #false
+    level-min 91
+    level-max 91
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-81-route-0" {
+    from "Ropehead"
+    to "The Turf"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-81-route-1" {
+    from "The Foot Shingle"
+    to "The Turf"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-81-route-2" {
+    from "Ropehead"
+    to "The Foot Shingle"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-81-labyrinth-door" {
+    from "The Foot Shingle"
+    to "The Low Hall"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Turf" {
+    group "Turf Puffin" count=3 weight=26
+    group "Turf Puffin" count=4 weight=13
+    group "Ledge Fulmar" count=3 weight=23
+    group "Ledge Fulmar" count=4 weight=11
+    group "Stack Skua" count=1 weight=25
+}
+
+encounter-table "The Foot Shingle" {
+    group "Wall Guillemot" count=3 weight=23
+    group "Wall Guillemot" count=4 weight=11
+    group "Stack Gannet" count=1 weight=35
+    group "Stack Skua" count=1 weight=30
+}
+

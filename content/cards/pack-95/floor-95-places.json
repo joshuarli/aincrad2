@@ -1,0 +1,265 @@
+{
+  "part": "floor-95-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "the-stack",
+      "name": "The Dampers",
+      "floor": 95,
+      "labyrinth": "the-stack",
+      "order": 1,
+      "level_min": 97,
+      "level_max": 98,
+      "stair_difficulty": 600,
+      "barred_by": "the-pot-bound-nepent",
+      "describe": "A round hall around the Stack's foot, with a ring of iron slides on rods in the wall. All but one damper rod is pushed home and furred with rust; the bright one stands drawn a hand's breadth.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "chests": [],
+      "holds": "The stair rises beside the one damper rod that stands drawn and bright at the grip."
+    },
+    {
+      "card": "level",
+      "id": "the-sweating-flight",
+      "name": "The Sweating Flight",
+      "floor": 95,
+      "labyrinth": "the-stack",
+      "order": 2,
+      "level_min": 97,
+      "level_max": 98,
+      "stair_difficulty": 640,
+      "barred_by": null,
+      "describe": "A steep stair inside the brick shell, where damp from the pit condenses on the walls. Small panes at each landing look into the flue; the clear one is on the side of the dry warm draw.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "chests": [],
+      "holds": "Take the landing with a clear pane into the flue; the other panes are fogged and their flights turn back."
+    },
+    {
+      "card": "level",
+      "id": "the-cold-stage",
+      "name": "The Cold Stage",
+      "floor": 95,
+      "labyrinth": "the-stack",
+      "order": 3,
+      "level_min": 97,
+      "level_max": 98,
+      "stair_difficulty": 680,
+      "barred_by": null,
+      "describe": "The Stack opens above the roof ridge into the cold under the ice house, where frost rims the iron racks and straw covers the landing. Four doors stand around it; only one spy-pane shows grey light.",
+      "ground": [
+        "heights",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "rack-kobold",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "Go through the iron door whose spy-pane shows grey light; it opens to the Glass Gallery."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-box-walks",
+      "ground": [
+        "open"
+      ],
+      "note": "The clipped box and close-cut turf are bare of bloom. The paths are level and clear, and nothing on this ground fights."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-long-range",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "note": "Brick paths run between the beds and staging benches, while the sash bars and the glass overhead put the ranks in narrow lanes."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-glass-end",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "note": "The narrow sill follows the glass gable above the Straw Walk. The vent's cold draught crosses the ground under the Seed Pane."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-straw-walk",
+      "ground": [
+        "open"
+      ],
+      "note": "Short turf and loose straw give underfoot between the gable and the clipped box hedges."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-water-house",
+      "ground": [
+        "narrow",
+        "deep-water"
+      ],
+      "note": "The Lily Tank fills the centre of the glass house, leaving a narrow dry margin along the brick wall."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-palm-court",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "note": "The iron grating rings the drain tub beneath the lantern, while hanging pitchers cover the floor from above."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-stove-house",
+      "ground": [
+        "narrow"
+      ],
+      "note": "The brick bench follows the main flue across the stokehold, with the warm grate beneath it and the pit mouth at the centre."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-forcing-dark",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "note": "The cellar has no windows; a low hatch and the stacked spare lights leave little room to stand or turn."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-dead-cistern",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "note": "The dry brick tank is low and enclosed, with lead lining and narrow seams where the mice shelter."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 95,
+      "of": [
+        {
+          "creature": "pane-bee",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "aphid-shepherd",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "orchid-mantis",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "putty-termite",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "the-pot-bound-nepent",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "the-marked-queen",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "rack-kobold",
+          "kinds": [
+            "humanoid"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "louvre-propolis-sting-salve",
+      "name": "Louvre Propolis Salve",
+      "floor": 95,
+      "rarity": "common",
+      "kind": "salve",
+      "describe": "Propolis scraped from the louvre hinges and spread on a sting.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "sting",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 310000,
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 25,
+        "makes_qty": 1,
+        "ingredients": [
+          {
+            "id": "louvre-propolis",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [],
+        "parts": []
+      },
+      "sold_by": []
+    },
+    {
+      "card": "remedy",
+      "id": "honey-burn-salve",
+      "name": "Honey on a Burn",
+      "floor": 95,
+      "rarity": "common",
+      "kind": "poultice",
+      "describe": "Honey spread on a burn.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "burn",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 340000,
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 25,
+        "makes_qty": 1,
+        "ingredients": [
+          {
+            "id": "lemon-pane-honey",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [],
+        "parts": []
+      },
+      "sold_by": []
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+// Imported from content cards.
+// Corn Buzzard. A broad brown buzzard that has followed the plough so long it has lost the stoop. It comes down the furrow on foot with its wings half open, slow and heavy, and the hooked beak that tears worms out of the clay tears whatever else it reaches.
+
+world {
+    monster "Corn Buzzard" {
+        level 17
+        col-min 23400
+        col-max 24500
+        drop "Buzzard Quill" chance=550 quantity=1
+        drop "Buzzard Beak" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "corn-buzzard-wings-half-open"
+    cue "corn-buzzard-head-drawing-back"
+    cue "corn-buzzard-beak-gaping"
+    cue "corn-buzzard-stride-lengthening"
+
+    // The head draws back along the line of the neck and drives forward with the beak open, and the hook drags a strip out of whatever it lands on.
+    ability "corn-buzzard-furrow-tear" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=38
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2600 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=144
+            }
+        }
+        telegraph at=0 cue="corn-buzzard-wings-half-open" specificity=1
+        telegraph at=14 cue="corn-buzzard-head-drawing-back" specificity=2
+        telegraph at=22 cue="corn-buzzard-beak-gaping" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A long heavy stride and a buffet of the half-opened wing, a slow blow that jars the fighter it lands on more than it cuts him.
+    ability "corn-buzzard-furrow-stride" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1350 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=150
+            }
+        }
+        telegraph at=0 cue="corn-buzzard-stride-lengthening" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "corn-buzzard-beak" slot="jaws" natural=#true {
+        weapon family="pecking-beak" power=5 channel="slash" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "corn-buzzard-furrow-tear"
+        grants "corn-buzzard-furrow-stride"
+    }
+
+    equipment "corn-buzzard-talons" slot="natural" natural=#true {
+        weapon family="raptor-talon" power=3 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "corn-buzzard-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // Do not watch the sky: it is on the ground, and it is slow. The head draws back and the beak gapes before every tear, so be out of the line of the neck then, and break the head, the one part of it worth breaking.
+    species "corn-buzzard" body="bird" doctrine="herd" bulk=240 tags="bird bruiser" mirrors-monster="Corn Buzzard" {
+        attribute "might" 12
+        attribute "agility" 8
+        attribute "endurance" 13
+        attribute "perception" 11
+        attribute "experience" 17
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "corn-buzzard-beak"
+        natural "corn-buzzard-talons"
+        natural "corn-buzzard-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "corn-buzzard-wings-half-open" "the wings held half open as the bird stops"
+    term "cue" "corn-buzzard-head-drawing-back" "the head drawing back along the line of the neck"
+    term "cue" "corn-buzzard-beak-gaping" "the hooked beak gaping wide"
+    term "cue" "corn-buzzard-stride-lengthening" "the stride lengthening as the wings come up"
+    term "ability" "corn-buzzard-furrow-tear" "furrow tear"
+    term "ability" "corn-buzzard-furrow-stride" "furrow stride"
+    term "equipment" "corn-buzzard-beak" "hooked beak"
+    term "equipment" "corn-buzzard-talons" "talons"
+    term "species" "corn-buzzard" "corn buzzard" plural="corn buzzards"
+}

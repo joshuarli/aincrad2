@@ -1,0 +1,807 @@
+world {
+    material "Sow Hide" {
+        stock "hide"
+        worth 50
+    }
+
+    material "Badger Pelt" {
+        stock "hide"
+        worth 52
+    }
+
+    material "Otter Fur" {
+        stock "hide"
+        worth 54
+    }
+
+    material "Hornet Paper" {
+        stock "fibre"
+        worth 56
+    }
+
+    material "Hedge Silk" {
+        stock "fibre"
+        worth 58
+    }
+
+    material "Moth Down" {
+        stock "fibre"
+        worth 60
+    }
+
+    material "Bat Skin" {
+        stock "hide"
+        worth 62
+    }
+
+    material "Lane Cur Pelt" {
+        stock "hide"
+        worth 64
+    }
+
+    material "Binding Rod" {
+        stock "wood"
+        worth 66
+    }
+
+    material "Elm Spoke" {
+        stock "wood"
+        worth 68
+    }
+
+    material "Window Paper" {
+        stock "fibre"
+        worth 70
+    }
+
+    material "Sow Tusk" {
+        stock "bone"
+        worth 92
+    }
+
+    material "Sett Claw" {
+        stock "bone"
+        worth 96
+    }
+
+    material "Marten Brush" {
+        stock "fibre"
+        worth 98
+    }
+
+    material "Weaver Fang" {
+        stock "bone"
+        worth 100
+    }
+
+    material "Cur Sinew" {
+        stock "fibre"
+        worth 104
+    }
+
+    material "Worn Billhook Blade" {
+        stock "metal"
+        worth 150
+    }
+
+    material "Cart Pin" {
+        stock "metal"
+        worth 140
+    }
+
+    material "Rubble Tusk" {
+        stock "bone"
+        worth 112
+    }
+
+    material "Olive Root" {
+        stock "wood"
+        worth 108
+    }
+
+    key "Deepsett Badger's Right Foreclaw" {
+        from how="boss-part" id="The Deepsett Badger"
+        harvest part="right-digger" state="broken"
+        chance 1000
+    }
+
+    key "Hall Hob's Billhook" {
+        from how="boss-part" id="The Hall Hob"
+        harvest part="right-hand" state="broken"
+        chance 1000
+    }
+
+    key "Hedger Hob's Laying Hook" {
+        from how="drop" id="Hedger Hob"
+        harvest part="right-hand" state="broken"
+        chance 300
+    }
+
+    key "Winter Otter Pelt" {
+        from how="drop" id="Ditch Otter"
+        harvest part="head" state="intact"
+        chance 120
+    }
+
+    item "Eel Skin Strip" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Eel Skin Strip" {
+        from how="fish" id="Sedley's Leat"
+        chance 1000
+    }
+
+    item "Friday Carp Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Friday Carp Scale" {
+        from how="fish" id="Corbet's Moat"
+        chance 1000
+    }
+
+    item "Old Perry Wand" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Old Perry Wand" {
+        from how="chest" id="orchard-perry-fork"
+        chance 1000
+    }
+
+    item "Hoskin's Syrup Vinegar" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Hoskin's Syrup Vinegar" {
+        from how="chest" id="hoskins-cellar-oldest-cask"
+        chance 1000
+    }
+
+    item "Hedge Slasher" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hedge-slasher" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Hedge Slasher" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "wood" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Ground to a Sliver"
+    }
+
+    item "Hedge Cutlass" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hedge-cutlass" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Hedge Cutlass" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "bone" 107
+        part "grip" 1
+        in-book "Ground to a Sliver"
+    }
+
+    item "Alder Hide Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 25
+        durability 430
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-alder-hide-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Alder Hide Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Alder and Hemp"
+    }
+
+    item "Hemp Quilt Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 15
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hemp-quilt-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Hemp Quilt Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Alder and Hemp"
+    }
+
+    item "Tusk-Pointed Spear" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "spear"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tusk-pointed-spear" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Tusk-Pointed Spear" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 880
+        fuel "metal" 118
+        part "haft" 1
+        part "grip" 1
+        in-book "Ground to a Sliver"
+    }
+
+    item "Olive-Hafted Billhook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-olive-hafted-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Olive-Hafted Billhook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "wood" 214
+        part "grip" 1
+        in-book "Ground to a Sliver"
+    }
+
+    item "Shuttered Lane Lantern" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Shuttered Lane Lantern" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-shuttered-lane-lantern" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Shuttered Lane Lantern" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 823
+        fuel "metal" 118
+        part "fittings" 1
+        in-book "Ground to a Sliver"
+    }
+
+    item "Marten-Brush Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 23
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-marten-brush-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Marten-Brush Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Alder and Hemp"
+    }
+
+    item "Silk-Lined Gloves" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 23
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-silk-lined-gloves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Silk-Lined Gloves" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 823
+        fuel "fibre" 353
+        part "fittings" 1
+        in-book "Alder and Hemp"
+    }
+
+    item "Hemp Rag Rug" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Hemp Rag Rug" {
+        kind "rug"
+        comfort 2
+    }
+
+    recipe "make-hemp-rag-rug" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Hemp Rag Rug" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 823
+        fuel "hide" 118
+        part "fittings" 1
+        in-book "Alder and Hemp"
+    }
+
+    item "Elm Board Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Elm Board Table" {
+        kind "table"
+        comfort 1
+    }
+
+    recipe "make-elm-board-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Elm Board Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Elm and Ash"
+    }
+
+    item "Hedge Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Hedge Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-hedge-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Hedge Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Elm and Ash"
+    }
+
+    item "Corbet's Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Corbet's Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "Sedley's Eel"
+        opens "Friday Carp"
+    }
+
+    recipe "make-corbets-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Corbet's Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Old Perry Wand" 1
+        in-book "Elm and Ash"
+    }
+
+    item "Sett-Claw Billhook" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-sett-claw-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Sett-Claw Billhook" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Deepsett Badger's Right Foreclaw" 1
+        in-book "The Sett and the Bank"
+    }
+
+    item "Eel-Bound Flail" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "flail"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-eel-bound-flail" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Eel-Bound Flail" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Eel Skin Strip" 1
+        in-book "The Sett and the Bank"
+    }
+
+    item "Winter Otter Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 37
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-winter-otter-mantle" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Winter Otter Mantle" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Winter Otter Pelt" 1
+        in-book "A Winter Collar"
+    }
+
+    item "Scale Vambraces" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 25
+        durability 430
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-scale-vambraces" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Scale Vambraces" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 823
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Friday Carp Scale" 1
+        in-book "A Winter Collar"
+    }
+
+    item "Tally Irons" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Tally Irons" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-tally-irons" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Tally Irons" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 107
+        part "fittings" 1
+        in-book "The Tally Irons"
+    }
+
+    item "Old Vinegar Rag" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Old Vinegar Rag" {
+        kind "antidote"
+        potency 1500
+    }
+
+    recipe "old-vinegar-rag" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Old Vinegar Rag" qty=3
+        difficulty 840
+        minutes 90
+        key "Hoskin's Syrup Vinegar" 1
+        ingredient "Vinegar" 2
+        ingredient-of "greens" 2
+        in-book "Cider and Verjuice"
+    }
+
+    item "Gateless Billhook" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-gateless-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Gateless Billhook" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "wood" 215
+        part "grip" 1
+        key "Hall Hob's Billhook" 1
+        key "Hedger Hob's Laying Hook" 1
+        in-book "The Keeping of the Hall"
+    }
+
+    recipe "shape-pollard-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Elm and Ash"
+    }
+
+    recipe "fit-ground-billhook-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Ground to a Sliver"
+    }
+}
+
+battle {
+    item "old-vinegar-rag" ability="drink-antidote" mirrors-item="Old Vinegar Rag"
+
+    equipment "hedge-slasher" slot="main-hand" integrity=358 encumbrance=9 tags="able-to-parry" mirrors-item="Hedge Slasher" {
+        weapon family="halberd" power=32 channel="slash" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "hedge-cutlass" slot="main-hand" integrity=352 encumbrance=5 tags="able-to-parry" mirrors-item="Hedge Cutlass" {
+        weapon family="curved-sword" power=30 channel="slash" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "alder-hide-jerkin" slot="torso" integrity=430 encumbrance=6 mirrors-item="Alder Hide Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 7
+            protection "pierce" 6
+            protection "blunt" 6
+        }
+    }
+
+    equipment "hemp-quilt-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Hemp Quilt Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 6
+        }
+    }
+
+    equipment "tusk-pointed-spear" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Tusk-Pointed Spear" {
+        weapon family="spear" power=32 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "olive-hafted-billhook" slot="main-hand" integrity=372 encumbrance=4 mirrors-item="Olive-Hafted Billhook" {
+        weapon family="billhook" power=31 channel="slash" penetration=180 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "marten-brush-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Marten-Brush Cap" {
+        armor layer=1 {
+            covers "head" 820
+            protection "slash" 7
+            protection "pierce" 6
+            protection "blunt" 7
+            protection "fire" 1
+        }
+    }
+
+    equipment "silk-lined-gloves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Silk-Lined Gloves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 7
+            protection "pierce" 6
+            protection "blunt" 6
+        }
+    }
+
+    equipment "sett-claw-billhook" slot="main-hand" integrity=360 encumbrance=4 mirrors-item="Sett-Claw Billhook" {
+        weapon family="billhook" power=34 channel="slash" penetration=230 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "eel-bound-flail" slot="main-hand" integrity=360 encumbrance=8 tags="able-to-parry" mirrors-item="Eel-Bound Flail" {
+        weapon family="flail" power=34 channel="blunt" penetration=200 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "winter-otter-mantle" slot="torso" integrity=440 encumbrance=8 mirrors-item="Winter Otter Mantle" {
+        armor layer=2 {
+            covers "torso" 760
+            covers "arm" 380
+            protection "slash" 10
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "scale-vambraces" slot="arms" integrity=430 encumbrance=5 mirrors-item="Scale Vambraces" {
+        armor layer=2 {
+            covers "arm" 780
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 7
+        }
+    }
+
+    equipment "gateless-billhook" slot="main-hand" integrity=380 encumbrance=5 mirrors-item="Gateless Billhook" {
+        weapon family="billhook" power=37 channel="slash" penetration=290 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=5
+    }
+}
+
+text {
+    term "equipment" "hedge-slasher" "Hedge Slasher"
+    term "equipment" "hedge-cutlass" "Hedge Cutlass"
+    term "equipment" "alder-hide-jerkin" "Alder Hide Jerkin"
+    term "equipment" "hemp-quilt-cap" "Hemp Quilt Cap"
+    term "equipment" "tusk-pointed-spear" "Tusk-Pointed Spear"
+    term "equipment" "olive-hafted-billhook" "Olive-Hafted Billhook"
+    term "equipment" "marten-brush-cap" "Marten-Brush Cap"
+    term "equipment" "silk-lined-gloves" "Silk-Lined Gloves"
+    term "equipment" "sett-claw-billhook" "Sett-Claw Billhook"
+    term "equipment" "eel-bound-flail" "Eel-Bound Flail"
+    term "equipment" "winter-otter-mantle" "Winter Otter Mantle"
+    term "equipment" "scale-vambraces" "Scale Vambraces"
+    term "equipment" "gateless-billhook" "Gateless Billhook"
+}

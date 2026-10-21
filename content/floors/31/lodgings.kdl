@@ -1,0 +1,157 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 31 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Kneeler Shed Room" {
+    location "Farbank"
+    rung "let-room"
+    rent-weekly 30400
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room cut off the end of the shed behind the Ferry Office where the day's kneelers are stacked to drain, with a stove of willow charcoal at the foot of the bunks and the green smell of live moss in the planks."
+    drawback "The kneelers are carried in at dusk from the boats, and the shed door bangs for an hour with the crews."
+}
+
+dwelling "Stake Rack Room" {
+    location "Farbank"
+    rung "let-room"
+    rent-weekly 38700
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A room at the end of the long shed where the spare stakes and the crews' willow poles are racked, with the new redpeel in lengths along one wall and a bench under the window where a pole is shaved to its weight."
+    drawback "The poles are carried out before first light, and the racks ring with every one that is drawn."
+}
+
+dwelling "Lamp Oil Room" {
+    location "Farbank"
+    rung "let-room"
+    rent-weekly 49500
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A plank room over the press where the whitefish oil of the Risings is run off for the lamps of the town, with a window cut toward the Back Channel and a lamp to each of three bunks."
+    drawback "The press is worked by day and the oil smell comes up through the floor into everything the lodger owns."
+}
+
+dwelling "Rope Walk Room" {
+    location "Farbank"
+    rung "let-room"
+    rent-weekly 61000
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "The long room beside the walk where the willow-bast ropes of the crossings are twisted, with a bench the length of the wall for the strands and three bunks at the dry end, out of the way of the coils."
+    drawback "The new ropes are laid out to dry on the floor in the week of the shift, and the lodgers step over them."
+}
+
+dwelling "First Stake House" {
+    location "Farbank"
+    rung "lease"
+    rent-weekly 289000
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of the crew that keeps the first of the six stakes, built of drift posts and grey-plastered wattle with a sod roof, a kitchen with a stone trough for charcoal, a cellar cut into the slate below the hearth and a bench against the sheltered wall for mending lines."
+    drawback "The crew's line is hung at first light from the stake nearest the door, and whoever sleeps in the house wakes to the creak of it."
+}
+
+dwelling "Net Loft House" {
+    location "Farbank"
+    rung "lease"
+    rent-weekly 318000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A two-storey house of the netmakers on the street of the shelf, with a shutter at the front that opens for the sale of cord and bast net, a rack across the loft where the nets are hung to dry and a larder for the fish the nets bring in."
+    drawback "The nets are hung out in the damp weeks and the loft is hung from end to end with wet bast."
+}
+
+dwelling "Skid Loft Room" {
+    location "Overbar"
+    rung "let-room"
+    rent-weekly 29600
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A loft built into the forward end of a hut on its skids, with a ladder up from the working floor and a hatch for the heat of the charcoal trough below, under a roof of redpeel bark laid in overlapping courses."
+    drawback "The hut is hauled a few paces whenever the apron shifts, and the loft tilts on the move."
+}
+
+dwelling "Sun Floor Room" {
+    location "Overbar"
+    rung "let-room"
+    rent-weekly 36400
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A bunk-room at the edge of the sun-floor where the redpeel is stacked to dry, with a shutter on the apron and the rim of the floor above, and the logs ticking in the heat of the afternoon."
+    drawback "The logs are turned at first light, and the shutter does not keep out the sound of it."
+}
+
+dwelling "Axe Bench Room" {
+    location "Overbar"
+    rung "let-room"
+    rent-weekly 45800
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room off the end of the sorting bar where the salvagers' hand-axes are ground, with a bench along the wall worn by the whetstone and three bunks at the far end under the dry bark of the roof."
+    drawback "The stone rings from before light, and the sparks have scorched the end of every bunk."
+}
+
+dwelling "Chop Mark Room" {
+    location "Overbar"
+    rung "let-room"
+    rent-weekly 53900
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A room in the family hut at the head of the camp, built around the one post that has the chop-marks of every salvager who claimed a log cut into it, with a window toward the threads coming over the rim."
+    drawback "The threads fall in the window all night, and the family is up before light to sort what they brought down."
+}
+
+dwelling "Raft Master's House" {
+    location "Overbar"
+    rung "lease"
+    rent-weekly 262000
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of the man who lashes the rafts for Farbank, on two peeled skids with a kitchen at the end, a cellar sunk in the gravel below the floor and a bench against the wall for splicing the lashings."
+    drawback "A raft leaves on every good morning and the whole house is up to see it down the braid."
+}
+
+dwelling "Bark Rack House" {
+    location "Overbar"
+    rung "lease"
+    rent-weekly 228000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A low house at the edge of the camp where the bark of the dried redpeel is peeled off and kept, with a kitchen, a larder against the north wall and a rack of lath the length of the roof on which the bark is hung."
+    drawback "The bark curls and rattles in the rack in any wind, and the dust of it is in every blanket."
+}
+

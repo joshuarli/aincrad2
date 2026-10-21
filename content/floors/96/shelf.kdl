@@ -1,0 +1,30 @@
+// Imported from content cards.
+
+world {
+    item "Wax Hand Salve" {
+        rarity "common"
+        kind "consumable"
+        buy-price 250000
+        sell-price 62500
+    }
+
+    remedy "Wax Hand Salve" {
+        kind "salve"
+        condition "salved"
+    }
+
+    item "Ice-House Ice Hook" {
+        rarity "common"
+        kind "tool"
+        buy-price 260000
+        sell-price 65000
+    }
+
+    item "Ice-Cutting Chisel" {
+        rarity "common"
+        kind "tool"
+        buy-price 280000
+        sell-price 70000
+    }
+
+}

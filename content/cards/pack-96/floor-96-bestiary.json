@@ -1,0 +1,1191 @@
+{
+  "part": "floor-96-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "mail-hound",
+      "name": "Mail Hound",
+      "plural": "Mail Hounds",
+      "floor": 96,
+      "zones": [
+        "armourers-butts"
+      ],
+      "level": 98,
+      "role": "guardian",
+      "body": "quadruped",
+      "bulk": 900,
+      "attributes": {
+        "might": 14,
+        "agility": 7,
+        "endurance": 17,
+        "perception": 12,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "mail-hound-jaws",
+          "name": "jaws",
+          "type": "mastiff-jaws",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "mail-hound-open-throat",
+        "mail-hound-cover-pair"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 450,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Keeps the Rack Hall door with its mate; covers the other hound after a lunge and does not leave the threshold."
+      },
+      "group_min": 2,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "body",
+          "drop": "mail-hound-s-coat-ring",
+          "disables": []
+        }
+      ],
+      "drops": [],
+      "col_min": 1150006,
+      "col_max": 1269224,
+      "world": {
+        "hp": 4752,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A deerhound-sized guard in rings fitted from its ears to its hocks, the leather grown into its coat. Edged blows glance from the mail; when it lunges the rings part under its throat for a moment.",
+      "tell": "Blunt blows dent the rings, and the open throat under the jaw is the gap for a point; when one hound lunges, its mate closes beside it.",
+      "verbs": [
+        "lunged at",
+        "closed beside",
+        "bit at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "rack-kobold",
+      "name": "Rack Kobold",
+      "plural": "Rack Kobolds",
+      "floor": 96,
+      "zones": [
+        "rack-walk",
+        "the-doors"
+      ],
+      "level": 98,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 420,
+      "attributes": {
+        "might": 10,
+        "agility": 15,
+        "endurance": 11,
+        "perception": 14,
+        "will": 10,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "rack-kobold-crook",
+          "name": "hooked pole",
+          "type": "fold-crook",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 3,
+          "penetration": 50
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "rack-kobold-knock-free",
+        "rack-kobold-rack-the-blade"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hooks a weapon from its owner's hand and puts it in a nearby rack slot; without a rack in reach it keeps the weapon at its feet."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": "rack-kobold-s-hook",
+          "disables": []
+        }
+      ],
+      "drops": [],
+      "col_min": 1150006,
+      "col_max": 1269224,
+      "world": {
+        "hp": 4704,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small kobold in a leather apron with a long hooked pole. It keeps the armoury's racks in order, each dropped blade moved to the nearest slot cut for its kind.",
+      "tell": "Watch the pole hand: the hook knocks a weapon free, and a nearby rack is where it goes; strike the rack to bring its contents down.",
+      "verbs": [
+        "hooked at",
+        "knocked free",
+        "racked away"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "mail-hound-open-throat",
+      "name": "open throat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 1,
+      "startup": 15,
+      "active": 2,
+      "recovery": 27,
+      "stamina": 13,
+      "cooldown": 100,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "mail-hound-throat-open",
+          "looks_like": "the rings part under the throat",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit under the throat of",
+        "drove its teeth into",
+        "caught at the throat of"
+      ],
+      "description": "The hound's lunge opens the coat beneath its throat, and it drives its teeth into the exposed gap."
+    },
+    {
+      "card": "move",
+      "id": "mail-hound-cover-pair",
+      "name": "cover its mate",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1350,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 11,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 80
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "mail-hound-mate-closing",
+          "looks_like": "the second hound closing beside its mate",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shouldered into",
+        "closed against",
+        "drove back"
+      ],
+      "description": "Its mate has lunged, and the other hound steps across the open throat and drives the nearest fighter away."
+    },
+    {
+      "card": "move",
+      "id": "rack-kobold-knock-free",
+      "name": "knock free",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 13,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "disarmed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rack-kobold-hook-drawn",
+          "looks_like": "the hooked pole drawn across the body",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "knocked free",
+        "hooked away",
+        "struck the hand of"
+      ],
+      "description": "The kobold catches a held weapon with the crook and knocks it out of the fighter's hand."
+    },
+    {
+      "card": "move",
+      "id": "rack-kobold-rack-the-blade",
+      "name": "rack the blade",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 1,
+      "startup": 11,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 9,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rack-kobold-pole-across-reach",
+          "looks_like": "the pole held across the distance to the rack",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "racked away",
+        "hooked toward the slot",
+        "snapped into the rack"
+      ],
+      "description": "The pole takes the loose weapon and lifts it into the nearest slot cut for its kind."
+    },
+    {
+      "card": "body-plan",
+      "id": "straw-bear",
+      "name": "Straw Bear",
+      "parts": [
+        {
+          "id": "body",
+          "parent": null,
+          "weight": 45,
+          "integrity": 180,
+          "tags": [
+            "vital",
+            "torso"
+          ],
+          "vital_share": 1000,
+          "severable": false
+        },
+        {
+          "id": "head",
+          "parent": "body",
+          "weight": 10,
+          "integrity": 55,
+          "tags": [
+            "vital",
+            "head",
+            "sense"
+          ],
+          "vital_share": 800,
+          "severable": false
+        },
+        {
+          "id": "left-foreleg",
+          "parent": "body",
+          "weight": 8,
+          "integrity": 60,
+          "tags": [
+            "limb",
+            "leg"
+          ],
+          "vital_share": 400,
+          "severable": true
+        },
+        {
+          "id": "right-foreleg",
+          "parent": "body",
+          "weight": 8,
+          "integrity": 60,
+          "tags": [
+            "limb",
+            "leg"
+          ],
+          "vital_share": 400,
+          "severable": true
+        },
+        {
+          "id": "left-hindleg",
+          "parent": "body",
+          "weight": 8,
+          "integrity": 65,
+          "tags": [
+            "limb",
+            "leg"
+          ],
+          "vital_share": 400,
+          "severable": true
+        },
+        {
+          "id": "right-hindleg",
+          "parent": "body",
+          "weight": 8,
+          "integrity": 65,
+          "tags": [
+            "limb",
+            "leg"
+          ],
+          "vital_share": 400,
+          "severable": true
+        },
+        {
+          "id": "ice-coat",
+          "parent": "body",
+          "weight": 18,
+          "integrity": 100,
+          "tags": [
+            "shell"
+          ],
+          "vital_share": 0,
+          "severable": true
+        }
+      ],
+      "notes": "A loose straw coat thickens into a severable ice shell when the bear returns from the pond."
+    },
+    {
+      "card": "boss",
+      "id": "straw-bear",
+      "title": "The Straw Bear",
+      "floor": 96,
+      "room": "ice-yard",
+      "creature": {
+        "id": "straw-bear",
+        "name": "The Straw Bear",
+        "plural": "Straw Bears",
+        "floor": 96,
+        "zones": [
+          "ice-yard"
+        ],
+        "level": 98,
+        "role": "field-boss",
+        "body": "straw-bear",
+        "bulk": 3800,
+        "attributes": {
+          "might": 19,
+          "agility": 7,
+          "endurance": 19,
+          "perception": 11,
+          "will": 14,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "straw-bear-claws",
+            "name": "claws",
+            "type": "mastiff-jaws",
+            "power": 8,
+            "channel": "slash",
+            "accuracy": 0,
+            "penetration": 120
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 3,
+          "fire": 0
+        },
+        "moves": [
+          "straw-bear-straw-cloud",
+          "straw-bear-rake",
+          "straw-bear-ice-coat",
+          "straw-bear-heavy-step",
+          "straw-bear-pond-sweep"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 650,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Fights from the straw heap, then goes to the pond and returns in a heavier coat of ice."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "ice-coat",
+            "drop": "straw-bear-s-ice-plate",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 16500,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The bear slept among the ice-house straw until its coat was thick with stalks. It bars the Yard Door, then goes down to the pond and comes back in a coat of ice.",
+        "tell": "A thin skein of straw drifts from the heap before the bear stands; after it goes to the pond, the ice coat makes its blows heavy and slow.",
+        "verbs": [
+          "shook straw over",
+          "clawed through",
+          "struck with its ice coat"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "From the Straw",
+          "moves": [
+            "straw-bear-straw-cloud",
+            "straw-bear-rake"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Shakes loose straw into a cloud and claws from its cover.",
+          "ground": null
+        },
+        {
+          "below": 450,
+          "pattern": "From the Pond",
+          "moves": [
+            "straw-bear-ice-coat",
+            "straw-bear-heavy-step",
+            "straw-bear-pond-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Returns in a thick coat of ice, heavier and slower; its blows chill.",
+          "ground": null
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Winter Sleep",
+        "moves": [
+          "straw-bear-straw-cloud",
+          "straw-bear-rake"
+        ]
+      },
+      "reward": "straw-bear-s-ice-plate",
+      "recommended_party": 6,
+      "recommended_level": 99
+    },
+    {
+      "card": "boss",
+      "id": "quench-wyvern",
+      "title": "The Quench Wyvern",
+      "floor": 96,
+      "room": "quench-gallery",
+      "creature": {
+        "id": "quench-wyvern",
+        "name": "The Quench Wyvern",
+        "plural": "Quench Wyverns",
+        "floor": 96,
+        "zones": [
+          "quench-gallery"
+        ],
+        "level": 99,
+        "role": "field-boss",
+        "body": "dragon",
+        "bulk": 12000,
+        "attributes": {
+          "might": 20,
+          "agility": 16,
+          "endurance": 19,
+          "perception": 16,
+          "will": 19,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "quench-wyvern-jaws",
+            "name": "jaws",
+            "type": "mastiff-jaws",
+            "power": 9,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 180
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 7,
+          "pierce": 6,
+          "blunt": 5,
+          "fire": 4
+        },
+        "moves": [
+          "quench-wyvern-low-pass",
+          "quench-wyvern-tail-turn",
+          "quench-wyvern-trough-dive",
+          "quench-wyvern-steam-wing",
+          "quench-wyvern-hot-breath",
+          "quench-wyvern-tempered-claw",
+          "quench-wyvern-crest-strike",
+          "quench-wyvern-stoke-the-flue",
+          "quench-wyvern-iron-sweep"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Makes a low burning pass, dives into the trough, then fights in its tempered scale; breaking the crest removes the dive."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "crest",
+            "drop": "quench-wyvern-s-steel-blue-plume",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 42000,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A barn-sized wyvern burnished by the armourer's stones, kept in the Forge and quenched for a hundred winters in the Great Trough.",
+        "tell": "A wing dipping toward the trough warns of the dive; the blue scale is tempered and does not break.",
+        "verbs": [
+          "passed low over",
+          "dived into",
+          "swept with its wing"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Forge",
+          "moves": [
+            "quench-wyvern-low-pass",
+            "quench-wyvern-hot-breath",
+            "quench-wyvern-tail-turn"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Hot from the flue, it makes a low pass that burns what it touches.",
+          "ground": null
+        },
+        {
+          "below": 650,
+          "pattern": "The Trough",
+          "moves": [
+            "quench-wyvern-trough-dive",
+            "quench-wyvern-steam-wing",
+            "quench-wyvern-crest-strike"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Dives into the quench trough and rises blue and slow in steam.",
+          "ground": null
+        },
+        {
+          "below": 300,
+          "pattern": "The Temper",
+          "moves": [
+            "quench-wyvern-tempered-claw",
+            "quench-wyvern-stoke-the-flue",
+            "quench-wyvern-iron-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Fights in its finished scale after the ice-house melt enters the trough.",
+          "ground": null
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Brittle Blue",
+        "moves": [
+          "quench-wyvern-crest-strike",
+          "quench-wyvern-trough-dive"
+        ]
+      },
+      "reward": "quench-wyvern-s-steel-blue-plume",
+      "recommended_party": 18,
+      "recommended_level": 99
+    },
+    {
+      "card": "move",
+      "id": "straw-bear-straw-cloud",
+      "name": "straw cloud",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "straw-bear-skirted-straw-falling",
+          "looks_like": "straw falling from the bear's coat",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "straw cloud",
+        "struck at",
+        "came down on"
+      ],
+      "description": "The bear shakes loose straw into a thick cloud that blinds the fighters beside the heap."
+    },
+    {
+      "card": "move",
+      "id": "straw-bear-rake",
+      "name": "rake from the straw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "straw-bear-claw-through-straw",
+          "looks_like": "a claw coming through the straw",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rake from the straw",
+        "struck at",
+        "came down on"
+      ],
+      "description": "A claw reaches through the straw cloud at the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "straw-bear-ice-coat",
+      "name": "coat of ice",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "straw-bear-ice-coat-rising",
+          "looks_like": "the bear rising under a thick coat of ice",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "coat of ice",
+        "struck at",
+        "came down on"
+      ],
+      "description": "The bear comes out of the pond behind a crust of ice and drives its shoulder into the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "straw-bear-heavy-step",
+      "name": "heavy step",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "straw-bear-paw-raised",
+          "looks_like": "a forepaw lifted above the rimed paving",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "heavy step",
+        "struck at",
+        "came down on"
+      ],
+      "description": "The weight of the ice coat drops with the bear's forepaw and chills the ground around it."
+    },
+    {
+      "card": "move",
+      "id": "straw-bear-pond-sweep",
+      "name": "pond sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "straw-bear-foreleg-turning",
+          "looks_like": "the ice-coated foreleg turning across the quay",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pond sweep",
+        "struck at",
+        "came down on"
+      ],
+      "description": "The ice-bound foreleg sweeps low across the pond's quay."
+    },
+    {
+      "card": "move",
+      "id": "quench-wyvern-low-pass",
+      "name": "low pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "fire",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quench-wyvern-wing-dipping",
+          "looks_like": "a wing dipping toward the trough",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "low pass",
+        "struck at",
+        "came down on"
+      ],
+      "description": "The wyvern flies low over the yard, setting what it touches burning."
+    },
+    {
+      "card": "move",
+      "id": "quench-wyvern-tail-turn",
+      "name": "tail turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quench-wyvern-tail-turning",
+          "looks_like": "the tail turning back across the gallery",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tail turn",
+        "struck at",
+        "came down on"
+      ],
+      "description": "The wyvern turns its tail across the gallery after the low pass."
+    },
+    {
+      "card": "move",
+      "id": "quench-wyvern-trough-dive",
+      "name": "trough dive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quench-wyvern-wing-dipping",
+          "looks_like": "a wing dipping toward the trough",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "trough dive",
+        "struck at",
+        "came down on"
+      ],
+      "description": "The wyvern dives into the trough and rises in a cloud of steam."
+    },
+    {
+      "card": "move",
+      "id": "quench-wyvern-steam-wing",
+      "name": "steam wing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quench-wyvern-steam-gathering",
+          "looks_like": "steam gathering beneath the blue wing",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "steam wing",
+        "struck at",
+        "came down on"
+      ],
+      "description": "The blue wyvern beats steam across the gallery with one slow wing."
+    },
+    {
+      "card": "move",
+      "id": "quench-wyvern-hot-breath",
+      "name": "hot breath",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "fire",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quench-wyvern-flue-glowing",
+          "looks_like": "red light gathering behind the wyvern's jaws",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hot breath",
+        "struck at",
+        "came down on"
+      ],
+      "description": "A short breath of forge heat washes across the yard."
+    },
+    {
+      "card": "move",
+      "id": "quench-wyvern-tempered-claw",
+      "name": "tempered claw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1700,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quench-wyvern-crest-level",
+          "looks_like": "the blue crest held level with the gallery",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tempered claw",
+        "struck at",
+        "came down on"
+      ],
+      "description": "The finished scale carries the wyvern's claw through a guarded line."
+    },
+    {
+      "card": "move",
+      "id": "quench-wyvern-crest-strike",
+      "name": "crest strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quench-wyvern-crest-lowering",
+          "looks_like": "the crest lowering over the trough",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "crest strike",
+        "struck at",
+        "came down on"
+      ],
+      "description": "Its steel-blue crest hooks under the fighter's guard as it turns beside the trough."
+    },
+    {
+      "card": "move",
+      "id": "quench-wyvern-stoke-the-flue",
+      "name": "stoke the flue",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "fire",
+      "damage": 1600,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quench-wyvern-wing-to-flue",
+          "looks_like": "the wings opening toward the flue",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stoke the flue",
+        "struck at",
+        "came down on"
+      ],
+      "description": "The wyvern beats its wings into the flue's draw and sends heat along the gallery."
+    },
+    {
+      "card": "move",
+      "id": "quench-wyvern-iron-sweep",
+      "name": "iron sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quench-wyvern-wing-and-tail",
+          "looks_like": "the wing and tail opening on opposite sides",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "iron sweep",
+        "struck at",
+        "came down on"
+      ],
+      "description": "The wyvern sweeps the iron gallery with its wing and tail together."
+    },
+    {
+      "card": "material-source",
+      "item": "mound-yew",
+      "floor": 96,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "armourers-butts"
+        }
+      ]
+    }
+  ]
+}

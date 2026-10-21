@@ -1,0 +1,226 @@
+world {
+    item "Hornet Red Chitin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 2387
+    }
+
+    item "Mason Wasp Wing" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 2507
+    }
+
+    item "Fig Nest Paper" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 2627
+    }
+
+    item "Flying-Fox Fur" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 2747
+    }
+
+    item "Fig Moth Scale" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 2867
+    }
+
+    item "Windfall Boar Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 2987
+    }
+
+    item "Brown Adder Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 3107
+    }
+
+    item "Channel Snake Scale" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 3227
+    }
+
+    item "Stair Frog Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 3347
+    }
+
+    item "Black Newt Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 3467
+    }
+
+    item "Hornet Sting" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 3782
+    }
+
+    item "Mason Wasp Sting" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 3887
+    }
+
+    item "Fig Nest Stalk" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 3992
+    }
+
+    item "Flying-Fox Wing Skin" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 4097
+    }
+
+    item "Hawk Moth Tongue" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 4202
+    }
+
+    item "Sour Boar Tusk" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 4307
+    }
+
+    item "Wall Boar Bristle" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 4412
+    }
+
+    item "Mender's Bar End" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 4517
+    }
+
+    item "Wall Adder Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 4622
+    }
+
+    item "Leaf-Green Snakeskin" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 4727
+    }
+
+    item "Paper Queen's Sting" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 15910
+    }
+
+    item "Roost Mother's Thumb-Claw" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 29830
+    }
+
+    item "Wall Boar's Tusk" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Weep Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 5964
+        sell-price 1988
+    }
+
+    remedy "Weep Draught" {
+        kind "quick-draught"
+        heals 545
+    }
+
+    item "Yard Fig and Almond Bar" {
+        rarity "common"
+        kind "food"
+        buy-price 3340
+        sell-price 835
+    }
+
+    dish "Yard Fig and Almond Bar" {
+        savour "sweet"
+        price 3340
+    }
+
+    item "Lisle Bay Snails" {
+        rarity "common"
+        kind "food"
+        buy-price 3230
+        sell-price 807
+    }
+
+    dish "Lisle Bay Snails" {
+        savour "red-meat"
+        price 3230
+    }
+
+    item "Yard Fig Wine" {
+        rarity "common"
+        kind "drink"
+        buy-price 640
+        sell-price 160
+    }
+
+    drink "Yard Fig Wine" {
+        kind "wine"
+        strength 350
+    }
+
+    item "Wall Weep Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 440
+        sell-price 110
+    }
+
+    drink "Wall Weep Water" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "weep-draught" ability="drink-draught" mirrors-item="Weep Draught"
+}

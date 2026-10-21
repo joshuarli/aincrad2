@@ -1,0 +1,258 @@
+pack "world"
+
+item "Cup Bleak" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18000
+    sell-price 18000
+}
+
+fish "Cup Bleak" {
+}
+
+item "Mud Silverside" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18500
+    sell-price 18500
+}
+
+fish "Mud Silverside" {
+}
+
+item "Mud Tilapia" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19800
+    sell-price 19800
+}
+
+fish "Mud Tilapia" {
+}
+
+item "Run Mudfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 20600
+    sell-price 20600
+}
+
+fish "Run Mudfish" {
+    raw-risk "food-poisoned" chance=400
+    prepare "boil"
+}
+
+item "The White Back" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 2090000
+    sell-price 2090000
+}
+
+fish "The White Back" {
+    named #true
+    strength 950
+    lore "The Mud's tilapia said to be so old its back is white with salt, and to lie in the Post Rock's shade with the Waterhole Monitor. Nobody has landed it."
+}
+
+item "The Bed Sleeper" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 2090000
+    sell-price 2090000
+}
+
+fish "The Bed Sleeper" {
+    named #true
+    strength 950
+    lore "The Wet Run's mudfish said to lie beneath its cobbles through years without a flood. Nobody has landed it."
+}
+
+water "The Cup" {
+    location "The Brown"
+    describe "The cold, clear cup at the foot of the Tor's north face wells from below the grass. It is fished at first light from the lip with a bone hook on a fibre line; Cup Bleak rise to the gnats on the surface."
+    stock-per-day 60
+    catch "Cup Bleak" weight=999 min-proficiency=0
+    named-fish "The White Back"
+    catch "The White Back" weight=1 min-proficiency=950 from-hour=5 to-hour=7 weather="clear" bait="Grass Locust"
+}
+
+water "The Mud" {
+    location "The Brown"
+    describe "The long shallow water east of the Cup is ankle to knee deep over black mud. It is brackish in the middle and bitter at its far crust; two netters draw the shallows there at grey morning, well away from the Post Rock."
+    stock-per-day 90
+    catch "Mud Silverside" weight=600 min-proficiency=0
+    catch "Mud Tilapia" weight=399 min-proficiency=300
+    named-fish "The White Back"
+    catch "The White Back" weight=1 min-proficiency=950 from-hour=5 to-hour=7 weather="clear"
+}
+
+water "The Wet Run" {
+    location "The Brown"
+    describe "The white cobble bed that carries floodwater from the Mud to the rim holds pools for a few weeks after the ribbon stops. The mudfish are taken by hand or net in those pools, then dug from the drying cobbles."
+    stock-per-day 35
+    catch "Run Mudfish" weight=999 min-proficiency=0
+    named-fish "The Bed Sleeper"
+    catch "The Bed Sleeper" weight=1 min-proficiency=950 from-hour=5 to-hour=7 weather="clear"
+}
+
+battle {
+    cue "white-back-white-scale-showing-under-the-post-rock"
+    status "work-white-back-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-white-back-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="white-back-white-scale-showing-under-the-post-rock" specificity=1
+        telegraph at=12 cue="white-back-white-scale-showing-under-the-post-rock" specificity=2
+        telegraph at=24 cue="white-back-white-scale-showing-under-the-post-rock" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-white-back-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "white-back-turning-in-the-mud"
+    status "work-white-back-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-white-back-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="white-back-turning-in-the-mud" specificity=1
+        telegraph at=12 cue="white-back-turning-in-the-mud" specificity=2
+        telegraph at=24 cue="white-back-turning-in-the-mud" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-white-back-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "white-back-lifting-from-the-post-rock-shadow"
+    status "work-white-back-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-white-back-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="white-back-lifting-from-the-post-rock-shadow" specificity=1
+        telegraph at=12 cue="white-back-lifting-from-the-post-rock-shadow" specificity=2
+        telegraph at=24 cue="white-back-lifting-from-the-post-rock-shadow" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-white-back-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-white-back" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-white-back-phase-1"
+        ability "work-white-back-phase-2"
+        ability "work-white-back-phase-3"
+    }
+    work-bout "work-white-back" kind="line" title="The White Back" worker="work-worker" challenge="work-white-back" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The White Back" {
+        grades 30 50 70 90
+        phase "the pale back beneath the Post Rock" ability="work-white-back-phase-1" response="work-give-line" cue="white-back-white-scale-showing-under-the-post-rock" mishap="work-white-back-line-fouled"
+        phase "the old tilapia turning in the Mud" ability="work-white-back-phase-2" response="work-turn-the-fish" cue="white-back-turning-in-the-mud" mishap="work-white-back-line-snagged"
+        phase "the white back rising from the shadow" ability="work-white-back-phase-3" response="work-strike" cue="white-back-lifting-from-the-post-rock-shadow" mishap="work-white-back-hook-slipped"
+    }
+    cue "bed-sleeper-stirring-beneath-the-cobbles"
+    status "work-bed-sleeper-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-bed-sleeper-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bed-sleeper-stirring-beneath-the-cobbles" specificity=1
+        telegraph at=12 cue="bed-sleeper-stirring-beneath-the-cobbles" specificity=2
+        telegraph at=24 cue="bed-sleeper-stirring-beneath-the-cobbles" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-bed-sleeper-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "bed-sleeper-running-under-the-cobble-bed"
+    status "work-bed-sleeper-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-bed-sleeper-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bed-sleeper-running-under-the-cobble-bed" specificity=1
+        telegraph at=12 cue="bed-sleeper-running-under-the-cobble-bed" specificity=2
+        telegraph at=24 cue="bed-sleeper-running-under-the-cobble-bed" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-bed-sleeper-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "bed-sleeper-turning-in-the-pool"
+    status "work-bed-sleeper-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-bed-sleeper-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bed-sleeper-turning-in-the-pool" specificity=1
+        telegraph at=12 cue="bed-sleeper-turning-in-the-pool" specificity=2
+        telegraph at=24 cue="bed-sleeper-turning-in-the-pool" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-bed-sleeper-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-bed-sleeper" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-bed-sleeper-phase-1"
+        ability "work-bed-sleeper-phase-2"
+        ability "work-bed-sleeper-phase-3"
+    }
+    work-bout "work-bed-sleeper" kind="line" title="The Bed Sleeper" worker="work-worker" challenge="work-bed-sleeper" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Bed Sleeper" {
+        grades 30 50 70 90
+        phase "the sleeper stirring under the cobbles" ability="work-bed-sleeper-phase-1" response="work-give-line" cue="bed-sleeper-stirring-beneath-the-cobbles" mishap="work-bed-sleeper-line-fouled"
+        phase "the mudfish running beneath the cobble bed" ability="work-bed-sleeper-phase-2" response="work-turn-the-fish" cue="bed-sleeper-running-under-the-cobble-bed" mishap="work-bed-sleeper-line-snagged"
+        phase "the sleeper turning in the pool" ability="work-bed-sleeper-phase-3" response="work-strike" cue="bed-sleeper-turning-in-the-pool" mishap="work-bed-sleeper-hook-slipped"
+    }
+}

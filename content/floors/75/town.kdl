@@ -1,0 +1,201 @@
+pack "world"
+
+floor-life "75" {
+    weather "clear" 400
+    weather "wind" 300
+    weather "heat" 200
+    weather "overcast" 60
+    weather "rain" 40
+    weather-note "The light is white and doubled, for the bare plateau throws the rim's glare up under the roof, so the middle of the floor is bright where a dark floor would be dim and the noon off the rim is more than an eye will take. The wind never stops: it comes in by the arches and the Great Gate and the tiers pitch it, a low roar like a crowd that has not decided to cheer, and the night is bitterly cold after a day the white stone has held. What wets the floor comes over the north rim in the wet weeks, four white threads from the cliff, and the roof weeps over the north wall."
+    scarce "wood"
+    tempering-key "The Marshal's Staff"
+    tempering-key "The Skull Reaper's Scythe"
+    tempering-key "Arena Lion's Scarred Ruff"
+}
+
+location "Collinia" {
+    kind "town"
+    safe #true
+    level-min 88
+    level-max 88
+    inn-price 40956
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Barkam" {
+    kind "village"
+    safe #true
+    level-min 88
+    level-max 88
+    inn-price 40956
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-75-stair" {
+    from "Hall Floor"
+    to "Barkam"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-75-quarry-road" {
+    from "Barkam"
+    to "Collinia"
+    minutes 180
+    hidden #false
+    encounter-rate 0
+}
+
+town "Collinia" {
+    tavern "The Sash House"
+    describe "A wide room under the east tiers whose beams carry the sash of every champion since the sashes were kept, each faded to the same grey and pinned with its year, and whose talk is of bouts. It serves fig wine in cups, barley bread and pigeon pie, and the cup it serves in is the city's smallest measure."
+    house-dish "Arch Pigeon Pie"
+    house-drink "Tier Fig Wine"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Barkam" {
+    tavern "The Wedge Table"
+    describe "The long table in the shed beside the cutters' yard, scored all over with wedge-marks and washed down every dusk with lime-water, at which the quarrymen and lime-burners eat in the order of the work they have done and the carters last. Bean stew comes out of the same pot as the lime-burners' porridge."
+    house-dish "Bean and Onion Stew"
+    house-drink "Savory Tea"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "collinia-tavern" {
+    location "Collinia"
+    smith #false
+    stock "Small Beer" price=32
+    stock "Table Wine" price=332
+    stock "Tier Fig Wine" price=6950
+}
+
+vendor "collinia-grocer" {
+    location "Collinia"
+    smith #false
+    stock "Flour" price=180
+    stock "Salt" price=110
+    stock "Pocket Barley Seed" price=5
+    stock "Pocket Bean Seed" price=5
+    stock "Pocket Onion Sets" price=5
+    stock "Tier Fig Cuttings" price=22
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "collinia-smith" {
+    location "Collinia"
+    smith #true
+}
+
+vendor "collinia-armorer" {
+    location "Collinia"
+    smith #false
+}
+
+vendor "collinia-general" {
+    location "Collinia"
+    smith #false
+    stock "Cold Cup Draught" price=122868
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Barley Crumb Bait" price=3750
+    stock "Cistern Weed Bait" price=3750
+    stock "Trough Larva Bait" price=3750
+    stock "The Juniper Stint" price=114700
+    stock "Pick and Wedge" price=163800
+    stock "Esparto and Fleece" price=114700
+    stock "The Sash House Board" price=98300
+    stock "Fig Wine and Savory" price=114700
+    stock "Well, Cistern and Trough" price=65700
+}
+
+vendor "collinia-apothecary" {
+    location "Collinia"
+    smith #false
+}
+
+vendor "barkam-tavern" {
+    location "Barkam"
+    smith #false
+    stock "Savory Tea" price=1250
+    stock "Small Beer" price=34
+}
+
+vendor "barkam-grocer" {
+    location "Barkam"
+    smith #false
+    stock "Flour" price=190
+    stock "Salt" price=70
+    stock "Pocket Barley Seed" price=5
+    stock "Pocket Bean Seed" price=5
+    stock "Pocket Onion Sets" price=5
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "The White Rim at Noon" {
+    location "The White Rim"
+    describe "The stone of the rim is white to the edge and the glare off it is more than an eye will take, so that people come out with a slat of esparto over the eyes and one slit cut in it. Where the four threads of the fall land in the spray a ring of colour stands in the white, low enough for a child to walk into the end of it, and a long way down a dark line shows where the forest of another floor begins."
+    best-at "noon"
+}
+
+vista "The East Lip at Sunrise" {
+    location "The Outer Wall"
+    describe "The east arch of the arena opens on the Sweep, a stone-lined chute to the lip, and at sunrise the last ring of the raking goes down it on the wind and over the edge in a thin pale trail. The cloud below the lip is lit from underneath, and the trail is lost in it."
+    best-at "dawn"
+}
+
+errand "leather-for-the-kennel-straps" {
+    title "Leather for the Kennel Straps"
+    giver "Collinia"
+    summary "The Pit-Keepers who feed the lions through the grate and break the bones for the kennels are out of strap, and the old collars of the hounds hang from their pegs without a buckle between them. They want scarred hide from the lions and the leather of the collars, and pay in flour, which comes up twenty-seven stairs and is dear."
+    needs "Collar Strap Leather" 8
+    needs "Ruff Scar-Hide" 4
+    reward-ingredient "Flour"
+    reward-col 80900
+}
+
+errand "sherds-for-the-standard-jar" {
+    title "Sherds for the Standard Jar"
+    giver "Collinia"
+    summary "The standard in its niche in the Jar Court is a bronze copy of the Water Bearer's jar, and every jar in the city is checked against it with the cup. The master of the court wants rim sherds of the marble jar and chips of the figure's own stone to hold beside it, and pays with the carpenters' book he keeps in the court."
+    needs "Jar Rim Sherd" 4
+    needs "Wet Marble Chip" 6
+    reward-book "Rods and Lamps"
+    reward-col 83500
+}
+
+errand "edges-for-the-cutters" {
+    title "Edges for the Cutters"
+    giver "Barkam"
+    summary "The cutters of the quarry keep their picks and wedges of black-sand steel, and what is worn too thin to cut is sent back down the stair to be forged again. They want bronze and iron to bind the next heads, the flakes the Raker sheds and the links of the hounds' collars, and give a chip from the face where the Foot Cut was made."
+    needs "Rake Bronze Flake" 6
+    needs "Iron Collar Link" 5
+    reward-key "Foot Cut Chip"
+    reward-col 77100
+}

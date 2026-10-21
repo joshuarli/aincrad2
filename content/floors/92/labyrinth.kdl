@@ -1,0 +1,162 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 92 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// Slatted racks hold apples apart, with painted boards naming the kind and year at the end of each rack. The aisle whose stair newel carries no board is the way up.
+location "The Apple Room" {
+    kind "labyrinth"
+    safe #false
+    level-min 96
+    level-max 97
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Apple Room"
+}
+
+// Tubs and casks stand below hams, netted cheeses and flitches hung from the joists. Cord roofs all but one aisle, where each store hangs from an iron chain and the stair rises beyond them.
+location "The Salting Room" {
+    kind "labyrinth"
+    safe #false
+    level-min 96
+    level-max 97
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Salting Room"
+}
+
+// Pear-wood drawers and seed jars line the cold wall. Snow lies in the corners around a deer's print on the landing, and the stair continues to the Store Hall.
+location "The Seed Room" {
+    kind "labyrinth"
+    safe #false
+    level-min 96
+    level-max 97
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Seed Room"
+}
+
+edge "floor-92-level-1-stair" {
+    from "The Apple Room"
+    to "The Salting Room"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-92-level-2-stair" {
+    from "The Salting Room"
+    to "The Seed Room"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-92-level-3-stair" {
+    from "The Seed Room"
+    to "Store Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Apple Room" {
+    group "Larder Mouse" count=1 weight=55
+    group "Plum Hornet" count=1 weight=45
+}
+
+encounter-table "The Salting Room" {
+    group "Larder Mouse" count=1 weight=60
+    group "Plum Hornet" count=1 weight=40
+}
+
+encounter-table "The Seed Room" {
+    group "Larder Mouse" count=1 weight=50
+    group "Plum Hornet" count=1 weight=50
+}
+
+labyrinth "The Apple Room" {
+    entrance "floor-92-labyrinth-door"
+    level "The Apple Room" stair="floor-92-level-1-stair" difficulty=570 barred-by="The Prize Marrow" {
+        describe "Slatted racks hold apples apart, with painted boards naming the kind and year at the end of each rack. The aisle whose stair newel carries no board is the way up."
+        holds "The newel with no board marks the stair that leads up."
+    }
+    level "The Salting Room" stair="floor-92-level-2-stair" difficulty=610 {
+        describe "Tubs and casks stand below hams, netted cheeses and flitches hung from the joists. Cord roofs all but one aisle, where each store hangs from an iron chain and the stair rises beyond them."
+        holds "The aisle whose stores hang on chain leads to the stair."
+    }
+    level "The Seed Room" stair="floor-92-level-3-stair" difficulty=650 {
+        describe "Pear-wood drawers and seed jars line the cold wall. Snow lies in the corners around a deer's print on the landing, and the stair continues to the Store Hall."
+        holds "The door at the end of the finger-wide snow ridge opens to the Store Hall; bare thresholds lead to cupboards."
+    }
+}
+
+ground "The Still-Room" {
+    is "open"
+    note "Herringbone brick crosses the Court, worn green on the shaded side."
+}
+
+ground "The Quarters" {
+    is "open"
+    is "loose-footing"
+    note "The dark crumb softens after the taps run, and row gaps between cane frames lead into the bines."
+}
+
+ground "The Plum Orchard" {
+    is "open"
+    is "loose-footing"
+    note "Grass holds the ditches between plum rows, and windfall fruit makes it sticky in warm weeks and hard underfoot in cold ones."
+}
+
+ground "The Wall Walk" {
+    is "narrow"
+    is "heights"
+    note "The brick Walk runs along the wall above the rim, with a low outer rail and the espaliers on its inner face."
+}
+
+ground "The Head Cistern" {
+    is "narrow"
+    is "deep-water"
+    note "The cistern's green-black water fills a tank set against the inner wall, with its draw-off tap at the lip."
+}
+
+ground "The Fruit Store" {
+    is "narrow"
+    is "dark"
+    note "The slatted stair winds between racks on three levels, with narrow turns at each landing."
+}
+
+ground "The Sunk Bed" {
+    is "narrow"
+    is "deep-water"
+    note "The crumb ends at the brick lip; a man would drop into still water with a skin of duckweed."
+}
+
+ground "The Wall Cupboard" {
+    is "narrow"
+    is "dark"
+    note "Uneven brick closes to a shallow recess behind the espaliers, where the branches hide the doorway from the Walk."
+}
+
+ground "The Apple Room" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Salting Room" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Seed Room" {
+    is "narrow"
+    is "dark"
+}
+

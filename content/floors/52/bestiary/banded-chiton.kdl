@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Banded Chiton. A grazer the length of a wheelbarrow, eight plates laid like roof tiles on a soft foot, each the colour of the band it last fed on, red, black or blue. It takes the face off the slabs with a rasp of iron teeth and leaves them scraped pale, with a streak of red flour behind it.
+
+world {
+    monster "Banded Chiton" {
+        level 61
+        col-min 136000
+        col-max 138000
+        drop "Chiton Plate Flake" chance=600 quantity=1
+        drop "Chiton Rasp Tooth" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "banded-chiton-plates-lifting"
+    cue "banded-chiton-mouth-opening-on-its-teeth"
+    cue "banded-chiton-foot-sliding-forward"
+
+    // The front plates come up, the mouth opens on its rasp of iron and shuts on the nearest armour, and holds shut until the metal gives.
+    ability "banded-chiton-seam-clamp" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=192
+            }
+        }
+        telegraph at=0 cue="banded-chiton-plates-lifting" specificity=2
+        telegraph at=14 cue="banded-chiton-mouth-opening-on-its-teeth" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // It drags its foot forward over the stone with the plates grinding, and the grit and the footing of everyone in reach go with it.
+    ability "banded-chiton-slab-scrape" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="banded-chiton-plates-lifting" specificity=2
+        telegraph at=11 cue="banded-chiton-foot-sliding-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 270
+    }
+
+    equipment "banded-chiton-teeth" slot="jaws" natural=#true {
+        weapon family="grit-mouth" power=5 channel="blunt" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "banded-chiton-seam-clamp"
+        grants "banded-chiton-slab-scrape"
+    }
+
+    equipment "banded-chiton-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 2
+            protection "fire" 2
+        }
+    }
+
+    // Its plates turn the cut and the thrust and take little from a weight that comes down on them, so the maul and the hammer go in first. The teeth crack the armour they close on and are slow to open again, which makes the front fighter's plate the thing to mind. A broken middle plate may yield the seam plate.
+    species "banded-chiton" body="valved" doctrine="warden" bulk=1400 tags="valved guardian" mirrors-monster="Banded Chiton" {
+        attribute "might" 16
+        attribute "agility" 7
+        attribute "endurance" 19
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "banded-chiton-teeth"
+        natural "banded-chiton-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "banded-chiton-plates-lifting" "the plates lifting off the foot one after another"
+    term "cue" "banded-chiton-mouth-opening-on-its-teeth" "the mouth opening on a rasp of iron teeth"
+    term "cue" "banded-chiton-foot-sliding-forward" "the whole foot sliding forward over the slab"
+    term "ability" "banded-chiton-seam-clamp" "seam clamp"
+    term "ability" "banded-chiton-slab-scrape" "slab scrape"
+    term "equipment" "banded-chiton-teeth" "iron teeth"
+    term "species" "banded-chiton" "banded chiton" plural="banded chitons"
+}

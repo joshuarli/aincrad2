@@ -1,0 +1,29 @@
+pack "world"
+
+game "Flamingo" {
+    location "Anderton's Pans"
+    meat "Game Bird"
+    stock 10
+    regrow 2
+    wariness 210
+}
+
+game "White Horse" {
+    location "Plumley's Reed"
+    meat "Venison"
+    stock 7
+    regrow 1
+    wariness 380
+    hide 3
+    bone 2
+}
+
+game "Shelduck" {
+    location "Plumley's Reed"
+    meat "Game Bird"
+    stock 10
+    regrow 2
+    wariness 200
+    season "autumn"
+    season "winter"
+}

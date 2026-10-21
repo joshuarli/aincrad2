@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 32 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "skyless-apothecary" {
+    stock "Resin Moss Bandage" price=10640
+    stock "Cup Heart Broth" price=11850
+    stock "Pod Leaf Antidote" price=20440
+    stock "Dew Eye Wash" price=22930
+    stock "Plaited Load Net" price=11980
+    stock "Rim Venom Phial" price=19850
+}
+
+shelf "skyless-armorer" {
+    stock "Resin-Stiffened Sleeves" price=99480
+    stock "Felt-Lined Gaiters" price=111270
+}
+
+shelf "skyless-smith" {
+    stock "Felt-Pouched Gorge Sling" price=30150
+    stock "Steel-Shod Fork Staff" price=30780
+    stock "Hooked Cane Knife" price=31410
+    stock "Ridge Redpeel Bow" price=32040
+    stock "Steel-Headed Load Pole" price=32670
+    stock "Line-Splicing Knife" price=33300
+    stock "Post-Driving Maul" price=33930
+}
+

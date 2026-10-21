@@ -1,0 +1,228 @@
+// Imported from content cards.
+// The weapons and armor of floor 60: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A staff of rim pine shod at the foot with iron, that the turners of the baths carry at the gates to test the ground of a lip and to prod a pool before a child is put into it, and that has never been laid across a back in the Basin.
+    item "Turner's Iron-Shoed Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 120900
+        sell-price 40300
+    }
+
+    // An iron hook on a long pole of rim pine, that draws a floating thing to the bank and turns a crab onto its back, and is carried down every Way by a wayleader at the morning round.
+    item "Pool Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 362
+        buy-price 123600
+        sell-price 41200
+    }
+
+    // The iron maul of the Whitecut, swung to drive the wedges into the wet stone, with a head worn bright on both faces and a handle rubbed black by the cutters' wool gloves.
+    item "Cutters' Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "maul"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 126300
+        sell-price 42100
+    }
+
+    // A short hammer with an iron head, that taps the line of the cut before the bars go in and rings differently on sound stone and on stone with water in it.
+    item "Whitecut Wedge Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 129000
+        sell-price 43000
+    }
+
+    // A spear on a shaft of pale snag, the pine killed by the water and left white and hard in the hot ground, that does not rot and does not warp and is cut in the dry months from a stand the wayleaders know.
+    item "Snag-Shafted Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 131700
+        sell-price 43900
+    }
+
+    // A pick with a head of iron on a rim pine haft, that scrapes the yellow crust off a vent and is carried on the Yellow Ground by a digger who works with a rope round his waist and a partner on the other end.
+    item "Sulphur Digger's Pick" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 356
+        buy-price 134400
+        sell-price 44800
+    }
+
+    // A heavy paddle of rim pine with an iron-bound end, that turns a fleece in the vat and lifts it out dripping, and in the hands of a dyer's apprentice is the thing that wards off a stray dog.
+    item "Vat Paddle" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 368
+        buy-price 137100
+        sell-price 45700
+    }
+
+    // A spear whose long head is a single scale of the Throat Serpent, set in a shaft of pale snag and bound with wet felt, that strikes as the water falls and is carried by those who have stood in the Court at the fall and left it.
+    item "Boiler-Throat Spear" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 380
+        buy-price 0
+        sell-price 295000
+    }
+
+    // The white hide of the old bear's back and shoulders, with the lime of the upper pool still grown into the hair, cut whole into a cloak that stands stiff as a board and turns a claw; it is heavy when wet and warm to the back all night.
+    item "Sinter Bear's Limed Cloak" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 158400
+    }
+
+    // Bracers of wool fulled in the hot pools until the felt turns an edge, lined with elk hide tawed in alum, with a scale of a Pool Coil sewn along the shoulder where the pole of a wayleader rests.
+    item "Pool-Felt Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 438000
+        sell-price 146000
+    }
+
+    // Leggings of pool-felt over a lining of tawed elk hide, laced down the outer seam with gut, that keep the scald of a warm run off the shin and are worn over the felt boots with the double sole of elk.
+    item "Felt and Elk Leggings" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 402
+        buy-price 477000
+        sell-price 159000
+    }
+
+}
+
+battle {
+    equipment "turners-iron-shoed-staff" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Turner's Iron-Shoed Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "pool-hook" slot="main-hand" integrity=362 encumbrance=5 mirrors-item="Pool Hook" {
+        weapon family="billhook" power=30 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "cutters-maul" slot="main-hand" integrity=366 encumbrance=9 mirrors-item="Cutters' Maul" {
+        weapon family="maul" power=33 channel="blunt" penetration=110 reach=0 hands=2 block=4
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "wedge-hammer" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Whitecut Wedge Hammer" {
+        weapon family="hammer" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=7
+    }
+
+    equipment "snag-shafted-spear" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Snag-Shafted Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "sulphur-diggers-pick" slot="main-hand" integrity=356 encumbrance=6 tags="able-to-parry" mirrors-item="Sulphur Digger's Pick" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "vat-paddle" slot="main-hand" integrity=368 encumbrance=7 tags="able-to-parry" mirrors-item="Vat Paddle" {
+        weapon family="mace" power=31 channel="blunt" penetration=140 reach=0 hands=1 block=4
+    }
+
+    equipment "boiler-throat-spear" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Boiler-Throat Spear" {
+        weapon family="spear" power=33 channel="pierce" penetration=270 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "sinter-bears-limed-cloak" slot="torso" integrity=440 encumbrance=7 mirrors-item="Sinter Bear's Limed Cloak" {
+        armor layer=1 {
+            covers "torso" 588
+            covers "arm" 336
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 2
+        }
+    }
+
+    equipment "pool-felt-bracers" slot="arms" integrity=400 encumbrance=4 mirrors-item="Pool-Felt Bracers" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "felt-and-elk-leggings" slot="legs" integrity=402 encumbrance=5 mirrors-item="Felt and Elk Leggings" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "turners-iron-shoed-staff" "Turner's Iron-Shoed Staff"
+    term "equipment" "pool-hook" "Pool Hook"
+    term "equipment" "cutters-maul" "Cutters' Maul"
+    term "equipment" "wedge-hammer" "Whitecut Wedge Hammer"
+    term "equipment" "snag-shafted-spear" "Snag-Shafted Spear"
+    term "equipment" "sulphur-diggers-pick" "Sulphur Digger's Pick"
+    term "equipment" "vat-paddle" "Vat Paddle"
+    term "equipment" "boiler-throat-spear" "Boiler-Throat Spear"
+    term "equipment" "sinter-bears-limed-cloak" "Sinter Bear's Limed Cloak"
+    term "equipment" "pool-felt-bracers" "Pool-Felt Bracers"
+    term "equipment" "felt-and-elk-leggings" "Felt and Elk Leggings"
+}

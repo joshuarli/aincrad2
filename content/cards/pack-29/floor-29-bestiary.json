@@ -1,0 +1,3371 @@
+{
+ "part": "floor-29-bestiary",
+ "cards": [
+  {
+   "card": "monster",
+   "id": "mire-leech",
+   "name": "Mire Leech",
+   "plural": "Mire Leeches",
+   "floor": 29,
+   "zones": [
+    "boardwalks-end",
+    "wide-water",
+    "the-black-pool",
+    "tick-stair"
+   ],
+   "level": 32,
+   "role": "ambusher",
+   "body": "serpent",
+   "bulk": 120,
+   "attributes": {
+    "might": 8,
+    "agility": 10,
+    "endurance": 14,
+    "perception": 8,
+    "will": 8,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "mire-leech-sucker",
+     "name": "sucker",
+     "type": "leech-sucker",
+     "power": 4,
+     "channel": "pierce",
+     "accuracy": 3,
+     "penetration": 60
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "mire-leech-ankle-drain",
+    "mire-leech-water-hold"
+   ],
+   "behavior": {
+    "doctrine": "skilled",
+    "boldness": 600,
+    "retreat_below": 250,
+    "focus": "weakest",
+    "notes": "Lies in black water at a plank's edge with its tail on a sedge stem and does not leave it; it fastens on the nearest ankle, drains, and slows as it fills."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "leech-skin",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "leech-jaw-plate",
+     "chance": 220,
+     "quantity": 1
+    }
+   ],
+   "col_min": 44100,
+   "col_max": 45900,
+   "world": {
+    "hp": 1536,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A black leech as long as a forearm and as thick as a thumb, that waits in the dark water at a plank's edge with its tail wound round a sedge stem. It takes the ankle of whoever stands at the edge and does not let go.",
+   "tell": "It strikes only at the edge and only at whoever stands there, and the drain does not stop of itself, so the fight is over when the leech is off. Cartfast carries salt in a twist and a coal in a tin for it, and a party with neither keeps off the edge of the plank.",
+   "verbs": [
+    "fastened on",
+    "drained",
+    "clung to"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "blackfly-cloud",
+   "name": "Blackfly Cloud",
+   "plural": "Blackfly Clouds",
+   "floor": 29,
+   "zones": [
+    "boardwalks-end",
+    "wide-water"
+   ],
+   "level": 32,
+   "role": "swarm",
+   "body": "swarm",
+   "bulk": 80,
+   "attributes": {
+    "might": 4,
+    "agility": 16,
+    "endurance": 6,
+    "perception": 12,
+    "will": 10,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "blackfly-cloud-bites",
+     "name": "bites",
+     "type": "fly-bites",
+     "power": 3,
+     "channel": "pierce",
+     "accuracy": 2,
+     "penetration": 20
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 0,
+    "pierce": 0,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "blackfly-cloud-room-settle",
+    "blackfly-cloud-eye-and-ear"
+   ],
+   "behavior": {
+    "doctrine": "mob",
+    "boldness": 800,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Hangs over the party and settles on whoever is nearest, and has no other plan; a blade takes a few flies at a time and the rest go on."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "front",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "blackfly-wing",
+     "chance": 650,
+     "quantity": 1
+    }
+   ],
+   "col_min": 43900,
+   "col_max": 45200,
+   "world": {
+    "hp": 1536,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A cloud of black flies the size of a room that comes down on a party out of the still air at the two ends of the floor, where the water runs over stone. It does not fight as a creature does; each bite is an itch, and the whole of it shuts an eye and an ear.",
+   "tell": "A fighter inside it sees less, hears less and strikes wide, and a blow takes only a few flies of it. Smoke is what thins a cloud, and carriers light a smudge before they step off the knoll.",
+   "verbs": [
+    "bit",
+    "stung",
+    "clouded"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "bull-fly",
+   "name": "Bull Fly",
+   "plural": "Bull Flies",
+   "floor": 29,
+   "zones": [
+    "boardwalks-end",
+    "pickers-hand"
+   ],
+   "level": 33,
+   "role": "skirmisher",
+   "body": "insect",
+   "bulk": 60,
+   "attributes": {
+    "might": 8,
+    "agility": 18,
+    "endurance": 6,
+    "perception": 14,
+    "will": 8,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "bull-fly-mouth",
+     "name": "mouth",
+     "type": "bull-fly-mouth",
+     "power": 5,
+     "channel": "slash",
+     "accuracy": 4,
+     "penetration": 80
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "bull-fly-sun-side-bite",
+    "bull-fly-blood-pull"
+   ],
+   "behavior": {
+    "doctrine": "harry",
+    "boldness": 700,
+    "retreat_below": 350,
+    "focus": "weakest",
+    "notes": "Comes in from the sun side, bites once and swerves away before the blow is begun; it comes again when it has had a quiet breath."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "left-wing",
+     "drop": null,
+     "disables": []
+    },
+    {
+     "part": "right-wing",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "bull-fly-wing",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "bull-fly-proboscis",
+     "chance": 200,
+     "quantity": 1
+    }
+   ],
+   "col_min": 44500,
+   "col_max": 46300,
+   "world": {
+    "hp": 1584,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A horsefly the size of a thumb that comes off the gravel knolls in the heat of the day with a bite that bleeds. It bites once and has swerved off before the blow is begun.",
+   "tell": "It bites and breaks off, and while it is off it is dodging, so a blow thrown at it then lands on air. A fighter answers it by striking as it comes in.",
+   "verbs": [
+    "bit",
+    "cut",
+    "opened"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "spruce-tick",
+   "name": "Spruce Tick",
+   "plural": "Spruce Ticks",
+   "floor": 29,
+   "zones": [
+    "dropped-pack",
+    "wide-water",
+    "tick-stair"
+   ],
+   "level": 32,
+   "role": "ambusher",
+   "body": "spider",
+   "bulk": 40,
+   "attributes": {
+    "might": 6,
+    "agility": 6,
+    "endurance": 14,
+    "perception": 10,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "spruce-tick-mouthparts",
+     "name": "mouthparts",
+     "type": "tick-mouthparts",
+     "power": 4,
+     "channel": "pierce",
+     "accuracy": 3,
+     "penetration": 100
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 3,
+    "pierce": 3,
+    "blunt": 2,
+    "fire": 0
+   },
+   "moves": [
+    "spruce-tick-neck-drop",
+    "spruce-tick-slow-drain"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 450,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Hangs at the tip of a dead twig or a lintel and falls on whoever passes under it; slow, small and nearly blind, it neither follows nor flees."
+   },
+   "group_min": 1,
+   "group_max": 3,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "tick-husk",
+     "chance": 620,
+     "quantity": 1
+    }
+   ],
+   "col_min": 43800,
+   "col_max": 45000,
+   "world": {
+    "hp": 1536,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A tick, small, flat and grey-brown, that waits at the tip of a dead spruce twig for a neck or a collar to pass under it. It drops, burrows in and swells on the blood it takes over days.",
+   "tell": "The fight is with finding it, not with the tick: it is slow and small and what it takes it takes slowly, so a careless collar costs less than a careless lintel. Crushed, it leaves its head in the skin, and Cartfast hangs a notched stick at every door to lift one out whole.",
+   "verbs": [
+    "dropped on",
+    "burrowed into",
+    "fastened to"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "hungry-bear",
+   "name": "Hungry Bear",
+   "plural": "Hungry Bears",
+   "floor": 29,
+   "zones": [
+    "dropped-pack",
+    "pickers-hand",
+    "tick-stair"
+   ],
+   "level": 32,
+   "role": "fodder",
+   "body": "quadruped",
+   "bulk": 2200,
+   "attributes": {
+    "might": 17,
+    "agility": 8,
+    "endurance": 16,
+    "perception": 10,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "hungry-bear-paws",
+     "name": "paws",
+     "type": "starved-bear-paws",
+     "power": 6,
+     "channel": "slash",
+     "accuracy": 0,
+     "penetration": 100
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 3,
+    "pierce": 2,
+    "blunt": 4,
+    "fire": 0
+   },
+   "moves": [
+    "hungry-bear-pack-snatch",
+    "hungry-bear-starved-lunge"
+   ],
+   "behavior": {
+    "doctrine": "bold",
+    "boldness": 650,
+    "retreat_below": 0,
+    "focus": "weakest",
+    "notes": "Walks onto the planks at a walk and fights to eat; its nose goes to whoever carries bread, it stops for what is thrown, and it has little in it to spend."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "thin-bear-hide",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "muskeg-bear-claw",
+     "chance": 230,
+     "quantity": 1
+    }
+   ],
+   "col_min": 45000,
+   "col_max": 47000,
+   "world": {
+    "hp": 1536,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A bear out of the den with the first thaw before the green is up, thin to the ribs, that has learned the way is where food comes from. It walks onto the planks in front of a party and stops to eat anything thrown to it.",
+   "tell": "It is the first bear and the easiest, and it fights to eat: its nose goes to the fighter who carries bread, and a ration thrown wide of the planks draws it off for a breath. The carriers carry bread for it and call that their toll.",
+   "verbs": [
+    "swatted",
+    "clawed",
+    "knocked down"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "berry-bear",
+   "name": "Berry Bear",
+   "plural": "Berry Bears",
+   "floor": 29,
+   "zones": [
+    "pickers-hand"
+   ],
+   "level": 33,
+   "role": "ambusher",
+   "body": "quadruped",
+   "bulk": 2800,
+   "attributes": {
+    "might": 18,
+    "agility": 7,
+    "endurance": 17,
+    "perception": 9,
+    "will": 11,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "berry-bear-paws",
+     "name": "paws",
+     "type": "berry-bear-paws",
+     "power": 7,
+     "channel": "slash",
+     "accuracy": 2,
+     "penetration": 120
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 4,
+    "pierce": 3,
+    "blunt": 5,
+    "fire": 0
+   },
+   "moves": [
+    "berry-bear-cane-rise",
+    "berry-bear-stained-clout"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 700,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Lies still in the cane with its back below the berries and rises at a hand; it fights the picker and not the party, and does not follow off the flat."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "berry-bear-pelt",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "muskeg-bear-claw",
+     "chance": 200,
+     "quantity": 1
+    }
+   ],
+   "col_min": 45600,
+   "col_max": 47600,
+   "world": {
+    "hp": 1584,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A fat sleek bear that lies in the cane of a cloudberry flat in the late weeks of summer with its back below the berries. It rises at the first hand that reaches for them, and it does not follow once the picker is off the flat.",
+   "tell": "It is not seen until the cane moves, and what it guards is the berries and the ground they stand on: a party that is off the flat is let go. The cane moving against the wind is the only warning, and a hand reaching in is what it waits for.",
+   "verbs": [
+    "rose on",
+    "swiped",
+    "knocked flat"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "bog-lynx",
+   "name": "Bog Lynx",
+   "plural": "Bog Lynxes",
+   "floor": 29,
+   "zones": [
+    "dropped-pack",
+    "the-black-pool",
+    "tick-stair"
+   ],
+   "level": 33,
+   "role": "ambusher",
+   "body": "quadruped",
+   "bulk": 900,
+   "attributes": {
+    "might": 12,
+    "agility": 17,
+    "endurance": 10,
+    "perception": 16,
+    "will": 10,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "bog-lynx-claws",
+     "name": "claws",
+     "type": "bog-lynx-claws",
+     "power": 6,
+     "channel": "slash",
+     "accuracy": 3,
+     "penetration": 120
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 2,
+    "blunt": 2,
+    "fire": 0
+   },
+   "moves": [
+    "bog-lynx-last-in-file-drop",
+    "bog-lynx-hind-rake"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 800,
+    "retreat_below": 0,
+    "focus": "weakest",
+    "notes": "Lies along a limb over the way and drops on the last of a file, rakes with the hind feet and goes up the limb again before a blow can answer."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "head",
+     "drop": "bog-lynx-s-ear-tuft",
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "limb-worn-pelt",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "lynx-hind-claw",
+     "chance": 210,
+     "quantity": 1
+    }
+   ],
+   "col_min": 45200,
+   "col_max": 47200,
+   "world": {
+    "hp": 1584,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A long-legged lynx with broad furred feet that lies along a spruce limb over the plank way with its ear-tufts flat. It drops clean onto the last in a file, rakes with the hind feet and is back on the limb before the blow.",
+   "tell": "It comes down from the same limb again and again, so the limb can be watched, and it goes for the last in the file. The tufts of its ears stand up when it is about to go.",
+   "verbs": [
+    "dropped on",
+    "pounced on",
+    "bore down on"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "trap-lynx",
+   "name": "Trap Lynx",
+   "plural": "Trap Lynxes",
+   "floor": 29,
+   "zones": [
+    "pickers-hand",
+    "tick-stair"
+   ],
+   "level": 32,
+   "role": "skirmisher",
+   "body": "quadruped",
+   "bulk": 800,
+   "attributes": {
+    "might": 10,
+    "agility": 17,
+    "endurance": 9,
+    "perception": 15,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "trap-lynx-claws",
+     "name": "claws",
+     "type": "trap-lynx-claws",
+     "power": 5,
+     "channel": "slash",
+     "accuracy": 4,
+     "penetration": 110
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 1,
+    "blunt": 2,
+    "fire": 0
+   },
+   "moves": [
+    "trap-lynx-strap-cut",
+    "trap-lynx-line-rake"
+   ],
+   "behavior": {
+    "doctrine": "harry",
+    "boldness": 700,
+    "retreat_below": 350,
+    "focus": "nearest",
+    "notes": "Keeps to the trapper's line and goes for the pack on a fighter's back before the fighter; it cuts the strap, runs along the line and comes back by it."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "cut-pack-strap",
+     "chance": 620,
+     "quantity": 1
+    },
+    {
+     "item": "sprung-trap-spring",
+     "chance": 210,
+     "quantity": 1
+    }
+   ],
+   "col_min": 44300,
+   "col_max": 46100,
+   "world": {
+    "hp": 1536,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A thinner lynx that follows a trapper's line from set to set to take what is caught, hare, marten and mink, and nothing it has had to kill. When the sets are empty it takes what is carried.",
+   "tell": "It goes for the pack on a fighter's back, cuts the strap and runs with it across the water, and a fighter with nothing on his back is little to it. Its break-off is a run along the line, and it comes back by the same way.",
+   "verbs": [
+    "cut",
+    "tore at",
+    "raked"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "spruce-marten",
+   "name": "Spruce Marten",
+   "plural": "Spruce Martens",
+   "floor": 29,
+   "zones": [
+    "dropped-pack",
+    "loud-planks",
+    "tick-stair"
+   ],
+   "level": 33,
+   "role": "skirmisher",
+   "body": "tailed-quadruped",
+   "bulk": 300,
+   "attributes": {
+    "might": 7,
+    "agility": 19,
+    "endurance": 9,
+    "perception": 16,
+    "will": 10,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "spruce-marten-teeth",
+     "name": "teeth",
+     "type": "marten-teeth",
+     "power": 4,
+     "channel": "pierce",
+     "accuracy": 4,
+     "penetration": 90
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 1,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "spruce-marten-flank-drop",
+    "spruce-marten-crown-nip"
+   ],
+   "behavior": {
+    "doctrine": "harry",
+    "boldness": 750,
+    "retreat_below": 350,
+    "focus": "weakest",
+    "notes": "Runs the crowns over the way and drops at the flank every dozen strides; it bites, takes a trunk and comes again, and fights in earnest only where it must cross open ground."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "tail",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "marten-fur",
+     "chance": 640,
+     "quantity": 1
+    }
+   ],
+   "col_min": 44800,
+   "col_max": 46500,
+   "world": {
+    "hp": 1584,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A chestnut animal the length of a forearm that keeps pace with a party along the crowns of the spruce, which stand so close over the way that their crowns touch. It comes down at the flank every dozen strides, bites, and is gone up a trunk a long bowshot on.",
+   "tell": "It is not met so much as met again, and it wears a company down without a wound that matters. Where the crowns break over a pool it has to come down to cross, and that is the place to fight it.",
+   "verbs": [
+    "dropped on",
+    "bit",
+    "nipped"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "plank-moose",
+   "name": "Plank Moose",
+   "plural": "Plank Moose",
+   "floor": 29,
+   "zones": [
+    "loud-planks",
+    "the-black-pool"
+   ],
+   "level": 33,
+   "role": "ambusher",
+   "body": "ox",
+   "bulk": 6000,
+   "attributes": {
+    "might": 18,
+    "agility": 7,
+    "endurance": 17,
+    "perception": 8,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "plank-moose-hooves",
+     "name": "hooves",
+     "type": "plank-moose-hooves",
+     "power": 7,
+     "channel": "blunt",
+     "accuracy": 2,
+     "penetration": 60
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 4,
+    "pierce": 3,
+    "blunt": 5,
+    "fire": 0
+   },
+   "moves": [
+    "plank-moose-shoulder-on-the-boards",
+    "plank-moose-board-shake"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 650,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Stands in the water beside the planks until they shake, then comes out onto them and fights on them, shouldering and stamping."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "horns",
+     "drop": "plank-moose-s-palm-antler",
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "splintered-plank",
+     "chance": 580,
+     "quantity": 1
+    },
+    {
+     "item": "moose-hoof",
+     "chance": 200,
+     "quantity": 1
+    }
+   ],
+   "col_min": 46000,
+   "col_max": 48200,
+   "world": {
+    "hp": 1584,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A moose that stands belly-deep in the black water beside the way, still as a stump, and does nothing at all until the planks shake. Then it comes out onto them, in front of a party or behind, and shoulders.",
+   "tell": "It waits in the water until a party is on the planks beside it and then comes out onto them: the shoulder throws one fighter back off his feet, and the stamp shakes every fighter on the boards at once. A palm antler broken as it comes out is the part that carries off whole.",
+   "verbs": [
+    "shouldered",
+    "stamped",
+    "trampled"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "hummock-peeper",
+   "name": "Hummock Peeper",
+   "plural": "Hummock Peepers",
+   "floor": 29,
+   "zones": [
+    "boardwalks-end",
+    "loud-planks",
+    "tick-stair"
+   ],
+   "level": 32,
+   "role": "fodder",
+   "body": "amphibian",
+   "bulk": 40,
+   "attributes": {
+    "might": 5,
+    "agility": 13,
+    "endurance": 6,
+    "perception": 10,
+    "will": 6,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "hummock-peeper-body",
+     "name": "body",
+     "type": "peeper-body",
+     "power": 2,
+     "channel": "blunt",
+     "accuracy": 0,
+     "penetration": 0
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 0,
+    "pierce": 0,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "hummock-peeper-taking-up-the-note",
+    "hummock-peeper-hind-leg-leap"
+   ],
+   "behavior": {
+    "doctrine": "bold",
+    "boldness": 500,
+    "retreat_below": 400,
+    "focus": "nearest",
+    "notes": "Sits on a hummock at the pool's lip and fights only a little; when it is hurt it sings, and the others answer."
+   },
+   "group_min": 1,
+   "group_max": 4,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "peeper-skin",
+     "chance": 620,
+     "quantity": 1
+    }
+   ],
+   "col_min": 43800,
+   "col_max": 44800,
+   "world": {
+    "hp": 1536,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A frog the size of a loaf and the colour of sphagnum that sits on a hummock at a pool's lip, the first thing on the planks. It bites without venom and leaps at nothing it can clear; what it does is sing.",
+   "tell": "It is the easiest fight on the floor and the one that costs most if it is left to finish: one takes up a note and forty answer within a breath, the whole string of pools roars, and the footfalls of whatever is coming up behind are lost in it. Kill it before it sings.",
+   "verbs": [
+    "leapt at",
+    "bumped",
+    "knocked against"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "pitcher-clump",
+   "name": "Pitcher Clump",
+   "plural": "Pitcher Clumps",
+   "floor": 29,
+   "zones": [
+    "loud-planks",
+    "tick-stair"
+   ],
+   "level": 32,
+   "role": "ambusher",
+   "body": "plant",
+   "bulk": 600,
+   "attributes": {
+    "might": 11,
+    "agility": 2,
+    "endurance": 15,
+    "perception": 8,
+    "will": 8,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "pitcher-clump-leaves",
+     "name": "leaves",
+     "type": "pitcher-leaves",
+     "power": 5,
+     "channel": "blunt",
+     "accuracy": 3,
+     "penetration": 0
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 2,
+    "blunt": 3,
+    "fire": 0
+   },
+   "moves": [
+    "pitcher-clump-foot-in-the-pitcher",
+    "pitcher-clump-hairs-closing"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 500,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Does not move and does not follow; it holds whatever steps into a pitcher and fights only what is held."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "pitcher-leaf",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "pitcher-throat-hair",
+     "chance": 190,
+     "quantity": 1
+    }
+   ],
+   "col_min": 44000,
+   "col_max": 45400,
+   "world": {
+    "hp": 1536,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A clump of red-veined leaves rolled into pitchers a bucket deep on a hummock beside the planks, each half full of rainwater and drowned flies, with a waxed lip and a throat lined with downward hairs. It does not move and it does not follow.",
+   "tell": "A foot that goes into a pitcher goes to the ankle and is held, and a fighter who is held cannot be moved; a party that goes round the hummock is not touched. The foot is cut free at the leaf's rim with a knife.",
+   "verbs": [
+    "held",
+    "gripped",
+    "folded round"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "raft-spider",
+   "name": "Raft Spider",
+   "plural": "Raft Spiders",
+   "floor": 29,
+   "zones": [
+    "wide-water",
+    "the-black-pool",
+    "tick-stair"
+   ],
+   "level": 33,
+   "role": "skirmisher",
+   "body": "spider",
+   "bulk": 30,
+   "attributes": {
+    "might": 7,
+    "agility": 18,
+    "endurance": 7,
+    "perception": 17,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "raft-spider-fangs",
+     "name": "fangs",
+     "type": "raft-spider-fangs",
+     "power": 4,
+     "channel": "pierce",
+     "accuracy": 4,
+     "penetration": 90
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 2,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "raft-spider-edge-bite",
+    "raft-spider-ripple-find"
+   ],
+   "behavior": {
+    "doctrine": "harry",
+    "boldness": 700,
+    "retreat_below": 350,
+    "focus": "weakest",
+    "notes": "Runs on the water's skin and finds a fighter by the ripples of his step; it bites at the plank's edge, skates out again and comes back along another line."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "raft-silk",
+     "chance": 620,
+     "quantity": 1
+    },
+    {
+     "item": "raft-spider-fang",
+     "chance": 200,
+     "quantity": 1
+    }
+   ],
+   "col_min": 44700,
+   "col_max": 46400,
+   "world": {
+    "hp": 1584,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A spider as wide as a hand across the legs, brown with a pale stripe down each side, that runs on the skin of the open water between the way and a party. It finds a boot by the ripples it sends, bites at the plank's edge and is a yard out on the water before the answer.",
+   "tell": "It bites at the plank's edge and skates out again along another line. It finds a boot by the ripples of a step, so a party that stands still on the plank is not found, and it cannot be followed onto the water: strike it as it runs in.",
+   "verbs": [
+    "bit",
+    "struck",
+    "darted at"
+   ]
+  },
+  {
+   "card": "boss",
+   "id": "black-pool-leech",
+   "title": "Black Pool Leech",
+   "floor": 29,
+   "room": "the-black-pool",
+   "creature": {
+    "id": "black-pool-leech",
+    "name": "Black Pool Leech",
+    "plural": "Black Pool Leeches",
+    "floor": 29,
+    "zones": [
+     "the-black-pool"
+    ],
+    "level": 32,
+    "role": "field-boss",
+    "body": "serpent",
+    "bulk": 3200,
+    "attributes": {
+     "might": 16,
+     "agility": 9,
+     "endurance": 18,
+     "perception": 10,
+     "will": 12,
+     "experience": 20
+    },
+    "natural_weapons": [
+     {
+      "id": "black-pool-leech-sucker",
+      "name": "sucker end",
+      "type": "sucker",
+      "power": 8,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 200
+     },
+     {
+      "id": "black-pool-leech-jaws",
+      "name": "jaws",
+      "type": "bite",
+      "power": 5,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 140
+     }
+    ],
+    "wears": [],
+    "hide": {
+     "slash": 4,
+     "pierce": 4,
+     "blunt": 3,
+     "fire": 0
+    },
+    "moves": [
+     "black-pool-leech-pool-drain",
+     "black-pool-leech-surge-bite",
+     "black-pool-leech-planks-clamp",
+     "black-pool-leech-held-drain",
+     "black-pool-leech-salted-clamp"
+    ],
+    "behavior": {
+     "doctrine": "lurk",
+     "boldness": 700,
+     "retreat_below": 0,
+     "focus": "threat",
+     "notes": "Lies in the black pool under the spur and drains whoever stands in the water; hurt, it comes up onto the planks and fastens on one fighter at a time."
+    },
+    "group_min": 1,
+    "group_max": 1,
+    "resists": [],
+    "weak_to": [],
+    "breakable": [
+     {
+      "part": "head",
+      "drop": "black-pool-leech-s-ringed-sucker",
+      "disables": []
+     }
+    ],
+    "drops": [],
+    "col_min": 0,
+    "col_max": 0,
+    "world": {
+     "hp": 5376,
+     "attack": 0,
+     "defense": 0
+    },
+    "lore": "A leech the length of a boat that lies in the black pool in the core, where the tower stands on its drowned hummock; the plank spur to the tower's first window crosses the pool where it lies. It drains whoever stands in the water and fastens on whoever stands on the boards.",
+    "tell": "The pool is the tell: the water goes still all at once and the planks beside it sink a finger under it. Break the sucker end, the end that clamps, and the ringed sucker comes away whole.",
+    "verbs": [
+     "clamped",
+     "drained",
+     "fastened on"
+    ]
+   },
+   "phases": [
+    {
+     "below": 1000,
+     "pattern": "The Still Pool",
+     "moves": [
+      "black-pool-leech-pool-drain",
+      "black-pool-leech-surge-bite"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Lies in the water under the spur with the boards a hand above it and drains whoever stands in the pool; the water goes still before it comes up, and the boards sink a finger when it does."
+    },
+    {
+     "below": 450,
+     "pattern": "The Clamp",
+     "moves": [
+      "black-pool-leech-planks-clamp",
+      "black-pool-leech-held-drain"
+     ],
+     "adds": {
+      "monster": "mire-leech",
+      "count": 2,
+      "per_raiders": 0
+     },
+     "status": "braced",
+     "behavior": "Comes up onto the planks and fastens on one fighter at a time; the drain does not stop until that fighter is free, and the small leeches of the pool come up on the boards behind it."
+    }
+   ],
+   "rumor": {
+    "phase": 2,
+    "believed": "The Salt Pinch",
+    "moves": [
+     "black-pool-leech-salted-clamp"
+    ]
+   },
+   "reward": "ringed-hide-cloak",
+   "recommended_party": 8,
+   "recommended_level": 33
+  },
+  {
+   "card": "armor",
+   "id": "ringed-hide-cloak",
+   "name": "Ringed Hide Cloak",
+   "floor": 29,
+   "rarity": "rare",
+   "slot": "cloak",
+   "class": "hide",
+   "protection": {
+    "slash": 8,
+    "pierce": 8,
+    "blunt": 9,
+    "fire": 1
+   },
+   "coverage": 800,
+   "encumbrance": 5,
+   "durability": 440,
+   "buy_price": null,
+   "sell_price": 38200,
+   "sources": [
+    {
+     "how": "boss-reward",
+     "from": "black-pool-leech"
+    }
+   ],
+   "flavor": "The back-hide of a pool leech, black and ringed to the length of a boat, scraped, salted and dried on a frame of spruce poles until it hangs like oilcloth; it sheds a blow as the pool sheds a stone, and a wearer sheds the wet."
+  },
+  {
+   "card": "boss",
+   "id": "thatchback-the-mire-bear",
+   "title": "Thatchback The Mire Bear",
+   "floor": 29,
+   "room": "plank-hall",
+   "creature": {
+    "id": "thatchback-the-mire-bear",
+    "name": "Thatchback The Mire Bear",
+    "plural": "Mire Bears",
+    "floor": 29,
+    "zones": [
+     "plank-hall"
+    ],
+    "level": 33,
+    "role": "field-boss",
+    "body": "quadruped",
+    "bulk": 11000,
+    "attributes": {
+     "might": 19,
+     "agility": 9,
+     "endurance": 19,
+     "perception": 11,
+     "will": 14,
+     "experience": 20
+    },
+    "natural_weapons": [
+     {
+      "id": "thatchback-the-mire-bear-jaws",
+      "name": "jaws",
+      "type": "bite",
+      "power": 8,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 200
+     },
+     {
+      "id": "thatchback-the-mire-bear-paws",
+      "name": "paws",
+      "type": "claw",
+      "power": 8,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 180
+     }
+    ],
+    "wears": [],
+    "hide": {
+     "slash": 6,
+     "pierce": 5,
+     "blunt": 7,
+     "fire": 0
+    },
+    "moves": [
+     "thatchback-the-mire-bear-mound-rise",
+     "thatchback-the-mire-bear-turf-swipe",
+     "thatchback-the-mire-bear-wave-crush",
+     "thatchback-the-mire-bear-pool-wave",
+     "thatchback-the-mire-bear-wallow-bite",
+     "thatchback-the-mire-bear-board-run",
+     "thatchback-the-mire-bear-board-stamp",
+     "thatchback-the-mire-bear-beam-rake",
+     "thatchback-the-mire-bear-moss-lumber"
+    ],
+    "behavior": {
+     "doctrine": "lurk",
+     "boldness": 850,
+     "retreat_below": 0,
+     "focus": "threat",
+     "notes": "Lies in the middle of Plank Hall as a mound of moss and is not seen until the raid steps on it; he fights from the wave in the pool and last along the boards."
+    },
+    "group_min": 1,
+    "group_max": 1,
+    "resists": [],
+    "weak_to": [],
+    "breakable": [
+     {
+      "part": "body",
+      "drop": "thatchback-s-moss-mat",
+      "disables": []
+     }
+    ],
+    "drops": [],
+    "col_min": 0,
+    "col_max": 0,
+    "world": {
+     "hp": 14256,
+     "attack": 0,
+     "defense": 0
+    },
+    "lore": "A black bear with a back so thick with moss that it lies like a hummock, in Plank Hall at the top of the tower, where the floor is boards over black water. He is as quick as any bear and nothing hunts him.",
+    "tell": "Bubbles rising through the moss are the tell: they come before the mound moves and before every rush. The moss mat on his back sheds the first blows, and when it is broken it comes away whole.",
+    "verbs": [
+     "crushed",
+     "raked",
+     "ran down"
+    ]
+   },
+   "phases": [
+    {
+     "below": 1000,
+     "pattern": "The Hummock",
+     "moves": [
+      "thatchback-the-mire-bear-mound-rise",
+      "thatchback-the-mire-bear-turf-swipe"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "A mound of moss in the middle of the hall that nobody sees until the raid steps on it; it rises under the nearest fighter and fights from the spot where it rose."
+    },
+    {
+     "below": 650,
+     "pattern": "The Pool Wave",
+     "moves": [
+      "thatchback-the-mire-bear-wave-crush",
+      "thatchback-the-mire-bear-pool-wave",
+      "thatchback-the-mire-bear-wallow-bite"
+     ],
+     "adds": {
+      "monster": "mire-leech",
+      "count": 1,
+      "per_raiders": 6
+     },
+     "status": null,
+     "behavior": "He backs into the pool that fills the hall and brings a wave over the boards, so that the raid fights in water; the leeches of the pool come up on the boards with it."
+    },
+    {
+     "below": 300,
+     "pattern": "The Mire Run",
+     "moves": [
+      "thatchback-the-mire-bear-board-run",
+      "thatchback-the-mire-bear-board-stamp",
+      "thatchback-the-mire-bear-beam-rake"
+     ],
+     "adds": null,
+     "status": "hasted",
+     "behavior": "He runs the boards of the hall from beam to beam, and the boards are the raid's footing; bubbles rise through the moss before every rush."
+    }
+   ],
+   "rumor": {
+    "phase": 3,
+    "believed": "The Heavy Moss",
+    "moves": [
+     "thatchback-the-mire-bear-moss-lumber"
+    ]
+   },
+   "reward": "bear-claw-pick",
+   "recommended_party": 20,
+   "recommended_level": 33
+  },
+  {
+   "card": "move",
+   "id": "mire-leech-ankle-drain",
+   "name": "ankle drain",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1500,
+   "accuracy": 4,
+   "startup": 14,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 8,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "stamina",
+     "amount": 20
+    },
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "mire-leech-head-lifting-from-the-stem",
+     "looks_like": "the head lifting from the sedge stem",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "mire-leech-body-swinging-onto-the-plank-edge",
+     "looks_like": "the black body swinging in against the plank edge",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "fastened on",
+    "drained",
+    "bit into"
+   ],
+   "description": "The head comes up out of the black water at the plank's edge and the three-jawed mouth closes on an ankle above the boot."
+  },
+  {
+   "card": "move",
+   "id": "mire-leech-water-hold",
+   "name": "water hold",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1400,
+   "accuracy": 2,
+   "startup": 16,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "stamina",
+     "amount": 30
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "mire-leech-tail-tightening-on-the-stem",
+     "looks_like": "the tail tightening on its stem",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "mire-leech-jaws-settling-flat",
+     "looks_like": "the jaws settling flat on the skin",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "held",
+    "drank from",
+    "hung from"
+   ],
+   "description": "Tail wound hard round its stem, it hangs from the ankle and drinks, and the fighter's legs go to water while it swells."
+  },
+  {
+   "card": "move",
+   "id": "blackfly-cloud-room-settle",
+   "name": "room settle",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2400,
+   "accuracy": 0,
+   "startup": 24,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 12,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "fly-bitten",
+     "ticks": 160,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "blackfly-cloud-whine-climbing",
+     "looks_like": "the whine climbing a note",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "blackfly-cloud-dark-closing-on-the-face",
+     "looks_like": "the dark closing on a fighter's face",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "settled on",
+    "swarmed over",
+    "closed over"
+   ],
+   "description": "The whole cloud comes down on one fighter at once, in the face and the ears and the gap between collar and neck."
+  },
+  {
+   "card": "move",
+   "id": "blackfly-cloud-eye-and-ear",
+   "name": "eye and ear",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2500,
+   "accuracy": 1,
+   "startup": 22,
+   "active": 3,
+   "recovery": 38,
+   "stamina": 12,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "fly-bitten",
+     "ticks": 200,
+     "on_self": false,
+     "chance": 1000
+    },
+    {
+     "effect": "drain",
+     "gauge": "focus",
+     "amount": 15
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "blackfly-cloud-edge-lifting-off-the-water",
+     "looks_like": "the edge of the cloud lifting off the water",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "blackfly-cloud-spiralling-down-on-one-head",
+     "looks_like": "the cloud spiralling down on one head",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "blinded",
+    "deafened",
+    "bit"
+   ],
+   "description": "The cloud pours into one fighter's eyes and ears and stays there, so that the world goes to a smear and a whine."
+  },
+  {
+   "card": "move",
+   "id": "bull-fly-sun-side-bite",
+   "name": "sun-side bite",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "slash",
+   "damage": 2400,
+   "accuracy": 2,
+   "startup": 22,
+   "active": 2,
+   "recovery": 36,
+   "stamina": 12,
+   "cooldown": 240,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "bull-fly-note-dropping-out-of-the-sun",
+     "looks_like": "the note of the wings dropping out of the sun",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "bull-fly-body-tilting-toward-a-neck",
+     "looks_like": "the body tilting toward a neck",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "bit",
+    "cut",
+    "opened"
+   ],
+   "description": "It drops out of the sun onto a neck or a wrist and the scissor jaws open a bite that goes on bleeding."
+  },
+  {
+   "card": "move",
+   "id": "bull-fly-blood-pull",
+   "name": "blood pull",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1400,
+   "accuracy": 3,
+   "startup": 12,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 7,
+   "cooldown": 60,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "stamina",
+     "amount": 15
+    },
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "bull-fly-legs-gripping-a-sleeve",
+     "looks_like": "the legs gripping a sleeve",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "drew",
+    "sucked at",
+    "hung on"
+   ],
+   "description": "It hangs on the cut a breath longer than it needs to and draws what it can."
+  },
+  {
+   "card": "move",
+   "id": "spruce-tick-neck-drop",
+   "name": "neck drop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2400,
+   "accuracy": 2,
+   "startup": 24,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 12,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "spruce-tick-legs-curling-at-the-twig-tip",
+     "looks_like": "the legs curling at the tip of the twig",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "spruce-tick-twig-tip-dipping-over-a-collar",
+     "looks_like": "the twig tip dipping over a collar",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dropped on",
+    "burrowed into",
+    "fastened to"
+   ],
+   "description": "It lets go of the twig and lands on the back of a neck with its mouthparts already out."
+  },
+  {
+   "card": "move",
+   "id": "spruce-tick-slow-drain",
+   "name": "slow drain",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1300,
+   "accuracy": 1,
+   "startup": 14,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 7,
+   "cooldown": 80,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "stamina",
+     "amount": 25
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "spruce-tick-body-flattening-on-the-skin",
+     "looks_like": "the body flattening on the skin",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "drained",
+    "swelled on",
+    "drank from"
+   ],
+   "description": "Fixed in the skin, it swells a little with every breath and the fighter's strength goes out into it."
+  },
+  {
+   "card": "move",
+   "id": "hungry-bear-pack-snatch",
+   "name": "pack snatch",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1500,
+   "accuracy": 0,
+   "startup": 14,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 8,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "stamina",
+     "amount": 20
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "hungry-bear-nose-lifting-toward-a-pack",
+     "looks_like": "the nose lifting toward a pack",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "hungry-bear-paw-hooking-a-strap",
+     "looks_like": "the paw hooking a strap",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "hooked",
+    "dragged at",
+    "clawed"
+   ],
+   "description": "A paw hooks the strap of the pack on a fighter's back and drags, because the pack is where the bread is."
+  },
+  {
+   "card": "move",
+   "id": "hungry-bear-starved-lunge",
+   "name": "starved lunge",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1400,
+   "accuracy": 1,
+   "startup": 12,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "hungry-bear-ribs-heaving",
+     "looks_like": "the ribs heaving once",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "lunged at",
+    "swatted",
+    "fell on"
+   ],
+   "description": "The last of what it has goes into one lunge, all weight and no aim."
+  },
+  {
+   "card": "move",
+   "id": "berry-bear-cane-rise",
+   "name": "cane rise",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "slash",
+   "damage": 2800,
+   "accuracy": 1,
+   "startup": 28,
+   "active": 3,
+   "recovery": 42,
+   "stamina": 16,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "berry-bear-cane-shivering-against-the-wind",
+     "looks_like": "the cane shivering against the wind",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "berry-bear-purple-paws-parting-the-cane",
+     "looks_like": "purple-stained paws parting the cane",
+     "specificity": 2
+    },
+    {
+     "at": 24,
+     "cue": "berry-bear-back-rising-over-the-berries",
+     "looks_like": "the broad back rising over the berries",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "rose on",
+    "swatted",
+    "knocked flat"
+   ],
+   "description": "It stands up out of the cane under the hand that reached and brings both paws down through the berries."
+  },
+  {
+   "card": "move",
+   "id": "berry-bear-stained-clout",
+   "name": "stained clout",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1500,
+   "accuracy": 3,
+   "startup": 14,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 8,
+   "cooldown": 90,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "berry-bear-head-swinging-low-in-the-cane",
+     "looks_like": "the head swinging low in the cane",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "clouted",
+    "swiped",
+    "clawed"
+   ],
+   "description": "A clout from a paw purple to the wrist, swung up from the ground with the juice flying."
+  },
+  {
+   "card": "move",
+   "id": "bog-lynx-last-in-file-drop",
+   "name": "last-in-file drop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "slash",
+   "damage": 3000,
+   "accuracy": 2,
+   "startup": 28,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 16,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "bog-lynx-ear-tufts-standing",
+     "looks_like": "the ear-tufts standing up off the head",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "bog-lynx-haunches-bunching-on-the-limb",
+     "looks_like": "the haunches bunching on the limb",
+     "specificity": 2
+    },
+    {
+     "at": 22,
+     "cue": "bog-lynx-limb-springing-back",
+     "looks_like": "the limb springing back",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dropped on",
+    "pounced on",
+    "bore down on"
+   ],
+   "description": "It drops without a sound onto the last fighter in the file, and the weight of it puts the fighter on the planks."
+  },
+  {
+   "card": "move",
+   "id": "bog-lynx-hind-rake",
+   "name": "hind rake",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1500,
+   "accuracy": 4,
+   "startup": 12,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 8,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "bog-lynx-hind-feet-kicking-up",
+     "looks_like": "the hind feet kicking up from the back",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "raked",
+    "tore",
+    "clawed"
+   ],
+   "description": "Both hind feet rake down the back of the fighter it has landed on, and then it is gone up the limb."
+  },
+  {
+   "card": "move",
+   "id": "trap-lynx-strap-cut",
+   "name": "strap cut",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "slash",
+   "damage": 2400,
+   "accuracy": 3,
+   "startup": 22,
+   "active": 2,
+   "recovery": 36,
+   "stamina": 12,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 900
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "trap-lynx-eyes-on-the-pack",
+     "looks_like": "the eyes on the pack and not the face",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "trap-lynx-claws-hooking-under-a-strap",
+     "looks_like": "the claws hooking under a strap",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "cut",
+    "tore at",
+    "ripped"
+   ],
+   "description": "A claw hooks under the strap of the pack and cuts it, and the pack and the balance of the fighter go together."
+  },
+  {
+   "card": "move",
+   "id": "trap-lynx-line-rake",
+   "name": "line rake",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1400,
+   "accuracy": 4,
+   "startup": 12,
+   "active": 2,
+   "recovery": 22,
+   "stamina": 7,
+   "cooldown": 70,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "trap-lynx-shoulders-dropping-low",
+     "looks_like": "the shoulders dropping low to the planks",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "raked",
+    "clawed",
+    "scored"
+   ],
+   "description": "A quick double rake along the line of the spine, taken on the run and not stopped for."
+  },
+  {
+   "card": "move",
+   "id": "spruce-marten-flank-drop",
+   "name": "flank drop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2400,
+   "accuracy": 3,
+   "startup": 20,
+   "active": 2,
+   "recovery": 34,
+   "stamina": 12,
+   "cooldown": 240,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 900
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "spruce-marten-boughs-swaying-ahead-along-the-way",
+     "looks_like": "the boughs swaying ahead along the way",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "spruce-marten-chestnut-back-over-the-flank",
+     "looks_like": "a chestnut back over a fighter's flank",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dropped on",
+    "bit",
+    "nipped"
+   ],
+   "description": "It drops from the crown at a flank with its teeth first and is at the throat or the wrist before the fighter has turned."
+  },
+  {
+   "card": "move",
+   "id": "spruce-marten-crown-nip",
+   "name": "crown nip",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1400,
+   "accuracy": 4,
+   "startup": 11,
+   "active": 2,
+   "recovery": 22,
+   "stamina": 6,
+   "cooldown": 60,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "spruce-marten-tail-whipping-once",
+     "looks_like": "the tail whipping once",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "nipped",
+    "bit",
+    "snapped at"
+   ],
+   "description": "A single bite taken on the way past, quick enough that the animal is a yard on before the bite is felt."
+  },
+  {
+   "card": "move",
+   "id": "plank-moose-shoulder-on-the-boards",
+   "name": "shoulder on the boards",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3200,
+   "accuracy": 0,
+   "startup": 30,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 320,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "plank-moose-water-streaming-from-the-flanks",
+     "looks_like": "water streaming from the flanks",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "plank-moose-palms-lowering-to-the-planks",
+     "looks_like": "the palm antlers lowering to the planks",
+     "specificity": 2
+    },
+    {
+     "at": 24,
+     "cue": "plank-moose-weight-coming-onto-the-forelegs",
+     "looks_like": "the weight coming onto the forelegs",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "shouldered",
+    "charged",
+    "drove off the planks"
+   ],
+   "description": "It wades out onto the boards and puts a shoulder into the nearest fighter, and the planks go down under both."
+  },
+  {
+   "card": "move",
+   "id": "plank-moose-board-shake",
+   "name": "board shake",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1100,
+   "accuracy": 1,
+   "startup": 22,
+   "active": 3,
+   "recovery": 38,
+   "stamina": 12,
+   "cooldown": 260,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 900
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "plank-moose-hoof-lifting-over-a-board",
+     "looks_like": "a hoof lifting over a board",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "plank-moose-hoof-coming-onto-a-board-end",
+     "looks_like": "the hoof coming down on a board end",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "stamped",
+    "shook",
+    "tossed"
+   ],
+   "description": "A hoof the size of a plate comes down on the end of a plank, and the whole length of the way jumps under the party."
+  },
+  {
+   "card": "move",
+   "id": "hummock-peeper-taking-up-the-note",
+   "name": "taking up the note",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 14,
+   "active": 1,
+   "recovery": 24,
+   "stamina": 6,
+   "cooldown": 600,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "summon",
+     "monster": "hummock-peeper",
+     "count": 2
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "hummock-peeper-throat-swelling",
+     "looks_like": "the throat swelling to a pale bubble",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "hummock-peeper-mouth-opening-on-a-held-note",
+     "looks_like": "the mouth opening on a held note",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "sang",
+    "called",
+    "answered"
+   ],
+   "description": "It throws up its head and takes one note, and from every hummock along the string another throat answers."
+  },
+  {
+   "card": "move",
+   "id": "hummock-peeper-hind-leg-leap",
+   "name": "hind-leg leap",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1400,
+   "accuracy": 0,
+   "startup": 12,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 7,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "leapt at",
+    "bumped",
+    "kicked"
+   ],
+   "description": "A leap from the hind legs that clears nothing and lands on a shin."
+  },
+  {
+   "card": "move",
+   "id": "pitcher-clump-foot-in-the-pitcher",
+   "name": "foot in the pitcher",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2600,
+   "accuracy": 3,
+   "startup": 22,
+   "active": 3,
+   "recovery": 38,
+   "stamina": 12,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "pitcher-clump-lip-glistening-at-the-mouth",
+     "looks_like": "the waxed lip glistening at the mouth of a pitcher",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "pitcher-clump-hairs-leaning-inward",
+     "looks_like": "the throat hairs leaning inward",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "held",
+    "gripped",
+    "folded round"
+   ],
+   "description": "The pitcher folds round a foot that went in to the ankle and the hairs lock down on it."
+  },
+  {
+   "card": "move",
+   "id": "pitcher-clump-hairs-closing",
+   "name": "hairs closing",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1400,
+   "accuracy": 2,
+   "startup": 12,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 7,
+   "cooldown": 80,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "stamina",
+     "amount": 25
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "pitcher-clump-leaf-rim-curling",
+     "looks_like": "the leaf rim curling inward",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "tightened on",
+    "locked",
+    "drew down"
+   ],
+   "description": "The downward hairs close one more notch on the held foot, and the fighter's strength goes into the pull and does not come back."
+  },
+  {
+   "card": "move",
+   "id": "raft-spider-edge-bite",
+   "name": "edge bite",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2400,
+   "accuracy": 3,
+   "startup": 22,
+   "active": 2,
+   "recovery": 34,
+   "stamina": 12,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "poisoned",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "raft-spider-ripples-running-in-to-the-plank",
+     "looks_like": "ripples running in to the plank edge",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "raft-spider-fangs-lifted-over-an-ankle",
+     "looks_like": "the fangs lifted over an ankle",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "bit",
+    "struck",
+    "darted at"
+   ],
+   "description": "It runs in over the black skin of the water and bites the ankle at the plank's edge, and the bite burns."
+  },
+  {
+   "card": "move",
+   "id": "raft-spider-ripple-find",
+   "name": "ripple find",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1400,
+   "accuracy": 4,
+   "startup": 11,
+   "active": 2,
+   "recovery": 22,
+   "stamina": 6,
+   "cooldown": 70,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "raft-spider-legs-tapping-the-water",
+     "looks_like": "the legs tapping the water in a ring",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "found",
+    "bit",
+    "pounced on"
+   ],
+   "description": "It taps the skin of the pool in a ring, finds the one boot that moved, and is on it."
+  },
+  {
+   "card": "move",
+   "id": "black-pool-leech-pool-drain",
+   "name": "pool drain",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "pierce",
+   "damage": 1200,
+   "accuracy": 2,
+   "startup": 22,
+   "active": 3,
+   "recovery": 38,
+   "stamina": 12,
+   "cooldown": 280,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "stamina",
+     "amount": 25
+    },
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "black-pool-leech-pool-going-still",
+     "looks_like": "the pool going still all at once",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "black-pool-leech-planks-sinking-a-finger",
+     "looks_like": "the planks beside the pool sinking a finger under the water",
+     "specificity": 2
+    },
+    {
+     "at": 18,
+     "cue": "black-pool-leech-black-back-under-the-boards",
+     "looks_like": "a black back sliding under the boards",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "drained",
+    "swept over",
+    "drew on"
+   ],
+   "description": "Every fighter standing in the water feels the pool close on the legs at once, and what is taken is taken from all of them together."
+  },
+  {
+   "card": "move",
+   "id": "black-pool-leech-surge-bite",
+   "name": "surge bite",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2800,
+   "accuracy": 0,
+   "startup": 28,
+   "active": 3,
+   "recovery": 42,
+   "stamina": 16,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "black-pool-leech-ripple-turning-back-on-itself",
+     "looks_like": "the ripple turning back on itself under the spur",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "black-pool-leech-mouth-ring-breaking-the-skin",
+     "looks_like": "a ring of jaws breaking the skin of the water",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "surged at",
+    "bit",
+    "threw back"
+   ],
+   "description": "The head comes up out of the pool under the nearest fighter in a ring of teeth and throws him back onto the boards."
+  },
+  {
+   "card": "move",
+   "id": "black-pool-leech-planks-clamp",
+   "name": "planks clamp",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3200,
+   "accuracy": 0,
+   "startup": 30,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 320,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "constricted",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 1000
+    },
+    {
+     "effect": "drain",
+     "gauge": "stamina",
+     "amount": 20
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "black-pool-leech-sucker-end-lifting",
+     "looks_like": "the sucker end lifting off the boards",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "black-pool-leech-ring-of-teeth-opening",
+     "looks_like": "the ring of teeth opening wide",
+     "specificity": 2
+    },
+    {
+     "at": 24,
+     "cue": "black-pool-leech-sucker-end-over-a-fighter",
+     "looks_like": "the sucker end hanging over one fighter",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "clamped",
+    "fastened on",
+    "bore down on"
+   ],
+   "description": "The sucker end comes down on one fighter and the ring of teeth shuts, and the leech does not move from him."
+  },
+  {
+   "card": "move",
+   "id": "black-pool-leech-held-drain",
+   "name": "held drain",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1700,
+   "accuracy": 2,
+   "startup": 14,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 9,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "stamina",
+     "amount": 25
+    },
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 900
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "black-pool-leech-body-pulsing-along-its-length",
+     "looks_like": "the whole body pulsing along its length",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "black-pool-leech-rings-swelling-at-the-clamp",
+     "looks_like": "the rings swelling at the clamp",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "drained",
+    "drank from",
+    "swelled on"
+   ],
+   "description": "Fastened to its fighter, it drinks in long pulls, and the drain runs on between one clamp and the next."
+  },
+  {
+   "card": "move",
+   "id": "black-pool-leech-salted-clamp",
+   "name": "salted clamp",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3000,
+   "accuracy": 0,
+   "startup": 32,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "constricted",
+     "ticks": 140,
+     "on_self": false,
+     "chance": 1000
+    },
+    {
+     "effect": "drain",
+     "gauge": "stamina",
+     "amount": 30
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "black-pool-leech-sucker-end-lifting",
+     "looks_like": "the sucker end lifting off the boards",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "black-pool-leech-sucker-end-curling-from-the-salt",
+     "looks_like": "the sucker end curling from the pinch laid on it",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": "black-pool-leech-planks-clamp",
+   "verbs": [
+    "clamped",
+    "gripped",
+    "bore down on"
+   ],
+   "description": "The clamp the old story gives it, which lets go at a pinch of salt; what the salt does is make it close harder for a count, and the one who stopped to salt is drained."
+  },
+  {
+   "card": "move",
+   "id": "thatchback-the-mire-bear-mound-rise",
+   "name": "mound rise",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3200,
+   "accuracy": 0,
+   "startup": 30,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 340,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 900
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "thatchback-the-mire-bear-bubbles-rising-through-the-moss",
+     "looks_like": "bubbles rising through the moss",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "thatchback-the-mire-bear-mound-lifting-under-a-boot",
+     "looks_like": "the mound lifting under a fighter's boot",
+     "specificity": 2
+    },
+    {
+     "at": 24,
+     "cue": "thatchback-the-mire-bear-moss-sliding-off-a-black-back",
+     "looks_like": "moss sliding off a black back",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "rose under",
+    "heaved up",
+    "threw off"
+   ],
+   "description": "The mound of moss heaves up under the nearest fighter and the hummock turns out to be a bear."
+  },
+  {
+   "card": "move",
+   "id": "thatchback-the-mire-bear-turf-swipe",
+   "name": "turf swipe",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1700,
+   "accuracy": 2,
+   "startup": 12,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "thatchback-the-mire-bear-moss-shivering-on-the-shoulder",
+     "looks_like": "the moss shivering on the shoulder",
+     "specificity": 1
+    },
+    {
+     "at": 6,
+     "cue": "thatchback-the-mire-bear-forepaw-sweeping-out-of-the-moss",
+     "looks_like": "a forepaw sweeping out of the moss",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swiped",
+    "clawed",
+    "raked"
+   ],
+   "description": "A forepaw comes out of the thatch at the end of the swing and takes whatever stands within the length of the arm."
+  },
+  {
+   "card": "move",
+   "id": "thatchback-the-mire-bear-wave-crush",
+   "name": "wave crush",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3400,
+   "accuracy": 0,
+   "startup": 32,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 340,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "soaked",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "thatchback-the-mire-bear-pool-heaving-under-the-boards",
+     "looks_like": "the pool heaving under the boards",
+     "specificity": 1
+    },
+    {
+     "at": 18,
+     "cue": "thatchback-the-mire-bear-black-shoulders-rising-from-the-water",
+     "looks_like": "black shoulders rising from the water",
+     "specificity": 2
+    },
+    {
+     "at": 26,
+     "cue": "thatchback-the-mire-bear-both-forepaws-lifted-over-the-raid",
+     "looks_like": "both forepaws lifted over the raid",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "crushed",
+    "bore down on",
+    "flattened"
+   ],
+   "description": "He rears out of the pool on the crest of his own wave and comes down with both forepaws on the raid."
+  },
+  {
+   "card": "move",
+   "id": "thatchback-the-mire-bear-pool-wave",
+   "name": "pool wave",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1500,
+   "accuracy": 0,
+   "startup": 24,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 14,
+   "cooldown": 280,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "soaked",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "thatchback-the-mire-bear-water-drawing-back-from-the-beams",
+     "looks_like": "the water drawing back from the beams",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "thatchback-the-mire-bear-wave-standing-up-along-the-wall",
+     "looks_like": "a wave standing up along the wall",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swept",
+    "washed over",
+    "drowned"
+   ],
+   "description": "He throws his weight into the pool and a wave runs the whole round of the hall, knee-high, over the boards and the raid."
+  },
+  {
+   "card": "move",
+   "id": "thatchback-the-mire-bear-wallow-bite",
+   "name": "wallow bite",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1400,
+   "accuracy": 2,
+   "startup": 14,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 9,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "thatchback-the-mire-bear-head-sinking-below-the-moss",
+     "looks_like": "the head sinking below the moss",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "thatchback-the-mire-bear-jaws-coming-up-out-of-the-wave",
+     "looks_like": "the jaws coming up out of the wave",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "bit",
+    "tore",
+    "snapped at"
+   ],
+   "description": "A bite from below the wave line that takes a fighter by the leg and shakes once."
+  },
+  {
+   "card": "move",
+   "id": "thatchback-the-mire-bear-board-run",
+   "name": "board run",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3500,
+   "accuracy": 1,
+   "startup": 32,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 320,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 2
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "thatchback-the-mire-bear-bubbles-rising-through-the-moss",
+     "looks_like": "bubbles rising through the moss",
+     "specificity": 1
+    },
+    {
+     "at": 18,
+     "cue": "thatchback-the-mire-bear-head-low-along-the-beams",
+     "looks_like": "the head low along the beams",
+     "specificity": 2
+    },
+    {
+     "at": 26,
+     "cue": "thatchback-the-mire-bear-forepaws-bunching-on-a-board",
+     "looks_like": "the forepaws bunching on a single board",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "ran down",
+    "charged",
+    "drove off the boards"
+   ],
+   "description": "He runs the length of the boards with his whole weight and his moss streaming, and what is on the boards in front of him is off them."
+  },
+  {
+   "card": "move",
+   "id": "thatchback-the-mire-bear-board-stamp",
+   "name": "board stamp",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1500,
+   "accuracy": 1,
+   "startup": 24,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 14,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 900
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "thatchback-the-mire-bear-haunches-settling-on-a-beam",
+     "looks_like": "the haunches settling on a beam",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "thatchback-the-mire-bear-forepaws-lifting-together",
+     "looks_like": "both forepaws lifting together",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "stamped",
+    "shook",
+    "heaved"
+   ],
+   "description": "Both forepaws come down on a beam together and every board of the hall jumps, with the raid on it."
+  },
+  {
+   "card": "move",
+   "id": "thatchback-the-mire-bear-beam-rake",
+   "name": "beam rake",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1400,
+   "accuracy": 3,
+   "startup": 12,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "thatchback-the-mire-bear-shoulder-dropping-along-a-beam",
+     "looks_like": "the shoulder dropping along a beam",
+     "specificity": 1
+    },
+    {
+     "at": 6,
+     "cue": "thatchback-the-mire-bear-claws-coming-up-wet",
+     "looks_like": "the claws coming up wet from the boards",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "raked",
+    "clawed",
+    "tore"
+   ],
+   "description": "On the turn at the end of a beam he rakes back along the boards and the fighters at the edge of them."
+  },
+  {
+   "card": "move",
+   "id": "thatchback-the-mire-bear-moss-lumber",
+   "name": "moss lumber",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3000,
+   "accuracy": 0,
+   "startup": 36,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "thatchback-the-mire-bear-bubbles-rising-through-the-moss",
+     "looks_like": "bubbles rising through the moss",
+     "specificity": 1
+    },
+    {
+     "at": 24,
+     "cue": "thatchback-the-mire-bear-moss-mat-sagging-forward",
+     "looks_like": "the moss mat sagging forward on the shoulders",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": "thatchback-the-mire-bear-board-run",
+   "verbs": [
+    "lumbered at",
+    "bore down on",
+    "pushed"
+   ],
+   "description": "The run the old story gives him, slow under the weight of the moss, which a raid could outwalk; he is as quick as any bear, and this is a move he does not make."
+  }
+ ]
+}

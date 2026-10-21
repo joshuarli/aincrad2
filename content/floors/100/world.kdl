@@ -1,0 +1,89 @@
+pack "world"
+
+// Imported from content cards.
+
+// The square bare-stone room where the flight from the Mew Loft enters and the Ruby Stair begins. Climbers sit along the walls and go down again. The Door Guard holds the open sill to the Red Hall and does not cross it; there is no bench, hearth, bed, shop or lodging.
+location "The Stair Hall" {
+    kind "town"
+    safe #true
+    level-min 100
+    level-max 100
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The palace’s one long room, running from the Stair Hall doors to the Terrace Doors. Cedar pillars on stone bases stand in pairs down its middle, and between each pair the Hall Guard face one another across the polished red flags. The aisles by the long walls are clear; a person who walks them is not struck.
+location "The Red Hall" {
+    kind "field"
+    safe #false
+    level-min 100
+    level-max 101
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Red Hall"
+}
+
+// The paved ring around the palace under the open sky, bare red stone from the wall to the lip. Channels cross it every few strides and run to the lead spouts over the edge. The Terrace Doors stand open in the sunrise wall, with a Door Guard in their sill and its lacquer flaked on the weather side.
+location "The Terrace" {
+    kind "field"
+    safe #false
+    level-min 100
+    level-max 100
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Terrace"
+}
+
+// A square, roofless room of polished red stone, larger than the Stair Hall. Its walls rise through the palace roof and end against the sky; a channel runs round the floor and takes the rain under the walls. The open doors at the stair-head are held by the Usher.
+location "The Room at the Head of the Stair" {
+    kind "boss"
+    safe #false
+    level-min 101
+    level-max 101
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-100-route-0" {
+    from "The Stair Hall"
+    to "The Red Hall"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-100-labyrinth-door" {
+    from "The Parting Flight"
+    to "The Stair Hall"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-100-route-1" {
+    from "The Red Hall"
+    to "The Terrace"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Red Hall" {
+    group "Door Guard" count=1 weight=35
+    group "Hall Guard" count=2 weight=32
+    group "Hall Guard" count=3 weight=21
+    group "Hall Guard" count=4 weight=10
+}
+
+encounter-table "The Terrace" {
+    group "Door Guard" count=1 weight=100
+}
+

@@ -1,0 +1,535 @@
+{
+  "part": "floor-83-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "surge-cave",
+      "name": "The Surge Cave",
+      "floor": 83,
+      "labyrinth": "surge-cave",
+      "order": 1,
+      "level_min": 91,
+      "level_max": 92,
+      "stair_difficulty": 540,
+      "barred_by": "the-tide-leopard",
+      "describe": "The lowest level of the Bluff, a hall in the rock that the Lift fills each afternoon, with six gullies running off it, every one wet to the roof and thick with wrack. The kelp creaks in the surge and the air is cold and smells of rot.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "rock-penguin",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "tussock-skua",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 70
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "surge-cave-dry-gully-box"
+      ],
+      "holds": "The way on is the one gully where the wrack on the floor is dry and crisp and crunches underfoot."
+    },
+    {
+      "card": "level",
+      "id": "hanging-gallery",
+      "name": "The Hanging Gallery",
+      "floor": 83,
+      "labyrinth": "surge-cave",
+      "order": 2,
+      "level_min": 91,
+      "level_max": 92,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "The second level, a long chamber under the Bluff's cap from whose roof the tussock's roots hang like hair. In every bay of it they hang straight, and in one they all lean the same way.",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "tussock-skua",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 57
+        },
+        {
+          "monster": "wallow-heap",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 43
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "hanging-gallery-leaning-bay-box"
+      ],
+      "holds": "The way on is the bay where every root leans one way, toward the stair, as grass leans toward a door."
+    },
+    {
+      "card": "level",
+      "id": "dry-flight",
+      "name": "The Dry Flight",
+      "floor": 83,
+      "labyrinth": "surge-cave",
+      "order": 3,
+      "level_min": 91,
+      "level_max": 92,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "The third level, a straight run of broad steps with a false flight beside it that ends in a wall. The draught coming down the stair is cold and carries no damp.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "tussock-skua",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        },
+        {
+          "monster": "rock-penguin",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "wallow-heap",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "dry-flight-true-flight-box"
+      ],
+      "holds": "The way on is the true flight, which has a grey ball in every corner of every tread; the false flight beside it is bare."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-tussock-bank",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The bank is tussock pedestals a pace across with gullies of peat water between them, a step to stand on and a trench to fall into, and nothing to stand behind but the next pedestal; the wallows behind the houses are warm black mud."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-leopard-pool",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "note": "The shelf of rock above the Pool is narrow and weed-slick wherever the Lift has been over it, with the wet sand below it and the colony's paths of bare peat behind, and the kelp creaking under every other sound."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 83,
+      "of": [
+        {
+          "creature": "wallow-heap",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "rock-penguin",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "tussock-skua",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "the-tide-leopard",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "the-beachmaster",
+          "kinds": [
+            "beast"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "peat-moss-binding",
+      "name": "Peat Moss Binding",
+      "floor": 83,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A sheaf of dried Peat Moss pressed on a cut and bound with a plaited cord, that stops a bleeding and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 129200,
+      "sold_by": [
+        "haulout-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "seal-fat-salve",
+      "name": "Seal Fat Salve",
+      "floor": 83,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Seal fat rendered in the Render and rubbed in warm, that mends a little at a time in the hours after.",
+      "heals": 5990,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 151100,
+      "sold_by": [
+        "haulout-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "red-meat",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "kelp-ash-lye-wash",
+      "name": "Kelp-Ash Lye Wash",
+      "floor": 83,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "A wash of lye leached from kelp ash on the shingle, strong enough to scour the hands after flensing. It treats a poisoning and keeps the next from taking hold for a while.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 199500,
+      "sold_by": [
+        "haulout-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "peat-berry-tonic",
+      "name": "Peat Berry Tonic",
+      "floor": 83,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "The black berries of the bank boiled down in Run water until thick and drunk hot, that gives back the breath of a fighter who has run the bank and braces him for a while after.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 170000,
+      "sold_by": [
+        "haulout-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "cushion-peat-smoke-pot",
+      "name": "Cushion-Peat Smoke Pot",
+      "floor": 83,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A clay pot sealed over a coal bedded in wet peat and shreds of Bank Cushion. Flung down, it cracks, and the green cushion burns slowly in the damp into a heavy smoke that hangs at the height of a face and blinds anyone standing in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 137700,
+      "sold_by": [
+        "haulout-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "hair-rope-throw-net",
+      "name": "Hair-Rope Throw Net",
+      "floor": 83,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A cast net plaited from the hair rope of the flensing lines, square in the mesh and hung round its rim with beach stones. It lands on a fighter and winds about his limbs, and he is held there a few moments.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 150000,
+      "sold_by": [
+        "haulout-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "haulout-peat-block-back-room",
+      "name": "Peat-Block Back Room",
+      "floor": 83,
+      "zone": "haulout",
+      "rung": "let-room",
+      "rent_weekly": 372700,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room at the back of a house cut into the peat to its eaves, behind the blind wall of laid peat blocks a pace thick, with a bed-shelf, a window the width of a hand that looks inland to the tussock, and the smell of drying turf.",
+      "drawback": "The wall is a pace of peat and holds every sound but the bulls, and when a bull bellows under it the lodger feels it in the shelf."
+    },
+    {
+      "card": "dwelling",
+      "id": "haulout-stem-frame-loft",
+      "name": "Stem-Frame Loft",
+      "floor": 83,
+      "zone": "haulout",
+      "rung": "let-room",
+      "rent_weekly": 403700,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A loft over a household's stores, floored on a frame of dried kelp stem rubbed with seal oil and roofed in turf, with coiled flensing lines of plaited hair hung from the rafters.",
+      "drawback": "The household brings the lines in from the beach at dusk and the lodger hears the stair take them."
+    },
+    {
+      "card": "dwelling",
+      "id": "haulout-gully-side-room",
+      "name": "Gully-Side Room",
+      "floor": 83,
+      "zone": "haulout",
+      "rung": "let-room",
+      "rent_weekly": 467200,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room at the end of the row with its one window on the gully behind the houses, where the Peat Run's crack runs down toward the Run Steps and the tarns lie in the hollows beyond.",
+      "drawback": "The gully is where the cold of the hollows spills at night, and the window frosts on the inside."
+    },
+    {
+      "card": "dwelling",
+      "id": "haulout-tally-shed-store-room",
+      "name": "Tally Shed Store Room",
+      "floor": 83,
+      "zone": "haulout",
+      "rung": "let-room",
+      "rent_weekly": 543700,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A low room built on the end of the Tally Shed, with a bench along the wall on which the shed's notched sticks are laid out, and the sound of loads being counted in and out through the boards.",
+      "drawback": "Every load that comes up the Tor is counted out at the shed's door at first light, aloud."
+    },
+    {
+      "card": "dwelling",
+      "id": "haulout-sealers-row-house",
+      "name": "Sealers' Row House",
+      "floor": 83,
+      "zone": "haulout",
+      "rung": "lease",
+      "rent_weekly": 2297300,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A long house of a sealing household, cut into the peat with a kitchen under a hood of turf, a cellar for the winter's stock, a bench along the inland wall and a door barred with a hollow stem.",
+      "drawback": "The house is at the beach end of the row and hears the bulls first, and its bar is the first in Haulout to rattle."
+    },
+    {
+      "card": "dwelling",
+      "id": "haulout-oil-store-house",
+      "name": "Oil-Store House",
+      "floor": 83,
+      "zone": "haulout",
+      "rung": "lease",
+      "rent_weekly": 2565000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house with a front to the Bank Walk, where oil and skins are weighed out, a kitchen under a turf hood, a larder cut into the dry peat, a rack for curing skins and a counter in the inland window.",
+      "drawback": "The room smells of rendered fat from the first cold week to the last, and the larder takes the smell of oil."
+    },
+    {
+      "note": "Steam hangs over the black water, and dense cabbage crowds the soft edge of the never-freezing pool.",
+      "zone": "warm-tarn",
+      "ground": [
+        "deep-water",
+        "loose-footing"
+      ],
+      "card": "zone-ground"
+    },
+    {
+      "note": "The cleft narrows behind the Wet Wall, with old bones underfoot and tussock growing over the oldest heaps.",
+      "zone": "bone-gully",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "card": "zone-ground"
+    }
+  ]
+}

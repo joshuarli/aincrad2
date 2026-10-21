@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Pool Crab. The crab of the green pans, one to a pan, its back dried white with salt like frost on a roof. It eats the fly larvae of its pan and the beetles that fall in, and it will not leave the pan it holds.
+
+world {
+    monster "Pool Crab" {
+        level 19
+        col-min 25600
+        col-max 26300
+        drop "Pan Crab Shell" chance=600 quantity=1
+        drop "Salt Pincer" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "pool-crab-shell-edge-on"
+    cue "pool-crab-claws-opening-wide"
+    cue "pool-crab-body-swinging-round"
+
+    // The near claw shoots out sideways from under the edge of the shell, short and hard, at whoever stands in front of the crab.
+    ability "pool-crab-edge-on-snap" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=20
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1350 channel="slash"
+        telegraph at=0 cue="pool-crab-shell-edge-on" specificity=1
+        interrupt by="stagger"
+    }
+
+    // A fighter who lets the crab come round his flank is taken by both claws at once and held against the bank while the shell turns the rest of the party.
+    ability "pool-crab-flank-clamp" tags="melee area blunt natural" {
+        intent "damage" "control" "area"
+        phases startup=24 resolve=2 recovery=34
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1250 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=120
+            }
+        }
+        telegraph at=0 cue="pool-crab-shell-edge-on" specificity=1
+        telegraph at=12 cue="pool-crab-claws-opening-wide" specificity=2
+        telegraph at=18 cue="pool-crab-body-swinging-round" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "pool-crab-claws" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "pool-crab-edge-on-snap"
+        grants "pool-crab-flank-clamp"
+    }
+
+    equipment "pool-crab-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 2
+        }
+    }
+
+    // Keep it in front of you and step along the bank as it steps, and it never reaches you; let it come round your flank and both claws close at once and hold. The banks are a boot wide, so the fight is whether all of you can stand on one side of it.
+    species "pool-crab" body="turtle" doctrine="lurk" bulk=1100 tags="turtle guardian" mirrors-monster="Pool Crab" {
+        attribute "might" 12
+        attribute "agility" 9
+        attribute "endurance" 13
+        attribute "perception" 8
+        attribute "experience" 19
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pool-crab-claws"
+        natural "pool-crab-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "pool-crab-shell-edge-on" "the shell turned edge-on to a fighter"
+    term "cue" "pool-crab-claws-opening-wide" "both claws opening wide to one side"
+    term "cue" "pool-crab-body-swinging-round" "the body swinging round toward a fighter's flank"
+    term "ability" "pool-crab-edge-on-snap" "edge-on snap"
+    term "ability" "pool-crab-flank-clamp" "flank clamp"
+    term "equipment" "pool-crab-claws" "claws"
+    term "species" "pool-crab" "pool crab" plural="pool crabs"
+}

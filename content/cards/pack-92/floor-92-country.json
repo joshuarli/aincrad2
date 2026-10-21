@@ -1,0 +1,491 @@
+{
+  "part": "floor-92-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-still-room",
+      "name": "The Still-Room",
+      "floor": 92,
+      "kind": "town",
+      "safe": true,
+      "hidden": false,
+      "level_min": 96,
+      "level_max": 97,
+      "description": "The Court lies behind the Wall Door. The Servery opens from the Copper House, the Bottle Store holds the garden's wares, and the Setting Loft above the copper is warm through the night.",
+      "connects": [
+        {
+          "to": "the-quarters",
+          "minutes": 10
+        },
+        {
+          "to": "the-head-cistern",
+          "minutes": 5
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": 900000
+    },
+    {
+      "card": "zone",
+      "id": "the-quarters",
+      "name": "The Quarters",
+      "floor": 92,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 96,
+      "level_max": 96,
+      "description": "Four kitchen beds meet where the main walks cross. Cane frames fill the Bean Quarter, plaited bulbs hang in the Onion Quarter, and the Kale and Root Quarters hold the beds of greens and roots.",
+      "connects": [
+        {
+          "to": "the-still-room",
+          "minutes": 10
+        },
+        {
+          "to": "the-plum-orchard",
+          "minutes": 15
+        },
+        {
+          "to": "the-sunk-bed",
+          "minutes": 10
+        },
+        {
+          "to": "the-fruit-store",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "pruner-hob",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 50
+        },
+        {
+          "monster": "bean-frame",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 50
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-plum-orchard",
+      "name": "The Plum Orchard",
+      "floor": 92,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 96,
+      "level_max": 97,
+      "description": "Standard plums stand in rows of long grass with a ditch between every pair. Windfall fruit lies beneath the old trees, while the wall's espaliers rise beyond the orchard.",
+      "connects": [
+        {
+          "to": "the-quarters",
+          "minutes": 15
+        },
+        {
+          "to": "the-wall-walk",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "plum-hornet",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 70
+        },
+        {
+          "monster": "pruner-hob",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-wall-walk",
+      "name": "The Wall Walk",
+      "floor": 92,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 96,
+      "level_max": 97,
+      "description": "The brick Walk runs along the Rim Wall above the garden, with a knee-high rail on the outer edge and the espaliers trained on the inner face. Snow settles on the coping and the wall's sunny face melts by noon.",
+      "connects": [
+        {
+          "to": "the-plum-orchard",
+          "minutes": 15
+        },
+        {
+          "to": "the-head-cistern",
+          "minutes": 10
+        },
+        {
+          "to": "the-wall-cupboard",
+          "minutes": 10
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "pruner-hob",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 65
+        },
+        {
+          "monster": "plum-hornet",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-head-cistern",
+      "name": "The Head Cistern",
+      "floor": 92,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 96,
+      "level_max": 96,
+      "description": "The brick tank stands against the inner face of the Rim Wall. Its green-black water receives the brook through the Water-Gate and feeds the Long Rill.",
+      "connects": [
+        {
+          "to": "the-wall-walk",
+          "minutes": 10
+        },
+        {
+          "to": "the-still-room",
+          "minutes": 5
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-fruit-store",
+      "name": "The Fruit Store",
+      "floor": 92,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 96,
+      "level_max": 97,
+      "description": "The tall brick store rises from the Quarters. Its slatted floors carry air past the racks, and its stair winds upward through the three rooms to the Store Hall.",
+      "connects": [
+        {
+          "to": "the-quarters",
+          "minutes": 25
+        },
+        {
+          "to": "fruit-store",
+          "minutes": 10
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "larder-mouse",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 60
+        },
+        {
+          "monster": "plum-hornet",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-sunk-bed",
+      "name": "The Sunk Bed",
+      "floor": 92,
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 96,
+      "level_max": 97,
+      "description": "A brick-lined pit a man's depth in the Root Quarter, where celery was earthed up in darkness. Black water lies under duckweed and the Prize Marrow's leaves cover the mouth.",
+      "connects": [
+        {
+          "to": "the-quarters",
+          "minutes": 10
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "bean-frame",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 60
+        },
+        {
+          "monster": "larder-mouse",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-wall-cupboard",
+      "name": "The Wall Cupboard",
+      "floor": 92,
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 96,
+      "level_max": 97,
+      "description": "A door in the Plum Wall opens behind a fan of branches to a recess that once held a whetstone, tarred twine and the floor's last tin of chalk.",
+      "connects": [
+        {
+          "to": "the-wall-walk",
+          "minutes": 10
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "store-hall",
+      "name": "Store Hall",
+      "floor": 92,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 97,
+      "level_max": 97,
+      "description": "The tall chamber at the head of the Fruit Store stair, with the onion ropes and the frost brazier beyond it.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "pruning-pole",
+      "name": "Pruning Pole",
+      "type": "billhook",
+      "floor": 92,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 2,
+      "penetration": 190,
+      "durability": 360,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 690000,
+      "sell_price": 230000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "still-room-smith"
+        }
+      ],
+      "flavor": "A billhook fixed to a pear-wood pole, made for drawing a trained branch down from the wire. The Pruner Hob carries one of the same length."
+    },
+    {
+      "card": "weapon",
+      "id": "dibber",
+      "name": "Dibber",
+      "type": "mace",
+      "floor": 92,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 80,
+      "durability": 352,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 610000,
+      "sell_price": 203333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "still-room-smith"
+        }
+      ],
+      "flavor": "A short pear-wood dibber capped with iron, heavy enough to drive a planting hole and balanced for the hand."
+    },
+    {
+      "card": "weapon",
+      "id": "garden-knife",
+      "name": "Garden Knife",
+      "type": "knife",
+      "floor": 92,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 210,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 640000,
+      "sell_price": 213333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "still-room-smith"
+        }
+      ],
+      "flavor": "A narrow garden blade with an antler haft, kept for cutting a stem cleanly from its wire."
+    },
+    {
+      "card": "weapon",
+      "id": "long-hoe",
+      "name": "Long Hoe",
+      "type": "halberd",
+      "floor": 92,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 170,
+      "durability": 370,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 700000,
+      "sell_price": 233333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "still-room-smith"
+        }
+      ],
+      "flavor": "A long-handled hoe with an iron blade, drawn through worked crumb without breaking the bed edge."
+    },
+    {
+      "card": "weapon",
+      "id": "sickle",
+      "name": "Sickle",
+      "type": "hand-axe",
+      "floor": 92,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 3,
+      "penetration": 150,
+      "durability": 340,
+      "encumbrance": 3,
+      "upgrade_cap": 5,
+      "buy_price": 575000,
+      "sell_price": 191666,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "still-room-smith"
+        }
+      ],
+      "flavor": "A crescent blade on an antler haft, for cutting the strawy prunings into short lengths."
+    },
+    {
+      "card": "armor",
+      "id": "quilted-setting-coat",
+      "name": "Quilted Setting Coat",
+      "floor": 92,
+      "rarity": "common",
+      "slot": "torso",
+      "class": "cloth",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 7,
+      "durability": 400,
+      "buy_price": 2100000,
+      "sell_price": 700000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "still-room-armorer"
+        }
+      ],
+      "flavor": "Canvas quilted with goose down, cut as a coat for the cool flights between the garden and the farm."
+    },
+    {
+      "card": "armor",
+      "id": "waxed-still-room-apron",
+      "name": "Waxed Still-Room Apron",
+      "floor": 92,
+      "rarity": "common",
+      "slot": "outer-torso",
+      "class": "cloth",
+      "protection": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "coverage": 450,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 1950000,
+      "sell_price": 650000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "still-room-armorer"
+        }
+      ],
+      "flavor": "An apron waxed against cordial and pickle brines, worn over the down coat."
+    },
+    {
+      "card": "armor",
+      "id": "basket-lid-round",
+      "name": "Basket-Lid Round",
+      "floor": 92,
+      "rarity": "common",
+      "slot": "shield",
+      "class": "hide",
+      "protection": {
+        "slash": 6,
+        "pierce": 5,
+        "blunt": 6,
+        "fire": 0
+      },
+      "coverage": 700,
+      "encumbrance": 5,
+      "durability": 400,
+      "buy_price": 2300000,
+      "sell_price": 766666,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "still-room-armorer"
+        }
+      ],
+      "flavor": "A basket lid stretched on an iron hoop and held over the forearm."
+    }
+  ]
+}

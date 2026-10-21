@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Parterre Peacock. A peacock gone wild in the beds, as tall as a child, whose display is its weapon. It opens its train at a fighter within reach and screams, and the scream carries across the walks.
+
+world {
+    monster "Parterre Peacock" {
+        level 74
+        col-min 244000
+        col-max 247500
+        drop "Peacock Feather" chance=600 quantity=1
+        drop "Peacock Eye-Plume" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "parterre-peacock-train-rattling-up"
+    cue "parterre-peacock-eyes-of-the-fan-facing-the-fighter"
+    cue "parterre-peacock-neck-stretched-and-beak-open"
+
+    // The train opens at a fighter within reach and the eyes of the fan dazzle him for a long count.
+    ability "parterre-peacock-train-dazzle" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=108
+            }
+        }
+        telegraph at=0 cue="parterre-peacock-train-rattling-up" specificity=2
+        telegraph at=8 cue="parterre-peacock-eyes-of-the-fan-facing-the-fighter" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // A scream that carries across the walks, from a bird with its neck stretched out and its beak open.
+    ability "parterre-peacock-scream" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "shaken" ticks=50
+            }
+        }
+        telegraph at=0 cue="parterre-peacock-neck-stretched-and-beak-open" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "parterre-peacock-beak" slot="jaws" natural=#true {
+        weapon family="pecking-beak" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "parterre-peacock-train-dazzle"
+        grants "parterre-peacock-scream"
+    }
+
+    equipment "parterre-peacock-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // The train rattles as it rises, a sound like a dry pod shaken, and the eyes of the fan daze the fighter it faces; the scream that follows shakes the nerve of all who hear it. A broken wing may give up the train whole.
+    species "parterre-peacock" body="bird" doctrine="skilled" bulk=700 tags="bird skirmisher" mirrors-monster="Parterre Peacock" {
+        attribute "might" 11
+        attribute "agility" 16
+        attribute "endurance" 10
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "parterre-peacock-beak"
+        natural "parterre-peacock-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "parterre-peacock-train-rattling-up" "a train rising with a rattle like a dry pod shaken"
+    term "cue" "parterre-peacock-eyes-of-the-fan-facing-the-fighter" "the eyes of the fan facing one fighter"
+    term "cue" "parterre-peacock-neck-stretched-and-beak-open" "the neck stretched out and the beak open"
+    term "ability" "parterre-peacock-train-dazzle" "train dazzle"
+    term "ability" "parterre-peacock-scream" "scream"
+    term "equipment" "parterre-peacock-beak" "beak"
+    term "species" "parterre-peacock" "parterre peacock" plural="parterre peacocks"
+}

@@ -1,0 +1,74 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 68 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "asphodel-paste-dressing" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Asphodel Paste Dressing" qty=2
+    difficulty 400
+    minutes 45
+    ingredient-of "greens" 1
+    fuel "fibre" 5
+}
+
+recipe "laurel-poultice" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Laurel Poultice" qty=2
+    difficulty 440
+    minutes 80
+    ingredient-of "spice" 1
+    ingredient-of "greens" 1
+    fuel "bone" 2
+}
+
+recipe "gut-whey" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Gut Whey" qty=2
+    difficulty 460
+    minutes 60
+    ingredient-of "dairy" 1
+    ingredient-of "spice" 1
+    fuel "bone" 1
+}
+
+recipe "oregano-steep" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Oregano Steep" qty=2
+    difficulty 500
+    minutes 70
+    ingredient-of "spice" 2
+    fuel "bone" 1
+}
+
+recipe "charcoal-clamp-smoke-jar" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Charcoal Clamp Smoke Jar" qty=2
+    difficulty 400
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+}
+
+recipe "bell-pit-fire-flask" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Bell-Pit Fire Flask" qty=2
+    difficulty 440
+    minutes 45
+    fuel "bone" 2
+    part "pot" 1
+}
+

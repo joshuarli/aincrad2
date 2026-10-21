@@ -1,0 +1,297 @@
+// Imported from content cards.
+// Moon Moth, lord of floor 45. A moth whose span is as wide as the reeling floor below it, pale green with a crescent on each wing and no mouth, hung from the tie-beam above the boiling room. Six cocoons as long as a cart hang split down one side in the roof beams behind it, and it is of the Grove Eater's kind.
+
+world {
+    pattern "Full Wing" {
+    }
+
+    pattern "Frayed" {
+    }
+
+    pattern "Last Light" {
+    }
+
+    pattern "The Spent Wings" {
+    }
+
+    boss "Moon Moth" {
+        location "Beam Hall"
+        sentinel "Week Moth"
+        reward "Card-Pin Rapier"
+        recommended-power 21200
+        xp 414450
+        col 635410
+        raid-min-level 53
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Full Wing" hp=4006
+        phase 2 below-hp=650 pattern="Frayed" hp=4006
+        phase 3 below-hp=300 pattern="Last Light" hp=3434
+    }
+}
+
+battle {
+    cue "moon-moth-wings-lifting-over-the-shaft"
+    cue "moon-moth-wings-coming-down-together"
+    cue "moon-moth-scale-falling-like-flour"
+    cue "moon-moth-torn-wing-edge-trailing"
+    cue "moon-moth-ragged-edge-coming-round"
+    cue "moon-moth-pale-wing-dipping"
+    cue "moon-moth-last-scale-lifting"
+    cue "moon-moth-whole-wing-gathering"
+    cue "moon-moth-wing-edge-blazing-white"
+
+    // Both wings beat down across the reeling hall at once, a span as wide as the floor behind them, and every fighter on the flags is in it.
+    ability "moon-moth-wing-beat" tags="melee heavy blunt natural full-wing" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=126
+            }
+        }
+        telegraph at=0 cue="moon-moth-wings-lifting-over-the-shaft" specificity=2
+        telegraph at=16 cue="moon-moth-wings-coming-down-together" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The moth shakes its wings out over the hall and the scale comes down on every fighter in it, the same flour that lies on the flags.
+    ability "moon-moth-scale-shed" tags="melee area blunt natural full-wing" {
+        intent "damage" "area"
+        phases startup=20 resolve=3 recovery=32
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=160
+            }
+        }
+        telegraph at=0 cue="moon-moth-wings-lifting-over-the-shaft" specificity=1
+        telegraph at=10 cue="moon-moth-scale-falling-like-flour" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // One wing swung low across the flags, the pale crescent on it drawn through the nearest fighters.
+    ability "moon-moth-crescent-sweep" tags="melee skill blunt natural full-wing" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="moon-moth-wings-lifting-over-the-shaft" specificity=1
+        interrupt by="stagger"
+    }
+
+    // The wing edges are torn to points and the flight is slow, and the edge that comes round at the height of a man cuts as a blade does.
+    ability "moon-moth-torn-edge-sweep" tags="melee heavy edged natural frayed" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="moon-moth-torn-wing-edge-trailing" specificity=2
+        telegraph at=17 cue="moon-moth-ragged-edge-coming-round" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The moth wheels slowly over the hall on its torn wings and drags one across whoever is below.
+    ability "moon-moth-slow-wheel" tags="melee skill blunt natural frayed" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="moon-moth-torn-wing-edge-trailing" specificity=1
+        interrupt by="stagger"
+    }
+
+    // A beat from a moth that is dim and weak, which brushes the fighter it reaches and does not trouble him much.
+    ability "moon-moth-dim-beat" tags="melee skill blunt natural last-light" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt"
+        telegraph at=0 cue="moon-moth-pale-wing-dipping" specificity=1
+        interrupt by="stagger"
+    }
+
+    // The last of the scale lifts off the wings in a thin drift and settles on the fighters below.
+    ability "moon-moth-faint-scatter" tags="melee area blunt natural last-light" {
+        intent "damage" "area"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=60
+            }
+        }
+        telegraph at=0 cue="moon-moth-pale-wing-dipping" specificity=1
+        telegraph at=9 cue="moon-moth-last-scale-lifting" specificity=2
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // A single beat of the whole wing gathered up from a moth near the end of its week, slower and lighter than the beats of its prime.
+    ability "moon-moth-last-beat" tags="melee heavy blunt natural last-light" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=50
+            }
+        }
+        telegraph at=0 cue="moon-moth-pale-wing-dipping" specificity=1
+        telegraph at=14 cue="moon-moth-whole-wing-gathering" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // The moth that was thought to be spent turns on the fighter who has struck it and throws what it has left at him, and it fights the harder for it.
+    ability "moon-moth-spent-wing-flare" tags="melee heavy blunt natural the-spent-wings" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=40
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=60
+            }
+        }
+        effect "apply-status" "berserk" ticks=200 who="actor"
+        telegraph at=0 cue="moon-moth-pale-wing-dipping" specificity=1
+        telegraph at=14 cue="moon-moth-wing-edge-blazing-white" specificity=3
+        cooldown 400
+    }
+
+    equipment "moon-moth-wings" slot="jaws" natural=#true {
+        weapon family="wing" power=7 channel="blunt" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "moon-moth-wing-beat"
+        grants "moon-moth-scale-shed"
+        grants "moon-moth-crescent-sweep"
+        grants "moon-moth-torn-edge-sweep"
+        grants "moon-moth-slow-wheel"
+        grants "moon-moth-dim-beat"
+        grants "moon-moth-faint-scatter"
+        grants "moon-moth-last-beat"
+        grants "moon-moth-spent-wing-flare"
+    }
+
+    equipment "moon-moth-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+
+    // The wings lift over the head of the shaft before every beat of the first phase, and the beat fills the hall with scale that chokes. In the second its wing edges are torn and cut, and its flight is slow. In the third it is dim, and its blows are the lightest it throws; a fighter who strikes it then is the one it turns on. The scale of its left wing, if the wing is broken, is kept whole.
+    species "moon-moth" body="insect" doctrine="warden" bulk=9000 tags="insect boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 13
+        attribute "endurance" 17
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "moon-moth-wings"
+        natural "moon-moth-hide"
+        ability "advance"
+    }
+
+    // Beats and sheds its scale across the whole hall from the tie-beam, every wing beat a heavy blow, and the scale on the flags like flour.
+    doctrine "moon-moth-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="moon-moth-wing-beat" target="highest(threat)"
+        rule do="moon-moth-crescent-sweep" target="highest(threat)"
+        rule do="moon-moth-scale-shed"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Its wing edges are torn and its flight is slow; it cuts with the ragged edges, and two moths come out of the split cocoons in the roof to beat at the raid.
+    doctrine "moon-moth-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="moon-moth-torn-edge-sweep" target="highest(threat)"
+        rule do="moon-moth-slow-wheel" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Dim and weak at the end of its week, its blows the lightest it throws and its scale nearly gone; it spends a beat only now and then.
+    doctrine "moon-moth-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="moon-moth-last-beat" target="highest(threat)"
+        rule do="moon-moth-dim-beat" target="highest(threat)"
+        rule do="moon-moth-faint-scatter"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Moon Moth" species="moon-moth" sentinel="week-moth" {
+        phase below=1000 doctrine="moon-moth-phase-1" {
+        }
+        phase below=650 doctrine="moon-moth-phase-2" {
+            reinforcement species="week-moth" count=2
+        }
+        phase below=300 doctrine="moon-moth-phase-3" {
+        }
+        pattern "Full Wing" tag="full-wing"
+        pattern "Frayed" tag="frayed"
+        pattern "Last Light" tag="last-light"
+        pattern "The Spent Wings" tag="the-spent-wings"
+        drop part="left-wing" item="Moon Moth's Wing Scale"
+    }
+}
+
+text {
+    term "cue" "moon-moth-wings-lifting-over-the-shaft" "the great wings lifting over the head of the shaft"
+    term "cue" "moon-moth-wings-coming-down-together" "both wings coming down together across the hall"
+    term "cue" "moon-moth-scale-falling-like-flour" "scale falling off the wings like flour"
+    term "cue" "moon-moth-torn-wing-edge-trailing" "the torn edge of a wing trailing slow behind the beat"
+    term "cue" "moon-moth-ragged-edge-coming-round" "the ragged edge coming round at the height of a man"
+    term "cue" "moon-moth-pale-wing-dipping" "the pale wing dipping to the flags"
+    term "cue" "moon-moth-last-scale-lifting" "the last of the scale lifting off the wings in a thin drift"
+    term "cue" "moon-moth-whole-wing-gathering" "the whole wing gathering for one beat"
+    term "cue" "moon-moth-wing-edge-blazing-white" "the wing edges flaring white as one blow is taken"
+    term "ability" "moon-moth-wing-beat" "wing beat"
+    term "ability" "moon-moth-scale-shed" "scale shed"
+    term "ability" "moon-moth-crescent-sweep" "crescent sweep"
+    term "ability" "moon-moth-torn-edge-sweep" "torn-edge sweep"
+    term "ability" "moon-moth-slow-wheel" "slow wheel"
+    term "ability" "moon-moth-dim-beat" "dim beat"
+    term "ability" "moon-moth-faint-scatter" "faint scatter"
+    term "ability" "moon-moth-last-beat" "last beat"
+    term "ability" "moon-moth-spent-wing-flare" "spent-wing flare"
+    term "equipment" "moon-moth-wings" "great wings"
+    term "species" "moon-moth" "moon moth" plural="moon moths"
+}

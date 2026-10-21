@@ -1,0 +1,162 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 30 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// A low arch in the windward face of a tooth of black rock, with the drift filling the porch to the lintel and the stair's mouth shut by a frozen reindeer cached across it; beyond the cut a steep spiral climbs, drifted level on every landing with scraps cached by foxes under a skin of snow: bones, a boot, a mitten, a hank of wool.
+location "Cutthrough" {
+    kind "labyrinth"
+    safe #false
+    level-min 34
+    level-max 35
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Cutthrough"
+}
+
+// A round hall half filled by a drift that blew in through a shutter broken since before the tor was found, with the stair climbing under the drift; the weasels' runs honeycomb it, and a boot rings on the crust over a step and sinks over a run.
+location "Crust Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 34
+    level-max 35
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Crust Hall"
+}
+
+// A flight strewn with wet gravel and pale willow roots, with a trickle that crosses it from one wall to the other and is in a different place every hour; a landing is split by a root and the steps are loose with gravel.
+location "Gravel Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 34
+    level-max 35
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Gravel Stair"
+}
+
+edge "floor-30-level-1-stair" {
+    from "Cutthrough"
+    to "Crust Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-30-level-2-stair" {
+    from "Crust Hall"
+    to "Gravel Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-30-level-3-stair" {
+    from "Gravel Stair"
+    to "White Court"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Cutthrough" {
+    group "Blue Fox" count=1 weight=33
+    group "Blue Fox" count=2 weight=16
+    group "Snow Weasel" count=1 weight=33
+    group "Snow Weasel" count=2 weight=16
+}
+
+encounter-table "Crust Hall" {
+    group "Snow Weasel" count=2 weight=30
+    group "Snow Weasel" count=3 weight=15
+    group "Blue Fox" count=1 weight=20
+    group "Blue Fox" count=2 weight=10
+    group "Lemming Buzzard" count=1 weight=16
+    group "Lemming Buzzard" count=2 weight=8
+}
+
+encounter-table "Gravel Stair" {
+    group "Snow Weasel" count=1 weight=20
+    group "Snow Weasel" count=2 weight=10
+    group "Lemming Year" count=1 weight=20
+    group "Lemming Year" count=2 weight=10
+    group "Snowbank Lynx" count=1 weight=20
+    group "Blue Fox" count=1 weight=13
+    group "Blue Fox" count=2 weight=6
+}
+
+labyrinth "Cutthrough" {
+    entrance "floor-30-labyrinth-door"
+    level "Cutthrough" stair="floor-30-level-1-stair" difficulty=540 barred-by="The Fell Wolverine" {
+        describe "A low arch in the windward face of a tooth of black rock, with the drift filling the porch to the lintel and the stair's mouth shut by a frozen reindeer cached across it; beyond the cut a steep spiral climbs, drifted level on every landing with scraps cached by foxes under a skin of snow: bones, a boot, a mitten, a hank of wool."
+        holds "The way on is the flight whose treads are bare, because a draught comes down it from above and the foxes will not cache in a draught."
+    }
+    level "Crust Hall" stair="floor-30-level-2-stair" difficulty=580 {
+        describe "A round hall half filled by a drift that blew in through a shutter broken since before the tor was found, with the stair climbing under the drift; the weasels' runs honeycomb it, and a boot rings on the crust over a step and sinks over a run."
+        holds "The way on is where the boot rings."
+    }
+    level "Gravel Stair" stair="floor-30-level-3-stair" difficulty=620 {
+        describe "A flight strewn with wet gravel and pale willow roots, with a trickle that crosses it from one wall to the other and is in a different place every hour; a landing is split by a root and the steps are loose with gravel."
+        holds "The stair that goes on is the one the roots have bound, since the trickle cannot shift gravel there."
+    }
+}
+
+ground "The Fell Edge" {
+    is "open"
+    is "heights"
+    note "The top is a dome of shattered stone under a thin crust that rattles, with nothing taller than a cairn to put a back against; at the lip the ground stops, and a fighter knocked back along the ridges of snow goes over it."
+}
+
+ground "Closed Ring" {
+    is "open"
+    is "loose-footing"
+    note "The wind has bared the tussocks of the flat and left loose snow to the knee in the hollows between them, so that a fighter driven off a tussock goes down into it and the herd stands on the bare ground."
+}
+
+ground "Third Turn" {
+    is "narrow"
+    is "overlooked"
+    note "The road is a shelf of trodden snow between the cairns, a pace and a half wide, with the slope falling away on one hand and rising on the other, and a raven on the cairn above sees the whole of the shelf."
+}
+
+ground "Back Drift" {
+    is "loose-footing"
+    is "overlooked"
+    note "The bank of the drift is loose and deep and takes a man to the hip, hollowed in scoops that a lynx lies in, and a fighter in the open below the bank is under every scoop."
+}
+
+ground "Worn Guard" {
+    is "open"
+    is "overlooked"
+    note "The plateau has no fold on it and no cover but the stakes, and the sky is the only roof; the crust is thin over plates of stone, and whatever stoops from above has the whole of the party in sight."
+}
+
+ground "Pole's Length" {
+    is "deep-water"
+    is "loose-footing"
+    note "The shelf is ice frozen to the stone at the margin and thin over black water at the hole, the plate rings under a heel and the lip of the hole is wet and sloping, so that a fighter driven back across it goes toward the water."
+}
+
+ground "Cutthrough" {
+    is "narrow"
+    is "dark"
+}
+
+ground "Crust Hall" {
+    is "loose-footing"
+    is "dark"
+}
+
+ground "Gravel Stair" {
+    is "narrow"
+    is "loose-footing"
+}
+

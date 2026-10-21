@@ -1,0 +1,236 @@
+world {
+    item "Pillar Goat Hair" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 8910
+    }
+
+    item "Ledge Ram Fleece" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 9221
+    }
+
+    item "Salt Goat Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 9532
+    }
+
+    item "Edge Eagle Feather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 9843
+    }
+
+    item "Keep Swift Down" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 10154
+    }
+
+    item "Rope Crow Quill" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 10465
+    }
+
+    item "Ravine Bat Wing-Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 10776
+    }
+
+    item "Bast Moth Cocoon" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 11087
+    }
+
+    item "Gap Weaver Silk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 11398
+    }
+
+    item "Rope Spider Thread" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 11709
+    }
+
+    item "Wall Gnawer Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 12020
+    }
+
+    item "Smoke Hawk Feather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 12331
+    }
+
+    item "Pillar Goat Horn" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 14117
+    }
+
+    item "Ledge Ram Horn" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 14635
+    }
+
+    item "Edge Eagle Talon" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 15153
+    }
+
+    item "Ravine Bat Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 15671
+    }
+
+    item "Gap Weaver Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 16189
+    }
+
+    item "Rope Spider Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 16707
+    }
+
+    item "Smoke Hawk Talon" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 17225
+    }
+
+    item "Stone Dropper's Talon" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 59685
+    }
+
+    item "Ghorran's Horn" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 111375
+    }
+
+    item "Edge Eagle's Pinion" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Ledge Ram's Horn Boss" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pillar Goat's Hoof Sheath" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Gap Weaver's Spinneret" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Cliff Savory Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 22275
+        sell-price 7425
+    }
+    remedy "Cliff Savory Draught" {
+        kind "quick-draught"
+        heals 1490
+    }
+
+    item "Cheese on the Hot Stone" {
+        rarity "common"
+        kind "food"
+        buy-price 10100
+        sell-price 2525
+    }
+    dish "Cheese on the Hot Stone" {
+        savour "dairy"
+        price 10100
+    }
+
+    item "Wind-Dried Grayling" {
+        rarity "common"
+        kind "food"
+        buy-price 9850
+        sell-price 2462
+    }
+    dish "Wind-Dried Grayling" {
+        savour "fish"
+        price 9850
+        keeps #true
+    }
+
+    item "Skin Whey" {
+        rarity "common"
+        kind "drink"
+        buy-price 1480
+        sell-price 370
+    }
+    drink "Skin Whey" {
+        kind "ale"
+        strength 80
+    }
+
+    item "Cloud Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 240
+        sell-price 60
+    }
+    drink "Cloud Water" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "cliff-savory-draught" ability="drink-draught" mirrors-item="Cliff Savory Draught"
+}

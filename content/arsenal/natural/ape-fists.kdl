@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The ape fists, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // The hands of an ape: heavy knuckles, a grip that does not let go of a sleeve, and teeth behind them.
+    family "ape-fists" {
+        ability "ape-grab"
+    }
+
+    // A hand fastened in a fighter's clothes and a fist brought round on the same side.
+    ability "ape-grab" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1050 channel="blunt"
+    }
+}
+
+text {
+    term "family" "ape-fists" "ape fists"
+    term "ability" "ape-grab" "grab and cuff"
+    verbs "ape-fists" family="ape-fists" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "cuffed" "grabbed" "struck"
+        tier 2 "cuffed" "grabbed" "struck"
+        tier 3 "cuffed" "grabbed" "struck"
+        finisher "struck down" "felled"
+    }
+}

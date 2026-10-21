@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Fold Giant. The shepherd of the fold, whose crook is a bar of iron as thick as a man's arm bent to a hook on a shaft of spliced poles. He is met only inside the stone rings and goes no further than their walls.
+
+world {
+    monster "Fold Giant" {
+        level 29
+        col-min 37200
+        col-max 39000
+        drop "Crook Splice" chance=600 quantity=1
+        drop "Crook Hook Iron" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "fold-giant-crook-low-along-the-turf"
+    cue "fold-giant-hook-turning-in-at-the-ankle"
+    cue "fold-giant-hook-rising-to-the-belt"
+
+    // The iron hook of the crook goes round a fighter's ankle and is hauled, and the fighter comes down on the turf with the shepherd already shortening his grip.
+    ability "fold-giant-ankle-haul" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=108
+                effect "drain" gauge="poise" amount=120
+            }
+        }
+        telegraph at=0 cue="fold-giant-crook-low-along-the-turf" specificity=1
+        telegraph at=12 cue="fold-giant-hook-turning-in-at-the-ankle" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // The same sweep of the crook that goes for the ankle comes up instead and catches a fighter's belt, and drags him half off his line.
+    ability "fold-giant-belt-hook" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=1 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=6 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="fold-giant-crook-low-along-the-turf" specificity=1
+        telegraph at=10 cue="fold-giant-hook-rising-to-the-belt" specificity=3
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "fold-giant-crook" slot="jaws" natural=#true {
+        weapon family="fold-crook" power=5 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "fold-giant-ankle-haul"
+        grants "fold-giant-belt-hook"
+    }
+
+    equipment "fold-giant-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // The crook comes in low along the turf for the ankle or rises to the belt, and the two begin alike; a fighter hooked by the ankle comes off his feet, and the giant breaks off behind his wall and returns.
+    species "fold-giant" body="giant" doctrine="harry" bulk=5200 tags="giant skirmisher" mirrors-monster="Fold Giant" {
+        attribute "might" 19
+        attribute "agility" 10
+        attribute "endurance" 17
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fold-giant-crook"
+        natural "fold-giant-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "fold-giant-crook-low-along-the-turf" "the crook swinging low along the turf"
+    term "cue" "fold-giant-hook-turning-in-at-the-ankle" "the hook turning in at a fighter's ankle"
+    term "cue" "fold-giant-hook-rising-to-the-belt" "the hook rising to a fighter's belt"
+    term "ability" "fold-giant-ankle-haul" "ankle hook"
+    term "ability" "fold-giant-belt-hook" "belt hook"
+    term "equipment" "fold-giant-crook" "crook"
+    term "species" "fold-giant" "fold giant" plural="fold giants"
+}

@@ -1,0 +1,164 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 19 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// Low rooms of niches cut into the hill under the chapel, each niche bedded with charcoal a hand deep, black as a hearth, with the dust of the beds rising grey at every step and the slabs of the niches stacked against the wall like plates.
+location "The Sexton's Vaults" {
+    kind "labyrinth"
+    safe #false
+    level-min 20
+    level-max 21
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Sexton's Vaults"
+}
+
+// A stair of worn stone with a rest at every landing where the bearers set the coffin down, and a rope handrail on posts rubbed smooth by the hands that carried it up, so that the wall at each turn has a pale mark at the height of a shoulder.
+location "The Bearers' Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 20
+    level-max 21
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Bearers' Stair"
+}
+
+// The long loft under the high windows where the hired women sat to keen, boarded over but for one window, whose sill is clean and whose light is white and moving, as if it looked on another day.
+location "The Keeners' Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 20
+    level-max 21
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Keeners' Gallery"
+}
+
+edge "floor-19-level-1-stair" {
+    from "The Sexton's Vaults"
+    to "The Bearers' Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-19-level-2-stair" {
+    from "The Bearers' Stair"
+    to "The Keeners' Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-19-level-3-stair" {
+    from "The Keeners' Gallery"
+    to "Wardle Nave"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Sexton's Vaults" {
+    group "Litter Dead" count=1 weight=20
+    group "Litter Dead" count=2 weight=10
+    group "Grave Digger" count=1 weight=25
+    group "Grave Keener" count=1 weight=25
+    group "Grave Spider" count=1 weight=20
+}
+
+encounter-table "The Bearers' Stair" {
+    group "Cross Bearer" count=1 weight=23
+    group "Cross Bearer" count=2 weight=11
+    group "Grave Digger" count=1 weight=16
+    group "Grave Digger" count=2 weight=8
+    group "Grave Keener" count=1 weight=13
+    group "Grave Keener" count=2 weight=6
+    group "Leaf Moth" count=1 weight=20
+}
+
+encounter-table "The Keeners' Gallery" {
+    group "Grave Keener" count=2 weight=20
+    group "Grave Keener" count=3 weight=10
+    group "Sill Mantis" count=1 weight=25
+    group "Bark Wasp" count=1 weight=16
+    group "Bark Wasp" count=2 weight=8
+    group "Leaf Moth" count=1 weight=13
+    group "Leaf Moth" count=2 weight=6
+}
+
+labyrinth "The Sexton's Vaults" {
+    entrance "floor-19-labyrinth-door"
+    level "The Sexton's Vaults" stair="floor-19-level-1-stair" difficulty=520 barred-by="The Dusk Wolf" {
+        describe "Low rooms of niches cut into the hill under the chapel, each niche bedded with charcoal a hand deep, black as a hearth, with the dust of the beds rising grey at every step and the slabs of the niches stacked against the wall like plates."
+        holds "One niche has been scraped down to the bare stone, and its slab slides."
+    }
+    level "The Bearers' Stair" stair="floor-19-level-2-stair" difficulty=560 {
+        describe "A stair of worn stone with a rest at every landing where the bearers set the coffin down, and a rope handrail on posts rubbed smooth by the hands that carried it up, so that the wall at each turn has a pale mark at the height of a shoulder."
+        holds "At one landing the rope of the handrail runs into the wall where no wall should take it, and the wall is a door."
+    }
+    level "The Keeners' Gallery" stair="floor-19-level-3-stair" difficulty=600 {
+        describe "The long loft under the high windows where the hired women sat to keen, boarded over but for one window, whose sill is clean and whose light is white and moving, as if it looked on another day."
+        holds "The stair to the nave is under the open window, and a door beside it opens from the gallery into the nave itself."
+    }
+}
+
+ground "The Foot Graves" {
+    is "open"
+    is "loose-footing"
+    note "The Fence stands where the bare turf ends and the litter begins, and a shallow grave in the litter gives under a foot like a mattress; a fighter who backs off the turf into the leaves is on the dead's ground, where the Bearer's cross can reach him."
+}
+
+ground "The Long Ride" {
+    is "open"
+    is "overlooked"
+    note "The turf is the one firm ground under the beeches and only a cart wide, with the trunks standing close on both sides; a fighter driven off it into the litter is on ground that may not bear him twice."
+}
+
+ground "Marlow's Fell" {
+    is "wooded"
+    is "dark"
+    note "The young beeches of the old fells stand as dense as a hedge with their dead leaves on, which hides a wolf lying up a pace away, and the glow of a burning clamp lights a ring of ground round it and nothing beyond."
+}
+
+ground "The Hills" {
+    is "loose-footing"
+    is "overlooked"
+    note "Every hill has fallen rooms, and a fallen room is a pit under a skin of leaves; the litter lies a hand deeper in an oval over a grave and in a round dish over a room, and a rod sounds the first as something soft and the second as nothing."
+}
+
+ground "Lumley's Hall" {
+    is "dark"
+    is "deep-water"
+    note "The floor is a round pit sixty paces across with black water in the bottom and a shelf of fallen roof round it, and a fighter pushed off the shelf goes into water he cannot find the bottom of."
+}
+
+ground "Pettifer's Room" {
+    is "narrow"
+    is "dark"
+    note "The niches run in rows to either side of a narrow floor drifted with leaves, and the leaves lie deepest over the beds, so there is nowhere in the room to put a foot that is not on someone."
+}
+
+ground "The Sexton's Vaults" {
+    is "dark"
+    is "narrow"
+}
+
+ground "The Bearers' Stair" {
+    is "narrow"
+    is "overlooked"
+}
+
+ground "The Keeners' Gallery" {
+    is "heights"
+    is "overlooked"
+}
+

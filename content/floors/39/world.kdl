@@ -1,0 +1,221 @@
+pack "world"
+
+// Imported from content cards.
+
+// The strip of wind-cut turf along the north rim, outside the pale and in the lawns inside it, where the stair from below comes up in a stone landing-house with a grass roof and the river goes under the wall by the water-gate. Old thorn leans inland over the turf, a few pollards stand on the lee of each swell, and the one gap in the wall looks out on the lip, with the herd standing at it at dusk.
+location "The Verge" {
+    kind "field"
+    safe #false
+    level-min 44
+    level-max 45
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Verge"
+}
+
+// The great lawn of the middle of the park, long swells of cropped turf with no oak on them for a bowshot in any direction, where the river loops across the grass and the herds drink at the same fords at the same hours. Where the water has crossed, the ground goes black and sucks at the boot, and there are fords of laid stone and nowhere else to cross.
+location "Treeless" {
+    kind "field"
+    safe #false
+    level-min 44
+    level-max 45
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Treeless"
+}
+
+// The ground under the oldest oaks of the park, where acorn litter lies ankle deep and cracks like beetles underfoot and the town's pigs are turned out each autumn to eat the mast. The rows of grey pollards stand a long bowshot apart over bracken, and the bark of the nearest is rubbed bright at the height of a tusk.
+location "Swine Walks" {
+    kind "field"
+    safe #false
+    level-min 44
+    level-max 45
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Swine Walks"
+}
+
+// Three kennel yards behind low walls of dry-laid sandstone at the foot of a swell, roofless and grown with nettle, where the park's hounds were kept for the deer and were let go when the kennels were left. Rusted rings hang in the walls at the height of a hound's collar, and a ride runs from the yard gate toward the core.
+location "Old Kennels" {
+    kind "field"
+    safe #false
+    level-min 44
+    level-max 45
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Old Kennels"
+}
+
+// Two avenues of old pollards leading in from the Ring Ride to the Ring, wide enough for two sleds, with a tarred cord of unlaid hank tied from bole to bole at the height of a hand. Hollow Pollards stand in the walks among the sound ones, and the light under their crowns is a green dusk with sun spots in it.
+location "Ring Walks" {
+    kind "field"
+    safe #false
+    level-min 44
+    level-max 45
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Ring Walks"
+}
+
+// Five hollow pollards in a ring round the foot of a steep green knoll at the heart of the park, a long stone's throw apart, their crowns trained inward so that every pole leans at the top of the knoll. A sixth gap in the ring is twice as wide as the others, and the wide steps of the Great Lodge go up through it, with an old hart standing at the foot of them.
+location "The Ring" {
+    kind "field"
+    safe #false
+    level-min 44
+    level-max 45
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Ring"
+}
+
+// The top hall of the Great Lodge, where the oldest oak in the park has grown up through the roof and the lodge was built round it: a hollow trunk a man could live in, with its crown carried on the lodge's beams, lifted off their walls by the limbs. The stair up begins at the far end of the hall.
+location "Crown Hall" {
+    kind "boss"
+    safe #false
+    level-min 45
+    level-max 45
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-39-route-0" {
+    from "Nolfret"
+    to "The Verge"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-39-route-1" {
+    from "The Verge"
+    to "Treeless"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-39-route-2" {
+    from "Swine Walks"
+    to "Treeless"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-39-route-3" {
+    from "Old Kennels"
+    to "Treeless"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-39-route-4" {
+    from "Ring Walks"
+    to "Swine Walks"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-39-route-5" {
+    from "Old Kennels"
+    to "Ring Walks"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-39-route-6" {
+    from "Ring Walks"
+    to "The Ring"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-39-route-7" {
+    from "The Ring"
+    to "Wallless"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-39-labyrinth-door" {
+    from "Cull Hall"
+    to "The Ring"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Verge" {
+    group "Hind" count=2 weight=23
+    group "Hind" count=3 weight=11
+    group "Herd Wolf" count=1 weight=16
+    group "Herd Wolf" count=2 weight=8
+    group "Park Rook" count=2 weight=16
+    group "Park Rook" count=3 weight=8
+    group "Bracken Boar" count=1 weight=15
+}
+
+encounter-table "Treeless" {
+    group "Hind" count=3 weight=23
+    group "Hind" count=4 weight=11
+    group "Park Stag" count=1 weight=20
+    group "Herd Wolf" count=1 weight=16
+    group "Herd Wolf" count=2 weight=8
+    group "Park Rook" count=2 weight=13
+    group "Park Rook" count=3 weight=6
+}
+
+encounter-table "Swine Walks" {
+    group "Pannage Pig" count=3 weight=35
+    group "Bracken Boar" count=1 weight=25
+    group "Park Rook" count=2 weight=13
+    group "Park Rook" count=3 weight=6
+    group "Park Stag" count=1 weight=20
+}
+
+encounter-table "Old Kennels" {
+    group "Kennel Hound" count=3 weight=26
+    group "Kennel Hound" count=4 weight=13
+    group "Herd Wolf" count=1 weight=13
+    group "Herd Wolf" count=2 weight=6
+    group "Bracken Boar" count=1 weight=20
+    group "Tawny Owl" count=1 weight=20
+}
+
+encounter-table "Ring Walks" {
+    group "Hollow Pollard" count=1 weight=23
+    group "Hollow Pollard" count=2 weight=11
+    group "Knuckle Oak" count=1 weight=25
+    group "Tawny Owl" count=1 weight=20
+    group "Park Rook" count=2 weight=13
+    group "Park Rook" count=3 weight=6
+}
+
+encounter-table "The Ring" {
+    group "Knuckle Oak" count=1 weight=20
+    group "Knuckle Oak" count=2 weight=10
+    group "Hollow Pollard" count=1 weight=20
+    group "Hollow Pollard" count=2 weight=10
+    group "Tawny Owl" count=1 weight=20
+    group "Park Stag" count=1 weight=20
+}
+

@@ -1,0 +1,77 @@
+{
+  "part": "shared",
+  "cards": [
+    {
+      "card": "weapon-type", "id": "estoc", "name": "estoc", "plural": "estocs", "hands": 1, "reach": "medium",
+      "channels": ["pierce"], "identity": "Fast and exact, with little behind it: wins by never being where the answer lands.",
+      "basic_move": "estoc-thrust", "moves": ["estoc-thrust", "linear-lunge", "star-lunge"], "first_floor": 1
+    },
+    {
+      "card": "move", "id": "estoc-thrust", "name": "quick thrust", "known_as": null, "user": "estoc", "kind": "basic",
+      "channel": "pierce", "damage": 900, "accuracy": 8, "startup": 7, "active": 2, "recovery": 12, "stamina": 5, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false, "effects": [], "tells": [],
+      "lookalike_of": null, "verbs": ["pricked", "pinked", "ran a point into"], "description": "The plain thrust of a light blade."
+    },
+    {
+      "card": "move", "id": "linear-lunge", "name": "straight lunge", "known_as": "Linear Lunge", "user": "estoc", "kind": "skill",
+      "channel": "pierce", "damage": 1600, "accuracy": 12, "startup": 12, "active": 2, "recovery": 22, "stamina": 14, "cooldown": 0,
+      "aimable": true, "area": false, "min_proficiency": 250, "interruptible": true,
+      "effects": [{ "effect": "drain", "gauge": "poise", "amount": 120 }, { "effect": "apply-status", "status": "example-chilled", "ticks": 60, "on_self": false, "chance": 1000 }],
+      "tells": [
+        { "at": 0, "cue": "point-drawn-back", "looks_like": "a point drawn back to the shoulder", "specificity": 1 },
+        { "at": 7, "cue": "estoc-glow", "looks_like": "pale light gathering along a thin blade", "specificity": 3 }
+      ],
+      "lookalike_of": null, "verbs": ["transfixed", "ran through", "drove a point into"], "description": "One long step and the whole arm behind the point."
+    },
+    {
+      "card": "move", "id": "star-lunge", "name": "long running lunge", "known_as": "Star Lunge", "user": "estoc", "kind": "ultimate",
+      "channel": "pierce", "damage": 2800, "accuracy": 24, "startup": 24, "active": 2, "recovery": 44, "stamina": 26, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 900, "interruptible": true,
+      "effects": [{ "effect": "drain", "gauge": "poise", "amount": 200 }],
+      "tells": [
+        { "at": 0, "cue": "point-drawn-back", "looks_like": "a point drawn back to the shoulder", "specificity": 1 },
+        { "at": 16, "cue": "estoc-run-up", "looks_like": "the back foot digging in for a running start", "specificity": 2 },
+        { "at": 20, "cue": "estoc-star", "looks_like": "a pale point of light at the tip of the blade", "specificity": 3 }
+      ],
+      "lookalike_of": "linear-lunge", "verbs": ["transfixed", "ran through", "drove a point into"],
+      "description": "The estoc's last word: a running lunge that starts as a linear lunge and does not stop where that one does."
+    },
+    {
+      "card": "status", "id": "example-chilled", "name": "example-chilled", "tags": ["cold"], "duration": 200,
+      "modifiers": [{ "stat": "rate", "kind": "permille", "amount": -150 }], "damage_over_time": 0, "control": false, "immunity": 0,
+      "seen_as": "slow with cold"
+    },
+    {
+      "card": "body-plan", "id": "elk", "name": "great elk", "notes": "A heavy quadruped whose antlers are its own part.",
+      "parts": [
+        { "id": "body", "parent": null, "weight": 40, "integrity": 160, "tags": ["vital", "torso"], "vital_share": 1000, "severable": false },
+        { "id": "head", "parent": "body", "weight": 8, "integrity": 80, "tags": ["vital", "head", "sense"], "vital_share": 1400, "severable": false },
+        { "id": "antlers", "parent": "head", "weight": 6, "integrity": 50, "tags": ["antler"], "vital_share": 100, "severable": true },
+        { "id": "forelegs", "parent": "body", "weight": 12, "integrity": 60, "tags": ["limb", "leg"], "vital_share": 500, "severable": false },
+        { "id": "hindlegs", "parent": "body", "weight": 12, "integrity": 60, "tags": ["limb", "leg"], "vital_share": 500, "severable": false }
+      ]
+    },
+    {
+      "card": "weapon-type", "id": "antler", "name": "antler", "plural": "antlers", "hands": 1, "reach": "short",
+      "channels": ["pierce", "blunt"], "identity": "What a antlered beast fights with: a toss of the head, or the whole animal behind it.",
+      "basic_move": "antler-toss", "moves": ["antler-toss", "elk-rush"], "first_floor": 2
+    },
+    {
+      "card": "move", "id": "antler-toss", "name": "toss of the antlers", "known_as": null, "user": "antler", "kind": "basic",
+      "channel": "pierce", "damage": 1000, "accuracy": 0, "startup": 10, "active": 2, "recovery": 16, "stamina": 6, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false, "effects": [], "tells": [],
+      "lookalike_of": null, "verbs": ["hooked", "gored", "tossed"], "description": "A sideways hook of the head."
+    },
+    {
+      "card": "move", "id": "elk-rush", "name": "headlong rush", "known_as": null, "user": "antler", "kind": "heavy",
+      "channel": "blunt", "damage": 2600, "accuracy": -8, "startup": 26, "active": 3, "recovery": 40, "stamina": 16, "cooldown": 300,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true,
+      "effects": [{ "effect": "push", "bands": 1 }, { "effect": "apply-status", "status": "staggered", "ticks": 30, "on_self": false, "chance": 600 }],
+      "tells": [
+        { "at": 0, "cue": "pawing-ground", "looks_like": "a hoof raking the ground", "specificity": 1 },
+        { "at": 12, "cue": "head-lowered", "looks_like": "a head going down between the shoulders", "specificity": 2 }
+      ],
+      "lookalike_of": null, "verbs": ["ran down", "trampled", "slammed into"], "description": "It lowers its head and comes."
+    }
+  ]
+}

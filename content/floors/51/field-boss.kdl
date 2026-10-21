@@ -1,0 +1,197 @@
+// Imported from content cards.
+// Heap Mother, the field boss of floor 51, whose fall opens the way into its labyrinth. A limpet the size of a cottage, in a shell grown out of whatever the furnaces throw: the kobolds tip clinker on her, and it fuses to the shell and glazes. She sits on the Cold Tip, the biggest heap on the floor, and from the road she is a hill; what she grazes and passes is the best sieve-stuff on the floor, and the kobolds feed her for it.
+
+world {
+    pattern "Clamped" {
+    }
+
+    pattern "Lifted" {
+    }
+
+    pattern "The Lifted Lip" {
+    }
+
+    boss "Heap Mother" {
+        location "The Cold Tip"
+        sentinel "Clinker Kobold"
+        reward "Glazed Shell Jack"
+        recommended-power 9600
+        xp 1102400
+        col 340610
+        raid-min-level 59
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Clamped" hp=1703
+        phase 2 below-hp=450 pattern="Lifted" hp=1393
+    }
+}
+
+battle {
+    cue "heap-mother-shell-settling-on-the-tip"
+    cue "heap-mother-glazed-rim-pressing-down"
+    cue "heap-mother-shell-rolling-a-finger-aside"
+    cue "heap-mother-lip-lifting-off-the-tip"
+    cue "heap-mother-pale-foot-turning-under-the-shell"
+    cue "heap-mother-shell-grinding-round-on-the-foot"
+
+    // She settles her whole weight on the heap, and the clinker under the party shifts and rings; whoever stands near the rim is pressed into it.
+    ability "heap-mother-clamped-press" tags="melee heavy blunt natural clamped" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=72
+            }
+        }
+        telegraph at=0 cue="heap-mother-shell-settling-on-the-tip" specificity=1
+        telegraph at=18 cue="heap-mother-glazed-rim-pressing-down" specificity=2
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The shell rolls a finger's breadth to one side and comes back with the glaze of the kobolds' tipping on its edge, and she is set on the heap again when it has landed.
+    ability "heap-mother-glazed-shoulder" tags="melee skill blunt natural clamped" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt"
+        effect "apply-status" "braced" ticks=160 who="actor"
+        telegraph at=0 cue="heap-mother-shell-rolling-a-finger-aside" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // She lifts the lip, turns on her foot and rasps the whole width of the heap in one slow arc, and nothing on the heap is out of its reach.
+    ability "heap-mother-width-rasp" tags="melee area blunt natural lifted" {
+        intent "damage" "area"
+        phases startup=36 resolve=3 recovery=44
+        cost stamina=20
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=216
+            }
+        }
+        telegraph at=0 cue="heap-mother-lip-lifting-off-the-tip" specificity=1
+        telegraph at=20 cue="heap-mother-pale-foot-turning-under-the-shell" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    // Between rasps she turns the shell on her foot, and the edge of it goes through whoever stands where she was facing.
+    ability "heap-mother-turn-on-her-foot" tags="melee heavy blunt natural lifted" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=98
+            }
+        }
+        telegraph at=0 cue="heap-mother-shell-grinding-round-on-the-foot" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The lift of the lip as the party believes it, let go and settled on the heap with no arc behind it.
+    ability "heap-mother-lip-let-go" tags="melee skill blunt natural the-lifted-lip" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt"
+        telegraph at=0 cue="heap-mother-lip-lifting-off-the-tip" specificity=1
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "heap-mother-rasp" slot="jaws" natural=#true {
+        weapon family="rasp" power=7 channel="blunt" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "heap-mother-clamped-press"
+        grants "heap-mother-glazed-shoulder"
+        grants "heap-mother-width-rasp"
+        grants "heap-mother-turn-on-her-foot"
+        grants "heap-mother-lip-let-go"
+    }
+
+    equipment "heap-mother-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 11
+            protection "pierce" 11
+            protection "blunt" 4
+            protection "fire" 2
+        }
+    }
+
+    // While she is clamped only a blunt blow marks the shell, so bring the maul. When the lip comes up she turns on her foot and rasps the whole width of the heap, and behind her is where the arc ends, not a way round. Break the lip, the front plate, and the glass lens of her shell comes away whole.
+    species "heap-mother" body="valved" doctrine="warden" bulk=4800 tags="valved boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 5
+        attribute "endurance" 20
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "heap-mother-rasp"
+        natural "heap-mother-hide"
+        ability "advance"
+    }
+
+    // Holds the heap and presses it, her shell clamped so that only a blunt blow marks it, while two Clinker Kobolds tip red clinker from behind the Cold Tip's lesser heaps and feed her glaze.
+    doctrine "heap-mother-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="heap-mother-clamped-press" target="highest(threat)"
+        rule do="heap-mother-glazed-shoulder" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The lip of the shell comes up and she turns on her foot and rasps the whole width of the heap in one slow arc, then turns back for the next.
+    doctrine "heap-mother-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="heap-mother-turn-on-her-foot" target="highest(threat)"
+        rule do="heap-mother-width-rasp"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Heap Mother" species="heap-mother" sentinel="clinker-kobold" {
+        phase below=1000 doctrine="heap-mother-phase-1" {
+            reinforcement species="clinker-kobold" count=2
+        }
+        phase below=450 doctrine="heap-mother-phase-2" {
+        }
+        pattern "Clamped" tag="clamped"
+        pattern "Lifted" tag="lifted"
+        pattern "The Lifted Lip" tag="the-lifted-lip"
+        drop part="front-plate" item="Heap Mother's Glass Lens"
+    }
+}
+
+text {
+    term "cue" "heap-mother-shell-settling-on-the-tip" "the whole shell settling a hand lower on the tip"
+    term "cue" "heap-mother-glazed-rim-pressing-down" "the glazed rim pressing down into the clinker"
+    term "cue" "heap-mother-shell-rolling-a-finger-aside" "the shell rolling a finger's breadth to one side"
+    term "cue" "heap-mother-lip-lifting-off-the-tip" "the lip of the shell lifting from the clinker with a sound like a cart on gravel"
+    term "cue" "heap-mother-pale-foot-turning-under-the-shell" "the pale foot turning under the shell"
+    term "cue" "heap-mother-shell-grinding-round-on-the-foot" "the shell grinding round on the foot"
+    term "ability" "heap-mother-clamped-press" "clamped press"
+    term "ability" "heap-mother-glazed-shoulder" "glazed shoulder"
+    term "ability" "heap-mother-width-rasp" "width rasp"
+    term "ability" "heap-mother-turn-on-her-foot" "turn on her foot"
+    term "ability" "heap-mother-lip-let-go" "lip let go"
+    term "equipment" "heap-mother-rasp" "rasp"
+    term "species" "heap-mother" "heap mother" plural="heap mothers"
+}

@@ -1,0 +1,219 @@
+pack "world"
+
+floor-life "18" {
+    weather "clear" 390
+    weather "heat" 290
+    weather "wind" 200
+    weather "overcast" 90
+    weather "rain" 30
+    weather-note "The heat of the flats lifts the dust of the dry beds to the roof of the floor, and a steady draught crosses from the rim to the lake each day, strongest at noon and gone by dusk, and plays the split stems of the dead reeds as a child plays a bottle: one note, never two, higher when the wind is up."
+    scarce "wood"
+    tempering-key "Pan Scorpion's Left Claw"
+    tempering-key "Noon Monitor's Right Foreclaw"
+    tempering-key "Fiddler's Great Claw"
+}
+
+location "Garrard's Wich" {
+    kind "town"
+    safe #true
+    level-min 19
+    level-max 19
+    inn-price 2538
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 330 420
+    tavern-session 720 780
+    tavern-session 1140 1260
+}
+
+location "Ingram's Dyke" {
+    kind "village"
+    safe #true
+    level-min 19
+    level-max 19
+    inn-price 2538
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+edge "floor-18-stair" {
+    from "Brandt's Far Cellar"
+    to "Garrard's Wich"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-18-carters-road" {
+    from "Garrard's Wich"
+    to "Ingram's Dyke"
+    minutes 70
+    hidden #false
+    encounter-rate 0
+}
+
+town "Garrard's Wich" {
+    tavern "The Egg Room"
+    describe "A jar on the counter holds one egg afloat in brine, trued each morning against the standard in the Tryhouse across the cistern, and every pan on the floor is tried against the same egg; the old test-room has a bench along each wall and a hook for the keeper's balance."
+    house-dish "Wich Crust-Bake"
+    house-drink "Wich Cistern Cup"
+    kitchen-fee 7
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+}
+
+town "Ingram's Dyke" {
+    tavern "The Tailboard"
+    describe "The bench runs along the end of a wagon with its tailboard let down, and the carters call the day's weights across it, a mark cut in the board for every load that has gone down the stair."
+    house-dish "Dyke Eel Jelly"
+    house-drink "Tailboard Red"
+    kitchen-fee 7
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "garrards-wich-tavern" {
+    location "Garrard's Wich"
+    smith #false
+    stock "Small Beer" price=5
+    stock "Barley Ale" price=13
+    stock "Table Wine" price=48
+    stock "Wich Cistern Cup" price=420
+}
+
+vendor "garrards-wich-grocer" {
+    location "Garrard's Wich"
+    smith #false
+    stock "Flour" price=12
+    stock "Salt" price=3
+    stock "Sugar" price=14
+    stock "Cooking Oil" price=14
+    stock "Vinegar" price=8
+    stock "Barley" price=8
+    stock "Leaven" price=5
+    stock "Black Pepper" price=16
+    stock "Sage Seed" price=5
+    stock "Glasswort Seed" price=5
+    stock "Plantain Seed" price=4
+    stock "Beet Seed" price=5
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "garrards-wich-smith" {
+    location "Garrard's Wich"
+    smith #true
+}
+
+vendor "garrards-wich-armorer" {
+    location "Garrard's Wich"
+    smith #false
+}
+
+vendor "garrards-wich-general" {
+    location "Garrard's Wich"
+    smith #false
+    stock "Cistern Draught" price=7614
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "garrards-wich-apothecary" {
+    location "Garrard's Wich"
+    smith #false
+}
+
+vendor "ingrams-dyke-tavern" {
+    location "Ingram's Dyke"
+    smith #false
+    stock "Small Beer" price=5
+    stock "Barley Ale" price=13
+    stock "Table Wine" price=48
+    stock "Tailboard Red" price=780
+}
+
+vendor "ingrams-dyke-grocer" {
+    location "Ingram's Dyke"
+    smith #false
+    stock "Flour" price=13
+    stock "Salt" price=3
+    stock "Sugar" price=15
+    stock "Cooking Oil" price=15
+    stock "Vinegar" price=8
+    stock "Leaven" price=5
+    stock "Black Pepper" price=17
+    stock "Glasswort Seed" price=5
+    stock "Plantain Seed" price=4
+    stock "Beet Seed" price=5
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "The Pan Sluice" {
+    location "The Rakers' Wall"
+    describe "In the crest at the lip a plank sluice stands in its stone grooves over a spill-sill that no water has crossed, the board raised on its pin and a flat hand bell gone brown on the post beside it; in a wind the board shifts, knocks once on the stone, the iron latch drops into its keeper by its own weight and the bell gives one note, with nothing on either side that needs shutting."
+    best-at "wind"
+}
+
+vista "The Laid Enamel" {
+    location "The Rakers' Wall"
+    describe "At noon the light comes up off the flats and down off the roof and meets between them, and from the crest the whole floor lies below like laid enamel, the green squares, the pink and the white, edged and each in its colour, with the flat grey lake beyond and the pale line of the pipe along the north shore like a hair across a plate, and nothing throws a shadow longer than a boot."
+    best-at "noon"
+}
+
+errand "pans-for-the-beam" {
+    title "Pans for the Beam"
+    giver "Garrard's Wich"
+    summary "The beam of the Tryhouse weighs every plate on horn pans, and the horn of the old ones has split with the years. The household that holds the office pays for four terrapin scutes, which are the nearest thing to horn the floor has, and for two plastrons cut flat to line them, so that every plate is weighed true again."
+    needs "Terrapin Scute" 4
+    needs "Terrapin Plastron" 2
+    reward-key "Standard Stone Weight"
+    reward-col 4100
+}
+
+errand "iron-for-the-bell" {
+    title "Iron for the Bell"
+    giver "Ingram's Dyke"
+    summary "The flat hand bell on the post by the sluice has lost its clapper to the rust, and the carters will not ring the morning of the raking on a dumb bell. The oldest household pays for three scraps of iron taken from the ravens' heaps, where the birds carry whatever shines off the carts, and for two dyke stings to point the new clapper."
+    needs "Raven's Iron Scrap" 3
+    needs "Dyke Sting" 2
+    reward-book "The Bell and the Beam"
+    reward-col 5400
+}
+
+errand "hide-for-the-traces" {
+    title "Hide for the Traces"
+    giver "Ingram's Dyke"
+    summary "The harness on the crest road is cured in grey salt and stiffens in a season, and the trace-ends that take the weight of a loaded wagon wear first. The carters pay for five lizard hides and four skink scale-hides, thin and tough enough to line a trace-end where a collar rubs."
+    needs "Glare Lizard Hide" 5
+    needs "Skink Scale-Hide" 4
+    reward-ingredient "Dyke Salt Eel"
+    reward-col 4600
+}
+
+shelf "garrards-wich-general" {
+    stock "Dried Shrimp Bait" price=304
+    stock "The Rake and the Pick" price=10148
+    stock "Salt Hide and Reed" price=7106
+    stock "The Egg Room Table" price=6089
+    stock "Cistern and Cup" price=7105
+    stock "The Pipe and the Pool" price=4060
+}

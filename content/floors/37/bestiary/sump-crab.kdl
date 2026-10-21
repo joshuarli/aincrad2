@@ -1,0 +1,97 @@
+// Imported from content cards.
+// Sump Crab. A crab as pale as a peeled root and as wide as a shield, that lies in the shallows at the mouth of the Sump with its claws open. It eats what the Floor Pool brings through to the arch: fig, drowned moth, dead carp, snail shell.
+
+world {
+    monster "Sump Crab" {
+        level 42
+        col-min 64700
+        col-max 66000
+        drop "Sump Crab Shell" chance=600 quantity=1
+        drop "Sump Crab Claw" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "sump-crab-claws-opening-wide"
+    cue "sump-crab-silt-clouding"
+    cue "sump-crab-big-claw-dropping"
+    cue "sump-crab-small-claw-lifting"
+    cue "sump-crab-eyes-turning"
+
+    // The great claw closes on a fighter's breastplate or his arm-guard and goes on closing until the metal gives and the plates part.
+    ability "sump-crab-armour-crack" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2900 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=128
+            }
+        }
+        telegraph at=0 cue="sump-crab-claws-opening-wide" specificity=1
+        telegraph at=18 cue="sump-crab-silt-clouding" specificity=2
+        telegraph at=26 cue="sump-crab-big-claw-dropping" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The small claw takes a fighter by the leg as he wades past and holds him in the shallows.
+    ability "sump-crab-shallows-grip" tags="melee skill pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=16 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=30
+            }
+        }
+        telegraph at=0 cue="sump-crab-small-claw-lifting" specificity=1
+        telegraph at=10 cue="sump-crab-eyes-turning" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "sump-crab-claws" slot="jaws" natural=#true {
+        weapon family="crayfish-claws" power=6 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "sump-crab-armour-crack"
+        grants "sump-crab-shallows-grip"
+    }
+
+    equipment "sump-crab-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 5
+        }
+    }
+
+    // A crescent of picked fruit stones in the silt, with the crab at the middle of it, is its table. A claw that closes on armour cracks it, and the crab is slow once it is out of the water, so keep to the stones and call it out to you.
+    species "sump-crab" body="turtle" doctrine="lurk" bulk=1300 tags="turtle ambusher" mirrors-monster="Sump Crab" {
+        attribute "might" 14
+        attribute "agility" 6
+        attribute "endurance" 14
+        attribute "perception" 8
+        attribute "experience" 19
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "sump-crab-claws"
+        natural "sump-crab-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "sump-crab-claws-opening-wide" "both claws opening wide in the shallows"
+    term "cue" "sump-crab-silt-clouding" "the silt clouding round its feet"
+    term "cue" "sump-crab-big-claw-dropping" "the great claw dropping flat to the water"
+    term "cue" "sump-crab-small-claw-lifting" "the small claw lifting out of the silt"
+    term "cue" "sump-crab-eyes-turning" "the eye-stalks turning on one fighter"
+    term "ability" "sump-crab-armour-crack" "armour crack"
+    term "ability" "sump-crab-shallows-grip" "shallows grip"
+    term "equipment" "sump-crab-claws" "claws"
+    term "species" "sump-crab" "sump crab" plural="sump crabs"
+}

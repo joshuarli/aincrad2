@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Dulse Poultice" {
+        rarity "common"
+        kind "consumable"
+        buy-price 52000
+        sell-price 13000
+    }
+
+    remedy "Dulse Poultice" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Cod Liver Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 61000
+        sell-price 15250
+    }
+
+    remedy "Cod Liver Broth" {
+        kind "slow-draught"
+        heals 4240
+    }
+
+    item "Scurvygrass Steep" {
+        rarity "common"
+        kind "consumable"
+        buy-price 68000
+        sell-price 17000
+    }
+
+    remedy "Scurvygrass Steep" {
+        kind "antidote"
+    }
+
+    item "Sweethead Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 74000
+        sell-price 18500
+    }
+
+    remedy "Sweethead Tonic" {
+        kind "tonic"
+    }
+
+    item "Seal-Oil Fire Flask" {
+        rarity "common"
+        kind "consumable"
+        buy-price 49000
+        sell-price 12250
+    }
+
+    remedy "Seal-Oil Fire Flask" {
+        kind "fire-flask"
+    }
+
+    item "Cod-Line Throw Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 56000
+        sell-price 14000
+    }
+
+    remedy "Cod-Line Throw Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "dulse-poultice" ability="bind-wound" mirrors-item="Dulse Poultice"
+    item "cod-liver-broth" ability="drink-slow-draught" mirrors-item="Cod Liver Broth"
+    item "scurvygrass-steep" ability="drink-antidote" mirrors-item="Scurvygrass Steep"
+    item "sweethead-tonic" ability="drink-tonic" mirrors-item="Sweethead Tonic"
+    item "seal-oil-fire-flask" ability="throw-flask" mirrors-item="Seal-Oil Fire Flask"
+    item "cod-line-throw-net" ability="throw-net" mirrors-item="Cod-Line Throw Net"
+}

@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Strayed Cow. A household's milk cow gone rangy on the stubble, her horns grown long and her halter-rope rotted to a collar of knots, with a calf at heel. She stands with the calf against her flank and does nothing to anyone who leaves it alone.
+
+world {
+    monster "Strayed Cow" {
+        level 17
+        col-min 23400
+        col-max 24400
+        drop "Dun Cowhide" chance=650 quantity=1
+        drop "Cow Horn" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "strayed-cow-head-dropping"
+    cue "strayed-cow-forefeet-planting"
+    cue "strayed-cow-eyes-rolling-white"
+    cue "strayed-cow-head-turning"
+
+    // She drops her head with the calf behind her and comes at whoever stands nearest it, and once she is moving nothing is going to turn her.
+    ability "strayed-cow-calf-charge" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=-4 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        effect "apply-status" "berserk" ticks=120 who="actor"
+        telegraph at=0 cue="strayed-cow-head-dropping" specificity=1
+        telegraph at=12 cue="strayed-cow-forefeet-planting" specificity=2
+        telegraph at=18 cue="strayed-cow-eyes-rolling-white" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A sideways sweep of the long horns that hooks at a body or a shield arm and drags it round.
+    ability "strayed-cow-horn-hook" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=35
+            }
+        }
+        telegraph at=0 cue="strayed-cow-head-turning" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "strayed-cow-horns" slot="jaws" natural=#true {
+        weapon family="butting-horn" power=4 channel="pierce" penetration=130 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "strayed-cow-calf-charge"
+        grants "strayed-cow-horn-hook"
+    }
+
+    equipment "strayed-cow-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // Leave the calf alone and she leaves you alone; strike it and she goes berserk at whoever is nearest. A veteran of the herds below who braces for a stampede meets a mother instead, and a mother does not bolt: break her horns and the hook goes with them.
+    species "strayed-cow" body="ox" doctrine="herd" bulk=1700 tags="beast ox guardian" mirrors-monster="Strayed Cow" {
+        attribute "might" 14
+        attribute "agility" 9
+        attribute "endurance" 14
+        attribute "perception" 10
+        attribute "experience" 17
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "strayed-cow-horns"
+        natural "strayed-cow-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "strayed-cow-head-dropping" "the head dropping with the calf behind her"
+    term "cue" "strayed-cow-forefeet-planting" "the forefeet planting in the stubble"
+    term "cue" "strayed-cow-eyes-rolling-white" "the eyes rolling white"
+    term "cue" "strayed-cow-head-turning" "the long horns turning toward a fighter"
+    term "ability" "strayed-cow-calf-charge" "calf charge"
+    term "ability" "strayed-cow-horn-hook" "horn hook"
+    term "equipment" "strayed-cow-horns" "long horns"
+    term "species" "strayed-cow" "strayed cow" plural="strayed cows"
+}

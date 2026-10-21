@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Cake Loft" {
+    location "Iceharvest"
+    rung "let-room"
+    rent-weekly 109000
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft under the turf roof of a fitted-cobble house dug half into the bank, with the windward wall stacked to the eaves with dried dung cakes so that the lodger sleeps against the household's savings; it is the warmest bed in the town and smells of slow, sweet grass smoke."
+    drawback "The loft is reached by the household's own stair through its one room, and the cakes on the wall are counted by the household and are not the lodger's to burn."
+}
+
+dwelling "The Gauger's Room" {
+    location "Iceharvest"
+    rung "let-room"
+    rent-weekly 147000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room at the lake end of the Bearing House with a window on the snout lake and the board hung on its nail beside the door, white face out in the weeks when the ice bears a loaded sledge, red when it bears only a person, turned to the wall when it bears nothing."
+    drawback "The Gauger bores a line of holes across the lake at first light in the cold months and reads the notched rod at the window, and the board goes out at the door under the lodger's bed."
+}
+
+dwelling "The Press Shed House" {
+    location "Iceharvest"
+    rung "lease"
+    rent-weekly 740700
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A fitted-cobble house beside the press sheds where the dung is mixed with lake water and trodden into frames of midden beech, with a kitchen on cake coals, a rack under the eaves where the year's fish are dried, a bench along the windward wall behind the stacked cakes and a bed of press-shed spoil walled in cobble between the door and the bank."
+    drawback "The frames are carried to the drying racks past the door at the first light of every day in the pressing season, and the house wakes to the tread."
+}
+
+dwelling "The Rafter House" {
+    location "Iceharvest"
+    rung "deed"
+    price 66070000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "The oldest house of the bank, dug half into the ridge's foot, whose rafters of midden beech have gone with the house from one family to the next and are black with a century of cake smoke, with a kitchen on cake coals, a cellar cut in the cobble for the ice, a bench in the window that looks over the lake and its salt-white shore."
+    drawback "The windward wall is stacked to the eaves with cakes that go with the deed, and the house cannot be seen for them from the lake."
+}
+
+dwelling "The Sawdust Loft" {
+    location "Tong Landing"
+    rung "let-room"
+    rent-weekly 93700
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A loft above the first packing shed with a plank bed under the roof turf and a slit that looks down the stone apron to the water, where the lodger is paid for nothing but being there when the sledge bells come in."
+    drawback "Sawdust sifts through the boards onto the bed from the layers of blocks below, and the whole loft smells of straw gone grey and of cold."
+}
+
+dwelling "The Apron House" {
+    location "Tong Landing"
+    rung "lease"
+    rent-weekly 630600
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    feature "garden"
+    furnish-slots 6
+    describe "The house of a cutter's household at the head of the stone apron, with a kitchen on cake coals, a cellar cut into the foot of the moraine under turf like the packing pits, a bench by the door where the tongs are whetted before they go back on the long rack, and a bed of sawdust-sweetened gravel walled in cobble behind the sheds."
+    drawback "The kitchen fire is banked at dusk when the sledges are counted and the house is woken before light by the bells of the first one out."
+}

@@ -1,0 +1,110 @@
+pack "world"
+
+plot "Lampmouth Guano Boxes" {
+    location "Lampmouth"
+    commons #true
+    area 3
+    soil "loam"
+}
+
+plot "Lampmouth Window Figs" {
+    location "Lampmouth"
+    commons #true
+    area 1
+    soil "stony"
+}
+
+item "Doline Taro Corms" {
+    rarity "common"
+    kind "seed"
+    buy-price 0
+    sell-price 0
+}
+
+item "Doline Taro" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 3250
+}
+
+ingredient "Doline Taro" {
+    group "grain"
+    from how="garden"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+crop "Doline Taro" {
+    seed "Doline Taro Corms"
+    days 100
+    yield 4
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=900
+    hardy #true
+    thirst 3
+    blight 4
+}
+
+item "Plunge Fern Crowns" {
+    rarity "common"
+    kind "seed"
+    buy-price 0
+    sell-price 0
+}
+
+item "Plunge Fern" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 2250
+}
+
+ingredient "Plunge Fern" {
+    group "greens"
+    from how="garden"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+crop "Plunge Fern" {
+    seed "Plunge Fern Crowns"
+    days 75
+    yield 5
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=900
+    hardy #true
+    thirst 4
+    blight 3
+}
+
+item "Spray Fig Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 0
+    sell-price 0
+}
+
+item "Spray Fig" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 4500
+}
+
+ingredient "Spray Fig" {
+    group "fruit"
+    from how="garden"
+}
+
+crop "Spray Fig" {
+    seed "Spray Fig Cuttings"
+    days 180
+    yield 4
+    season "summer" yield=1000
+    season "autumn" yield=800
+    thirst 3
+    blight 5
+}

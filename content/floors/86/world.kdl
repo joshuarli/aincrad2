@@ -1,0 +1,124 @@
+pack "world"
+
+// Imported from content cards.
+
+// The belt of pavement along the rim, a long bowshot deep and the only green ground on the floor: moss ankle-deep in the lee of every clint, young trees with dark needles and almost whole bark, and the Rain drifting over one stretch of it as a cold curtain of heavy drops that never reaches the stone as a fall. The limestone is honeycombed with grikes that drink what the Rain lays, the moss on their lips is slick, and the air smells of wet stone and, under that, of a loft where birds roost.
+location "The Wet Rim" {
+    kind "field"
+    safe #false
+    level-min 93
+    level-max 94
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Wet Rim"
+}
+
+// The middle of the floor, white stone and grey trees without a clearing: trunks as thick as a cart, silver and split, a few boughs of green among them, and the pavement between so bright the eye shuts. The wind goes through every hollow trunk at once and keens like a crowd of voices a long way off, a flake of frost-split limestone rocks under a boot and the grike beside it takes the ankle, and along its inner edge the Beck comes down from the Swell in a groove of its own cutting, with midges standing over its pools.
+location "The Silver Ground" {
+    kind "field"
+    safe #false
+    level-min 93
+    level-max 94
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Silver Ground"
+}
+
+// The round chamber at the head of the Cleft where the stair ends, so thick with root that the stair is a path between two walls of it. The roots come in from every side, wet and grey, with a bead of resin at the end of each, and in the roof above the last step hangs a swelling of resin and root as big as a cask, with a faint green light showing from above behind it.
+location "The Hold" {
+    kind "boss"
+    safe #false
+    level-min 94
+    level-max 94
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// At the Swell's foot beside the Cleft, a grike breathes cold even in the day's heat. The hamlet cut a hole in its wall to keep hares and fish there; the air carries the smell of wet stone.
+location "The Cold Grike" {
+    kind "field"
+    safe #false
+    level-min 93
+    level-max 94
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A fallen bristlecone lies in the Silver Ground with its heart against the stone and a white-rock plinth a thumb above the pavement. The first Reader counted its rings; later Readers measure every fallen trunk against it.
+location "The Master Trunk" {
+    kind "field"
+    safe #false
+    level-min 93
+    level-max 94
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-86-route-0" {
+    from "The Silver Ground"
+    to "The Wet Rim"
+    minutes 100
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-86-route-1" {
+    from "Drywood"
+    to "The Wet Rim"
+    minutes 150
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-86-route-2" {
+    from "The Cold Grike"
+    to "The Wet Rim"
+    minutes 25
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-86-route-3" {
+    from "Drywood"
+    to "The Silver Ground"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-86-labyrinth-door" {
+    from "The Gorge Foot"
+    to "The Silver Ground"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-86-route-4" {
+    from "The Master Trunk"
+    to "The Silver Ground"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Wet Rim" {
+    group "Grike Root" count=1 weight=100
+}
+
+encounter-table "The Silver Ground" {
+    group "Cache Raven" count=1 weight=100
+}
+

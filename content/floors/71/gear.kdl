@@ -1,0 +1,188 @@
+// Imported from content cards.
+// The weapons and armor of floor 71: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A felling axe with a bar-iron body and an edge of black-sand steel welded in, of the kind the fellers take to a tree to cut the ring through bark and sapwood at chest height; it is ground to a sliver and brought back to the Edge Shop.
+    item "Ringing Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 204000
+        sell-price 68000
+    }
+
+    // A teak pole taller than a man, hinged at the head to an iron hook that bites into a log and rolls it, the pole-men's tool for turning timber on the bank and whatever else comes within the hook's reach.
+    item "Cant-Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 211500
+        sell-price 70500
+    }
+
+    // A long teak pole with an iron shoe at the foot and a spear point at the head, which the households of the Slip use to push a boat off the stone and to lift a snake out of the water at the bow.
+    item "Iron-Shod Boat-Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 219000
+        sell-price 73000
+    }
+
+    // A short broad blade with a teak grip lashed with cane, made for cutting rattan out of the flats' thickets, and heavy enough in the forward third to go through a hand-thick stem in a stroke.
+    item "Rattan Parang" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 348
+        buy-price 226500
+        sell-price 75500
+    }
+
+    // A head of teak root as hard as iron on a long haft, used to drive the wedges that split a log in the pits, and swung two-handed from the shoulder.
+    item "Pit Splitting Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "maul"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 376
+        buy-price 234000
+        sell-price 78000
+    }
+
+    // A teak pole with a rope loop of cast snake skin plaited at the end, hung with the dry skins of the snakes that wound themselves into the Knot, that takes a limb or a man out of a press and holds him, as it held the coils on the stone of the landing.
+    item "Snake-Loop Pole" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "loop-pole"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 468000
+    }
+
+    // A teak board as broad as a door, faced with tanned hide and lashed to its frame with cane, of the kind the fellers hold over their heads a hand's tilt from flat to cross a stand, cut here from a trunk the Troop Father shook down and scarred along one edge where the limbs struck it.
+    item "Hide-Faced Teak Roof" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 372000
+    }
+
+    // Coils of rattan pitch-stiffened into a pair of tubes for the forearms and faced with tanned hide that comes down the stair from the creeks two floors above, worn by the pole-men against the spines of the thickets and the teeth of whatever lies in them.
+    item "Hide-Faced Rattan Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 720000
+        sell-price 240000
+    }
+
+    // Rattan coiled round the shin and knee and stiffened with the fir pitch that seams the boats, the wader's armour of the Rise, black and a little tacky in the heat.
+    item "Pitch-Stiffened Leg Coils" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 780000
+        sell-price 260000
+    }
+
+}
+
+battle {
+    equipment "ringing-axe" slot="main-hand" integrity=352 encumbrance=6 tags="able-to-parry" mirrors-item="Ringing Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "cant-hook" slot="main-hand" integrity=366 encumbrance=9 tags="able-to-parry" mirrors-item="Cant-Hook" {
+        weapon family="halberd" power=32 channel="slash" penetration=200 reach=1 hands=2 block=5
+    }
+
+    equipment "iron-shod-boat-pole" slot="main-hand" integrity=358 encumbrance=7 tags="able-to-parry" mirrors-item="Iron-Shod Boat-Pole" {
+        weapon family="spear" power=31 channel="pierce" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "rattan-parang" slot="main-hand" integrity=348 encumbrance=5 mirrors-item="Rattan Parang" {
+        weapon family="billhook" power=30 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "pit-splitting-maul" slot="main-hand" integrity=376 encumbrance=11 mirrors-item="Pit Splitting Maul" {
+        weapon family="maul" power=33 channel="blunt" penetration=90 reach=0 hands=2 block=4
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "snake-loop-pole" slot="main-hand" integrity=372 encumbrance=8 mirrors-item="Snake-Loop Pole" {
+        weapon family="loop-pole" power=34 channel="blunt" penetration=180 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "hide-faced-teak-roof" slot="off-hand" integrity=440 encumbrance=6 mirrors-item="Hide-Faced Teak Roof" {
+        armor layer=1 {
+            covers "arm" 400
+            covers "torso" 320
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+        }
+    }
+
+    equipment "hide-faced-rattan-bracers" slot="arms" integrity=400 encumbrance=4 mirrors-item="Hide-Faced Rattan Bracers" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "pitch-stiffened-leg-coils" slot="legs" integrity=396 encumbrance=5 mirrors-item="Pitch-Stiffened Leg Coils" {
+        armor layer=1 {
+            covers "leg" 760
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+}
+
+text {
+    term "equipment" "ringing-axe" "Ringing Axe"
+    term "equipment" "cant-hook" "Cant-Hook"
+    term "equipment" "iron-shod-boat-pole" "Iron-Shod Boat-Pole"
+    term "equipment" "rattan-parang" "Rattan Parang"
+    term "equipment" "pit-splitting-maul" "Pit Splitting Maul"
+    term "equipment" "snake-loop-pole" "Snake-Loop Pole"
+    term "equipment" "hide-faced-teak-roof" "Hide-Faced Teak Roof"
+    term "equipment" "hide-faced-rattan-bracers" "Hide-Faced Rattan Bracers"
+    term "equipment" "pitch-stiffened-leg-coils" "Pitch-Stiffened Leg Coils"
+}

@@ -1,0 +1,143 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 83 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// The lowest level of the Bluff, a hall in the rock that the Lift fills each afternoon, with six gullies running off it, every one wet to the roof and thick with wrack. The kelp creaks in the surge and the air is cold and smells of rot.
+location "The Surge Cave" {
+    kind "labyrinth"
+    safe #false
+    level-min 91
+    level-max 92
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Surge Cave"
+}
+
+// The second level, a long chamber under the Bluff's cap from whose roof the tussock's roots hang like hair. In every bay of it they hang straight, and in one they all lean the same way.
+location "The Hanging Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 91
+    level-max 92
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Hanging Gallery"
+}
+
+// The third level, a straight run of broad steps with a false flight beside it that ends in a wall. The draught coming down the stair is cold and carries no damp.
+location "The Dry Flight" {
+    kind "labyrinth"
+    safe #false
+    level-min 91
+    level-max 92
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Dry Flight"
+}
+
+edge "floor-83-level-1-stair" {
+    from "The Surge Cave"
+    to "The Hanging Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-83-level-2-stair" {
+    from "The Hanging Gallery"
+    to "The Dry Flight"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-83-level-3-stair" {
+    from "The Dry Flight"
+    to "The Harem Sand"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Surge Cave" {
+    group "Rock Penguin" count=1 weight=30
+    group "Tussock Skua" count=1 weight=46
+    group "Tussock Skua" count=2 weight=23
+}
+
+encounter-table "The Hanging Gallery" {
+    group "Tussock Skua" count=1 weight=57
+    group "Wallow Heap" count=1 weight=43
+}
+
+encounter-table "The Dry Flight" {
+    group "Tussock Skua" count=1 weight=30
+    group "Tussock Skua" count=2 weight=15
+    group "Rock Penguin" count=1 weight=20
+    group "Rock Penguin" count=2 weight=10
+    group "Wallow Heap" count=1 weight=25
+}
+
+labyrinth "The Surge Cave" {
+    entrance "floor-83-labyrinth-door"
+    level "The Surge Cave" stair="floor-83-level-1-stair" difficulty=540 barred-by="The Tide Leopard" {
+        describe "The lowest level of the Bluff, a hall in the rock that the Lift fills each afternoon, with six gullies running off it, every one wet to the roof and thick with wrack. The kelp creaks in the surge and the air is cold and smells of rot."
+        holds "The way on is the one gully where the wrack on the floor is dry and crisp and crunches underfoot."
+    }
+    level "The Hanging Gallery" stair="floor-83-level-2-stair" difficulty=580 {
+        describe "The second level, a long chamber under the Bluff's cap from whose roof the tussock's roots hang like hair. In every bay of it they hang straight, and in one they all lean the same way."
+        holds "The way on is the bay where every root leans one way, toward the stair, as grass leans toward a door."
+    }
+    level "The Dry Flight" stair="floor-83-level-3-stair" difficulty=620 {
+        describe "The third level, a straight run of broad steps with a false flight beside it that ends in a wall. The draught coming down the stair is cold and carries no damp."
+        holds "The way on is the true flight, which has a grey ball in every corner of every tread; the false flight beside it is bare."
+    }
+}
+
+ground "The Tussock Bank" {
+    is "open"
+    is "loose-footing"
+    note "The bank is tussock pedestals a pace across with gullies of peat water between them, a step to stand on and a trench to fall into, and nothing to stand behind but the next pedestal; the wallows behind the houses are warm black mud."
+}
+
+ground "The Leopard Pool" {
+    is "narrow"
+    is "loose-footing"
+    note "The shelf of rock above the Pool is narrow and weed-slick wherever the Lift has been over it, with the wet sand below it and the colony's paths of bare peat behind, and the kelp creaking under every other sound."
+}
+
+ground "The Warm Tarn" {
+    is "deep-water"
+    is "loose-footing"
+    note "Steam hangs over the black water, and dense cabbage crowds the soft edge of the never-freezing pool."
+}
+
+ground "The Bone Gully" {
+    is "narrow"
+    is "loose-footing"
+    note "The cleft narrows behind the Wet Wall, with old bones underfoot and tussock growing over the oldest heaps."
+}
+
+ground "The Surge Cave" {
+    is "dark"
+    is "loose-footing"
+}
+
+ground "The Hanging Gallery" {
+    is "dark"
+    is "narrow"
+}
+
+ground "The Dry Flight" {
+    is "narrow"
+    is "overlooked"
+}
+

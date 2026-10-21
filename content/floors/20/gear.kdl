@@ -1,0 +1,246 @@
+// Imported from content cards.
+// The weapons and armor of floor 20: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A pole of lopped holm oak as long as the man who carries it, with a knob left on the thick end where the root was; the swineherd beats the acorns down with it, steers the drove with it and, at the pound gate, calls the notch of every pig by tapping it.
+    item "Swineherd's Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 16890
+        sell-price 5630
+    }
+
+    // A hatchet with an oak helve and a wedge for a butt, the edge to cut the living layer of a cork oak and the butt to lever the plank off the trunk; iron is dear, and the head has been ground to a sliver before it was ever sold.
+    item "Corker's Wedge-Butt Hatchet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 17250
+        sell-price 5750
+    }
+
+    // A maul turned from the butt of a pollarded holm oak, the head as heavy as a ham, made to drive the stakes of a pig pen into limestone and to knock the lamed beast of a drove on the head in the cold week of the killing.
+    item "Mast Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 17610
+        sell-price 5870
+    }
+
+    // An oak pole with a leaf-shaped head of Kemble iron socketed on, and a crossbar below the head to stop a boar running up the shaft; the head came up four stairs in a cart and the smith here has not yet ground it small.
+    item "Kemble-Headed Boar Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 17970
+        sell-price 5990
+    }
+
+    // The hooked blade that lops a holm oak into a round head every ninth year, hung on a short oak handle worn dark and hollow where the lopper's thumb goes; it draws a leg or a shield arm off line as it draws a limb off a trunk.
+    item "Lopper's Billhook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 18330
+        sell-price 6110
+    }
+
+    // A narrow knife ground from the iron of a worn hatchet, with a hilt of boar tusk bound in pigskin, kept for the coldest week of the wet months and carried the rest of the year in the same sheath at the same belt.
+    item "Swineherd's Killing Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 18690
+        sell-price 6230
+    }
+
+    // A club of seasoned oak with the root knot left on the head for weight, the grain driven in so tight that it rings; the drove's dogs are kept off the boar with it, and the boar is kept off the dogs.
+    item "Knotted Oak Cudgel" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 19050
+        sell-price 6350
+    }
+
+    // A plain straight sword forged at Kemble and carried up four stairs to a floor with no iron of its own; there are few of them, they cost what they cost, and the one who buys it is told to keep it out of the cork.
+    item "Kemble Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 19410
+        sell-price 6470
+    }
+
+    // A forelimb spur as long as a forearm, curved like a sabre and the colour of a cork plank, mounted whole in a grip of braided oak withies; it is lighter than any blade of iron and it keeps its edge on cork, which no iron does.
+    item "Mantis Spur Sabre" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 38000
+    }
+
+    // The hide off the shoulder of the oldest boar on the floor, wallowed in black mud and dried in the sun until it was a board, stretched over an oak hoop; it takes a tusk the way the shoulder took the tusks of every boar that challenged him.
+    item "Wallow Crust Targe" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 24500
+    }
+
+    // Bracers cut from the skin of a mast-fed pig and tanned in oak bark behind the cork stacks until they are brown and stiff, laced at the forearm with a thong of the same hide.
+    item "Pigskin Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 61200
+        sell-price 20400
+    }
+
+    // Gaiters of stag hide that have steeped through the wet months in the tanyard's oak-bark pits, laced to the knee and dark as strong tea, and made to keep the red grit and the acorn husks out of a boot.
+    item "Bark-Tanned Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 68400
+        sell-price 22800
+    }
+
+}
+
+battle {
+    equipment "swineherds-pole" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Swineherd's Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=40 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "corkers-wedge-butt-hatchet" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Corker's Wedge-Butt Hatchet" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+    }
+
+    equipment "mast-maul" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Mast Maul" {
+        weapon family="hammer" power=31 channel="blunt" penetration=90 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "kemble-headed-boar-spear" slot="main-hand" integrity=346 encumbrance=5 tags="able-to-parry" mirrors-item="Kemble-Headed Boar Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "loppers-billhook" slot="main-hand" integrity=358 encumbrance=4 mirrors-item="Lopper's Billhook" {
+        weapon family="billhook" power=30 channel="slash" penetration=100 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "swineherds-killing-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Swineherd's Killing Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "knotted-oak-cudgel" slot="main-hand" integrity=366 encumbrance=7 tags="able-to-parry" mirrors-item="Knotted Oak Cudgel" {
+        weapon family="mace" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=4
+    }
+
+    equipment "kemble-sword" slot="main-hand" integrity=352 encumbrance=5 tags="able-to-parry" mirrors-item="Kemble Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=90 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "mantis-spur-sabre" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Mantis Spur Sabre" {
+        weapon family="curved-sword" power=32 channel="slash" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "wallow-crust-targe" slot="off-hand" integrity=440 encumbrance=7 mirrors-item="Wallow Crust Targe" {
+        armor layer=1 {
+            covers "arm" 420
+            covers "torso" 336
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "pigskin-bracers" slot="arms" integrity=400 encumbrance=3 mirrors-item="Pigskin Bracers" {
+        armor layer=1 {
+            covers "arm" 760
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "bark-tanned-gaiters" slot="legs" integrity=396 encumbrance=4 mirrors-item="Bark-Tanned Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "swineherds-pole" "Swineherd's Pole"
+    term "equipment" "corkers-wedge-butt-hatchet" "Corker's Wedge-Butt Hatchet"
+    term "equipment" "mast-maul" "Mast Maul"
+    term "equipment" "kemble-headed-boar-spear" "Kemble-Headed Boar Spear"
+    term "equipment" "loppers-billhook" "Lopper's Billhook"
+    term "equipment" "swineherds-killing-knife" "Swineherd's Killing Knife"
+    term "equipment" "knotted-oak-cudgel" "Knotted Oak Cudgel"
+    term "equipment" "kemble-sword" "Kemble Sword"
+    term "equipment" "mantis-spur-sabre" "Mantis Spur Sabre"
+    term "equipment" "wallow-crust-targe" "Wallow Crust Targe"
+    term "equipment" "pigskin-bracers" "Pigskin Bracers"
+    term "equipment" "bark-tanned-gaiters" "Bark-Tanned Gaiters"
+}

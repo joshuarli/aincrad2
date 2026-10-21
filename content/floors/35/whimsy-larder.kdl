@@ -1,0 +1,365 @@
+pack "world"
+
+item "Glade Sorrel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Glade Sorrel" {
+    group "greens"
+    from how="forage" id="Uncounted Glades"
+}
+
+find "Glade Sorrel" {
+    location "Uncounted Glades"
+    hours 8 16
+    rule "sharpens-notice" amount=180 condition="keen-notice"
+}
+
+item "Slab Yam" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Bitter Yam" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Slab Yam" {
+    group "greens"
+    from how="forage" id="First Glade"
+}
+
+ingredient "Bitter Yam" {
+    group "greens"
+    from how="forage" id="First Glade"
+}
+
+find "Slab Yam" {
+    location "First Glade"
+    hours 0 23
+    rule "fills-more" amount=2
+    look-alike "Bitter Yam" cooked-as="Bitter Yam Mash" difficulty=560 chance=350 harm="violent-sickness" trained="Slab Yam stays white when the root is cut and grates to a pulp; Bitter Yam yellows within a breath of the knife and weeps a thin sap, though the vine and the heart-shaped leaf are the same."
+}
+
+item "Shoulder Bilberry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Shoulder Inkberry" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Shoulder Bilberry" {
+    group "fruit"
+    from how="forage" id="Roe Rims"
+    season "summer"
+}
+
+ingredient "Shoulder Inkberry" {
+    group "fruit"
+    from how="forage" id="Roe Rims"
+    season "summer"
+}
+
+find "Shoulder Bilberry" {
+    location "Roe Rims"
+    hours 6 20
+    rule "settles-stomach"
+    look-alike "Shoulder Inkberry" cooked-as="Inkberry Compote" difficulty=580 chance=350 harm="food-poisoned" trained="Shoulder Bilberry is blue-black with a bloom that rubs off on the thumb and a crown of five points at the end; Shoulder Inkberry is black and shining with no bloom and a single flat pit-scar where the crown should be."
+}
+
+item "Rim Camellia Seed" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Rim Camellia Seed" {
+    group "spice"
+    from how="forage" id="The Last Glade"
+    raw-risk "food-poisoned"
+    season "autumn"
+    prepare "boil"
+}
+
+find "Rim Camellia Seed" {
+    location "The Last Glade"
+    hours 0 23
+    rule "warms" amount=200 condition="warmed-through"
+}
+
+item "Slope Bamboo Leaf" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Slope Bamboo Leaf" {
+    group "greens"
+    from how="forage" id="The Last Glade"
+}
+
+find "Slope Bamboo Leaf" {
+    location "The Last Glade"
+    hours 0 23
+    rule "no-kitchen"
+}
+
+item "Sorrel Steep" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Sorrel Steep" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Sorrel Steep" {
+    rule "sharpens-notice" amount=180 condition="keen-notice"
+}
+
+recipe "sorrel-steep" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sorrel Steep" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Glade Sorrel" 2
+    servings 2
+}
+
+item "Yam Crisps" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Yam Crisps" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Yam Crisps" {
+    rule "fills-more" amount=2
+}
+
+recipe "yam-crisps" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Yam Crisps" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Slab Yam" 2
+    ingredient "Farbank Fry Oil" 1
+    servings 2
+}
+
+item "Rim Berry Steep" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Rim Berry Steep" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Rim Berry Steep" {
+    rule "settles-stomach"
+}
+
+recipe "rim-berry-steep" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rim Berry Steep" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Shoulder Bilberry" 2
+    servings 2
+}
+
+item "Boiled Camellia Seed" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Boiled Camellia Seed" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Boiled Camellia Seed" {
+    rule "warms" amount=200 condition="warmed-through"
+}
+
+recipe "boiled-camellia-seed" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Camellia Seed" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rim Camellia Seed" 2
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+item "Bamboo-Wrapped Cold Yam" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Bamboo-Wrapped Cold Yam" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Bamboo-Wrapped Cold Yam" {
+    rule "no-kitchen"
+}
+
+recipe "bamboo-wrapped-cold-yam" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Bamboo-Wrapped Cold Yam" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Slope Bamboo Leaf" 1
+    ingredient "Slab Yam" 1
+    servings 2
+}
+
+item "Bitter Yam Mash" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Bitter Yam Mash" {
+    savour "greens"
+    price 18
+}
+
+recipe "bitter-yam-mash" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bitter Yam Mash" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Bitter Yam" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Inkberry Compote" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Inkberry Compote" {
+    savour "sweet"
+    price 18
+}
+
+recipe "inkberry-compote" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Inkberry Compote" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Shoulder Inkberry" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+creature-taste "Cedar Ape" {
+    loves "Shoulder Bilberry" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A troop's ape will stop in the bough for a bilberry thrown up to it, though cone and bark lie round its feet. Vinegar on the air sends it round the far side of the trunk."
+}
+
+creature-taste "Lookout Ape" {
+    loves "Slab Yam" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "The sentry will take a yam held up to the foot of his cedar before he gives the call. Pepper in the draught makes him cough, and he calls from the next tree."
+}
+
+creature-taste "Elder Ape" {
+    loves "Shoulder Bilberry" does="leaves-fight"
+    hates "Black Pepper" does="enraged"
+    note "An old male on his boulder will leave a fight for a heap of berries set at the edge of his ring, as the troop sets cones. Pepper blown across the stone makes him wild."
+}
+
+creature-taste "Glade Wolf" {
+    loves "Venison" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A wolf of the ring will leave the rim for a joint of venison thrown into the glade, and eat it where it falls. Pepper on the cloth sends the whole pack back to its cedars."
+}
+
+creature-taste "Tail Wolf" {
+    loves "Field Hare" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "The wolf that follows a party will stop for a hare dropped behind it and eat it on the spot. Vinegar on the track turns it off the trail for the rest of the day."
+}
+
+creature-taste "Glade Weaver" {
+    loves "Glade Moth Bait" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A weaver hanging in its crown will drop on a moth set on the web's edge and wrap it before it looks at anything else. Vinegar in the air sends it up the rope."
+}
+
+creature-taste "Crier" {
+    loves "Venison" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "The bird at the foot of the cedar will go to a joint of roe laid on the moss, as to what the wolves leave of a kill, and tear at it where it lies. Pepper on the moss makes it shake its bare neck and walk off."
+}
+
+creature-taste "Tie Worm" {
+    loves "Sugar" does="stops-to-eat"
+    hates "Salt" does="driven-off"
+    note "A worm hanging under a blaze will turn from the reaching hand to a pinch of sugar rubbed on the lip of the cut, as to the sap that wells there. Salt thrown on the cut makes it draw up its thread and drop."
+}
+
+gift-rule "Shoulder Bilberry" {
+    welcome "sociability" 0
+}
+
+gift-rule "Shoulder Inkberry" {
+    slight "sociability" 0
+}

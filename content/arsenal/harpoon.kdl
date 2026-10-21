@@ -1,0 +1,266 @@
+// Imported from content cards.
+// The harpoon: the techniques it grants and how they look coming, the plain weapon of the kind, and the words for it.
+
+world {
+    weapon-type "harpoon" {
+        title "Harpoon"
+    }
+}
+
+battle {
+    cue "harpoon-levelled"
+    cue "harpoon-thrust-running"
+    cue "harpoon-line-coiled"
+    cue "barbs-turning-flat"
+    cue "barb-set-quarter-turn"
+    cue "line-hand-open"
+    cue "race-cast-arm-back"
+    cue "line-haul-both-hands"
+    cue "harpoon-held-crosswise"
+    cue "hips-opening-along-the-rank"
+    cue "sluice-sweep-low"
+    cue "gaff-turn-wrist-over"
+    cue "tenth-fish-both-hands-high"
+
+    // A barbed spear on a line: the head stays where it strikes and the line keeps the fighter fast to it, so a hit holds and a runner is hauled up short; it gives up the spear's quick recovery and its clean withdrawal.
+    family "harpoon" {
+        ability "harpoon-thrust"
+        ability "harpoon-placed-thrust"
+        ability "harpoon-haft-shove"
+        ability "barb-set"
+        ability "race-cast"
+        ability "line-haul"
+        ability "sluice-sweep"
+        ability "gaff-turn"
+        ability "tenth-fish"
+    }
+
+    // The plain thrust: the head driven in with the line paying out behind it, and the barbs make it harder to take out than to put in.
+    ability "harpoon-thrust" tags="melee basic pointed" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=20
+        cost stamina=8
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1050 accuracy=2
+        telegraph at=0 cue="harpoon-levelled" specificity=1
+        telegraph at=6 cue="harpoon-thrust-running" specificity=2
+    }
+
+    // The head laid on one chosen part with the line held slack: slower than the plain thrust and surer where it is set.
+    ability "harpoon-placed-thrust" tags="melee aimed pointed" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=22
+        cost stamina=9 focus=15
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=6
+        telegraph at=0 cue="harpoon-line-coiled" specificity=1
+        telegraph at=9 cue="harpoon-thrust-running" specificity=2
+        aimable
+    }
+
+    // As someone backs out of the reach the butt of the haft follows them: a poor blow, and the only quick one the harpoon has.
+    ability "harpoon-haft-shove" tags="melee counter blunt" {
+        intent "damage" "single"
+        cost stamina=4
+        selector "enemy"
+        effect "damage" scale=800 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=80
+            }
+        }
+        reaction on="leaves-reach" delay=6
+    }
+
+    // The head given a quarter turn as it goes in, so the barbs lie across the wound and not along it: the cut is small, and it keeps bleeding.
+    ability "barb-set" tags="melee skill pointed" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1250 accuracy=3 {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="harpoon-levelled" specificity=1
+        telegraph at=5 cue="barbs-turning-flat" specificity=2
+        telegraph at=8 cue="barb-set-quarter-turn" specificity=3
+        interrupt by="stagger"
+        proficiency 220
+    }
+
+    // The harpoon thrown with the line running free behind it: where it lands it holds, and whoever it holds is fast to the thrower until the barbs are cut out.
+    ability "race-cast" tags="melee skill pointed" {
+        intent "damage" "control" "single"
+        phases startup=15 resolve=2 recovery=26
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=2 {
+            on-hit {
+                effect "apply-status" "pinned" ticks=30
+            }
+        }
+        telegraph at=0 cue="harpoon-line-coiled" specificity=1
+        telegraph at=6 cue="line-hand-open" specificity=2
+        telegraph at=10 cue="race-cast-arm-back" specificity=3
+        interrupt by="stagger"
+        proficiency 400
+    }
+
+    // The line taken in on both hands with the head already set: the target comes off its feet toward the haft, and a fighter who read it as a cast has braced for the wrong end.
+    ability "line-haul" tags="melee skill pointed" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1100 accuracy=4 {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=45
+                effect "drain" gauge="poise" amount=200
+            }
+        }
+        telegraph at=0 cue="harpoon-line-coiled" specificity=1
+        telegraph at=6 cue="line-hand-open" specificity=2
+        telegraph at=10 cue="line-haul-both-hands" specificity=3
+        interrupt by="stagger"
+        proficiency 560
+    }
+
+    // The haft swung low along the whole front rank like a sluice board dropped into a race: the rank is off its feet in a line.
+    ability "sluice-sweep" tags="melee skill pointed area" {
+        intent "damage" "area"
+        phases startup=16 resolve=3 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1250 accuracy=-2 {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+                effect "drain" gauge="poise" amount=100
+            }
+        }
+        telegraph at=0 cue="harpoon-held-crosswise" specificity=1
+        telegraph at=7 cue="hips-opening-along-the-rank" specificity=2
+        telegraph at=11 cue="sluice-sweep-low" specificity=3
+        interrupt by="stagger"
+        proficiency 700
+    }
+
+    // The head driven in as for a barb set and then turned the whole way over: the barbs open what they went through, armor and all, and the wound that results does not close by itself.
+    ability "gaff-turn" tags="melee skill pointed" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=32
+        cost stamina=19
+        selector "enemy"
+        effect "damage" scale=1700 {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=100
+                effect "apply-status" "armor-cracked" ticks=120
+            }
+        }
+        telegraph at=0 cue="harpoon-levelled" specificity=1
+        telegraph at=5 cue="barbs-turning-flat" specificity=2
+        telegraph at=13 cue="gaff-turn-wrist-over" specificity=3
+        interrupt by="stagger"
+        proficiency 860
+    }
+
+    // The whole weight of the body behind a single thrust that goes in to the barbs and stays: one fish of the run, landed, and the user stands over it for a long moment while the line is made fast.
+    ability "tenth-fish" tags="melee skill pointed ultimate" {
+        intent "damage" "control" "single"
+        phases startup=34 resolve=3 recovery=52
+        cost stamina=30 momentum=12
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=22 {
+            on-hit {
+                effect "apply-status" "pinned" ticks=50
+                effect "apply-status" "bleeding" ticks=120
+            }
+        }
+        telegraph at=0 cue="harpoon-levelled" specificity=1
+        telegraph at=16 cue="barbs-turning-flat" specificity=2
+        telegraph at=30 cue="tenth-fish-both-hands-high" specificity=3
+        interrupt by="stagger"
+        proficiency 900
+        charges 1
+    }
+
+    // The plain harpoon: numbers derived from the timing of its basic attack.
+    equipment "harpoon" slot="main-hand" integrity=140 encumbrance=15 {
+        weapon family="harpoon" power=15 channel="pierce" penetration=300 reach=1 hands=2 block=5
+    }
+}
+
+text {
+    term "family" "harpoon" "harpoon" claims="two-handed"
+    term "equipment" "harpoon" "harpoon" claims="two-handed"
+    term "ability" "harpoon-thrust" "barbed thrust"
+    term "ability" "harpoon-placed-thrust" "placed thrust"
+    term "ability" "harpoon-haft-shove" "haft shoved at the leaver"
+    term "ability" "barb-set" "barbs turned in the wound" known="Barb Set"
+    term "ability" "race-cast" "harpoon thrown on its line" known="Race Cast"
+    term "ability" "line-haul" "line hauled hard" known="Line Haul"
+    term "ability" "sluice-sweep" "haft swept along the rank" known="Sluice Sweep"
+    term "ability" "gaff-turn" "barbed head turned in the wound" known="Gaff Turn"
+    term "ability" "tenth-fish" "the tenth of the run taken" known="Tenth Fish"
+    term "cue" "harpoon-levelled" "the barbed head levelled at the body"
+    term "cue" "harpoon-thrust-running" "a thrust already running"
+    term "cue" "harpoon-line-coiled" "the line coiled loose in the off hand"
+    term "cue" "barbs-turning-flat" "the barbs turning flat to the line of the wound"
+    term "cue" "barb-set-quarter-turn" "the haft twisting a quarter turn as it goes in"
+    term "cue" "line-hand-open" "the line hand opening"
+    term "cue" "race-cast-arm-back" "the throwing arm drawn back to the ear"
+    term "cue" "line-haul-both-hands" "the hands gathering on the line"
+    term "cue" "harpoon-held-crosswise" "the haft held crosswise at the hip"
+    term "cue" "hips-opening-along-the-rank" "the hips opening along the front rank"
+    term "cue" "sluice-sweep-low" "the haft dropping to shin height"
+    term "cue" "gaff-turn-wrist-over" "the wrist rolling over on the haft"
+    term "cue" "tenth-fish-both-hands-high" "the hands high on the haft and the weight coming forward"
+    verbs "harpoon" family="harpoon" {
+        tier 0 "pricked" "grazed"
+        tier 1 "speared" "barbed" "drove the head into"
+        tier 2 "speared" "barbed" "drove the head into"
+        tier 3 "turned the head in" "opened up" "tore a gaff through"
+        finisher "ran through" "felled"
+    }
+    verbs "harpoon-placed-thrust" ability="harpoon-placed-thrust" {
+        tier 1 "set the head in" "barbed" "pricked"
+        tier 2 "set the head in" "barbed" "pricked"
+        tier 3 "set the head in" "barbed" "pricked"
+    }
+    verbs "harpoon-haft-shove" ability="harpoon-haft-shove" {
+        tier 1 "shoved with the haft" "jabbed with the butt" "thrust the haft into"
+        tier 2 "shoved with the haft" "jabbed with the butt" "thrust the haft into"
+        tier 3 "shoved with the haft" "jabbed with the butt" "thrust the haft into"
+    }
+    verbs "barb-set" ability="barb-set" {
+        tier 1 "set the barbs in" "hooked into" "caught"
+        tier 2 "set the barbs in" "hooked into" "caught"
+        tier 3 "set the barbs in" "hooked into" "caught"
+    }
+    verbs "race-cast" ability="race-cast" {
+        tier 1 "cast into" "pinned with a thrown harpoon" "fixed to the spot"
+        tier 2 "cast into" "pinned with a thrown harpoon" "fixed to the spot"
+        tier 3 "cast into" "pinned with a thrown harpoon" "fixed to the spot"
+    }
+    verbs "line-haul" ability="line-haul" {
+        tier 1 "hauled" "dragged off their feet" "snatched at the line of"
+        tier 2 "hauled" "dragged off their feet" "snatched at the line of"
+        tier 3 "hauled" "dragged off their feet" "snatched at the line of"
+    }
+    verbs "sluice-sweep" ability="sluice-sweep" {
+        tier 1 "swept" "raked along" "knocked down"
+        tier 2 "swept" "raked along" "knocked down"
+        tier 3 "swept" "raked along" "knocked down"
+    }
+    verbs "gaff-turn" ability="gaff-turn" {
+        tier 1 "turned the head in" "opened up" "tore a gaff through"
+        tier 2 "turned the head in" "opened up" "tore a gaff through"
+        tier 3 "turned the head in" "opened up" "tore a gaff through"
+    }
+    verbs "tenth-fish" ability="tenth-fish" {
+        tier 1 "took the tithe of" "landed" "gaffed and held"
+        tier 2 "took the tithe of" "landed" "gaffed and held"
+        tier 3 "took the tithe of" "landed" "gaffed and held"
+    }
+}

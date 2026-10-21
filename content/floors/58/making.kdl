@@ -1,0 +1,75 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 58 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "dulse-poultice" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Dulse Poultice" qty=2
+    difficulty 450
+    minutes 45
+    ingredient-of "greens" 1
+    fuel "fibre" 6
+}
+
+recipe "cod-liver-broth" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Cod Liver Broth" qty=2
+    difficulty 480
+    minutes 80
+    ingredient-of "fish" 1
+    ingredient-of "greens" 1
+    fuel "bone" 2
+}
+
+recipe "scurvygrass-steep" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Scurvygrass Steep" qty=2
+    difficulty 500
+    minutes 60
+    ingredient-of "greens" 1
+    ingredient-of "sweet" 1
+    fuel "bone" 1
+}
+
+recipe "sweethead-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Sweethead Tonic" qty=2
+    difficulty 500
+    minutes 70
+    ingredient-of "sweet" 1
+    ingredient-of "spice" 1
+    fuel "bone" 1
+}
+
+recipe "seal-oil-fire-flask" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Seal-Oil Fire Flask" qty=2
+    difficulty 480
+    minutes 40
+    ingredient-of "spice" 1
+    fuel "fibre" 4
+    part "pot" 1
+}
+
+recipe "cod-line-throw-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Cod-Line Throw Net" qty=1
+    difficulty 500
+    minutes 60
+    fuel "fibre" 10
+}
+

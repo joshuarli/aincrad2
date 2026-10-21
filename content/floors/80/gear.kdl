@@ -1,0 +1,189 @@
+// Imported from content cards.
+// The weapons and armor of floor 80: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A flake of black glass struck from a clinker ridge and hafted in a split length of Tree Pad rib, bound with pad fibre. The edge is sharper than steel and does not last, and the camp keeps a bowl of flakes by the door.
+    item "Glass-Flake Scraper" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 330000
+        sell-price 110000
+    }
+
+    // A rib pole as long as a tall man with a steel hook socketed in the end, made for pulling mullet out of the shallows by the gill. The steel came up the stair and the rib was cut from a dead pad, and the two are bound with baobab cord.
+    item "Steel-Hooked Gaff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "harpoon"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 352500
+        sell-price 117500
+    }
+
+    // A cradle of tanned reptile hide on two cords of pad fibre, thrown with a pebble of cinder from the Black Rock. The cords are doubled where they pass over the hand, because a sling thrown in the wind of the Brink wears through.
+    item "Hide Cradle Sling" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sling"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 321000
+        sell-price 107000
+    }
+
+    // A spear shafted in the pale, light lattice of a dead Tree Pad's rib, with a steel head bought from the smiths of Dukhmalt and bound on with wet hide that shrinks as it dries. The rib is stronger than it looks and flexes under a load.
+    item "Steel-Headed Rib Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 345000
+        sell-price 115000
+    }
+
+    // A head of fused cinder the size of a loaf, drilled and wedged on a haft of Tree Pad rib, for knocking a limpet off a rock or a plate off a shell. It rings when it strikes, and the haft is wrapped in hide against the jar.
+    item "Cinder-Head Mallet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 372000
+        sell-price 124000
+    }
+
+    // A maul whose head is a block of the Nesting Bowl's fused lava, warm to the hand long after it is cut, hafted in three ribs of the old pads at the bowl's lip lashed together with a strip of dome-plate hide. It has no balance but its own weight, and it does not need any.
+    item "Nest-Pit Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "maul"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 520000
+    }
+
+    // A mantle cut from the neck hide of the Lagoon Bull, grey-brown and rough with sand, thick enough at the nape to stand a hand deep, and lined with flax quilting that is stitched on in rows. It falls to the hips and is heavy enough to sit on the shoulders without a strap.
+    item "Bull-Neck Hide Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 420000
+    }
+
+    // Sleeves cut from the spined hide of the Lagoon's iguanas, laid over flax quilting and laced at the shoulder and the wrist. The spines are shaved short on the outside and left long at the cuff, where they keep a grip from sliding.
+    item "Iguana-Hide Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 1050000
+        sell-price 350000
+    }
+
+    // Gaiters of tanned reptile hide, cut from the same hide as the soles of the Sole Bench and nailed at the instep, that reach from the boot to the knee. Clinker finds the ankle first, and these are made to stop it there.
+    item "Boot-Leather Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 395
+        buy-price 1140000
+        sell-price 380000
+    }
+
+}
+
+battle {
+    equipment "glass-flake-scraper" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Glass-Flake Scraper" {
+        weapon family="knife" power=31 channel="slash" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "steel-hooked-gaff" slot="main-hand" integrity=366 encumbrance=7 mirrors-item="Steel-Hooked Gaff" {
+        weapon family="harpoon" power=32 channel="pierce" penetration=160 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "hide-cradle-sling" slot="main-hand" integrity=346 encumbrance=2 mirrors-item="Hide Cradle Sling" {
+        weapon family="sling" power=30 channel="blunt" penetration=110 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "steel-headed-rib-spear" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Steel-Headed Rib Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=190 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "cinder-head-mallet" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Cinder-Head Mallet" {
+        weapon family="hammer" power=31 channel="blunt" penetration=120 reach=0 hands=1 block=7
+    }
+
+    equipment "nest-pit-maul" slot="main-hand" integrity=372 encumbrance=8 mirrors-item="Nest-Pit Maul" {
+        weapon family="maul" power=35 channel="blunt" penetration=220 reach=0 hands=2 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "bull-neck-hide-mantle" slot="torso" integrity=420 encumbrance=7 mirrors-item="Bull-Neck Hide Mantle" {
+        armor layer=1 {
+            covers "torso" 840
+            protection "slash" 9
+            protection "pierce" 9
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "iguana-hide-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Iguana-Hide Sleeves" {
+        armor layer=1 {
+            covers "arm" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    equipment "boot-leather-gaiters" slot="legs" integrity=395 encumbrance=4 mirrors-item="Boot-Leather Gaiters" {
+        armor layer=1 {
+            covers "leg" 790
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "glass-flake-scraper" "Glass-Flake Scraper"
+    term "equipment" "steel-hooked-gaff" "Steel-Hooked Gaff"
+    term "equipment" "hide-cradle-sling" "Hide Cradle Sling"
+    term "equipment" "steel-headed-rib-spear" "Steel-Headed Rib Spear"
+    term "equipment" "cinder-head-mallet" "Cinder-Head Mallet"
+    term "equipment" "nest-pit-maul" "Nest-Pit Maul"
+    term "equipment" "bull-neck-hide-mantle" "Bull-Neck Hide Mantle"
+    term "equipment" "iguana-hide-sleeves" "Iguana-Hide Sleeves"
+    term "equipment" "boot-leather-gaiters" "Boot-Leather Gaiters"
+}

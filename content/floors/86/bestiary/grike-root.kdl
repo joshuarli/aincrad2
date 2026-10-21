@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Grike Root. The surface root of a bristlecone, running under the white stone toward the water and showing in the grikes as a grey cable as thick as a wrist, with a skin worn smooth as the rail of a stair. It lies in the crack it grows in and takes the ankle of whoever's weight rests across it.
+
+world {
+    monster "Grike Root" {
+        level 93
+        col-min 735000
+        col-max 755000
+        drop "Grike-Cable Strand" chance=600 quantity=1
+        drop "Polished Root-Wood" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "grike-root-bright-polish-on-the-lips"
+    cue "grike-root-grey-cable-lifting-under-the-boot"
+
+    // The cable rises under the foot that rests across its crack, closes on the ankle and holds, and the fighter stands where he is.
+    ability "grike-root-take-the-ankle" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=80
+            }
+        }
+        telegraph at=0 cue="grike-root-bright-polish-on-the-lips" specificity=2
+        telegraph at=14 cue="grike-root-grey-cable-lifting-under-the-boot" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The free length of the cable whips out of the crack at the knee, with none of the grip behind it.
+    ability "grike-root-lash-from-the-crack" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=24
+            }
+        }
+        telegraph at=0 cue="grike-root-bright-polish-on-the-lips" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "grike-root-cable" slot="jaws" natural=#true {
+        weapon family="plant-lash" power=6 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "grike-root-take-the-ankle"
+        grants "grike-root-lash-from-the-crack"
+    }
+
+    equipment "grike-root-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+
+    // Look at the lips of a crack before putting a foot over it: where a Grike Root lies they are worn bright on both sides at the width of the cable, and no moss grows in that crack when every other is furred. Its heavy blow is the take, which pins the fighter standing over it, and a lighter lash from the crack comes from the same stance. The knot at the cable's end carries both of them, and a root whose knot is broken has no move left.
+    species "grike-root" body="plant" doctrine="warden" bulk=1800 tags="plant ambusher" mirrors-monster="Grike Root" {
+        attribute "might" 18
+        attribute "agility" 5
+        attribute "endurance" 18
+        attribute "perception" 9
+        attribute "experience" 19
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "grike-root-cable"
+        natural "grike-root-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "grike-root-bright-polish-on-the-lips" "the lips of the crack worn bright on both sides"
+    term "cue" "grike-root-grey-cable-lifting-under-the-boot" "a grey cable lifting under the boot"
+    term "ability" "grike-root-take-the-ankle" "take the ankle"
+    term "ability" "grike-root-lash-from-the-crack" "lash from the crack"
+    term "equipment" "grike-root-cable" "cable"
+    term "species" "grike-root" "grike root" plural="grike roots"
+}

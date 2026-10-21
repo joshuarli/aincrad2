@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Sill Mantis. A mantis of the sunny floor above that has come down a stair with the draught and found the one lit window on this floor to sit in. It is still enough that a party passes the sill twice.
+
+world {
+    monster "Sill Mantis" {
+        level 21
+        col-min 27700
+        col-max 28900
+        drop "Sill Husk" chance=550 quantity=1
+        drop "Forelimb Hook" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "sill-mantis-forelimbs-unfolding"
+    cue "sill-mantis-sweep-spread-wide"
+    cue "sill-mantis-wings-fanning-in-the-window"
+
+    // From the sill it opens both forelimbs at once across the width of the stair and takes everyone beneath it in the single stroke, and is back on the stone before the first of them has turned.
+    ability "sill-mantis-sill-sweep" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=30
+            }
+        }
+        telegraph at=0 cue="sill-mantis-forelimbs-unfolding" specificity=1
+        telegraph at=8 cue="sill-mantis-sweep-spread-wide" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // It fans its wings in the white light of the open window, and the flash of them goes down the stair into the eyes of whoever is looking up.
+    ability "sill-mantis-light-fan" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=6
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=900 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=36
+            }
+        }
+        telegraph at=0 cue="sill-mantis-wings-fanning-in-the-window" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "sill-mantis-forelimbs" slot="jaws" natural=#true {
+        weapon family="raptorial" power=6 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "sill-mantis-sill-sweep"
+        grants "sill-mantis-light-fan"
+    }
+
+    equipment "sill-mantis-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // It strikes once and goes back to the sill, so the time to hit it is while it is on the stone and still, and a fighter who does not look up into the white of the window is the one it takes.
+    species "sill-mantis" body="mantis" doctrine="lurk" bulk=150 tags="insect mantis ambusher" mirrors-monster="Sill Mantis" {
+        attribute "might" 13
+        attribute "agility" 15
+        attribute "endurance" 9
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "sill-mantis-forelimbs"
+        natural "sill-mantis-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "sill-mantis-forelimbs-unfolding" "folded forelimbs unfolding on the sill"
+    term "cue" "sill-mantis-sweep-spread-wide" "both forelimbs spread wide across the whole width of the stair"
+    term "cue" "sill-mantis-wings-fanning-in-the-window" "green wings fanning white in the window"
+    term "ability" "sill-mantis-sill-sweep" "sill sweep"
+    term "ability" "sill-mantis-light-fan" "light fan"
+    term "equipment" "sill-mantis-forelimbs" "forelimbs"
+    term "species" "sill-mantis" "sill mantis" plural="sill mantises"
+}

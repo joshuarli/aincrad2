@@ -1,0 +1,157 @@
+world {
+    item "Ledge Fulmar Down" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 65870
+    }
+
+    item "Turf Puffin Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 68175
+    }
+
+    item "Gannet Breast-Down" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 70480
+    }
+
+    item "Skua Wing-Feather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 72785
+    }
+
+    item "Guillemot Breast-Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 75090
+    }
+
+    item "Fulmar Tube-Bill" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 104400
+    }
+
+    item "Puffin Bill-Plate" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 108230
+    }
+
+    item "Gannet Beak-Horn" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 112060
+    }
+
+    item "Skua Hooked-Bill" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 115890
+    }
+
+    item "Guillemot Dagger-Bill" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 119720
+    }
+
+    item "Ledge Fulmar's Oil Gland" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Turf Puffin's Bill Sheath" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Stack Gannet's Neck Skin" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Stack Skua's Pinion" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Wall Guillemot's Wing-Bone" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Heavy Gull's Flight Feather" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 441000
+    }
+
+    item "Old Fulmar's Bill Tube" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 823290
+    }
+
+    item "Cress Juice Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 163400
+        sell-price 54466
+    }
+    remedy "Cress Juice Draught" {
+        kind "quick-draught"
+        heals 3270
+    }
+
+    item "Fulmar Broth" {
+        rarity "common"
+        kind "food"
+        buy-price 74300
+        sell-price 18575
+    }
+    dish "Fulmar Broth" {
+        savour "red-meat"
+        price 74300
+    }
+
+    item "Sour Sorrel Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 2800
+        sell-price 700
+    }
+    drink "Sour Sorrel Water" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "cress-juice-draught" ability="drink-draught" mirrors-item="Cress Juice Draught"
+}

@@ -1,0 +1,67 @@
+pack "world"
+
+plot "Tomb Chicory Troughs" {
+    location "Sculptors' Lodge"
+    rent 4
+    area 2
+    soil "sand"
+}
+
+item "Tomb Chicory Roots" {
+    rarity "common"
+    kind "seed"
+    buy-price 140
+    sell-price 35
+}
+item "Plinth Garlic" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 180
+    sell-price 45
+}
+ingredient "Plinth Garlic" {
+    group "greens"
+    from how="forage" id="The Middle Court"
+}
+item "Plinth Crocus" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 60
+    sell-price 15
+}
+ingredient "Plinth Crocus" {
+    from how="forage" id="The Middle Court"
+    raw-risk "poisoning"
+}
+item "Tomb Chicory" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 220
+    sell-price 55
+}
+ingredient "Tomb Chicory" {
+    group "greens"
+    from how="garden"
+}
+item "Basin Mint" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 190
+    sell-price 48
+}
+ingredient "Basin Mint" {
+    group "spice"
+    from how="forage" id="The Middle Court"
+}
+
+crop "Tomb Chicory" {
+    seed "Tomb Chicory Roots"
+    days 65
+    yield 4
+    season "winter" yield=1000
+    season "spring" yield=700
+    hardy #false
+    thirst 2
+    blight 3
+}
+

@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Resin Moss Bandage" {
+        rarity "common"
+        kind "consumable"
+        buy-price 10640
+        sell-price 2660
+    }
+
+    remedy "Resin Moss Bandage" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Cup Heart Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 11850
+        sell-price 2962
+    }
+
+    remedy "Cup Heart Broth" {
+        kind "slow-draught"
+        heals 2420
+    }
+
+    item "Pod Leaf Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 20440
+        sell-price 5110
+    }
+
+    remedy "Pod Leaf Antidote" {
+        kind "antidote"
+    }
+
+    item "Dew Eye Wash" {
+        rarity "common"
+        kind "consumable"
+        buy-price 22930
+        sell-price 5732
+    }
+
+    remedy "Dew Eye Wash" {
+        kind "tonic"
+    }
+
+    item "Plaited Load Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 11980
+        sell-price 2995
+    }
+
+    remedy "Plaited Load Net" {
+        kind "net"
+    }
+
+    item "Rim Venom Phial" {
+        rarity "common"
+        kind "consumable"
+        buy-price 19850
+        sell-price 4962
+    }
+
+    remedy "Rim Venom Phial" {
+        kind "venom-phial"
+    }
+
+}
+battle {
+    item "resin-moss-bandage" ability="bind-wound" mirrors-item="Resin Moss Bandage"
+    item "cup-heart-broth" ability="drink-slow-draught" mirrors-item="Cup Heart Broth"
+    item "pod-leaf-antidote" ability="drink-antidote" mirrors-item="Pod Leaf Antidote"
+    item "dew-eye-wash" ability="drink-tonic" mirrors-item="Dew Eye Wash"
+    item "plaited-load-net" ability="throw-net" mirrors-item="Plaited Load Net"
+    item "rim-venom-phial" ability="coat-blade" mirrors-item="Rim Venom Phial"
+}

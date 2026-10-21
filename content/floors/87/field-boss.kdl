@@ -1,0 +1,195 @@
+// Imported from content cards.
+// The Bell Frog, the field boss of floor 87, whose fall opens the way into its labyrinth. A cart-sized frog lives in the Plunge Basin, feeding on its fish and on Hall Frogs carried up the river. It comes out onto the ledge to leap among a party, then swells its throat into a bell and sends its call back from the Doline walls.
+
+world {
+    pattern "Leaping" {
+    }
+
+    pattern "Calling" {
+    }
+
+    pattern "The Second Frog" {
+    }
+
+    boss "The Bell Frog" {
+        location "The Nest Hall"
+        sentinel "Nest Swiftlet"
+        reward "Bell Frog's Bell"
+        recommended-power 15040
+        xp 127660350
+        col 1972800
+        raid-min-level 93
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Leaping" hp=2577
+        phase 2 below-hp=450 pattern="Calling" hp=2109
+    }
+}
+
+battle {
+    cue "bell-frog-pool-stands-still"
+    cue "bell-frog-hauls-out"
+    cue "bell-frog-throat-rises"
+    cue "bell-frog-low-note"
+    cue "bell-frog-short-croak"
+    cue "bell-frog-jaw-turns"
+
+    // It launches from the still water and lands across the narrow ledge.
+    ability "bell-frog-leap-to-the-ledge" tags="melee heavy blunt natural leaping" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="bell-frog-pool-stands-still" specificity=2
+        telegraph at=12 cue="bell-frog-hauls-out" specificity=3
+        interrupt by="stagger"
+        cooldown 250
+    }
+
+    // A full throat throws one call into the rock walls, which return it from every side.
+    ability "bell-frog-swell-and-call" tags="melee area blunt natural calling" {
+        intent "control" "area"
+        phases startup=16 resolve=2 recovery=32
+        cost stamina=8
+        selector "enemy" shape="row(front)"
+        effect "apply-status" "dazed" ticks=56
+        telegraph at=0 cue="bell-frog-throat-rises" specificity=2
+        telegraph at=9 cue="bell-frog-low-note" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // With the bell struck, it croaks without the swelling call or its returned note.
+    ability "bell-frog-croak-at-the-wall" tags="melee area blunt natural calling" {
+        intent "control" "area"
+        phases startup=11 resolve=2 recovery=26
+        cost stamina=8
+        selector "enemy" shape="row(front)"
+        effect "apply-status" "dazed" ticks=15
+        telegraph at=0 cue="bell-frog-throat-rises" specificity=1
+        telegraph at=8 cue="bell-frog-short-croak" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The frog turns its broad jaw on a fighter still on the ledge.
+    ability "bell-frog-turning-jaw" tags="melee skill blunt natural leaping" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt"
+        telegraph at=0 cue="bell-frog-jaw-turns" specificity=2
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    // The far wall is mistaken for a second frog answering the bell, though the sound is the first call returning.
+    ability "bell-frog-far-wall-return" tags="melee area blunt natural the-second-frog" {
+        intent "control" "area"
+        phases startup=16 resolve=2 recovery=32
+        cost stamina=8
+        selector "enemy" shape="row(front)"
+        effect "apply-status" "dazed" ticks=56
+        telegraph at=0 cue="bell-frog-throat-rises" specificity=2
+        telegraph at=9 cue="bell-frog-low-note" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "the-bell-frog-tongue" slot="jaws" natural=#true {
+        weapon family="tongue" power=6 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "bell-frog-leap-to-the-ledge"
+        grants "bell-frog-swell-and-call"
+        grants "bell-frog-croak-at-the-wall"
+        grants "bell-frog-turning-jaw"
+        grants "bell-frog-far-wall-return"
+    }
+
+    equipment "the-bell-frog-body-slam" slot="natural" natural=#true {
+        weapon family="slam" power=4 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "the-bell-frog-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 4
+        }
+    }
+
+    // Watch the water stand still before it leaps and the throat rise before it calls; breaking the head takes the bell from its call.
+    species "the-bell-frog" body="amphibian" doctrine="lurk" bulk=5500 tags="amphibian boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 10
+        attribute "endurance" 18
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1049
+        scale "blood" 786
+        scale "shock" 524
+        scale "poise" 524
+        natural "the-bell-frog-tongue"
+        natural "the-bell-frog-body-slam"
+        natural "the-bell-frog-hide"
+        ability "advance"
+    }
+
+    // Leaps from the Plunge Basin onto the ledge and lands among the party; its jaw turns on a fighter still there.
+    doctrine "the-bell-frog-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="bell-frog-leap-to-the-ledge" target="highest(threat)"
+        rule do="bell-frog-turning-jaw" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Returns to the Plunge Basin and calls from the pool. When its bell is struck, only a short croak reaches the wall.
+    doctrine "the-bell-frog-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="bell-frog-swell-and-call"
+        rule do="bell-frog-croak-at-the-wall"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Bell Frog" species="the-bell-frog" sentinel="nest-swiftlet" {
+        phase below=1000 doctrine="the-bell-frog-phase-1" {
+        }
+        phase below=450 doctrine="the-bell-frog-phase-2" ground="soft" {
+        }
+        pattern "Leaping" tag="leaping"
+        pattern "Calling" tag="calling"
+        pattern "The Second Frog" tag="the-second-frog"
+        drop part="head" item="Bell Frog's Bell"
+    }
+}
+
+text {
+    term "cue" "bell-frog-pool-stands-still" "the pool standing still under its eye"
+    term "cue" "bell-frog-hauls-out" "the great body hauling out of the water"
+    term "cue" "bell-frog-throat-rises" "the throat rising to the breadth of a bell"
+    term "cue" "bell-frog-low-note" "a low note thrown into the Doline"
+    term "cue" "bell-frog-short-croak" "a short croak in place of a full note"
+    term "cue" "bell-frog-jaw-turns" "the head turning after a leap"
+    term "ability" "bell-frog-leap-to-the-ledge" "leap to the ledge"
+    term "ability" "bell-frog-swell-and-call" "swell and call"
+    term "ability" "bell-frog-croak-at-the-wall" "croak at the wall"
+    term "ability" "bell-frog-turning-jaw" "turning jaw"
+    term "ability" "bell-frog-far-wall-return" "the call returned from the far wall"
+    term "equipment" "the-bell-frog-tongue" "tongue and jaw"
+    term "equipment" "the-bell-frog-body-slam" "body"
+    term "species" "the-bell-frog" "the bell frog" plural="the bell frogs"
+}

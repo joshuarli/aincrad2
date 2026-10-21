@@ -1,0 +1,43 @@
+// Imported from content cards.
+
+world {
+    item "Wet Clay Burn Poultice" {
+        rarity "common"
+        kind "consumable"
+        buy-price 182000
+        sell-price 45500
+    }
+
+    remedy "Wet Clay Burn Poultice" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Vinegar Eye Rinse" {
+        rarity "common"
+        kind "consumable"
+        buy-price 231000
+        sell-price 57750
+    }
+
+    remedy "Vinegar Eye Rinse" {
+        kind "antidote"
+    }
+
+    item "Weep Net Veil" {
+        rarity "common"
+        kind "consumable"
+        buy-price 230000
+        sell-price 57500
+    }
+
+    remedy "Weep Net Veil" {
+        kind "net"
+    }
+
+}
+battle {
+    item "wet-clay-burn-poultice" ability="bind-wound" mirrors-item="Wet Clay Burn Poultice"
+    item "vinegar-eye-rinse" ability="drink-antidote" mirrors-item="Vinegar Eye Rinse"
+    item "weep-net-veil" ability="throw-net" mirrors-item="Weep Net Veil"
+}

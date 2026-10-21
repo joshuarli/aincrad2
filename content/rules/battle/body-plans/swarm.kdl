@@ -1,0 +1,29 @@
+pack "battle"
+
+// Imported from content cards.
+
+// A crowd that fights as one body: clusters hang from the thick of it, a blow takes bodies out of a cluster instead of a limb off a body, and a scattered flank or rear is a part of the swarm gone. The front is the cluster that feels the way ahead; with it broken the swarm is blind.
+body-plan "swarm" engage=2 {
+    part "mass" weight=40 integrity=140 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "front" parent="mass" weight=24 integrity=70 tags="sense limb" vital-share=600 {
+        capacity "vision" 1000
+        capacity "mobility" 250
+        capacity "balance" 250
+    }
+    part "left-flank" parent="mass" weight=13 integrity=55 tags="limb" severable=#true vital-share=500 side="left" {
+        capacity "mobility" 250
+        capacity "balance" 250
+    }
+    part "right-flank" parent="mass" weight=13 integrity=55 tags="limb" severable=#true vital-share=500 side="right" {
+        capacity "mobility" 250
+        capacity "balance" 250
+    }
+    part "rear" parent="mass" weight=10 integrity=45 tags="limb" severable=#true vital-share=400 {
+        capacity "mobility" 250
+        capacity "balance" 250
+    }
+}

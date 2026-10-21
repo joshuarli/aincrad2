@@ -1,0 +1,307 @@
+pack "world"
+
+item "Spread Loach" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 165
+    sell-price 165
+}
+
+fish "Spread Loach" {
+}
+
+item "Spread Crucian" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1500
+    sell-price 1500
+}
+
+fish "Spread Crucian" {
+}
+
+item "Ford Dace" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1470
+    sell-price 1470
+}
+
+fish "Ford Dace" {
+}
+
+item "Ford Grayling" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 6600
+    sell-price 6600
+}
+
+fish "Ford Grayling" {
+}
+
+item "Lost Chub" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1655
+    sell-price 1655
+}
+
+fish "Lost Chub" {
+}
+
+item "Lost Trout" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 6900
+    sell-price 6900
+}
+
+fish "Lost Trout" {
+    raw-risk "food-poisoned"
+}
+
+item "The Felt Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 157500
+    sell-price 157500
+}
+
+fish "The Felt Carp" {
+    named #true
+    strength 950
+    lore "The Bar says it was there before the Fall, so old that moss has grown on its back like the nap of felt, and it lies in the weed of the Spread where the water is warmest."
+}
+
+item "The Pole Fish" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 157500
+    sell-price 157500
+}
+
+fish "The Pole Fish" {
+    named #true
+    strength 950
+    lore "The carriers from Ronbaru say it goes down the hole with the river and comes up in their cisterns, and a line let down at Lost Water has never come to the bottom of it."
+}
+
+water "The Spread" {
+    location "The Spread"
+    describe "A marsh a morning wide, warm in the summer sun and thick with sedge, its water brown with the peat that the Fall brings down and nowhere deeper than a man's waist. The crucians lie in the weed along the willow stands and the loaches in the mud, and the herders will not touch a fish out of it."
+    stock-per-day 100
+    named-fish "The Felt Carp"
+    catch "Spread Loach" weight=560 min-proficiency=0
+    catch "Spread Crucian" weight=439 min-proficiency=350
+    catch "The Felt Carp" weight=1 min-proficiency=950 from-hour=6 to-hour=10 weather="rain" bait="Curd Paste Bait"
+}
+
+water "The Ford" {
+    location "Quarrel Ford"
+    describe "The river on its sill of hard rock under the Bar, wide, shallow, cold and quick over the gravel. The grayling rise to the grasshoppers the wind blows off the grass, and the dace lie in the slack water under the Wash Stone; the children of the Ford fish it when no one is looking."
+    stock-per-day 90
+    catch "Ford Dace" weight=600 min-proficiency=0
+    catch "Ford Grayling" weight=400 min-proficiency=550 from-hour=10 to-hour=16 bait="Grasshopper Bait"
+}
+
+water "Lost Water" {
+    location "The Shoulder"
+    describe "The pool above the hole where the river goes under, deep and black and slow, with a lip of pale rock where the trout lie in the shadow and shallows where the chub feed. Nobody knows how deep it is at the mouth of the hole, and a line let down there does not come to the bottom."
+    stock-per-day 80
+    named-fish "The Pole Fish"
+    catch "Lost Chub" weight=560 min-proficiency=0
+    catch "Lost Trout" weight=439 min-proficiency=480 from-hour=5 to-hour=10
+    catch "The Pole Fish" weight=1 min-proficiency=950 from-hour=4 to-hour=8 weather="fog" bait="Horse Gut Bait"
+}
+
+battle {
+
+    cue "felt-carp-lifts-its-back-from-the-weed"
+
+    status "work-the-felt-carp-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-felt-carp-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="felt-carp-lifts-its-back-from-the-weed" specificity=1
+        telegraph at=12 cue="felt-carp-lifts-its-back-from-the-weed" specificity=2
+        telegraph at=24 cue="felt-carp-lifts-its-back-from-the-weed" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-felt-carp-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "felt-carp-sinks-into-the-sedge"
+
+    status "work-the-felt-carp-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-felt-carp-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="felt-carp-sinks-into-the-sedge" specificity=1
+        telegraph at=12 cue="felt-carp-sinks-into-the-sedge" specificity=2
+        telegraph at=24 cue="felt-carp-sinks-into-the-sedge" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-felt-carp-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "felt-carp-rolls-its-flank"
+
+    status "work-the-felt-carp-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-felt-carp-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="felt-carp-rolls-its-flank" specificity=1
+        telegraph at=12 cue="felt-carp-rolls-its-flank" specificity=2
+        telegraph at=24 cue="felt-carp-rolls-its-flank" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-felt-carp-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-felt-carp" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-felt-carp-phase-1"
+        ability "work-the-felt-carp-phase-2"
+        ability "work-the-felt-carp-phase-3"
+    }
+
+    work-bout "work-the-felt-carp" kind="line" title="The Felt Carp" worker="work-worker" challenge="work-the-felt-carp" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Felt Carp" {
+        grades 30 50 70 90
+
+        phase "the carp lifting its back from the weed" ability="work-the-felt-carp-phase-1" response="work-give-line" cue="felt-carp-lifts-its-back-from-the-weed" mishap="work-the-felt-carp-line-fouled"
+
+        phase "the carp sinking into the sedge" ability="work-the-felt-carp-phase-2" response="work-turn-the-fish" cue="felt-carp-sinks-into-the-sedge" mishap="work-the-felt-carp-line-snagged"
+
+        phase "the carp rolling on its side" ability="work-the-felt-carp-phase-3" response="work-strike" cue="felt-carp-rolls-its-flank" mishap="work-the-felt-carp-hook-slipped"
+    }
+
+
+    cue "pole-fish-leaves-the-black-lip"
+
+    status "work-the-pole-fish-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-pole-fish-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="pole-fish-leaves-the-black-lip" specificity=1
+        telegraph at=12 cue="pole-fish-leaves-the-black-lip" specificity=2
+        telegraph at=24 cue="pole-fish-leaves-the-black-lip" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-pole-fish-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "pole-fish-runs-for-the-hole"
+
+    status "work-the-pole-fish-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-pole-fish-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="pole-fish-runs-for-the-hole" specificity=1
+        telegraph at=12 cue="pole-fish-runs-for-the-hole" specificity=2
+        telegraph at=24 cue="pole-fish-runs-for-the-hole" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-pole-fish-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "pole-fish-turns-end-on"
+
+    status "work-the-pole-fish-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-pole-fish-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="pole-fish-turns-end-on" specificity=1
+        telegraph at=12 cue="pole-fish-turns-end-on" specificity=2
+        telegraph at=24 cue="pole-fish-turns-end-on" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-pole-fish-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-pole-fish" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-pole-fish-phase-1"
+        ability "work-the-pole-fish-phase-2"
+        ability "work-the-pole-fish-phase-3"
+    }
+
+    work-bout "work-the-pole-fish" kind="line" title="The Pole Fish" worker="work-worker" challenge="work-the-pole-fish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Pole Fish" {
+        grades 30 50 70 90
+
+        phase "the pole fish leaving the black lip" ability="work-the-pole-fish-phase-1" response="work-give-line" cue="pole-fish-leaves-the-black-lip" mishap="work-the-pole-fish-line-fouled"
+
+        phase "the pole fish running for the hole" ability="work-the-pole-fish-phase-2" response="work-turn-the-fish" cue="pole-fish-runs-for-the-hole" mishap="work-the-pole-fish-line-snagged"
+
+        phase "the pole fish turning end on" ability="work-the-pole-fish-phase-3" response="work-strike" cue="pole-fish-turns-end-on" mishap="work-the-pole-fish-hook-slipped"
+    }
+
+}

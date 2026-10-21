@@ -1,0 +1,117 @@
+pack "world"
+
+dwelling "The Aldous Cellar Room" {
+    location "Ralberg"
+    rung "let-room"
+    rent-weekly 16400
+    beds 2
+    comfort 2
+    feature "larder"
+    furnish-slots 3
+    describe "A room cut into the yellow stone under the Aldous house, dry and cool in every week of the year, with charcoal in sacks along three walls, roots in sand along the fourth, a bed made up on the sacks and a shelf cut in the stone to keep food on."
+    drawback "Behind the sacks the niches show, each with its slab and the household of whoever's name is over the door laid in it on a bed of charcoal, and the first errand for roots takes a tenant past them."
+}
+
+dwelling "The Latimer Loft" {
+    location "Ralberg"
+    rung "let-room"
+    rent-weekly 21200
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A loft under the silver shingle of the Latimer house with one window on the street and the lych-gate at the end of it, where the slope of crosses runs down to the trees and the red sun comes in level at the end of the day."
+    drawback "The street comes up to stand under the window to watch the sun go, and goes down again the moment it has, and a tenant who is not at the sill has the whole town at his wall."
+}
+
+dwelling "The Kelsall Hearth Room" {
+    location "Ralberg"
+    rung "let-room"
+    rent-weekly 26300
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A back room warmed by the charcoal hearth of the Kelsall kitchen through a wall of yellow block, with a work bench along the other wall and a floor that never gets cold, in the one town of the Marches whose chimneys draw no smoke."
+    drawback "The charcoal for the hearth is carried through the room in sacks at first light, and the black dust of it settles on the bench, the bedding and the tenant."
+}
+
+dwelling "The Garside House" {
+    location "Ralberg"
+    rung "lease"
+    rent-weekly 112800
+    beds 4
+    comfort 3
+    feature "forge"
+    feature "larder"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A long block house on the lower side of the street with a charcoal forge in the yard behind it, fed from the cellar sacks by a chute, a cellar room cut deep for roots, a bench under the eaves where Kemble iron is ground down to a working edge and a bed of kale on the cut terrace behind, where the sun reaches."
+    drawback "The chute from the cellar runs through the middle of the house, and the forge must be fed from it by hand before the hearth is lit, so the house is never both warm and clean."
+}
+
+dwelling "The Lych-Gate House" {
+    location "Ralberg"
+    rung "deed"
+    price 12575000
+    beds 5
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The last house of the street, built against the wall of the hill's lip beside the lych-gate, with a kitchen on charcoal, a cellar of niches cut deep in the stone, a bench along the porch, a window on the whole of the slope and the seven crosses of the company, and a terrace of cut stone behind it on the inland side where the sun reaches and kale, turnips and onions are grown."
+    drawback "The household whose turn it is to watch for the noon keeps its watch from the coffin-rest under the gate, and for the weeks of the watching the owner of the house is the neighbour of every eye in the town."
+}
+
+dwelling "The Gutter Hut" {
+    location "Thorne's Clamp"
+    rung "let-room"
+    rent-weekly 16800
+    beds 2
+    comfort 2
+    feature "larder"
+    furnish-slots 3
+    describe "A turf-and-pole hut raised in a day beside the clay gutter that carries the tar from the nearest clamp to its pit, with a shelf of poles for food and a floor of beaten earth that is warm from the clamp's shoulder."
+    drawback "The tar runs past the door in the gutter day and night, and the smell of it is in the bread, the blankets and the tenant until the fell is done and the hut is left to slump."
+}
+
+dwelling "The Turf Stack Hut" {
+    location "Thorne's Clamp"
+    rung "let-room"
+    rent-weekly 22400
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A hut roofed with the turf cut for the next clamp and stacked grass downward against its walls, a pole bench along one side for splitting billets in the dry and a doorway hung with a sack against the wind that comes between the fells."
+    drawback "Turf is carted from the hut's own stack whenever a clamp is to be covered, and the roof is lowered a course at a time over the sleepers."
+}
+
+dwelling "The Dust Heap Hut" {
+    location "Thorne's Clamp"
+    rung "let-room"
+    rent-weekly 15900
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A single-bed hut at the edge of a stead, where the black dust sieved from the billets is thrown in a bank against its back wall, with a bunk the watchers of the clamps use by turns and a pole shutter that looks on the nearest flue."
+    drawback "A watcher is always up in the next hut, and the tick of billets being turned on the stead goes on through every hour of the dusk."
+}
+
+dwelling "The Pitch-Boiler's Hut" {
+    location "Thorne's Clamp"
+    rung "lease"
+    rent-weekly 98600
+    beds 4
+    comfort 3
+    feature "still"
+    feature "kitchen"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "The longest hut of the ring, built round the iron pan in which the clamps' tar is boiled to pitch, with a smoke-hung rack in the roof where hides are cured and a cooking fire on the same flue, and the hut's door opens on the pit the gutters empty into."
+    drawback "The pan is lit before the first burn and left alone for no one, and the hut is warm and sticky and half full of white steam from the boiling."
+}

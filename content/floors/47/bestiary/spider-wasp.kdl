@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Spider Wasp. A black wasp the length of a hand with orange wings, that hunts low over the grass for mantises and spiders and buries what it has stung in a hole. It takes a fighter the same way, at the legs and from underneath.
+
+world {
+    monster "Spider Wasp" {
+        level 54
+        col-min 106500
+        col-max 108400
+        drop "Orange Wasp Wing" chance=600 quantity=1
+        drop "Spider Wasp Sting" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "spider-wasp-orange-wings-low"
+    cue "spider-wasp-sting-curling-down"
+
+    // The wasp comes in low over the sand with the sting curled under it and puts it into the back of the leg, where the cord is.
+    ability "spider-wasp-low-sting" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=112
+            }
+        }
+        telegraph at=0 cue="spider-wasp-orange-wings-low" specificity=1
+        telegraph at=11 cue="spider-wasp-sting-curling-down" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A short low pass that grazes the leg with the sting and goes on over the grass, quicker than the sting it is taken for.
+    ability "spider-wasp-orange-pass" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=48
+            }
+        }
+        telegraph at=0 cue="spider-wasp-orange-wings-low" specificity=1
+        cooldown 120
+    }
+
+    equipment "spider-wasp-jaws" slot="jaws" natural=#true {
+        weapon family="centipede-jaws" power=4 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "spider-wasp-low-sting"
+        grants "spider-wasp-orange-pass"
+    }
+
+    equipment "spider-wasp-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // Orange wings skimming a hand off the sand mean the sting is coming at the legs, and it hamstrings; the short pass that shares its first moment grazes and goes on. It dodges after a hit and not before, so strike when it comes in, and not when it is leaving.
+    species "spider-wasp" body="insect" doctrine="harry" bulk=40 tags="insect skirmisher" mirrors-monster="Spider Wasp" {
+        attribute "might" 11
+        attribute "agility" 18
+        attribute "endurance" 10
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "spider-wasp-jaws"
+        natural "spider-wasp-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "spider-wasp-orange-wings-low" "orange wings skimming a hand off the sand"
+    term "cue" "spider-wasp-sting-curling-down" "the sting curling down toward the legs"
+    term "ability" "spider-wasp-low-sting" "low sting"
+    term "ability" "spider-wasp-orange-pass" "orange pass"
+    term "equipment" "spider-wasp-jaws" "jaws"
+    term "species" "spider-wasp" "spider wasp" plural="spider wasps"
+}

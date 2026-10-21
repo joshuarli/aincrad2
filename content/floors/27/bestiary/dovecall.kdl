@@ -1,0 +1,84 @@
+// Imported from content cards.
+// Dovecall. A blind, long-necked, long-legged bird the colour of old plaster, a hen's size, that has learned the coo of the lofts and none of its meaning. It stands in an unlit side passage and swells a sac at the throat to call, and the doves come off the nests to their own voice, and so does whatever has lost its light.
+
+world {
+    monster "Dovecall" {
+        level 31
+        col-min 40300
+        col-max 41700
+        drop "Plaster Quill" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "dovecall-low-patient-coo"
+    cue "dovecall-throat-sac-swelling"
+    cue "dovecall-answering-coo"
+
+    // The sac swells and the call goes out over the passage in the voice of every loft in the rock, and the fighters who hear it are shaken, unsure of the way back to the lamp.
+    ability "dovecall-nest-call" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "shaken" ticks=96
+            }
+        }
+        telegraph at=0 cue="dovecall-low-patient-coo" specificity=1
+        telegraph at=16 cue="dovecall-throat-sac-swelling" specificity=2
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // It answers its own call in a higher note, as a hen answers a cock, and comes on quicker for it.
+    ability "dovecall-hen-call" tags="melee skill blunt natural" {
+        intent "defense"
+        phases startup=14 resolve=1 recovery=24
+        cost stamina=6
+        effect "apply-status" "hasted" ticks=100 who="actor"
+        telegraph at=0 cue="dovecall-answering-coo" specificity=2
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "dovecall-bill" slot="jaws" natural=#true {
+        weapon family="bite" power=3 channel="pierce" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "dovecall-nest-call"
+        grants "dovecall-hen-call"
+    }
+
+    equipment "dovecall-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+        }
+    }
+
+    // A single voice cooing alone from a passage that has no loft is not a dove. Whoever goes toward the sound has left the party's lamp, so stay in the light, count the party before the call and again after, and do not answer it.
+    species "dovecall" body="bird" doctrine="warden" bulk=150 tags="bird ambusher" mirrors-monster="Dovecall" {
+        attribute "might" 8
+        attribute "agility" 11
+        attribute "endurance" 9
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "dovecall-bill"
+        natural "dovecall-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "dovecall-low-patient-coo" "a low patient coo from a side passage that has no loft in it"
+    term "cue" "dovecall-throat-sac-swelling" "a pale sac swelling at the base of a long neck in the dark"
+    term "cue" "dovecall-answering-coo" "the coo answered from the same dark in a higher note"
+    term "ability" "dovecall-nest-call" "nest call"
+    term "ability" "dovecall-hen-call" "hen call"
+    term "equipment" "dovecall-bill" "bill"
+    term "species" "dovecall" "dovecall" plural="dovecalls"
+}

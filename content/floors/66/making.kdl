@@ -1,0 +1,71 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 66 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "houseleek-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Houseleek Dressing" qty=2
+    difficulty 400
+    minutes 45
+    ingredient-of "greens" 2
+    fuel "fibre" 5
+}
+
+recipe "fig-syrup-draught" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Fig Syrup Draught" qty=2
+    difficulty 440
+    minutes 80
+    ingredient-of "fruit" 3
+    fuel "bone" 2
+}
+
+recipe "leek-and-cress-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Leek and Cress Antidote" qty=2
+    difficulty 460
+    minutes 60
+    ingredient-of "greens" 2
+    fuel "bone" 1
+}
+
+recipe "rocket-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Rocket Tonic" qty=2
+    difficulty 500
+    minutes 70
+    ingredient-of "greens" 2
+    fuel "bone" 1
+}
+
+recipe "fig-ash-smoke-jar" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Fig-Ash Smoke Jar" qty=2
+    difficulty 400
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+}
+
+recipe "banner-thread-throw-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Banner-Thread Throw Net" qty=1
+    difficulty 420
+    minutes 60
+    fuel "fibre" 10
+}
+

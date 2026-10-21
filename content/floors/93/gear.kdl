@@ -1,0 +1,153 @@
+// Imported from content cards.
+// The weapons and armor of floor 93: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A hook fixed to a long pole, kept in the Tack Room for mending the rails of the Pale.
+    item "Pale-Bill" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 665000
+        sell-price 221666
+    }
+
+    // A sharp knife with a handle of shed antler, the kind the household's cast antlers provide.
+    item "Park Antler Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 665000
+        sell-price 221666
+    }
+
+    // A fork kept for turning the hay in the empty racks.
+    item "Hay-Fork" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 355
+        buy-price 665000
+        sell-price 221666
+    }
+
+    // The straight staff a keeper carries on the rides.
+    item "Keeper's Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 665000
+        sell-price 221666
+    }
+
+    // A felt coat lined with the hide of deer that died in the park.
+    item "Felt-Lined Hide Coat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 15
+        durability 400
+        buy-price 2400000
+        sell-price 800000
+    }
+
+    // A hood of thick black felt worn against the glare and cold.
+    item "Park Felt Hood" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 400
+        buy-price 2400000
+        sell-price 800000
+    }
+
+    // Felt gaiters lined with hide and strapped above the boot.
+    item "Felt Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 400
+        buy-price 2400000
+        sell-price 800000
+    }
+
+}
+
+battle {
+    equipment "pale-bill" slot="main-hand" integrity=352 encumbrance=7 mirrors-item="Pale-Bill" {
+        weapon family="billhook" power=30 channel="blunt" penetration=100 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "park-antler-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Park Antler Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=190 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "hay-fork" slot="main-hand" integrity=355 encumbrance=7 tags="able-to-parry" mirrors-item="Hay-Fork" {
+        weapon family="spear" power=31 channel="pierce" penetration=160 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "keeper-staff" slot="main-hand" integrity=352 encumbrance=6 tags="able-to-parry" mirrors-item="Keeper's Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=80 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "felt-lined-hide-coat" slot="torso" integrity=400 encumbrance=7 mirrors-item="Felt-Lined Hide Coat" {
+        armor layer=1 {
+            covers "torso" 800
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+
+    equipment "park-felt-hood" slot="head" integrity=400 encumbrance=2 mirrors-item="Park Felt Hood" {
+        armor layer=1 {
+            covers "head" 720
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+
+    equipment "felt-gaiters" slot="legs" integrity=400 encumbrance=4 mirrors-item="Felt Gaiters" {
+        armor layer=1 {
+            covers "leg" 740
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "pale-bill" "Pale-Bill"
+    term "equipment" "park-antler-knife" "Park Antler Knife"
+    term "equipment" "hay-fork" "Hay-Fork"
+    term "equipment" "keeper-staff" "Keeper's Staff"
+    term "equipment" "felt-lined-hide-coat" "Felt-Lined Hide Coat"
+    term "equipment" "park-felt-hood" "Park Felt Hood"
+    term "equipment" "felt-gaiters" "Felt Gaiters"
+}

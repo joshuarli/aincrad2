@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Alpine Chough. A black crow with a red bill and red legs that nests in the Face in flocks and lives on the dairies: the grubs in the dung, the spilt curd, whatever a pack leaves open. A flock works the straps of a pack loose while the party fights.
+
+world {
+    monster "Alpine Chough" {
+        level 29
+        col-min 38000
+        col-max 39600
+        drop "Chough Feather" chance=600 quantity=1
+        drop "Red Chough Bill" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "alpine-chough-flock-wheeling-down-over-the-packs"
+    cue "alpine-chough-red-bills-at-the-buckles"
+    cue "alpine-chough-whole-flock-folding-its-wings"
+
+    // A dozen red bills at the straps and buckles of a fighter's gear all at once, loosening the load and the fighter's breath with it.
+    ability "alpine-chough-strap-strip" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=180
+                effect "drain" gauge="morale" amount=60
+            }
+        }
+        telegraph at=0 cue="alpine-chough-flock-wheeling-down-over-the-packs" specificity=1
+        telegraph at=8 cue="alpine-chough-red-bills-at-the-buckles" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // The flock folds and drops as one on a dropped crust or a dropped hand, and where it lands the pecks come thick and shallow.
+    ability "alpine-chough-crust-dive" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=16
+            }
+        }
+        telegraph at=0 cue="alpine-chough-whole-flock-folding-its-wings" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "alpine-chough-bills" slot="natural" natural=#true {
+        weapon family="chough-bills" power=3 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "alpine-chough-strap-strip"
+        grants "alpine-chough-crust-dive"
+    }
+
+    equipment "alpine-chough-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+        }
+    }
+
+    // Its pecks wound little, and its heavy blows take stamina and nerve, so the cost of a fight with a flock is breath. A blow takes bodies out of the flock and not limbs off a bird, and the fight is how short a party can make it.
+    species "alpine-chough" body="swarm" doctrine="mob" bulk=500 tags="bird swarm swarm" mirrors-monster="Alpine Chough" {
+        attribute "might" 7
+        attribute "agility" 15
+        attribute "endurance" 8
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "alpine-chough-bills"
+        natural "alpine-chough-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "alpine-chough-flock-wheeling-down-over-the-packs" "the flock wheeling down over the packs"
+    term "cue" "alpine-chough-red-bills-at-the-buckles" "the red bills at the buckles"
+    term "cue" "alpine-chough-whole-flock-folding-its-wings" "the whole flock folding its wings"
+    term "ability" "alpine-chough-strap-strip" "strap strip"
+    term "ability" "alpine-chough-crust-dive" "crust dive"
+    term "equipment" "alpine-chough-bills" "red bills"
+    term "species" "alpine-chough" "alpine chough" plural="alpine choughs"
+}

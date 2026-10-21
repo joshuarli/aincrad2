@@ -1,0 +1,209 @@
+pack "world"
+
+item "Baobab Pulp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pillar Leaf" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Well Yam" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Thorn Yam" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Crack Snail" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Thorn Locust" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Baobab Pulp" {
+    group "fruit"
+    from how="forage" id="The Bed"
+}
+
+ingredient "Pillar Leaf" {
+    group "greens"
+    from how="forage" id="The Stands"
+}
+
+ingredient "Well Yam" {
+    group "grain"
+    from how="forage" id="The Stands"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+ingredient "Thorn Yam" {
+    group "grain"
+    from how="forage" id="The Stands"
+    raw-risk "poisoning"
+}
+
+ingredient "Crack Snail" {
+    group "fish"
+    from how="forage" id="The Nine"
+    raw-risk "food-poisoned"
+}
+
+ingredient "Thorn Locust" {
+    group "bait"
+    from how="forage" id="The Stands"
+    raw-risk "food-poisoned"
+    season "spring"
+    season "summer"
+}
+
+find "Baobab Pulp" {
+    location "The Bed"
+    hours 6 18
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+find "Pillar Leaf" {
+    location "The Stands"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+}
+
+find "Well Yam" {
+    location "The Stands"
+    hours 0 23
+    rule "fills-more" amount=2
+    look-alike "Thorn Yam" cooked-as="Thorn Yam in the Ashes" difficulty=560 chance=350 harm="poisoning" trained="Well Yam climbs a thorn-wood pole in the Well Plots and its cut flesh is mild; Thorn Yam comes up beside it in the red dust with no pole to climb, and its cut flesh is bitter on the tongue."
+}
+
+item "Pulp Cake" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pulp Cake" {
+    savour "sweet"
+    price 18
+    keeps #true
+}
+
+fare-rule "Pulp Cake" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "pulp-cake" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pulp Cake" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Baobab Pulp" 3
+    servings 2
+}
+
+item "Pillar Leaf Greens" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pillar Leaf Greens" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Pillar Leaf Greens" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "pillar-leaf-greens" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pillar Leaf Greens" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pillar Leaf" 3
+    servings 2
+}
+
+item "Thorn Yam in the Ashes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Thorn Yam in the Ashes" {
+    savour "grain"
+    price 18
+}
+
+recipe "thorn-yam-in-the-ashes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Thorn Yam in the Ashes" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Thorn Yam" 1
+    servings 2
+}
+
+creature-taste "Midden Lizard" {
+    loves "Crack Snail" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A lizard in the middle of its fan will stop for a snail laid at the edge and crack it with the flat teeth for as long as the snail lasts. Vinegar splashed on the white shells sends it back into its crack."
+}
+
+creature-taste "Spiny Chameleon" {
+    loves "Thorn Locust" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A chameleon on its thorn will let go of a fight for a locust held out on a stick, and take it with the club of its tongue. Pepper in the air of the stand turns it along the stem and out of sight."
+}
+
+creature-taste "Well Scorpion" {
+    loves "Shaft Goby" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A scorpion on its ledge will stop for a goby let down on a line a pace back from the lip, and work at it for as long as it lasts. Pepper in the air of the shaft sends it down the wall into the dark."
+}
+
+creature-taste "Thorn Spider" {
+    loves "Thorn Locust" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A spider at the end of its line will stop for a locust thrown into the thread and wind it, and leave the track alone for as long as it takes. Vinegar on the thorns it has strung to sends it up the stand."
+}
+
+gift-rule "Baobab Pulp" {
+    welcome "loyalty" 0
+}
+
+gift-rule "Thorn Yam" {
+    slight "sociability" 0
+}

@@ -1,0 +1,8 @@
+pack "world"
+
+find "Wash Barley" {
+    location "Claypit"
+    hours 7 17
+    rule "no-kitchen"
+    look-alike "Wash Darnel" outcome="poisonous" difficulty=560 chance=350 harm="violent-sickness" trained="Wash Barley has pale hard ears; Wash Darnel grows among it with the same ear, but each seed has a black spot at its tip."
+}

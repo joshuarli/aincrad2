@@ -1,0 +1,99 @@
+// Imported from content cards.
+// Lake Swan. A great white swan with a black knob on its bill, as tall as a child and heavier than a goose by ten times, that guards a reed hummock of the Fourth Lake. It holds the hummock and nothing beyond it.
+
+world {
+    monster "Lake Swan" {
+        level 25
+        col-min 31500
+        col-max 32900
+        drop "Swan Quill" chance=600 quantity=1
+        drop "Swan Wing Bone" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "lake-swan-wings-half-raised"
+    cue "lake-swan-neck-drawing-back"
+    cue "lake-swan-wings-opening"
+    cue "lake-swan-neck-lowering"
+    cue "lake-swan-feet-pattering"
+
+    // Both wings open and come in together, and a wing across a forearm wrenches the arm and throws the fighter off his stance; the beat is quick and it is the whole fight.
+    ability "lake-swan-both-wings" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=200
+                effect "apply-status" "off-balance" ticks=63
+            }
+        }
+        telegraph at=0 cue="lake-swan-wings-half-raised" specificity=1
+        telegraph at=12 cue="lake-swan-neck-drawing-back" specificity=2
+        telegraph at=19 cue="lake-swan-wings-opening" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // Neck low and wings half open, the swan runs across the reed margin at whoever has come nearest the hummock and drives him back off it with the shoulder of the wing.
+    ability "lake-swan-hummock-charge" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="lake-swan-neck-lowering" specificity=1
+        telegraph at=11 cue="lake-swan-feet-pattering" specificity=2
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    equipment "lake-swan-wings" slot="jaws" natural=#true {
+        weapon family="swan-wings" power=5 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "lake-swan-both-wings"
+        grants "lake-swan-hummock-charge"
+    }
+
+    equipment "lake-swan-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // It guards the hummock and nothing beyond it, so stay clear of the margin and it will not come. If you do not, it beats with both wings together, and a wing across a forearm wrenches the arm and drains the fighter's stance: plant your feet and take the second beat on the shield.
+    species "lake-swan" body="bird" doctrine="mob" bulk=900 tags="bird bruiser" mirrors-monster="Lake Swan" {
+        attribute "might" 14
+        attribute "agility" 9
+        attribute "endurance" 13
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lake-swan-wings"
+        natural "lake-swan-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lake-swan-wings-half-raised" "the wings half raised over the arched neck"
+    term "cue" "lake-swan-neck-drawing-back" "the neck drawing back between the shoulders"
+    term "cue" "lake-swan-wings-opening" "both wings opening wide at once"
+    term "cue" "lake-swan-neck-lowering" "the neck lowered level over the reeds"
+    term "cue" "lake-swan-feet-pattering" "the feet pattering on the water"
+    term "ability" "lake-swan-both-wings" "both wings"
+    term "ability" "lake-swan-hummock-charge" "hummock charge"
+    term "equipment" "lake-swan-wings" "wings"
+    term "species" "lake-swan" "lake swan" plural="lake swans"
+}

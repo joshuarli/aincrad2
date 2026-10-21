@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Cave Scorpion. A pale scorpion that lies under a cask or a stone and waits for the first foot. It keeps nothing and wants only not to be stepped on.
+
+world {
+    monster "Cave Scorpion" {
+        level 18
+        col-min 24400
+        col-max 25300
+        drop "Pale Chitin" chance=550 quantity=1
+        drop "Scorpion Sting" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "cave-scorpion-pale-tail-lifting-under-a-cask"
+    cue "cave-scorpion-tail-arching-over"
+    cue "cave-scorpion-pincers-opening"
+
+    // One sting from underneath at the first foot that comes by, quick and deep, and it goes under again and does not come out a second time until the party has moved on.
+    ability "cave-scorpion-sting-from-under" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=32
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=8 channel="pierce" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=160
+            }
+        }
+        telegraph at=0 cue="cave-scorpion-pale-tail-lifting-under-a-cask" specificity=2
+        telegraph at=10 cue="cave-scorpion-tail-arching-over" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // If it is stepped on a second time it fights with its pincers, nipping at the boot and the shin.
+    ability "cave-scorpion-pincer-nip" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=90
+            }
+        }
+        telegraph at=0 cue="cave-scorpion-pincers-opening" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "cave-scorpion-sting" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "cave-scorpion-sting-from-under"
+        grants "cave-scorpion-pincer-nip"
+    }
+
+    equipment "cave-scorpion-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // Look under the cask or the stone before you step or lean on it: its sting from underneath slows, and it does not come out a second time until you have moved on.
+    species "cave-scorpion" body="insect" doctrine="lurk" bulk=140 tags="insect ambusher" mirrors-monster="Cave Scorpion" {
+        attribute "might" 8
+        attribute "agility" 12
+        attribute "endurance" 10
+        attribute "perception" 12
+        attribute "experience" 18
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cave-scorpion-sting"
+        natural "cave-scorpion-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cave-scorpion-pale-tail-lifting-under-a-cask" "a pale tail lifting out of the dark under a cask"
+    term "cue" "cave-scorpion-tail-arching-over" "the tail arching over toward the nearest foot"
+    term "cue" "cave-scorpion-pincers-opening" "the pincers opening beside the tail"
+    term "ability" "cave-scorpion-sting-from-under" "sting from under"
+    term "ability" "cave-scorpion-pincer-nip" "pincer nip"
+    term "equipment" "cave-scorpion-sting" "sting"
+    term "species" "cave-scorpion" "cave scorpion" plural="cave scorpions"
+}

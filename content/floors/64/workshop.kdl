@@ -1,0 +1,895 @@
+world {
+    material "Briar Thorn" {
+        stock "bone"
+        worth 130
+    }
+
+    material "Ivy Bast" {
+        stock "fibre"
+        worth 132
+    }
+
+    material "Yew Clipping" {
+        stock "fibre"
+        worth 134
+    }
+
+    material "Peacock Feather" {
+        stock "fibre"
+        worth 136
+    }
+
+    material "Nymph Marble Chip" {
+        stock "bone"
+        worth 138
+    }
+
+    material "Apron Canvas" {
+        stock "fibre"
+        worth 140
+    }
+
+    material "Bronze Filing" {
+        stock "metal"
+        worth 142
+    }
+
+    material "Maze Web Silk" {
+        stock "fibre"
+        worth 144
+    }
+
+    material "Whelp Hide" {
+        stock "hide"
+        worth 146
+    }
+
+    material "Skull Silk" {
+        stock "fibre"
+        worth 148
+    }
+
+    material "Yew Heartwood Billet" {
+        stock "wood"
+        worth 230
+    }
+
+    material "Peacock Eye-Plume" {
+        stock "fibre"
+        worth 246
+    }
+
+    material "Urn Sherd" {
+        stock "bone"
+        worth 262
+    }
+
+    material "Billhook Iron" {
+        stock "metal"
+        worth 278
+    }
+
+    material "Gnomon Bronze" {
+        stock "metal"
+        worth 294
+    }
+
+    material "Dead-End Fang" {
+        stock "bone"
+        worth 310
+    }
+
+    material "Whelp Fang" {
+        stock "bone"
+        worth 326
+    }
+
+    item "Limewood Lopping Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Boxwood Pruning Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Yew Self Bow" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "bow"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Box-Haft Billhook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pipe-Menders' Mallet" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Quilted Garden Coat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Limed Hare-Skin Hood" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bast-Stuffed Sleeves" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Brocade-Faced Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Gate's Plait" {
+        from how="boss-part" id="The Pleached Gate"
+        harvest part="bulb" state="broken"
+        chance 1000
+    }
+
+    key "Green Peacock's Stump" {
+        from how="boss-part" id="The Green Peacock"
+        harvest part="post" state="broken"
+        chance 1000
+    }
+
+    key "Briar Rose's Cane" {
+        from how="drop" id="Briar Rose"
+        harvest part="left-vine" state="broken"
+        chance 300
+    }
+
+    key "Yew Guard's End Heartwood" {
+        from how="drop" id="Yew Guard"
+        harvest part="left-arm" state="broken"
+        chance 300
+    }
+
+    key "Statue Ivy's Stem" {
+        from how="drop" id="Statue Ivy"
+        harvest part="stalk" state="broken"
+        chance 300
+    }
+
+    key "Parterre Peacock's Train" {
+        from how="drop" id="Parterre Peacock"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Fountain Nymph's Urn" {
+        from how="drop" id="Fountain Nymph"
+        harvest part="left-arm" state="broken"
+        chance 300
+    }
+
+    key "Garden Shearman's Hook" {
+        from how="drop" id="Garden Shearman"
+        harvest part="right-arm" state="broken"
+        chance 300
+    }
+
+    key "Dial Keeper's Gnomon" {
+        from how="drop" id="Dial Keeper"
+        harvest part="right-arm" state="broken"
+        chance 300
+    }
+
+    item "Old Mirror's Plate" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Old Mirror's Plate" {
+        from how="fish" id="The Mirror"
+        chance 1000
+    }
+
+    item "Blind Head's Ear-Stone" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Blind Head's Ear-Stone" {
+        from how="fish" id="The Parterre Rills"
+        chance 1000
+    }
+
+    item "Twine End Tag" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Twine End Tag" {
+        from how="quest" id="bast-for-the-red-twine"
+        chance 1000
+    }
+
+    recipe "shape-lime-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Limewood by Stint"
+    }
+
+    recipe "fit-hedge-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Billhook and Mallet"
+    }
+
+    recipe "make-limewood-lopping-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Limewood Lopping Pole" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Limewood by Stint"
+    }
+
+    recipe "make-boxwood-pruning-knife" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Boxwood Pruning Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Billhook and Mallet"
+    }
+
+    recipe "make-yew-self-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Yew Self Bow" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 214
+        part "fittings" 1
+        in-book "Limewood by Stint"
+    }
+
+    recipe "make-box-haft-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Box-Haft Billhook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Billhook and Mallet"
+    }
+
+    recipe "make-pipe-menders-mallet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Pipe-Menders' Mallet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Billhook and Mallet"
+    }
+
+    recipe "make-quilted-garden-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Quilted Garden Coat" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Bast and Brocade"
+    }
+
+    recipe "make-limed-hare-skin-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Limed Hare-Skin Hood" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Bast and Brocade"
+    }
+
+    recipe "make-bast-stuffed-sleeves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Bast-Stuffed Sleeves" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Bast and Brocade"
+    }
+
+    recipe "make-brocade-faced-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Brocade-Faced Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Bast and Brocade"
+    }
+
+    item "Lime-Pole Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Lime-Pole Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-lime-pole-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Lime-Pole Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Limewood by Stint"
+    }
+
+    item "Box-Faggot Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Box-Faggot Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-box-faggot-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Box-Faggot Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Billhook and Mallet"
+    }
+
+    item "Hedge-Line Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Hedge-Line Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-hedge-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Hedge-Line Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Limewood by Stint"
+    }
+
+    item "Briar-Cane Loop-Pole" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "loop-pole"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-briar-cane-loop-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Briar-Cane Loop-Pole" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Briar Rose's Cane" 1
+        in-book "Cane and Heartwood"
+    }
+
+    item "Heartwood Lopping Pole" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-heartwood-lopping-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Heartwood Lopping Pole" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Yew Guard's End Heartwood" 1
+        in-book "Cane and Heartwood"
+    }
+
+    item "Shearman's Hook Billhook" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-shearmans-hook-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Shearman's Hook Billhook" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Garden Shearman's Hook" 1
+        in-book "The Manifold Cocks"
+    }
+
+    item "Gnomon Thrust-Rod" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-gnomon-thrust-rod" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Gnomon Thrust-Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Dial Keeper's Gnomon" 1
+        in-book "The Manifold Cocks"
+    }
+
+    item "Eyed-Train Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-eyed-train-mantle" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Eyed-Train Mantle" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Parterre Peacock's Train" 1
+        in-book "Train and Stem"
+    }
+
+    item "Ivy-Stem Gaiters" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "legs"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-ivy-stem-gaiters" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Ivy-Stem Gaiters" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Statue Ivy's Stem" 1
+        in-book "Train and Stem"
+    }
+
+    item "Plaited Gate Screen" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Plaited Gate Screen" {
+        kind "curtains"
+        comfort 2
+    }
+
+    recipe "make-plaited-gate-screen" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Plaited Gate Screen" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Gate's Plait" 1
+        in-book "Cane and Heartwood"
+    }
+
+    item "Urn-Head Basin" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Urn-Head Basin" {
+        kind "tub"
+        comfort 2
+    }
+
+    recipe "make-urn-head-basin" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Urn-Head Basin" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Fountain Nymph's Urn" 1
+        in-book "The Manifold Cocks"
+    }
+
+    item "Red-Line Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Red-Line Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Old Mirror"
+        opens "The Blind Head"
+    }
+
+    recipe "make-red-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Red-Line Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Twine End Tag" 1
+        in-book "Cane and Heartwood"
+    }
+
+    item "Throat Stone Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Throat Stone Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-throat-stone-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Throat Stone Salve" qty=3
+        difficulty 840
+        minutes 90
+        ingredient "Knot Hyssop" 2
+        ingredient-of "greens" 3
+        key "Blind Head's Ear-Stone" 1
+        in-book "Hip and Hyssop"
+    }
+
+    item "Stump-Heart Yew Bow" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "bow"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-stump-heart-yew-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "epic"
+        makes "Stump-Heart Yew Bow" qty=1
+        difficulty 950
+        minutes 480
+        fuel "wood" 1296
+        fuel "fibre" 215
+        part "fittings" 1
+        key "Green Peacock's Stump" 1
+        key "Old Mirror's Plate" 1
+        in-book "The Peacock's Stump"
+    }
+}
+
+
+battle {
+    equipment "limewood-lopping-pole" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Limewood Lopping Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "boxwood-pruning-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Boxwood Pruning Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "yew-self-bow" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Yew Self Bow" {
+        weapon family="bow" power=32 channel="pierce" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "box-haft-billhook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Box-Haft Billhook" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "pipe-menders-mallet" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Pipe-Menders' Mallet" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "quilted-garden-coat" slot="torso" integrity=420 encumbrance=6 mirrors-item="Quilted Garden Coat" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "limed-hare-skin-hood" slot="head" integrity=380 encumbrance=3 mirrors-item="Limed Hare-Skin Hood" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "bast-stuffed-sleeves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Bast-Stuffed Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "brocade-faced-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Brocade-Faced Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+    equipment "briar-cane-loop-pole" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Briar-Cane Loop-Pole" {
+        weapon family="loop-pole" power=34 channel="blunt" penetration=160 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "heartwood-lopping-pole" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Heartwood Lopping Pole" {
+        weapon family="staff" power=34 channel="blunt" penetration=90 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "shearmans-hook-billhook" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Shearman's Hook Billhook" {
+        weapon family="billhook" power=34 channel="slash" penetration=230 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "gnomon-thrust-rod" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Gnomon Thrust-Rod" {
+        weapon family="spear" power=34 channel="pierce" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "eyed-train-mantle" slot="torso" integrity=440 encumbrance=8 mirrors-item="Eyed-Train Mantle" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+    equipment "ivy-stem-gaiters" slot="legs" integrity=420 encumbrance=6 mirrors-item="Ivy-Stem Gaiters" {
+        armor layer=2 {
+            covers "leg" 840
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+    equipment "stump-heart-yew-bow" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Stump-Heart Yew Bow" {
+        weapon family="bow" power=37 channel="pierce" penetration=320 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+}
+
+
+text {
+    term "equipment" "limewood-lopping-pole" "Limewood Lopping Pole"
+    term "equipment" "boxwood-pruning-knife" "Boxwood Pruning Knife"
+    term "equipment" "yew-self-bow" "Yew Self Bow"
+    term "equipment" "box-haft-billhook" "Box-Haft Billhook"
+    term "equipment" "pipe-menders-mallet" "Pipe-Menders' Mallet"
+    term "equipment" "quilted-garden-coat" "Quilted Garden Coat"
+    term "equipment" "limed-hare-skin-hood" "Limed Hare-Skin Hood"
+    term "equipment" "bast-stuffed-sleeves" "Bast-Stuffed Sleeves"
+    term "equipment" "brocade-faced-cap" "Brocade-Faced Cap"
+    term "equipment" "briar-cane-loop-pole" "Briar-Cane Loop-Pole"
+    term "equipment" "heartwood-lopping-pole" "Heartwood Lopping Pole"
+    term "equipment" "shearmans-hook-billhook" "Shearman's Hook Billhook"
+    term "equipment" "gnomon-thrust-rod" "Gnomon Thrust-Rod"
+    term "equipment" "eyed-train-mantle" "Eyed-Train Mantle"
+    term "equipment" "ivy-stem-gaiters" "Ivy-Stem Gaiters"
+    term "equipment" "stump-heart-yew-bow" "Stump-Heart Yew Bow"
+}

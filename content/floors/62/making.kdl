@@ -1,0 +1,73 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 62 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "lead-plaster-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Lead Plaster Dressing" qty=2
+    difficulty 420
+    minutes 45
+    fuel "metal" 3
+    fuel "fibre" 6
+}
+
+recipe "sinter-lime-water" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Sinter Lime-Water" qty=2
+    difficulty 460
+    minutes 60
+    fuel "bone" 3
+    part "pot" 1
+}
+
+recipe "pellitory-tea" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Pellitory Tea" qty=2
+    difficulty 440
+    minutes 80
+    ingredient-of "greens" 2
+    fuel "bone" 2
+}
+
+recipe "arcade-walk-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Arcade Walk Tonic" qty=2
+    difficulty 500
+    minutes 70
+    ingredient-of "spice" 1
+    ingredient-of "grain" 1
+    fuel "bone" 1
+}
+
+recipe "lentisk-smoke-jar" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Lentisk Smoke Jar" qty=2
+    difficulty 400
+    minutes 40
+    fuel "wood" 3
+    fuel "fibre" 3
+    part "pot" 1
+}
+
+recipe "basin-sieve-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Basin Sieve Net" qty=1
+    difficulty 420
+    minutes 60
+    fuel "fibre" 10
+}
+

@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Thurifer. A dead youth in a surplice gone to lace over the household's grey, who keeps the chapel with a censer on a chain an arm and a half long. The coals in it are cold and the smoke is not: it is a sweet smoke, resinous and older than any resin, that he swings in a slow circle so that it rolls over the front rank.
+
+world {
+    monster "Thurifer" {
+        level 76
+        col-min 254100
+        col-max 263800
+        drop "Thurifer Surplice Lace" chance=600 quantity=1
+        drop "Censer Resin Crumb" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "thurifer-sweet-smell-before-the-smoke"
+    cue "thurifer-chain-ticking-on-the-circle"
+    cue "thurifer-chain-paid-out-to-its-length"
+
+    // The censer goes round in its slow circle and the sweet smoke rolls out over the front rank and settles in the lungs.
+    ability "thurifer-smoke-roll" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=144
+            }
+        }
+        telegraph at=0 cue="thurifer-sweet-smell-before-the-smoke" specificity=1
+        telegraph at=11 cue="thurifer-chain-ticking-on-the-circle" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // With the chain paid out to its length, the censer comes round at the height of a head and strikes the nearest fighter.
+    ability "thurifer-censer-swing" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="thurifer-chain-paid-out-to-its-length" specificity=2
+        telegraph at=14 cue="thurifer-chain-ticking-on-the-circle" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "thurifer-censer" slot="jaws" natural=#true {
+        weapon family="thresher-flail" power=5 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "thurifer-smoke-roll"
+        grants "thurifer-censer-swing"
+    }
+
+    equipment "thurifer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // The chain ticks at each circle and the smell comes before the smoke. Whoever breathes it fights slowed. A fighter who closes inside the length of the chain is clear of the swing and in the thickest of the smoke, so the choice is the swing or the cloud. The censer lid, if the hand is broken, comes away whole.
+    species "thurifer" body="skeletal-humanoid" doctrine="warden" bulk=700 tags="humanoid skeletal-humanoid guardian" mirrors-monster="Thurifer" {
+        attribute "might" 11
+        attribute "agility" 10
+        attribute "endurance" 12
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 17
+        gauges "blood" "stamina" "shock" "poise"
+        natural "thurifer-censer"
+        natural "thurifer-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "thurifer-sweet-smell-before-the-smoke" "a sweet resinous smell coming ahead of the smoke"
+    term "cue" "thurifer-chain-ticking-on-the-circle" "the chain ticking on the censer's circle"
+    term "cue" "thurifer-chain-paid-out-to-its-length" "the chain paid out to its whole length"
+    term "ability" "thurifer-smoke-roll" "smoke roll"
+    term "ability" "thurifer-censer-swing" "censer swing"
+    term "equipment" "thurifer-censer" "censer"
+    term "species" "thurifer" "thurifer" plural="thurifers"
+}

@@ -1,0 +1,86 @@
+// Imported from content cards.
+// Rafter Bat. A cave bat of the floor above, living badly in a granary on the moths of the old meal. It hangs from the rafters over the stair in the Drip Lofts and drops to bite, then goes back to the roof beyond the reach of a sword.
+
+world {
+    monster "Rafter Bat" {
+        level 18
+        col-min 24300
+        col-max 25300
+        drop "Bat Membrane" chance=550 quantity=1
+    }
+}
+
+battle {
+    cue "rafter-bat-wings-unfolding-overhead"
+    cue "rafter-bat-head-down-over-one-fighter"
+    cue "rafter-bat-wings-flickering"
+
+    // The bat lets go of the rafter and drops on one fighter with its jaws open, bites once and is gone back up the dark before a sword can be raised.
+    ability "rafter-bat-roof-drop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=98
+            }
+        }
+        telegraph at=0 cue="rafter-bat-wings-unfolding-overhead" specificity=1
+        telegraph at=12 cue="rafter-bat-head-down-over-one-fighter" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A snap taken the way it takes a moth, a dart at the nearest face and a turn away on the same stroke of the wings.
+    ability "rafter-bat-moth-snap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=18
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=6 channel="pierce"
+        effect "apply-status" "dodging" ticks=100 who="actor"
+        telegraph at=0 cue="rafter-bat-wings-flickering" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "rafter-bat-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=3 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "rafter-bat-roof-drop"
+        grants "rafter-bat-moth-snap"
+    }
+
+    equipment "rafter-bat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+        }
+    }
+
+    // Where an owl strikes once, it strikes and returns and strikes again, so hit it as it drops and not while it hangs. Break a wing and it cannot regain the roof, and the dark above the stair is clear of it until the others come.
+    species "rafter-bat" body="bat" doctrine="carrion" bulk=60 tags="bat skirmisher" mirrors-monster="Rafter Bat" {
+        attribute "might" 6
+        attribute "agility" 17
+        attribute "endurance" 6
+        attribute "perception" 16
+        attribute "experience" 18
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rafter-bat-fangs"
+        natural "rafter-bat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "rafter-bat-wings-unfolding-overhead" "wings unfolding in the dark overhead"
+    term "cue" "rafter-bat-head-down-over-one-fighter" "a small head turning down over one fighter"
+    term "cue" "rafter-bat-wings-flickering" "the wings flickering as the bat drops a hand's breadth"
+    term "ability" "rafter-bat-roof-drop" "roof drop"
+    term "ability" "rafter-bat-moth-snap" "moth snap"
+    term "equipment" "rafter-bat-fangs" "fangs"
+    term "species" "rafter-bat" "rafter bat" plural="rafter bats"
+}

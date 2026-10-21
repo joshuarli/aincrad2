@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Dart Snail. A flat-shelled, brown-banded snail the size of a fist, in the wet cracks of the lip belts, that eats the Spray Frogs. It has one tooth and grows another in a season.
+
+world {
+    monster "Dart Snail" {
+        level 42
+        col-min 64800
+        col-max 66200
+        drop "Dart Snail Shell" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "dart-snail-eye-stalks-leaning-out"
+    cue "dart-snail-mouth-opening-round"
+    cue "dart-snail-slime-thread-stretching"
+    cue "dart-snail-thread-tightening"
+    cue "dart-snail-foot-gripping"
+
+    // The snail fires its tooth along a thread of slime into a fighter, and the venom on it is bitter and works fast.
+    ability "dart-snail-tooth-shot" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=144
+            }
+        }
+        telegraph at=0 cue="dart-snail-eye-stalks-leaning-out" specificity=1
+        telegraph at=18 cue="dart-snail-mouth-opening-round" specificity=2
+        telegraph at=26 cue="dart-snail-slime-thread-stretching" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // The snail draws in the thread with the fighter on it, and he stumbles on the slime.
+    ability "dart-snail-thread-reel" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=96
+            }
+        }
+        telegraph at=0 cue="dart-snail-thread-tightening" specificity=1
+        telegraph at=8 cue="dart-snail-foot-gripping" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "dart-snail-foot" slot="jaws" natural=#true {
+        weapon family="snail-foot" power=3 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "dart-snail-tooth-shot"
+        grants "dart-snail-thread-reel"
+    }
+
+    equipment "dart-snail-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 4
+        }
+    }
+
+    // Lip Snail shells at the mouth of a crack, each with a round hole drilled in it, and the Spray Frogs gone silent, mean one is in there. The tooth goes out on a thread of slime with a bitter venom on it, and after the shot it is only a snail, so spend the shot on whoever can best bear it.
+    species "dart-snail" body="turtle" doctrine="thrower" bulk=450 tags="turtle skirmisher" mirrors-monster="Dart Snail" {
+        attribute "might" 8
+        attribute "agility" 8
+        attribute "endurance" 8
+        attribute "perception" 14
+        attribute "experience" 19
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "dart-snail-foot"
+        natural "dart-snail-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "dart-snail-eye-stalks-leaning-out" "both eye-stalks leaning out of the crack"
+    term "cue" "dart-snail-mouth-opening-round" "the mouth opening to a round dark hole"
+    term "cue" "dart-snail-slime-thread-stretching" "a thread of slime stretching from the lip toward a boot"
+    term "cue" "dart-snail-thread-tightening" "the slime thread tightening across the crack"
+    term "cue" "dart-snail-foot-gripping" "the foot gripping the stone behind it"
+    term "ability" "dart-snail-tooth-shot" "tooth shot"
+    term "ability" "dart-snail-thread-reel" "thread reel"
+    term "equipment" "dart-snail-foot" "foot"
+    term "species" "dart-snail" "dart snail" plural="dart snails"
+}

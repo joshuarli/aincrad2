@@ -1,0 +1,419 @@
+{
+  "part": "floor-73-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "mouth-flat",
+      "name": "Mouth Flat",
+      "floor": 73,
+      "kind": "swamp",
+      "safe": false,
+      "hidden": false,
+      "level_min": 85,
+      "level_max": 86,
+      "description": "A bare bank of mud as wide as a market town, smooth as slate and pricked all over with grey pegs a hand high that are roots coming up for air. No tree stands on it, because the flood reaches it spread thin and heavy with silt and moves the mud it lies on; the light comes low along it from the open side, and every peg throws a shadow a stride long at dawn.",
+      "connects": [
+        {
+          "to": "senumdi",
+          "minutes": 20
+        },
+        {
+          "to": "bank-walk",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "creek-crocodile",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "tide-snake",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "creek-spearman",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "net-fisher",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "bank-walk",
+      "name": "Bank Walk",
+      "floor": 73,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 85,
+      "level_max": 86,
+      "description": "The one road of the floor, a walk of planks laid with a finger's gap between each along the Tide Reach, under a dozen arches of stilt root at every pace. Each household lays its own stretch, so that the planking changes every few hundred paces, and a weir stands across the shallows below with its basket in each gap.",
+      "connects": [
+        {
+          "to": "mouth-flat",
+          "minutes": 40
+        },
+        {
+          "to": "back-creeks",
+          "minutes": 30
+        },
+        {
+          "to": "khorthal",
+          "minutes": 140
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "creek-spearman",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "net-fisher",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "tide-snake",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "creek-tiger",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "back-creeks",
+      "name": "Back Creeks",
+      "floor": 73,
+      "kind": "swamp",
+      "safe": false,
+      "hidden": false,
+      "level_min": 85,
+      "level_max": 86,
+      "description": "The blind creeks to either side of the Reach, that fill at the rise and do not scour, so that their water stands green for a day after the ebb. The stilt roots are close overhead, the leaf litter lies in drifts over mud and root alike, and the arrowhead grows in the shallows with the creek bees' combs hung over them.",
+      "connects": [
+        {
+          "to": "bank-walk",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "mangrove-crab",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "creek-tiger",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "creek-crocodile",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "net-fisher",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "returning-pool",
+      "name": "Returning Pool",
+      "floor": 73,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 85,
+      "level_max": 86,
+      "description": "The brown, warm pool below Khorthal where the water out of the Throat spreads and slows, two bowshots across, shallow at the edges and deep in the middle, with a mud floor that holds a footprint for a day. At the ebb it empties into soft mud with a few channels cut in it, and at its far lip the Drum House leans a hand out of true on forty stilts.",
+      "connects": [
+        {
+          "to": "khorthal",
+          "minutes": 20
+        },
+        {
+          "to": "ebb-hall",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "creek-crocodile",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 40
+        },
+        {
+          "monster": "creek-tiger",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "mangrove-crab",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "tide-snake",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "chair-hall",
+      "name": "Chair Hall",
+      "floor": 73,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 86,
+      "level_max": 86,
+      "description": "The top of the Drum House, the High Drum in the middle of the floor with a ring of drum-frames round it and the carved chair against the stone wall. The chair is cut for something with a tail, with a slot in its back level with the lintel of the stair door behind it, and behind the chair the planks end and the stone treads begin, worn in the middle.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "palm-stalk-fish-spear",
+      "name": "Palm-Stalk Fish-Spear",
+      "type": "spear",
+      "floor": 73,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 160,
+      "durability": 360,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 226500,
+      "sell_price": 75500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "senumdi-smith"
+        }
+      ],
+      "flavor": "A fish-spear three times a man's height, shafted in the frond-stalk of the thatch palm, the only straight length on the floor, with a head forged at the Hook Forge from a bar that came up the stair and bound on with palm-fibre cord. The butt is shod to ring on a plank."
+    },
+    {
+      "card": "weapon",
+      "id": "mangrove-bark-knife",
+      "name": "Mangrove Bark Knife",
+      "type": "knife",
+      "floor": 73,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 352,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 237000,
+      "sell_price": 79000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "senumdi-smith"
+        }
+      ],
+      "flavor": "A short knife with a hooked point, made at the Hook Forge for stripping the red bark from the poles the Post-Setters have cut, in a handle of Creek Mangrove wood. The edge is kept with creek sand and the blade is stained red to the hilt."
+    },
+    {
+      "card": "weapon",
+      "id": "iron-shod-probe-pole",
+      "name": "Iron-Shod Probe Pole",
+      "type": "staff",
+      "floor": 73,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 70,
+      "durability": 358,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 231000,
+      "sell_price": 77000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "senumdi-smith"
+        }
+      ],
+      "flavor": "A mangrove pole as long as the man who walks with it, shod with an iron point at the foot, that the Probers drive into the mud of the banks at ebb to find the crocodiles that lie buried there. The grip is wrapped in strips of tanned monitor hide."
+    },
+    {
+      "card": "weapon",
+      "id": "drum-mallet",
+      "name": "Drum Mallet",
+      "type": "hammer",
+      "floor": 73,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 372,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 246000,
+      "sell_price": 82000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "senumdi-smith"
+        }
+      ],
+      "flavor": "The mallet a drummer strikes a log drum with, a head of mangrove wood bound in monitor hide on a short haft, heavy enough to be struck once to a beat and not twice. The hide of the head is skinned from the same monitor as the Head Drum's."
+    },
+    {
+      "card": "weapon",
+      "id": "post-setters-hatchet",
+      "name": "Post-Setter's Hatchet",
+      "type": "hand-axe",
+      "floor": 73,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 360,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 229500,
+      "sell_price": 76500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "senumdi-smith"
+        }
+      ],
+      "flavor": "The short axe with which a pole is cut from a Creek Mangrove for a stilt, the head forged at the Hook Forge and set in a mangrove haft bound with cord. The Post-Setters take a tree in ten, by their tally, and notch a plank of the Yards' gate for each."
+    },
+    {
+      "card": "weapon",
+      "id": "high-drum-mace",
+      "name": "High Drum Mace",
+      "type": "mace",
+      "floor": 73,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 250,
+      "durability": 372,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 480000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-drum-tiger"
+        }
+      ],
+      "flavor": "A mace whose head is a ring of the High Drum's frame, cut down and bound on a haft of Creek Mangrove with a strip of the drum's own skin, so that it gives a low note when it is struck against anything. It is the only thing in the Drum House that does not sound the tide."
+    },
+    {
+      "card": "armor",
+      "id": "bark-tanned-crocodile-sleeves",
+      "name": "Bark-Tanned Crocodile Sleeves",
+      "floor": 73,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 800,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 810000,
+      "sell_price": 270000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "senumdi-armorer"
+        }
+      ],
+      "flavor": "Sleeves cut from crocodile hide that has steeped a moon in the red liquor of the Bark Yards and come out the colour of tea, laced over a quilted shirt at the shoulder and at the wrist. The hide is stiff, and it turns the edge of a spear-head and rings under a mallet."
+    },
+    {
+      "card": "armor",
+      "id": "monitor-hide-wading-leggings",
+      "name": "Monitor-Hide Wading Leggings",
+      "floor": 73,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 790,
+      "encumbrance": 4,
+      "durability": 395,
+      "buy_price": 900000,
+      "sell_price": 300000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "senumdi-armorer"
+        }
+      ],
+      "flavor": "Leggings of water-monitor hide tanned in the bark of the Creek Mangrove, laced up the outside of the leg and cut high at the knee so that a boot can go into thigh-deep mud and come out of it. The tea-coloured hide does not stiffen with the wet, and the seams are waxed with creek wax."
+    }
+  ]
+}

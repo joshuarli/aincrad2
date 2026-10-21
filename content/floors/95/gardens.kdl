@@ -1,0 +1,45 @@
+pack "world"
+
+plot "The Pit Frames" {
+    location "The Stove-House"
+    commons #true
+    area 2
+    soil "loam"
+}
+
+item "Sash Cucumber Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 60
+    sell-price 15
+}
+
+item "Forcing Rhubarb Root" {
+    rarity "common"
+    kind "seed"
+    buy-price 60
+    sell-price 15
+}
+
+crop "Sash Cucumber" {
+    seed "Sash Cucumber Seed"
+    days 65
+    yield 4
+    season "spring" yield=800
+    season "summer" yield=1000
+    thirst 5
+    blight 4
+}
+
+crop "Forcing Rhubarb" {
+    seed "Forcing Rhubarb Root"
+    days 80
+    yield 4
+    season "spring" yield=1000
+    season "summer" yield=1000
+    season "autumn" yield=1000
+    season "winter" yield=1000
+    hardy #true
+    thirst 3
+    blight 2
+}

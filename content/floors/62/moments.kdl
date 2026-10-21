@@ -1,0 +1,189 @@
+pack "world"
+
+moment "The comb across the valley" {
+    title "The comb across the valley"
+    describe "The arcade throws the low light back as a comb, a row of arch shapes laid across the flat floor of the valley between the pipe-lane and the far wall, and the comb moves through the morning like a slow hand while the vent towers along the lane stand in it one after another."
+    location "Plumber's Valley"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 16
+    days 0 65535
+    notice 420
+    weather "clear"
+}
+
+moment "Gauges in the silt" {
+    title "Gauges in the silt"
+    describe "At the south end of the Fields, where the ground falls to the grating of the Basin, a handful of glass beads lies caught in the silt of the shallows, blue and white, each no bigger than a grain of millet and every one the same size. They are cold when lifted and roll in the palm without catching."
+    location "Pier Fields"
+    occasion "forage"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 18
+    days 0 65535
+    notice 400
+    keepsake "Gauge bead"
+}
+
+item "Gauge bead" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The vents take up a chord" {
+    title "The vents take up a chord"
+    describe "The wind crosses the mouths of the vent towers along the pipe-lane and each gives a note like a breath blown across the neck of a jug, low and hollow, and no two the same, until the whole valley holds one long wandering chord and the hollow spandrels of the piers hum under it."
+    location "Plumber's Valley"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 14
+    days 7 65535
+    notice 450
+    weather "wind"
+}
+
+moment "A lead man with nobody under him" {
+    title "A lead man with nobody under him"
+    describe "A lead man stands on his mark beside a pier with a plumb on a cord as long as a rope-walk, the bob hanging a hand above the grit with nobody under it. He does not turn, and the cord does not sway, and the grit below the bob has a ring pressed into it where the bob has come down before."
+    location "Pier Fields"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 18
+    days 0 65535
+    notice 400
+}
+
+moment "The taps going away" {
+    title "The taps going away"
+    describe "In the dark a tap comes along the arcade, one ring on stone and a pause and another, from the north, and goes by overhead arch after arch, and the ring dies away toward the south. Between the taps the whole line is silent but for the vents, which have fallen a third."
+    location "Pier Fields"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 19 22
+    days 14 65535
+    notice 350
+}
+
+moment "The bats leave the arches" {
+    title "The bats leave the arches"
+    describe "At dusk the bats go out of the spandrels of the ramp all together, string after string, over the arches and the road and out across the plateau, so that the arcade seems to smoke along its length, and a rattle of tiny feet in the hollows stops as it empties."
+    location "The Approach"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 18 20
+    days 0 65535
+    notice 400
+}
+
+moment "The sunward face" {
+    title "The sunward face"
+    describe "A green lizard lies on the warm face of a pier as flat as a leaf, and as the sun moves it goes round the stone with it a hand at a time, keeping to the edge of the shade, while the other face of the pier sweats dew in the dark of the arch."
+    location "Pier Fields"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 15
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "The white steps" {
+    title "The white steps"
+    describe "Below a weeping joint of the pipe a terrace of sinter has grown out over the valley floor, white steps a hand high with a skin of water on each, and the thistle and the pea stand in a green band along the lip. A flake of the crust comes away as thin as a shaving and rings when it is dropped on the stone."
+    location "Plumber's Valley"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 19
+    days 21 65535
+    notice 450
+    keepsake "Sinter flake"
+}
+
+item "Sinter flake" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Hearts under the roost" {
+    title "Hearts under the roost"
+    describe "In the grey drifts of thistle under a roost, where the bats' dung lies thick at the foot of the pier, the plants have run up to a heart as thick as a fist, tight and pale at the middle and bristled at the edge, and the flies lift off the dung as a hand comes near."
+    location "Pier Fields"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 12
+    days 0 65535
+    notice 400
+}
+
+moment "Doves on the tank wall" {
+    title "Doves on the tank wall"
+    describe "Along the cracked rim of a Dry Tank the doves settle at the end of the light, a few and then a dozen, and walk the sinter lining with their heads going, calling low to the silt below where nothing answers."
+    location "Tank Range"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 20
+    days 28 65535
+    notice 350
+}
+
+moment "Cuts above a man's reach" {
+    title "Cuts above a man's reach"
+    describe "On the face of the north pier a ladder of cuts climbs in short strokes in columns, a column to a house, from the height of a knee to far above any reach, and the first column is a single cut. In the noon light the keystone at the crown shows two marks a hand apart, a broad chevron and a ring with a bar through it, weathered nearly flush with the stone."
+    location "The Last Arch"
+    occasion "vista"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 11 13
+    days 0 65535
+    notice 500
+    weather "clear"
+}
+
+moment "The north gallery breathes" {
+    title "The north gallery breathes"
+    describe "Three galleries of tufa blocks open from the door, and two are still and cold. A draught moves along the third toward the Last Arch with the smell of wet lead, lifting the grit in the floor in small ridges, and the live pipe lies in the floor beside the lead sluice with the cold of the water shivering up through it."
+    location "Sluice Gallery"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 0 23
+    days 0 65535
+    notice 400
+}
+
+moment "Ridges of the draught" {
+    title "Ridges of the draught"
+    describe "The dry silt of the settling chambers lies knee deep and ridged all one way by the draught, rippled like a shore, and a lead pipe let into the floor shows green-white with its bloom for the length of the chamber and goes through the one door and under no other."
+    location "Silt Chambers"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 0 23
+    days 0 65535
+    notice 400
+}
+
+moment "White on every flight" {
+    title "White on every flight"
+    describe "The crust of salt on the wall of the stair thickens as the flights climb, until the steps are white and the rail furred like frost, and a finger put to it tastes sharp. On the last landings shallow pools stand in the worn hollows rimmed white, with beads and shards of glass on the steps and the black ribs of a skiff above them."
+    location "Brine Stair"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 35 65535
+    notice 450
+}

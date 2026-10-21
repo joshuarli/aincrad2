@@ -181,7 +181,7 @@ pub(super) fn condition(view: &Deliberation, content: &Content, goal: &GoalStatu
                     let Some(item) = content.items.get(usize::from(raw)) else { continue; };
                     if item.kind != ItemKind::Material { continue; }
                     compared = true;
-                    if market.value > i32::from(item.sell_price) { return false; }
+                    if i64::from(market.value) > i64::from(item.sell_price) { return false; }
                 }
             }
             compared

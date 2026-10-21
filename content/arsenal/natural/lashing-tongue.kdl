@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The lashing tongue, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A sticky tongue as long as the frog's body, thrown from a perch and snapped back.
+    family "lashing-tongue" {
+        ability "tongue-tap"
+    }
+
+    // The tongue thrown out and snapped back across the nearest fighter's hands.
+    ability "tongue-tap" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 channel="blunt"
+    }
+}
+
+text {
+    term "family" "lashing-tongue" "lashing tongue"
+    term "ability" "tongue-tap" "tongue tap"
+    verbs "lashing-tongue" family="lashing-tongue" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "tapped" "slapped" "flicked"
+        tier 2 "tapped" "slapped" "flicked"
+        tier 3 "tapped" "slapped" "flicked"
+        finisher "struck down" "felled"
+    }
+}

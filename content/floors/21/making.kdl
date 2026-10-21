@@ -1,0 +1,77 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 21 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "pitch-lint-bandage" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Pitch-Lint Bandage" qty=2
+    difficulty 375
+    minutes 50
+    ingredient-of "greens" 1
+    fuel "wood" 3
+    fuel "fibre" 4
+}
+
+recipe "cowberry-sap-cordial" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Cowberry Sap Cordial" qty=2
+    difficulty 410
+    minutes 90
+    ingredient-of "fruit" 1
+    ingredient-of "sweet" 1
+    fuel "wood" 1
+}
+
+recipe "pollen-vinegar-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Pollen Vinegar Antidote" qty=2
+    difficulty 440
+    minutes 65
+    ingredient "Vinegar" 1
+    ingredient-of "fruit" 1
+    fuel "wood" 1
+}
+
+recipe "pollen-dust-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Pollen Dust Tonic" qty=2
+    difficulty 480
+    minutes 70
+    ingredient-of "sweet" 1
+    ingredient-of "spice" 1
+    fuel "wood" 1
+}
+
+recipe "kiln-tar-flask" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Kiln Tar Flask" qty=2
+    difficulty 400
+    minutes 55
+    fuel "wood" 4
+    part "pot" 1
+}
+
+recipe "bark-smoke-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Bark Smoke Pot" qty=2
+    difficulty 385
+    minutes 40
+    ingredient-of "greens" 1
+    fuel "fibre" 4
+    part "pot" 1
+}
+

@@ -1,0 +1,190 @@
+pack "world"
+
+floor-life "47" {
+    weather "clear" 430
+    weather "wind" 210
+    weather "fog" 170
+    weather "overcast" 110
+    weather "rain" 80
+    weather-note "The weather is the day wind and the dawn draught: in the dry months fog comes up the flank before first light and lies on the Lip until the sun is a hand high, the wind blows in from the rim all day and turns outward at dawn, and the rain, which falls in winter only, comes in steady grey days out of the west and stops all at once, leaving the sand dark for an hour and the glass mats full."
+    scarce "wood"
+    tempering-key "Pool Pitcher's Lid Hinge"
+    tempering-key "Mother Nepent's Vine"
+    tempering-key "Sword Mantis's Guard Limb"
+}
+
+location "Floria" {
+    kind "town"
+    safe #true
+    level-min 54
+    level-max 54
+    inn-price 10447
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1080 1200
+    tavern-session 1200 1380
+}
+
+location "Copperbed" {
+    kind "village"
+    safe #true
+    level-min 54
+    level-max 54
+    inn-price 10447
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1260
+}
+
+edge "floor-47-stair" {
+    from "The Chamber"
+    to "Floria"
+    minutes 12
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-47-hill-road" {
+    from "Floria"
+    to "Copperbed"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+town "Floria" {
+    tavern "The Vat House"
+    describe "A long low room built round the oldest dye vat of Vat Row, with the vat itself left standing under the roof-hole as a table-high ring of stained brick, and every stool and wall around it dyed a different colour by the spill of a hundred years, so that a stranger is told where each man works by the cuffs he sits down in."
+    house-dish "Sandbulb and Thistle"
+    house-drink "Night Cordial"
+    kitchen-fee 9
+    market-day 2
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+    grocer-lacks "Eggs"
+}
+
+town "Copperbed" {
+    tavern "The Pay Table"
+    describe "A shed of cane and clay at the foot of the smelting yard, with the diggers' pay table run down the middle of it, a plank on trestles scarred by the weights of three shifts of copper cake, and the bell on the wall over it that is rung at the end of every shift and does not need to be rung again to bring the room in."
+    house-dish "Sun Daisy Fritters"
+    house-drink "Petal Wine"
+    kitchen-fee 9
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+    grocer-lacks "Eggs"
+}
+
+vendor "floria-tavern" {
+    location "Floria"
+    smith #false
+    stock "Night Cordial" price=3140
+}
+
+vendor "floria-grocer" {
+    location "Floria"
+    smith #false
+    stock "Flour" price=52
+    stock "Salt" price=130
+    stock "Bison Tallow" price=320
+    stock "Lindarth Cress" price=140
+    stock "Sandbulb Corms" price=5
+    stock "Sun Daisy Seed" price=5
+    stock "Night Stock Seed" price=5
+    stock "Glass Leaf Cuttings" price=5
+}
+
+vendor "floria-smith" {
+    location "Floria"
+    smith #true
+}
+
+vendor "floria-armorer" {
+    location "Floria"
+    smith #false
+}
+
+vendor "floria-general" {
+    location "Floria"
+    smith #false
+    stock "Orange Thistle Draught" price=31341
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Drowned Mayfly Bait" price=940
+    stock "Cane and Copper" price=29270
+    stock "Copper and Steel" price=41790
+    stock "Vat and Cord" price=29270
+    stock "The Vat House Board" price=25040
+    stock "Still and Cellar" price=29270
+    stock "Landing, Gutter and Bower" price=16750
+}
+
+vendor "floria-apothecary" {
+    location "Floria"
+    smith #false
+}
+
+vendor "copperbed-tavern" {
+    location "Copperbed"
+    smith #false
+    stock "Petal Wine" price=2410
+}
+
+vendor "copperbed-grocer" {
+    location "Copperbed"
+    smith #false
+    stock "Flour" price=56
+    stock "Salt" price=138
+    stock "Bison Tallow" price=328
+    stock "Sandbulb Corms" price=5
+    stock "Sun Daisy Seed" price=5
+}
+
+vista "The Lip at First Light" {
+    location "The Meadow Lip"
+    describe "From the long bench of slag blocks, with the kerb of black slag at the knee and the drop an arm's length past the seed heads, the sun comes up out of the cloud level with the seat. Three miles inland a brown haze stands over the Pool like the smoke of a fire, and below the thinning fog the red rim of the floor beneath shows, and ring under ring of lower floors going down into their own shadow."
+    best-at "dawn"
+}
+
+vista "The Bowers at Red Dusk" {
+    location "The Bowers"
+    describe "In the long red dusk under the roof the grey stalks stand about the green-brown water like the pillars of a hall, their dry cups black against the underside of the floor above. Every daisy in the dim leans outward toward the rim, the whole meadow turned one way like a crowd facing a door, and the thin shimmer of the flies is the only sound."
+    best-at "dusk"
+}
+
+errand "carrion-for-the-rotyard" {
+    title "Carrion for the Rotyard"
+    giver "Floria"
+    summary "The yard where the corpse bloom is distilled pays for carrion petals by the five and carpels by the three, in coin and in the seal off a flask of the first still-run."
+    needs "Carrion Petal" 5
+    needs "Corpse Bloom Carpel" 3
+    reward-key "Rotyard Flask Seal"
+    reward-col 17700
+}
+
+errand "spurs-for-the-cane-cutters" {
+    title "Spurs for the Cane Cutters"
+    giver "Copperbed"
+    summary "The foreman of the west-bank cutters buys what the mantises and the bees leave on the cane, mantis spurs by the four and bee mandibles by the four, and pays in coin and in the book the cutters pass from hand to hand."
+    needs "Mantis Blade Spur" 4
+    needs "Violet Bee Mandible" 4
+    reward-book "The Cutters' Rod"
+    reward-col 16900
+}
+
+errand "wings-for-the-pressers" {
+    title "Wings for the Pressers"
+    giver "Floria"
+    summary "The stall that frames the market street's flowers pays for orange wasp wings by the five and bat wing-skins by the four, in coin and in a comb of Brightwax honey that came up three stairs from the floor of the combs."
+    needs "Orange Wasp Wing" 5
+    needs "Bloom Bat Wing-Skin" 4
+    reward-ingredient "Brightwax Honey"
+    reward-col 15900
+}

@@ -1,0 +1,210 @@
+pack "world"
+
+floor-life "27" {
+    weather "clear" 360
+    weather "wind" 200
+    weather "overcast" 150
+    weather "rain" 140
+    weather "fog" 90
+    weather "heat" 60
+    weather-note "Indoors there is no weather but the draught, which turns with the day and runs in at the Face and out at the Seams; on the Crown the Drip comes down south of the cones as a fine cold rain with no wind in it, and on the evening of the airing every room is as bright as the sill."
+    scarce "wood"
+    tempering-key "Doorstone's Stone-Grey Plate"
+    tempering-key "Sootwick's Snuffing Pole"
+    tempering-key "Door Kobold's Lever"
+}
+
+location "Ronbaru" {
+    kind "town"
+    safe #true
+    level-min 30
+    level-max 30
+    inn-price 3937
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Shutdoor" {
+    kind "village"
+    safe #true
+    level-min 30
+    level-max 30
+    inn-price 3937
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1320
+}
+
+edge "floor-27-stair" {
+    from "The Broken Roof"
+    to "Ronbaru"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-27-first-cleft-road" {
+    from "Ronbaru"
+    to "Shutdoor"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+town "Ronbaru" {
+    tavern "The Oil Store"
+    describe "A round room that was the town's oil cellar, with the rack of jars still along the wall and one drum of uncut tuff for a table; the lamp in the niche by the door is lit at first light and never snuffed, and a stranger finds the room by it."
+    house-dish "Ash-Pot Squab"
+    house-drink "Dark Terebinth"
+    kitchen-fee 9
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+}
+
+town "Shutdoor" {
+    tavern "The Noon Coin"
+    describe "A cellar room under a light-well, where at noon a round coin of daylight lies on the table and moves a hand's breadth while the dishes are cleared; the other hours the room is lit by one lamp on the pin hook by the stone, which is never rolled."
+    house-dish "Loft Cap in Squab Fat"
+    house-drink "Noon Coin Must"
+    kitchen-fee 9
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+}
+
+vista "The Pigeon Gallery" {
+    location "The Face"
+    describe "The highest gallery cut in the Face is a long room open along its whole outer side, with a ledge in front of the opening polished by sitting and nothing to shut it, and no groove in its floor. From the ledge the cloud lies below and the castle's flank goes down in tiers, and when a person turns, the arches frame the Crown, the cones and the three Clefts as three dark slits in the rock. At midday the warm air comes up the Face in a column and every dove that is out rides it in a ring of wings fifty paces across, leaving it one by one at the lip to drop to its hole."
+    best-at "noon"
+}
+
+vista "The Coin of Noon" {
+    location "The Long Stair"
+    describe "At the foot of a light-well in the Middle Rooms the sun lets down a round coin of daylight onto the dished floor for the length of one hour at noon. It crosses a stair-street from wall to wall, lights the dust in the air to gold, and leaves a lamp-lit corridor beside it looking brown."
+    best-at "noon"
+}
+
+errand "wicks-for-the-oil-store" {
+    title "Wicks for the Oil Store"
+    giver "Ronbaru"
+    summary "The lamp in the niche by the Oil Store's door has been lit at first light since the cellar was an oil cellar and has not been snuffed, and a wick of door-silk is burnt to the pot in a month. The keeper pays for the old wick cloth of the lamp-lighters' stores below, and for the shards of the kobolds' broken lamps, whose clay she grinds into the pot she is setting in the niche."
+    needs "Wick Cloth" 6
+    needs "Lamp Shard" 3
+    reward-key "Oil Store Tally"
+    reward-col 7600
+}
+
+errand "levers-for-the-landing" {
+    title "Levers for the Landing"
+    giver "Ronbaru"
+    summary "The levers at the Landing wear in their holes before the stones do, and the town's lever-smith has no hard wood to cut a new pin from. He pays for the apricot door pins the kobolds take off the stones of the Lower City and for the splinters of the door bars they break, which he glues back into pins."
+    needs "Door Pin" 3
+    needs "Bar Splinter" 4
+    reward-book "The Stone in the Frame"
+    reward-col 7600
+}
+
+errand "hides-for-the-cap-cellars" {
+    title "Hides for the Cap Cellars"
+    giver "Shutdoor"
+    summary "The cap cellars of Shutdoor are bedded in dung and straw over a floor of tuff, and the hides that cover the beds in the thaw wear out in a season. The households pay for the rings of a worm's hide and for the hides of the diggers' holes, which keep the damp out of the straw, and give in return a jar of the eggs they pickle in the cellar."
+    needs "Worm Ring" 5
+    needs "Digger Hide" 4
+    reward-ingredient "Pickled Dove Egg"
+    reward-col 6900
+}
+
+vendor "ronbaru-tavern" {
+    location "Ronbaru"
+    smith #false
+    stock "Small Beer" price=6
+    stock "Table Wine" price=58
+    stock "Dark Terebinth" price=680
+}
+
+vendor "ronbaru-grocer" {
+    location "Ronbaru"
+    smith #false
+    stock "Flour" price=18
+    stock "Salt" price=22
+    stock "Cooking Oil" price=19
+    stock "Vinegar" price=9
+    stock "Leaven" price=7
+    stock "Black Pepper" price=17
+    stock "Loft Squab" price=1100
+    stock "Squab Fat" price=170
+    stock "Dried Apricot" price=1020
+    stock "Grape Must" price=660
+    stock "Lentil Seed" price=5
+    stock "Cucumber Seed" price=4
+    stock "Grape Cuttings" price=8
+    stock "Apricot Grafts" price=9
+    stock "Cap Spawn" price=6
+}
+
+vendor "ronbaru-smith" {
+    location "Ronbaru"
+    smith #true
+}
+
+vendor "ronbaru-armorer" {
+    location "Ronbaru"
+    smith #false
+}
+
+vendor "ronbaru-general" {
+    location "Ronbaru"
+    smith #false
+    stock "Terebinth Draught" price=11811
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "ronbaru-apothecary" {
+    location "Ronbaru"
+    smith #false
+}
+
+vendor "shutdoor-tavern" {
+    location "Shutdoor"
+    smith #false
+    stock "Small Beer" price=6
+    stock "Table Wine" price=60
+    stock "Noon Coin Must" price=1270
+}
+
+vendor "shutdoor-grocer" {
+    location "Shutdoor"
+    smith #false
+    stock "Flour" price=19
+    stock "Salt" price=23
+    stock "Cooking Oil" price=20
+    stock "Vinegar" price=9
+    stock "Leaven" price=7
+    stock "Black Pepper" price=18
+    stock "Squab Fat" price=175
+    stock "Dried Apricot" price=1050
+    stock "Grape Must" price=640
+    stock "Sour Goat Milk" price=250
+    stock "Lentil Seed" price=5
+    stock "Cucumber Seed" price=4
+    stock "Grape Cuttings" price=8
+    stock "Apricot Grafts" price=9
+    stock "Cap Spawn" price=6
+}
+
+shelf "ronbaru-general" {
+    stock "Crumb Bait" price=470
+    stock "Hard Steel by the Stair" price=15748
+    stock "Down and Terebinth Bark" price=11024
+    stock "The Oil Store Table" price=9449
+    stock "Must and Berry" price=11024
+    stock "The Three Cisterns" price=6299
+}

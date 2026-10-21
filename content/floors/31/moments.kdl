@@ -1,0 +1,338 @@
+pack "world"
+
+moment "Ten threads at the sill" {
+    title "Ten threads at the sill"
+    describe "At first light on the lower fans the channels go over the notches of the sill one thread each, a row of grey cords wind-frayed to spray, and in the break of cloud below them the white of the lake with the spray freezing where it lands. The threads can be counted at this hour because the rivers are lowest."
+    location "Gravel Fans"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 8
+    days 0 65535
+    notice 450
+}
+
+moment "Rafts of green on the water" {
+    title "Rafts of green on the water"
+    describe "Clumps of moss a pace across ride down the braids on the grey water, wet, cold and still growing, with now and then a frog or a fern aboard. They came over the rim of the floor above with the threads, and every ferryman keeps one in the boat to kneel on."
+    location "The Braids"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 16
+    days 14 65535
+    notice 450
+    keepsake "Kneeler tuft"
+}
+
+item "Kneeler tuft" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The willows leaving" {
+    title "The willows leaving"
+    describe "In one week of spring the felt willow flowers, grey-yellow and loose, and the wind that sets down the plain takes the flower off the thicket by the armful and carries it over the sill into the cloud. Catkins lie in drifts on the lower fans where the wind has dropped them short."
+    location "Gravel Fans"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 10 15
+    days 28 65535
+    notice 450
+    weather "wind"
+    keepsake "Willow catkin"
+}
+
+item "Willow catkin" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The grey mat opens" {
+    title "The grey mat opens"
+    describe "On a bar of clean new gravel that no silt has settled on, a flat grey mat of leaves like a hand laid down sends up one stalk with a single wide flower of six petals, the red of cut redpeel. The mat is gone when the willow comes, and nobody here has a name for it."
+    location "The Flats"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 15
+    days 42 65535
+    notice 500
+    weather "clear"
+    keepsake "Pressed mat flower"
+}
+
+item "Pressed mat flower" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Mist lifting in rags" {
+    title "Mist lifting in rags"
+    describe "Mist lies on the channels at first light and lifts off them in rags between the stems, so that a person in the thicket sees the next stem and the water between and then the next bar standing up out of the white, and then none of it again."
+    location "The Thicket"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 7 10
+    days 0 65535
+    notice 350
+    weather "fog"
+}
+
+moment "The grumble under the water" {
+    title "The grumble under the water"
+    describe "After dark the bedload of the channels is a dry grumble a long way under the noise of the water, loudest when the rise is on, and the bar a person sits on shifts a finger's breadth in the hour. Farbank sleeps by it and listens for it to change."
+    location "The Braids"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 20 23
+    days 14 65535
+    notice 350
+}
+
+moment "A bed that has stopped" {
+    title "A bed that has stopped"
+    describe "A channel that was full last week lies with its gravel drying in the sun, quiet where it grumbled, and the dun-coloured stones are dry on top and wet an inch down. A bed that has stopped grumbling has stopped carrying, and the river has left it."
+    location "The Flats"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 12
+    days 28 65535
+    notice 350
+}
+
+moment "The grey roof over the grove" {
+    title "The grey roof over the grove"
+    describe "Under the grey underside of the floor above the mist keeps the sun off the Old Willows until noon, and the light in the grove is the colour of the trunks. Nothing in it moves but the mist."
+    location "Old Willows"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 12
+    days 42 65535
+    notice 350
+    weather "overcast"
+}
+
+moment "The line goes over" {
+    title "The line goes over"
+    describe "At first light two of a crew paddle the coil of willow-bast rope across the channel in a bowl-boat while a third pays it out from the near stake, and the far stake is driven into a bar that was somewhere else yesterday. The rope comes up out of the water thumb-thick, and the first wader to take it hauls it taut before the others follow."
+    location "The Braids"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 16
+    days 0 65535
+    notice 400
+    keepsake "Bast knot"
+}
+
+item "Bast knot" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The stake set in its hole" {
+    title "The stake set in its hole"
+    describe "Before any boat leaves the shelf a stake the water has taken is driven again into the same hole in the cemented gravel of the Old Bar. The head is rounded off and a groove is worn round it at the height of a hand, through the bark into the heartwood, and the six stand in a line six paces apart."
+    location "Old Willows"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 9
+    days 14 65535
+    notice 400
+    keepsake "Groove shaving"
+}
+
+item "Groove shaving" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Up the stair in the wet" {
+    title "Up the stair in the wet"
+    describe "The Wrack Stair in the wet is the bed of a river, and the climb goes up the steps against it with a hand on the wall and the water to the shin at every landing, the drift lodged in the corners above the line."
+    location "Back Channel"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 0 23
+    days 28 65535
+    notice 400
+    weather "rain"
+}
+
+moment "A pole into new gravel" {
+    title "A pole into new gravel"
+    describe "A person walking the new gravel after a high water sounds ahead with a willow pole at every step, and where the pole goes in to the waist the flat is marked as silt and where it rings the walker goes over dry-shod."
+    location "The Flats"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 42 65535
+    notice 400
+}
+
+moment "Otters at the slide" {
+    title "Otters at the slide"
+    describe "A bar otter climbs a silt bank on its belly and slides down it into the pool, over and over, with a second behind it, until the bank is polished like glass and the water at its foot is churned brown."
+    location "The Flats"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 10 15
+    days 0 65535
+    notice 400
+}
+
+moment "Geese coming down on the flats" {
+    title "Geese coming down on the flats"
+    describe "In autumn a skein of channel geese comes down in the first light onto the sedge of the flats, talking all the way, and spreads out grazing as the low sun comes in over the open rim."
+    location "The Flats"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 9
+    days 14 65535
+    notice 400
+    weather "clear"
+}
+
+moment "A boat over every door" {
+    title "A boat over every door"
+    describe "Every house on the shelf has the family's boat turned up on a rack over the door, hull to the sky, and in the hour before the first crossing the boats come down one by one on the shoulders of four, so that the lanes between the houses are empty of everything but keels walking."
+    location "Farbank"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 17
+    days 28 65535
+    notice 400
+}
+
+moment "The frog on the moss" {
+    title "The frog on the moss"
+    describe "On the wall of the Weir Steps a small frog the colour of the moss sits in a cushion beside the falling water with its throat going, and does not move for a hand held under it."
+    location "Weir Steps"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 0 23
+    days 42 65535
+    notice 400
+}
+
+moment "Redpeel in the open sun" {
+    title "Redpeel in the open sun"
+    describe "On the apron the logs of redpeel dry in the one sun the floor gets, stacked on their bars in rows, and tick as the heat takes the water out of them. The smell of resin is across the whole camp."
+    location "Overbar"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 16
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "A chop of the hand-axe" {
+    title "A chop of the hand-axe"
+    describe "A salvager marks a log with one chop of the hand-axe in the shape of the family's sign, and the next to come to it sees the mark and goes on to the next log. A log with two marks is split."
+    location "Overbar"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 14 65535
+    notice 400
+}
+
+moment "Strips dried till they ring" {
+    title "Strips dried till they ring"
+    describe "On the racks of the Fish Bars the whitefish are cured in strips in the wind, and a strip is turned and flicked with a fingernail until it rings like a bit of wood, and then taken in."
+    location "Farbank"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 28 65535
+    notice 400
+    weather "wind"
+}
+
+moment "A kneeler in every seam" {
+    title "A kneeler in every seam"
+    describe "A punt is planked in redpeel, and as each plank is laid a kneeler of live moss is pressed into the seam and the tar poured over it, so that the boat is tight and green inside the black."
+    location "Farbank"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 16
+    days 42 65535
+    notice 400
+}
+
+moment "Grayling baked in clay" {
+    title "Grayling baked in clay"
+    describe "On a hot bar at the end of the day a crew breaks the baked clay off the grayling with the back of an axe, and the skin comes away with it, and the steam smells of sorrel and river clay."
+    location "The Braids"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 16 20
+    days 0 65535
+    notice 400
+}
+
+moment "Cranberries under the willow" {
+    title "Cranberries under the willow"
+    describe "On the low gravel under the willow in autumn the cranberries hang red and hard on their creeping stems, and the first of them picked is eaten there, sour enough to close the eyes."
+    location "The Thicket"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 16
+    days 14 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Bar root, boiled and mashed" {
+    title "Bar root, boiled and mashed"
+    describe "In the spring the root of the wild pea is dug on the new bars with a stick, scrubbed in the channel and boiled, and mashed in the pot with a spoon of oil and salt, sweet and warm."
+    location "Gravel Fans"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 18
+    days 28 65535
+    notice 400
+}
+
+moment "A cup stood to the last crew" {
+    title "A cup stood to the last crew"
+    describe "The crew that comes in last before the afternoon water is stood a cup of tea by the rest of the Last Fare, who make room for them on the bench by the trough."
+    location "Farbank"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 20
+    days 42 65535
+    notice 400
+}

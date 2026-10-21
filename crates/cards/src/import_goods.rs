@@ -139,8 +139,10 @@ impl<'a> Goods<'a, '_> {
             How::Forage | How::Find => self.life.have.zones.iter().find(|zone| zone.id == id).map(|zone| zone.name.clone()),
             How::Shop => self.life.have.shops.iter().find(|shop| shop.id == id).map(|shop| shop.name.clone()),
             How::Fish => self.life.cards().find_map(|card| match card { Card::Water(water) if water.id == id => Some(water.name.clone()), _ => None }),
+            How::Game => self.life.have.games.iter().find(|game| game.id == id).map(|game| game.name.clone()),
             // A chest and an errand are known to the world by their ids.
             How::Quest | How::Chest => Some(id.to_owned()),
+            How::Garden => Some(id.to_owned()),
         }.unwrap_or_else(|| { self.notes.push(format!("{by}: its source `{id}` is nothing the pack or the tree has; written as it is")); id.to_owned() }));
         match id { Some(id) => { let _ = writeln!(out, "    from how={:?} id={id:?}", source.how.name()); } None => { let _ = writeln!(out, "    from how={:?}", source.how.name()); } }
     }
@@ -177,7 +179,7 @@ impl<'a> Goods<'a, '_> {
             let _ = write!(out, "    catch {:?} weight={} min-proficiency={}", self.named(&[Kind::Fish], &entry.fish, &by), entry.weight, entry.min_proficiency);
             if let Some((from, to)) = entry.hours { let _ = write!(out, " from-hour={from} to-hour={to}"); }
             if let Some(weather) = &entry.weather { let _ = write!(out, " weather={weather:?}"); }
-            if let Some(bait) = &entry.bait { let _ = write!(out, " bait={:?}", self.named(&[Kind::Ingredient], bait, &by)); }
+            if let Some(bait) = &entry.bait { let _ = write!(out, " bait={:?}", self.named(&[Kind::Ingredient, Kind::Material], bait, &by)); }
             out.push('\n');
         }
         close(out);
@@ -422,6 +424,7 @@ impl<'a> Goods<'a, '_> {
         if let Some(book) = &card.loot.book { let name = self.named(&[Kind::Book], book, &by); word(out, "book", &name); }
         if let Some(key) = &card.loot.key { let name = self.named(&[Kind::Key], key, &by); word(out, "key", &name); }
         if let Some(gear) = &card.loot.gear { let name = self.named(&[Kind::Gear], gear, &by); word(out, "gear", &name); }
+        for item in &card.loot.items { let name = self.named(&[Kind::Material], &item.id, &by); let _ = writeln!(out, "    item {name:?} {}", item.qty); }
         number(out, "col", card.loot.col);
         close(out);
     }
@@ -640,7 +643,7 @@ pub(crate) fn import(life: &Life<'_>, files: &mut Vec<Written>, notes: &mut Vec<
 }
 
 #[cfg(test)]
-mod armor_slot_tests {
+mod tests {
     use super::*;
 
     #[test]
@@ -654,5 +657,18 @@ mod armor_slot_tests {
             goods.armor(&card,&armor,&mut draft);expected.push((card.name,world_slot));
         }
         crate::import::tests::check_imported_armor_slots("life-armor-slots",draft.file("unused.kdl".into(),"Imported armor").unwrap(),&expected);
+    }
+
+    #[test]
+    fn game_and_garden_origins_write_their_compiler_forms() {
+        let mut have=crate::cards::Inventory::default();
+        have.games.push(crate::cards::GameAnimal {id:"field-hare".into(),name:"Field Hare".into()});
+        let life=Life {parts:&[],have:&have};
+        let mut notes=Vec::new();let mut goods=Goods {life:&life,cards:Vec::new(),written:BTreeSet::new(),notes:&mut notes};
+        let mut game=String::new();goods.from(&mut game,&Source {how:How::Game,id:Some("field-hare".into())},"test-meat");
+        assert_eq!(game,"    from how=\"game\" id=\"Field Hare\"\n");
+        let mut garden=String::new();goods.from(&mut garden,&Source {how:How::Garden,id:None},"test-crop");
+        assert_eq!(garden,"    from how=\"garden\"\n");
+        assert!(notes.is_empty());
     }
 }

@@ -1,0 +1,332 @@
+pack "world"
+
+moment "Bark going over the lip" {
+    title "Bark going over the lip"
+    describe "At dusk, as the floor cools, the air slides outward across the last kiln and carries the loose bark of its floor with it: one curl lifts, white outside and brown within, then dozens, and they sail off against the cloud and fall a very long way without a sound."
+    location "Kilnside"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 16 20
+    days 0 65535
+    notice 450
+    keepsake "Sooted bark curl"
+}
+
+item "Sooted bark curl" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Yellow in the lee of the dam" {
+    title "Yellow in the lee of the dam"
+    describe "The pond is yellow from edge to edge with a dust that was not on it at the last light, banked like sulphur in the lee of the dam and curling and cracking at the edge as it dries. A hand drawn through it comes out gold to the wrist and leaves a clean wake behind."
+    location "Third Dam"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 12 18
+    days 14 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Rings over the drowned wood" {
+    title "Rings over the drowned wood"
+    describe "The drip from the roof strikes the pond in a dozen places, and each ring widens over the bare wood standing upside down in the water and breaks it in turn, trunk after trunk, until the rings run into one another and the wood is whole again."
+    location "The Held Water"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 11
+    days 28 65535
+    notice 450
+}
+
+moment "A flower on the lodge roof" {
+    title "A flower on the lodge roof"
+    describe "On the roof of a lodge with beavers in it the snow has melted in a ring, and in the ring stands a small white-green flower on a hand-high stem, six petals open, in the last cold weeks before the sap runs. It smells of wet hay, and nobody on the floor has a name for it."
+    location "The Held Water"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 14
+    days 42 65535
+    notice 450
+    keepsake "Pressed lodge flower"
+}
+
+item "Pressed lodge flower" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The leaves hush" {
+    title "The leaves hush"
+    describe "The birch leaves, small and stiff on long thin stalks, turn in air too light to feel, and a stand of them makes one dry unbroken hush like rain that does not arrive. Under it the ground is quiet, and a voice sounds like a voice in a room."
+    location "Kilnside"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 17
+    days 0 65535
+    notice 350
+}
+
+moment "The Chain heard from the meadow" {
+    title "The Chain heard from the meadow"
+    describe "When the wind stops at dusk the whole Chain can be heard from the sedge: water going over the first dam and over the third, a low note and a higher one, sounding together a long walk apart. A beaver slaps somewhere and the two notes go on under it."
+    location "Flood Meadow"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 18 21
+    days 21 65535
+    notice 350
+}
+
+moment "Coins of light" {
+    title "Coins of light"
+    describe "Under a stand of birch in leaf the ground is lit in coins that move, and a hand held out in one is dappled to the wrist. The coins slide off it and over the moss and onto a boot, and none of them stays."
+    location "Kilnside"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 10 15
+    days 35 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Seven cuts in the old birch" {
+    title "Seven cuts in the old birch"
+    describe "Seven knife cuts go through the bark of the oldest birch along the tar road, each a hand long and at the height of a seated man's shoulder, spaced about evenly round the trunk. The bark has grown round every cut in a thick black lip, and a tarred post props the hollow tree."
+    location "Seven Pits"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 17
+    days 49 65535
+    notice 350
+}
+
+moment "Poles gone by morning" {
+    title "Poles gone by morning"
+    describe "At dusk each household lays its stack of aspen poles at the pond's edge, tied in its own bast, and by morning every stack is gone into the Held Water for the beavers' winter store. A peeled end floats at the place where each one stood."
+    location "Third Dam"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 9
+    days 7 65535
+    notice 350
+}
+
+moment "The child at the first birch" {
+    title "The child at the first birch"
+    describe "Before light a child goes down the street with a knife to the nearest birch to cut a notch in a twig, holds it to the grey sky, looks, and goes back up the street without a word."
+    location "Pitchfall"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 4 7
+    days 14 65535
+    notice 350
+}
+
+moment "Minnows below the first dam" {
+    title "Minnows below the first dam"
+    describe "The Burn minnows hang in the pool below the first dam in a cloud no wider than a plate, every one facing upstream, and the cloud turns together when a shadow crosses it and comes back to the same place."
+    location "Pitchfall"
+    occasion "fish"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 10
+    days 28 65535
+    notice 350
+}
+
+moment "A year's bast" {
+    title "A year's bast"
+    describe "At the Spile House a bundle of the year's alder spiles is tied off in the year's bast and hung from a beam among all the earlier bundles, each in a different colour of bast, and the last knot is pulled by the youngest in the room."
+    location "Pitchfall"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 22
+    days 42 65535
+    notice 350
+    keepsake "Spile in the year's bast"
+}
+
+item "Spile in the year's bast" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Bilberries under the grey stems" {
+    title "Bilberries under the grey stems"
+    describe "Under the dead peeled stems the bilberry is blue-black to the knee, and the bushes wet a walker's legs with blue. The best berries are at the foot of the stems, where the grouse scratch them out of reach."
+    location "Peeled Row"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 16
+    days 14 65535
+    notice 350
+}
+
+moment "The bolete and the rolled cap" {
+    title "The bolete and the rolled cap"
+    describe "Under one birch in a wet autumn two brown caps stand a hand apart. One has pores underneath and a stem flecked with black, and the other has gills and a rim rolled under, and a forager squatting between them has to choose."
+    location "Kilnside"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 7 14
+    days 35 65535
+    notice 350
+    weather "rain"
+}
+
+moment "The stone spat" {
+    title "The stone spat"
+    describe "The bird cherry of the carr is black and bitter, and a handful eaten at the water's edge leaves a row of stones spat into the shallows, each one ringed and gone to the bottom. The stones that miss lie in the moss by the foot."
+    location "The Held Water"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 17
+    days 28 65535
+    notice 350
+    keepsake "Spat cherry stone"
+}
+
+item "Spat cherry stone" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The cask broached" {
+    title "The cask broached"
+    describe "A household's cask is broached at the Spile House and the wine comes out pale, dry and faintly sweet. Each table swears its own household's is the clean one, and tastes the others' to prove it."
+    location "Pitchfall"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 22
+    days 56 65535
+    notice 350
+}
+
+moment "The lining fitted" {
+    title "The lining fitted"
+    describe "At the Pit a burner is fitting the granite of the lining, stone against stone with no clay between, since clay slipped once and the kiln went into the water under it. Each stone is tried on three faces before it is let down."
+    location "Pitchfall"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 14 65535
+    notice 350
+}
+
+moment "The crown relaid" {
+    title "The crown relaid"
+    describe "The burners raise the crown of the dam over the beavers' work with logs and turf until it is as broad as a street, treading each course down before the next goes on. The beavers' sticks are left in it and the new work is laid over."
+    location "Third Dam"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 16
+    days 28 65535
+    notice 350
+}
+
+moment "A vent drawn" {
+    title "A vent drawn"
+    describe "The watcher of a kiln stands at the vent with a bark torch in one hand and a hook in the other, reading the colour of the smoke, and draws the plug from the low door the moment it turns. The hook goes in and out without a word being said."
+    location "Seven Pits"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 18
+    days 35 65535
+    notice 350
+}
+
+moment "A box stitched from a sheet" {
+    title "A box stitched from a sheet"
+    describe "In the peelers' shed a sheet of bark is steamed, bent into a box and stitched along its seam with a bone needle and split root, and the lid is cut to fit last, from the offcut that curled the most."
+    location "Third Dam"
+    occasion "evening"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 17 21
+    days 49 65535
+    notice 350
+    keepsake "Bark box lid"
+}
+
+item "Bark box lid" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "No blade on the dam" {
+    title "No blade on the dam"
+    describe "Nobody draws a blade on the crown of the dam. Axes ride slung and hilts stay shut, for the crown is the road, the firebreak and the beavers' work all at once, and too narrow to turn on."
+    location "Third Dam"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 19
+    days 0 65535
+    notice 450
+}
+
+moment "The fire and the pit's width" {
+    title "The fire and the pit's width"
+    describe "A line of wolves lies in the char of a pit that is still warm, and the watcher's fire burns a pit's width from them. They watch it and he watches them, and neither side moves nearer in the whole of the night."
+    location "Seven Pits"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 18 21
+    days 21 65535
+    notice 350
+}
+
+moment "The Plate struck once" {
+    title "The Plate struck once"
+    describe "The iron plate on the gallows is struck once with a stone, for a kiln that has blown on the far side of the pond, and the street turns toward the sound with its buckets before the note has died."
+    location "Pitchfall"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 9 17
+    days 7 65535
+    notice 350
+}
+
+moment "A ford waded in the thaw" {
+    title "A ford waded in the thaw"
+    describe "A party crosses Bitten Ford in the thaw roped at the waist, with one of them watching the sedge for a line parting against the current, and nobody speaks until the last of them is on the corduroy again."
+    location "Flood Meadow"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 9 17
+    days 35 65535
+    notice 350
+}

@@ -1,0 +1,75 @@
+pack "world"
+
+plot "The Seasoner's House" {
+    dwelling "The Seasoner's House"
+    area 4
+    soil "stony"
+}
+
+plot "The Slipped Clay House" {
+    dwelling "The Slipped Clay House"
+    area 3
+    soil "clay"
+}
+
+plot "Pitchfall allotment 1" {
+    location "Pitchfall"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Pitchfall allotment 2" {
+    location "Pitchfall"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Pitchfall allotment 3" {
+    location "Pitchfall"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+plot "Third Dam allotment 1" {
+    location "Third Dam"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Third Dam allotment 2" {
+    location "Third Dam"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+plot "Third Dam allotment 3" {
+    location "Third Dam"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+item "Cowberry Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 8
+    sell-price 1
+}
+
+crop "Knoll Cowberry" {
+    seed "Cowberry Cuttings"
+    days 80
+    yield 3
+    season "summer" yield=600
+    season "autumn" yield=1000
+    season "winter" yield=500
+    hardy #true
+    thirst 3
+    blight 6
+    stray "Knoll Mezereon" chance=120
+}

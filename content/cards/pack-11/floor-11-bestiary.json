@@ -1,0 +1,3308 @@
+{
+  "part": "floor-11-bestiary",
+  "cards": [
+    {
+      "card": "move",
+      "id": "down-ewe-file-bunt",
+      "name": "file bunt",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1350,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "down-ewe-head-dipping",
+          "looks_like": "the ewe's head dipping to the height of a knee",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "down-ewe-file-closing",
+          "looks_like": "the ewes behind her closing up shoulder to tail",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bunted",
+        "butted",
+        "shouldered"
+      ],
+      "description": "The front ewe drops her head to the level of a knee and runs it into the nearest fighter, and the ewe behind her is already through the gap she made."
+    },
+    {
+      "card": "move",
+      "id": "down-ewe-lamb-charge",
+      "name": "lamb charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": -2,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "down-ewe-ears-flat",
+          "looks_like": "the ears laid flat and the lamb pushed in behind her legs",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "down-ewe-forefeet-planting",
+          "looks_like": "the forefeet planting for the run",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "charged",
+        "drove into",
+        "bowled over"
+      ],
+      "description": "Cut off from the file with her lamb at her heel, a ewe stops running, turns on whatever is nearest and charges it with her head down, and is not to be turned."
+    },
+    {
+      "card": "move",
+      "id": "bell-wether-bell-toll",
+      "name": "bell toll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 1,
+      "recovery": 30,
+      "stamina": 6,
+      "cooldown": 420,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "summon",
+          "monster": "down-ewe",
+          "count": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bell-wether-head-thrown-up",
+          "looks_like": "the wether's head thrown up and back",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "bell-wether-clapper-swinging",
+          "looks_like": "the iron clapper swinging out against the bell's lip",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tolled",
+        "rang",
+        "clanged"
+      ],
+      "description": "He throws his head up and back, the iron bell swings out on its strap and speaks across the downs, and ewes that were grazing the next slope come in at a run."
+    },
+    {
+      "card": "move",
+      "id": "bell-wether-horn-set",
+      "name": "horn set",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bell-wether-shoulders-squaring",
+          "looks_like": "the wether's shoulders squaring to the nearest fighter",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "bell-wether-horns-dropping",
+          "looks_like": "the horns dropping to the height of a belt",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hooked",
+        "set into",
+        "drove at"
+      ],
+      "description": "He drops his horns and takes one step into the nearest fighter, a hook with all the weight of his shoulders behind it."
+    },
+    {
+      "card": "move",
+      "id": "chalk-ram-straight-run",
+      "name": "straight run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2900,
+      "accuracy": -6,
+      "startup": 28,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "chalk-ram-forefoot-scraping",
+          "looks_like": "the forefoot scraping the turf",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "chalk-ram-head-dropping",
+          "looks_like": "the head dropping between the forelegs",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "chalk-ram-eyes-on-one",
+          "looks_like": "both eyes fixed on one fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran down",
+        "drove through",
+        "bowled over"
+      ],
+      "description": "He scrapes once and runs straight at one fighter, as a ram runs at a gate, and does not turn for anything in the way; if nothing stops him he has to stand and get his breath afterwards."
+    },
+    {
+      "card": "move",
+      "id": "chalk-ram-poll-crack",
+      "name": "poll crack",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "chalk-ram-head-cocking",
+          "looks_like": "the head cocked sideways at a fighter's chest",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "chalk-ram-shoulder-turning",
+          "looks_like": "the shoulder turning in behind the head",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cracked",
+        "butted",
+        "struck"
+      ],
+      "description": "At a standstill he cocks his head and cracks the thick of his skull against whoever is nearest, a short blow with a whole ram's weight behind it."
+    },
+    {
+      "card": "move",
+      "id": "drover-collie-cut-out",
+      "name": "cut-out",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 11,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "drover-collie-wide-circling",
+          "looks_like": "the collie sweeping wide round the end of the line",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "drover-collie-eyes-on-one",
+          "looks_like": "its eyes fixed on the fighter at the line's edge",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shouldered",
+        "drove off",
+        "cut out"
+      ],
+      "description": "It sweeps round the end of the line and drives a shoulder into the fighter nearest the edge, so that he steps off the line to keep his feet and finds the dog between him and his own side."
+    },
+    {
+      "card": "move",
+      "id": "drover-collie-heel-nip",
+      "name": "heel nip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 9,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 650
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "drover-collie-head-low-behind",
+          "looks_like": "the head low and the dog coming up behind the heels",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "nipped",
+        "heeled",
+        "bit at"
+      ],
+      "description": "Low and quick, it takes the back of a fighter's ankle between its teeth and lets go before he can turn, and does it again at the same place."
+    },
+    {
+      "card": "move",
+      "id": "gaunt-cur-weak-flank-tear",
+      "name": "weak flank tear",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1450,
+      "accuracy": 2,
+      "startup": 11,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 9,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 450
+        },
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 80,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gaunt-cur-ribs-bunching",
+          "looks_like": "the cur's ribs bunching as it gathers to spring",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "gaunt-cur-eyes-on-the-hurt",
+          "looks_like": "its eyes on the fighter who is bleeding or limping",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tore",
+        "slashed",
+        "snapped at"
+      ],
+      "description": "It goes in low at the side of the fighter who is already hurt, takes a mouthful and rips it free, then trots backwards three paces with its eyes on the man it bit."
+    },
+    {
+      "card": "move",
+      "id": "gaunt-cur-ring-snap",
+      "name": "ring snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1300,
+      "accuracy": 4,
+      "startup": 8,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 5,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gaunt-cur-ring-tightening",
+          "looks_like": "the ring of dogs tightening round one fighter",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "nipped",
+        "tore at"
+      ],
+      "description": "The next dog in the ring comes in on a fighter another has just bitten, snaps once at whatever is open, and is out again before he can swing."
+    },
+    {
+      "card": "move",
+      "id": "barrow-wasp-turf-burst",
+      "name": "turf burst",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1100,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 3,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "surprised",
+          "ticks": 40,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "barrow-wasp-turf-humming",
+          "looks_like": "the turf over the barrow humming under the boot",
+          "specificity": 1
+        },
+        {
+          "at": 5,
+          "cue": "barrow-wasp-grass-lifting",
+          "looks_like": "a grey cloud lifting out of the long grass",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "boiled out of",
+        "swarmed over",
+        "poured over"
+      ],
+      "description": "The turf over the nest gives under a boot and the whole nest comes out of the ground at once, a grey cloud that finds every gap in a party before anyone has drawn."
+    },
+    {
+      "card": "move",
+      "id": "barrow-wasp-sting-run",
+      "name": "sting run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1350,
+      "accuracy": 4,
+      "startup": 7,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "barrow-wasp-abdomen-curling",
+          "looks_like": "the abdomen curling under the body",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "jabbed",
+        "drove into"
+      ],
+      "description": "One wasp parts from the cloud and goes straight at an unguarded face, sting first, and is back in the cloud before it can be struck."
+    },
+    {
+      "card": "move",
+      "id": "down-kestrel-hover-stoop",
+      "name": "hover stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1800,
+      "accuracy": 6,
+      "startup": 24,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "down-kestrel-wings-quivering",
+          "looks_like": "the kestrel's wings quivering as it holds one spot over the line",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "down-kestrel-tail-fanning",
+          "looks_like": "the tail fanning and the head dipping toward one fighter",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "down-kestrel-wings-shutting",
+          "looks_like": "the wings folding shut against the body",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped on",
+        "dropped onto",
+        "struck"
+      ],
+      "description": "It hangs a little above the raised swords and a little beyond them, folds its wings, and comes down on the fighter lowest in the line with its feet forward."
+    },
+    {
+      "card": "move",
+      "id": "down-kestrel-talon-rake",
+      "name": "talon rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1350,
+      "accuracy": 6,
+      "startup": 8,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 100,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "down-kestrel-feet-dropping",
+          "looks_like": "the feet dropping below the body",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "clawed",
+        "snatched at"
+      ],
+      "description": "Climbing out of its stoop, or passing low over the line, it rakes the nearest head or hand with its feet, and is out of reach again on the next beat of its wings."
+    },
+    {
+      "card": "move",
+      "id": "down-mole-hill-heave",
+      "name": "hill heave",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 3,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "down-mole-turf-trembling",
+          "looks_like": "the turf trembling in a ring across the whole line",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "down-mole-turf-domed",
+          "looks_like": "the turf domed up under the front rank",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "heaved up",
+        "threw",
+        "tipped"
+      ],
+      "description": "It comes up under the party with its whole back, and the turf and the chalk under it go up in one slab and take the front rank off their feet."
+    },
+    {
+      "card": "move",
+      "id": "down-mole-rear-rank-bite",
+      "name": "rear rank bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1800,
+      "accuracy": 4,
+      "startup": 9,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 12,
+      "cooldown": 160,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "down-mole-turf-heaving",
+          "looks_like": "the turf heaving in a hump behind the last fighter",
+          "specificity": 2
+        },
+        {
+          "at": 6,
+          "cue": "down-mole-turf-splitting",
+          "looks_like": "the hump splitting along its crown",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "surfaced and bit",
+        "bit through",
+        "tore at"
+      ],
+      "description": "The turf behind the last fighter lifts and splits and a black head comes up through it, takes one bite out of whatever is nearest, and goes down again."
+    },
+    {
+      "card": "move",
+      "id": "barrow-shepherd-ankle-hook",
+      "name": "ankle hook",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 13,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "barrow-shepherd-crook-lowering",
+          "looks_like": "the crook's hook lowering to the turf",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "barrow-shepherd-hook-turning-in",
+          "looks_like": "the hook turning inward at the height of an ankle",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hooked",
+        "dragged at",
+        "pulled"
+      ],
+      "description": "The crook that counts also hooks: he reaches it round a fighter's ankle and draws him out of the line toward the round he walks."
+    },
+    {
+      "card": "move",
+      "id": "barrow-shepherd-count-off",
+      "name": "count off",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 4,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 550
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "barrow-shepherd-lips-moving",
+          "looks_like": "the dry lips moving, a finger lifting for each head",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "counted",
+        "numbered",
+        "told off"
+      ],
+      "description": "He walks the length of the party counting heads under his breath, a finger lifting for each, and the count never comes out; whoever he stops on feels it go through him."
+    },
+    {
+      "card": "move",
+      "id": "barrow-shearer-lacing-cut",
+      "name": "lacing cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 4,
+      "startup": 15,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "barrow-shearer-blades-opening",
+          "looks_like": "the two blades opening like a pair of shears",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "barrow-shearer-point-at-lacing",
+          "looks_like": "the point settling at the lacing of an armour",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clipped",
+        "snipped",
+        "opened"
+      ],
+      "description": "Both blades open round a fighter's side and close on the lacing, so that the plate does not fall but hangs loose."
+    },
+    {
+      "card": "move",
+      "id": "barrow-shearer-second-pass",
+      "name": "second pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1800,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "barrow-shearer-blades-opening",
+          "looks_like": "the two blades opening like a pair of shears",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "barrow-shearer-blades-crossing",
+          "looks_like": "the blades crossing at the breastbone",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "barrow-shearer-shoulder-dropping",
+          "looks_like": "the shoulders dropping into the stroke",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "barrow-shearer-lacing-cut",
+      "verbs": [
+        "sheared through",
+        "closed on",
+        "cut through"
+      ],
+      "description": "The same opening as the lacing cut, and then the arms keep coming: both blades close the whole way through whatever the first loosened."
+    },
+    {
+      "card": "move",
+      "id": "barrow-tallyman-third-stroke",
+      "name": "third stroke",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1800,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 115,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 40,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "barrow-tallyman-stick-lifting",
+          "looks_like": "the tally stick lifting above the shoulder",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "barrow-tallyman-lips-at-three",
+          "looks_like": "the dry lips shaping a three",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "brought down on",
+        "smashed",
+        "closed the count on"
+      ],
+      "description": "After two light strokes the stick goes up higher than before and comes down with the whole of the count behind it."
+    },
+    {
+      "card": "move",
+      "id": "barrow-tallyman-notch-stroke",
+      "name": "notch stroke",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 9,
+      "active": 2,
+      "recovery": 17,
+      "stamina": 5,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "barrow-tallyman-stick-ticking",
+          "looks_like": "the tally stick ticking against the palm",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rapped",
+        "notched",
+        "tapped"
+      ],
+      "description": "A short rap of the tally stick against a shoulder or a shield, even and unhurried, as a man counts off beasts through a gate."
+    },
+    {
+      "card": "move",
+      "id": "bramble-stoat-dance",
+      "name": "dance",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 3,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bramble-stoat-back-arching",
+          "looks_like": "the back arching as the stoat bounds in a ring",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "danced",
+        "bounded",
+        "tumbled"
+      ],
+      "description": "It bounds in a ring before the lead fighter with its back arched and its mouth open, rolling over and springing up; whoever watches it a moment too long finds the stair has gone dim round the edges."
+    },
+    {
+      "card": "move",
+      "id": "bramble-stoat-throat-bite",
+      "name": "throat bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1800,
+      "accuracy": 8,
+      "startup": 8,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bramble-stoat-dance-ending",
+          "looks_like": "the dance stopping, the stoat flat to the stone with its eyes on a throat",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "went for the throat of",
+        "fastened on"
+      ],
+      "description": "The dance stops all at once and the stoat is at the throat of the fighter who stood watching it, a long thing close to the stone and then not close to the stone at all."
+    },
+    {
+      "card": "move",
+      "id": "thorn-shrike-drop-pin",
+      "name": "drop pin",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 6,
+      "startup": 16,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 750
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "thorn-shrike-mask-turning",
+          "looks_like": "the black-masked head turning down toward one fighter",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "thorn-shrike-wings-shutting",
+          "looks_like": "the wings shutting as the bird lets go of its thorn",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "fell on",
+        "pinned"
+      ],
+      "description": "It lets go of its thorn and comes down on a fighter's shoulders, feet first, and drives him against the wall of the stair with its whole small weight."
+    },
+    {
+      "card": "move",
+      "id": "thorn-shrike-larder-spike",
+      "name": "larder spike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "thorn-shrike-bill-lifting",
+          "looks_like": "the hooked bill lifting clear of the collar",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "spiked",
+        "stabbed",
+        "drove its bill into"
+      ],
+      "description": "Holding on by the collar, it rakes the hooked bill down into the join of an armour as it would spit a beetle on a thorn."
+    },
+    {
+      "card": "move",
+      "id": "the-old-tup-long-run",
+      "name": "long run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": -4,
+      "startup": 34,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-old-tup-forefoot-scraping",
+          "looks_like": "the forefoot scraping the turf",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "the-old-tup-head-dropping",
+          "looks_like": "the head dropping level with the forelegs",
+          "specificity": 2
+        },
+        {
+          "at": 28,
+          "cue": "the-old-tup-forefeet-driving",
+          "looks_like": "both forefeet driving at the turf",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran down",
+        "flung",
+        "drove through"
+      ],
+      "description": "He scrapes one forefoot dry and runs the length of the forecourt at whoever stands in the middle of the raid, in perfect silence; the bell on his neck does not speak because his head is down."
+    },
+    {
+      "card": "move",
+      "id": "the-old-tup-horn-rake",
+      "name": "horn rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-old-tup-head-turning-in",
+          "looks_like": "the head turning in toward the fighter who stepped clear",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "gored",
+        "hooked"
+      ],
+      "description": "Having missed, he swings his head into the fighter who stepped aside and drags the horn down his flank."
+    },
+    {
+      "card": "move",
+      "id": "the-old-tup-bell-toss",
+      "name": "bell toss",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 120
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-old-tup-head-up",
+          "looks_like": "the head thrown up with the forefeet open",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "the-old-tup-bell-sounding",
+          "looks_like": "the bell on his neck sounding",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tossed",
+        "swept",
+        "flung aside"
+      ],
+      "description": "He throws his head up and swings it low across the front of the portal, the bell sounding on every toss, and the horns go down through whoever is in front of him."
+    },
+    {
+      "card": "move",
+      "id": "the-old-tup-stone-rasp",
+      "name": "stone rasp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-old-tup-horns-to-the-stone",
+          "looks_like": "the horns laid against a portal stone",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rasped",
+        "scoured",
+        "scraped"
+      ],
+      "description": "He drags his horns the length of a portal stone and the chalk comes off it in a white cloud, into the faces of the front rank."
+    },
+    {
+      "card": "move",
+      "id": "the-old-tup-ringing-charge",
+      "name": "ringing charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": -4,
+      "startup": 34,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-old-tup-forefoot-scraping",
+          "looks_like": "the forefoot scraping the turf",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "the-old-tup-bell-ringing",
+          "looks_like": "the bell on his neck ringing out before he runs",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-old-tup-long-run",
+      "verbs": [
+        "ran down",
+        "flung",
+        "drove through"
+      ],
+      "description": "The charge the raid has been told of: the bell rings, and then he runs. He has never done it in that order; the bell is silent while his head is down."
+    },
+    {
+      "card": "move",
+      "id": "gorleys-reeve-short-stroke",
+      "name": "short stroke",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 9,
+      "active": 2,
+      "recovery": 16,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gorleys-reeve-stick-tip-dipping",
+          "looks_like": "the tip of the stick dipping at each count",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut",
+        "notched",
+        "struck"
+      ],
+      "description": "A plain stroke of the knife, short and even, with the tip of the stick dipping beside it for the number."
+    },
+    {
+      "card": "move",
+      "id": "gorleys-reeve-third-stroke",
+      "name": "third stroke",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 16,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gorleys-reeve-stick-tip-dipping",
+          "looks_like": "the tip of the stick dipping at each count",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "gorleys-reeve-knife-rising",
+          "looks_like": "the knife rising above the shoulder",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "gorleys-reeve-lips-at-three",
+          "looks_like": "the dry lips shaping a three",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "brought down on",
+        "cut through",
+        "closed the count on"
+      ],
+      "description": "The third number of the count: the knife goes up past the shoulder and comes down with the stroke he has been saving."
+    },
+    {
+      "card": "move",
+      "id": "gorleys-reeve-long-stroke",
+      "name": "long stroke",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 11,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gorleys-reeve-stick-tip-dipping",
+          "looks_like": "the tip of the stick dipping at each count",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "gorleys-reeve-arm-lengthening",
+          "looks_like": "the arm lengthening behind the knife",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "reached",
+        "cut",
+        "drew across"
+      ],
+      "description": "A stroke from the full length of the arm, a pace longer than the plain one, that takes the front fighter off his feet."
+    },
+    {
+      "card": "move",
+      "id": "gorleys-reeve-fourth-stroke",
+      "name": "fourth stroke",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gorleys-reeve-stick-tip-dipping",
+          "looks_like": "the tip of the stick dipping at each count",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "gorleys-reeve-knife-rising",
+          "looks_like": "the knife rising above the shoulder",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "gorleys-reeve-lips-at-four",
+          "looks_like": "the dry lips shaping a four",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "brought down on",
+        "cut through",
+        "closed the count on"
+      ],
+      "description": "The fourth number: the stroke is held a breath longer than the third was, and lands off the line a fighter had stepped to."
+    },
+    {
+      "card": "move",
+      "id": "gorleys-reeve-full-stroke",
+      "name": "full stroke",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1300,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 2,
+      "recovery": 18,
+      "stamina": 9,
+      "cooldown": 70,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gorleys-reeve-stick-tip-dipping",
+          "looks_like": "the tip of the stick dipping at each count",
+          "specificity": 1
+        },
+        {
+          "at": 5,
+          "cue": "gorleys-reeve-knife-quickening",
+          "looks_like": "the knife quickening between numbers",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut",
+        "slashed",
+        "drew across"
+      ],
+      "description": "A fast plain stroke in a count that has no room for a pause, one after another until the number he has been counting toward."
+    },
+    {
+      "card": "move",
+      "id": "gorleys-reeve-fifth-stroke",
+      "name": "fifth stroke",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gorleys-reeve-stick-tip-dipping",
+          "looks_like": "the tip of the stick dipping at each count",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "gorleys-reeve-knife-rising",
+          "looks_like": "the knife rising above the shoulder",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "gorleys-reeve-lips-at-five",
+          "looks_like": "the dry lips shaping a five",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "brought down on",
+        "cut through",
+        "closed the count on"
+      ],
+      "description": "The fifth and last number, and the whole of the account in one stroke: the knife goes up with both hands' worth of weight behind it."
+    },
+    {
+      "card": "move",
+      "id": "gorleys-reeve-account-sweep",
+      "name": "account sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 120
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gorleys-reeve-stick-raised-high",
+          "looks_like": "the stick raised over his head with the count unfinished",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "gorleys-reeve-knife-sweeping-low",
+          "looks_like": "the knife sweeping out low from the hip",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept through",
+        "closed on",
+        "cut across"
+      ],
+      "description": "Where the count would be said over one fighter at a time, he closes the account on the whole raid at once with the knife held low and the stick held high."
+    },
+    {
+      "card": "move",
+      "id": "gorleys-reeve-stick-parry",
+      "name": "stick parry",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 4,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 90,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "turned",
+        "took",
+        "caught"
+      ],
+      "description": "He turns the stick across his body and takes the blow on the notches, and does not lose a number of the count."
+    },
+    {
+      "card": "move",
+      "id": "gorleys-reeve-false-notch",
+      "name": "false notch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2900,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 16,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gorleys-reeve-stick-tip-dipping",
+          "looks_like": "the tip of the stick dipping at each count",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "gorleys-reeve-knife-at-the-stick",
+          "looks_like": "the knife laid to the stick to cut a notch",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "gorleys-reeve-third-stroke",
+      "verbs": [
+        "brought down on",
+        "cut through",
+        "closed the count on"
+      ],
+      "description": "The pause the raid has been told of: the knife goes to the stick, a notch is cut, and the heavy blow waits until it is done. He cuts the notch after the blow has landed, never before."
+    },
+    {
+      "card": "monster",
+      "id": "down-ewe",
+      "name": "Down Ewe",
+      "plural": "Down Ewes",
+      "floor": 11,
+      "zones": [
+        "havelocks-brow",
+        "ledgards-walk"
+      ],
+      "level": 11,
+      "role": "fodder",
+      "body": "quadruped",
+      "bulk": 700,
+      "attributes": {
+        "might": 9,
+        "agility": 9,
+        "endurance": 10,
+        "perception": 8,
+        "will": 7,
+        "experience": 11
+      },
+      "natural_weapons": [
+        {
+          "id": "down-ewe-head",
+          "name": "head",
+          "type": "ewe-poll",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 1,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "down-ewe-file-bunt",
+        "down-ewe-lamb-charge"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 500,
+        "retreat_below": 350,
+        "focus": "nearest",
+        "notes": "Moves as one file with the lambs behind her, and when a mate falls the whole flock turns and goes uphill together."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "down-fleece",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "whited-hide",
+          "chance": 450,
+          "quantity": 1
+        }
+      ],
+      "col_min": 18400,
+      "col_max": 19400,
+      "world": {
+        "hp": 528,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The feral ewe of the downs: hornless, lean, cropped to the bone like the turf, with a lamb at her heel for the weeks the thorn blossom comes down. She is not met alone; four come over the slope in file, lambs behind, and put their heads down together.",
+      "tell": "Drop the leading ewe and the file bolts as one, but leave a single ewe with her lamb and nowhere to run, and she turns and charges.",
+      "verbs": [
+        "bunted",
+        "butted",
+        "shouldered"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bell-wether",
+      "name": "Bell Wether",
+      "plural": "Bell Wethers",
+      "floor": 11,
+      "zones": [
+        "ledgards-walk"
+      ],
+      "level": 12,
+      "role": "guardian",
+      "body": "ox",
+      "bulk": 900,
+      "attributes": {
+        "might": 11,
+        "agility": 8,
+        "endurance": 12,
+        "perception": 12,
+        "will": 13,
+        "experience": 12
+      },
+      "natural_weapons": [
+        {
+          "id": "bell-wether-horns",
+          "name": "horns",
+          "type": "horn",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "bell-wether-bell-toll",
+        "bell-wether-horn-set"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 400,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Stands behind the ewes he has called rather than in front of them, and when he goes down the flock goes with him."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "horns",
+          "drop": "wether-s-bell-strap",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "wether-horn",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "bell-rivet",
+          "chance": 280,
+          "quantity": 1
+        }
+      ],
+      "col_min": 19000,
+      "col_max": 20000,
+      "world": {
+        "hp": 580,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "He leads a flock, and wears for it the riveted iron bell Taft buckles on its lead wether at the shearing, boot-shaped, on a leather strap behind the horns. He fights little and rings a great deal, and every ewe within hearing of the bell comes to the fight.",
+      "tell": "Let him ring, and two more ewes come every time it speaks; a wether with his horns broken has nothing left to ring or butt with, and the strap behind them may come away whole.",
+      "verbs": [
+        "rang at",
+        "hooked",
+        "clanged against"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "chalk-ram",
+      "name": "Chalk Ram",
+      "plural": "Chalk Rams",
+      "floor": 11,
+      "zones": [
+        "askews-stones"
+      ],
+      "level": 12,
+      "role": "elite",
+      "body": "ox",
+      "bulk": 1100,
+      "attributes": {
+        "might": 14,
+        "agility": 8,
+        "endurance": 13,
+        "perception": 8,
+        "will": 12,
+        "experience": 12
+      },
+      "natural_weapons": [
+        {
+          "id": "chalk-ram-horns",
+          "name": "horns",
+          "type": "butting-horn",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": -4,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 0,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "chalk-ram-straight-run",
+        "chalk-ram-poll-crack"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 900,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Never leaves his ridge and never joins a flock; he picks a fighter for each run before he scrapes, and between runs cracks his poll against whoever is nearest."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "horns",
+          "drop": "jammed-ram-horn",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "chalk-ram-horn",
+          "chance": 280,
+          "quantity": 1
+        },
+        {
+          "item": "whited-hide",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 27000,
+      "col_max": 29600,
+      "world": {
+        "hp": 864,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The old ram of a ridge, heavy and crooked in the horn, who beat every ram that came up after him and now stands among the standing stones with nothing left to beat. Taft's children are taught to step aside beside a stone, where a ram's horns go in and jam.",
+      "tell": "One dry scrape of the forefoot and he runs straight at one fighter and cannot turn: step aside and he stands getting his breath, and with the horns broken he has no run at all.",
+      "verbs": [
+        "rammed",
+        "cracked against",
+        "ran down"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "drover-collie",
+      "name": "Drover Collie",
+      "plural": "Drover Collies",
+      "floor": 11,
+      "zones": [
+        "havelocks-brow",
+        "ledgards-walk"
+      ],
+      "level": 11,
+      "role": "skirmisher",
+      "body": "quadruped",
+      "bulk": 600,
+      "attributes": {
+        "might": 8,
+        "agility": 14,
+        "endurance": 10,
+        "perception": 14,
+        "will": 10,
+        "experience": 11
+      },
+      "natural_weapons": [
+        {
+          "id": "drover-collie-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "drover-collie-cut-out",
+        "drover-collie-heel-nip"
+      ],
+      "behavior": {
+        "doctrine": "duelist",
+        "boldness": 500,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "Never closes with the front rank, dodges what is aimed at it, and gives the fighter it has cut out no time to get back to the line."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "collie-pelt",
+          "chance": 550,
+          "quantity": 1
+        }
+      ],
+      "col_min": 18500,
+      "col_max": 19800,
+      "world": {
+        "hp": 528,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A drover's dog gone feral with the flocks it used to work, black and white and narrow in the chest, that still circles anything moving in a group and has not learned that a party carries swords. At three paces it drops low and fixes its eyes on one of you.",
+      "tell": "It is a sheepdog and works the flank, not the front: the fighter who strays to the end of the line is the one it cuts out and nips at the heels until he limps.",
+      "verbs": [
+        "nipped",
+        "heeled",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "gaunt-cur",
+      "name": "Gaunt Cur",
+      "plural": "Gaunt Curs",
+      "floor": 11,
+      "zones": [
+        "askews-stones",
+        "waces-pits"
+      ],
+      "level": 11,
+      "role": "pack-hunter",
+      "body": "quadruped",
+      "bulk": 650,
+      "attributes": {
+        "might": 10,
+        "agility": 12,
+        "endurance": 7,
+        "perception": 12,
+        "will": 7,
+        "experience": 11
+      },
+      "natural_weapons": [
+        {
+          "id": "gaunt-cur-jaws",
+          "name": "jaws",
+          "type": "wolf-jaws",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "gaunt-cur-weak-flank-tear",
+        "gaunt-cur-ring-snap"
+      ],
+      "behavior": {
+        "doctrine": "opportunist",
+        "boldness": 550,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Each dog bites once and trots back out of reach, and the next goes in at the same fighter, so no dog is bitten twice in a row."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "cur-fang",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "cur-gut",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 18300,
+      "col_max": 19500,
+      "world": {
+        "hp": 528,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A farm dog that killed the flock it was set to keep and went thin on it: ribs like a hurdle, grey at the muzzle by its second winter. It hunts in fours and hunts anything that bunts, a ewe, a lamb, a hare, a fighter slow to rejoin the line.",
+      "tell": "They go for whoever is weakest wherever he stands and trot back in turn, so the wounded belong in the middle of the party, and a blunt blow finds the ribs.",
+      "verbs": [
+        "tore",
+        "snapped at",
+        "worried"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "barrow-wasp",
+      "name": "Barrow Wasp",
+      "plural": "Barrow Wasps",
+      "floor": 11,
+      "zones": [
+        "gorleys-rounds",
+        "dacres-cut",
+        "waces-pits",
+        "gorley-barrow"
+      ],
+      "level": 11,
+      "role": "swarm",
+      "body": "insect",
+      "bulk": 120,
+      "attributes": {
+        "might": 6,
+        "agility": 14,
+        "endurance": 6,
+        "perception": 10,
+        "will": 14,
+        "experience": 11
+      },
+      "natural_weapons": [
+        {
+          "id": "barrow-wasp-sting",
+          "name": "sting",
+          "type": "sting",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "barrow-wasp-turf-burst",
+        "barrow-wasp-sting-run"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Does not chase: it comes out of the ground in one burst, fights what is in reach of the nest, and goes back into it."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "wasp-paper",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "barrow-sting",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 18200,
+      "col_max": 19000,
+      "world": {
+        "hp": 528,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A ground wasp, thick in the body and the grey of old paper, that nests in the chalk chambers of the barrows and under the long turf of their tops, where no flock treads. The first sign of a nest is a hum under the boot.",
+      "tell": "To fight on the mound is to fight inside the nest: the burst is all the opening they have, and fire frightens them worse than steel.",
+      "verbs": [
+        "stung",
+        "swarmed",
+        "jabbed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "down-kestrel",
+      "name": "Down Kestrel",
+      "plural": "Down Kestrels",
+      "floor": 11,
+      "zones": [
+        "havelocks-brow",
+        "askews-stones"
+      ],
+      "level": 11,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 90,
+      "attributes": {
+        "might": 7,
+        "agility": 15,
+        "endurance": 6,
+        "perception": 17,
+        "will": 9,
+        "experience": 11
+      },
+      "natural_weapons": [
+        {
+          "id": "down-kestrel-talons",
+          "name": "talons",
+          "type": "claw",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 100
+        },
+        {
+          "id": "down-kestrel-beak",
+          "name": "hooked bill",
+          "type": "beak",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "down-kestrel-hover-stoop",
+        "down-kestrel-talon-rake"
+      ],
+      "behavior": {
+        "doctrine": "opportunist",
+        "boldness": 450,
+        "retreat_below": 400,
+        "focus": "weakest",
+        "notes": "Takes whoever is lowest in vitality, wherever he stands in the line, and climbs out of reach again after each stoop."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "legs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "kestrel-feather",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 18200,
+      "col_max": 19200,
+      "world": {
+        "hp": 528,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small russet falcon of the open down that hangs on the updraught of the scarp for as long as there is anything small below it. It takes voles, lark chicks and wheatears, and a party is a large thing to hang over; it hangs over it anyway.",
+      "tell": "It hangs out of sword reach and stoops once on the lowest of you, then climbs again: strike the legs when it comes down, since a kestrel with its feet broken has no stoop and no rake.",
+      "verbs": [
+        "stooped on",
+        "struck",
+        "raked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "down-mole",
+      "name": "Down Mole",
+      "plural": "Down Moles",
+      "floor": 11,
+      "zones": [
+        "ledgards-walk"
+      ],
+      "level": 11,
+      "role": "ambusher",
+      "body": "burrower",
+      "bulk": 600,
+      "attributes": {
+        "might": 12,
+        "agility": 8,
+        "endurance": 12,
+        "perception": 6,
+        "will": 9,
+        "experience": 11
+      },
+      "natural_weapons": [
+        {
+          "id": "down-mole-claws",
+          "name": "digging claws",
+          "type": "claw",
+          "power": 6,
+          "channel": "slash",
+          "accuracy": -2,
+          "penetration": 100
+        },
+        {
+          "id": "down-mole-teeth",
+          "name": "teeth",
+          "type": "bite",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "down-mole-hill-heave",
+        "down-mole-rear-rank-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 400,
+        "focus": "weakest",
+        "notes": "Surfaces where the rear rank stands, bites once and sinks again; where flint lies close under the turf it cannot dig, and it keeps to the deeper ground of the sheepwalk."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-digger",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "mole-velvet",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 18400,
+      "col_max": 19200,
+      "world": {
+        "hp": 528,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A mole of chalk country, big as a hound, with a coat like black velvet and hands like shovels. Its hills run in lines along the deeper ground of the sheepwalk and stop dead where the flint comes near the turf, so a party that reads the turf can tell where it is.",
+      "tell": "Read the hills: it comes up behind the rear rank for one bite, so do not leave the last fighter alone, and a mole with its left digger broken has no heave and no bite.",
+      "verbs": [
+        "surfaced and bit",
+        "tore at",
+        "bit through"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "barrow-shepherd",
+      "name": "Barrow Shepherd",
+      "plural": "Barrow Shepherds",
+      "floor": 11,
+      "zones": [
+        "gorleys-rounds",
+        "gorley-barrow"
+      ],
+      "level": 12,
+      "role": "guardian",
+      "body": "skeletal-humanoid",
+      "bulk": 850,
+      "attributes": {
+        "might": 12,
+        "agility": 9,
+        "endurance": 12,
+        "perception": 9,
+        "will": 14,
+        "experience": 12
+      },
+      "natural_weapons": [
+        {
+          "id": "barrow-shepherd-crook",
+          "name": "crook",
+          "type": "shepherd-crook",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 4,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "barrow-shepherd-count-off",
+        "barrow-shepherd-ankle-hook"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Fights from his round and no further; the crook reaches an ankle from outside sword reach, so a fighter close inside it is not hooked."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-hand",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "crook-iron",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 18700,
+      "col_max": 19800,
+      "world": {
+        "hp": 576,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "One of the Gorleys' own shepherds, buried on his barrow with his crook and walking its top in the round he walked living. He counts a flock that is not there, and whoever stands on his barrow is counted into it.",
+      "tell": "He keeps his round: stay off the barrow top and he does not come for you; on it, break the hand on the crook and he has neither hook nor count, and watch his lips, since the count lands on someone.",
+      "verbs": [
+        "hooked",
+        "dragged at",
+        "struck"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "barrow-shearer",
+      "name": "Barrow Shearer",
+      "plural": "Barrow Shearers",
+      "floor": 11,
+      "zones": [
+        "gorleys-rounds",
+        "dacres-cut",
+        "gorley-barrow"
+      ],
+      "level": 12,
+      "role": "bruiser",
+      "body": "skeletal-humanoid",
+      "bulk": 900,
+      "attributes": {
+        "might": 14,
+        "agility": 7,
+        "endurance": 13,
+        "perception": 8,
+        "will": 14,
+        "experience": 12
+      },
+      "natural_weapons": [
+        {
+          "id": "barrow-shearer-blades",
+          "name": "shear blades",
+          "type": "shearer-knife",
+          "power": 6,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 200
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 2,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "barrow-shearer-lacing-cut",
+        "barrow-shearer-second-pass"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "The slowest of the dead on the tops: the blades open before every cut, he covers nothing between them, and nothing hurries him."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-hand",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "shear-blade",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 19000,
+      "col_max": 20000,
+      "world": {
+        "hp": 576,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A dead shearer on his barrow, buried with the two blades he clipped with, which with the shepherds' crook-irons are the only iron the floor has of its own. He shears at nothing for a long while before he finds a fleece.",
+      "tell": "Both cuts open the same way: the first loosens your lacing and the second comes slow and hard behind it, so take the first on a bare arm or not at all and be off before the second.",
+      "verbs": [
+        "clipped",
+        "sheared",
+        "opened"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "barrow-tallyman",
+      "name": "Barrow Tallyman",
+      "plural": "Barrow Tallymen",
+      "floor": 11,
+      "zones": [
+        "dacres-cut",
+        "gorley-barrow"
+      ],
+      "level": 12,
+      "role": "bruiser",
+      "body": "skeletal-humanoid",
+      "bulk": 850,
+      "attributes": {
+        "might": 13,
+        "agility": 9,
+        "endurance": 12,
+        "perception": 11,
+        "will": 15,
+        "experience": 12
+      },
+      "natural_weapons": [
+        {
+          "id": "barrow-tallyman-tally",
+          "name": "tally stick",
+          "type": "tallyman-mace",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 4,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "barrow-tallyman-third-stroke",
+        "barrow-tallyman-notch-stroke"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Counts as he strikes and does not leave his niches; the heavy stroke comes back round on its own rest, and a stroke that is staggered is never finished."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-hand",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "split-tally",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 19000,
+      "col_max": 20000,
+      "world": {
+        "hp": 576,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The tallyman of the Gorley estate, buried in a niche of his chamber with the tally sticks he kept, split down their length, the estate's half and the tenant's. He keeps the count of a flock that is not there, and a party is counted in on the same stick.",
+      "tell": "Two light strokes, then the heavy third, round and round: stay close for the first two, step off before the third, and stagger him in its wind-up to break it; he is dry bone and dry hazel, and fire takes him.",
+      "verbs": [
+        "rapped",
+        "notched",
+        "brought down"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bramble-stoat",
+      "name": "Bramble Stoat",
+      "plural": "Bramble Stoats",
+      "floor": 11,
+      "zones": [
+        "gorley-barrow"
+      ],
+      "level": 12,
+      "role": "skirmisher",
+      "body": "quadruped",
+      "bulk": 250,
+      "attributes": {
+        "might": 8,
+        "agility": 16,
+        "endurance": 7,
+        "perception": 13,
+        "will": 9,
+        "experience": 12
+      },
+      "natural_weapons": [
+        {
+          "id": "bramble-stoat-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 6,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "bramble-stoat-dance",
+        "bramble-stoat-throat-bite"
+      ],
+      "behavior": {
+        "doctrine": "duelist",
+        "boldness": 700,
+        "retreat_below": 350,
+        "focus": "nearest",
+        "notes": "Dances in a ring before the lead fighter and keeps dancing if nobody watches; it bites the moment the dance has taken."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "stoat-pelt",
+          "chance": 280,
+          "quantity": 1
+        }
+      ],
+      "col_min": 18700,
+      "col_max": 19500,
+      "world": {
+        "hp": 576,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A stoat of the hedges of the floor above, long and russet with a black tip to its tail, come down through the roots into the stair and living there badly on mice and the shrike's leavings. It is far from home and underfed, and it has not forgotten how to make a creature watch it.",
+      "tell": "The dance dazes whoever stands watching and the bite follows on the weakest in reach, so look at its feet and not its eyes, and keep the hurt fighter behind.",
+      "verbs": [
+        "bit",
+        "went for the throat of",
+        "worried"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "thorn-shrike",
+      "name": "Thorn Shrike",
+      "plural": "Thorn Shrikes",
+      "floor": 11,
+      "zones": [
+        "gorley-barrow"
+      ],
+      "level": 12,
+      "role": "ambusher",
+      "body": "bird",
+      "bulk": 80,
+      "attributes": {
+        "might": 8,
+        "agility": 13,
+        "endurance": 7,
+        "perception": 15,
+        "will": 11,
+        "experience": 12
+      },
+      "natural_weapons": [
+        {
+          "id": "thorn-shrike-beak",
+          "name": "hooked bill",
+          "type": "beak",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 160
+        },
+        {
+          "id": "thorn-shrike-feet",
+          "name": "feet",
+          "type": "claw",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "thorn-shrike-drop-pin",
+        "thorn-shrike-larder-spike"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "Hangs on its thorn until someone is under it, drops once and fights from the wall, and stays in the stair's bramble when the party goes on."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "larder-thorn",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 18800,
+      "col_max": 19700,
+      "world": {
+        "hp": 576,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The hedge bird of the floor above, small, grey-backed, with a black mask across the eyes, come down with the roots into the dark of the stair. It hangs its beetles and mice on the bramble thorns where a hedge would carry them, and waits above them for something larger.",
+      "tell": "Look up at each turn of the stair for a mouse or a beetle hung on a thorn: it waits above its larder, and a shrike struck in the head has no drop and no bill.",
+      "verbs": [
+        "dropped on",
+        "stabbed",
+        "pinned"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-old-tup",
+      "title": "The Old Tup",
+      "floor": 11,
+      "room": "gorleys-rounds",
+      "creature": {
+        "id": "the-old-tup",
+        "name": "The Old Tup",
+        "plural": "Old Tups",
+        "floor": 11,
+        "zones": [
+          "gorleys-rounds"
+        ],
+        "level": 11,
+        "role": "field-boss",
+        "body": "ox",
+        "bulk": 4200,
+        "attributes": {
+          "might": 17,
+          "agility": 9,
+          "endurance": 15,
+          "perception": 11,
+          "will": 15,
+          "experience": 11
+        },
+        "natural_weapons": [
+          {
+            "id": "the-old-tup-horns",
+            "name": "horns",
+            "type": "horn",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": -4,
+            "penetration": 150
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 4,
+          "blunt": 6,
+          "fire": 0
+        },
+        "moves": [
+          "the-old-tup-long-run",
+          "the-old-tup-horn-rake",
+          "the-old-tup-bell-toss",
+          "the-old-tup-stone-rasp",
+          "the-old-tup-ringing-charge"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 950,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Holds the mouth of the barrow between the portal stones and will not be drawn off it. The bell on his neck is held fast in grown-over strap and speaks only when his head is thrown."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "horns",
+            "drop": "old-tup-s-right-horn",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 1900,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The oldest ram of the downs, grown to the size of an ox, standing in the mouth of the Gorley Barrow between the portal stones, where no ewe grazes. The bell about his neck is the one every bell on the floor was cast to, and its clapper is held fast in the strap that has grown over, so it speaks only when he throws his head.",
+        "tell": "The charge is silent and the bell is no warning: a dry scrape of the forefoot is the charge, and the bell rings only when his head is up. Break the horns at the root and he has nothing left to run or rake with; the right horn comes away whole.",
+        "verbs": [
+          "gored",
+          "flung",
+          "raked"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Long Run",
+          "moves": [
+            "the-old-tup-long-run",
+            "the-old-tup-horn-rake"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Stands in the forecourt and runs at whoever is in the middle of the raid, silently, the length of the ground; after a dodge he turns his head into the fighter who stepped aside."
+        },
+        {
+          "below": 450,
+          "pattern": "The Portal Stand",
+          "moves": [
+            "the-old-tup-bell-toss",
+            "the-old-tup-stone-rasp"
+          ],
+          "adds": {
+            "monster": "down-ewe",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": "braced",
+          "behavior": "Backs between the portal stones where there is no run and fights standing, head low and horns on the stone; the bell sounds on every toss and ewes come in off the downs to it."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Ringing Charge",
+        "moves": [
+          "the-old-tup-ringing-charge"
+        ]
+      },
+      "reward": "tup-fleece-mantle",
+      "recommended_party": 8,
+      "recommended_level": 12
+    },
+    {
+      "card": "boss",
+      "id": "gorleys-reeve",
+      "title": "Gorley's Reeve",
+      "floor": 11,
+      "room": "gorleys-counting-room",
+      "creature": {
+        "id": "gorleys-reeve",
+        "name": "Gorley's Reeve",
+        "plural": "Gorley's Reeves",
+        "floor": 11,
+        "zones": [
+          "gorleys-counting-room"
+        ],
+        "level": 12,
+        "role": "field-boss",
+        "body": "skeletal-humanoid",
+        "bulk": 11000,
+        "attributes": {
+          "might": 17,
+          "agility": 12,
+          "endurance": 17,
+          "perception": 14,
+          "will": 18,
+          "experience": 12
+        },
+        "natural_weapons": [
+          {
+            "id": "gorleys-reeve-knife",
+            "name": "reckoning knife",
+            "type": "knife",
+            "power": 8,
+            "channel": "slash",
+            "accuracy": 2,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 6,
+          "blunt": 3,
+          "fire": 0
+        },
+        "moves": [
+          "gorleys-reeve-short-stroke",
+          "gorleys-reeve-third-stroke",
+          "gorleys-reeve-long-stroke",
+          "gorleys-reeve-fourth-stroke",
+          "gorleys-reeve-full-stroke",
+          "gorleys-reeve-fifth-stroke",
+          "gorleys-reeve-account-sweep",
+          "gorleys-reeve-stick-parry",
+          "gorleys-reeve-false-notch"
+        ],
+        "behavior": {
+          "doctrine": "captain",
+          "boldness": 900,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Stands at the table in the middle of the counting room and begins every count with a dip of the stick. The count grows by one each time his life falls past the next mark, from three to five, and a broken stick-hand ends it at three."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-hand",
+            "drop": "reeve-s-tally-stick",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 5400,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The steward of the Gorley estate, a tall dead man in a coat of undyed wool, standing among bundles of tally sticks in the counting room of the long barrow with a knife in one hand and a stick in the other. His account is not closed, and he wants a raid to close it with.",
+        "tell": "He counts under his breath and the tip of his stick dips at each number: strike on the count and never into the heavy blow. Break the hand that holds the stick and it comes away whole, cut with the account; the knife's count goes on.",
+        "verbs": [
+          "cut",
+          "notched",
+          "counted out"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Short Count",
+          "moves": [
+            "gorleys-reeve-short-stroke",
+            "gorleys-reeve-third-stroke"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Counts to three with the tip of the stick dipping at each number: two plain strokes of the knife and a heavy third."
+        },
+        {
+          "below": 650,
+          "pattern": "The Long Count",
+          "moves": [
+            "gorleys-reeve-long-stroke",
+            "gorleys-reeve-fourth-stroke"
+          ],
+          "adds": {
+            "monster": "barrow-tallyman",
+            "count": 1,
+            "per_raiders": 6
+          },
+          "status": null,
+          "behavior": "Counts to four, three strokes and a heavier fourth, and a tallyman comes out of the niches to keep the count beside him for every six in the raid."
+        },
+        {
+          "below": 300,
+          "pattern": "The Full Reckoning",
+          "moves": [
+            "gorleys-reeve-full-stroke",
+            "gorleys-reeve-fifth-stroke",
+            "gorleys-reeve-account-sweep",
+            "gorleys-reeve-stick-parry"
+          ],
+          "adds": null,
+          "status": "berserk",
+          "behavior": "Counts to five with no room between the numbers, and where the stick is raised he closes the account on the whole raid at once."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Notch Before",
+        "moves": [
+          "gorleys-reeve-false-notch"
+        ]
+      },
+      "reward": "reeve-s-notch-knife",
+      "recommended_party": 20,
+      "recommended_level": 12
+    },
+    {
+      "card": "armor",
+      "id": "tup-fleece-mantle",
+      "name": "Tup Fleece Mantle",
+      "floor": 11,
+      "rarity": "rare",
+      "slot": "cloak",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 10,
+        "fire": 1
+      },
+      "coverage": 820,
+      "encumbrance": 6,
+      "durability": 420,
+      "buy_price": null,
+      "sell_price": 16000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-old-tup"
+        }
+      ],
+      "flavor": "The fleece of the oldest ram on the floor, grey and matted, felted by years of rain and of standing in a barrow mouth; it takes a blow like a wet blanket takes a thrown stone."
+    }
+  ]
+}

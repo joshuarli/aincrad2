@@ -1,0 +1,212 @@
+// Imported from content cards.
+// The Old Grazer, the field boss of floor 85, whose fall opens the way into its labyrinth. A tortoise as big as a hut, the dome grey with lichen and crusted with kindlers, the neck long and the head like a stone. He was in the way before the hamlet came, and he has eaten the Graze to the rock.
+
+world {
+    pattern "Stamping" {
+    }
+
+    pattern "Pushing" {
+    }
+
+    pattern "The Upturned" {
+    }
+
+    boss "The Old Grazer" {
+        location "The Neck"
+        sentinel "Coconut Crab"
+        reward "Dome-Plate Cuirass"
+        recommended-power 14880
+        xp 111009000
+        col 1789400
+        raid-min-level 92
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Stamping" hp=2656
+        phase 2 below-hp=450 pattern="Pushing" hp=2173
+    }
+}
+
+battle {
+    cue "grazer-forefoot-lifting-off-the-rock"
+    cue "grazer-shadow-of-the-foot-on-the-lane"
+    cue "grazer-blade-cracking-under-the-foot"
+    cue "grazer-head-drawing-in"
+    cue "grazer-hind-legs-planting"
+    cue "grazer-dome-tilting-toward-the-lane"
+    cue "grazer-neck-planting-on-the-blades"
+    cue "grazer-dome-rocking-back-over-the-lever"
+
+    // The Old Grazer takes his one pace and a forefoot comes down on whatever stands in the lane ahead, and the fighter under it is crushed flat.
+    ability "grazer-forefoot-stamp" tags="melee heavy blunt natural stamping" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=20
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=90
+            }
+        }
+        telegraph at=0 cue="grazer-forefoot-lifting-off-the-rock" specificity=2
+        telegraph at=16 cue="grazer-shadow-of-the-foot-on-the-lane" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The blade beneath the foot breaks into shards that fly out and cut everyone standing near.
+    ability "grazer-shard-spray" tags="melee area edged natural stamping" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1300 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=112
+            }
+        }
+        telegraph at=0 cue="grazer-blade-cracking-under-the-foot" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // The hind feet bite the Road. The grazer drives its weight through the file and sends anyone in its path out of line.
+    ability "grazer-hind-leg-drive" tags="melee heavy blunt natural pushing" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=20
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=144
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="grazer-head-drawing-in" specificity=2
+        telegraph at=14 cue="grazer-hind-legs-planting" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // The dome leans into the lane and sweeps it, and every fighter in it is shoved off the Road onto the broken blades.
+    ability "grazer-dome-lean" tags="melee area blunt natural pushing" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=144
+            }
+        }
+        telegraph at=0 cue="grazer-head-drawing-in" specificity=2
+        telegraph at=14 cue="grazer-dome-tilting-toward-the-lane" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The neck braces against the blades and the dome rocks back over the lever, and over whoever holds it.
+    ability "grazer-righting-roll" tags="melee heavy blunt natural the-upturned" {
+        intent "damage" "control" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=96
+                effect "apply-status" "downed" ticks=60
+            }
+        }
+        telegraph at=0 cue="grazer-head-drawing-in" specificity=2
+        telegraph at=14 cue="grazer-neck-planting-on-the-blades" specificity=3
+        telegraph at=22 cue="grazer-dome-rocking-back-over-the-lever" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    equipment "the-old-grazer-forefoot" slot="natural" natural=#true {
+        weapon family="slam" power=7 channel="blunt" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "grazer-forefoot-stamp"
+        grants "grazer-shard-spray"
+        grants "grazer-hind-leg-drive"
+        grants "grazer-dome-lean"
+        grants "grazer-righting-roll"
+    }
+
+    equipment "the-old-grazer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    // He walks a pace a round along the Road and a forefoot comes down on the lane ahead: a fighter under it is crushed flat and the shards cut those near. Drawn in, he leans and the dome comes forward along the Road, shoving everyone in the lane off it. The hind legs plant to push; the plate is taken from a broken hind leg. The story that he can be levered over is only a story: his neck rights him, and the dome comes back over the lever.
+    species "the-old-grazer" body="turtle" doctrine="bold" bulk=5500 tags="turtle boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 4
+        attribute "endurance" 20
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "the-old-grazer-forefoot"
+        natural "the-old-grazer-hide"
+        ability "advance"
+    }
+
+    // Walks a pace a round along the Road and brings a forefoot down on whatever stands in the lane ahead, and the blade beneath it breaks into shards.
+    doctrine "the-old-grazer-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="grazer-forefoot-stamp" target="highest(threat)"
+        rule do="grazer-shard-spray" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Draws in and leans, and the whole dome comes forward along the Road at a walking pace and sweeps the lane.
+    doctrine "the-old-grazer-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="grazer-hind-leg-drive" target="highest(threat)"
+        rule do="grazer-dome-lean" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Old Grazer" species="the-old-grazer" sentinel="coconut-crab" {
+        phase below=1000 doctrine="the-old-grazer-phase-1" {
+        }
+        phase below=450 doctrine="the-old-grazer-phase-2" {
+        }
+        pattern "Stamping" tag="stamping"
+        pattern "Pushing" tag="pushing"
+        pattern "The Upturned" tag="the-upturned"
+        drop part="hindlegs" item="Old Grazer's Hind Plate"
+    }
+}
+
+text {
+    term "cue" "grazer-forefoot-lifting-off-the-rock" "a forefoot as broad as a door lifting off the rock"
+    term "cue" "grazer-shadow-of-the-foot-on-the-lane" "the shadow of the foot lying over the lane ahead"
+    term "cue" "grazer-blade-cracking-under-the-foot" "the blade under the foot cracking across"
+    term "cue" "grazer-head-drawing-in" "the long neck drawing in under the dome"
+    term "cue" "grazer-hind-legs-planting" "the hind legs planting on the Road"
+    term "cue" "grazer-dome-tilting-toward-the-lane" "the dome tilting toward the lane"
+    term "cue" "grazer-neck-planting-on-the-blades" "the neck planting against the blades"
+    term "cue" "grazer-dome-rocking-back-over-the-lever" "the dome rocking back over the lever"
+    term "ability" "grazer-forefoot-stamp" "forefoot stamp"
+    term "ability" "grazer-shard-spray" "shards from the blade"
+    term "ability" "grazer-hind-leg-drive" "drive from the hind legs"
+    term "ability" "grazer-dome-lean" "lean of the dome"
+    term "ability" "grazer-righting-roll" "roll back over the lever"
+    term "equipment" "the-old-grazer-forefoot" "forefoot"
+    term "species" "the-old-grazer" "the old grazer" plural="old grazers"
+}

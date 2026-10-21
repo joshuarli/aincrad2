@@ -1,0 +1,82 @@
+// Imported from content cards.
+// Hurdle Kobold. A kobold keeps the Fold with three wattle hurdles slung on its back. Each hurdle breaks to one hit before it sets the next, and when the stack is gone it fights as the Ruin Kobolds do.
+
+world {
+    monster "Hurdle Kobold" {
+        level 95
+        col-min 955000
+        col-max 983000
+        drop "Hurdle Kobold Hurdle Withy" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "hurdle-kobold-withies-creak"
+    cue "hurdle-kobold-hurdle-between"
+
+    // The kobold plants a hurdle between fighters and shoves, forcing space between the line.
+    ability "hurdle-kobold-stack-shove" tags="melee utility blunt area natural" {
+        intent "control" "area"
+        phases startup=16 resolve=2 recovery=26
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "push" bands=1
+        telegraph at=0 cue="hurdle-kobold-withies-creak" specificity=1
+        telegraph at=10 cue="hurdle-kobold-hurdle-between" specificity=3
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // With the hurdles spent, the kobold goes for whoever hurt it most.
+    ability "hurdle-kobold-spent-stack-shove" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 channel="blunt"
+        telegraph at=0 cue="hurdle-kobold-withies-creak" specificity=1
+    }
+
+    equipment "hurdle-kobold-shoulder" slot="jaws" natural=#true {
+        weapon family="carter-shove" power=4 channel="blunt" penetration=70 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "hurdle-kobold-stack-shove"
+        grants "hurdle-kobold-spent-stack-shove"
+    }
+
+    equipment "hurdle-kobold-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // The withies creak as it unslings a hurdle, a beat before the shove; another is ready behind the one it sets.
+    species "hurdle-kobold" body="humanoid" doctrine="kobold-guard" bulk=850 tags="humanoid guardian" mirrors-monster="Hurdle Kobold" {
+        attribute "might" 14
+        attribute "agility" 12
+        attribute "endurance" 13
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hurdle-kobold-shoulder"
+        natural "hurdle-kobold-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "hurdle-kobold-withies-creak" "the withies creaking as the hurdle comes off its back"
+    term "cue" "hurdle-kobold-hurdle-between" "a hurdle set between two fighters"
+    term "ability" "hurdle-kobold-stack-shove" "stacked hurdle shove"
+    term "ability" "hurdle-kobold-spent-stack-shove" "spent-stack shove"
+    term "equipment" "hurdle-kobold-shoulder" "shoulder"
+    term "species" "hurdle-kobold" "hurdle kobold" plural="hurdle kobolds"
+}

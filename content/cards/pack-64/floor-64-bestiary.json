@@ -1,0 +1,2795 @@
+{
+  "part": "floor-64-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "briar-rose",
+      "name": "Briar Rose",
+      "plural": "Briar Roses",
+      "floor": 64,
+      "zones": [
+        "knot-gardeners-parterre"
+      ],
+      "level": 75,
+      "role": "ambusher",
+      "body": "flowering-plant",
+      "bulk": 1800,
+      "attributes": {
+        "might": 15,
+        "agility": 9,
+        "endurance": 16,
+        "perception": 12,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "briar-rose-canes",
+          "name": "canes",
+          "type": "plant-lash",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 4,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "briar-rose-cane-hoop",
+        "briar-rose-thorn-lash"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands in the middle of its bed in flower and does nothing until a fighter is under the blooms; it does not leave the bed."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-vine",
+          "drop": "briar-rose-s-cane",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "briar-thorn",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 257000,
+      "col_max": 261000,
+      "world": {
+        "hp": 3600,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A rose gone to briar as wide as a cart, in bloom in every month and still carrying the garden's old attar scent, that stands in the middle of the knot beds. A wild rose turns its flowers to the light; every flower on this one faces the path.",
+      "tell": "A fighter who goes to smell the rose is already under it: one long cane arches over the back rank and its hoop of thorn pins whoever it falls on, and the thorn lash tears across the legs and leaves him bleeding. The rose's hide has nothing against fire. Break the vine and the cane comes away whole.",
+      "verbs": [
+        "arched a cane over",
+        "hooped",
+        "caught in the briar"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "statue-ivy",
+      "name": "Statue Ivy",
+      "plural": "Statue Ivies",
+      "floor": 64,
+      "zones": [
+        "the-statuary"
+      ],
+      "level": 74,
+      "role": "ambusher",
+      "body": "plant",
+      "bulk": 1100,
+      "attributes": {
+        "might": 14,
+        "agility": 8,
+        "endurance": 15,
+        "perception": 11,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "statue-ivy-stems",
+          "name": "stems",
+          "type": "plant-lash",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "statue-ivy-arm-catch",
+        "statue-ivy-plinth-grip"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands off its plinth as a green figure and stirs in still air; it reaches no further than the plinth and is not moved by a party that leaves the figure alone."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "stalk",
+          "drop": "statue-ivy-s-stem",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "ivy-bast",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 252000,
+      "col_max": 256000,
+      "world": {
+        "hp": 3552,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Ivy that has covered a garden statue until it passes for a green keeper, standing off the figure like a held breath. Ivy lies flat on stone; this stirs in still air.",
+      "tell": "The arm that goes in to clear the figure is closed on and pinned, and the stems at the plinth then pull the fighter off balance. Break the stalk and a stem may come away whole.",
+      "verbs": [
+        "caught the arm of",
+        "closed on",
+        "dragged at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "yew-guard",
+      "name": "Yew Guard",
+      "plural": "Yew Guards",
+      "floor": 64,
+      "zones": [
+        "the-great-avenue"
+      ],
+      "level": 75,
+      "role": "guardian",
+      "body": "effigy",
+      "bulk": 2600,
+      "attributes": {
+        "might": 17,
+        "agility": 8,
+        "endurance": 18,
+        "perception": 10,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "yew-guard-boughs",
+          "name": "boughs",
+          "type": "plant-lash",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "yew-guard-front-two-thrust",
+        "yew-guard-rank-sweep"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands as yew until the party is level with the first, then fights as a rank with the front two covering the back three; it does not leave the lawn at the head of the avenue."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-arm",
+          "drop": "yew-guard-s-end-heartwood",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "yew-clipping",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "yew-heartwood-billet",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 260000,
+      "col_max": 264500,
+      "world": {
+        "hp": 3600,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A file of five yews clipped as soldiers, all of a height, set in the lawn at the head of the Great Avenue, that stand as yew until a party is level with the first. Nothing nests in them and the ground under each foot is swept bare.",
+      "tell": "The front two thrust together while the back three cover them, then the file turns to a rank and sweeps across the lawn. When the rank breaks each yew stands where it is, as yew again, and the fight is over. An end yew whose arm is broken may give up its heartwood whole.",
+      "verbs": [
+        "swept",
+        "drove into",
+        "closed on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "parterre-peacock",
+      "name": "Parterre Peacock",
+      "plural": "Parterre Peacocks",
+      "floor": 64,
+      "zones": [
+        "the-great-avenue",
+        "knot-gardeners-parterre",
+        "the-statuary",
+        "the-maze",
+        "valve-hall"
+      ],
+      "level": 74,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 700,
+      "attributes": {
+        "might": 11,
+        "agility": 16,
+        "endurance": 10,
+        "perception": 16,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "parterre-peacock-beak",
+          "name": "beak",
+          "type": "pecking-beak",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "parterre-peacock-train-dazzle",
+        "parterre-peacock-scream"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Holds its bed and opens its train at the nearest fighter, then pecks and screams; a peacock facing away has nothing to show."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": "parterre-peacock-s-train",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "peacock-feather",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "peacock-eye-plume",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 244000,
+      "col_max": 247500,
+      "world": {
+        "hp": 3552,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A peacock gone wild in the beds, as tall as a child, whose display is its weapon. It opens its train at a fighter within reach and screams, and the scream carries across the walks.",
+      "tell": "The train rattles as it rises, a sound like a dry pod shaken, and the eyes of the fan daze the fighter it faces; the scream that follows shakes the nerve of all who hear it. A broken wing may give up the train whole.",
+      "verbs": [
+        "dazzled",
+        "pecked",
+        "screamed at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "fountain-nymph",
+      "name": "Fountain Nymph",
+      "plural": "Fountain Nymphs",
+      "floor": 64,
+      "zones": [
+        "head-court"
+      ],
+      "level": 75,
+      "role": "guardian",
+      "body": "statue",
+      "bulk": 1200,
+      "attributes": {
+        "might": 14,
+        "agility": 10,
+        "endurance": 18,
+        "perception": 12,
+        "will": 16,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "fountain-nymph-urn",
+          "name": "urn",
+          "type": "sluice-board",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 6,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "fountain-nymph-jets-under-the-rank",
+        "fountain-nymph-urn-pour"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands on her plinth in the Head Court and does not leave it; a fighter who crosses the court by the lawn's edge, outside the ring, has not been fought."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-arm",
+          "drop": "fountain-nymph-s-urn",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "nymph-marble-chip",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "urn-sherd",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 258000,
+      "col_max": 262500,
+      "world": {
+        "hp": 3600,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A marble nymph pouring from an urn on her shoulder into a basin that plays in a dry court, pinned together at the nape. Twelve nozzles in a ring of the paving at her feet answer only to her urn.",
+      "tell": "A flag darkens a breath before a jet, and the jets come up under the front rank so that it goes off its feet and is left soaked, which costs a fighter his footing and his evasion. A broken arm gives up the urn whole.",
+      "verbs": [
+        "threw up the jets under",
+        "poured the urn over",
+        "soaked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "garden-shearman",
+      "name": "Garden Shearman",
+      "plural": "Garden Shearmen",
+      "floor": 64,
+      "zones": [
+        "the-great-avenue",
+        "the-statuary"
+      ],
+      "level": 75,
+      "role": "guardian",
+      "body": "statue",
+      "bulk": 1200,
+      "attributes": {
+        "might": 17,
+        "agility": 11,
+        "endurance": 18,
+        "perception": 12,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "garden-shearman-billhook",
+          "name": "billhook",
+          "type": "hedger-billhook",
+          "power": 6,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "garden-shearman-hook-sweep",
+        "garden-shearman-step-back-cut"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands by his length of wall and cuts at the front row in one sweep, then steps back to his plinth; he does not follow a party off the gravel."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": "garden-shearman-s-hook",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "apron-canvas",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "billhook-iron",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 256500,
+      "col_max": 261000,
+      "world": {
+        "hp": 3600,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A marble gardener in an apron with a billhook, set beside a length of hedge wall, pinned together at the nape. The wall beside him is the one clean-cut face in a wild wall, square to the height he can reach, with fresh clippings on the gravel every morning.",
+      "tell": "He sweeps the hook along the front row at the knee, which hamstrings whoever it catches, and steps back to his plinth. The hook comes off whole with a broken arm.",
+      "verbs": [
+        "swept the hook along",
+        "hamstrung",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "dial-keeper",
+      "name": "Dial Keeper",
+      "plural": "Dial Keepers",
+      "floor": 64,
+      "zones": [
+        "head-court"
+      ],
+      "level": 75,
+      "role": "guardian",
+      "body": "statue",
+      "bulk": 1300,
+      "attributes": {
+        "might": 16,
+        "agility": 13,
+        "endurance": 18,
+        "perception": 14,
+        "will": 15,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "dial-keeper-gnomon",
+          "name": "gnomon",
+          "type": "elder-staff",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 6,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "dial-keeper-hour-line-strike",
+        "dial-keeper-step-to-the-next-line"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands on an hour line of the Dialist's Court and strikes along it, then steps to the next line; it does not leave the paving."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": "dial-keeper-s-gnomon",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "bronze-filing",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "gnomon-bronze",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 258500,
+      "col_max": 263000,
+      "world": {
+        "hp": 3600,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A bronze figure that stands on the hour lines of the dial in the Dialist's Court with the gnomon in its hand, pinned together at the nape. One line in its cut is polished bright.",
+      "tell": "The shadow of the rod lies on the line it will strike, and after each blow the keeper steps to the next line. With the arm broken, the gnomon drops whole.",
+      "verbs": [
+        "thrust along the line at",
+        "struck along the hour line",
+        "stepped onto the line of"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "dead-end-weaver",
+      "name": "Dead-End Weaver",
+      "plural": "Dead-End Weavers",
+      "floor": 64,
+      "zones": [
+        "the-maze",
+        "valve-hall"
+      ],
+      "level": 75,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 150,
+      "attributes": {
+        "might": 12,
+        "agility": 15,
+        "endurance": 10,
+        "perception": 18,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "dead-end-weaver-fangs",
+          "name": "fangs",
+          "type": "raft-spider-fangs",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "dead-end-weaver-web-across-the-way-out",
+        "dead-end-weaver-descending-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits in the top corner of a dead end and ignores everyone who passes the mouth; it fights only a fighter who turns round in the dead end."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "spinnerets",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "maze-web-silk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "dead-end-fang",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 255000,
+      "col_max": 259000,
+      "world": {
+        "hp": 3600,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A garden spider as big as a hat in the corner of a dead end of the maze, with a web furled against the hedge-top over it. It ignores everyone who passes the mouth.",
+      "tell": "A dead end with a web in its top corner is the Weaver's, and a clean one is only a dead end. The web comes down across the way out and the bite that follows leaves the fighter poisoned. Broken spinnerets may leave the spinneret whole.",
+      "verbs": [
+        "netted",
+        "bit",
+        "wound in the web"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "yew-whelp",
+      "name": "Yew Whelp",
+      "plural": "Yew Whelps",
+      "floor": 64,
+      "zones": [
+        "valve-hall"
+      ],
+      "level": 74,
+      "role": "bruiser",
+      "body": "quadruped",
+      "bulk": 450,
+      "attributes": {
+        "might": 11,
+        "agility": 16,
+        "endurance": 12,
+        "perception": 15,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "yew-whelp-jaws",
+          "name": "jaws",
+          "type": "mastiff-jaws",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "yew-whelp-ankle-hang",
+        "yew-whelp-collar-swing"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 800,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "Goes for the nearest ankle in a panic and hangs on; it is the only creature on the floor that is afraid of the party, and struck hard it bolts up the stair."
+      },
+      "group_min": 2,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-foreleg",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "whelp-hide",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "whelp-fang",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 241800,
+      "col_max": 244500,
+      "world": {
+        "hp": 3552,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pup of the lower ward's kennels on the floor above, black and half-grown, in an iron collar too large for it, that came down the stair after a smell and cannot find the way back. It has no edge to strike from and no pack.",
+      "tell": "The tell is a thin whimper from the yew roots on the stair; the whelp goes for the nearest ankle and hangs on.",
+      "verbs": [
+        "bit and hung on to",
+        "took by the ankle",
+        "swung its collar into"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bone-spider",
+      "name": "Bone Spider",
+      "plural": "Bone Spiders",
+      "floor": 64,
+      "zones": [
+        "valve-hall"
+      ],
+      "level": 74,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 120,
+      "attributes": {
+        "might": 12,
+        "agility": 15,
+        "endurance": 10,
+        "perception": 17,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "bone-spider-fangs",
+          "name": "fangs",
+          "type": "raft-spider-fangs",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 110
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "bone-spider-socket-strike",
+        "bone-spider-bound-jaw-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits in its skull in one niche of the stair and strikes once at a fighter passing at the height of a head; it does not leave the niche."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-legs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "skull-silk",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 250000,
+      "col_max": 254000,
+      "world": {
+        "hp": 3552,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A white spider in the skull in one niche of the Gardeners' Stair, a leg showing at the eye socket and the jaw bound with silk. It came down the stair in a climber's pack, in a skull taken from a niche above, and was left in the first niche that fitted.",
+      "tell": "It strikes once at a fighter passing the niche at the height of a head. The Niche Spiders of the floor above hold a whole row of niches, and this stair has one. It does not leave the tower.",
+      "verbs": [
+        "struck from the socket at",
+        "bit from the skull at",
+        "poisoned"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "pleached-gate",
+      "title": "The Pleached Gate",
+      "floor": 64,
+      "room": "the-great-avenue",
+      "creature": {
+        "id": "pleached-gate",
+        "name": "The Pleached Gate",
+        "plural": "Pleached Gates",
+        "floor": 64,
+        "zones": [
+          "the-great-avenue"
+        ],
+        "level": 74,
+        "role": "field-boss",
+        "body": "plant",
+        "bulk": 5400,
+        "attributes": {
+          "might": 20,
+          "agility": 9,
+          "endurance": 19,
+          "perception": 12,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "pleached-gate-boughs",
+            "name": "boughs",
+            "type": "slam",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 230
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 4,
+          "blunt": 6,
+          "fire": 0
+        },
+        "moves": [
+          "pleached-gate-boughs-closing",
+          "pleached-gate-plait-lash",
+          "pleached-gate-arch-step",
+          "pleached-gate-bough-sweep",
+          "pleached-gate-inward-only-bend"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Stands across the Gate Court and closes both boughs on the front rank, then walks forward a pace at a time with the boughs sweeping; it is not driven off the avenue's end."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "bulb",
+            "drop": "gate-s-plait",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 12432,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "Two hornbeams trained to meet over the end of the Great Avenue, plaited at the crown and grown into one living arch the width of a carriage road and the height of a house, so that the Gardener-Royal's avenue should end in a gate with no hinge. The iron hoops it was trained over have grown into the wood, and a blade that finds one rings.",
+        "tell": "The tell is the gravel, raked in two arcs on the outside of the arch, one to a bough, where nothing else has been. The arch closes: both boughs come down together on the front rank and the roots take the feet. Then the whole arch walks forward a pace at a time, and the boughs swing out as easily as in, so the sides are where it sweeps. The plait, where the two met, is the part, and the plait, if it is broken, comes away whole.",
+        "verbs": [
+          "closed on",
+          "swept",
+          "trod down"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Closing Arch",
+          "moves": [
+            "pleached-gate-boughs-closing",
+            "pleached-gate-plait-lash"
+          ],
+          "adds": {
+            "monster": "garden-shearman",
+            "count": 1,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Stands across the Gate Court and brings both boughs down together on the front rank so that the roots take their feet, while a shearman of the court's box wall walks in to the cut."
+        },
+        {
+          "below": 450,
+          "pattern": "The Walking Arch",
+          "moves": [
+            "pleached-gate-arch-step",
+            "pleached-gate-bough-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Walks the whole arch forward a pace at a time, lifting one foot of root and then the other, with the boughs swinging out at the sides."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Trained Bough",
+        "moves": [
+          "pleached-gate-inward-only-bend"
+        ]
+      },
+      "reward": "hoop-ringed-hornbeam-cowl",
+      "recommended_party": 8,
+      "recommended_level": 75
+    },
+    {
+      "card": "boss",
+      "id": "green-peacock",
+      "title": "The Green Peacock",
+      "floor": 64,
+      "room": "roof-garden",
+      "creature": {
+        "id": "green-peacock",
+        "name": "The Green Peacock",
+        "plural": "Green Peacocks",
+        "floor": 64,
+        "zones": [
+          "roof-garden"
+        ],
+        "level": 75,
+        "role": "field-boss",
+        "body": "effigy",
+        "bulk": 14000,
+        "attributes": {
+          "might": 19,
+          "agility": 12,
+          "endurance": 20,
+          "perception": 15,
+          "will": 17,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "green-peacock-shears",
+            "name": "shears",
+            "type": "beak",
+            "power": 9,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 230
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 6,
+          "blunt": 5,
+          "fire": 0
+        },
+        "moves": [
+          "green-peacock-shears-strike",
+          "green-peacock-snip",
+          "green-peacock-eye-flash",
+          "green-peacock-half-fan-beat",
+          "green-peacock-shears-snap",
+          "green-peacock-full-fan-sweep",
+          "green-peacock-leaf-blade-rake",
+          "green-peacock-hedge-sweep",
+          "green-peacock-limb-regrowth"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Stands on its plinth in the lawn of moss and opens its tail in three stages; it is not driven off the stump and it does not leave the roof garden."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "post",
+            "drop": "green-peacock-s-stump",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 32400,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A hedge of yew and box clipped as a peacock the size of a house, on a plinth in the roof garden at the top of the Fountainier's Tower: the lead-lined reservoir, planted over, the Gardener-Royal's last and finest work. The plinth is a great yew stump in the middle of the tank, and the peacock grows from it.",
+        "tell": "A raid sees the stage of the tail by its undersides, which are pale, and the fan opens from the outer edges in: shut, it strikes with the beak; half open, the eyes dazzle; full, the fan sweeps the room. A hedge is not mastered by cutting it back: each limb cut grows back as two within a count, and the raid that cuts is fighting more peacock. The stump is what to cut, and the stump, if it is broken, comes away whole.",
+        "verbs": [
+          "struck with the shears at",
+          "swept the room with",
+          "dazzled"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Shut Fan",
+          "moves": [
+            "green-peacock-shears-strike",
+            "green-peacock-snip"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Holds the tail shut behind the head and strikes with the shears' beak at whoever is nearest on the moss."
+        },
+        {
+          "below": 650,
+          "pattern": "The Half-Open Fan",
+          "moves": [
+            "green-peacock-eye-flash",
+            "green-peacock-half-fan-beat",
+            "green-peacock-shears-snap"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Opens the tail half way from the outer edges in, so that the eyes of the fan face the raid and dazzle it, and strikes between the flashes."
+        },
+        {
+          "below": 300,
+          "pattern": "The Full Fan",
+          "moves": [
+            "green-peacock-full-fan-sweep",
+            "green-peacock-leaf-blade-rake",
+            "green-peacock-hedge-sweep"
+          ],
+          "adds": {
+            "monster": "parterre-peacock",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Opens the fan full and sweeps the room with it, over the moss and the urns, while every limb that is cut grows back as two and more peacock come out of the hedge."
+        }
+      ],
+      "rumor": {
+        "phase": 3,
+        "believed": "The Close Cut",
+        "moves": [
+          "green-peacock-limb-regrowth"
+        ]
+      },
+      "reward": "green-peacock-beak-shears",
+      "recommended_party": 20,
+      "recommended_level": 75
+    },
+    {
+      "card": "armor",
+      "id": "hoop-ringed-hornbeam-cowl",
+      "name": "Hoop-Ringed Hornbeam Cowl",
+      "floor": 64,
+      "rarity": "rare",
+      "slot": "head",
+      "class": "scale",
+      "protection": {
+        "slash": 8,
+        "pierce": 9,
+        "blunt": 10,
+        "fire": 0
+      },
+      "coverage": 820,
+      "encumbrance": 5,
+      "durability": 420,
+      "buy_price": null,
+      "sell_price": 192500,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "pleached-gate"
+        }
+      ],
+      "flavor": "A hood of hornbeam bark plated in overlapping scales over a lining of quilted bast, with a ring of the old training hoop set round the brow where it grew into the wood, that sheds a blow the way the arch shed the rain and rings when one lands on the iron."
+    },
+    {
+      "card": "move",
+      "id": "briar-rose-cane-hoop",
+      "name": "cane hoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "briar-rose-every-bloom-turned-to-the-path",
+          "looks_like": "every flower on the rose turned to face the path",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "briar-rose-cane-lifting-over-the-back-rank",
+          "looks_like": "one long cane lifting over the back rank",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "closed a hoop over",
+        "arched a cane behind",
+        "hooped"
+      ],
+      "description": "One long cane as thick as a wrist arches over the back rank and roots its tip behind the party, and a hoop of thorn closes the way back."
+    },
+    {
+      "card": "move",
+      "id": "briar-rose-thorn-lash",
+      "name": "thorn lash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "briar-rose-canes-drawing-back",
+          "looks_like": "the nearer canes drawing back through the thicket",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lashed",
+        "raked with thorns",
+        "caught"
+      ],
+      "description": "A cane drawn back and let go across a fighter's legs, the thorns dragging through cloth and skin."
+    },
+    {
+      "card": "move",
+      "id": "statue-ivy-arm-catch",
+      "name": "arm catch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "statue-ivy-green-figure-standing-off-its-plinth",
+          "looks_like": "a green figure standing off its plinth like a held breath",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "statue-ivy-leaves-closing-on-the-reaching-arm",
+          "looks_like": "the leaves closing on the arm that reaches in",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "caught the arm of",
+        "took the weapon from",
+        "pulled in"
+      ],
+      "description": "The arm that reaches in to clear the figure goes in to the elbow, and the ivy closes on it and takes the weapon."
+    },
+    {
+      "card": "move",
+      "id": "statue-ivy-plinth-grip",
+      "name": "plinth grip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "statue-ivy-stems-stirring-in-still-air",
+          "looks_like": "the stems stirring on the figure in still air",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gripped",
+        "dragged at",
+        "tugged"
+      ],
+      "description": "A pull of stems at the legs of a fighter who stands within reach of the plinth; it reaches no further."
+    },
+    {
+      "card": "move",
+      "id": "yew-guard-rank-sweep",
+      "name": "rank sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "yew-guard-file-of-yews-level-with-the-first",
+          "looks_like": "a file of clipped yews with the party level with the first",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "yew-guard-rank-turning-to-face-the-party",
+          "looks_like": "the file turning into a rank",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "struck down the line",
+        "rolled over"
+      ],
+      "description": "The five yews turn from a file to a rank, and the rank comes across the lawn in one stroke."
+    },
+    {
+      "card": "move",
+      "id": "yew-guard-front-two-thrust",
+      "name": "front-two thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "yew-guard-front-two-stepping-out-of-the-file",
+          "looks_like": "the front two yews stepping out of the file",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "yew-guard-back-three-closing-behind-them",
+          "looks_like": "the back three closing behind the front two",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "thrust at",
+        "drove into",
+        "speared"
+      ],
+      "description": "The front two stand forward as a pair and thrust their boughs together while the back three cover them."
+    },
+    {
+      "card": "move",
+      "id": "parterre-peacock-train-dazzle",
+      "name": "train dazzle",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 14,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "parterre-peacock-train-rattling-up",
+          "looks_like": "a train rising with a rattle like a dry pod shaken",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "parterre-peacock-eyes-of-the-fan-facing-the-fighter",
+          "looks_like": "the eyes of the fan facing one fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dazzled",
+        "opened its train at",
+        "struck with the eyes of the fan"
+      ],
+      "description": "The train opens at a fighter within reach and the eyes of the fan dazzle him for a long count."
+    },
+    {
+      "card": "move",
+      "id": "parterre-peacock-scream",
+      "name": "scream",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "parterre-peacock-neck-stretched-and-beak-open",
+          "looks_like": "the neck stretched out and the beak open",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "screamed at",
+        "shook",
+        "startled"
+      ],
+      "description": "A scream that carries across the walks, from a bird with its neck stretched out and its beak open."
+    },
+    {
+      "card": "move",
+      "id": "fountain-nymph-jets-under-the-rank",
+      "name": "jets under the rank",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "soaked",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fountain-nymph-flags-darkening-under-the-front-rank",
+          "looks_like": "the paving darkening under the front rank",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "fountain-nymph-ring-of-dark-flags",
+          "looks_like": "the whole ring of flags dark at the nymph's feet",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "threw up the jets under",
+        "drenched",
+        "knocked off their feet"
+      ],
+      "description": "The twelve nozzles in the ring at her feet answer to her urn, and the jets stand up under the front rank so that it goes off its feet."
+    },
+    {
+      "card": "move",
+      "id": "fountain-nymph-urn-pour",
+      "name": "urn pour",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "soaked",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fountain-nymph-urn-tilting-off-her-shoulder",
+          "looks_like": "the urn tilting off her shoulder",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "fountain-nymph-urn-over-one-fighters-head",
+          "looks_like": "the urn held over one fighter's head",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "poured the urn over",
+        "drenched",
+        "soaked"
+      ],
+      "description": "The urn is emptied over one fighter's head, and the cold water finds him wherever he stands in the court."
+    },
+    {
+      "card": "move",
+      "id": "garden-shearman-hook-sweep",
+      "name": "hook sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "garden-shearman-hook-hand-drawn-back-at-the-knee",
+          "looks_like": "the hook hand drawn back at the height of a knee",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "garden-shearman-whole-front-row-in-the-sweep",
+          "looks_like": "the whole front row inside the sweep",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept the hook along",
+        "hamstrung",
+        "cut down the row of"
+      ],
+      "description": "The hook is swept along the whole front row at the knee in one cut, and the shearman steps back to his plinth."
+    },
+    {
+      "card": "move",
+      "id": "garden-shearman-step-back-cut",
+      "name": "step-back cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "garden-shearman-hook-hand-drawn-back-at-the-knee",
+          "looks_like": "the hook hand drawn back at the height of a knee",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut",
+        "clipped",
+        "caught with the hook"
+      ],
+      "description": "A single cut at the nearest fighter and a step back to the plinth."
+    },
+    {
+      "card": "move",
+      "id": "dial-keeper-hour-line-strike",
+      "name": "hour-line strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dial-keeper-shadow-of-the-rod-on-the-line",
+          "looks_like": "the shadow of the rod lying along one hour line",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "dial-keeper-rod-levelled-along-the-line",
+          "looks_like": "the rod levelled along the line it stands on",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "thrust along the line at",
+        "drove the rod down the line through",
+        "struck along the hour line"
+      ],
+      "description": "The gnomon is thrust along the hour line the keeper stands on, to the court's edge; a fighter between two lines is not struck."
+    },
+    {
+      "card": "move",
+      "id": "dial-keeper-step-to-the-next-line",
+      "name": "step to the next line",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dial-keeper-foot-lifting-to-the-next-line",
+          "looks_like": "a foot lifting to the next hour line",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stepped onto the line of",
+        "pushed",
+        "rapped"
+      ],
+      "description": "After each blow the keeper steps to the next line and the safe ground moves with it."
+    },
+    {
+      "card": "move",
+      "id": "dead-end-weaver-web-across-the-way-out",
+      "name": "web across the way out",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dead-end-weaver-furled-web-unhooking-from-the-hedge-top",
+          "looks_like": "the furled web unhooking from the hedge-top",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "dead-end-weaver-web-falling-across-the-way-out",
+          "looks_like": "the web coming down across the way out",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "netted",
+        "brought the web down on",
+        "wound in the web"
+      ],
+      "description": "The web that hung furled against the hedge-top comes down across the way out of the dead end, and the spider comes down it."
+    },
+    {
+      "card": "move",
+      "id": "dead-end-weaver-descending-bite",
+      "name": "descending bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dead-end-weaver-spider-coming-down-the-web",
+          "looks_like": "the spider coming down the web",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "poisoned",
+        "caught"
+      ],
+      "description": "A bite from the spider as it comes down the web onto the fighter it has netted."
+    },
+    {
+      "card": "move",
+      "id": "yew-whelp-ankle-hang",
+      "name": "ankle hang",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "yew-whelp-thin-whimper-from-the-yew-roots",
+          "looks_like": "a thin whimper from the yew roots on the stair",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "yew-whelp-head-low-at-the-ankle",
+          "looks_like": "the head dropping to the nearest ankle",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit and hung on to",
+        "took by the ankle",
+        "clamped on"
+      ],
+      "description": "The whelp goes for the nearest ankle in a panic, bites and hangs on."
+    },
+    {
+      "card": "move",
+      "id": "yew-whelp-collar-swing",
+      "name": "collar swing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "yew-whelp-iron-collar-swinging-loose",
+          "looks_like": "the iron collar swinging loose on the thin neck",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung its collar into",
+        "knocked with the collar",
+        "butted"
+      ],
+      "description": "The iron collar, too large for the neck, swings round with the whelp's head and strikes."
+    },
+    {
+      "card": "move",
+      "id": "bone-spider-socket-strike",
+      "name": "socket strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bone-spider-leg-showing-at-the-eye-socket",
+          "looks_like": "a pale leg showing at the eye socket of a skull in a niche",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "bone-spider-silk-parting-at-the-jaw",
+          "looks_like": "the silk binding the jaw parting",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck from the socket at",
+        "bit from the skull at",
+        "poisoned"
+      ],
+      "description": "The spider strikes out of the skull once at a fighter passing the niche at the height of a head."
+    },
+    {
+      "card": "move",
+      "id": "bone-spider-bound-jaw-bite",
+      "name": "bound jaw bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bone-spider-jaw-bound-in-silk",
+          "looks_like": "the jaw of the skull bound in silk",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped the skull at",
+        "caught"
+      ],
+      "description": "A bite from the jaw of the skull itself, bound shut with silk and worked by the spider inside."
+    },
+    {
+      "card": "move",
+      "id": "pleached-gate-boughs-closing",
+      "name": "boughs closing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pleached-gate-both-boughs-leaning-in-over-the-front-rank",
+          "looks_like": "both boughs leaning in over the front rank",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "pleached-gate-roots-lifting-under-the-feet",
+          "looks_like": "the roots lifting at the feet of the front rank",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "closed on",
+        "brought both boughs down on",
+        "took the feet of"
+      ],
+      "description": "Both boughs come down together on the front rank and the roots take the feet."
+    },
+    {
+      "card": "move",
+      "id": "pleached-gate-plait-lash",
+      "name": "plait lash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pleached-gate-plait-shivering-at-the-crown",
+          "looks_like": "the plait shivering at the crown of the arch",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lashed",
+        "struck from the crown",
+        "whipped"
+      ],
+      "description": "A short swing of one bough from the crown between the closings, at the nearest of the raid."
+    },
+    {
+      "card": "move",
+      "id": "pleached-gate-arch-step",
+      "name": "arch step",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pleached-gate-gravel-raked-in-two-arcs-outside-the-arch",
+          "looks_like": "the gravel raked in two arcs outside the arch, one to a bough",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "pleached-gate-one-foot-of-root-lifting",
+          "looks_like": "one foot of root lifting from the gravel",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stepped on",
+        "walked over",
+        "trod down"
+      ],
+      "description": "One pace forward by the whole arch, one foot of root lifted and then the other, and the ground shaken under the front rank."
+    },
+    {
+      "card": "move",
+      "id": "pleached-gate-bough-sweep",
+      "name": "bough sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pleached-gate-boughs-drawing-back-wide",
+          "looks_like": "the boughs drawing back wide of the arch",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "pleached-gate-boughs-swinging-out-at-the-sides",
+          "looks_like": "the boughs swinging out at the sides of the arch",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "swung a bough through",
+        "knocked aside"
+      ],
+      "description": "A bough swings out as easily as in, and the sides of the arch are where it sweeps."
+    },
+    {
+      "card": "move",
+      "id": "pleached-gate-inward-only-bend",
+      "name": "inward-only bend",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pleached-gate-boughs-drawing-back-wide",
+          "looks_like": "the boughs drawing back wide of the arch",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "pleached-gate-boughs-bending-in-to-the-line",
+          "looks_like": "the boughs bending in to the line they were trained to",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "pleached-gate-bough-sweep",
+      "verbs": [
+        "bent in on",
+        "closed the boughs on",
+        "drew in"
+      ],
+      "description": "The bend the raid believes in: the boughs drawn in to the line they were trained to, and nothing swung out to the sides."
+    },
+    {
+      "card": "move",
+      "id": "green-peacock-shears-strike",
+      "name": "shears strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "green-peacock-tail-folded-shut-behind-the-head",
+          "looks_like": "the tail folded shut behind the head",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "green-peacock-shears-blades-opening",
+          "looks_like": "the blades of the beak opening",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck with the shears at",
+        "closed the shears on",
+        "snipped"
+      ],
+      "description": "The beak is a pair of shears' blades grown into the hedge, and with the tail shut it closes them on the nearest of the raid."
+    },
+    {
+      "card": "move",
+      "id": "green-peacock-snip",
+      "name": "snip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "green-peacock-tail-folded-shut-behind-the-head",
+          "looks_like": "the tail folded shut behind the head",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snipped",
+        "clipped",
+        "cut"
+      ],
+      "description": "A short snap of the shears between the strikes."
+    },
+    {
+      "card": "move",
+      "id": "green-peacock-eye-flash",
+      "name": "eye flash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "green-peacock-pale-undersides-showing-at-the-outer-edges",
+          "looks_like": "the pale undersides of the tail showing at the outer edges",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "green-peacock-eyes-of-the-tail-facing-the-raid",
+          "looks_like": "the eyes of the half-open tail facing the raid",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dazzled",
+        "flashed the eyes of the tail at",
+        "opened the half-fan on"
+      ],
+      "description": "The tail half open, the eyes of the fan face the raid and dazzle it as the parterre bird's do."
+    },
+    {
+      "card": "move",
+      "id": "green-peacock-half-fan-beat",
+      "name": "half-fan beat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "green-peacock-pale-undersides-showing-at-the-outer-edges",
+          "looks_like": "the pale undersides of the tail showing at the outer edges",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "beat",
+        "struck with the half-fan",
+        "flailed"
+      ],
+      "description": "A beat of the half-open fan at the nearest fighter, between the flashes."
+    },
+    {
+      "card": "move",
+      "id": "green-peacock-shears-snap",
+      "name": "shears snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "green-peacock-pale-undersides-showing-at-the-outer-edges",
+          "looks_like": "the pale undersides of the tail showing at the outer edges",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "green-peacock-shears-blades-opening-wide",
+          "looks_like": "the blades of the beak opening wide",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped the shears on",
+        "closed the shears through",
+        "struck down"
+      ],
+      "description": "The shears opened wide and closed, with the half-open tail held behind them."
+    },
+    {
+      "card": "move",
+      "id": "green-peacock-full-fan-sweep",
+      "name": "full fan sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "green-peacock-pale-undersides-opening-from-the-outer-edges-in",
+          "looks_like": "the pale undersides opening from the outer edges in",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "green-peacock-fan-swinging-round-the-room",
+          "looks_like": "the full fan swinging round the room",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept the room with",
+        "swung the fan through",
+        "knocked down with the tail"
+      ],
+      "description": "The full fan opens and sweeps the room."
+    },
+    {
+      "card": "move",
+      "id": "green-peacock-leaf-blade-rake",
+      "name": "leaf-blade rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "green-peacock-pale-undersides-opening-from-the-outer-edges-in",
+          "looks_like": "the pale undersides opening from the outer edges in",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "cut with the leaf-blades",
+        "slashed"
+      ],
+      "description": "The leaf-blades of the open fan rake across the nearest of the raid."
+    },
+    {
+      "card": "move",
+      "id": "green-peacock-hedge-sweep",
+      "name": "hedge sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "green-peacock-pale-undersides-opening-from-the-outer-edges-in",
+          "looks_like": "the pale undersides opening from the outer edges in",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "green-peacock-fan-sweeping-the-parapet-urns",
+          "looks_like": "the fan sweeping the urns along the parapet",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "cut across",
+        "drew the fan through"
+      ],
+      "description": "The edge of the open fan sweeps the width of the roof garden, over the moss and the urns on the parapet."
+    },
+    {
+      "card": "move",
+      "id": "green-peacock-limb-regrowth",
+      "name": "limb regrowth",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "green-peacock-pale-undersides-opening-from-the-outer-edges-in",
+          "looks_like": "the pale undersides opening from the outer edges in",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "green-peacock-cut-limb-growing-back-as-two",
+          "looks_like": "the cut limb growing back as two",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "green-peacock-full-fan-sweep",
+      "verbs": [
+        "grew back over",
+        "swung the doubled fan through",
+        "overran"
+      ],
+      "description": "The cut that grows back as two within a count, the fan the raid believes it has mastered coming back doubled."
+    }
+  ]
+}

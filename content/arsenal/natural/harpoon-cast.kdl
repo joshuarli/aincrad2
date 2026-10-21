@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The harpoon cast, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A barbed head on a coil of line, thrown from the bank by arm alone; the barbs hold where they strike.
+    family "harpoon-cast" {
+        ability "bank-cast"
+    }
+
+    // A barbed harpoon thrown across the race from the bank, the line paying out behind it.
+    ability "bank-cast" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 channel="pierce"
+    }
+}
+
+text {
+    term "family" "harpoon-cast" "harpoon cast"
+    term "ability" "bank-cast" "cast from the bank"
+    verbs "harpoon-cast" family="harpoon-cast" {
+        tier 0 "pricked" "grazed"
+        tier 1 "cast a harpoon at" "put a harpoon into" "struck with a thrown harpoon"
+        tier 2 "cast a harpoon at" "put a harpoon into" "struck with a thrown harpoon"
+        tier 3 "cast a harpoon at" "put a harpoon into" "struck with a thrown harpoon"
+        finisher "ran through" "felled"
+    }
+}

@@ -1,0 +1,75 @@
+// Imported from content cards.
+// Rock Ptarmigan. A grouse mottled the colour of the plates it lies on, grey and tan in summer, that cannot be seen until it moves. Hurt low, it bursts from under a boot in a clatter of wings, and in spring a hen on eggs strikes with the wing.
+
+world {
+    monster "Rock Ptarmigan" {
+        level 29
+        col-min 37900
+        col-max 39400
+        drop "Ptarmigan Down" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "rock-ptarmigan-plate-shifting-under-the-foot"
+    cue "rock-ptarmigan-wings-opening-under-the-boot"
+    cue "rock-ptarmigan-hen-spreading-over-the-nest"
+
+    // The bird goes up from under a boot in a roar of wings that hits the nearest fighter in the chest and knocks the wind and the step out of him.
+    ability "rock-ptarmigan-burst-from-under-foot" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=16
+            }
+        }
+        telegraph at=0 cue="rock-ptarmigan-plate-shifting-under-the-foot" specificity=1
+        telegraph at=5 cue="rock-ptarmigan-wings-opening-under-the-boot" specificity=3
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // A hen on eggs will not leave the nest, and strikes with the edge of the wing at anything that comes within reach of it.
+    ability "rock-ptarmigan-hen-wing-strike" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="blunt"
+        telegraph at=0 cue="rock-ptarmigan-hen-spreading-over-the-nest" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "rock-ptarmigan-wings" slot="jaws" natural=#true {
+        weapon family="ptarmigan-wings" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "rock-ptarmigan-burst-from-under-foot"
+        grants "rock-ptarmigan-hen-wing-strike"
+    }
+
+    // Its plain wing-beat barely hurts. Hurt below four tenths it goes up in the burst that staggers the nearest fighter, so a fighter who has brought it low should finish it or step back.
+    species "rock-ptarmigan" body="bird" doctrine="bold" bulk=150 tags="bird fodder" mirrors-monster="Rock Ptarmigan" {
+        attribute "might" 7
+        attribute "agility" 13
+        attribute "endurance" 8
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rock-ptarmigan-wings"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "rock-ptarmigan-plate-shifting-under-the-foot" "a plate shifting under the foot"
+    term "cue" "rock-ptarmigan-wings-opening-under-the-boot" "wings opening under the boot"
+    term "cue" "rock-ptarmigan-hen-spreading-over-the-nest" "the hen spreading over her nest"
+    term "ability" "rock-ptarmigan-burst-from-under-foot" "burst from under the foot"
+    term "ability" "rock-ptarmigan-hen-wing-strike" "hen's wing strike"
+    term "equipment" "rock-ptarmigan-wings" "wings"
+    term "species" "rock-ptarmigan" "rock ptarmigan" plural="rock ptarmigan"
+}

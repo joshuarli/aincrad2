@@ -1,0 +1,246 @@
+// Imported from content cards.
+// The weapons and armor of floor 29: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A pole of peeled black spruce as long as the man who carries it, oiled with bear fat and shod at the foot with a steel ferrule that bites in the peat. A carrier holds it in the left hand on the night crossing and feels for the edge of the plank with it.
+    item "Carrier's Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 26100
+        sell-price 8700
+    }
+
+    // A short hatchet with a head of Holdweir iron and a helve of black spruce root, the bit for the poles of a set and the back for driving its stakes into peat. Iron is dear here, and the head has been drawn as thin as it will bear.
+    item "Trapper's Hatchet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 26700
+        sell-price 8900
+    }
+
+    // A narrow-bladed knife with a hilt of antler and a sheath of moose-hide, that peels the bark off a set-pole, skins what the set has taken and cuts a babiche thong. A trapper wears one at the belt from the first frost and a carrier wears two.
+    item "Spruce Bark Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 27300
+        sell-price 9100
+    }
+
+    // A pole of peeled spruce twice a man's height with a steel hook and a spike at the head, that the carriers use to take a leech off a plank's edge, to reach a man in the water and to push off from the planks. The hook is drawn from a Holdweir axe head.
+    item "Pike Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 27900
+        sell-price 9300
+    }
+
+    // A long spruce shaft with a two-barbed steel head, thrown from the plank into the slack water of the Brown Run for jackfish. The barbs are set to hold, and a jackfish on it is brought in hand over hand.
+    item "Jackfish Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 28500
+        sell-price 9500
+    }
+
+    // A short bow of tamarack backed with sinew from Sledgemark, made for the spruce and drawn slowly, for what stoops and swerves. The string is twisted babiche, which takes the damp better than gut and sings when it is loosed.
+    item "Tamarack Sinew Bow" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "bow"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 340
+        buy-price 29100
+        sell-price 9700
+    }
+
+    // A maul turned from a spruce burl on a handle of tamarack, the head as heavy as a ham, that drives the stakes of a set and the stringers of the way into the peat. It is as good on what the set has caught.
+    item "Stake Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 29700
+        sell-price 9900
+    }
+
+    // A two-handed axe with a Holdweir head, for the jack pine of the knolls, which every household cuts by a stint it knows. The helve is of tamarack and the axe goes from house to house with the stint.
+    item "Stint Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "greataxe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 30300
+        sell-price 10100
+    }
+
+    // One of Thatchback's claws, black and curved and as long as a hand, mounted whole on a haft of black spruce so that the point stands out like a pick; it is lighter than any pick of iron, and the moss still grows on the haft.
+    item "Bear-Claw Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 380
+        buy-price 0
+        sell-price 52000
+    }
+
+    // The back-hide of a pool leech, black and ringed to the length of a boat, scraped, salted and dried on a frame of spruce poles until it hangs like oilcloth; it sheds a blow as the pool sheds a stone, and a wearer sheds the wet.
+    item "Ringed Hide Cloak" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 27
+        durability 440
+        buy-price 0
+        sell-price 38200
+    }
+
+    // Mitts of brain-tanned moose-hide lined with beard lichen and laced at the wrist with babiche, long enough to cover a hand's breadth of the forearm. The hide keeps the damp out and turns a claw.
+    item "Moosehide Mitts" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 88800
+        sell-price 29600
+    }
+
+    // Leggings of moose-hide laced up the outside with babiche to the thigh and tucked into the boot, made to keep a leech's mouth and the flies off the shin. They are black to the knee from the sphagnum.
+    item "Babiche-Laced Leggings" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 96900
+        sell-price 32300
+    }
+
+}
+
+battle {
+    equipment "carriers-pole" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Carrier's Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=40 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "trappers-hatchet" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Trapper's Hatchet" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+    }
+
+    equipment "spruce-bark-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Spruce Bark Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "pike-pole" slot="main-hand" integrity=372 encumbrance=9 tags="able-to-parry" mirrors-item="Pike Pole" {
+        weapon family="halberd" power=32 channel="slash" penetration=140 reach=1 hands=2 block=5
+    }
+
+    equipment "jackfish-spear" slot="main-hand" integrity=346 encumbrance=5 tags="able-to-parry" mirrors-item="Jackfish Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "tamarack-sinew-bow" slot="main-hand" integrity=340 encumbrance=4 mirrors-item="Tamarack Sinew Bow" {
+        weapon family="bow" power=33 channel="pierce" penetration=90 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "stake-maul" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Stake Maul" {
+        weapon family="hammer" power=31 channel="blunt" penetration=90 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "stint-axe" slot="main-hand" integrity=366 encumbrance=11 tags="able-to-parry" mirrors-item="Stint Axe" {
+        weapon family="greataxe" power=33 channel="slash" penetration=130 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "bear-claw-pick" slot="main-hand" integrity=380 encumbrance=5 tags="able-to-parry" mirrors-item="Bear-Claw Pick" {
+        weapon family="war-pick" power=33 channel="pierce" penetration=240 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "ringed-hide-cloak" slot="torso" integrity=440 encumbrance=5 mirrors-item="Ringed Hide Cloak" {
+        armor layer=1 {
+            covers "torso" 560
+            covers "arm" 320
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "moosehide-mitts" slot="arms" integrity=400 encumbrance=3 mirrors-item="Moosehide Mitts" {
+        armor layer=1 {
+            covers "arm" 760
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "babiche-laced-leggings" slot="legs" integrity=396 encumbrance=4 mirrors-item="Babiche-Laced Leggings" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "carriers-pole" "Carrier's Pole"
+    term "equipment" "trappers-hatchet" "Trapper's Hatchet"
+    term "equipment" "spruce-bark-knife" "Spruce Bark Knife"
+    term "equipment" "pike-pole" "Pike Pole"
+    term "equipment" "jackfish-spear" "Jackfish Spear"
+    term "equipment" "tamarack-sinew-bow" "Tamarack Sinew Bow"
+    term "equipment" "stake-maul" "Stake Maul"
+    term "equipment" "stint-axe" "Stint Axe"
+    term "equipment" "bear-claw-pick" "Bear-Claw Pick"
+    term "equipment" "ringed-hide-cloak" "Ringed Hide Cloak"
+    term "equipment" "moosehide-mitts" "Moosehide Mitts"
+    term "equipment" "babiche-laced-leggings" "Babiche-Laced Leggings"
+}

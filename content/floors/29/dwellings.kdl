@@ -1,0 +1,83 @@
+pack "world"
+
+dwelling "The Cart Wheel Loft" {
+    location "Cartfast"
+    rung "let-room"
+    rent-weekly 33800
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A loft built round the top of the far wheel of the first cart, whose hub stands in the common room of the Sunk Wheel below as a pillar, with a bench under the rafters and the wheel's iron tyre for a rail at the edge of the floor."
+    drawback "Every load that is put down in the street comes up through the hub as a knock in the bed."
+}
+
+dwelling "The Sleeper Yard House" {
+    location "Cartfast"
+    rung "let-room"
+    rent-weekly 45600
+    beds 2
+    comfort 4
+    feature "view"
+    furnish-slots 4
+    describe "A room at the back of Cartfast looking down on the yard of old planks, stacked behind the knoll to rot, with the way beyond it going north between the spruce."
+    drawback "The old planks are carted in at all hours of the night by whoever has lifted a length of the way, and the stack is never quiet."
+}
+
+dwelling "The Carrier's Rest" {
+    location "Cartfast"
+    rung "lease"
+    rent-weekly 236000
+    beds 5
+    comfort 3
+    feature "garden"
+    feature "kitchen"
+    feature "bench"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "The house at the north edge of the street where the night carriers sleep through the day, with a bench for the pole-lanterns, a rack for the smudge tins and a kitchen that keeps one pot on from dusk."
+    drawback "The carriers go out at dusk and come in at first light, and the door is never shut for a whole hour of the day."
+}
+
+dwelling "The Hub Pillar House" {
+    location "Cartfast"
+    rung "deed"
+    price 20483000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The log house at the south end of the street built on the oldest gravel of the knoll under its first pine, with a cellar dug two men deep to the cold water, a kitchen with a stove of Holdweir iron and a bench under the south window that looks down the street to the cart's tongue."
+    drawback "The pine sheds needles on the sod roof in every wind, and the cellar is never dry."
+}
+
+dwelling "The Lean-To Annex" {
+    location "Flyyear"
+    rung "let-room"
+    rent-weekly 29600
+    beds 1
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 3
+    describe "A narrow room built on to the older lean-to, with a rack across the beams for the pelts of a line and the soot of the open side still black on the logs."
+    drawback "The wind comes in under the eaves from the north rim, and the room is never warm before the stove is lit."
+}
+
+dwelling "The Burned Marks House" {
+    location "Flyyear"
+    rung "lease"
+    rent-weekly 205000
+    beds 4
+    comfort 3
+    feature "garden"
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The long house beside the stove-house where the lines are kept, with the marks of the old line-keepers burned into its door-frame and a kitchen built round the stove."
+    drawback "Every autumn the marks are read aloud at the opening of the camp, and the whole house stands to hear them."
+}

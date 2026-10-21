@@ -1,0 +1,347 @@
+pack "world"
+
+moment "The pool in flower" {
+    title "The pool in flower"
+    describe "Dry heather bells cover the Eye so thickly that the water shows only in a ring at the lip, a brown-purple skin that shifts all of a piece when a breath crosses the pool. The Landing calls it the pools in flower. The heather of the moss itself is grey and low, and bears nothing like these."
+    location "Haldane's Eye"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 16
+    days 0 65535
+    notice 450
+    keepsake "Heather bell"
+}
+
+item "Heather bell" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Dust going over the lip" {
+    title "Dust going over the lip"
+    describe "In a dry spell the wind off the rim lifts the face of the Last Cutting a finger's depth at a time. It smokes brown along the whole bank, hangs a moment at the lip beside the plank gate, and goes over into the cloud."
+    location "Irlam's Carr"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 18
+    days 14 65535
+    notice 450
+    weather "wind"
+}
+
+moment "White to the rim" {
+    title "White to the rim"
+    describe "The cotton-grass is out on every lawn of the moss at once, and from the sagged stacks to the bank at the rim the brown country is white, with the roof overhead for once no darker than the ground. It is the only time the moss is bright."
+    location "Carew's Rows"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 16
+    days 28 65535
+    notice 450
+    weather "clear"
+}
+
+moment "A hand flat on a stack floor" {
+    title "A hand flat on a stack floor"
+    describe "Where an old stack sagged and rotted to a ring of crumbled peat, one small cream flower lies flat to the black ground like an open hand, a thumb-joint high. A cutter says a few petals dropped in hot bogbean leave the cup sweet."
+    location "Carew's Rows"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 16
+    days 42 65535
+    notice 450
+    temperament "curiosity" at=350
+    keepsake "Stack-floor flower"
+}
+
+item "Stack-floor flower" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The pool that does not pop" {
+    title "The pool that does not pop"
+    describe "All round the Eye the black pools go on popping, a bubble at a time, each with a note of its own. One pool among them is silent, and the silence is exactly the size of the pool."
+    location "Haldane's Eye"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 20
+    days 7 65535
+    notice 350
+}
+
+moment "The pops behind" {
+    title "The pops behind"
+    describe "A party that stops on the causeway hears the pops behind it go on a while, one pool after another along the road it has crossed, and then stop, the last a long way back. After that there is only the drip from the roof."
+    location "The Planks"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 10 18
+    days 21 65535
+    notice 350
+    weather "overcast"
+}
+
+moment "A bead on the thatch" {
+    title "A bead on the thatch"
+    describe "A black drip gathers on the stained roof above the stacks, hangs, and lets go onto the scraw thatch of the oldest stack. The thatch takes it as a fleece takes rain, without a sound, and nothing shows where it fell."
+    location "Carew's Rows"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 10
+    days 35 65535
+    notice 350
+    weather "fog"
+}
+
+moment "The curlew on the cutting floor" {
+    title "The curlew on the cutting floor"
+    describe "A curlew works the bare black floor of a dry cutting, step and stab, step and stab, for crane-fly grubs. When it calls, the call goes out over the pits and nothing sends it back."
+    location "Holcroft's Cuttings"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 10
+    days 49 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Teal on the cuttings" {
+    title "Teal on the cuttings"
+    describe "Teal drop onto the flooded cuttings in a file, dabble for seed and caddis with their tails in the air, and go up all together with the sound of a wet sheet shaken out. The water goes on rocking after the last of them is over the stacks."
+    location "Holcroft's Cuttings"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 16
+    days 7 65535
+    notice 350
+    weather "overcast"
+}
+
+moment "Hinds in the pool" {
+    title "Hinds in the pool"
+    describe "The hinds stand in a pool at the edge of the Carr up to their bellies against the midges, ears going, and look at the party with their heads up and their jaws working. None of them moves until a stick breaks."
+    location "Irlam's Carr"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 9
+    days 21 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The shelf at evening" {
+    title "The shelf at evening"
+    describe "The whole landward wall of the Long Shelf is laid out with what the moss has given up, each piece with its bog-deal chit tied on. A child goes along it reading the chits aloud, an oak plank at nine spits and a keg at five, and the drinkers correct her."
+    location "Wyke's Landing"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 22
+    days 14 65535
+    notice 350
+}
+
+moment "Dragonflies and their twins" {
+    title "Dragonflies and their twins"
+    describe "Dragonflies hang over the Eye, each with another hanging beneath it in the black water. One dips and its twin rises to meet it, and for an instant the pool is a sky with a fly on it."
+    location "Haldane's Eye"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 10 15
+    days 35 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Moss berries on the red" {
+    title "Moss berries on the red"
+    describe "Along the causeway the moss berries lie strung over the red hummocks, hard little beads the size of peas. The pickers kneel at the firm edge of a hummock, filling a pannikin, and eat one berry in four."
+    location "The Planks"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 15
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Eel hung to smoke" {
+    title "Eel hung to smoke"
+    describe "Eels hang in rows from the rafters of the stackers' houses over smouldering turf, split and pegged open, going from grey to the brown of a bog-deal board. A house with a full rack smells of it three doors down."
+    location "Carew's Stack"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 18
+    days 14 65535
+    notice 350
+}
+
+moment "A keg opened" {
+    title "A keg opened"
+    describe "A keg brought up from five spits down is knocked open on the baulk. The butter is cut out with a spoon of bog deal and tasted off the knife, and the pale wax that has formed in the hollows of the staves is scraped out and left where it falls."
+    location "Holcroft's Cuttings"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 16
+    days 28 65535
+    notice 350
+}
+
+moment "Bannock at the Lee" {
+    title "Bannock at the Lee"
+    describe "In the Lee a bannock is turned on an iron plate over a turf fire between two black walls, and cut warm. Butter from a keg goes on if there is any, and it runs into the cut and is gone before the plate is down."
+    location "Carew's Stack"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 22
+    days 42 65535
+    notice 350
+}
+
+moment "A chit cut for the shelf" {
+    title "A chit cut for the shelf"
+    describe "In the loft over the Long Shelf a clerk measures a find against his spade-handle, calls the spits, and draws the knife once across a slip of deal to cut the count. The shavings curl onto the floor smelling of pitch, and the string is threaded before they stop."
+    location "Wyke's Landing"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 14 65535
+    notice 350
+    keepsake "Bog-deal chit"
+}
+
+item "Bog-deal chit" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Deal split for candles" {
+    title "Deal split for candles"
+    describe "A stacker splits a billet of dug bog deal down the grain into splints no thicker than a finger and sets one in a clamp. It burns down slowly with a yellow flame, smelling of pitch, to a black thread."
+    location "Carew's Stack"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 21 65535
+    notice 350
+    keepsake "Deal splint"
+}
+
+item "Deal splint" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A plank laid" {
+    title "A plank laid"
+    describe "A sunk plank has been lifted from the causeway, black and streaming, and its replacement from the Hags is laid on the sleepers and pegged. Beside the old planks it is the colour of a freshly turned sod, and the road has one more plank of an age of its own."
+    location "The Planks"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 28 65535
+    notice 350
+    keepsake "Plank shaving"
+}
+
+item "Plank shaving" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Wool dressed with eel oil" {
+    title "Wool dressed with eel oil"
+    describe "In a shed at the Landing a dresser works eel oil into a fleece by hand, kneading it until the wool stops soaking. Her forearms are shiny to the elbow, and the shed smells of smoke and fish."
+    location "Wyke's Landing"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 35 65535
+    notice 350
+    keepsake "Oiled wool tuft"
+}
+
+item "Oiled wool tuft" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Seven notches on the post" {
+    title "Seven notches on the post"
+    describe "The post at the foot of the Planks has seven notches cut in the face toward the moss, at seven heights within a forearm of each other and no two alike: one clean, one chipped, one drawn long where the blade slipped. Every plank beside it is younger than the post."
+    location "Wyke's Landing"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 20
+    days 0 65535
+    notice 450
+}
+
+moment "The leaf wound up" {
+    title "The leaf wound up"
+    describe "At dusk the leaf of the Planks over the drain is wound up on its chain by two people at a windlass. It rises with a groan and a knock and stands against the sky, and the road across the drain is gone until light."
+    location "Wyke's Landing"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 20
+    days 14 65535
+    notice 350
+}
+
+moment "Green turf on the step" {
+    title "Green turf on the step"
+    describe "When the midges come off the pools in clouds, each house at the Landing puts a green sod on a coal on its doorstep and shuts the door. The smoke goes up white and the midges turn away from it, and the street is full of the smell."
+    location "Wyke's Landing"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 20
+    days 28 65535
+    notice 350
+}
+
+moment "Beating the bank" {
+    title "Beating the bank"
+    describe "A stacker beats the sun side of a bank with a switch of willow, three passes along its length, before sitting down on it with her dinner. Nothing comes out, and she does it again at the next bank."
+    location "Carew's Stack"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 7 65535
+    notice 350
+}

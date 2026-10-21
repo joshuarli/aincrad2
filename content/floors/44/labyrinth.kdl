@@ -1,0 +1,167 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 44 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// The lowest chamber of the pillar, dead chambers floored with crumbled wax and dried bear dung, the cells of the walls empty and grey and the old combs eaten through by worms. Four passages lead off the foot of the rope ladder; three of them end in a wall of wax the colour of ash, and the fourth has its wax worn bright and greasy at shoulder height on both sides.
+location "Cold Comb" {
+    kind "labyrinth"
+    safe #false
+    level-min 50
+    level-max 51
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Cold Comb"
+}
+
+// The living old comb, its walls cells of honey set to glass so that daylight comes through them orange, and every gap plugged with propolis as hard as pitch. The air hums low in the stone and the floor is warm, and on the rungs of the ladder shaft that rises out of the far end hang white cocoons the size of a thumb.
+location "Amber Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 50
+    level-max 51
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Amber Hall"
+}
+
+// The upper gallery, where the red honey of the Garnet Hall has crept along the walls and set to a dark red crust that cracks underfoot like frozen mud. Cocoons hang in the angles and the mulberry leaf the stair has carried down lies dry on the floor, and the warm air that smells of sour fruit comes from one end.
+location "Crust Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 50
+    level-max 51
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Crust Gallery"
+}
+
+edge "floor-44-level-1-stair" {
+    from "Cold Comb"
+    to "Amber Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-44-level-2-stair" {
+    from "Amber Hall"
+    to "Crust Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-44-level-3-stair" {
+    from "Crust Gallery"
+    to "Garnet Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Cold Comb" {
+    group "Honey Bear" count=1 weight=35
+    group "Beewolf" count=1 weight=20
+    group "Beewolf" count=2 weight=10
+    group "Stair Moth" count=2 weight=23
+    group "Stair Moth" count=3 weight=11
+}
+
+encounter-table "Amber Hall" {
+    group "Comb Guard" count=1 weight=23
+    group "Comb Guard" count=2 weight=11
+    group "Nurse Bee" count=1 weight=20
+    group "Nurse Bee" count=2 weight=10
+    group "Cliff Bee" count=1 weight=20
+    group "Landing Worm" count=2 weight=10
+    group "Landing Worm" count=3 weight=5
+}
+
+encounter-table "Crust Gallery" {
+    group "Cliff Bee" count=1 weight=25
+    group "Nurse Bee" count=1 weight=13
+    group "Nurse Bee" count=2 weight=6
+    group "Landing Worm" count=2 weight=15
+    group "Landing Worm" count=3 weight=10
+    group "Landing Worm" count=4 weight=5
+    group "Stair Moth" count=2 weight=12
+    group "Stair Moth" count=3 weight=8
+    group "Stair Moth" count=4 weight=4
+}
+
+labyrinth "Cold Comb" {
+    entrance "floor-44-labyrinth-door"
+    level "Cold Comb" stair="floor-44-level-1-stair" difficulty=520 barred-by="Hornet Marshal" {
+        describe "The lowest chamber of the pillar, dead chambers floored with crumbled wax and dried bear dung, the cells of the walls empty and grey and the old combs eaten through by worms. Four passages lead off the foot of the rope ladder; three of them end in a wall of wax the colour of ash, and the fourth has its wax worn bright and greasy at shoulder height on both sides."
+        holds "The way on is the passage whose wax is worn bright and greasy at shoulder height on both sides, because the bears use it."
+    }
+    level "Amber Hall" stair="floor-44-level-2-stair" difficulty=570 {
+        describe "The living old comb, its walls cells of honey set to glass so that daylight comes through them orange, and every gap plugged with propolis as hard as pitch. The air hums low in the stone and the floor is warm, and on the rungs of the ladder shaft that rises out of the far end hang white cocoons the size of a thumb."
+        holds "The way on is the ladder shaft with white cocoons caught on its rungs."
+    }
+    level "Crust Gallery" stair="floor-44-level-3-stair" difficulty=610 {
+        describe "The upper gallery, where the red honey of the Garnet Hall has crept along the walls and set to a dark red crust that cracks underfoot like frozen mud. Cocoons hang in the angles and the mulberry leaf the stair has carried down lies dry on the floor, and the warm air that smells of sour fruit comes from one end."
+        holds "The way on is the one wall where the crust is still wet, because the warm air from the stair above keeps it so."
+    }
+}
+
+ground "The Reach" {
+    is "narrow"
+    is "heights"
+    is "overlooked"
+    note "The face is stepped in courses with a ledge a stride wide behind every comb, a rope along it and the drop on the other hand; a fighter pushed off a ledge falls to the course below, and anything that works the face from the air has the whole of the party in sight."
+}
+
+ground "Redbell Thicket" {
+    is "wooded"
+    is "narrow"
+    note "The shrub grows to the waist in the cracks of a wax-glazed pavement, close enough to hide a bear to the shoulder and low enough to see over; the glaze is grippy in the cool of the morning and treacherous at noon."
+}
+
+ground "Greypaper" {
+    is "loose-footing"
+    is "overlooked"
+    note "The road runs in a cut under a bank of turf and old root, with the hornets' mouths in the bank above it and heaps of bees' heads on the ground, black and shining and slippery under the boot."
+}
+
+ground "Gold Slopes" {
+    is "open"
+    is "loose-footing"
+    note "The turf is spongy with a vole's or a pika's hole every few paces, and there is no cover on the swell but the thigh-high asters; the steps of bare sand hold the day's heat and give underfoot."
+}
+
+ground "The Tumble" {
+    is "loose-footing"
+    is "heights"
+    note "The rubble is the fallen stone of the face, loose underfoot and smoking where the hearths of the keepers burn, with the cliff above it and nothing between a fighter and what stoops from there."
+}
+
+ground "Bare Courses" {
+    is "narrow"
+    is "heights"
+    note "Past the last comb the face stops overhanging and steps down in bare ledges a stride wide, the stone scuffed pale by goral hooves, with the cliff at the left shoulder and the cloud at the right; a fighter forced off one drops to the next."
+}
+
+ground "Cold Comb" {
+    is "dark"
+    is "loose-footing"
+}
+
+ground "Amber Hall" {
+    is "narrow"
+    is "overlooked"
+}
+
+ground "Crust Gallery" {
+    is "dark"
+    is "narrow"
+}
+

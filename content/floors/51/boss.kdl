@@ -1,0 +1,303 @@
+// Imported from content cards.
+// The Tapper, lord of floor 51. The foreman of the kobolds in the Cold Stack, old and grey to the elbow with clay. He carries the iron tapping bar the founders opened the furnace with, pointed and as long as two men, and he opens things with it still: what is plugged, what is barred, what is behind a door.
+
+world {
+    pattern "At the Throat" {
+    }
+
+    pattern "Slag Run" {
+    }
+
+    pattern "Stopped Up" {
+    }
+
+    pattern "The Bar Drawn Back" {
+    }
+
+    boss "The Tapper" {
+        location "The Throat Room"
+        sentinel "Bellows Kobold"
+        reward "Taphole Spear"
+        recommended-power 24000
+        xp 1102400
+        col 851530
+        raid-min-level 60
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="At the Throat" hp=4536
+        phase 2 below-hp=650 pattern="Slag Run" hp=4536
+        phase 3 below-hp=300 pattern="Stopped Up" hp=3888
+    }
+}
+
+battle {
+    cue "the-tapper-bar-rung-on-the-planks"
+    cue "the-tapper-band-answering-the-ring"
+    cue "the-tapper-bar-point-tapping-the-boards"
+    cue "the-tapper-bar-drawn-to-the-hip"
+    cue "the-tapper-bar-dropping-to-the-knee"
+    cue "the-tapper-bellows-answering-from-the-embers"
+    cue "the-tapper-cinder-rising-off-the-boards"
+    cue "the-tapper-heels-turning-on-the-planks"
+    cue "the-tapper-boom-from-the-belly-of-the-stack"
+    cue "the-tapper-clay-plug-cracking-in-the-throat"
+    cue "the-tapper-bar-levelled-from-the-ledge"
+    cue "the-tapper-draught-lifting-his-coat"
+    cue "the-tapper-coat-streaming-in-the-draught"
+
+    // He rings the bar on the planks, stands to the side of the lane as a tapper stands to the side of a taphole, and thrusts it down the lane so that the stair-head is full of iron.
+    ability "the-tapper-lane-thrust" tags="melee heavy pointed natural at-the-throat" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "staggered" ticks=60
+            }
+        }
+        telegraph at=0 cue="the-tapper-bar-rung-on-the-planks" specificity=2
+        telegraph at=14 cue="the-tapper-band-answering-the-ring" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // Between thrusts he taps the point of the bar on the boards and jabs with it at whoever has come within the length of his arm.
+    ability "the-tapper-ring-jab" tags="melee skill pointed natural at-the-throat" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="pierce"
+        telegraph at=0 cue="the-tapper-bar-point-tapping-the-boards" specificity=2
+        interrupt by="stagger"
+        cooldown 180
+    }
+
+    // The bar goes round low beneath the Bellows Kobold's cloud, at the legs of whoever cannot see it come.
+    ability "the-tapper-low-sweep" tags="melee heavy blunt natural slag-run" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=135
+            }
+        }
+        telegraph at=0 cue="the-tapper-bar-drawn-to-the-hip" specificity=2
+        telegraph at=16 cue="the-tapper-bar-dropping-to-the-knee" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // His Bellows Kobolds answer the ring with a cloud, and the whole width of the floor stands in cinder.
+    ability "the-tapper-cinder-answer" tags="melee area fire natural slag-run" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="fire" {
+            on-hit {
+                effect "apply-status" "smoke-blind" ticks=135
+            }
+        }
+        telegraph at=0 cue="the-tapper-bellows-answering-from-the-embers" specificity=1
+        telegraph at=12 cue="the-tapper-cinder-rising-off-the-boards" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // He turns on his heels and brings the butt of the bar round, a short hard blow in the dark between sweeps.
+    ability "the-tapper-bar-pivot" tags="melee skill blunt natural slag-run" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1600 channel="blunt"
+        telegraph at=0 cue="the-tapper-heels-turning-on-the-planks" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // The clay plug falls from the throat of the stack with a boom from the belly, in lumps across the whole floor, and the raid is under it.
+    ability "the-tapper-plug-fall" tags="melee area blunt natural stopped-up" {
+        intent "damage" "control" "area"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=45
+            }
+        }
+        telegraph at=0 cue="the-tapper-boom-from-the-belly-of-the-stack" specificity=1
+        telegraph at=18 cue="the-tapper-clay-plug-cracking-in-the-throat" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    // From the ledge the falling plug has left he thrusts down on the raid with the draught of the stack behind him.
+    ability "the-tapper-ledge-thrust" tags="melee heavy pointed natural stopped-up" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="the-tapper-bar-levelled-from-the-ledge" specificity=2
+        telegraph at=14 cue="the-tapper-draught-lifting-his-coat" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // He runs the length of the ledge with the draught at his back and puts the point of the bar into the nearest of the raid.
+    ability "the-tapper-draught-lunge" tags="melee skill pointed natural stopped-up" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1600 channel="pierce" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=32
+            }
+        }
+        telegraph at=0 cue="the-tapper-coat-streaming-in-the-draught" specificity=2
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // The wind-up the raid believes it knows, the bar drawn to the hip to lift the plug, and nothing swept behind it.
+    ability "the-tapper-plug-lift" tags="melee heavy blunt natural the-bar-drawn-back" {
+        intent "damage" "single"
+        phases startup=32 resolve=2 recovery=40
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt"
+        telegraph at=0 cue="the-tapper-bar-drawn-to-the-hip" specificity=2
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    equipment "the-tapper-tapping-bar" slot="jaws" natural=#true {
+        weapon family="kobold-pick" power=7 channel="pierce" penetration=260 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-tapper-lane-thrust"
+        grants "the-tapper-ring-jab"
+        grants "the-tapper-low-sweep"
+        grants "the-tapper-cinder-answer"
+        grants "the-tapper-bar-pivot"
+        grants "the-tapper-plug-fall"
+        grants "the-tapper-ledge-thrust"
+        grants "the-tapper-draught-lunge"
+        grants "the-tapper-plug-lift"
+    }
+
+    equipment "the-tapper-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 3
+        }
+    }
+
+    // He rings the bar on the planks before every thrust and his band answers the ring, so the ring is the call to step aside. When he draws the bar to his hip he is not lifting the plug; he is winding up the low sweep, and nobody is open. Break the right arm and the bar comes away whole.
+    species "the-tapper" body="humanoid" doctrine="bold" bulk=9000 tags="humanoid boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 11
+        attribute "endurance" 19
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 17
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "the-tapper-tapping-bar"
+        natural "the-tapper-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+
+    // Keeps to the side of the stair-head lane, as a tapper keeps to the side of a taphole, and rings the bar on the planks before each thrust that fills it.
+    doctrine "the-tapper-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-tapper-lane-thrust" target="highest(threat)"
+        rule do="the-tapper-ring-jab" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Two Bellows Kobolds of his band work their clouds across the floor while the bar comes round low beneath them at the legs of whoever cannot see.
+    doctrine "the-tapper-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-tapper-low-sweep" target="highest(threat)"
+        rule do="the-tapper-bar-pivot" target="highest(threat)"
+        rule do="the-tapper-cinder-answer"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Lets the clay plug fall from the throat of the stack with a boom from the belly, and fights from the ledge it leaves, above the raid and with the draught of the stack at his back.
+    doctrine "the-tapper-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-tapper-ledge-thrust" target="highest(threat)"
+        rule do="the-tapper-draught-lunge" target="highest(threat)"
+        rule do="the-tapper-plug-fall"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Tapper" species="the-tapper" sentinel="bellows-kobold" {
+        phase below=1000 doctrine="the-tapper-phase-1" {
+        }
+        phase below=650 doctrine="the-tapper-phase-2" {
+            reinforcement species="bellows-kobold" count=2
+        }
+        phase below=300 doctrine="the-tapper-phase-3" {
+        }
+        pattern "At the Throat" tag="at-the-throat"
+        pattern "Slag Run" tag="slag-run"
+        pattern "Stopped Up" tag="stopped-up"
+        pattern "The Bar Drawn Back" tag="the-bar-drawn-back"
+        drop part="right-arm" item="The Tapper's Bar"
+    }
+}
+
+text {
+    term "cue" "the-tapper-bar-rung-on-the-planks" "the iron bar rung once on the planks"
+    term "cue" "the-tapper-band-answering-the-ring" "the kobolds of the band answering the ring"
+    term "cue" "the-tapper-bar-point-tapping-the-boards" "the point of the bar tapping the boards"
+    term "cue" "the-tapper-bar-drawn-to-the-hip" "the bar drawn back to his hip"
+    term "cue" "the-tapper-bar-dropping-to-the-knee" "the point of the bar dropping to the height of a knee"
+    term "cue" "the-tapper-bellows-answering-from-the-embers" "the bellows of the band answering from the embers"
+    term "cue" "the-tapper-cinder-rising-off-the-boards" "cinder rising off the boards in a sheet"
+    term "cue" "the-tapper-heels-turning-on-the-planks" "his heels turning on the planks"
+    term "cue" "the-tapper-boom-from-the-belly-of-the-stack" "a boom from the belly of the stack"
+    term "cue" "the-tapper-clay-plug-cracking-in-the-throat" "the clay plug cracking in the throat"
+    term "cue" "the-tapper-bar-levelled-from-the-ledge" "the bar levelled down from the ledge the plug has left"
+    term "cue" "the-tapper-draught-lifting-his-coat" "the draught of the stack lifting his coat"
+    term "cue" "the-tapper-coat-streaming-in-the-draught" "his coat streaming out in the draught"
+    term "ability" "the-tapper-lane-thrust" "lane thrust"
+    term "ability" "the-tapper-ring-jab" "ring jab"
+    term "ability" "the-tapper-low-sweep" "low sweep"
+    term "ability" "the-tapper-cinder-answer" "cinder answer"
+    term "ability" "the-tapper-bar-pivot" "bar pivot"
+    term "ability" "the-tapper-plug-fall" "plug fall"
+    term "ability" "the-tapper-ledge-thrust" "ledge thrust"
+    term "ability" "the-tapper-draught-lunge" "draught lunge"
+    term "ability" "the-tapper-plug-lift" "plug lift"
+    term "equipment" "the-tapper-tapping-bar" "tapping bar"
+    term "species" "the-tapper" "the tapper" plural="the tappers"
+}

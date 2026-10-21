@@ -1,0 +1,530 @@
+{
+  "part": "floor-81-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "the-low-hall",
+      "name": "The Low Hall",
+      "floor": 81,
+      "labyrinth": "the-low-hall",
+      "order": 1,
+      "level_min": 90,
+      "level_max": 91,
+      "stair_difficulty": 560,
+      "barred_by": "the-heavy-gull",
+      "describe": "The lowest hall of the First Stack, round, with a floor of shingle and its roof lost in dark, entered by the door that faces the Foot Pools. Six stair-mouths open round the wall and all of them breathe the same cold air of fish and oil; the treads of five are slick and yellow.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "wall-guillemot",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 40
+        },
+        {
+          "monster": "ledge-fulmar",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 35
+        },
+        {
+          "monster": "stack-skua",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "the-low-hall-sixth-mouth-box"
+      ],
+      "holds": "The way on is the sixth stair-mouth, in whose corners lie dry brown blades of grass, bleached and bent, where no grass grows."
+    },
+    {
+      "card": "level",
+      "id": "the-bridge-gallery",
+      "name": "The Bridge Gallery",
+      "floor": 81,
+      "labyrinth": "the-low-hall",
+      "order": 2,
+      "level_min": 90,
+      "level_max": 91,
+      "stair_difficulty": 600,
+      "barred_by": null,
+      "describe": "A gallery cut round the hollow of the pillar at the height of the Wall's lip, grey with the light of the Bridge Door, where the fowlers' bridge is made fast to a stump of dead wood. Four of its stair-mouths end in ledges on the pillar's face, and the white of a colony is on each.",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "ledge-fulmar",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 45
+        },
+        {
+          "monster": "stack-skua",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "turf-puffin",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "the-bridge-gallery-hanging-skin-box"
+      ],
+      "holds": "The way on is the fifth stair-mouth, over which a skin the length of an arm hangs by its toe-caps from a peg in the niche and turns in the draught."
+    },
+    {
+      "card": "level",
+      "id": "the-chimney-stair",
+      "name": "The Chimney Stair",
+      "floor": 81,
+      "labyrinth": "the-low-hall",
+      "order": 3,
+      "level_min": 90,
+      "level_max": 91,
+      "stair_difficulty": 640,
+      "barred_by": null,
+      "describe": "The last stair of the First Stack, which forks at its foot: one flight breathes the bowl's wet air and ends at a ledge over the drop, and the other is warm and dry as an oven with its steps drifted in fine grey scale-dust. The Cry falls away behind a party on the warm flight.",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "stack-gannet",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "ledge-fulmar",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "wall-guillemot",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "the-chimney-stair-warm-flight-box"
+      ],
+      "holds": "The way on is the warm flight drifted with grey scale-dust, which comes out on the Landing; the wet flight ends at a ledge over the drop."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-turf",
+      "ground": [
+        "open",
+        "loose-footing",
+        "narrow"
+      ],
+      "note": "The grass is a spring of roots that rings hollow wherever puffins have undercut it, tilted a little inward, and at the lip the upper ledges are no wider than a bird, white above and slick as soap, with the wind pressing on the back."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-foot-shingle",
+      "ground": [
+        "loose-footing",
+        "overlooked"
+      ],
+      "note": "The shingle is greased with the Wall's runoff and rolls under a boot like fish scales, with the white lower faces of the Wall over it and the open Foot all round, in shade for all but an hour at noon."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 81,
+      "of": [
+        {
+          "creature": "ledge-fulmar",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "turf-puffin",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "stack-gannet",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "stack-skua",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "wall-guillemot",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "the-heavy-gull",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "the-old-fulmar",
+          "kinds": [
+            "bird"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "down-wad-dressing",
+      "name": "Down Wad Dressing",
+      "floor": 81,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A wad of fulmar down pressed on a cut and bound down with a strip of wet hide, which dries to a crust and holds the edges. It stops a bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 122500,
+      "sold_by": [
+        "ropehead-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 8
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "cress-broth-draught",
+      "name": "Cress Broth Draught",
+      "floor": 81,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Ledge Cress boiled soft in fulmar broth and drunk hot a mouthful at a time, the leaf that the households eat against the winter sickness. It mends a little at a time.",
+      "heals": 5850,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 134500,
+      "sold_by": [
+        "ropehead-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "sorrel-steep-antidote",
+      "name": "Sorrel Steep Antidote",
+      "floor": 81,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Turf Sorrel left to steep in cold water from the Tarn until the cup is as sour as it will go, drunk against a sting. A poisoned fighter who drinks it is cured, and for a while a second sting does not take.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 176500,
+      "sold_by": [
+        "ropehead-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "fulmar-oil-rub",
+      "name": "Fulmar Oil Rub",
+      "floor": 81,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Fulmar oil warmed in the hand and rubbed into the palms and soles, the dressing that the fowlers use for a rope-burn, which grips for a while after. It gives back the breath of a fighter who has climbed and braces him for a while after.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 150500,
+      "sold_by": [
+        "ropehead-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "red-meat",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "smouldering-turf-pot",
+      "name": "Smouldering Turf Pot",
+      "floor": 81,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A square of cut turf, wetted, laid on a live coal in a small clay pot and stopped with a plug of wool. Thrown, the pot breaks and the damp turf gives off a low grey smoke that blinds anyone in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 121500,
+      "sold_by": [
+        "ropehead-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "plaited-hair-throw-net",
+      "name": "Plaited Hair Throw Net",
+      "floor": 81,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "Plaited sheep's hair knotted into a wide-meshed net and weighted along its rim with chips of the Wall; flung over a fighter, the hair tangles his limbs and holds him for a few moments.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 132500,
+      "sold_by": [
+        "ropehead-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "ropehead-store-back-bunk",
+      "name": "Store Back Bunk",
+      "floor": 81,
+      "zone": "ropehead",
+      "rung": "let-room",
+      "rent_weekly": 342000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A bunk in the back of a Store whose walls are laid open to the wind, with a sheepskin on the stone and a niche for a lamp, and the notches of its household cut in the lintel over the door.",
+      "drawback": "The wind goes through the stones of the Store by design, and the lodger sleeps in the draught of it every night."
+    },
+    {
+      "card": "dwelling",
+      "id": "ropehead-rope-shed-attic",
+      "name": "Rope Shed Attic",
+      "floor": 81,
+      "zone": "ropehead",
+      "rung": "let-room",
+      "rent_weekly": 368000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A loft over the Rope Shed at the end of the Rope Walk, where the fathoms of rope hang from the rafters coiled for cutting and the smell of wet hair and sinew comes up through the boards.",
+      "drawback": "Rope is cut by the fathom from first light, and the lodger sleeps over the sound of the knife on the block."
+    },
+    {
+      "card": "dwelling",
+      "id": "ropehead-capstan-lean-to",
+      "name": "Capstan Lean-To",
+      "floor": 81,
+      "zone": "ropehead",
+      "rung": "let-room",
+      "rent_weekly": 424000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A lean-to built on the lee side of the bank a few steps from the Haul, with a window cut toward the lip and the Notch, through which the capstan and the iron ring can be seen.",
+      "drawback": "The four households that turn the capstan turn it whenever the net is up, and the whole lean-to hums with the bar."
+    },
+    {
+      "card": "dwelling",
+      "id": "ropehead-row-back-room",
+      "name": "Row Back Room",
+      "floor": 81,
+      "zone": "ropehead",
+      "rung": "let-room",
+      "rent_weekly": 488000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room behind the eleventh door of the Row, double-walled with turf and old guano, with a bench along its one wall where a rope's strands are laid out for plaiting.",
+      "drawback": "Every door of the Row faces away from the Wall, and the household whose back wall this is hears the lodger through the guano."
+    },
+    {
+      "card": "dwelling",
+      "id": "ropehead-bank-end-house",
+      "name": "Bank End House",
+      "floor": 81,
+      "zone": "ropehead",
+      "rung": "lease",
+      "rent_weekly": 2060000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The last house of the Row, where the bank stops the wind, with a turf roof over its kitchen, a cellar cut into the foot of the bank and a bench along the lee wall.",
+      "drawback": "The house is the last before the Turf's open end, and the skuas' nesting weeks bring their cries to its door."
+    },
+    {
+      "card": "dwelling",
+      "id": "ropehead-tarn-side-store-house",
+      "name": "Tarn-Side Store House",
+      "floor": 81,
+      "zone": "ropehead",
+      "rung": "lease",
+      "rent_weekly": 2310000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house at the Turf's low end near the Tarn's gutter with a larder in the rock, a kitchen and a rack in the open for the year's salted birds.",
+      "drawback": "The gutter that brings the Tarn's water down runs under the floor, and the cold of it is in the house with the sound."
+    }
+  ]
+}

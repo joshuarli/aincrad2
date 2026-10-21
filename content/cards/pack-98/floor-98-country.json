@@ -1,0 +1,550 @@
+{
+  "part": "floor-98-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "receiving-yard",
+      "floor": 98,
+      "name": "Receiving Yard",
+      "kind": "village",
+      "safe": true,
+      "hidden": false,
+      "level_min": 99,
+      "level_max": 100,
+      "description": "The stair from the Warden's Chamber ends in this paved cart yard beside the Feeding House. Tea is sold through the night; the cutter opens the hatch for the day's joint when the Feed Tower's shadow reaches the cage door.",
+      "connects": [
+        {
+          "to": "outer-way",
+          "minutes": 8
+        },
+        {
+          "to": "key-yard",
+          "minutes": 12
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": 3150000
+    },
+    {
+      "card": "zone",
+      "id": "outer-way",
+      "floor": 98,
+      "name": "Outer Way",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 99,
+      "level_max": 100,
+      "description": "Granite setts circle the six courts beyond their moats. Straw trodden into a mat turns slick in the wet, and each bridge-head post shows how high the moats have risen since rain above.",
+      "connects": [
+        {
+          "to": "receiving-yard",
+          "minutes": 8
+        },
+        {
+          "to": "key-yard",
+          "minutes": 15
+        },
+        {
+          "to": "keeper-gallery",
+          "minutes": 18
+        },
+        {
+          "to": "basking-court",
+          "minutes": 10
+        },
+        {
+          "to": "goat-lawn",
+          "minutes": 10
+        },
+        {
+          "to": "snake-house",
+          "minutes": 11
+        },
+        {
+          "to": "dung-yard",
+          "minutes": 10
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "cage-leopard",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 66
+        },
+        {
+          "monster": "basket-cobra",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "key-yard",
+      "floor": 98,
+      "name": "Key Yard",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 99,
+      "level_max": 100,
+      "description": "A cobbled court at the core, with six small cages and a lawn beneath old walnut and medlar trees. The Feed Tower stands on the west; on the east the Pipe Pier carries the roof's water down to the Basin.",
+      "connects": [
+        {
+          "to": "outer-way",
+          "minutes": 15
+        },
+        {
+          "to": "feed-tower",
+          "minutes": 3
+        },
+        {
+          "to": "receiving-yard",
+          "minutes": 12
+        },
+        {
+          "to": "basking-court",
+          "minutes": 12
+        },
+        {
+          "to": "key-room",
+          "minutes": 3
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "lamp-handler",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 60
+        },
+        {
+          "monster": "cage-leopard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "keeper-gallery",
+      "floor": 98,
+      "name": "Keeper's Gallery",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 99,
+      "level_max": 100,
+      "description": "A raised walk on the backs of the courts, roofed in rye thatch and open to the cloud beyond its iron rail. The dens open to its inner side; the Long Hundred and Tiger Gate lie along its far reach.",
+      "connects": [
+        {
+          "to": "outer-way",
+          "minutes": 18
+        },
+        {
+          "to": "feed-tower-level-3",
+          "minutes": 30,
+          "barred_by": "the-gallery-tiger"
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "cage-leopard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "basking-court",
+      "floor": 98,
+      "name": "Basking Court",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 99,
+      "level_max": 100,
+      "description": "Warm slabs lie over the Lamp Store's flues. The Reptile House stands beyond the shed, and the lamps of its keepers throw moving patches of warmth across the paving.",
+      "connects": [
+        {
+          "to": "key-yard",
+          "minutes": 12
+        },
+        {
+          "to": "outer-way",
+          "minutes": 10
+        },
+        {
+          "to": "goat-lawn",
+          "minutes": 12
+        },
+        {
+          "to": "snake-house",
+          "minutes": 9
+        },
+        {
+          "to": "drop-vault",
+          "minutes": 16
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "lamp-handler",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 80
+        },
+        {
+          "monster": "basket-cobra",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "goat-lawn",
+      "floor": 98,
+      "name": "Goat Lawn",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 99,
+      "level_max": 100,
+      "description": "Close rye and clover cover the lawn between the courts. The Warren opens into the moat's brick bank, and a ramp climbs to the hay racks on the Gallery.",
+      "connects": [
+        {
+          "to": "outer-way",
+          "minutes": 10
+        },
+        {
+          "to": "basking-court",
+          "minutes": 12
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "cage-leopard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 67
+        },
+        {
+          "monster": "basket-cobra",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "dung-yard",
+      "floor": 98,
+      "name": "Dung Yard",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 99,
+      "level_max": 100,
+      "description": "A walled yard of seven heaps, the manure and bedding of every beast the court held. The dungman forks the heaps each week, then carries the trade out by the Outer Way.",
+      "connects": [
+        {
+          "to": "outer-way",
+          "minutes": 10
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "snake-house",
+      "floor": 98,
+      "name": "Snake House",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 99,
+      "level_max": 100,
+      "description": "Forty wicker baskets stand in rows beneath high east windows. Their lids lie rim-up on the floor, and the keeper's reed pipe hangs by the door.",
+      "connects": [
+        {
+          "to": "outer-way",
+          "minutes": 11
+        },
+        {
+          "to": "basking-court",
+          "minutes": 9
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "basket-cobra",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 80
+        },
+        {
+          "monster": "lamp-handler",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "drop-vault",
+      "floor": 98,
+      "name": "Drop Vault",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 99,
+      "level_max": 100,
+      "description": "A service stair from the Basking Court descends beside the Ring Drain to three grates where warm water falls toward the court below. The air rises smelling of wet straw and animal.",
+      "connects": [
+        {
+          "to": "basking-court",
+          "minutes": 16
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-long-hundred",
+      "floor": 98,
+      "name": "The Long Hundred",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 100,
+      "level_max": 100,
+      "description": "The last hundred paces of the thatched Gallery run between the dens and a broad stone coping over the cloud. The Gallery Tiger walks the length of it and turns at both ends.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "keepers-catch-pole",
+      "name": "Keeper's Catch-Pole",
+      "type": "loop-pole",
+      "floor": 98,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 100,
+      "durability": 340,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 800000,
+      "sell_price": 266667,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "feeding-house-smith"
+        }
+      ],
+      "flavor": "A long ash pole with a rope loop, used to catch a beast without entering its cage."
+    },
+    {
+      "card": "weapon",
+      "id": "keepers-snake-fork",
+      "name": "Keeper's Snake Fork",
+      "type": "spear",
+      "floor": 98,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 160,
+      "durability": 350,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 810000,
+      "sell_price": 270000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "feeding-house-smith"
+        }
+      ],
+      "flavor": "A forked iron head on a long haft pins a snake's neck to the floor beside its basket."
+    },
+    {
+      "card": "weapon",
+      "id": "copper-lamp-pole",
+      "name": "Copper Lamp-Pole",
+      "type": "staff",
+      "floor": 98,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 1,
+      "penetration": 100,
+      "durability": 360,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 820000,
+      "sell_price": 273333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "feeding-house-smith"
+        }
+      ],
+      "flavor": "A plain ash shaft cut to the length of the Lamp Handlers' poles."
+    },
+    {
+      "card": "weapon",
+      "id": "feed-house-cleaver",
+      "name": "Feed-House Cleaver",
+      "type": "knife",
+      "floor": 98,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 220,
+      "durability": 370,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 830000,
+      "sell_price": 276667,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "feeding-house-smith"
+        }
+      ],
+      "flavor": "A thick-backed blade kept sharp for the daily joint and easy to grip with a glove."
+    },
+    {
+      "card": "weapon",
+      "id": "keepers-hay-fork",
+      "name": "Keeper's Hay-Fork",
+      "type": "spear",
+      "floor": 98,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 140,
+      "durability": 380,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 900000,
+      "sell_price": 300000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "feeding-house-smith"
+        }
+      ],
+      "flavor": "A two-tined fork for lifting hay from the Gallery racks, with an iron-shod ash haft."
+    },
+    {
+      "card": "armor",
+      "id": "wicker-cage-lid",
+      "name": "Wicker Cage Lid",
+      "floor": 98,
+      "rarity": "common",
+      "slot": "shield",
+      "class": "leather",
+      "protection": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 1
+      },
+      "coverage": 700,
+      "encumbrance": 5,
+      "durability": 400,
+      "buy_price": 2600000,
+      "sell_price": 866667,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "feeding-house-armorer"
+        }
+      ],
+      "flavor": "A fitted wicker lid with a hide rim, carried by the handle that once shut a basket."
+    },
+    {
+      "card": "armor",
+      "id": "goat-hide-gauntlets",
+      "name": "Goat-Hide Gauntlets",
+      "floor": 98,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 1
+      },
+      "coverage": 750,
+      "encumbrance": 3,
+      "durability": 400,
+      "buy_price": 2650000,
+      "sell_price": 883333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "feeding-house-armorer"
+        }
+      ],
+      "flavor": "Thick gloves of goat hide, made for a keeper's hand at a cage latch or a rope."
+    },
+    {
+      "card": "zone",
+      "id": "key-room",
+      "floor": 98,
+      "name": "Key Room",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 99,
+      "level_max": 100,
+      "description": "Behind the swinging rack of iron hooks, a narrow stone cell holds the household ledgers in a chest. Most hooks are empty, and one bears the Beastmaster’s mark.",
+      "connects": [
+        {
+          "to": "key-yard",
+          "minutes": 3
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    }
+  ]
+}

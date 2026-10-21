@@ -1,0 +1,209 @@
+pack "codex"
+
+place "Ralberg" "A town on the bare hill of the Cross at the rim, the one ground on the floor with no litter and so the one the dead do not come on, and the one place that takes the sun. One street runs the crown from the Stairhouse at its inner end, where the stair from the floor below comes up, to the lych-gate at the lip, yellow block under silver shingle; the hearths burn charcoal, so it is the one town in the Marches whose chimneys draw no smoke. Under every house is a cellar cut in the stone, with charcoal in sacks along three walls and roots in sand along the fourth, and behind the sacks the niches of the first graves, each with the household of whoever's name is over the door laid in it on a bed of charcoal. The inn is the Bearers' House, the old lodge where the bearers waited with the dead, and the tavern, the Wake Room, is built round the long beech board where the owners' dead lay the night before. A smith, an armorer, an apothecary, a dealer and a grocer keep the street, and the grocer has kale, roots and pitch and nothing that grows on a tree. Every house is called by the name cut over its cellar door and answers to it."
+place "Thorne's Clamp" "The burners' hamlet, two hours down the Long Ride on Marlow's Fell, a ring of turf-and-pole huts round the steads of the season's clamps, built in a day and left to slump when the fell is done, so that it stands wherever the clamps are and the name stays with the trade. Each clamp weeps tar from its flue down a clay gutter into a pit, and the tar is boiled to pitch in an iron pan. The lodging is the Watch Hut, where the watchers sleep by turns in bunks that are never cold, and the tavern, the Blue Smoke, is a bench in the lee of the busiest clamp where the day's burns are called by the colour of their smoke. The burners of earlier fells have left their beech to grow back in a thicket round the huts. Its one shop is the grocer's, and a hatchet that wants mending goes up the Ride to Ralberg."
+place "The Foot Graves" "The old yard at the foot of the hill's inland slope, in a row where the turf stops and the litter starts: thirty crosses, most of them leaning, which Ralberg calls the Fence, and a dead man standing at each of the plumb ones. The first beeches stand close behind the row, and the litter lies a hand deeper in the ovals of the graves and in round dishes over the fallen rooms. The rowan at the lych-gate above hangs red over the row, and in the first cool weeks the boars come out of the wood to the foot of the hill for the acorns that roll down to it. Side passages: a dish of litter a pace across that bears the first foot and gives under the second, a cross whose socket has washed loose in a slope of grave soil, and a niche low in the wall of the yard, behind the last plumb cross."
+place "The Long Ride" "A ribbon of turf a cart wide cut straight through the beeches from the Cross to the Hills, the one place under the canopy where grass comes up and a foot lands where it was put, with bilberry and the lover's knot along its edges and the parasol on its turf. The trunks stand back on either side like the pillars of a hall and the eye runs eighty paces between them, and the dusk lies down the length of it without a shadow. The owners cut it on the line the sun takes on one noon of the year. It is the way to Thorne's Clamp, and the stag browses its turf, silent in the rut. Side passages: a skin of turf over a grave the boars have rooted, and a drift of dry leaf across the whole width that ticks like the wood itself."
+place "Marlow's Fell" "The great wood's felled ground, where the colliers work: dome after smoking dome of billets under turf and black dust on beaten steads, with the white smoke of a clamp not done and the blue of a burn finished standing straight up into the canopy. The fells of earlier seasons have grown back in young beech as dense as a hedge, with their dead leaves on through every wind, the only cover on the floor, and the wolves lie up in it. Stool caps come up on the stumps, with funeral bells among them, and the brook crosses the ground to the east. Side passages: a root arched across a gap in the young beech at the height of an ankle, and the heavy air of a clamp left banked on a still evening, which sits in the hollow of its stead."
+place "The Hills" "The ring of round burial hills at the core, each a family's and each cut through with rooms that have gone in one by one, so that every slope has its fallen pits under a skin of leaves. A ring of cold brown springs rises round their feet, Sillitoe's Springs, and the beeches stand as thick here as anywhere. In the midst is Wardle Hill, the one with the chapel on its crown and the Corpse Way, a sunken road between two high banks, up its spine, and Hobday's Ring of planted beeches thirty paces across at its foot, with the Corpse Way entering it between two stones. The wolves lie in the Ring while the Dusk Wolf leads them, and nobody goes up the Way. Side passages: a streak of yellow sand through brown litter, which is a Digger's spoil over a pit already open, and a fallen room under a slope that holds under the point of a rod and not under a boot."
+place "Lumley's Hall" "The largest room the owners ever cut, a burial hall for the Lumleys with its roof fallen in, so that it is a round pit sixty paces across with black water in the bottom and beeches standing on its rim. No ride runs to it. The springs' overflow lies in the dark of the bottom, quiet and deep, and wolves den in the fallen rooms about it. Side passages: the rim, where the beeches stand on a lip of undercut sandstone with their roots hanging over the water."
+place "Pettifer's Room" "A burial room whose roof went in whole, so that it lies open to the dusk with its niches in rows and the owners' dead on their charcoal beds in them, leaves drifted over every one. Nothing has touched them, boar or beetle, and nothing in the room moves. Wood sorrel grows in the lighter places, and ferns grow in the corners. Side passages: a niche whose charcoal has been disturbed, giving up a cloud of black dust, and a niche at the end of the far row, empty and swept, where no leaves have drifted."
+place "The Sexton's Vaults" "The undercroft of Wardle Chapel, cut in the hill: low rooms of niches, each niche bedded with charcoal a hand deep, black as a hearth, with the slabs stacked against the wall like plates and the dust of the beds rising grey at every step. One niche has been scraped down to the bare stone, and its slab slides. Side passages: a slab on the floor over a scraped niche, which slides under a foot and takes the walker to the knee."
+place "The Bearers' Stair" "A stair of worn stone with a rest at every landing where the bearers set the coffin down, and a rope handrail on posts rubbed smooth, so that the wall at each turn has a pale mark at the height of a shoulder. At one landing the rope runs into the wall where no wall should take it, and the wall is a door. Side passages: the worn stone of a landing, which rings under a boot and carries up the well of the stair."
+place "The Keeners' Gallery" "The long loft under the high windows of the chapel where the hired women sat to keen, boarded over but for one window, whose sill is clean and whose light is white and moving, as if it looked on another day. A mantis sits on the sill in that light, and the way on is under it; in the corner of the last turn the stair has packed curls of cork bark as wind packs leaves, with a paper nest behind them. A door beside the stair opens from the gallery into the nave. Side passages: a board of the floor gone soft with damp, which gives onto the vaults below."
+place "Wardle Nave" "The nave of Wardle Chapel, roofless since the beams went into the last clamp and open over its stripped walls to the roof of the floor above. A clamp stands at the centre of the floor, a dome of billets shut under black dust and fed from the chapel's benches, its screen, its doors and at last its roof-tree, and the glow of it is the one warm light on the floor. The stair to the floor above climbs a stone well from the far corner and out through the open top."
+
+fodder "Beech Mast" "The three-sided nuts that fall from the beeches through the autumn that never ends, thin in most weeks and thick in a mast year, eaten under the litter by the mouse and the vole, in the crowns by the squirrel, and above all by the boar."
+fodder "Mice and Voles of the Litter" "The wood mice and bank voles that run under the dead leaf after the mast, and that come to the heat at the edge of a clamp's glow."
+fodder "Calves, Squirrels and Piglets" "The stag's calves, the squirrels that come down from the crowns and the boar's piglets in the mast weeks, which the wolves take from the edge of the rides."
+fodder "Burners' Scraps" "The crusts and bones the colliers throw to their dog at the edge of a clamp's glow."
+fodder "What the Shallow Graves Hold" "The dead of the shallow graves and what was laid with them, which a boar roots for along with the truffles that grow over them."
+fodder "Dropped Beech Leaf" "The dead leaf that a beech keeps until the new one forces it off, and that falls a few leaves a day with a dry tick; it feeds the grubs of the leaf moth."
+fodder "Ride Moths" "The moths that flutter over the turf of the rides in the dusk, which the flock of the beech bat circles for."
+fodder "Pit Fallers" "The beetle, the vole and now and then a young boar that step through the lid of an open grave."
+fodder "Squirrels the Wolves Left" "What is left of a squirrel after the wolves have been, small, dead and lying in the leaves."
+fodder "Crusts of the Noon" "The crusts of the loaf each house breaks at the noon of the year, left on the turf at the head of the Ride and buried by morning."
+fodder "Gallery Flies and Moths" "The flies that breed in the damp of the loft and the pale moths of its single lit window, which the wasp carries to its grubs and the mantis takes when the wasp lets them by."
+
+creature "Cross Bearer" {
+    says "The dead man the Foot Graves keep upright, grey to the elbows, holding in both hands the cross that was planted at his head, which is twice his height and has not leaned since. He never leaves his mound, and a party that passes at the length of the cross and a pace is let alone. A fighter who stays is met with the cross tipped forward on its foot, so that its whole height comes down over the front rank onto whoever stands behind, and with the crosspiece swung low to hook an ankle and draw the leg from under him. His right arm is what holds the cross, and a cross broken at the arm gives up its crosspiece."
+    sign "A cross that stands plumb among the leaning ones in the Fence, with a dead man's grey hands closed on it."
+    eats-nothing
+}
+creature "Grave Digger" {
+    says "A gaunt dead man in the rags of a sexton, with a spade shod in Kemble iron, who works the hill he dug in life. He drives the spade in at a fighter's feet while the fighter watches him, and the litter dishes and the ground goes, a pit a body deep, with the yellow sand he throws up lying on the brown; from the lip of the hole he strikes down on whoever lies in it. The cutters of floor 14 use the spade on the body, and this one uses it on the footing. The spade hand is the part that keeps the spade."
+    sign "Yellow sand lying on brown litter in a fan, with a round dish in the leaves beside it."
+    eats-nothing
+}
+creature "Grave Keener" {
+    says "One of the hired women who sat at the burials of the owners and keened for pay, still sitting, hooded, at a grave on the hills. A cry on a still night starts her, and a fight is a cry, so one comes to any fight that goes on near the Hills. Her wail shakes every fighter in earshot, and the dead near her hit harder for the noise; between wails she rakes with her nails at anyone close enough to hush her. She has no blade and is frail, and a party that breaks her first has the rest of the fight. Pitch in the ears halves the wail, and shuts out everything else, in a wood where the wolves arrive in silence."
+    sign "A hooded shape sitting at a grave with its head thrown back, and a hush on the wood about it like the hush after a cry."
+    eats-nothing
+}
+creature "Litter Dead" {
+    says "A burner who died at his clamp and was laid under the leaves by his fellows to be fetched in the morning, and was not. He lies in the litter as a long low hump that the beech nuts roll off and do not stay on, and he rises under a fighter's feet with the first blow already his; struck hard he lies down again, and rises somewhere else. His hands are scorched black to the wrist and close on a boot and do not let go until they are broken or he is. He walks in earth and litter and never on bare turf."
+    sign "A long low hump in the leaves with no mast on it, in a wood where the mast lies everywhere."
+    eats-nothing
+}
+creature "Beech Wolf" {
+    says "A grey wolf of the great wood, as long in the leg as a calf, that dens in the fallen rooms and ranges the rides in files of three and four. It is a real wolf and not a farm dog gone wrong, and it makes no sound, because a keener answers a howl and the wolves have learnt it. The pack goes for the rearmost fighter of a file and has him by the leg before the others know there was a wolf, so that the party is one shorter before anyone has heard a step, and the flank is snapped at from either side as the pack runs on."
+    sign "Grey fur on the bark of a beech at the height of a calf's shoulder, and the litter pressed flat in a long file between the trunks."
+    eats "Calves, Squirrels and Piglets"
+}
+creature "Clamp Cur" {
+    says "The burners' dog, a thick-chested brindle cur singed ash-coloured along the flank that lies to the clamp, which stays at the edge of a clamp's glow and never leaves it. In the glow it is quick and strong, and out of it little; it backs toward the fire before a party, so that a party warm and tired follows it into the one place it fights best. It carries live ash in its coat, and whatever it bites it leaves scorched. A thrown stone or a thrown loaf does not draw it out."
+    sign "A hollow in the black dust at the edge of a stead, warm to the hand, with brindle hair in it."
+    eats "Mice and Voles of the Litter" "Burners' Scraps"
+}
+creature "Grave Boar" {
+    says "The wood's boar grown black and huge on mast and what the graves hold, bristled stiff with mould, with tusks yellowed to the colour of old bone. It leaves the graves it roots open across the ground it has dug and charges blind over that ground, in a straight line it cannot leave, so that a fighter who steps aside onto the firm sends it into its own holes, where it lies stunned. Where a grave is open it puts its snout down beside a fighter and comes up under him, and the tusks take him off his feet in the spoil. Nobody in Ralberg eats one, since every boar here has rooted graves."
+    sign "Shallow graves opened and the soil thrown about them, with tusk-marks on the crosses and truffle holes in the turned earth."
+    eats "Beech Mast" "Beech Truffle" "What the Shallow Graves Hold"
+}
+creature "Beech Bat" {
+    says "A dark bat as broad across the wings as a man's forearm is long, which never sleeps, since this floor is always at dusk, and hunts the rides in a flock of three or four circling at the height of a head. Each pass is a cut at the party's flank, and none stays; when the flock reverses its wheel every fighter turns to keep a face to it, and the next pass comes from the side that was turned away, so that a party that turns outward stays turned. The elm bat of floor 12 strikes the head and the cave bat of floor 17 the one who spoke last, and this one the flank. A wing broken grounds it."
+    sign "Wings turning in a ring over the turf of a ride, high up, with no sound but the air."
+    eats "Ride Moths"
+}
+creature "Leaf Moth" {
+    says "A copper moth with the veining and the curl of a dead beech leaf, which drifts down among the real ones and is told by the one sound of the wood: a leaf that falls without a tick, or from the height of a head, is not a leaf. It does not land. It settles on a fighter's face and opens, and the grey scales of its wings go into his eyes and mouth, and it beats them out in breath after breath until the fighter is blind and the fight is the others' to carry. A blow in the air before it settles is worth more than three after."
+    sign "A leaf falling from the height of a head with no tick on the litter."
+    eats "Dropped Beech Leaf"
+}
+creature "Grave Spider" {
+    says "A bloated brown spider that has no web. It nests in an open grave under a lid of silk and litter, laid so flat that the litter over it looks swept, and takes a fighter who falls in by the leg and bites, and drags him down the grave into the dark under the silk. Between drags it bites at whoever stands at the rim, and what the grave has stored in its fangs goes in with the bite. The pits a Digger opens and the graves a boar roots are its larders."
+    sign "A square of litter lying too tidy among the heaped and tumbled leaves around it, with a grey sheen on it in the dusk."
+    eats "Pit Fallers"
+}
+creature "Sexton Beetle" {
+    says "A black beetle the length of a forearm with two bands of orange across its wing-cases, that eats what is small and dead and buries what it cannot eat at once. It ignores a fighter who stands, and a fighter who is down is the whole of its fight: it climbs on him and heaps litter over him with both forelegs, pass after pass, until he is a mound in the leaves and has to be got up. Passing one who is still on his feet it shovels a drift of litter against his legs. It comes in only when its side has the better of a fight, and the wing-cases turn an edge and a point."
+    sign "A low heap of litter beside a trunk, too neat, with a forearm's length of black wing-case showing at its foot."
+    eats "Mice and Voles of the Litter" "Squirrels the Wolves Left" "Crusts of the Noon"
+}
+creature "Sill Mantis" {
+    says "A mantis of the sunny floor above, green on the grey stone, which has come down the stair with the draught and found the one lit window on this floor to sit in. It is as still on the sill as a lizard on a warm stone and a party may pass beneath it twice; then, once a fighter is under it, it opens both forelimbs across the width of the stair in a single stroke that takes everyone there, and is back on the stone before the first has turned. It fans its wings in the white light and the flash goes down the stair into the eyes of whoever is looking up."
+    sign "A green shape on a clean sill at the top of the stair, in a light too white for the floor."
+    eats "Gallery Flies and Moths"
+}
+creature "Bark Wasp" {
+    says "A wasp of the oak galls above, grown fat on flies and the moths of the gallery, that nests behind curls of cork bark which the stair has swept into the corner of the last turn, with a grey paper nest hanging behind them. It stings once as a fighter passes the corner, in the neck or the back of the hand, and is behind the cork again before the sting is felt. A party that goes by the far side of the stair is let alone; a fighter who strikes the corner lifts the curls together and empties the whole nest over the stair."
+    sign "Curls of pale cork bark packed in the corner of a turn, where the draught from the stair has swept them, with the grey of paper behind."
+    eats "Gallery Flies and Moths"
+}
+
+item "Cross Beech" "A limb of the smooth grey beech of the wood, cut to the height of a man and more for a cross, with a little of the grave's earth ground into the grain. Beech splits clean and is hard and heavy, and the carpenter has it."
+item "Crossing Peg" "The beech peg driven through the crossing of a cross to pin its arms, left standing a thumb proud and harder than the limbs it holds. It outlasts the wood it was set in, and goes to the carpenter."
+item "Sexton Rag" "A strip of coarse grey cloth from a sexton's coat, rotted at the hem and black with the earth of the hills. The loom takes it with the fibres."
+item "Soot Cloth" "A scrap of the apron of a burner who died at his clamp, stiff with black dust and burned away along the hem. The loom spins it in."
+item "Mourning Hood" "A hooded cape of dull wool such as the hired women wore at a burying, creased at the shoulders where it was drawn up to keen. The loom takes it."
+item "Beech Wolf Pelt" "The thick grey pelt of a beech wolf, long in the hair along the back and dull in the dusk. The dresser cures it with the hides."
+item "Singed Cur Hide" "The brindle hide of a clamp cur, burnt the colour of ash along the flank that lay to the clamp, with the hair gone brittle there and sound on the other side. It cures as hide and smells of smoke."
+item "Mould Bristle" "A stiff grey bristle from the back of a grave boar, furred with mould at the root. The loom has it for fibre."
+item "Bat Down" "The soft dark down from the belly of a beech bat, light enough to lift on a breath. It is spun with the fibres."
+item "Moth Scale" "A pinch of the grey-copper scales shaken from the wings of a leaf moth, fine as flour, which cling to cloth and to the eyes alike. The loom takes them in with the fibres."
+item "Grave Silk" "A sheet of the close-woven grey silk of a grave spider's lid, a skin of old leaf stuck to its upper face and the damp of the grave still in it. The loom takes it as a fibre that holds in the pull."
+item "Banded Wing-Case" "The black wing-case of a sexton beetle with its two bands of orange, curved like a roof tile. It is hard as bone and is cut with it."
+item "Sill Husk" "The green husk a sill mantis has shed on the stone of its sill, a thin stiff shell of the whole animal, hollow at the eyes. It is cut with the bone."
+item "Cork Paper" "A sheet torn from the paper nest behind the cork curls, grey and stiff, ribbed with the bite-marks of the wasps and flecked with cork. It does not tear, and the loom takes it in with the fibres."
+item "Spade Iron" "The iron shoe of a Digger's spade, dark with the earth of the hills and worn bright at the edge, forged of the Kemble iron that came up three stairs. The smith has it."
+item "Apron Buckle" "The buckle of a burner's apron, blackened by the clamp he died at and scorched through the tongue. It goes to the forge as metal."
+item "Keening Comb" "The comb of yellowed bone a hired woman wore in her hood, worn thin at the teeth by her hair. It is bone, and the bone bench has it."
+item "Wolf Carnassial" "The great cheek tooth of a beech wolf, ridged like a blade and grey at the root, that the bone bench cuts and files."
+item "Grave Tusk" "A tusk of a grave boar, gone ivory-yellow and stained dark at the root by the soil it roots in. A smith works it as bone."
+item "Pit Fang" "The curved fang of a grave spider, hollow and brown, with a smear of what the grave stored in it dried on the point. It is worked at the bone bench."
+item "Burial Mandible" "The heavy black jaw of a sexton beetle, notched like a pair of tongs, with a rind of grave-earth packed in the notches that no scrubbing lifts. It is bone, and goes to the bone bench with the teeth."
+item "Forelimb Hook" "The barbed, saw-edged forelimb of a sill mantis, pale green and hard as horn, folded as it was when it struck. The bone bench cuts it."
+item "Cork Sting" "The sting of a bark wasp, a black barb no longer than a thorn, hollow to the root and capped with a flake of cork from the corner of the last turn. It is sent to the bone bench with the other small hard parts."
+
+item "Dusk Wolf's Right Canine" "The long right canine of the Dusk Wolf, grey as ash, with its root on it. Break the lower jaw in the fight and the tooth comes out whole; the smith tempers a point with it."
+item "Collier's Rake Head" "The wrought-iron head of the Collier's rake, its tines tempered by years of heat and blackened to the root. It is had only by breaking the hand that holds the rake, and then the smith can draw a hook from it."
+item "Digger's Spade" "A Digger's spade taken out of his hand, the shoe still on it and the yellow sand of his last pit dried in the socket. A hand that has not been broken keeps its spade."
+item "Bearer's Cross-Arm" "The crosspiece of a Bearer's cross, broken off at the arm that holds it, with the peg that pinned it to the limb still through it and sounder than the wood. A Bearer gives one only when his right arm has been broken in the fight."
+item "Lip Trout's Scale" "One scale from the flank of The Lip Trout, grey, as broad as a coin and rimmed with a darker grey. Only a trout that has been landed gives one."
+item "Bier Pike's Tooth" "A tooth of The Bier Pike, white and as long as a finger, grown crooked in the dark. Only a pike that has been landed gives one."
+item "Pettifer's Wand" "A wand of straight grey beech laid along the charcoal bed of a niche in Pettifer's Room, with no knot in its whole length and the dust of the bed on it. It is the rod-wood of a fisher whom the owners laid out with his tools."
+
+item "Sounding Rod" "A rod of straight beech as tall as the man who carries it, shod at the foot with Kemble iron ground to a blunt point, which everyone in Ralberg owns for sounding the litter. The iron shoe is the only dear thing about it."
+item "Beech Maul" "A maul turned whole from a block of beech with the grain running through the head and two hoops of Kemble iron round the face. It is made for splitting billets and driving the pegs of crosses, and is heavy enough to do either to a man."
+item "Shoulder Hatchet" "A short hatchet with its head ground to a sliver of Kemble steel, in a beech haft the length of a forearm, carried on the strap over a burner's shoulder. Iron is dear here, and a blade is ground until there is no blade."
+item "Grave Spade" "A narrow spade with an iron shoe on its tip and its back ground to a point, the kind the hills were dug with. It works on a skull as well as on a grave, and is the only weapon in the town made for a hole."
+item "Stairhouse Sword" "A plain sword of Kemble steel carried up the stair and sold at the Stairhouse at a price that counts the three flights. It is kept oiled in a sleeve of waxed hemp, because nothing on the floor can mend an edge once it is lost."
+item "Turf Knife" "A broad knife for cutting the turf that covers a clamp, ground from a worn-out tool until the blade is a hand wide at the tip and a finger at the heel. Its grip is bound with strips of a hemp sack."
+item "Mast Spear" "A beech spear with a crossbar lashed behind its iron head, to keep a boar from running up the shaft to the hand. The town takes it down from the wall in the first cool weeks, when the boars come to the foot of the hill."
+item "Pitch-Ball Mace" "A billet of beech with a head of hardened pitch the size of a fist, bound on with two iron straps and a thong. It rings on a skull as a pitch ball rings on a stone, and does not break."
+item "Collier's Brand" "The last billet the Collier fed the chapel, a beech brand charred along its length and banded with iron at the grip, which keeps a red heart at its tip after it has been struck against stone."
+item "Smoke-Tanned Sleeves" "Sleeves of hide cured in smoke and tar until they are smoke-brown through, stiff as bark when new, and cut long to cover a hand's breadth past the wrist."
+item "Tarred Hemp Gaiters" "Gaiters of hemp sacking from Kemble, tarred twice and left to harden over a billet until they hold the shape of a leg. Clothes here are hemp, and pitch is the only thing that makes hemp stop a blade."
+item "Dusk Wolf Mantle" "The ash-grey pelt of the wolf who never howled, cured in the lee of a clamp until it is smoke-brown at the edges and still grey in the middle, with the long guard hairs of the shoulder left on for the cold."
+
+item "Clamp Hatchet" "A hatchet forged with a heavier head than the burners' shoulder pattern and ground thicker at the edge, so that it will bite a billet and knock the turf into shape on a stead. The haft is beech."
+item "Turf Sabre" "A short curved blade drawn out of a turf-cutter's knife, thick in the back and ground on the one side, with its grip wound in hemp."
+item "Smoked Hide Jerkin" "A jerkin cut from hide that has hung its season in a clamp's smoke, brown through and stiff as bark. It smells of the clamp long after the wearer has left it."
+item "Hoof-Fungus Cap" "A collier's cap of hoof fungus beaten soft as felt, grey-brown and light, which keeps off sparks and the damp. The fungus grows in brackets on the fallen trunks."
+item "Peg-Driver" "A short maul of beech banded at the face with iron, heavy in the head for its haft, made for driving the pegs of crosses and the wedges of a billet-splitter."
+item "Pitch-Shod Pole" "A pole of straight beech with its foot sealed in pitch and shod with iron, thicker than a sounding rod. The pitch is boiled on the shoe and left to harden."
+item "Pitch-Stiff Cap" "A cap of hemp soaked in pitch and shaped over a billet until it holds its shape and turns a blow to the head. It is black, hard and a little tacky in the sun."
+item "Burner's Mitts" "Mitts of smoke-cured hide, thick through the palm and cuffed at the wrist, that turn the billets of a clamp. They are scorched at the fingers and take the shape of the hand that wore them."
+item "Mast-Oil Lamp" "A lamp of iron and bone with a wick of twisted hemp, made to burn mast oil. It gives a steady yellow light in a house on a floor with no sun to read by."
+item "Charcoal-Sack Pallet" "A pallet of hemp sacking filled with charcoal dust and laid on a frame, firm, warm to lie on and black. It leaves a grey mark on the sleeper."
+item "Split-Beech Table" "A table of beech planks split clean and pegged together without a nail, scrubbed pale, with the grain running the whole length of the board."
+item "Ride Rod" "A fishing rod cut from straight beech with a hemp line, whippy at the tip. It lands the common fish of the three waters."
+item "Dusk Fang Rapier" "A rapier of Kemble steel tipped with the Dusk Wolf's right canine, tempered in clamp smoke and set into the end of the blade. It is long and quick, and grey as ash."
+item "Tined Rake Hook" "A billhook whose blade is the head of the Collier's rake with its tines cut back to a hook and the rest left blackened. It hooks, and is hard to turn aside."
+item "Sexton Lip-Spade" "A war-pick forged from a Digger's spade, the shoe drawn to a point and the back ground to a pick. It is made for the stroke from the lip of a hole down."
+item "Cross-Arm Halberd" "A halberd built on the crosspiece of a Bearer's cross, with the peg that outlasts the wood left standing as its spike. It reaches over the front rank to the second."
+item "Wake Rod" "A fishing rod made from the wand laid with the dead in Pettifer's Room, grey and straight, with a tip that takes the long run of a fish of legend. Neither The Lip Trout nor The Bier Pike can be held on any other."
+item "Clamp-Hide Mantle" "A mantle sewn of wolf and cur hide, doubled over the shoulders, brown at the edges where the smoke has been at it and grey in the middle. It turns an edge and keeps the damp out."
+item "Beech Board Shelf" "A shelf of beech boards pegged to a frame, planed pale, which holds a dozen small things off the floor."
+item "Bier-Scale Coat" "A coat of hemp sewn over with the grey scales of The Lip Trout, each set under the next, and closed with teeth of The Bier Pike. It is light for what it turns."
+
+item "Pitch Salve" "Pitch softened in mast oil over a coal and worked into a pad of hemp, laid on a cut the way the burners lay it on a split palm. It shuts a bleeding wound and does nothing for a poison or a deep hurt."
+item "Charcoal Water" "A spoon of charcoal ground fine and stirred into a cup of spring water, drunk down black, the burners' cure for a sick belly. It draws the poison of a sting, a bite or a bad mushroom out of the blood, and does not touch a wound."
+item "Cold Leaf Poultice" "The grey leaves of the flower that grows over hollow ground, laid on a scald and bound with hemp. They draw the heat out of a burn and the soreness out of a bruise over the better part of an hour."
+item "Pitch Pellets" "Pitch rolled into pellets the size of a pea, two to a twist of beech leaf, which every child in Ralberg is taught to roll. Pressed into the ears they deafen a fighter to a keening and so lift the shaking of it, and they shut out the step of everything else."
+item "Pitch Flask" "A clay flask of boiled pitch with a hemp wick, lit and thrown. It breaks and sticks, and burns black and long on hide, hair and dry bone."
+item "Clamp Smoke Pot" "A clay pot of green beech and wet turf with a coal in the bottom, the burners' way of choking a clamp that burns too hot. Thrown, it fills a place with thick white smoke, which stings the eyes of whatever stands in it."
+item "Sillitoe Draught" "Water dipped from one of Sillitoe's Springs, cold and brown as strong tea, and stoppered in a clay flask by the dealer. Drunk at a gulp it eases a hurt at once."
+
+item "Cross Kale Seed" "Seed of Cross Kale, sold by the twist at the grocer, to be sown on the terraces of the inland slope."
+item "Sorrel Seed" "Small brown seed shaken from the pods of the wood sorrel, which will take a terrace bed in the sun."
+item "Bilberry Cuttings" "Cuttings of the wild bilberry of the rides, woody and thin, with a few leaves left on them. They root in a bed on the terraces."
+item "Rowan Whips" "Bare straight whips of a year's growth, from the rowan at the lych-gate, tied in a bundle by the dealer. The tree is slow to bear."
+
+item "Mast Oil" "Oil pressed from roasted beechnut kernels in a mast year, pale gold and clear, with a smell of toasted nut. It burns in the lamps of floors with no sun to read by, and the cooks of Ralberg use it too."
+item "Mast Meal Bait" "Roasted beech kernels ground to a meal and bound with a little oil into a brown cake that crumbles in the hand, which the pools of the brook will take down. The dealer sells it."
+item "Grub Cake Bait" "A cake of the grubs of the litter pressed with ash, grey and heavy, that sinks fast in black water. The burners of Thorne's Clamp give it for cloth."
+item "Clamp-Smoked Squirrel" "A mast squirrel split and hung in the smoke of a clamp until it is brown and firm, the colliers' meat in a season with no end."
+item "Clamp-Smoked Grouse" "A fell grouse hung in the same smoke, its breast darkened and its skin crisp."
+item "Sour Kale" "Kale from the hill gardens put down in a cellar crock in its own juice until it is sharp and soft, the green of a floor with no winter."
+item "Stool Cap Stew" "Stool caps stewed down with turnips in mast oil until the liquor is thick and brown. It is cooked through, as the caps must be."
+item "Collier's Supper" "A turnip and a bird baked in a shell of clay, cracked open with a billet when the clay rings. The collier eats it where he sits."
+item "Crayfish in Ash" "Crayfish of Sillitoe's Springs buried in warm ash in their shells and dug out red, cracked on the hearth stone. The ash cooks them through."
+item "Truffle on Boiled Roots" "Beech truffle shaved over boiled roots until the dish is white with it, the feast dish of Ralberg, and the smell of garlic and old cheese goes down the street."
+item "The Wake Board" "The Lip Trout and The Bier Pike laid whole on a long beech board with truffles, roots and mast oil round them, for twelve. The board is the table of the Wake Room, laid for the sitting under its lamp."
+item "Wake Room Rowan Stag" "Stag cooked down with rowan berries boiled to a jelly, the dish of the Wake Room, red as the berries that hang at the lych-gate."
+item "Thorne Beech-Leaf Trout" "Brook trout baked in ash in a wrap of beech leaves, the dish of the Blue Smoke, coming out of the leaves grey and sweet."
+item "Wake Room Mast Brew" "Roasted mast kernels brewed dark, the Wake Room's drink of the morning. It is the floor's coffee."
+item "Thorne Leaf Cordial" "A cordial of spring beech leaves steeped in the lees spirit of Brandt Hills, green-gold and strong, which the Blue Smoke pours in the evening."
+
+item "Head Bullhead" "A small broad-headed fish of the pools of Sillitoe's Springs, speckled brown to match the sand, which lies under a stone and takes the shrimps and the small life of the bottom."
+item "Head Crayfish" "A dark crayfish of the springs, rusty on the underside, which lies in the roots of the bank and eats what dies. Raw crayfish carry gut germs and a fluke, so they are cooked through."
+item "Head Lamprey" "A blind, jawless lamprey of the springs that lies in the silt and filters it, brown and slimy as a wet strap. Lamprey slime and blood hold a toxin that sickens violently, which cooking breaks down."
+item "Brook Minnow" "A small silver minnow of the quick open reaches of the brook, which feeds on the caddis in their leaf cases and on drowned leaf."
+item "Brook Loach" "A barbelled loach mottled brown, which works the gravel of the brook for the same caddis."
+item "Brook Trout" "A brown trout, red-spotted, which lies under the fallen boughs where the brook runs slow and eats the minnows and whatever falls."
+item "The Lip Trout" "The fish of legend of the brook, grey, a forearm and a hand long, lying in the deep pool above the Notch. Ralberg says that in the first cool weeks it lets itself go over the lip and has not been seen since."
+item "Hall Chub" "A fat pale chub of the black water in Lumley's Hall, big in the mouth, grown on what the springs bring in."
+item "Hall Dace" "A silver dace of the deep water of the hall, quick in the middle depths, and what the pike eats beside the chub."
+item "The Bier Pike" "The pike of Lumley's Hall, said to be as long as a bier and to have grown in the dark on its own kind. Nobody has landed it."
+
+item "Iron Up Three Stairs" "A book of working Kemble iron on a floor that has none of its own: hatchets, sabres and mauls for the burners, the lamp that burns mast oil, and how to fit a thing out in iron. The dealer at Ralberg has it on his shelf."
+item "Smoke and Hemp" "A book of cutting hide cured in smoke and hemp tarred hard into jerkins, caps and mitts, and of stuffing the pallets of charcoal dust the town sleeps on. It is bought at the dealer's."
+item "The Larder Under the House" "A book of cooking from the cellars of Ralberg, where charcoal and roots keep side by side: stag, trout, smoked bird and squirrel, kale and stool cap, and the dish of truffle. The dealer keeps copies."
+item "Pitch and Leaf" "A book of what the burners and the Wake Room mix: the pitch salve and the black spoonful of charcoal, the dark brew of roasted mast and the cordial of spring leaves, and it is sold across the dealer's counter."
+item "The Springs, the Brook and the Hall" "A small clerk's record of the three fished waters of the floor, with how many catches each gives in a day, the hours the fish bite, the baits and the rod the two fish of legend are said to want, and where the game keeps."
+item "A Handle of Beech" "A book of carpentry in the one wood of the floor: how to shape a haft that will not split, and how to shoe a pole in pitch. It goes to whoever carries limbs and pegs down to the Fence."
+item "Beech and the Tub" "A book of carpentry in boards and rods: tables pegged without a nail, a shelf, the common rod and the rod for a fish of legend. It lies in a box sunk at the foot of the last cross of the Fence."
+item "What the Sextons Left" "A book of what a smith may make of the four things won from the dead and the wolf: a rapier from a tooth, a hook from a rake head, a pick from a spade and a halberd from a crosspiece. It lies in a sexton's box in a scraped niche of the vaults."
+item "Hides Cured in Smoke" "A book of how a mantle is cut from wolf and cur hide and cured. It hangs in a case behind the rope on the Bearers' Stair."
+item "A Coat of Grey Scales" "A book of one coat, of the scales of The Lip Trout and the teeth of The Bier Pike sewn on hemp. It lies in the nave of Wardle Chapel, and nobody has copied it."

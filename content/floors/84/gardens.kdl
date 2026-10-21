@@ -1,0 +1,49 @@
+pack "world"
+
+plot "The Drip Rack House" {
+    dwelling "The Drip Rack House"
+    area 4
+    soil "stony"
+}
+
+plot "Netline allotment 1" {
+    location "Netline"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Netline allotment 2" {
+    location "Netline"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Netline allotment 3" {
+    location "Netline"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Gravel Leaf Flakes" {
+    rarity "common"
+    kind "seed"
+    buy-price 19
+    sell-price 4
+}
+
+crop "Gravel Leaf" {
+    seed "Gravel Leaf Flakes"
+    days 70
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=700
+    hardy #true
+    thirst 2
+    blight 5
+    stray "Gall Leaf" chance=140
+}

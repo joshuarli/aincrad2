@@ -1,0 +1,188 @@
+pack "world"
+
+plot "The Gatekeeper's Lodge" {
+    dwelling "The Gatekeeper's Lodge"
+    area 3
+    soil "loam"
+}
+
+plot "The Bellsmith's House" {
+    dwelling "The Bellsmith's House"
+    area 3
+    soil "stony"
+}
+
+plot "Turnback allotment 1" {
+    location "Turnback"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Turnback allotment 2" {
+    location "Turnback"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Turnback allotment 3" {
+    location "Turnback"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+plot "Whistle Pass allotment 1" {
+    location "Whistle Pass"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Whistle Pass allotment 2" {
+    location "Whistle Pass"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Whistle Pass allotment 3" {
+    location "Whistle Pass"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Cairnfoot allotment 1" {
+    location "Cairnfoot"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Cairnfoot allotment 2" {
+    location "Cairnfoot"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Cairnfoot allotment 3" {
+    location "Cairnfoot"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Walled Turnip Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Walled Cabbage Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Broad Bean Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+item "Gentian Roots" {
+    rarity "common"
+    kind "seed"
+    buy-price 8
+    sell-price 1
+}
+
+item "Walled Turnip" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Walled Turnip" {
+    group "greens"
+    from how="garden"
+}
+
+item "Walled Cabbage" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Walled Cabbage" {
+    group "greens"
+    from how="garden"
+}
+
+item "Garden Broad Bean" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Garden Broad Bean" {
+    group "greens"
+    from how="garden"
+}
+
+crop "Walled Turnip" {
+    seed "Walled Turnip Seed"
+    days 60
+    yield 4
+    season "spring" yield=1000
+    season "summer" yield=800
+    season "autumn" yield=1000
+    season "winter" yield=400
+    hardy #true
+    thirst 4
+    blight 5
+}
+
+crop "Walled Cabbage" {
+    seed "Walled Cabbage Seed"
+    days 80
+    yield 3
+    season "spring" yield=700
+    season "summer" yield=1000
+    season "autumn" yield=900
+    thirst 6
+    blight 9
+}
+
+crop "Garden Broad Bean" {
+    seed "Broad Bean Seed"
+    days 70
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=800
+    season "autumn" yield=500
+    hardy #true
+    thirst 4
+    blight 7
+}
+
+crop "Pass Gentian" {
+    seed "Gentian Roots"
+    days 90
+    yield 2
+    season "summer" yield=1000
+    season "autumn" yield=800
+    hardy #true
+    thirst 3
+    blight 5
+    stray "Pass Hellebore" chance=120
+}

@@ -1,0 +1,24 @@
+{
+  "part": "floor-11-country",
+  "cards": [
+    {
+      "card": "zone", "id": "tallow-heath", "floor": 11, "name": "Tallow Heath", "kind": "field", "safe": false, "hidden": false, "level_min": 11, "level_max": 12,
+      "description": "Grass to the knee and nothing to stand behind.", "connects": [{ "to": "quillmere", "minutes": 30 }, { "to": "elk-king-labyrinth", "minutes": 60 }],
+      "encounters": [{ "monster": "trembling-elk", "count_min": 1, "count_max": 2, "weight": 100 }], "encounters_per_hour": 3, "inn_price": null
+    },
+    {
+      "card": "zone", "id": "elk-king-hall", "floor": 11, "name": "Hall of the Elk King", "kind": "boss-room", "safe": false, "hidden": false, "level_min": 12, "level_max": 12,
+      "description": "A round hall with a floor worn into ruts.", "connects": [], "encounters": [], "encounters_per_hour": 0, "inn_price": null
+    },
+    {
+      "card": "weapon", "id": "wind-fleuret", "name": "Wind Fleuret", "type": "estoc", "floor": 11, "rarity": "common", "power": 11, "channel": "pierce",
+      "accuracy": 6, "penetration": 150, "durability": 360, "encumbrance": 3, "upgrade_cap": 5, "buy_price": 11001, "sell_price": 3667,
+      "sources": [{ "how": "shop", "from": "quillmere-smith" }], "flavor": "Light enough that the wind on the mesa tops moves it."
+    },
+    {
+      "card": "armor", "id": "oxhide-jerkin", "name": "Oxhide Jerkin", "floor": 11, "rarity": "common", "slot": "legs", "class": "hide",
+      "protection": { "slash": 4, "pierce": 4, "blunt": 4, "fire": 1 }, "coverage": 800, "encumbrance": 6, "durability": 400,
+      "buy_price": 38001, "sell_price": 12667, "sources": [{ "how": "shop", "from": "quillmere-smith" }], "flavor": "Stiff, heavy, and it turns a antler."
+    }
+  ]
+}

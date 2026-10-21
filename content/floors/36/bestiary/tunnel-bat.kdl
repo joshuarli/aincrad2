@@ -1,0 +1,80 @@
+// Imported from content cards.
+// Tunnel Bat. A bat of the arches that hunts the Thicket Moth along the tunnels once the moths come out of the wall at dusk, flying the length of the tunnel above the file. It bites each fighter in the file once, from front to back, and comes round at the next turn to do it again.
+
+world {
+    monster "Tunnel Bat" {
+        level 42
+        col-min 63100
+        col-max 64150
+        drop "Tunnel Bat Wing Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "tunnel-bat-thread-swinging-against-the-draught"
+    cue "tunnel-bat-wings-folding-to-the-roof"
+    cue "tunnel-bat-coming-round-at-the-turn"
+
+    // The bat flies the length of the tunnel above the file in one long pass and bites each fighter once from front to back.
+    ability "tunnel-bat-file-pass" tags="melee skill pointed area natural" {
+        intent "damage" "area"
+        phases startup=20 resolve=3 recovery=30
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=32
+            }
+        }
+        telegraph at=0 cue="tunnel-bat-thread-swinging-against-the-draught" specificity=1
+        telegraph at=10 cue="tunnel-bat-wings-folding-to-the-roof" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // At the next turn the bat is back, and bites at whichever fighter the first pass hurt worst.
+    ability "tunnel-bat-turn-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=35
+            }
+        }
+        telegraph at=0 cue="tunnel-bat-coming-round-at-the-turn" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "tunnel-bat-fangs" slot="jaws" natural=#true {
+        weapon family="bat-fangs" power=4 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "tunnel-bat-file-pass"
+        grants "tunnel-bat-turn-bite"
+    }
+
+    // The thread at a hook swings against the draught a breath before the bat arrives, because it pushes the air ahead of it.
+    species "tunnel-bat" body="bat" doctrine="harry" bulk=70 tags="bat skirmisher" mirrors-monster="Tunnel Bat" {
+        attribute "might" 8
+        attribute "agility" 18
+        attribute "endurance" 10
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "tunnel-bat-fangs"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "tunnel-bat-thread-swinging-against-the-draught" "the thread at the hook swinging against the draught"
+    term "cue" "tunnel-bat-wings-folding-to-the-roof" "the wings pulled in against the roof and the head dropping"
+    term "cue" "tunnel-bat-coming-round-at-the-turn" "the bat coming round at the next turn of the tunnel"
+    term "ability" "tunnel-bat-file-pass" "file pass"
+    term "ability" "tunnel-bat-turn-bite" "turn bite"
+    term "equipment" "tunnel-bat-fangs" "fangs"
+    term "species" "tunnel-bat" "tunnel bat" plural="tunnel bats"
+}

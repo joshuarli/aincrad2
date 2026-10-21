@@ -918,17 +918,38 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
             let mut mapped = BossBridge { mirrors: boss.need_str("mirrors-boss")?.to_owned(), species: SpeciesId(names.get(boss, "species", boss.need_str("species")?)?),
                 sentinel: boss.prop_str("sentinel").map(|species| names.get(boss, "species", species).map(SpeciesId)).transpose()?, ..BossBridge::default() };
             for phase in boss.named("phase") {
-                phase.allow(&["below", "doctrine", "adds", "per", "status", "draw"], &[])?;
+                phase.allow(&["below", "doctrine", "adds", "per", "status", "draw", "ground"], &["reinforcement"])?;
                 let below: i32 = phase.need_int("below")?;
                 if !(1..=1000).contains(&below) || mapped.phases.last().is_some_and(|earlier| earlier.below <= below) { return Err(phase.error("phases begin at falling shares of vitality, the first at 1000")); }
                 if mapped.phases.is_empty() && below != 1000 { return Err(phase.error("the first phase is the one the fight opens in: below=1000")); }
-                let adds: u16 = phase.int_or("adds", 0)?;
-                let adds_per: u16 = phase.int_or("per", 0)?;
-                if adds == 0 && adds_per > 0 { return Err(phase.error("`per` scales the company a phase brings, and this phase brings none")); }
-                if adds > 0 && mapped.sentinel.is_none() { return Err(phase.error("a phase that brings company needs the boss to name its `sentinel`")); }
+                let mut reinforcements: Vec<a2_battle::pack::BossReinforcement> = Vec::new();
+                let legacy_adds: Option<u16> = phase.prop_int("adds")?;
+                let legacy_per: Option<u16> = phase.prop_int("per")?;
+                let children: Vec<_> = phase.named("reinforcement").collect();
+                if legacy_adds.is_some() || legacy_per.is_some() {
+                    if !children.is_empty() { return Err(phase.error("use phase reinforcement children or legacy adds/per properties, not both")); }
+                    let count = legacy_adds.unwrap_or(0);
+                    let per_raiders = legacy_per.unwrap_or(0);
+                    if count == 0 && per_raiders > 0 { return Err(phase.error("`per` scales the company a phase brings, and this phase brings none")); }
+                    if count > 0 {
+                        let species = mapped.sentinel.ok_or_else(|| phase.error("a phase that brings company needs the boss to name its `sentinel`"))?;
+                        reinforcements.push(a2_battle::pack::BossReinforcement { species, count, per_raiders });
+                    }
+                }
+                for reinforcement in children {
+                    reinforcement.allow(&["species", "count", "per"], &[])?;
+                    let species = SpeciesId(names.get(reinforcement, "species", reinforcement.need_str("species")?)?);
+                    let count: u16 = reinforcement.need_int("count")?;
+                    let per_raiders: u16 = reinforcement.int_or("per", 0)?;
+                    if count == 0 { return Err(reinforcement.error("a reinforcement count must be positive")); }
+                    if reinforcements.iter().any(|known| known.species == species) { return Err(reinforcement.error("a phase lists a reinforcement species more than once")); }
+                    reinforcements.push(a2_battle::pack::BossReinforcement { species, count, per_raiders });
+                }
+                let ground = match phase.prop_str("ground") { Some("soft") => Some(a2_battle::tempo::Ground::Soft), Some("dim") => Some(a2_battle::tempo::Ground::Dim), Some(other) => return Err(phase.error(format!("unknown battle ground {other}"))), None => None };
                 mapped.phases.push(BossPhase {draw:phase.prop_str("draw").map(|equipment|names.get(phase,"equipment",equipment).map(EquipmentId)).transpose()?,
-                    below, doctrine: DoctrineId(names.get(phase, "doctrine", phase.need_str("doctrine")?)?), adds, adds_per,
+                    below, doctrine: DoctrineId(names.get(phase, "doctrine", phase.need_str("doctrine")?)?), reinforcements,
                     status: phase.prop_str("status").map(|status| names.get(phase, "status", status).map(StatusId)).transpose()?,
+                    ground,
                 });
             }
             if mapped.phases.is_empty() { return Err(boss.error("a boss fights in at least one phase")); }
@@ -1510,6 +1531,51 @@ mod tests {
         let scenarios = compile_scenarios(&root().join("tests/battle/scenarios"), &layered).unwrap();
         assert_eq!(ScenarioPack::from_bytes(&scenarios.to_bytes()).unwrap(), scenarios);
         assert_eq!(scenarios.battle, layered.fingerprint());
+    }
+
+    #[test]
+    fn boss_phase_ground_compiles_to_a_bound_battle_state() {
+        let fixture=Fixture::new("boss-phase-ground");
+        let path=crate::source::source_files(&fixture.dir).unwrap().into_iter().find(|path|std::fs::read_to_string(path).unwrap().lines().any(|line|line.trim_start().starts_with("phase below="))).expect("a boss phase source");
+        let source=std::fs::read_to_string(&path).unwrap();
+        let line=source.lines().find(|line|line.trim_start().starts_with("phase below=")).unwrap();
+        let updated=source.replacen(line,&format!("{line} ground=\"soft\""),1);
+        std::fs::write(&path,updated).unwrap();
+        let (pack,_)=compile_battle_unlocked(&fixture.dir).unwrap();
+        assert!(pack.bridge.unwrap().bosses.iter().any(|boss|boss.phases.iter().any(|phase|phase.ground==Some(a2_battle::tempo::Ground::Soft))));
+
+        let fixture=Fixture::new("boss-phase-dim-ground");
+        let path=crate::source::source_files(&fixture.dir).unwrap().into_iter().find(|path|std::fs::read_to_string(path).unwrap().lines().any(|line|line.trim_start().starts_with("phase below="))).expect("a boss phase source");
+        let source=std::fs::read_to_string(&path).unwrap();
+        let line=source.lines().find(|line|line.trim_start().starts_with("phase below=")).unwrap();
+        std::fs::write(&path,source.replacen(line,&format!("{line} ground=\"dim\""),1)).unwrap();
+        let (pack,_)=compile_battle_unlocked(&fixture.dir).unwrap();
+        assert!(pack.bridge.unwrap().bosses.iter().any(|boss|boss.phases.iter().any(|phase|phase.ground==Some(a2_battle::tempo::Ground::Dim))));
+
+        let fixture=Fixture::new("boss-phase-unknown-ground");
+        let path=crate::source::source_files(&fixture.dir).unwrap().into_iter().find(|path|std::fs::read_to_string(path).unwrap().lines().any(|line|line.trim_start().starts_with("phase below="))).expect("a boss phase source");
+        let source=std::fs::read_to_string(&path).unwrap();
+        let line=source.lines().find(|line|line.trim_start().starts_with("phase below=")).unwrap();
+        std::fs::write(&path,source.replacen(line,&format!("{line} ground=\"mud\""),1)).unwrap();
+        assert!(fixture.error().contains("unknown battle ground mud"));
+    }
+
+    #[test]
+    fn boss_phase_reinforcement_children_map_each_species_and_party_scale() {
+        let fixture=Fixture::new("boss-phase-reinforcements");
+        let (base,_)=compile_battle_unlocked(&fixture.dir).unwrap();
+        let species=[base.species[0].name.as_str(),base.species[1].name.as_str()];
+        let path=crate::source::source_files(&fixture.dir).unwrap().into_iter().find(|path|std::fs::read_to_string(path).unwrap().lines().any(|line|line.trim_start().starts_with("phase below="))).expect("a boss phase source");
+        let source=std::fs::read_to_string(&path).unwrap();
+        let line=source.lines().find(|line|line.trim_start().starts_with("phase below=")).unwrap();
+        let children=format!("{line} {{\n            reinforcement species={:?} count=2 per=3\n            reinforcement species={:?} count=1\n        }}",species[0],species[1]);
+        std::fs::write(&path,source.replacen(line,&children,1)).unwrap();
+        let (pack,_)=compile_battle_unlocked(&fixture.dir).unwrap();
+        let phase=pack.bridge.unwrap().bosses.into_iter().flat_map(|boss|boss.phases).find(|phase|phase.reinforcements.len()==2).expect("both authored species compile");
+        assert_eq!(phase.reinforcements[0].species,SpeciesId(0));
+        assert_eq!((phase.reinforcements[0].count,phase.reinforcements[0].per_raiders),(2,3));
+        assert_eq!(phase.reinforcements[1].species,SpeciesId(1));
+        assert_eq!(phase.reinforcements[1].count,1);
     }
 
     #[test]

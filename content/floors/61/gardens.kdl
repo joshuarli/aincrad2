@@ -1,0 +1,114 @@
+pack "world"
+
+plot "The Walnut Terrace House" {
+    dwelling "The Walnut Terrace House"
+    area 3
+    soil "loam"
+}
+
+plot "The Provost's Walk House" {
+    dwelling "The Provost's Walk House"
+    area 3
+    soil "loam"
+}
+
+plot "Selmburg allotment 1" {
+    location "Selmburg"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Selmburg allotment 2" {
+    location "Selmburg"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Selmburg allotment 3" {
+    location "Selmburg"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Landing allotment 1" {
+    location "Almoner's Landing"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Landing allotment 2" {
+    location "Almoner's Landing"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Landing allotment 3" {
+    location "Almoner's Landing"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+item "Terrace Onion Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Terrace Pea Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Terrace Cardoon Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+crop "Terrace Onion" {
+    seed "Terrace Onion Sets"
+    days 60
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=900
+    season "autumn" yield=1000
+    season "winter" yield=300
+    hardy #true
+    thirst 2
+    blight 4
+    stray "Terrace Narcissus" chance=120
+}
+
+crop "Terrace Pea" {
+    seed "Terrace Pea Seed"
+    days 50
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=800
+    season "autumn" yield=700
+    thirst 3
+    blight 5
+    stray "Terrace Sweetpea" chance=120
+}
+
+crop "Terrace Cardoon" {
+    seed "Terrace Cardoon Seed"
+    days 80
+    yield 3
+    season "summer" yield=800
+    season "autumn" yield=1000
+    season "winter" yield=600
+    hardy #true
+    thirst 2
+    blight 4
+}

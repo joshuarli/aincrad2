@@ -1,0 +1,873 @@
+world {
+    material "Tide Rat Fur" {
+        stock "hide"
+        worth 96
+    }
+
+    material "Roof Rat Pelt" {
+        stock "hide"
+        worth 98
+    }
+
+    material "Pariah Dog Pelt" {
+        stock "hide"
+        worth 100
+    }
+
+    material "Chain Dog Hide" {
+        stock "hide"
+        worth 102
+    }
+
+    material "Black Kite Feather" {
+        stock "fibre"
+        worth 104
+    }
+
+    material "House Crow Quill" {
+        stock "fibre"
+        worth 106
+    }
+
+    material "Awning Langur Hair" {
+        stock "fibre"
+        worth 108
+    }
+
+    material "Chilli Macaque Pelt" {
+        stock "hide"
+        worth 110
+    }
+
+    material "Mad Dog Pelt" {
+        stock "hide"
+        worth 112
+    }
+
+    material "Kite Paper Case" {
+        stock "fibre"
+        worth 114
+    }
+
+    material "Stair Kobold Hide" {
+        stock "hide"
+        worth 116
+    }
+
+    material "Cinder Boar Bristle" {
+        stock "fibre"
+        worth 118
+    }
+
+    material "Pariah Dog Fang" {
+        stock "bone"
+        worth 170
+    }
+
+    material "Chain Dog Fang" {
+        stock "bone"
+        worth 186
+    }
+
+    material "Black Kite Talon" {
+        stock "bone"
+        worth 202
+    }
+
+    material "Awning Langur Finger Bone" {
+        stock "bone"
+        worth 218
+    }
+
+    material "Mad Dog Fang" {
+        stock "bone"
+        worth 234
+    }
+
+    material "Fallen Kite Mandible" {
+        stock "bone"
+        worth 250
+    }
+
+    material "Cinder Boar Tusk" {
+        stock "bone"
+        worth 266
+    }
+
+    item "Bamboo Lane Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Rat-Bone Skewer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Braided Hemp Sling" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "sling"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Brass-Banded Maul" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Awning Pole Hook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Lacquered Hide Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Vat-Cloth Hood" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Lac-Bound Mitts" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Lacquer-Plated Hood" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Hired Langur's Collar" {
+        from how="boss-part" id="The Hired Langur"
+        harvest part="neck" state="broken"
+        chance 1000
+    }
+
+    key "Long Coat's Coat" {
+        from how="boss-part" id="The Long Coat"
+        harvest part="straw" state="broken"
+        chance 1000
+    }
+
+    key "Lead Bitch's Fang" {
+        from how="drop" id="Pariah Dog"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Chain Dog's Chain" {
+        from how="drop" id="Chain Dog"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Black Kite's Flight Feather" {
+        from how="drop" id="Black Kite"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Fallen Kite's String" {
+        from how="drop" id="Fallen Kite"
+        harvest part="tail-horn" state="broken"
+        chance 300
+    }
+
+    item "Basin Mother's Red Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Basin Mother's Red Scale" {
+        from how="fish" id="The Head Basin"
+        chance 1000
+    }
+
+    item "Longdrain's Black Skin" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Longdrain's Black Skin" {
+        from how="fish" id="The Sluice Pool"
+        chance 1000
+    }
+
+    item "Balance Ring" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Balance Ring" {
+        from how="chest" id="vault-banded-cell-box"
+        chance 1000
+    }
+
+    item "Ledger Bay Clasp" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Ledger Bay Clasp" {
+        from how="chest" id="ledger-floor-whole-bay-box"
+        chance 1000
+    }
+
+    item "Lent Bird's Leg Ring" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Lent Bird's Leg Ring" {
+        from how="quest" id="quills-for-the-ink-lane"
+        chance 1000
+    }
+
+    recipe "shape-lane-pole-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Neem and Bamboo"
+    }
+
+    recipe "fit-brass-lane-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Brass and Hammer"
+    }
+
+    recipe "make-bamboo-lane-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Bamboo Lane Pole" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Neem and Bamboo"
+    }
+
+    recipe "make-rat-bone-skewer" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Rat-Bone Skewer" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Neem and Bamboo"
+    }
+
+    recipe "make-braided-hemp-sling" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Braided Hemp Sling" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 614
+        fuel "hide" 214
+        part "fittings" 1
+        in-book "Dye and Lac"
+    }
+
+    recipe "make-brass-banded-maul" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Brass-Banded Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Brass and Hammer"
+    }
+
+    recipe "make-awning-pole-hook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Awning Pole Hook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Brass and Hammer"
+    }
+
+    recipe "make-lacquered-hide-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Lacquered Hide Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Dye and Lac"
+    }
+
+    recipe "make-vat-cloth-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Vat-Cloth Hood" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Dye and Lac"
+    }
+
+    recipe "make-lac-bound-mitts" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Lac-Bound Mitts" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Dye and Lac"
+    }
+
+    recipe "make-lacquer-plated-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Lacquer-Plated Hood" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Dye and Lac"
+    }
+
+    item "Lane Plank Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Lane Plank Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-lane-plank-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Lane Plank Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Neem and Bamboo"
+    }
+
+    item "Brass Pigeon Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Brass Pigeon Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-brass-pigeon-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Brass Pigeon Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Brass and Hammer"
+    }
+
+    item "Reaches Net Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Reaches Net Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-reaches-net-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Reaches Net Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Neem and Bamboo"
+    }
+
+    item "Lead-Fang Lane Knife" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-lead-fang-lane-knife" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Lead-Fang Lane Knife" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Lead Bitch's Fang" 1
+        in-book "Lane and Courtyard"
+    }
+
+    item "Courtyard Chain Flail" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "flail"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-courtyard-chain-flail" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Courtyard Chain Flail" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Chain Dog's Chain" 1
+        in-book "Lane and Courtyard"
+    }
+
+    item "Flight-Feather Hunting Bow" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "bow"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-flight-feather-hunting-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Flight-Feather Hunting Bow" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "fibre" 215
+        part "grip" 1
+        key "Black Kite's Flight Feather" 1
+        in-book "The Sluice-Cane Rod"
+    }
+
+    item "Cut-String Bracers" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 26
+        durability 430
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-cut-string-bracers" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Cut-String Bracers" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 1100
+        fuel "hide" 353
+        part "fittings" 1
+        key "Fallen Kite's String" 1
+        in-book "Lac and Bell"
+    }
+
+    item "Bell-Brass Helm" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 26
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-bell-brass-helm" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Bell-Brass Helm" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 1000
+        fuel "bone" 353
+        part "fittings" 1
+        key "Hired Langur's Collar" 1
+        in-book "Lac and Bell"
+    }
+
+    item "Weighman's Counter Coat" {
+        rarity "epic"
+        kind "armor"
+        armor-slot "torso"
+        defense 40
+        durability 470
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-weighmans-counter-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "epic"
+        makes "Weighman's Counter Coat" qty=1
+        difficulty 950
+        minutes 480
+        fuel "hide" 1700
+        fuel "fibre" 420
+        part "fittings" 1
+        key "Long Coat's Coat" 1
+        key "Longdrain's Black Skin" 1
+        in-book "The Weighman's Coat"
+    }
+
+    item "Sluice-Cane Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Sluice-Cane Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Basin Mother"
+        opens "Longdrain"
+    }
+
+    recipe "make-sluice-cane-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Sluice-Cane Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Balance Ring" 1
+        in-book "The Sluice-Cane Rod"
+    }
+
+    item "Ledger Bay Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Ledger Bay Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-ledger-bay-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Ledger Bay Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Ledger Bay Clasp" 1
+        in-book "The Sluice-Cane Rod"
+    }
+
+    item "Lent-Bird Perch" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Lent-Bird Perch" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-lent-bird-perch" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Lent-Bird Perch" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Lent Bird's Leg Ring" 1
+        in-book "The Sluice-Cane Rod"
+    }
+
+    item "Red Scale Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+    remedy "Red Scale Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-red-scale-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Red Scale Salve" qty=3
+        difficulty 840
+        minutes 90
+        ingredient "Canal Lime" 2
+        ingredient-of "greens" 3
+        key "Basin Mother's Red Scale" 1
+        in-book "Cups of the Rows"
+    }
+
+}
+
+battle {
+    equipment "bamboo-lane-pole" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Bamboo Lane Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "rat-bone-skewer" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Rat-Bone Skewer" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "braided-hemp-sling" slot="main-hand" integrity=372 encumbrance=2 tags="able-to-parry" mirrors-item="Braided Hemp Sling" {
+        weapon family="sling" power=31 channel="blunt" penetration=110 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "brass-banded-maul" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Brass-Banded Maul" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "awning-pole-hook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Awning Pole Hook" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "lacquered-hide-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Lacquered Hide Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "vat-cloth-hood" slot="head" integrity=380 encumbrance=3 mirrors-item="Vat-Cloth Hood" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "lac-bound-mitts" slot="arms" integrity=410 encumbrance=4 mirrors-item="Lac-Bound Mitts" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "lacquer-plated-hood" slot="head" integrity=400 encumbrance=4 mirrors-item="Lacquer-Plated Hood" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+    equipment "lead-fang-lane-knife" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Lead-Fang Lane Knife" {
+        weapon family="knife" power=34 channel="pierce" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "courtyard-chain-flail" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Courtyard Chain Flail" {
+        weapon family="flail" power=35 channel="blunt" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+    equipment "flight-feather-hunting-bow" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Flight-Feather Hunting Bow" {
+        weapon family="bow" power=34 channel="pierce" penetration=220 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "cut-string-bracers" slot="arms" integrity=430 encumbrance=5 mirrors-item="Cut-String Bracers" {
+        armor layer=2 {
+            covers "arm" 780
+            protection "slash" 10
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+    equipment "bell-brass-helm" slot="head" integrity=420 encumbrance=5 mirrors-item="Bell-Brass Helm" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 10
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+    equipment "weighmans-counter-coat" slot="torso" integrity=470 encumbrance=8 mirrors-item="Weighman's Counter Coat" {
+        armor layer=2 {
+            covers "torso" 640
+            covers "arm" 340
+            protection "slash" 12
+            protection "pierce" 11
+            protection "blunt" 13
+            protection "fire" 2
+        }
+    }
+}
+
+text {
+    term "equipment" "bamboo-lane-pole" "Bamboo Lane Pole"
+    term "equipment" "rat-bone-skewer" "Rat-Bone Skewer"
+    term "equipment" "braided-hemp-sling" "Braided Hemp Sling"
+    term "equipment" "brass-banded-maul" "Brass-Banded Maul"
+    term "equipment" "awning-pole-hook" "Awning Pole Hook"
+    term "equipment" "lacquered-hide-jerkin" "Lacquered Hide Jerkin"
+    term "equipment" "vat-cloth-hood" "Vat-Cloth Hood"
+    term "equipment" "lac-bound-mitts" "Lac-Bound Mitts"
+    term "equipment" "lacquer-plated-hood" "Lacquer-Plated Hood"
+    term "equipment" "lead-fang-lane-knife" "Lead-Fang Lane Knife"
+    term "equipment" "courtyard-chain-flail" "Courtyard Chain Flail"
+    term "equipment" "flight-feather-hunting-bow" "Flight-Feather Hunting Bow"
+    term "equipment" "cut-string-bracers" "Cut-String Bracers"
+    term "equipment" "bell-brass-helm" "Bell-Brass Helm"
+    term "equipment" "weighmans-counter-coat" "Weighman's Counter Coat"
+}

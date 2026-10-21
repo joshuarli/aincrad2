@@ -1,0 +1,22 @@
+pack "world"
+errand "feather-for-the-imping-table" {
+    title "A Feather for the Imping Table"
+    giver "The Mew Loft"
+    summary "The Imper sorts each moult's feathers at the Imping Table and pays for four clean Roof Pheasant feathers for the day's repairs."
+    needs "Roof Pheasant Feather" 4
+    reward-col 266255
+}
+errand "scute-for-the-gutterman" {
+    title "A Scute for the Gutterman"
+    giver "The Mew Loft"
+    summary "The Gutterman pays for a Roof Tortoise scute, a hard plate he can keep for the roof's next repair."
+    needs "Roof Tortoise's Scute" 1
+    reward-col 422718
+}
+errand "bell-for-the-lure" {
+    title "A Bell for the Lure"
+    giver "The Mew Loft"
+    summary "The Imper replaces a lost lure bell and pays for one Lure Falcon leg-bell that still rings true."
+    needs "Lure Falcon's Leg-Bell" 1
+    reward-col 422718
+}

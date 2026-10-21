@@ -1,0 +1,97 @@
+// Imported from content cards.
+// Grave Digger. A gaunt dead man in the rags of a sexton, with a spade shod in Kemble iron that he still uses on the hills he dug for the owners. The cutters of floor 14 use the spade on a man's body; he uses it on the footing.
+
+world {
+    monster "Grave Digger" {
+        level 20
+        col-min 27200
+        col-max 28400
+        drop "Sexton Rag" chance=600 quantity=1
+        drop "Spade Iron" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "grave-digger-spade-driven-in"
+    cue "grave-digger-litter-dishing"
+    cue "grave-digger-yellow-sand-welling"
+    cue "grave-digger-spade-hoisted"
+    cue "grave-digger-point-turned-down"
+
+    // He drives the spade in at a fighter's feet and heaves, and the litter dishes and the ground under it goes, a pit a body deep opening in the time it takes to look down, the sand he throws up lying yellow on the brown.
+    ability "grave-digger-open-the-pit" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=72
+            }
+        }
+        telegraph at=0 cue="grave-digger-spade-driven-in" specificity=1
+        telegraph at=10 cue="grave-digger-litter-dishing" specificity=2
+        telegraph at=20 cue="grave-digger-yellow-sand-welling" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // From the lip of the hole he has made he brings the spade down point first on whoever lies in it, a dead man's stroke with no more reason in it than a grave has.
+    ability "grave-digger-lip-strike" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="grave-digger-spade-hoisted" specificity=2
+        telegraph at=8 cue="grave-digger-point-turned-down" specificity=3
+        interrupt by="stagger"
+    }
+
+    equipment "grave-digger-spade" slot="jaws" natural=#true {
+        weapon family="digger-axe" power=6 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "grave-digger-open-the-pit"
+        grants "grave-digger-lip-strike"
+    }
+
+    equipment "grave-digger-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 4
+            protection "blunt" 1
+        }
+    }
+
+    // Watch the litter and not the man: when it dishes under your feet the pit is already opening, so step off the sag at once, and a fighter caught in the hole should be got out before the point comes down on him from the lip.
+    species "grave-digger" body="skeletal-humanoid" doctrine="lurk" bulk=800 tags="humanoid skeletal-humanoid bruiser" mirrors-monster="Grave Digger" {
+        attribute "might" 15
+        attribute "agility" 10
+        attribute "endurance" 13
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "grave-digger-spade"
+        natural "grave-digger-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "grave-digger-spade-driven-in" "the spade driven into the litter at a fighter's feet"
+    term "cue" "grave-digger-litter-dishing" "the litter dishing under a fighter's feet"
+    term "cue" "grave-digger-yellow-sand-welling" "yellow sand welling up through the brown litter"
+    term "cue" "grave-digger-spade-hoisted" "the spade hoisted back over a shoulder"
+    term "cue" "grave-digger-point-turned-down" "the point of the spade turned down"
+    term "ability" "grave-digger-open-the-pit" "open the pit"
+    term "ability" "grave-digger-lip-strike" "lip strike"
+    term "equipment" "grave-digger-spade" "spade"
+    term "species" "grave-digger" "grave digger" plural="grave diggers"
+}

@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Stage Buck. The old he-goat that has had the orchestra to himself for longer than anyone can say, his horns scraped pale and his coat matted yellow with musk. He has been in rut as long as anyone has known, and the smell of it lies over the white flags like a cloth.
+
+world {
+    monster "Stage Buck" {
+        level 80
+        col-min 296500
+        col-max 301800
+        drop "Buck Musk Felt" chance=600 quantity=1
+        drop "Buck Gore-Tip" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "stage-buck-lip-curled-and-nose-lifted"
+    cue "stage-buck-yellow-reek-rolling-off-the-coat"
+    cue "stage-buck-head-dropping-between-the-horns"
+
+    // The old goat stands in his own smell and lets it roll across the flags, and whoever is inside its reach goes short of breath before the horns have come up.
+    ability "stage-buck-reek" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=18 resolve=2 recovery=28
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "winded" ticks=96
+            }
+        }
+        telegraph at=0 cue="stage-buck-lip-curled-and-nose-lifted" specificity=1
+        telegraph at=10 cue="stage-buck-yellow-reek-rolling-off-the-coat" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The horns come out of the stink at whoever is nearest, a single low drive with the whole forehand behind it, and the nose is still lifted at the start of it as it was for the reek.
+    ability "stage-buck-horn-gore" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=54
+            }
+        }
+        telegraph at=0 cue="stage-buck-lip-curled-and-nose-lifted" specificity=1
+        telegraph at=14 cue="stage-buck-head-dropping-between-the-horns" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "stage-buck-horns" slot="jaws" natural=#true {
+        weapon family="ibex-horns" power=6 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "stage-buck-reek"
+        grants "stage-buck-horn-gore"
+    }
+
+    equipment "stage-buck-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 3
+        }
+    }
+
+    // The reek comes first and the horns after it: a fighter who closes with him is winded, and the gore comes out of the stink at the nearest. He will not climb, so a bow or a thrown javelin from the upper rows reaches an old goat that stamps and calls and waits. A scraped horn may come away from a horn that has been broken.
+    species "stage-buck" body="ox" doctrine="warden" bulk=950 tags="beast ox guardian" mirrors-monster="Stage Buck" {
+        attribute "might" 16
+        attribute "agility" 10
+        attribute "endurance" 18
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stage-buck-horns"
+        natural "stage-buck-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "stage-buck-lip-curled-and-nose-lifted" "the lip curled back and the nose lifted into the air"
+    term "cue" "stage-buck-yellow-reek-rolling-off-the-coat" "a yellow reek rolling off the matted coat"
+    term "cue" "stage-buck-head-dropping-between-the-horns" "the head dropping until the pale horns are level"
+    term "ability" "stage-buck-reek" "reek"
+    term "ability" "stage-buck-horn-gore" "horn gore"
+    term "equipment" "stage-buck-horns" "horns"
+    term "species" "stage-buck" "stage buck" plural="stage bucks"
+}

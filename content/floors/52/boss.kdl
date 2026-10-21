@@ -1,0 +1,321 @@
+// Imported from content cards.
+// Old Hundred, lord of floor 52. An iron centipede as long as an ore cart, red and black, the oldest thing in the Pit. The Row calls him after the hundred stamps and swears he has as many legs.
+
+world {
+    pattern "Coiled in the Pit" {
+    }
+
+    pattern "Stamps Falling" {
+    }
+
+    pattern "Unwound" {
+    }
+
+    pattern "The Hundredth Leg" {
+    }
+
+    boss "Old Hundred" {
+        location "Court of the Stamps"
+        sentinel "Ironstone Scorpion"
+        reward "Hundredth Stamp"
+        recommended-power 24400
+        xp 1267750
+        col 894110
+        raid-min-level 61
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Coiled in the Pit" hp=4611
+        phase 2 below-hp=650 pattern="Stamps Falling" hp=4611
+        phase 3 below-hp=300 pattern="Unwound" hp=3952
+    }
+}
+
+battle {
+    cue "old-hundred-ring-tightening-on-the-court"
+    cue "old-hundred-head-rising-over-the-ring"
+    cue "old-hundred-pincers-opening-over-the-ring"
+    cue "old-hundred-rear-segments-lifting"
+    cue "old-hundred-court-floor-answering-underfoot"
+    cue "old-hundred-head-swinging-left-round-the-ring"
+    cue "old-hundred-court-quiet-under-the-lift"
+    cue "old-hundred-tail-drawn-round-to-the-right"
+    cue "old-hundred-rear-legs-drumming-the-floor"
+    cue "old-hundred-dust-coming-down-from-the-works"
+    cue "old-hundred-length-straightening-along-the-wall"
+    cue "old-hundred-legs-all-set-in-one-line"
+    cue "old-hundred-rear-segments-swinging-wide"
+
+    // The ring of his body draws in on the middle of the court, and the head rises over it and comes down on whoever has stepped inside, with the coils shutting behind.
+    ability "old-hundred-ring-close" tags="melee heavy pointed natural coiled-in-the-pit" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=160
+            }
+        }
+        telegraph at=0 cue="old-hundred-ring-tightening-on-the-court" specificity=2
+        telegraph at=14 cue="old-hundred-head-rising-over-the-ring" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // A bite with the pair of pincers at whoever stands nearest the ring, the head going out and back on the length of the body.
+    ability "old-hundred-ring-bite" tags="melee skill pointed natural coiled-in-the-pit" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="old-hundred-pincers-opening-over-the-ring" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // The rear segments lift, the floor answers them, and the whole length swings left round the court in a coil that takes everything on that side.
+    ability "old-hundred-coil-left" tags="melee heavy pointed natural stamps-falling" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=140
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="old-hundred-rear-segments-lifting" specificity=1
+        telegraph at=6 cue="old-hundred-court-floor-answering-underfoot" specificity=2
+        telegraph at=16 cue="old-hundred-head-swinging-left-round-the-ring" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    // The rear segments lift with no sound from the floor, and the tail comes round to the right across the court in a single whip.
+    ability "old-hundred-tail-whip" tags="melee heavy pointed natural stamps-falling" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=72
+            }
+        }
+        telegraph at=0 cue="old-hundred-rear-segments-lifting" specificity=1
+        telegraph at=6 cue="old-hundred-court-quiet-under-the-lift" specificity=2
+        telegraph at=16 cue="old-hundred-tail-drawn-round-to-the-right" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The rear legs strike the floor in the rhythm of the stamps, the court answers underfoot, and the dust of the Works comes down on everyone standing in it.
+    ability "old-hundred-stamp-drum" tags="melee area blunt natural stamps-falling" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=50
+            }
+        }
+        telegraph at=0 cue="old-hundred-rear-legs-drumming-the-floor" specificity=2
+        telegraph at=11 cue="old-hundred-dust-coming-down-from-the-works" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // He pays himself out of the ring and runs the length of the court in one pass, the legs going like a stamp-battery, and whatever stands in the line is thrown aside.
+    ability "old-hundred-court-run" tags="melee heavy blunt natural unwound" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3600 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "staggered" ticks=98
+            }
+        }
+        telegraph at=0 cue="old-hundred-length-straightening-along-the-wall" specificity=2
+        telegraph at=14 cue="old-hundred-legs-all-set-in-one-line" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // The rear of the length swings wide behind the run and the legs rake the court floor on either side of it.
+    ability "old-hundred-wake-sweep" tags="melee area pointed natural unwound" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="old-hundred-length-straightening-along-the-wall" specificity=2
+        telegraph at=11 cue="old-hundred-rear-segments-swinging-wide" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The pair of pincers shut on the nearest fighter from the front of the length, quick, with the rest of him still running.
+    ability "old-hundred-pincer-bite" tags="melee skill pointed natural unwound" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1800 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="old-hundred-pincers-opening-over-the-ring" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The rear segments lift in silence and the whole length is said to swing left round the court, which is the coil as the old crew told it.
+    ability "old-hundred-lift-and-coil-left" tags="melee heavy pointed natural the-hundredth-leg" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=140
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="old-hundred-rear-segments-lifting" specificity=1
+        telegraph at=6 cue="old-hundred-court-quiet-under-the-lift" specificity=2
+        telegraph at=16 cue="old-hundred-head-swinging-left-round-the-ring" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    equipment "old-hundred-pincers" slot="jaws" natural=#true {
+        weapon family="centipede-jaws" power=7 channel="pierce" penetration=240 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "old-hundred-ring-close"
+        grants "old-hundred-ring-bite"
+        grants "old-hundred-coil-left"
+        grants "old-hundred-tail-whip"
+        grants "old-hundred-stamp-drum"
+        grants "old-hundred-court-run"
+        grants "old-hundred-wake-sweep"
+        grants "old-hundred-pincer-bite"
+        grants "old-hundred-lift-and-coil-left"
+    }
+
+    equipment "old-hundred-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    // He lies in a ring against the wall of the Court of the Stamps and takes whoever steps inside it. When he drums the floor the dust comes down from the Works, and then a lift of the rear segments is either a coil to the left, with the floor answering underfoot, or a whip of the tail to the right, in silence. Break the head plate and the pincers come away whole, and with them his bite and his coil.
+    species "old-hundred" body="crawler" doctrine="lurk" bulk=12000 tags="insect crawler boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 15
+        attribute "endurance" 19
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "old-hundred-pincers"
+        natural "old-hundred-hide"
+        ability "advance"
+    }
+
+    // Holds the Court of the Stamps in a ring against the wall and takes whoever steps inside it, closing the coils behind him; outside the ring he bites at whoever stands nearest.
+    doctrine "old-hundred-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="old-hundred-ring-close" target="highest(threat)"
+        rule do="old-hundred-ring-bite" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Drums his rear legs on the floor in the old rhythm of the stamps while the floor answers and the Works above drops dust, and two scorpions shaken out from under the slabs of the court come in under the raid; between drumming he lifts the rear segments for a coil or a whip.
+    doctrine "old-hundred-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="old-hundred-coil-left" target="highest(threat)"
+        rule do="old-hundred-tail-whip" target="highest(threat)"
+        rule do="old-hundred-stamp-drum"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Straightens out of the ring and runs the length of the court in one pass with the legs going like a battery, sweeps the floor behind the run, and bites at the front of it.
+    doctrine "old-hundred-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="old-hundred-court-run" target="highest(threat)"
+        rule do="old-hundred-pincer-bite" target="highest(threat)"
+        rule do="old-hundred-wake-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Old Hundred" species="old-hundred" sentinel="ironstone-scorpion" {
+        phase below=1000 doctrine="old-hundred-phase-1" {
+        }
+        phase below=650 doctrine="old-hundred-phase-2" {
+            reinforcement species="ironstone-scorpion" count=2
+        }
+        phase below=300 doctrine="old-hundred-phase-3" {
+        }
+        pattern "Coiled in the Pit" tag="coiled-in-the-pit"
+        pattern "Stamps Falling" tag="stamps-falling"
+        pattern "Unwound" tag="unwound"
+        pattern "The Hundredth Leg" tag="the-hundredth-leg"
+        drop part="head" item="Old Hundred's Pincers"
+    }
+}
+
+text {
+    term "cue" "old-hundred-ring-tightening-on-the-court" "the ring of his body drawing tighter on the court floor"
+    term "cue" "old-hundred-head-rising-over-the-ring" "the head rising over the ring"
+    term "cue" "old-hundred-pincers-opening-over-the-ring" "the pincers opening over the ring"
+    term "cue" "old-hundred-rear-segments-lifting" "the rear segments lifting off the floor"
+    term "cue" "old-hundred-court-floor-answering-underfoot" "the floor of the court answering underfoot"
+    term "cue" "old-hundred-head-swinging-left-round-the-ring" "the head swinging left round the ring"
+    term "cue" "old-hundred-court-quiet-under-the-lift" "the court gone quiet under the lift"
+    term "cue" "old-hundred-tail-drawn-round-to-the-right" "the tail drawn round to the right"
+    term "cue" "old-hundred-rear-legs-drumming-the-floor" "the rear legs drumming the floor in the old rhythm"
+    term "cue" "old-hundred-dust-coming-down-from-the-works" "dust coming down from the Works above"
+    term "cue" "old-hundred-length-straightening-along-the-wall" "the whole length straightening out along the wall"
+    term "cue" "old-hundred-legs-all-set-in-one-line" "the legs set down in one line"
+    term "cue" "old-hundred-rear-segments-swinging-wide" "the rear segments swinging wide behind the run"
+    term "ability" "old-hundred-ring-close" "ring close"
+    term "ability" "old-hundred-ring-bite" "ring bite"
+    term "ability" "old-hundred-coil-left" "coil left"
+    term "ability" "old-hundred-tail-whip" "tail whip"
+    term "ability" "old-hundred-stamp-drum" "stamp drum"
+    term "ability" "old-hundred-court-run" "court run"
+    term "ability" "old-hundred-wake-sweep" "wake sweep"
+    term "ability" "old-hundred-pincer-bite" "pincer bite"
+    term "ability" "old-hundred-lift-and-coil-left" "lift and coil left"
+    term "equipment" "old-hundred-pincers" "pincers"
+    term "species" "old-hundred" "old hundred" plural="old hundreds"
+}

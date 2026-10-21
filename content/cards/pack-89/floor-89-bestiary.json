@@ -1,0 +1,1250 @@
+{
+  "part": "floor-89-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "sandstone-grub",
+      "name": "Sandstone Grub",
+      "plural": "Sandstone Grubs",
+      "floor": 89,
+      "zones": [
+        "the-net-valley",
+        "the-pillar"
+      ],
+      "level": 94,
+      "role": "ambusher",
+      "body": "grub",
+      "bulk": 900,
+      "attributes": {
+        "might": 16,
+        "agility": 5,
+        "endurance": 15,
+        "perception": 13,
+        "will": 5,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "sandstone-grub-mouth",
+          "name": "rasping mouth",
+          "type": "grit-mouth",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": -1,
+          "penetration": 70
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 0,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "sandstone-grub-skin-burst",
+        "sandstone-grub-rasp-strike"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Waits in a sandstone trench and strikes only when a fighter passes within a pace of the face; it returns beneath the rock at once."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": "sandstone-grub-s-mouth-plate",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "grub-cast-grit",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 817282,
+      "col_max": 902007,
+      "world": {
+        "hp": 4512,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale, soft, ribbed grub as long as a forearm, blind and close against the green band in a sandstone face. It rasps the life out of that seam, leaving a thin skin above and clean grit below.",
+      "tell": "Look at the green line before passing a face: where the grub has fed, the band is pale, and it lies under the point where the pale trench ends. It bursts through the skin in a spray of grit, strikes once, and is back in the rock; the head carries its rasping mouth.",
+      "verbs": [
+        "burst from the face at",
+        "rasped across",
+        "struck with its length"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "valley-skua",
+      "name": "Valley Skua",
+      "plural": "Valley Skuas",
+      "floor": 89,
+      "zones": [
+        "the-last-valley",
+        "the-net-valley",
+        "the-pillar"
+      ],
+      "level": 94,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 120,
+      "attributes": {
+        "might": 10,
+        "agility": 16,
+        "endurance": 10,
+        "perception": 18,
+        "will": 12,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "valley-skua-wings",
+          "name": "hooked bill and wings",
+          "type": "skua-wings",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "valley-skua-hook-from-behind",
+        "valley-skua-wing-check"
+      ],
+      "behavior": {
+        "doctrine": "carrion",
+        "boldness": 650,
+        "retreat_below": 200,
+        "focus": "weakest",
+        "notes": "Sits downwind and watches the party; when its prey begins to pant, it flies in low at the rear and returns to its stone after one strike."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": "valley-skua-s-pinion",
+          "disables": []
+        }
+      ],
+      "drops": [],
+      "col_min": 817282,
+      "col_max": 902007,
+      "world": {
+        "hp": 4512,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A brown skua the size of a goose, white-flashed in the wing and hook-billed, the only bird that comes up the valley. It sits on a stone downwind of the party and watches their breath.",
+      "tell": "A skua on a stone with its head turned toward a fighter is waiting for that fighter to tire. It strikes the back of the neck and shoulders from behind, then returns to the same stone; a rested party is left alone.",
+      "verbs": [
+        "hooked at the neck of",
+        "checked with a wing",
+        "struck from behind"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-valley-skua-matron",
+      "title": "The Valley Skua Matron",
+      "floor": 89,
+      "room": "the-last-valley",
+      "creature": {
+        "id": "the-valley-skua-matron",
+        "name": "The Valley Skua Matron",
+        "plural": "Valley Skua Matrons",
+        "floor": 89,
+        "zones": [
+          "the-last-valley"
+        ],
+        "level": 94,
+        "role": "field-boss",
+        "body": "bird",
+        "bulk": 3200,
+        "attributes": {
+          "might": 15,
+          "agility": 18,
+          "endurance": 16,
+          "perception": 20,
+          "will": 18,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-valley-skua-matron-beak",
+            "name": "hooked beak",
+            "type": "beak",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 2,
+            "penetration": 210
+          },
+          {
+            "id": "the-valley-skua-matron-wings",
+            "name": "wings",
+            "type": "wing",
+            "power": 7,
+            "channel": "blunt",
+            "accuracy": 1,
+            "penetration": 120
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 3,
+          "pierce": 2,
+          "blunt": 1,
+          "fire": 0
+        },
+        "moves": [
+          "matron-stoop",
+          "matron-windward-turn",
+          "matron-walks-the-gravel",
+          "matron-hooked-bill",
+          "matron-false-ring-dive"
+        ],
+        "behavior": {
+          "doctrine": "carrion",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "weakest",
+          "notes": "Hangs above the Cairn on the Inbreath, stoops at a straight line, then walks the Gravels after whoever has fallen back; below half she calls two Valley Skuas to the stream."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-wing",
+            "drop": "valley-skua-matron-s-wing-bone",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 15792,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "Twice the size of the other skuas, the Matron nests against the Cairn in the Pillar's lee and hunts the Gravels, the Lake's lip and the stream that runs between them.",
+        "tell": "As she stoops, step off the straight line and she passes, needing the Inbreath to rise. Below half her vitality she folds her wings and walks after the fighter who has fallen back; the wing carries her rise and stoop, and a broken wing leaves her a heavy bird on the stones.",
+        "verbs": [
+          "stooped on",
+          "rose over",
+          "hooked at",
+          "walked after"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Stoop",
+          "moves": [
+            "matron-stoop",
+            "matron-windward-turn"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "She hangs above the Cairn on the Inbreath and drops on one fighter in a straight line, climbing out on the wind again if the line is clear."
+        },
+        {
+          "below": 450,
+          "pattern": "On the Gravel",
+          "moves": [
+            "matron-walks-the-gravel",
+            "matron-hooked-bill"
+          ],
+          "adds": {
+            "monster": "valley-skua",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "She folds her wings, walks the stones after whoever has fallen back and calls two Valley Skuas to the stream."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Cairn Ring",
+        "moves": [
+          "matron-false-ring-dive"
+        ]
+      },
+      "reward": "matron-winged-felt-guard",
+      "recommended_party": 8,
+      "recommended_level": 95
+    },
+    {
+      "card": "boss",
+      "id": "the-grinder",
+      "title": "The Grinder",
+      "floor": 89,
+      "room": "the-paved-room",
+      "creature": {
+        "id": "the-grinder",
+        "name": "The Grinder",
+        "plural": "Grinders",
+        "floor": 89,
+        "zones": [
+          "the-paved-room"
+        ],
+        "level": 95,
+        "role": "field-boss",
+        "body": "grub",
+        "bulk": 12000,
+        "attributes": {
+          "might": 20,
+          "agility": 6,
+          "endurance": 20,
+          "perception": 17,
+          "will": 18,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-grinder-rasping-mouth",
+            "name": "rasping plates",
+            "type": "rasp",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 220
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 5,
+          "blunt": 4,
+          "fire": 0
+        },
+        "moves": [
+          "grinder-floor-tear",
+          "grinder-grit-burst",
+          "grinder-rasping-bite",
+          "grinder-crack-the-joints",
+          "grinder-cross-the-pits",
+          "grinder-pit-surge",
+          "grinder-dark-flag-fall",
+          "grinder-under-slab-cross",
+          "grinder-rumored-pale-break"
+        ],
+        "behavior": {
+          "doctrine": "lurk",
+          "boldness": 950,
+          "retreat_below": 0,
+          "focus": "nearest",
+          "notes": "Works under the pale flags first, comes through the floor as the pits spread, then crosses by its galleries; each growing pit carries dust and breaks armor at the joints."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "the-grinder-s-rasping-plate",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 41040,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A Sandstone Grub the size of a cart, in the Paved Room at the foot of the Pillar's shaft. It has eaten the sandstone block from below and works through the chamber's flags, leaving pink-grey cast in the seams.",
+        "tell": "A dark flag that thuds is a skin over a gallery; a pale flag that rings stands on rock. Under the floor the Grinder opens pits from below, then comes through the flags, and finally crosses by its galleries. Its mouth carries the rasping plates; broken, they stop it taking more floor.",
+        "verbs": [
+          "tore a flag from under",
+          "burst through the pavement at",
+          "rasped across",
+          "crossed the pits toward"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Under the Floor",
+          "moves": [
+            "grinder-floor-tear",
+            "grinder-grit-burst",
+            "grinder-rasping-bite"
+          ],
+          "adds": null,
+          "status": null,
+          "ground": null,
+          "behavior": "It works below and tears a flag from under the nearest fighter, opening a pit and filling the air with grit."
+        },
+        {
+          "below": 650,
+          "pattern": "Through the Floor",
+          "moves": [
+            "grinder-crack-the-joints",
+            "grinder-cross-the-pits",
+            "grinder-pit-surge"
+          ],
+          "adds": {
+            "monster": "sandstone-grub",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "ground": "soft",
+          "behavior": "The Grinder comes up through the flags; its grit catches in armor joints, and two small grubs follow the new cracks."
+        },
+        {
+          "below": 300,
+          "pattern": "Over the Pits",
+          "moves": [
+            "grinder-dark-flag-fall",
+            "grinder-under-slab-cross"
+          ],
+          "adds": null,
+          "status": null,
+          "ground": null,
+          "behavior": "More floor is pit than flag, and the Grinder crosses the chamber by the galleries it has opened; the dark skins collapse while the pale stone holds."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Pale Floor",
+        "moves": [
+          "grinder-rumored-pale-break"
+        ]
+      },
+      "reward": "grinder-rasp-maul",
+      "recommended_party": 20,
+      "recommended_level": 95
+    },
+    {
+      "card": "move",
+      "id": "sandstone-grub-skin-burst",
+      "name": "skin burst",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2900,
+      "accuracy": -1,
+      "startup": 28,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 17,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sandstone-grub-green-band-at-the-face",
+          "looks_like": "the green band in the face ending at a pale trench",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "sandstone-grub-skin-swelling",
+          "looks_like": "the thin skin swelling outward",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "burst from the rock at",
+        "struck through the dust",
+        "sprayed grit over"
+      ],
+      "description": "The trench skin bursts outward in a spray of grit, and the grub strikes with its whole length before slipping back under the face."
+    },
+    {
+      "card": "move",
+      "id": "sandstone-grub-rasp-strike",
+      "name": "rasp strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1450,
+      "accuracy": 0,
+      "startup": 13,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sandstone-grub-green-band-at-the-face",
+          "looks_like": "the green band ending at a pale trench",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "sandstone-grub-skin-burst",
+      "verbs": [
+        "rasped across",
+        "struck with its length",
+        "drove its mouth into"
+      ],
+      "description": "The grub reaches out from beneath the sandstone and draws its rasping length once across the fighter nearest the face."
+    },
+    {
+      "card": "move",
+      "id": "valley-skua-hook-from-behind",
+      "name": "hook from behind",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1450,
+      "accuracy": 3,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "winded",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "valley-skua-head-turned-from-stone",
+          "looks_like": "the skua's head turned toward the panting fighter",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hooked at the neck of",
+        "struck from behind",
+        "caught the shoulder of"
+      ],
+      "description": "The skua flies low from its stone and hooks at the back of the neck and shoulders of the fighter who has fallen behind."
+    },
+    {
+      "card": "move",
+      "id": "valley-skua-wing-check",
+      "name": "wing check",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 1,
+      "startup": 24,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 16,
+      "cooldown": 290,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "valley-skua-wing-low-over-gravel",
+          "looks_like": "a low wing skimming the gravel",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "checked with a wing",
+        "struck low at",
+        "knocked the legs of"
+      ],
+      "description": "The skua's wing sweeps low across the stones as it passes the fighter it has chosen."
+    },
+    {
+      "card": "move",
+      "id": "matron-stoop",
+      "name": "the stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 2,
+      "startup": 32,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "matron-wings-held-on-inbreath",
+          "looks_like": "the Matron hanging on the wind above the Cairn",
+          "specificity": 2
+        },
+        {
+          "at": 17,
+          "cue": "matron-head-dropped-on-line",
+          "looks_like": "her head dropping into a straight line",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped on",
+        "drove her bill into",
+        "passed over"
+      ],
+      "description": "She drops from the Inbreath in a straight line at one fighter; if the line is clear she climbs back on the wind."
+    },
+    {
+      "card": "move",
+      "id": "matron-windward-turn",
+      "name": "windward turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1450,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "matron-wings-held-on-inbreath",
+          "looks_like": "her wings open against the wind",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "matron-stoop",
+      "verbs": [
+        "turned above",
+        "clipped the shoulder of",
+        "struck across"
+      ],
+      "description": "She turns across the wind and clips the fighter nearest the line before rising again."
+    },
+    {
+      "card": "move",
+      "id": "matron-walks-the-gravel",
+      "name": "walks the gravel",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2850,
+      "accuracy": 2,
+      "startup": 25,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "matron-wings-folded-on-stones",
+          "looks_like": "the Matron folding her wings on the stones",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "walked after",
+        "hooked at",
+        "struck the fallen-back fighter"
+      ],
+      "description": "She folds her wings and walks the gravel after whoever has fallen back, bill low."
+    },
+    {
+      "card": "move",
+      "id": "matron-hooked-bill",
+      "name": "hooked bill",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 3,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "matron-wings-folded-on-stones",
+          "looks_like": "the folded wing and lowered bill",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "matron-walks-the-gravel",
+      "verbs": [
+        "hooked at the shoulder of",
+        "struck the neck of",
+        "snapped at"
+      ],
+      "description": "The bill snaps at the shoulder of the fighter nearest her lowered head."
+    },
+    {
+      "card": "move",
+      "id": "matron-false-ring-dive",
+      "name": "ring-bound dive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 2,
+      "startup": 30,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 17,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "matron-wings-held-on-inbreath",
+          "looks_like": "the Matron circling tight over the Cairn",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "matron-ring-dive-line",
+          "looks_like": "a dive ending at the Cairn's edge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "matron-stoop",
+      "verbs": [
+        "dived at the Cairn's edge",
+        "cut through the ring",
+        "struck inside the circle"
+      ],
+      "description": "The rumored move would keep her attack to the ground beside the Cairn; in truth she takes the whole valley, and this pattern is never used."
+    },
+    {
+      "card": "move",
+      "id": "grinder-floor-tear",
+      "name": "floor tear",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 330,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grinder-flag-dull-thud",
+          "looks_like": "a dark flag answering with a dull thud",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "grinder-flag-lifting",
+          "looks_like": "the flag lifting under the nearest fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tore a flag from under",
+        "opened the floor beneath",
+        "threw grit across"
+      ],
+      "description": "A dark flag tears loose beneath the nearest fighter and a pit opens in a burst of pink-grey grit."
+    },
+    {
+      "card": "move",
+      "id": "grinder-grit-burst",
+      "name": "grit burst",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": -1,
+      "startup": 26,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 15,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grinder-grit-in-seams",
+          "looks_like": "pink-grey grit rising through the flag seams",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cast grit over",
+        "choked the room with dust",
+        "shook the flags under"
+      ],
+      "description": "The rasping plates shake cast into the air around the chamber."
+    },
+    {
+      "card": "move",
+      "id": "grinder-rasping-bite",
+      "name": "rasping bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1600,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 10,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grinder-mouth-plates-turning",
+          "looks_like": "the rasping plates turning in the opening",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rasped across",
+        "bit through the mail of",
+        "ground at"
+      ],
+      "description": "It comes through one flag seam and grinds its mouth across the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "grinder-crack-the-joints",
+      "name": "crack the joints",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grinder-pink-cast-in-joints",
+          "looks_like": "grit settling into the joints of the mail",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "grinder-grub-rising-through-seam",
+          "looks_like": "the grub rising through a flag seam",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cracked the joints of",
+        "split the mail on",
+        "drove grit into"
+      ],
+      "description": "It rises through the flag seams and throws grit into the joints of the nearest fighter's mail."
+    },
+    {
+      "card": "move",
+      "id": "grinder-cross-the-pits",
+      "name": "cross the pits",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 1,
+      "startup": 14,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grinder-plates-moving-under-dark-flag",
+          "looks_like": "the plates moving below a dark flag",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "crossed the pits toward",
+        "rasped past",
+        "struck through the seam at"
+      ],
+      "description": "It moves through its gallery beneath the dark flags and rises beside the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "grinder-pit-surge",
+      "name": "pit surge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 25,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grinder-gallery-shaking",
+          "looks_like": "the galleries shaking below the flags",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shook the floor under",
+        "opened pits around",
+        "threw the nearest fighter off balance"
+      ],
+      "description": "Several thin skins give way as the galleries surge beneath the room."
+    },
+    {
+      "card": "move",
+      "id": "grinder-dark-flag-fall",
+      "name": "dark flag fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3100,
+      "accuracy": 0,
+      "startup": 29,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 330,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grinder-dark-flag-thudding",
+          "looks_like": "a dark flag thudding beneath a boot",
+          "specificity": 2
+        },
+        {
+          "at": 17,
+          "cue": "grinder-dark-flag-folding",
+          "looks_like": "the dark skin folding into the gallery",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "collapsed the dark flag under",
+        "threw grit over",
+        "opened a pit below"
+      ],
+      "description": "A dark flag folds into the gallery beneath the nearest fighter and leaves a hole filled with cast."
+    },
+    {
+      "card": "move",
+      "id": "grinder-under-slab-cross",
+      "name": "under-slab cross",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grinder-gallery-ticking-below",
+          "looks_like": "a dry rasp ticking beneath the flags",
+          "specificity": 2
+        },
+        {
+          "at": 17,
+          "cue": "grinder-rising-beyond-nearest",
+          "looks_like": "the floor lifting beyond the nearest fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "crossed under the slab toward",
+        "rose beyond",
+        "threw the floor at"
+      ],
+      "description": "It crosses under the slab and rises through the far seam, shaking a flag loose as it passes."
+    },
+    {
+      "card": "move",
+      "id": "grinder-rumored-pale-break",
+      "name": "pale flag break",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3100,
+      "accuracy": 0,
+      "startup": 29,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 330,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grinder-flag-dull-thud",
+          "looks_like": "a pale flag cracking under the boot",
+          "specificity": 2
+        },
+        {
+          "at": 17,
+          "cue": "grinder-pale-flag-splitting",
+          "looks_like": "the pale flag splitting open",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "grinder-floor-tear",
+      "verbs": [
+        "broke the pale flag under",
+        "opened a bright pit beneath",
+        "threw grit at"
+      ],
+      "description": "The rumor says the pale flag is the thin place and breaks it; the Grinder does not use this move, and pale flags stand on rock."
+    },
+    {
+      "card": "armor",
+      "id": "matron-winged-felt-guard",
+      "name": "Matron-Winged Felt Guard",
+      "floor": 89,
+      "rarity": "rare",
+      "slot": "shield",
+      "class": "hide",
+      "protection": {
+        "slash": 8,
+        "pierce": 8,
+        "blunt": 8,
+        "fire": 1
+      },
+      "coverage": 780,
+      "encumbrance": 5,
+      "durability": 390,
+      "buy_price": null,
+      "sell_price": 558000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-valley-skua-matron"
+        }
+      ],
+      "flavor": "A round of felt stretched over a bristlecone hoop, its edge bound in the Matron’s wing bone; the feathers lie outside and break the glare."
+    }
+  ]
+}

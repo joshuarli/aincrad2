@@ -1,0 +1,102 @@
+// Imported from content cards.
+// Cub Sow. A sow of the gorge bears with two cubs in the crown of a cedar above her, who sit there and do nothing else. She gives a long warning of huffs and jaw-snaps first, and her blows are the hardest on the floor.
+
+world {
+    monster "Cub Sow" {
+        level 26
+        col-min 34000
+        col-max 35400
+        drop "Cub Sow Hide" chance=600 quantity=1
+        drop "Sow Canine" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "cub-sow-low-huffs"
+    cue "cub-sow-jaws-clapping"
+    cue "cub-sow-forepaw-over-her-head"
+    cue "cub-sow-head-dropping-to-snap"
+
+    // One blow swung as hard as a bear can swing it, to drive the party back from the cedar where her cubs sit.
+    ability "cub-sow-guarding-blow" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 accuracy=-2 channel="slash" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="cub-sow-low-huffs" specificity=1
+        telegraph at=14 cue="cub-sow-jaws-clapping" specificity=2
+        telegraph at=22 cue="cub-sow-forepaw-over-her-head" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The jaws close on the air a hand's breadth from a fighter, loud enough to ring his ears, and sometimes they close on him.
+    ability "cub-sow-jaw-snap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=26
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=9
+            }
+        }
+        telegraph at=0 cue="cub-sow-head-dropping-to-snap" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "cub-sow-forepaws" slot="jaws" natural=#true {
+        weapon family="sow-paws" power=7 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "cub-sow-guarding-blow"
+        grants "cub-sow-jaw-snap"
+    }
+
+    equipment "cub-sow-jaws" slot="torso" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "cub-sow-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 4
+        }
+    }
+
+    // She means to be in front of the cedar and nothing more, so the fight is over the moment a party stops walking toward it. If it must be fought, take the huffing as the whole of the warning; the guarding blow is the hardest on the floor and drives a fighter back, and she does not follow, and the cubs in the tree do not come down.
+    species "cub-sow" body="quadruped" doctrine="warden" bulk=2800 tags="beast quadruped guardian" mirrors-monster="Cub Sow" {
+        attribute "might" 19
+        attribute "agility" 8
+        attribute "endurance" 18
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cub-sow-forepaws"
+        natural "cub-sow-jaws"
+        natural "cub-sow-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cub-sow-low-huffs" "a run of low huffs from the foot of the cedar"
+    term "cue" "cub-sow-jaws-clapping" "the jaws clapping shut again and again"
+    term "cue" "cub-sow-forepaw-over-her-head" "the near forepaw rising over her head"
+    term "cue" "cub-sow-head-dropping-to-snap" "her head dropping low to the snap"
+    term "ability" "cub-sow-guarding-blow" "guarding blow"
+    term "ability" "cub-sow-jaw-snap" "jaw-snap"
+    term "equipment" "cub-sow-forepaws" "forepaws"
+    term "equipment" "cub-sow-jaws" "jaws"
+    term "species" "cub-sow" "cub sow" plural="cub sows"
+}

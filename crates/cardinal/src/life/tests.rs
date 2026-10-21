@@ -80,12 +80,12 @@ fn every_kind_of_a_floors_life_compiles_from_its_declaration_and_roundtrips() {
     let wolf=pack.monsters.iter().find(|def|def.name=="Hill Wolf").unwrap().id;
     assert_eq!(pack.keys,[KeyDef {item:fang,from:Origin::Drop(wolf),harvest:Some(HarvestDef {part:"head".into(),state:HarvestState::Intact}),chance:Permille::new(80)}]);
     // The shipped bestiary keeps one ingredient of its own, beside the creature that carries it; the rest are the sample's.
-    assert_eq!(pack.ingredients.iter().filter(|raw|!matches!(raw.from,Origin::Drop(_))).cloned().collect::<Vec<_>>(),[IngredientDef {item:barley,group:FoodGroup::Grain,from:Origin::Shop(None)},
-        IngredientDef {item:grubs,group:FoodGroup::Bait,from:Origin::Forage(place("West Field"))}]);
+    assert_eq!(pack.ingredients.iter().filter(|raw|!matches!(raw.from,Origin::Drop(_))).cloned().collect::<Vec<_>>(),[IngredientDef {item:barley,group:Some(FoodGroup::Grain),from:Origin::Shop(None)},
+        IngredientDef {item:grubs,group:Some(FoodGroup::Bait),from:Origin::Forage(place("West Field"))}]);
     assert_eq!(pack.hazards.iter().filter(|hazard|hazard.item==barley||hazard.item==grubs).cloned().collect::<Vec<_>>(),[HazardDef {item:grubs,condition:condition("food-poisoned"),chance:None,prepare:None}]);
     assert_eq!(pack.fish,[FishDef {item:perch,named:false,strength:None,lore:None},FishDef {item:king,named:true,strength:Some(600),lore:Some("They say.".into())}]);
     assert_eq!(pack.waters,[WaterDef {id:WaterId(0),name:"Test Mere".into(),location:place("West Field"),hidden:true,describe:"A mere.".into(),stock_per_day:160,named_fish:Some(king),catches:vec![
-        CatchDef {fish:perch,weight:980,min_proficiency:0,hours:None,weather:None,bait:None},CatchDef {fish:king,weight:20,min_proficiency:800,hours:Some((20,4)),weather:Some(Weather::Fog),bait:Some(grubs)}]}]);
+        CatchDef {fish:perch,weight:980,min_proficiency:0,hours:None,weather:None,bait:None},CatchDef {fish:king,weight:20,min_proficiency:800,hours:Some((20,4)),weather:Some(Weather::Fog),bait:Some(pelt)}]}]);
     assert_eq!(pack.recipes.iter().filter(|def|def.name.starts_with("test-")).map(|def|(def.id,def.name.as_str())).collect::<Vec<_>>(),[(RecipeId(0),"test-make-haft"),(RecipeId(1),"test-cook-stew"),(RecipeId(2),"test-brew-ale"),(RecipeId(3),"test-make-rod")]);
     assert_eq!(*recipe("test-make-haft"),RecipeDef {id:RecipeId(0),name:"test-make-haft".into(),craft:skill("carpentry"),station:Station::Bench,tier:ItemRarity::Common,makes:Made::Part(Part::Haft),quantity:2,difficulty:30,minutes:40,
         fuel:vec![(Stock::Wood,4)],parts:Vec::new(),keys:Vec::new(),ingredients:Vec::new(),servings:None,batch_days:0,ages:false,needs_cask:false});
@@ -103,7 +103,7 @@ fn every_kind_of_a_floors_life_compiles_from_its_declaration_and_roundtrips() {
     assert_eq!(pack.tools.iter().filter(|tool|tool.kind==ToolKind::Rod).cloned().collect::<Vec<_>>(),[ToolDef {fuel:None,burn_minutes:0,item:rod,kind:ToolKind::Rod,grade_shift:1,opens:vec![king]}]);
     assert_eq!(pack.furnishings,[FurnishingDef {item:bed,kind:FurnishingKind::Bed,comfort:1}]);
     assert_eq!(pack.books,[BookDef {item:primer,craft:Some(skill("cooking")),teaches:vec![RecipeId(1),RecipeId(3)],facts:vec!["Perch rise at dusk.".into()],min_proficiency:250,from:Origin::Chest(ChestId(0)),copies:Some(2),price:None}]);
-    assert_eq!(pack.chests,[ChestDef {id:ChestId(0),name:"test-cache".into(),location:place("Hidden Hollow"),describe:"Under a stone.".into(),searching_min:380,book:Some(primer),key:Some(fang),gear:Some(item("Anneal Blade")),col:250}]);
+    assert_eq!(pack.chests,[ChestDef {id:ChestId(0),name:"test-cache".into(),location:place("Hidden Hollow"),describe:"Under a stone.".into(),searching_min:380,book:Some(primer),key:Some(fang),gear:Some(item("Anneal Blade")),items:vec![ChestItem {item:pelt,quantity:3}],col:250}]);
     assert_eq!(pack.dwellings,[DwellingDef {id:DwellingId(0),name:"Test Loft".into(),location:place("Tolbana"),rung:DwellingRung::LetRoom,rent_weekly:Some(420),price:None,beds:2,comfort:3,features:vec![DwellingFeature::Bath,DwellingFeature::Larder],furnish_slots:4,describe:"A loft.".into(),drawback:"Cows.".into()}]);
     assert_eq!(pack.vistas,[VistaDef {id:VistaId(0),name:"Test Stone".into(),location:place("East Hills"),describe:"A stone.".into(),best_at:"fog".into()}]);
     assert_eq!(pack.towns,[TownDef {location:place("Tolbana"),tavern:"The Test Arms".into(),describe:"A room.".into(),house_dish:stew,house_drink:ale,bathhouse_fee:Some(15),brewhouse:true,kitchen_fee:6,market_day:Some(5),grocer_lacks:vec![barley],rooms:0}]);
@@ -121,6 +121,70 @@ fn every_kind_of_a_floors_life_compiles_from_its_declaration_and_roundtrips() {
     let lock=std::fs::read_to_string(fixture.root.join("ids.lock")).unwrap();
     for line in ["water \"Test Mere\" 0","recipe \"test-make-rod\" 3","chest \"test-cache\" 0","dwelling \"Test Loft\" 0","vista \"Test Stone\" 0","feast-day \"test-midwinter\" 0","errand \"test-hides\" 0",&format!("pastime \"test-angling\" {}",angling.id.0)] {assert!(lock.lines().any(|known|known==line),"{line}");}
     assert!(!lock.contains("material \"Test Pelt\""),"a table keyed by an item has no ids of its own");
+}
+
+#[test]
+fn key_items_can_be_named_fish_catches() {
+    let fixture=declared(LIFE);
+    let path=fixture.dir.join("life.kdl");
+    let mut text=std::fs::read_to_string(&path).unwrap();
+    text.push_str(r#"
+item "Test Key Fish" {
+    kind "key"
+    rarity "epic"
+    buy-price 0
+    sell-price 0
+}
+key "Test Key Fish" {
+    from how="fish" id="Test Key Pool"
+    chance 1000
+}
+fish "Test Key Fish" {
+    named #true
+}
+water "Test Key Pool" {
+    location "West Field"
+    describe "A deep pool."
+    stock-per-day 1
+    named-fish "Test Key Fish"
+    catch "Test Key Fish" weight=1000 min-proficiency=950
+}
+"#);
+    std::fs::write(path,text).unwrap();
+    let pack=crate::compile(&fixture.dir).unwrap();
+    let key=pack.items.iter().find(|item|item.name=="Test Key Fish").unwrap().id;
+    let water=pack.waters.iter().find(|water|water.name=="Test Key Pool").unwrap();
+    assert_eq!(pack.items[key.index()].kind,ItemKind::Key);
+    assert!(pack.keys.iter().any(|entry|entry.item==key && entry.from==Origin::Fish(water.id)));
+    assert!(pack.fish.iter().any(|entry|entry.item==key && entry.named));
+    assert_eq!(water.named_fish,Some(key));
+    assert_eq!(water.catches.len(),1);
+    assert_eq!(water.catches[0].fish,key);
+}
+
+#[test]
+fn counted_chest_item_rewards_are_unique_materials_with_positive_counts() {
+    let fixture=declared(LIFE);
+    let pack=crate::compile(&fixture.dir).unwrap();
+    let mut zero=pack.clone();
+    zero.chests[0].items[0].quantity=0;
+    assert!(zero.validate_integrity().unwrap_err().contains("chest item rewards must be counted materials with positive quantities"));
+    let fang=pack.items.iter().find(|item|item.name=="Test Fang").unwrap().id;
+    let mut key=pack.clone();
+    key.chests[0].items[0].item=fang;
+    assert!(key.validate_integrity().unwrap_err().contains("chest item rewards must be counted materials with positive quantities"));
+    let mut duplicate=pack;
+    let reward=duplicate.chests[0].items[0].clone();
+    duplicate.chests[0].items.push(reward);
+    assert!(duplicate.validate_integrity().unwrap_err().contains("duplicate chest item reward"));
+}
+
+#[test]
+fn harvested_game_and_garden_ingredients_keep_their_compiled_origins() {
+    let fixture=Fixture::new();let pack=crate::compile(&fixture.dir).unwrap();
+    let game=pack.ingredients.iter().find_map(|ingredient|match ingredient.from {Origin::Game(game)=>Some(game),_=>None}).expect("a game ingredient");
+    assert_eq!(pack.game[game.index()].name,"Field Hare");
+    assert!(pack.ingredients.iter().any(|ingredient|ingredient.from==Origin::Garden),"a crop ingredient keeps its garden origin");
 }
 
 #[test]
@@ -204,14 +268,14 @@ fn a_floors_life_is_refused_for_each_name_kind_and_sum_it_gets_wrong() {
         ("company \"either\"","company \"crowd\"","unknown company crowd"),
         // An item of the wrong kind for the table that names it.
         ("material \"Test Pelt\" {","material \"Test Fang\" {","material Test Fang: its item is of kind key, and this table is for material"),
-        ("fish \"Test Perch\" {","fish \"Test Bed\" {","fish Test Bed: its item is of kind furnishing, and this table is for ingredient"),
+        ("fish \"Test Perch\" {","fish \"Test Bed\" {","fish Test Bed: its item is of kind furnishing, and this table is for ingredient or key"),
         ("dish \"Test Stew\" {","dish \"Test Rod\" {","dish Test Rod: its item is of kind tool, and this table is for food"),
         ("remedy \"Herbal Draught\" {","remedy \"Test Rod\" {","remedy Test Rod: its item is of kind tool, and this table is for consumable"),
         ("kind \"book\"","kind \"material\"","book Test Primer: its item is of kind material, and this table is for book"),
         // A name that is the name of the wrong kind of thing.
         ("named-fish \"Test King\"","named-fish \"Test Perch\"","its named-fish Test Perch is not a fish that is named"),
         ("catch \"Test Perch\"","catch \"Test Barley\"","it catches Test Barley, which is not a fish"),
-        ("bait=\"Test Grubs\"","bait=\"Test Barley\"","Test Barley is not an ingredient of the bait group"),
+        ("bait=\"Test Pelt\"","bait=\"Test Barley\"","Test Barley is not a bait ingredient or a material"),
         ("key \"Test Fang\" 1","key \"Test Barley\" 1","it asks for the key Test Barley, which is not a key"),
         ("ingredient \"Test Perch\" 2","ingredient \"Test Bed\" 2","its ingredient Test Bed is not an ingredient, a fish, a key or a drink"),
         ("    teaches \"test-cook-stew\"\n","","recipe test-cook-stew: it is in-book Test Primer, which is not a book that teaches it"),
@@ -265,6 +329,16 @@ fn a_floors_life_is_refused_for_each_name_kind_and_sum_it_gets_wrong() {
         assert!(error.contains("life.kdl:") && error.contains(message),"{message}: {error}");
         assert!(!fixture.root.join("ids.lock").exists());
     });
+}
+
+#[test]
+fn errands_accept_named_material_items_without_bulk_stock_mappings() {
+    let life=LIFE.replace("needs \"Test Pelt\" 10","needs \"Test Pelt\" 10\n    needs \"Test Grit\" 3")+"\nitem \"Test Grit\" {\n    kind \"material\"\n    rarity \"common\"\n    buy-price 0\n    sell-price 0\n}\n";
+    let fixture=declared(&life);
+    let pack=crate::compile(&fixture.dir).unwrap();
+    let grit=pack.items.iter().find(|item|item.name=="Test Grit").unwrap().id;
+    assert!(!pack.materials.iter().any(|material|material.item==grit));
+    assert!(pack.errands.iter().any(|errand|errand.needs.contains(&(grit,3))));
 }
 
 #[test]
@@ -446,6 +520,15 @@ fn a_hazard_carries_its_own_chance_and_a_step_that_takes_it_out_of_a_cooked_dish
     // A fish carries one like any ingredient.
     let eel=pack.hazard(item("River Eel")).unwrap();
     assert_eq!(pack.conditions[eel.condition.index()].name,"violent-sickness");
+    let through=Fixture::new();
+    through.replace("larder.kdl","from how=\"drop\" id=\"Little Nepent\"\n    raw-risk \"food-poisoned\"\n","from how=\"drop\" id=\"Little Nepent\"\n    raw-risk \"food-poisoned\"\n    prepare \"cook-through\"\n");
+    through.replace("larder.kdl","    ingredient \"Nepent Shoots\" 2\n    ingredient \"Brown Cap Mushroom\" 1\n","    ingredient \"Nepent Shoots\" 2\n    step \"cook-through\"\n    ingredient \"Brown Cap Mushroom\" 1\n");
+    let pack=crate::compile(&through.dir).unwrap();
+    let shoots=pack.items.iter().find(|item|item.name=="Nepent Shoots").unwrap().id;
+    assert_eq!(pack.hazard(shoots).unwrap().prepare,Some(a2_content::Preparation::CookThrough));
+    let stew=pack.recipes.iter().find(|recipe|recipe.name=="hunters-stew").unwrap().id;
+    assert!(pack.performs(stew,a2_content::Preparation::CookThrough));
+    assert_eq!(pack,a2_content::Content::from_bytes(&pack.to_bytes()).unwrap());
 }
 
 #[test]
@@ -553,13 +636,76 @@ fn a_garden_dwelling_has_one_plot_and_a_crop_is_sown_from_its_own_seed_with_a_do
 }
 
 #[test]
-fn a_plot_is_a_dwellings_garden_or_a_town_allotment_and_nothing_between() {
+fn a_garden_crop_and_its_poisonous_stray_can_form_a_lookalike_without_a_forage_effect() {
+    let fixture=Fixture::new();
+    fixture.replace("whimsy-larder.kdl","ingredient \"Grumble Radish\" {\n    group \"greens\"\n    from how=\"forage\" id=\"East Hills\"\n}","ingredient \"Grumble Radish\" {\n    group \"greens\"\n    from how=\"garden\"\n}");
+    fixture.replace("whimsy-larder.kdl","ingredient \"Bitter Radish\" {\n    group \"greens\"\n    from how=\"forage\" id=\"East Hills\"\n}","ingredient \"Bitter Radish\" {\n    group \"greens\"\n    from how=\"garden\"\n}");
+    fixture.replace("whimsy-larder.kdl","    location \"East Hills\"\n    hours 0 23\n    rule \"ends-hangover\"\n","    location \"Horunka\"\n    hours 0 23\n");
+    let pack=crate::compile(&fixture.dir).unwrap();
+    let item=|name:&str|pack.items.iter().find(|item|item.name==name).unwrap().id;
+    let potato=find(&pack,"Grumble Radish");
+    assert_eq!(pack.ingredients.iter().find(|ingredient|ingredient.item==potato.item).unwrap().from,a2_content::Origin::Garden);
+    assert!(pack.small_rule(potato.item).is_none());
+    assert_eq!(pack.items[potato.lookalike.as_ref().unwrap().item.index()].name,"Bitter Radish");
+    assert_eq!(pack.ingredients.iter().find(|ingredient|ingredient.item==item("Bitter Radish")).unwrap().from,a2_content::Origin::Garden);
+    pack.validate_garden().unwrap();
+    assert_eq!(pack,a2_content::Content::from_bytes(&pack.to_bytes()).unwrap());
+
+    fn find<'a>(pack:&'a a2_content::Content,name:&str)->&'a a2_content::FindDef {pack.countryside.finds.iter().find(|find|pack.items[find.item.index()].name==name).unwrap()}
+}
+
+#[test]
+fn poisonous_lookalikes_have_no_cooked_dish_and_cannot_enter_food_recipes() {
+    let fixture=Fixture::new();
+    let mut pack=crate::compile(&fixture.dir).unwrap();
+    let double=pack.items.iter().find(|item|item.name=="Wet Cap").unwrap().id;
+    let group=pack.ingredients.iter().find(|ingredient|ingredient.item==double).unwrap().group;
+    assert_eq!(group,Some(a2_content::FoodGroup::Mushroom));
+    pack.ingredients.iter_mut().find(|ingredient|ingredient.item==double).unwrap().group=None;
+    assert!(pack.validate_countryside().unwrap_err().contains("a non-food ingredient must be a poisonous look-alike"));
+    pack.ingredients.iter_mut().find(|ingredient|ingredient.item==double).unwrap().group=group;
+    let find=pack.countryside.finds.iter_mut().find(|find|find.lookalike.as_ref().is_some_and(|lookalike|lookalike.item==double)).unwrap();
+    let lookalike=find.lookalike.as_mut().unwrap();
+    lookalike.outcome=a2_content::LookAlikeOutcome::Poisonous;
+    assert_eq!(lookalike.cooked_dish(),None);
+    let recipe_id=pack.recipes.iter().find(|recipe|recipe.name=="wet-cap-fritters").unwrap().id;
+    pack.recipes[recipe_id.index()].ingredients[0].0=IngredientNeed::AnyOf(a2_content::FoodGroup::Mushroom);
+    assert!(pack.validate_countryside().unwrap_err().contains("a poisonous look-alike must not have a food group"));
+    pack.ingredients.iter_mut().find(|ingredient|ingredient.item==double).unwrap().group=None;
+    pack.validate_countryside().unwrap();
+    let mut pack=a2_content::Content::from_bytes(&pack.to_bytes()).unwrap();
+    assert_eq!(pack.food_group(double),None);
+    pack.recipes[recipe_id.index()].ingredients[0].0=IngredientNeed::Item(double);
+    assert!(pack.validate_countryside().unwrap_err().contains("cannot be used in a food or drink recipe"));
+    assert!(!pack.sound_in(recipe_id,double));
+}
+
+#[test]
+fn common_ground_plots_name_a_location_and_are_not_town_allotments() {
+    let fixture=Fixture::new();
+    let path=fixture.dir.join("floors/1/gardens.kdl");
+    let text=std::fs::read_to_string(&path).unwrap();
+    std::fs::write(&path,format!("{text}\nplot \"West Field Commons\" {{\n    location \"West Field\"\n    commons #true\n    area 2\n    soil \"clay\"\n}}\n")).unwrap();
+    let mut pack=crate::compile(&fixture.dir).unwrap();
+    let commons=pack.garden.plots.iter().find(|plot|plot.name=="West Field Commons").unwrap();
+    assert_eq!(commons.holder,a2_content::PlotHolder::Commons);
+    assert_eq!(pack.locations[commons.location.index()].name,"West Field");
+    pack.validate_garden().unwrap();
+    let roundtrip=a2_content::Content::from_bytes(&pack.to_bytes()).unwrap();
+    assert!(roundtrip.garden.plots.iter().any(|plot|plot.name=="West Field Commons"&&plot.holder==a2_content::PlotHolder::Commons));
+    let allotment=pack.garden.plots.iter_mut().find(|plot|matches!(plot.holder,a2_content::PlotHolder::Town {..})).unwrap();
+    allotment.holder=a2_content::PlotHolder::Town {rent:0};
+    assert!(pack.validate_garden().unwrap_err().contains("must name a town and charge rent"));
+}
+
+#[test]
+fn a_plot_cannot_be_both_a_dwelling_garden_a_town_allotment_and_common_ground() {
     let fixture=Fixture::new();
     let path=fixture.dir.join("floors/1/gardens.kdl");
     let text=std::fs::read_to_string(&path).unwrap();
     std::fs::write(&path,format!("{text}\nplot \"Nowhere\" {{\n    dwelling \"Hollow Farm\"\n    location \"Horunka\"\n    rent 3\n    area 2\n    soil \"clay\"\n}}\n")).unwrap();
     let error=crate::compile(&fixture.dir).unwrap_err().to_string();
-    assert!(error.contains("a plot is a dwelling's garden"),"{error}");
+    assert!(error.contains("a plot is a dwelling garden"),"{error}");
 }
 
 #[test]

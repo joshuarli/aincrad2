@@ -1,0 +1,589 @@
+pack "world"
+
+item "Column Roseroot" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Column Roseroot" {
+    group "greens"
+    from how="forage" id="Cleft Steps"
+}
+
+item "Column Stonecrop" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Column Stonecrop" {
+    group "greens"
+    from how="forage" id="Cleft Steps"
+}
+
+find "Column Roseroot" {
+    location "Cleft Steps"
+    hours 0 23
+    rule "steadies-nerve" condition="steadied"
+    look-alike "Column Stonecrop" cooked-as="Column Stonecrop Boil" difficulty=560 chance=350 harm="food-poisoned" trained="Column roseroot has fleshy blue-green leaves toothed at the tip and a thick root that smells of roses when it is cut; column stonecrop is a smaller, yellower plant with round blunt leaves, yellow star flowers, and a root that smells of nothing."
+}
+
+item "Fold Blewit" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Fold Blewit" {
+    group "mushroom"
+    from how="forage" id="The Folds"
+    raw-risk "food-poisoned"
+}
+
+item "Fold Fibrecap" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Fold Fibrecap" {
+    group "mushroom"
+    from how="forage" id="The Folds"
+}
+
+find "Fold Blewit" {
+    location "The Folds"
+    hours 0 23
+    after "rain"
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Fold Fibrecap" cooked-as="Fold Fibrecap Fry" difficulty=580 chance=350 harm="violent-sickness" trained="Fold blewit is lilac all through, cap, gills and stem, with a sweet smell of fruit and a pale pink spore print; fold fibrecap has a lilac cap that fades to brown, rusty-brown gills, a fibrous stem, and a spore print the colour of rust."
+}
+
+item "Dyke Hawkbit" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Dyke Hawkbit" {
+    group "greens"
+    from how="forage" id="Dyke Gap"
+}
+
+item "Dyke Ragwort" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Dyke Ragwort" {
+    group "greens"
+    from how="forage" id="Dyke Gap"
+}
+
+find "Dyke Hawkbit" {
+    location "Dyke Gap"
+    hours 0 23
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Dyke Ragwort" cooked-as="Dyke Ragwort Mash" difficulty=540 chance=350 harm="poisoning" trained="Dyke hawkbit is a low rosette of toothed leaves with one yellow flower to a bare stalk; dyke ragwort stands knee-high with a stiff branched stem, deeply cut dark leaves, and flowers in flat clusters, in a ring that no ewe will graze."
+}
+
+item "Dyke Silverweed Root" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Dyke Silverweed Root" {
+    group "greens"
+    from how="forage" id="The Folds"
+}
+
+find "Dyke Silverweed Root" {
+    location "The Folds"
+    hours 0 23
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+item "Fold Spoonwort" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Fold Spoonwort" {
+    group "greens"
+    from how="forage" id="The Folds"
+}
+
+find "Fold Spoonwort" {
+    location "The Folds"
+    hours 0 23
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+item "Fall Brooklime" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Fall Brooklime" {
+    group "greens"
+    from how="forage" id="Peat Flat"
+}
+
+find "Fall Brooklime" {
+    location "Peat Flat"
+    hours 0 23
+    rule "ends-hangover"
+}
+
+item "Moss Campion" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Moss Campion" {
+    group "greens"
+    from how="forage" id="Cleft Steps"
+}
+
+find "Moss Campion" {
+    location "Cleft Steps"
+    hours 6 18
+    weather "clear"
+    rule "eases-homesick"
+}
+
+item "Gilt Needle" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Gilt Needle" {
+    group "spice"
+    from how="forage" id="Needle Drift"
+    season "autumn"
+}
+
+find "Gilt Needle" {
+    location "Needle Drift"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+}
+
+item "Moor Plover Egg" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Moor Plover Egg" {
+    group "fowl"
+    from how="forage" id="Peat Flat"
+    raw-risk "food-poisoned"
+    season "spring"
+}
+
+find "Moor Plover Egg" {
+    location "Peat Flat"
+    hours 5 17
+    rule "fills-more" amount=2
+}
+
+item "Roseroot Salad" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Roseroot Salad" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Roseroot Salad" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "roseroot-salad" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Roseroot Salad" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Column Roseroot" 1
+    ingredient "Mutton Tallow" 1
+    servings 2
+}
+
+item "Fried Blewit" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Fried Blewit" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Fried Blewit" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "fried-blewit" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fried Blewit" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Fold Blewit" 1
+    ingredient "Mutton Tallow" 1
+    servings 2
+}
+
+item "Hawkbit Leaves in Tallow" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Hawkbit Leaves in Tallow" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Hawkbit Leaves in Tallow" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "hawkbit-leaves-in-tallow" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Hawkbit Leaves in Tallow" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Dyke Hawkbit" 1
+    ingredient "Mutton Tallow" 1
+    servings 2
+}
+
+item "Silverweed Mash" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Silverweed Mash" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Silverweed Mash" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "silverweed-mash" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Silverweed Mash" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Dyke Silverweed Root" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Spoonwort Bread" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Spoonwort Bread" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Spoonwort Bread" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "spoonwort-bread" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Spoonwort Bread" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Fold Spoonwort" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Brooklime Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Brooklime Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Brooklime Tea" {
+    rule "ends-hangover"
+}
+
+recipe "brooklime-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Brooklime Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Fall Brooklime" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Campion Cakes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Campion Cakes" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Campion Cakes" {
+    rule "eases-homesick"
+}
+
+recipe "campion-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Campion Cakes" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Moss Campion" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Boiled Plover Egg" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Boiled Plover Egg" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Boiled Plover Egg" {
+    rule "fills-more" amount=2
+}
+
+recipe "boiled-plover-egg" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Plover Egg" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Moor Plover Egg" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Boiled Dyke Kale" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Boiled Dyke Kale" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Boiled Dyke Kale" {
+    rule "settles-stomach"
+}
+
+recipe "boiled-dyke-kale" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Dyke Kale" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Dyke Kale" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+fare-rule "Gilt Needle Tea" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+item "Column Stonecrop Boil" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Column Stonecrop Boil" {
+    savour "greens"
+}
+
+recipe "column-stonecrop-boil" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Column Stonecrop Boil" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Column Stonecrop" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Fold Fibrecap Fry" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Fold Fibrecap Fry" {
+    savour "greens"
+}
+
+recipe "fold-fibrecap-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fold Fibrecap Fry" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Fold Fibrecap" 1
+    ingredient "Mutton Tallow" 1
+    servings 2
+}
+
+item "Dyke Ragwort Mash" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Dyke Ragwort Mash" {
+    savour "greens"
+}
+
+recipe "dyke-ragwort-mash" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dyke Ragwort Mash" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Dyke Ragwort" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+creature-taste "Yearling Giant" {
+    loves "Moor Plover Egg" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A young giant picks plover eggs off the moor between finger and thumb and stops for one held out, though a stone is in his other hand. Pepper in the air sends him back up the Flat with his hand over his face."
+}
+
+creature-taste "Hound-Keeper" {
+    loves "Wind Mutton" does="stops-to-eat"
+    hates "Black Pepper" does="enraged"
+    note "A keeper takes a strip of wind mutton from the hand that holds it out and eats it where he stands, with the chain slack. Pepper on the breeze makes him swing the chain at nothing."
+}
+
+creature-taste "Fleece Ram" {
+    loves "Dyke Hawkbit" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A ram that has backed his three paces will drop his head to a hawkbit flower held at his chin. The sour smell of vinegar turns him off the line of the hand that carries it."
+}
+
+creature-taste "Basalt Goat" {
+    loves "Column Roseroot" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A goat on a column top comes down a step for a leaf of roseroot, which it browses from the ledges no ewe can reach. Pepper in the air keeps it on the top above."
+}
+
+creature-taste "Fold Dog" {
+    loves "Cull Offal Bait" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A dog fed on what the giants leave stops in the middle of a rush for a scrap of cull offal. Vinegar on the cloth turns its head and its circling."
+}
+
+creature-taste "Keeper's Hound" {
+    loves "Ewe Mutton" does="leaves-fight"
+    hates "Black Pepper" does="enraged"
+    note "A hound that has been fed ewe mutton all its life will let an arm go for a slab of it held out. Pepper in its nose makes it wild, and it holds all the harder."
+}
+
+creature-taste "Moor Skua" {
+    loves "Moor Plover Egg" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A skua at its nest leaves the dive for a plover egg held out on the heather, as it leaves it for one in the plover's own scrape. Vinegar on the wind sends it off the line of the head it was stooping to."
+}
+
+creature-taste "Hill Mole" {
+    loves "Leatherjacket Bait" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A mole in its run stops for the grubs of the crane fly thrown on the turf above it and takes them down. Vinegar on the ground turns it into another run."
+}
+
+gift-rule "Dyke Hawkbit" {
+    welcome "sociability" 0
+}
+
+gift-rule "Dyke Ragwort" {
+    slight "sociability" 0
+}

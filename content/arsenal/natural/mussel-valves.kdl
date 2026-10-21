@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The mussel valves, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Two rough valves with a ridge of teeth along the rim: they hold whatever comes down between them.
+    family "mussel-valves" {
+        ability "valve-clap"
+    }
+
+    // Two shells clapped shut on the boot that came down between them.
+    ability "valve-clap" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=18
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="blunt"
+    }
+}
+
+text {
+    term "family" "mussel-valves" "mussel valves"
+    term "ability" "valve-clap" "valve clap"
+    verbs "mussel-valves" family="mussel-valves" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "clapped on" "caught fast" "held"
+        tier 2 "clapped on" "caught fast" "held"
+        tier 3 "clapped on" "caught fast" "held"
+        finisher "struck down" "felled"
+    }
+}

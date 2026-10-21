@@ -187,10 +187,10 @@ pub(in crate::agent) fn catch_buyer_location(view: &Deliberation, content: &Cont
         .filter_map(|at| route(view, content, at).map(|(_, walk)| (walk, at))).min().map(|(_, at)| at)
 }
 /// The fish in the pantry that nobody has been promised, the dearest lots first.
-fn catch(view: &Deliberation, content: &Content) -> Vec<(a2_protocol::Graded, u32)> {
+fn catch(view: &Deliberation, content: &Content) -> Vec<(a2_protocol::Graded, i64)> {
     assert!(view.me.larder.pantry.len()<=a2_model::reckon::MAX_PANTRY,"viewed pantry exceeds its capacity");
     let mut lots: Vec<_> = view.me.larder.pantry.iter().filter(|entry| is_fish(content, entry.kind) && super::wants::promised(view, entry.kind) == 0)
-        .map(|entry| (entry.clone(), graded_worth(content, entry.kind, entry.grade) * u32::from(entry.qty))).collect();
+        .map(|entry| (entry.clone(), i64::from(graded_worth(content, entry.kind, entry.grade)) * i64::from(entry.qty))).collect();
     lots.sort_by_key(|(entry, worth)| (std::cmp::Reverse(*worth), entry.kind, entry.grade));
     lots
 }
@@ -198,12 +198,12 @@ fn catch(view: &Deliberation, content: &Content) -> Vec<(a2_protocol::Graded, u3
 /// prices: nothing while there is still a creel to fill at the water they are by.
 pub(in crate::agent) fn catch_for_buyer(view: &Deliberation, content: &Content) -> i64 {
     if !creel_full(view, content) { return 0; }
-    catch(view, content).iter().take(usize::from(content.agent_scoring.fish_sale_lots)).map(|(_, worth)| i64::from(*worth)).sum()
+    catch(view, content).iter().take(usize::from(content.agent_scoring.fish_sale_lots)).map(|(_, worth)| *worth).sum()
 }
 /// The dearest of the catch for what an angler asks of a cook.
 pub(in crate::agent) fn catch_offer(view: &Deliberation, content: &Content) -> Option<Proposal> {
     let lots: Vec<_> = catch(view, content).into_iter().take(usize::from(content.agent_scoring.fish_sale_lots)).collect();
-    let worth: i64 = lots.iter().map(|(_, worth)| i64::from(*worth)).sum();
+    let worth: i64 = lots.iter().map(|(_, worth)| *worth).sum();
     let asked = u32::try_from(mul_div(worth, i64::from(content.angling.ask_premium), 1000)).ok().filter(|asked| *asked > 0)?;
     let give = Bundle { goods: lots.into_iter().map(|(entry, _)| Good::Graded { kind: entry.kind, grade: entry.grade, qty: entry.qty }).collect() };
     Some(Proposal::Exchange { give, want: Bundle { goods: vec![Good::Col { amount: asked }] }, at: view.me.location, window: window(view, content) })
@@ -235,12 +235,12 @@ fn bait_for_an_angler(view: &Deliberation, content: &Content) -> Option<Act> {
     let angler = content.runtime.career(CareerName::Angler)?;
     let on_a_shelf = |kind: ItemKindId| view.here.vendors.iter().any(|vendor| vendor.stock.iter().any(|stock| stock.kind == kind));
     let bait = view.me.larder.pantry.iter().filter(|entry| !on_a_shelf(entry.kind)
-        && content.ingredients.iter().any(|raw| raw.item == entry.kind && raw.group == FoodGroup::Bait) && content.waters.iter().any(|water| water.catches.iter().any(|line| line.bait == Some(entry.kind)))).min_by_key(|entry| (entry.kind, entry.grade))?;
+        && content.ingredients.iter().any(|raw| raw.item == entry.kind && raw.group == Some(FoodGroup::Bait)) && content.waters.iter().any(|water| water.catches.iter().any(|line| line.bait == Some(entry.kind)))).min_by_key(|entry| (entry.kind, entry.grade))?;
     let asked = |to: PlayerId| view.commitments.iter().any(|plan| plan.proposer == view.me.id && plan.recipient == to && matches!(plan.proposal, Proposal::Exchange { .. }) && matches!(plan.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active));
     let buyer = view.here.players.iter().map(|seen| seen.player).filter(|player| *player != view.me.id && !asked(*player)
         && occupation_of(view, *player) == Some(angler)).min()?;
     let qty = bait.qty.min(content.angling.bait_stock);
-    let price = u32::from(content.items[bait.kind.index()].buy_price) * u32::from(qty);
+    let price = content.items[bait.kind.index()].buy_price.checked_mul(u32::from(qty)).expect("bait price overflow");
     let proposal = Proposal::Exchange { give: Bundle { goods: vec![Good::Graded { kind: bait.kind, grade: bait.grade, qty }] }, want: Bundle { goods: vec![Good::Col { amount: price }] }, at: view.me.location, window: window(view, content) };
     (price > 0 && can_propose(view, content, buyer, &proposal)).then_some(Act::Propose { to: buyer, proposal, via: None })
 }
@@ -294,14 +294,14 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
     let angler = is_angler(view, content);
     if (angler || skill(view, content, SkillName::Cooking).is_none()) && let Some(vendor) = view.here.vendors.first() {
         let keeps_best = angler && creel(view, content).1 < u32::from(content.angling.creel) && catch_buyer_location(view, content).is_some();
-        let mut sold: Vec<(ItemKindId, u32, u32)> = Vec::new();
+        let mut sold: Vec<(ItemKindId, u32, i64)> = Vec::new();
         for entry in view.me.larder.pantry.iter().filter(|entry| is_fish(content, entry.kind)) {
             if keeps_best && content.items[entry.kind.index()].rarity >= ItemRarity::Uncommon { continue; }
             // What was promised to someone is kept for them.
             if super::wants::promised(view, entry.kind) > 0 { continue; }
             // What is carried loose of a kind is what a sale of that kind would take.
             if view.me.inventory.iter().any(|loose| loose.kind == entry.kind) { continue; }
-            let worth = graded_worth(content, entry.kind, entry.grade) * u32::from(entry.qty);
+            let worth = i64::from(graded_worth(content, entry.kind, entry.grade)) * i64::from(entry.qty);
             match sold.last_mut() { Some(lot) if lot.0 == entry.kind => { lot.1 += u32::from(entry.qty); lot.2 += worth; }, _ => sold.push((entry.kind, u32::from(entry.qty), worth)) }
         }
         sold.sort_by_key(|(kind, _, worth)| (std::cmp::Reverse(*worth), *kind));
@@ -618,7 +618,7 @@ mod tests {
     #[test]
     fn bait_nobody_sells_is_offered_to_an_angler_by_whoever_carries_it_and_is_worth_more_to_them_than_its_price() {
         let mut content = waters();
-        content.ingredients.push(a2_content::IngredientDef { item: WORM, group: a2_content::FoodGroup::Bait, from: a2_content::Origin::Shop(None)});
+        content.ingredients.push(a2_content::IngredientDef { item: WORM, group: Some(a2_content::FoodGroup::Bait), from: a2_content::Origin::Shop(None)});
         let offered = |actor: &Observation| asked(actor, &content, candidates);
         // A hunter with worms in their pantry, and someone here they hold to be an angler.
         let mut hunter = view();

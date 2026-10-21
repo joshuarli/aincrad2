@@ -1,0 +1,35 @@
+// Imported from content cards.
+// The moth wing dust, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Powdery wings: each beat leaves a scale of dust in the air and on the lamp glass.
+    family "moth-wing-dust" {
+        ability "dust-beat"
+    }
+
+    // Dozens of soft wings beaten against a lamp and a face, shedding their dust.
+    ability "dust-beat" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=7 resolve=2 recovery=12
+        cost stamina=4
+        overdraw
+        selector "enemy"
+        effect "damage" scale=800 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "smoke-blind" ticks=40
+            }
+        }
+    }
+}
+
+text {
+    term "family" "moth-wing-dust" "moth wing dust"
+    term "ability" "dust-beat" "dust beat"
+    verbs "moth-wing-dust" family="moth-wing-dust" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "beat" "dusted" "flapped at"
+        tier 2 "beat" "dusted" "flapped at"
+        tier 3 "beat" "dusted" "flapped at"
+        finisher "struck down" "felled"
+    }
+}

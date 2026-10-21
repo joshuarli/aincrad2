@@ -1,0 +1,27 @@
+// Imported from content cards.
+
+world {
+    item "Louvre Propolis Salve" {
+        rarity "common"
+        kind "consumable"
+        buy-price 310000
+        sell-price 77500
+    }
+
+    remedy "Louvre Propolis Salve" {
+        kind "salve"
+        condition "salved"
+    }
+
+    item "Honey on a Burn" {
+        rarity "common"
+        kind "consumable"
+        buy-price 340000
+        sell-price 85000
+    }
+
+    remedy "Honey on a Burn" {
+        kind "poultice"
+    }
+
+}

@@ -1,0 +1,184 @@
+pack "world"
+
+item "A Smith without Iron" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 7212
+    sell-price 1803
+}
+
+book "A Smith without Iron" {
+    craft "smithing"
+    teaches "make-ewe-hook"
+    teaches "make-barrow-iron-sword"
+    teaches "make-flint-faced-maul"
+    teaches "make-horn-plated-cap"
+    teaches "make-horn-pane-lantern"
+    teaches "fit-crook-iron-fittings"
+    min-proficiency 0
+    from how="shop" id="taft-general"
+    price 7212
+}
+
+item "A Hand for Wool" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 5050
+    sell-price 1262
+}
+
+book "A Hand for Wool" {
+    craft "tailoring"
+    teaches "make-whited-jerkin"
+    teaches "make-felt-cap"
+    teaches "make-felted-fleece-coverlet"
+    min-proficiency 0
+    from how="shop" id="taft-general"
+    price 5050
+}
+
+item "The Shearing Supper" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 4327
+    sell-price 1081
+}
+
+book "The Shearing Supper" {
+    craft "cooking"
+    teaches "taft-mutton-pot"
+    teaches "fold-tench-in-cress"
+    teaches "hare-with-thyme"
+    teaches "grayling-in-thyme"
+    teaches "washpool-chub-pasty"
+    teaches "turnip-and-sage-pottage"
+    teaches "spit-roast-wheatear"
+    teaches "roe-haunch-in-juniper"
+    teaches "lamprey-pie"
+    teaches "the-wool-beam-table"
+    min-proficiency 0
+    from how="shop" id="taft-general"
+    price 4327
+}
+
+item "Thyme and Comfrey" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 5049
+    sell-price 1262
+}
+
+book "Thyme and Comfrey" {
+    craft "mixing"
+    teaches "taft-cowslip-wine"
+    teaches "fold-elderflower-cordial"
+    teaches "tench-slime-salve"
+    min-proficiency 0
+    from how="shop" id="taft-general"
+    price 5049
+}
+
+item "The Downs and Their Waters" {
+    rarity "common"
+    kind "book"
+    buy-price 2885
+    sell-price 721
+}
+
+book "The Downs and Their Waters" {
+    fact "The Bourne is in Ledgard's Walk and begins a fresh day with one hundred and thirty catches."
+    fact "Bourne trout bites between hours 5 and 10, and bourne grayling between hours 6 and 11."
+    fact "Silt lamprey comes to the line between hours 19 and 23."
+    fact "Dry-Year Trout takes bourne shrimp bait in overcast weather between hours 5 and 8."
+    fact "The Washpool is in Taft and holds washpool chub alongside the two smallest fish of the bourne."
+    fact "Ferrar's Pond is in Ferrar's Fold and begins a fresh day with one hundred catches."
+    fact "Ferrar's Tench takes flour paste bait in the heat between hours 11 and 16."
+    fact "Neither Ferrar's Tench nor Dry-Year Trout can be held on any rod but Ferrar's Rod."
+    fact "Down Hare lies out in Ledgard's Walk all year, and Down Wheatear keeps to it in spring and summer."
+    fact "Thicket Roe comes out at Havelock's Brow between hours 5 and 8, and only a hunting bow takes it."
+    min-proficiency 0
+    from how="shop" id="taft-general"
+    price 2885
+}
+
+item "The Pattern of the Bell" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Pattern of the Bell" {
+    craft "smithing"
+    teaches "make-taft-wether-bell"
+    min-proficiency 760
+    from how="quest" id="iron-for-the-smith"
+}
+
+item "Hazel and the Holt" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Hazel and the Holt" {
+    craft "carpentry"
+    teaches "make-hazel-rod"
+    teaches "make-ferrars-rod"
+    teaches "make-horn-knob-crook"
+    teaches "make-hurdle-board-table"
+    teaches "shape-hazel-haft"
+    min-proficiency 760
+    from how="chest" id="waces-pits-hazel-box"
+    copies 1
+}
+
+item "The White Hide" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The White Hide" {
+    craft "tailoring"
+    teaches "make-bell-strap-coat"
+    teaches "make-velvet-lined-gloves"
+    min-proficiency 760
+    from how="chest" id="tally-rooms-wool-case"
+    copies 1
+}
+
+item "Beneath the Barrow Stone" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Beneath the Barrow Stone" {
+    craft "smithing"
+    teaches "make-tup-horn-maul"
+    teaches "make-standing-stone-pick"
+    teaches "make-shearers-long-knife"
+    min-proficiency 760
+    from how="chest" id="dacres-cut-niche-box"
+    copies 2
+}
+
+item "The Reeve's Account" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Reeve's Account" {
+    craft "carpentry"
+    teaches "make-counting-staff"
+    teaches "make-estate-tally-rack"
+    min-proficiency 890
+    from how="find" id="Gorley's Counting Room"
+    copies 1
+}

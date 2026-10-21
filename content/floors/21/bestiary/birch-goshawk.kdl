@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Birch Goshawk. A hawk of the stands, slate above and barred below, that flies between the trunks faster than a man can turn his head. It has learned to follow a torch, and so it is met wherever a light is carried through the stands.
+
+world {
+    monster "Birch Goshawk" {
+        level 24
+        col-min 29900
+        col-max 31300
+        drop "Stoop Feather" chance=600 quantity=1
+        drop "Needle Claw" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "birch-goshawk-wings-folding-between-stems"
+    cue "birch-goshawk-yellow-feet-thrown-forward"
+    cue "birch-goshawk-body-tilting-round-a-stem"
+
+    // It comes down between the trunks feet first, and the needle hind claw goes in where an arm is raised.
+    ability "birch-goshawk-torch-stoop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="birch-goshawk-wings-folding-between-stems" specificity=1
+        telegraph at=8 cue="birch-goshawk-yellow-feet-thrown-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // A rake from the side as it goes round the next stem, the talons dragged across an arm or a face.
+    ability "birch-goshawk-stem-rake" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=18
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=6 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=32
+            }
+        }
+        telegraph at=0 cue="birch-goshawk-body-tilting-round-a-stem" specificity=1
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "birch-goshawk-talons" slot="jaws" natural=#true {
+        weapon family="goshawk-talons" power=5 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-44
+        grants "birch-goshawk-torch-stoop"
+        grants "birch-goshawk-stem-rake"
+    }
+
+    equipment "birch-goshawk-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // The stoop is quick and the gap after it is the whole of the opening: the hawk goes round two stems and comes back, and a blow in that gap is the only blow it can be given. A party that walks the stands by torchlight is met by it at first and last light.
+    species "birch-goshawk" body="bird" doctrine="harry" bulk=160 tags="bird skirmisher" mirrors-monster="Birch Goshawk" {
+        attribute "might" 9
+        attribute "agility" 18
+        attribute "endurance" 8
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "birch-goshawk-talons"
+        natural "birch-goshawk-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "birch-goshawk-wings-folding-between-stems" "the wings folding between two white stems"
+    term "cue" "birch-goshawk-yellow-feet-thrown-forward" "the yellow feet thrown forward at a raised arm"
+    term "cue" "birch-goshawk-body-tilting-round-a-stem" "the body tilting round a stem"
+    term "ability" "birch-goshawk-torch-stoop" "stem stoop"
+    term "ability" "birch-goshawk-stem-rake" "stem rake"
+    term "equipment" "birch-goshawk-talons" "talons"
+    term "species" "birch-goshawk" "birch goshawk" plural="birch goshawks"
+}

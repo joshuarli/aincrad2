@@ -1,6 +1,6 @@
 The exact shape of a part. A part is one JSON object:
 
-- `part` (string): `shared`, or `floor-01` to `floor-10`.
+- `part` (string): `shared`, or `floor-` and the floor's number, two digits at least: `floor-01`, `floor-100`. A part of a floor written as a frontier pack (every floor above the tenth) adds the half it holds, `-bestiary`, `-country` or `-places`: `floor-11-bestiary`, `floor-100-places`.
 - `cards` (list of cards): the cards of the part, each one of the kinds below.
 
 Rules that hold everywhere:
@@ -19,9 +19,9 @@ Value ranges by integer width, used below: `u8` 0 to 255, `u16` 0 to 65535, `u32
 
 ## `floor` card
 
-One per floor.
+An arsenal card, one per floor. Frontier parts do not accept `floor` cards; they rewrite the floor through bestiary, country and places cards.
 
-- `id` (string): `floor-01` to `floor-10`.
+- `id` (string): `floor-` and the floor's number, two digits at least: `floor-01`, `floor-100`.
 - `floor` (u8): the floor number.
 - `name` (string)
 - `theme` (Theme, below)
@@ -32,6 +32,57 @@ One per floor.
 - `labyrinth` (string): zone id of its labyrinth.
 - `boss` (string): boss id.
 - `field_bosses` (list of strings): monster ids.
+
+## Frontier `game-species` card
+
+A catalog identity for a noncombat species. It creates neither a monster nor a harvest record when imported.
+
+- `id` (string)
+- `name` (string)
+- `floor` (u8)
+
+## Frontier `material-source` card
+
+Records where a floor material comes from when no combat creature drops it. The card does not create a world item or change the compiled pack.
+
+- `item` (string): id of a material on this floor.
+- `floor` (u8)
+- `sources` (list of one or more MaterialOrigin): the material's sources on this floor or a lower floor.
+
+Each MaterialOrigin is an object with `how` and, except for `garden`, `from`:
+
+- `shop`: `from` is a vendor id that sells the material.
+- `trade`: `from` is a vendor that supplies the material to this floor.
+- `forage`: `from` is a field, labyrinth, or labyrinth level id where the material is gathered.
+- `game`: `from` is a game animal id in the floor's game inventory.
+- `boss-part`: `from` is a boss id whose broken part has a reward.
+- `garden`: the material is a crop's yield; it has no `from` field.
+
+The checker rejects duplicate sources and checks each source against the world content. Put combat drops on the monster or boss card instead.
+
+## Frontier `utility-tool` card
+
+A world-only utility tool. Import creates an ordinary tool item, recipe and shop stock without a battle item or a game action.
+
+- `id` (string)
+- `name` (string)
+- `floor` (u8)
+- `rarity` (one of `common`, `uncommon`)
+- `describe` (string)
+- `price` (u32)
+- `sold_by` (list of vendor ids)
+- `making` (Making, below)
+
+### Making
+
+- `craft` (one of `mixing`, `tailoring`, `smithing`, `carpentry`)
+- `station` (one of `still`, `kitchen`, `loom`, `forge`, `bench`; the craft determines which station is valid)
+- `difficulty` (u32)
+- `minutes` (u32)
+- `makes_qty` (u32)
+- `ingredients` (list of Mix: one ingredient `id` or food `group`, and `qty`)
+- `fuel` (list of Fuel: `stock` and `amount`)
+- `parts` (list of Need: `id` and `qty`)
 
 ## `zone` card
 
@@ -45,9 +96,29 @@ One per floor.
 - `level_max` (u8)
 - `description` (string)
 - `connects` (list of Connection)
-- `encounters` (list of Encounter)
+- `encounters` (list of Encounter): one to four groups in a place with combat; an explicitly quiet place has an empty list and rate 0.
 - `encounters_per_hour` (u8): how many encounters an hour of hunting here meets; 0 where nothing is met.
 - `inn_price` (u32 or null): Col for a night at the inn; null where there is none.
+- `tavern_sessions` (optional list of TavernSession): custom tavern hours; omit it for the three usual sessions.
+
+## `level` card
+
+One level of a floor's labyrinth. The first takes the labyrinth zone's id.
+
+- `id` (string)
+- `name` (string)
+- `floor` (u8)
+- `labyrinth` (string): id of the first level.
+- `order` (u8): level number, starting at 1.
+- `level_min` and `level_max` (u8)
+- `stair_difficulty` (u16): difficulty of finding the way up.
+- `barred_by` (string or null): field-boss id, on the one level it bars.
+- `describe` (string)
+- `ground` (list of one to three distinct WorldGround values)
+- `encounters` (list of Encounter): one to four groups where combat occurs; an explicitly quiet level has an empty list and rate 0.
+- `encounters_per_hour` (u8): how many encounters an hour of hunting here meets; 0 where nothing is met.
+- `chests` (list of chest ids)
+- `holds` (string): the tell that shows the way up.
 
 ## `weapon-type` card
 
@@ -71,7 +142,7 @@ A kind of weapon: what it is to fight with one, and the techniques it gives.
 - `type` (string): weapon type id.
 - `floor` (u8)
 - `rarity` (Rarity)
-- `power` (u8): tier, 1 to 12. The Recruit's Practice Blade is 1, a first-floor shop sword 2, the first floor's rare quest blade 3. A floor's shop weapons sit about one above its number, its rare finds one more, a boss's reward two more.
+- `power` (u8): tier, 1 to 12. The Recruit's Practice Blade is 1, a first-floor shop sword 2, the first floor's rare quest blade 3. Up to the tenth floor a floor's shop weapons sit about one above its number, its rare finds one more, a boss's reward two more; the tier ends at 12, so the request's table gives the tier of a shop weapon and of a trophy for the floors above.
 - `channel` (damage kind)
 - `accuracy` (i8): added to every attack's accuracy, -20 to 20.
 - `penetration` (u16): share of armor this weapon ignores, permille.
@@ -89,8 +160,8 @@ A kind of weapon: what it is to fight with one, and the techniques it gives.
 - `name` (string)
 - `floor` (u8)
 - `rarity` (Rarity)
-- `slot` (one of `head`, `torso`, `arms`, `legs`, `shield`, `cloak`)
-- `class` (one of `cloth`, `leather`, `hide`, `mail`, `scale`, `plate`)
+- `slot` (one of `head`, `torso`, `outer-torso`, `arms`, `legs`, `shield`, `cloak`)
+- `class` (one of `cloth`, `leather`, `hide`, `mail`, `scale`, `plate`, `wood`)
 - `protection` (Protection)
 - `coverage` (u16): share of blows to the covered part that meet the armor, permille.
 - `encumbrance` (u8)
@@ -100,6 +171,13 @@ A kind of weapon: what it is to fight with one, and the techniques it gives.
 - `sources` (list of Source)
 - `flavor` (string)
 
+Frontier floors request plain shop armor for arms and legs. Floors 88 and 91
+request shop armor for torso and shield to match their floor books. `outer-torso`
+is a distinct torso layer worn over torso armor; it imports as torso armor on
+battle layer 2 and covers only the torso. Its coverage scale starts at 400.
+Head armor has an encumbrance scale of 2 to 7; other plain armor has a scale of
+3 to 7.
+
 ## `move` card
 
 A technique, of a weapon type or of a creature's own body.
@@ -108,7 +186,7 @@ A technique, of a weapon type or of a creature's own body.
 - `name` (string): what it is when nobody knows its name: "rapid diagonal cut".
 - `known_as` (string or null): the name it is known by once learned: "Slant". Null for plain attacks.
 - `user` (string): the weapon type that grants it, or `natural` for a creature's own.
-- `kind` (one of `basic`, `skill`, `heavy`, `area`, `defensive`, `mobility`, `utility`)
+- `kind` (one of `basic`, `skill`, `heavy`, `area`, `defensive`, `mobility`, `utility`, `ultimate`): `ultimate` is a held weapon type's last word, and a held weapon type (one with a move that asks for skill) has exactly one: `min_proficiency` 900, `interruptible` true, at least three tells, `damage` 2000 to 3200 (a front rank at the low end, one target at the high), and, as the others are, the look-alike of its heaviest skill. It is paid for in the fight and used once a fight, which the import writes. A creature has none.
 - `channel` (damage kind or null)
 - `damage` (u16): damage as permille of the weapon's ordinary blow; 0 for a technique that does none.
 - `accuracy` (i8)
@@ -141,6 +219,7 @@ A technique, of a weapon type or of a creature's own body.
 
 ## `body-plan` card
 
+- A shared body plan belongs in `shared`; a plan used only by one floor may appear in that floor's `bestiary` part.
 - `id` (string)
 - `name` (string)
 - `parts` (list of BodyPart): each part comes after the one it hangs from.
@@ -158,17 +237,17 @@ A technique, of a weapon type or of a creature's own body.
 - `body` (string): body plan id.
 - `bulk` (u32): mass against a grown person's, permille: a boar 900, an ogre 4000.
 - `attributes` (Attributes)
-- `natural_weapons` (list of NaturalWeapon)
+- `natural_weapons` (list of NaturalWeapon): 0 to 2; an ability-only creature may have no physical natural weapon, but it still needs moves.
 - `wears` (list of strings): armor ids it wears.
 - `hide` (Protection or null): its own hide, if it wears nothing.
 - `moves` (list of strings): move ids.
 - `behavior` (Behavior)
-- `group_min` (u8)
-- `group_max` (u8)
-- `resists` (list of ChannelShare)
-- `weak_to` (list of ChannelShare)
+- `group_min` (u8): the fewest of it met at once, 1 or more.
+- `group_max` (u8): the most, 1 to 4 on a floor above the tenth (the world meets no more than four of a creature at once; a crowd is a swarm body or a boss's adds), 1 to 6 on the floors before.
+- `resists` (list of ChannelShare): `[]` on a floor above the tenth. The battle pack has no field for what a creature resists, so the import refuses a creature of a floor above the tenth that fills it; what a creature stops is its `hide` or its armor.
+- `weak_to` (list of ChannelShare): `[]` on a floor above the tenth, for the same reason. A creature is weak to a kind of harm by having no `hide` against it.
 - `breakable` (list of Breakable)
-- `drops` (list of Drop)
+- `drops` (list of Drop): a creature may have no material drops; each material item it does list must be available on its floor.
 - `col_min` (u32)
 - `col_max` (u32)
 - `world` (WorldStats)
@@ -217,6 +296,8 @@ A technique, of a weapon type or of a creature's own body.
 
 ## `vendor` card
 
+An arsenal card. Frontier parts do not accept `vendor` cards; a frontier pack leaves the floor's existing vendors in place.
+
 - `id` (string)
 - `name` (string)
 - `floor` (u8)
@@ -245,6 +326,7 @@ Each is an object with exactly these fields.
 
 - `to` (string): zone id.
 - `minutes` (u16): travel time.
+- `barred_by` (optional string): boss id that opens a country route to a later labyrinth level. Omit it for an open route.
 
 ### Encounter
 
@@ -253,12 +335,31 @@ Each is an object with exactly these fields.
 - `count_max` (u8)
 - `weight` (u16): relative likelihood among the zone's encounters.
 
+### TavernSession
+
+- `opens_at` (u16): minute after midnight when the session opens.
+- `closes_at` (u16): minute after midnight when the session closes.
+
 ### Source
 
 Where a thing comes from.
 
-- `how` (one of `shop`, `drop`, `quest`, `boss-reward`, `craft`, `chest`, `starting`)
-- `from` (string or null): the vendor, monster, boss, quest or zone it comes from.
+- `how` (one of `shop`, `drop`, `quest`, `boss-reward`, `craft`, `chest`, `starting`, `forage`, `game`, `garden`)
+- `from` (string or null): the source id. An arsenal card's forage source names a compiled field or a field-kind `zone` card in the same pack. A life ingredient's forage source names a compiled field. Game names an animal in the compiled game inventory. Garden has a null id; the crop names the item it yields.
+
+### BattleGround
+
+- `soft`: the battle phase adds soft ground where the boss stands.
+- `dim`: the battle phase dims its arena. Battle grounds are separate from a world's zone ground.
+
+### WorldGround
+
+The `ground` fields of frontier level and `zone-ground` cards take one to three distinct values from `open`, `wooded`, `narrow`, `overlooked`, `loose-footing`, `dark`, `deep-water`, `heights`, `broken` and `slick`.
+
+Each labyrinth level card carries the ground of that level. A `zone-ground` card is required for each open country zone except zones of kind `labyrinth`; the boss room is not an open country zone.
+
+- `broken`: the place's surface is split, undermined or otherwise unreliable underfoot.
+- `slick`: the surface is slippery underfoot.
 
 ### Protection
 
@@ -358,18 +459,21 @@ The six attributes, each 1 to 20. A new adventurer has 6 or 7 in each.
 - `boldness` (u16): 0 (never commits) to 1000 (never holds back).
 - `retreat_below` (u16): share of vitality below which it breaks off, permille; 0 fights to the death.
 - `focus` (one of `nearest`, `weakest`, `threat`)
+- `trigger` (optional; `interaction`): a book-authored interaction provokes the creature's move, and it does not appear in wandering encounters.
 - `notes` (string): what it does that the doctrine does not say, in plain words.
 
 ### ChannelShare
 
 - `channel` (damage kind)
-- `share` (u16): share of such damage it shrugs off (in `resists`) or takes on top (in `weak_to`), permille.
+- `share` (u16): share of such damage it shrugs off (in `resists`) or takes on top (in `weak_to`), permille. Floors 1 to 10 only: the import carries none of it into the battle pack.
 
 ### Breakable
 
+A creature's part that can be broken off, and what that costs it. The battle pack knows two consequences and the card can name only the first.
+
 - `part` (string): a part of its body plan.
-- `drop` (string or null): what breaking it yields, if anything.
-- `disables` (list of strings): move ids it loses with the part.
+- `drop` (string or null): a key item carried home by whoever is in the fight when the part is severed. The key's harvest names this creature and part and has a state other than `intact`.
+- `disables` (list of strings): move ids it loses with the part. Floors 1 to 10 only, and there it is a note: the import writes nothing of it, because the battle pack has no such link. A piece of equipment stops being usable once the part it is mounted on is crippled, and every technique it grants goes with it. The import grants all of a creature's own techniques through its first natural weapon, so crippling the part that weapon is mounted on removes every one of them and crippling any other part removes none of them; the moves of a weapon type go with a weapon of that type wherever it is mounted. A floor above the tenth leaves `disables` empty, and the check refuses a card that fills it; the book and the codex say only what those mounts do.
 
 ### Drop
 
@@ -379,7 +483,7 @@ The six attributes, each 1 to 20. A new adventurer has 6 or 7 in each.
 
 ### WorldStats
 
-The rough numbers the world once used to judge a creature before anyone has fought it. Only the hit points are still read, and only for a floor lord: they set how much more killing it takes than a creature of its level (about 48 hit points a level) and how its phases divide its life. Attack and defense are accepted and not used.
+The rough numbers the world once used to judge a creature before anyone has fought it. Only the hit points of a boss are still read: they set how much more killing it takes than a creature of its level (about 48 hit points a level) and how its phases divide its life. On a floor above the tenth the import takes half of a floor boss's card hit points and five sixteenths of a field boss's, because that is what floors 2 to 10 were tuned to by battle sweeps, so a card states the boss as the design scale has it (a floor boss 8 to 10 times a creature of its level, a field boss 3 to 4 times) and the fight is a fraction of that. Attack and defense are accepted and not used.
 
 - `hp` (u32)
 - `attack` (u16)
@@ -390,9 +494,10 @@ The rough numbers the world once used to judge a creature before anyone has foug
 - `below` (u16): the phase begins when the boss's vitality falls below this share, permille; 1000 for the first.
 - `pattern` (string): what people call what it does in this phase: "Axe and Buckler".
 - `moves` (list of strings): move ids.
-- `adds` (Reinforcement or null)
+- `adds` (list of Reinforcement): the species brought by this phase; use an empty list when there are none. A phase may bring multiple species, each listed once. Older single-object and `null` values still read as one entry and an empty list.
 - `status` (string or null): a status the phase puts on the boss, if any (an enrage).
 - `behavior` (string): how its fighting changes, in plain words.
+- `ground` (BattleGround or null): the battle ground the phase adds where the boss stands; null clears the preceding phase's ground.
 
 ### Reinforcement
 

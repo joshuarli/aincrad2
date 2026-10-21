@@ -1,0 +1,36 @@
+pack "world"
+
+trap "chalked-hollow-flag" {
+    location "The Middle Court"
+    kind "pit"
+    difficulty 540
+    describe "A flag chalked at its corners rings like a struck pot. Its bed is hollow above the brick vault, and it may give under a loaded foot or barrow."
+}
+
+trap "stack-block-slip" {
+    location "The Middle Court"
+    kind "snare"
+    difficulty 600
+    describe "A roughly squared marble block shifts where its hair rope has slackened. A load that pulls it off the Stack falls into the Yard."
+}
+
+trap "balustrade-gust" {
+    location "Statuary Walk"
+    kind "pit"
+    difficulty 620
+    describe "A gust takes the exposed gravel at the lip. The hollow statues murmur through their open backs as loose dust passes between them and over the edge."
+}
+
+hidden-room "waiting-room" {
+    location "The Mausoleum and Vault"
+    difficulty 1250
+    describe "Behind a sluice door at the Tomb Stair's first landing, four empty stone biers stand above the running drain. The vault's dead waited here before they were placed in their niches."
+    quiet
+}
+
+hidden-room "mould-cellar" {
+    location "The Middle Court"
+    difficulty 1180
+    describe "A trap behind the Cast Gallery’s last shelf opens into the vault of broken plaster moulds, hollow shells stacked on edge beneath the Yard."
+    quiet
+}

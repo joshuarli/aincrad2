@@ -1,0 +1,97 @@
+// Imported from content cards.
+// Cellar Hob. A small bent figure the colour of a stave with one office, which is the casks. Every cellar-keeper at Stannard's knows it and sets a cup on the lid, and a cellar that does has its casks kept.
+
+world {
+    monster "Cellar Hob" {
+        level 18
+        col-min 24500
+        col-max 25500
+        drop "Hob Stavecloth" chance=500 quantity=1
+        drop "Hob Hoop Iron" chance=250 quantity=1
+        drop "Cask Stave Oak" chance=150 quantity=1
+    }
+}
+
+battle {
+    cue "cellar-hob-shoulder-dropping-at-the-lid"
+    cue "cellar-hob-cask-tipping-over-the-lip"
+    cue "cellar-hob-driver-raised-to-the-chock"
+
+    // The hob stands on the slope of the vault and sends a cask down at the front rank, and it comes with all its weight and the whole of the slope.
+    ability "cellar-hob-cask-roll" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=80
+            }
+        }
+        telegraph at=0 cue="cellar-hob-shoulder-dropping-at-the-lid" specificity=1
+        telegraph at=18 cue="cellar-hob-cask-tipping-over-the-lip" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The hob knocks the chock from the next cask in the rack and sends it down after the first, so that a party fights barrels as much as him.
+    ability "cellar-hob-chock-knock" tags="melee area blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=120
+                effect "apply-status" "off-balance" ticks=56
+            }
+        }
+        telegraph at=0 cue="cellar-hob-driver-raised-to-the-chock" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "cellar-hob-driver" slot="jaws" natural=#true {
+        weapon family="pseudopod" power=4 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "cellar-hob-cask-roll"
+        grants "cellar-hob-chock-knock"
+    }
+
+    equipment "cellar-hob-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // Watch the hob's shoulder and not the cask: the cask comes a breath after it drops, and the chock of the next is knocked out on the stroke after, so stand off the line of the slope and let them go by.
+    species "cellar-hob" body="humanoid" doctrine="lurk" bulk=450 tags="humanoid guardian" mirrors-monster="Cellar Hob" {
+        attribute "might" 10
+        attribute "agility" 9
+        attribute "endurance" 12
+        attribute "perception" 10
+        attribute "experience" 18
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cellar-hob-driver"
+        natural "cellar-hob-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "cellar-hob-shoulder-dropping-at-the-lid" "a small bent shoulder dropping at the lid of a cask"
+    term "cue" "cellar-hob-cask-tipping-over-the-lip" "the cask tipping over the lip of the slope"
+    term "cue" "cellar-hob-driver-raised-to-the-chock" "the hoop-driver raised to the chock of the next cask"
+    term "ability" "cellar-hob-cask-roll" "cask roll"
+    term "ability" "cellar-hob-chock-knock" "chock knock"
+    term "equipment" "cellar-hob-driver" "hoop-driver"
+    term "species" "cellar-hob" "cellar hob" plural="cellar hobs"
+}

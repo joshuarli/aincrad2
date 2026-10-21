@@ -1,0 +1,179 @@
+pack "world"
+
+trap "terrace-wall-slip" {
+    location "Ridgeless"
+    kind "pit"
+    difficulty 450
+    describe "A step of a terrace whose wall of piled stone has gone green and loose at the foot, so that the soil above it slides with a boot on it and the next step down is a man's height below."
+}
+
+trap "crest-crust-shelf" {
+    location "The Noon Racks"
+    kind "pit"
+    difficulty 500
+    describe "A skin of old snow on the crest beyond the last post, laid over a gap in the gravel like a lid over a pot, that bears the weight of a hand and gives under the weight of a boot."
+}
+
+trap "moss-hollow-cushion" {
+    location "The Long Line"
+    kind "pit"
+    difficulty 500
+    describe "A cushion of moss grown over a hollow a pace from the root, green and whole and no different from the rest, that takes a boot to the knee and holds it in the wet."
+}
+
+trap "rill-plank-rot" {
+    location "The Rills"
+    kind "pit"
+    difficulty 550
+    describe "The middle plank of a small bridge, black on the face and rotten through under it, that takes a fighter's heel and lets the leg through into the run."
+}
+
+trap "gorge-lip-root-mat" {
+    location "The Bridge"
+    kind "pit"
+    difficulty 600
+    describe "A mat of roots grown out over the edge of the gorge from the moss shelf of the lip, matted so close that it looks like ground, and nothing under it for a fall of a hundred paces."
+}
+
+trap "limb-rim-sting" {
+    location "The Three Limbs"
+    kind "dart"
+    difficulty 650
+    describe "A smooth place on a low limb where hands have steadied on it for years, with a rain cup in the crook above and the rim of the cup stained black, which poisons a palm that takes the limb."
+}
+
+trap "clay-slick-step" {
+    location "Redpeel Chamber"
+    kind "pit"
+    difficulty 700
+    describe "A step by the wall where the roots have pushed a seam of wet clay through the stone, greased smooth as soap, that carries a boot out from under its owner and down the flight."
+}
+
+trap "gallery-ledge-crumble" {
+    location "Cup Gallery"
+    kind "pit"
+    difficulty 750
+    describe "A length of the spiral ledge whose lip has rotted away under the moss, so that the ledge ends in air a hand's breadth from where the moss says it does."
+}
+
+trap "false-mouth-cord" {
+    location "Three Mouths"
+    kind "snare"
+    difficulty 800
+    describe "A loop of old bark cord laid across the treads of a stair that ends in a wall, drawn tight by the drip of the roost above it and hidden under the droppings, that takes a boot at the ankle."
+}
+
+hidden-room "mistless-overhang" {
+    location "The Noon Racks"
+    difficulty 1250
+    describe "A dry hollow under an overhang of rock half an hour below the Snow Ridge, where no cloud goes and no drip falls; the porters keep a cache of dry kindling and cloth in it, wrapped in a lid, and nobody lights a fire in it. Six can lie on its floor, and it is the one place on the floor where a person can sit dry."
+    rest
+}
+
+hidden-room "bridgeless-rock" {
+    location "The Bridge"
+    difficulty 1350
+    describe "The first crossing of the gorge, a half-day upstream of the Bridge, where a bridge fell in the year the Bridge was strung and left its posts: three rotted stumps on each bank, a rope that will not bear a child, and a bare rock between where people have stood and looked down. From the rock no bridge can be seen, up or down."
+    quiet
+}
+
+hidden-room "hollow-limb-sack" {
+    location "The Long Line"
+    difficulty 1200
+    describe "The hollow of a fallen redpeel limb beside the root, stopped with a plug of moss, in which a porter wedged a sack of beans and the little money of his family and did not come back for it; the moss has taken the plug and the limb looks like every other."
+    cache col=3720
+}
+
+hidden-room "cup-the-size-of-a-tub" {
+    location "The Three Limbs"
+    difficulty 1400
+    describe "A rain cup in the crook of the oldest limb as wide as a wash-tub, brimming and black at the rim, from which the trill of the whole clearing seems to come, and in which the frogs sit as thick as a bed of seed."
+    lair "Cup Frog" count=2
+}
+
+chance-at "Ridgeless" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Noon Racks" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Long Line" {
+    happens "met-in-the-dark" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Rills" {
+    happens "spring" odds=50
+    happens "met-in-the-dark" odds=40
+}
+
+chance-at "The Bridge" {
+    happens "collapsed-passage" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "The Three Limbs" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "Redpeel Chamber" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Cup Gallery" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Three Mouths" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "noon-racks-lid-box" {
+    location "The Noon Racks"
+    describe "A box of cane lashed shut with bark cord lies under a fern lid at the foot of the last post, in the lee of the hollowed stump, where the rack-keepers put what they will want again and have not yet needed."
+    searching-min 700
+    book "The Pelt and the Hump"
+    col 10360
+}
+
+chest "long-line-post-box" {
+    location "The Long Line"
+    describe "A box is let into the foot of a fallen post of the hand-line, closed by a slab of redpeel with a knot cut into it, where a company that was cutting the span left what it had no use for on the line."
+    searching-min 820
+    book "The Beaded Strand"
+    col 19750
+}
+
+chest "redpeel-chamber-hollow-root-cache" {
+    location "Redpeel Chamber"
+    describe "Behind the one arch whose roots do not move, in a hollow between two of them, a cache is bound shut with root fibre: a length of hollow cane the length of a forearm, sealed at both ends, left by someone who knew how the way on was told."
+    searching-min 900
+    key "Hollow Cane Stave"
+    col 29100
+}
+
+chest "cup-gallery-dry-slab-box" {
+    location "Cup Gallery"
+    describe "In the wall beside the dry slab that sounds hollow, a box has been fitted behind a second slab of redpeel that matches it, with a thumb-worn notch to lift it by, and in the box a piece of the same dry wood, cut flat."
+    searching-min 1000
+    key "Fitted Redpeel Slab"
+    col 37250
+}
+
+chest "three-limbs-pack-cache" {
+    location "The Three Limbs"
+    describe "A pack hung in the beard of a limb out of reach of the clearing, with its strap wound twice round the limb and a hood of bark cloth tied over its mouth, left there by a file that ran from the foot of the stair and never came back for it."
+    searching-min 1100
+    gear "Resin-Waxed Cap"
+    col 45400
+}

@@ -1,0 +1,220 @@
+pack "world"
+
+// Imported from content cards.
+
+// The east rim of the floor is a dyke of clay faced with cut salt, white on the face and tamarisk at the landward foot, with a road two carts wide along the crest and a long white slope of facing blocks falling from it to the pans, at the foot of which lie Wheelock's Tables, the white squares where the crust is made, with the plank-walks of the pans ending against the bank; at its oldest stretch, a quarter mile south of Ingram's Dyke, the clay core was laid before the facing and has split in the dry, and the cracks run in from the face as wide as a hand and deeper than a rake handle.
+location "The Rakers' Wall" {
+    kind "field"
+    safe #false
+    level-min 19
+    level-max 20
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Rakers' Wall"
+}
+
+// Shallow green squares of weak brine lie walled by clay banks one boot wide, each floored with a felt of alga the colour of a bottle, and between them runs the Lead, the one open channel on the floor, slow and salting along its length with reed standing grey at the foot of every bank.
+location "Lawton's Pans" {
+    kind "field"
+    safe #false
+    level-min 19
+    level-max 20
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Lawton's Pans"
+}
+
+// The pans are pink where the red bloom and the shrimp that feed on it are the same colour, with a brown rim of cast eggs along every bank and flamingos standing on one leg in the water; at their far edge, where Prewitt's Causeway leaves the last of them at the lake, seven domed heaps of clean salt stand in a row beside the bitter heaps, whose grey shells are broken.
+location "Anderton's Pans" {
+    kind "field"
+    safe #false
+    level-min 19
+    level-max 20
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Anderton's Pans"
+}
+
+// The great reed belt of the north shore stands grey and whistling where the sweet water of the Skin lies a hand to an arm deep on the brine, and behind it the strip of salt-meadow grass called Bostock's Meadow runs out to the first of the pans, where the carters' teams graze in the dry weeks and the white horses come down to drink.
+location "Plumley's Reed" {
+    kind "field"
+    safe #false
+    level-min 19
+    level-max 20
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Plumley's Reed"
+}
+
+// Mounds higher than a house of broken clay salt-pots stand at the west end of the north shore, red-orange under a crust of white, the Garrards' mornings thrown on the heap pot by pot, with whole pots lying among the sherds that were thrown away unbroken and are taken at first sight for one more thing the households made.
+location "Leftwich's Redheaps" {
+    kind "field"
+    safe #false
+    level-min 19
+    level-max 20
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Leftwich's Redheaps"
+}
+
+// Loose salt dust blown into banks as high as a roof lies in the lee of the south-west banks, soft as flour underfoot and grey with the bitter salts of the dry beds, and the plank-walks run out across it and stop where the drift is too deep for them.
+location "Dutton's Drift" {
+    kind "field"
+    safe #false
+    level-min 19
+    level-max 20
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Dutton's Drift"
+}
+
+// Three walls and a line of arches along the fourth, with the rimed white roof of the floor itself for a ceiling; at noon the glare off the flats pours in through the arches onto a floor of salt-glazed tiles as slick as ice, and the gulls of the floor roost in hundreds along the parapet above. The stair to the floor above goes up out of the far corner under a stone hood, the one patch of shade in the room.
+location "The Drying Floor" {
+    kind "boss"
+    safe #false
+    level-min 20
+    level-max 20
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-18-route-0" {
+    from "Ingram's Dyke"
+    to "The Rakers' Wall"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-18-route-1" {
+    from "Anderton's Pans"
+    to "The Rakers' Wall"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-18-labyrinth-door" {
+    from "The Brine Cellars"
+    to "The Rakers' Wall"
+    minutes 90
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-18-route-2" {
+    from "Lawton's Pans"
+    to "Plumley's Reed"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-18-route-3" {
+    from "Anderton's Pans"
+    to "Lawton's Pans"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-18-route-4" {
+    from "Dutton's Drift"
+    to "Lawton's Pans"
+    minutes 55
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-18-route-5" {
+    from "Garrard's Wich"
+    to "Plumley's Reed"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-18-route-6" {
+    from "Garrard's Wich"
+    to "Leftwich's Redheaps"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-18-route-7" {
+    from "Dutton's Drift"
+    to "Leftwich's Redheaps"
+    minutes 60
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Rakers' Wall" {
+    group "Dyke Scorpion" count=1 weight=35
+    group "Glare Lizard" count=1 weight=23
+    group "Glare Lizard" count=2 weight=11
+    group "Pan Beetle" count=1 weight=20
+    group "Pan Beetle" count=2 weight=10
+}
+
+encounter-table "Lawton's Pans" {
+    group "Pool Crab" count=1 weight=40
+    group "Fiddler Crab" count=1 weight=30
+    group "Pan Beetle" count=1 weight=20
+    group "Pan Beetle" count=2 weight=10
+}
+
+encounter-table "Anderton's Pans" {
+    group "Heap Centipede" count=1 weight=25
+    group "Pan Beetle" count=1 weight=20
+    group "Pan Beetle" count=2 weight=10
+    group "Glare Lizard" count=1 weight=16
+    group "Glare Lizard" count=2 weight=8
+    group "Salt Gull" count=1 weight=10
+    group "Salt Gull" count=2 weight=6
+    group "Salt Gull" count=3 weight=3
+}
+
+encounter-table "Plumley's Reed" {
+    group "Marsh Terrapin" count=1 weight=35
+    group "Fiddler Crab" count=1 weight=20
+    group "Salt Gull" count=1 weight=12
+    group "Salt Gull" count=2 weight=8
+    group "Salt Gull" count=3 weight=4
+    group "Lake Raven" count=1 weight=13
+    group "Lake Raven" count=2 weight=6
+}
+
+encounter-table "Leftwich's Redheaps" {
+    group "Pot Crab" count=1 weight=30
+    group "Pot Crab" count=2 weight=15
+    group "Lake Raven" count=1 weight=20
+    group "Lake Raven" count=2 weight=10
+    group "Pan Beetle" count=1 weight=16
+    group "Pan Beetle" count=2 weight=8
+}
+
+encounter-table "Dutton's Drift" {
+    group "Crust Skink" count=1 weight=30
+    group "Crust Skink" count=2 weight=15
+    group "Glare Lizard" count=1 weight=20
+    group "Glare Lizard" count=2 weight=10
+    group "Pan Beetle" count=1 weight=16
+    group "Pan Beetle" count=2 weight=8
+}
+

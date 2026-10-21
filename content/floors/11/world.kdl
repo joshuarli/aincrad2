@@ -1,0 +1,209 @@
+pack "world"
+
+// Imported from content cards.
+
+// The one track up the scarp climbs through a gap in the chalk past Hallam's Pond and comes out on a lip where barrows stand against the sky and the wind never drops; beyond them the chalk goes straight down into cloud.
+location "Havelock's Brow" {
+    kind "field"
+    safe #false
+    level-min 11
+    level-max 11
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Havelock's Brow"
+}
+
+// Long swells of turf cropped to a thumbnail, with dew ponds in the hollows between them, ewes grazing in files along the slopes and a dark line of mole hills running across every stretch of deeper ground.
+location "Ledgard's Walk" {
+    kind "field"
+    safe #false
+    level-min 11
+    level-max 12
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Ledgard's Walk"
+}
+
+// Grey stones taller than a man stand in lines along the ridges north of the Walk, one ram to a ridge, and at the height of a ram's head every stone has a band rubbed bright where each ram that stood there has tried it.
+location "Askew's Stones" {
+    kind "field"
+    safe #false
+    level-min 11
+    level-max 12
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Askew's Stones"
+}
+
+// A shallow bowl where the barrows stand thickest, flat-topped green mounds in their ditches with the grass on every top as long as a hand because no flock treads there; in the middle of them the long mound stands with its two horns of chalk and a pair of portal stones.
+location "Gorley's Rounds" {
+    kind "field"
+    safe #false
+    level-min 11
+    level-max 12
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Gorley's Rounds"
+}
+
+// A round barrow the Dacres opened from the side for its chalk and left: a passage roofed with one slab, and a chamber of fitted blocks with niches in the walls, dry and cool, in which a tallyman is still keeping his count.
+location "Dacre's Cut" {
+    kind "field"
+    safe #false
+    level-min 11
+    level-max 12
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Dacre's Cut"
+}
+
+// A shallow dish in the turf ringed with spoil too white for the grass; under it a shaft goes down into old flint galleries that run out beneath the Rounds, dry and cold, and Taft's flint still comes out of them.
+location "Wace's Pits" {
+    kind "field"
+    safe #false
+    level-min 11
+    level-max 11
+    hidden #true
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Wace's Pits"
+}
+
+// A long chamber walled in dressed chalk, racked to the roof with bundles of tally sticks, with one table in the middle and the stair out of it going up through the chalk of the roof in a tangle of roots.
+location "Gorley's Counting Room" {
+    kind "boss"
+    safe #false
+    level-min 12
+    level-max 12
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-11-route-0" {
+    from "Havelock's Brow"
+    to "Taft"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-11-route-1" {
+    from "Ledgard's Walk"
+    to "Taft"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-11-route-2" {
+    from "Ferrar's Fold"
+    to "Ledgard's Walk"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-11-route-3" {
+    from "Askew's Stones"
+    to "Ledgard's Walk"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-11-route-4" {
+    from "Ledgard's Walk"
+    to "Wace's Pits"
+    minutes 35
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-11-route-5" {
+    from "Askew's Stones"
+    to "Gorley's Rounds"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-11-route-6" {
+    from "Dacre's Cut"
+    to "Gorley's Rounds"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-11-labyrinth-door" {
+    from "Gorley Barrow"
+    to "Gorley's Rounds"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "Havelock's Brow" {
+    group "Down Kestrel" count=1 weight=33
+    group "Down Kestrel" count=2 weight=16
+    group "Drover Collie" count=1 weight=20
+    group "Drover Collie" count=2 weight=10
+    group "Down Ewe" count=3 weight=13
+    group "Down Ewe" count=4 weight=6
+}
+
+encounter-table "Ledgard's Walk" {
+    group "Down Ewe" count=3 weight=23
+    group "Down Ewe" count=4 weight=11
+    group "Bell Wether" count=1 weight=15
+    group "Drover Collie" count=1 weight=16
+    group "Drover Collie" count=2 weight=8
+    group "Down Mole" count=1 weight=16
+    group "Down Mole" count=2 weight=8
+}
+
+encounter-table "Askew's Stones" {
+    group "Chalk Ram" count=1 weight=45
+    group "Gaunt Cur" count=3 weight=23
+    group "Gaunt Cur" count=4 weight=11
+    group "Down Kestrel" count=1 weight=13
+    group "Down Kestrel" count=2 weight=6
+}
+
+encounter-table "Gorley's Rounds" {
+    group "Barrow Shepherd" count=1 weight=23
+    group "Barrow Shepherd" count=2 weight=11
+    group "Barrow Shearer" count=1 weight=30
+    group "Barrow Wasp" count=3 weight=23
+    group "Barrow Wasp" count=4 weight=11
+}
+
+encounter-table "Dacre's Cut" {
+    group "Barrow Tallyman" count=1 weight=36
+    group "Barrow Tallyman" count=2 weight=18
+    group "Barrow Shearer" count=1 weight=25
+    group "Barrow Wasp" count=3 weight=13
+    group "Barrow Wasp" count=4 weight=6
+}
+
+encounter-table "Wace's Pits" {
+    group "Gaunt Cur" count=3 weight=40
+    group "Gaunt Cur" count=4 weight=20
+    group "Barrow Wasp" count=2 weight=26
+    group "Barrow Wasp" count=3 weight=13
+}
+

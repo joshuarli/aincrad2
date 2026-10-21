@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Splinter Centipede. A forearm of dull red centipede that lives in the offcut heaps of the splitting yards and in rotten butt logs. It bites twice to a pass, once from each side, and it is quick and not strong.
+
+world {
+    monster "Splinter Centipede" {
+        level 37
+        col-min 53800
+        col-max 55000
+        drop "Splinter Centipede Husk" chance=600 quantity=1
+        drop "Splinter Centipede Leg" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "splinter-centipede-patter-in-the-heap"
+    cue "splinter-centipede-body-bending-left"
+    cue "splinter-centipede-body-bending-right"
+
+    // The centipede comes out of the heap on the party's left, bites and is gone before the blow turns.
+    ability "splinter-centipede-left-pass" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=30
+            }
+        }
+        telegraph at=0 cue="splinter-centipede-patter-in-the-heap" specificity=1
+        telegraph at=6 cue="splinter-centipede-body-bending-left" specificity=2
+        cooldown 60
+    }
+
+    // It runs round the heap and bites again from the right side, as quick and as light as the first.
+    ability "splinter-centipede-right-pass" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=30
+            }
+        }
+        telegraph at=0 cue="splinter-centipede-patter-in-the-heap" specificity=1
+        telegraph at=6 cue="splinter-centipede-body-bending-right" specificity=2
+    }
+
+    equipment "splinter-centipede-jaws" slot="jaws" natural=#true {
+        weapon family="centipede-jaws" power=3 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "splinter-centipede-left-pass"
+        grants "splinter-centipede-right-pass"
+    }
+
+    equipment "splinter-centipede-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // Inside a dry heap on a wet day it makes a patter like rain on a roof. Its bites come from the left and the right in turn, and a fighter who turns to follow the first meets the second.
+    species "splinter-centipede" body="insect" doctrine="harry" bulk=160 tags="insect skirmisher" mirrors-monster="Splinter Centipede" {
+        attribute "might" 8
+        attribute "agility" 17
+        attribute "endurance" 9
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "splinter-centipede-jaws"
+        natural "splinter-centipede-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "splinter-centipede-patter-in-the-heap" "a patter in a dry heap like rain on a roof"
+    term "cue" "splinter-centipede-body-bending-left" "the red body bending to the left"
+    term "cue" "splinter-centipede-body-bending-right" "the red body bending to the right"
+    term "ability" "splinter-centipede-left-pass" "left pass"
+    term "ability" "splinter-centipede-right-pass" "right pass"
+    term "equipment" "splinter-centipede-jaws" "jaws"
+    term "species" "splinter-centipede" "splinter centipede" plural="splinter centipedes"
+}

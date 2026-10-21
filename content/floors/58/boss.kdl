@@ -1,0 +1,300 @@
+// Imported from content cards.
+// The Skipper, lord of floor 58. A fish-man captain scarred white by the fishers' nets, who keeps the hulk in the Ways as his hall and fights with her anchor on its chain. The hulk is every boat the sound has taken, drawn into the Ways a plank at a time, each plank nailed with a different nail.
+
+world {
+    pattern "Anchor Swung" {
+    }
+
+    pattern "Anchor Dropped" {
+    }
+
+    pattern "Anchor Weighed" {
+    }
+
+    pattern "The Anchor Fast" {
+    }
+
+    boss "The Skipper" {
+        location "The Ways"
+        sentinel "Gut Knife"
+        reward "Skipper's Anchor Flail"
+        recommended-power 27200
+        xp 3372200
+        col 1198200
+        raid-min-level 68
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Anchor Swung" hp=5140
+        phase 2 below-hp=650 pattern="Anchor Dropped" hp=5140
+        phase 3 below-hp=300 pattern="Anchor Weighed" hp=4406
+    }
+}
+
+battle {
+    cue "the-skipper-chain-paid-out-round-the-body"
+    cue "the-skipper-anchor-swinging-wide"
+    cue "the-skipper-anchor-lifted-above-the-slip"
+    cue "the-skipper-flukes-turning-down"
+    cue "the-skipper-chain-running-out-along-the-stone"
+    cue "the-skipper-chain-drawn-taut-down-the-hold"
+    cue "the-skipper-anchor-scraping-the-stone"
+    cue "the-skipper-hulk-shaking-on-her-slip"
+
+    // The chain turned round himself in a wide arc with the anchor at its end, that takes a row of the raid off its feet.
+    ability "the-skipper-anchor-arc" tags="melee area blunt natural anchor-swung" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=80
+            }
+        }
+        telegraph at=0 cue="the-skipper-chain-paid-out-round-the-body" specificity=2
+        telegraph at=11 cue="the-skipper-anchor-swinging-wide" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A short loop of the chain thrown over the nearest fighter between the long arcs.
+    ability "the-skipper-chain-over" tags="melee skill blunt natural anchor-swung" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=32
+            }
+        }
+        telegraph at=0 cue="the-skipper-chain-paid-out-round-the-body" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // The anchor dropped point-down on the slip with the Skipper's whole weight on the chain, and he stands braced over it afterwards.
+    ability "the-skipper-anchor-plant" tags="melee heavy blunt natural anchor-dropped" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt"
+        effect "apply-status" "braced" ticks=160 who="actor"
+        telegraph at=0 cue="the-skipper-anchor-lifted-above-the-slip" specificity=2
+        telegraph at=14 cue="the-skipper-flukes-turning-down" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // The chain of the planted anchor run out along the stone the length of the hold, to take whoever has gone round to his stern.
+    ability "the-skipper-planted-chain-sweep" tags="melee area blunt natural anchor-dropped" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="the-skipper-anchor-lifted-above-the-slip" specificity=2
+        telegraph at=11 cue="the-skipper-chain-running-out-along-the-stone" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A quick cut with the free hand from where he stands braced, at whoever is nearest.
+    ability "the-skipper-braced-cut" tags="melee skill edged natural anchor-dropped" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="the-skipper-anchor-lifted-above-the-slip" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The weighed anchor hauled along the stone behind him, with the chain scraping and the flukes ploughing a furrow, through whatever is in its way.
+    ability "the-skipper-anchor-drag" tags="melee heavy blunt natural anchor-weighed" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "stunned" ticks=60
+            }
+        }
+        telegraph at=0 cue="the-skipper-chain-drawn-taut-down-the-hold" specificity=2
+        telegraph at=15 cue="the-skipper-anchor-scraping-the-stone" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    // The links of the dragged chain thrown sideways across the line, to rake whoever has stepped out of the anchor's path.
+    ability "the-skipper-chain-scrape" tags="melee skill edged natural anchor-weighed" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=90
+            }
+        }
+        telegraph at=0 cue="the-skipper-chain-drawn-taut-down-the-hold" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // A sweep of the chain's slack along the slip that clears the footing of everyone on the stones.
+    ability "the-skipper-slip-sweep" tags="melee area blunt natural anchor-weighed" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=50
+            }
+        }
+        telegraph at=0 cue="the-skipper-chain-drawn-taut-down-the-hold" specificity=2
+        telegraph at=11 cue="the-skipper-hulk-shaking-on-her-slip" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The stand the raid believes fixes him, the anchor dropped and the Skipper held to it, and not the chain the length of the hold.
+    ability "the-skipper-anchor-fast-turn" tags="melee heavy blunt natural the-anchor-fast" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt"
+        effect "apply-status" "braced" ticks=160 who="actor"
+        telegraph at=0 cue="the-skipper-anchor-lifted-above-the-slip" specificity=2
+        telegraph at=14 cue="the-skipper-flukes-turning-down" specificity=3
+        cooldown 360
+    }
+
+    equipment "the-skipper-chain" slot="jaws" natural=#true {
+        weapon family="keeper-chain" power=7 channel="blunt" penetration=230 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-skipper-anchor-arc"
+        grants "the-skipper-chain-over"
+        grants "the-skipper-anchor-plant"
+        grants "the-skipper-planted-chain-sweep"
+        grants "the-skipper-braced-cut"
+        grants "the-skipper-anchor-drag"
+        grants "the-skipper-chain-scrape"
+        grants "the-skipper-slip-sweep"
+        grants "the-skipper-anchor-fast-turn"
+    }
+
+    equipment "the-skipper-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+
+    // He fights in three stands. The chain paid out round his body is the swung anchor, and its arc takes a row off its feet; when he lifts the anchor above the slip he is about to drop it and stand braced over it, and the chain then runs out the length of the hold, so going round to his stern is going into it; when the chain is drawn taut down the hold he is dragging, in a line, and the line is to be left. Break the right arm and the chain link may come away.
+    species "the-skipper" body="humanoid" doctrine="warden" bulk=9500 tags="humanoid boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 13
+        attribute "endurance" 19
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "the-skipper-chain"
+        natural "the-skipper-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+
+    // Turns the chain round himself in a wide arc that takes a row of the raid off its feet, with a crew of two Gut Knives on the slips beside him.
+    doctrine "the-skipper-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-skipper-chain-over" target="highest(threat)"
+        rule do="the-skipper-anchor-arc" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Plants the anchor on the slip and stands braced over it, and the chain of it runs out the length of the hold, so that nothing moves him and the stern is no safer than the bow.
+    doctrine "the-skipper-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-skipper-anchor-plant" target="highest(threat)"
+        rule do="the-skipper-braced-cut" target="highest(threat)"
+        rule do="the-skipper-planted-chain-sweep" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Weighs the anchor and drags it down the hold in a line, the chain scraping the stone, through everything in the line and across it.
+    doctrine "the-skipper-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-skipper-anchor-drag" target="highest(threat)"
+        rule do="the-skipper-chain-scrape" target="highest(threat)"
+        rule do="the-skipper-slip-sweep" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Skipper" species="the-skipper" sentinel="gut-knife" {
+        phase below=1000 doctrine="the-skipper-phase-1" {
+            reinforcement species="gut-knife" count=2
+        }
+        phase below=650 doctrine="the-skipper-phase-2" {
+        }
+        phase below=300 doctrine="the-skipper-phase-3" {
+        }
+        pattern "Anchor Swung" tag="anchor-swung"
+        pattern "Anchor Dropped" tag="anchor-dropped"
+        pattern "Anchor Weighed" tag="anchor-weighed"
+        pattern "The Anchor Fast" tag="the-anchor-fast"
+        drop part="right-arm" item="Skipper's Chain Link"
+    }
+}
+
+text {
+    term "cue" "the-skipper-chain-paid-out-round-the-body" "the chain paid out round his body"
+    term "cue" "the-skipper-anchor-swinging-wide" "the anchor swinging wide on its chain"
+    term "cue" "the-skipper-anchor-lifted-above-the-slip" "the anchor lifted above the slip"
+    term "cue" "the-skipper-flukes-turning-down" "the flukes turning down towards the stone"
+    term "cue" "the-skipper-chain-running-out-along-the-stone" "the chain running out along the stone"
+    term "cue" "the-skipper-chain-drawn-taut-down-the-hold" "the chain drawn taut down the hold"
+    term "cue" "the-skipper-anchor-scraping-the-stone" "the anchor scraping the stone"
+    term "cue" "the-skipper-hulk-shaking-on-her-slip" "the hulk shaking on her slip"
+    term "ability" "the-skipper-anchor-arc" "anchor arc"
+    term "ability" "the-skipper-chain-over" "chain over"
+    term "ability" "the-skipper-anchor-plant" "anchor plant"
+    term "ability" "the-skipper-planted-chain-sweep" "planted chain sweep"
+    term "ability" "the-skipper-braced-cut" "braced cut"
+    term "ability" "the-skipper-anchor-drag" "anchor drag"
+    term "ability" "the-skipper-chain-scrape" "chain scrape"
+    term "ability" "the-skipper-slip-sweep" "slip sweep"
+    term "ability" "the-skipper-anchor-fast-turn" "anchor fast turn"
+    term "equipment" "the-skipper-chain" "anchor on its chain"
+    term "species" "the-skipper" "the skipper" plural="skippers"
+}

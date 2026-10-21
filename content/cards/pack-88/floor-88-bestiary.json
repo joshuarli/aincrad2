@@ -1,0 +1,1234 @@
+{
+  "part": "floor-88-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "salt-cat",
+      "name": "Salt Cat",
+      "plural": "Salt Cats",
+      "floor": 88,
+      "zones": [
+        "the-salt-fields",
+        "the-isle"
+      ],
+      "level": 94,
+      "role": "ambusher",
+      "body": "quadruped",
+      "bulk": 360,
+      "attributes": {
+        "might": 12,
+        "agility": 19,
+        "endurance": 12,
+        "perception": 18,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "salt-cat-claws",
+          "name": "short pale claws",
+          "type": "cat-claws",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 4,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "salt-cat-shadowless-leap",
+        "salt-cat-ridge-rake"
+      ],
+      "behavior": {
+        "doctrine": "stalk",
+        "boldness": 650,
+        "retreat_below": 500,
+        "focus": "nearest",
+        "notes": "Keeps to the ridges and springs onto the nearest fighter only when the noon light removes its shadow; when hurt it breaks off and runs along the ridge."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": "salt-cat-s-ear-tuft",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "salt-cat-s-pelt",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 778368,
+      "col_max": 859060,
+      "world": {
+        "hp": 4512,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A fox-sized cat the color of the crust, with grey ear tips, living among the ridges around the Isle. It crosses bare salt at noon, when its shadow is too small to show, and takes the nearest warm thing before slipping back to the ridge.",
+      "tell": "At noon, look for the ridge-foot seams that stop where a shadow should be; the cat comes from that blank patch, leaps once, then leaves when hurt.",
+      "verbs": [
+        "leapt onto",
+        "raked",
+        "clawed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "vicuna-stud",
+      "name": "Vicuña Stud",
+      "plural": "Vicuña Studs",
+      "floor": 88,
+      "zones": [
+        "the-isle"
+      ],
+      "level": 95,
+      "role": "guardian",
+      "body": "quadruped",
+      "bulk": 950,
+      "attributes": {
+        "might": 15,
+        "agility": 15,
+        "endurance": 16,
+        "perception": 17,
+        "will": 18,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "vicuna-stud-hooves",
+          "name": "hind hooves",
+          "type": "kulan-hooves",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 1,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "vicuna-stud-ring-kick",
+        "vicuna-stud-warning-charge"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands apart from the herd and does not attack until it is approached or the herd is struck; it circles before kicking backward at whoever follows closest."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-hindleg",
+          "drop": "vicu-a-stud-s-hoof",
+          "disables": []
+        }
+      ],
+      "drops": [],
+      "col_min": 778368,
+      "col_max": 859060,
+      "world": {
+        "hp": 4560,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A slender fawn vicuña the size of a deer, with a white bib and a herd that grazes the Fringe. It whistles and trots a ring when a person nears the herd, then drives its hind hooves at anyone who rushes to break the circle.",
+      "tell": "When the stud begins his circling whistle, let the ring close; the fighter who runs behind him is the one he kicks.",
+      "verbs": [
+        "kicked",
+        "stamped",
+        "drove at"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "salt-puma",
+      "title": "The Salt Puma",
+      "floor": 88,
+      "room": "the-salt-fields",
+      "creature": {
+        "verbs": [
+          "dropped onto",
+          "swept",
+          "bounded back"
+        ],
+        "id": "salt-puma",
+        "name": "The Salt Puma",
+        "plural": "Salt Pumas",
+        "floor": 88,
+        "zones": [
+          "the-salt-fields"
+        ],
+        "level": 94,
+        "role": "field-boss",
+        "body": "quadruped",
+        "bulk": 3200,
+        "attributes": {
+          "might": 19,
+          "agility": 15,
+          "endurance": 19,
+          "perception": 18,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "salt-puma-claws",
+            "name": "salt-dusted claws",
+            "type": "cat-claws",
+            "power": 8,
+            "channel": "slash",
+            "accuracy": 2,
+            "penetration": 160
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 2,
+          "fire": 0
+        },
+        "moves": [
+          "salt-puma-ridge-drop",
+          "salt-puma-haunch-sweep",
+          "salt-puma-line-ambush",
+          "salt-puma-ridge-return",
+          "salt-puma-false-wall-pass"
+        ],
+        "behavior": {
+          "doctrine": "stalk",
+          "boldness": 900,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Holds the Main Lane from the ridge crests, dropping onto the line and returning by the ridge face; breaking a hind leg leaves her on the ground."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-hindleg",
+            "drop": "salt-puma-s-haunch-sinew",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 15000,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A pony-sized puma white with salt dust, keeping dried kills on the crests of the Heave between the Lip and the Isle. It holds the Main Lane and attacks from above, returning up a ridge before a party can follow.",
+        "tell": "Salt dust trickles down a face in still air just before she drops; break a hind leg to keep her from bounding back up the ridge."
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "From Above",
+          "moves": [
+            "salt-puma-ridge-drop",
+            "salt-puma-haunch-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "ground": null,
+          "behavior": "Lies on a ridge crest above the party, drops onto one fighter, and climbs back by the ridge face."
+        },
+        {
+          "below": 450,
+          "pattern": "Round the Ridge",
+          "moves": [
+            "salt-puma-line-ambush",
+            "salt-puma-ridge-return",
+            "salt-puma-haunch-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "ground": null,
+          "behavior": "Circles along the ridges and returns for whoever is last on the Main Lane."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Wall at the Back",
+        "moves": [
+          "salt-puma-false-wall-pass"
+        ]
+      },
+      "reward": "salt-puma-s-haunch-sinew",
+      "recommended_party": 8,
+      "recommended_level": 95
+    },
+    {
+      "card": "boss",
+      "id": "lip-condor",
+      "title": "The Lip Condor",
+      "floor": 88,
+      "room": "lip-condor-ledge",
+      "creature": {
+        "id": "lip-condor",
+        "name": "The Lip Condor",
+        "plural": "Lip Condors",
+        "floor": 88,
+        "zones": [
+          "lip-condor-ledge"
+        ],
+        "level": 95,
+        "role": "field-boss",
+        "body": "bird",
+        "bulk": 9000,
+        "attributes": {
+          "might": 19,
+          "agility": 8,
+          "endurance": 20,
+          "perception": 18,
+          "will": 18,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "lip-condor-beak",
+            "name": "hooked beak",
+            "type": "beak",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 2,
+            "penetration": 180
+          },
+          {
+            "id": "lip-condor-wings",
+            "name": "mantled wings",
+            "type": "wing",
+            "power": 7,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 40
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 2,
+          "fire": 0
+        },
+        "moves": [
+          "lip-condor-stoop",
+          "lip-condor-wing-clap",
+          "lip-condor-close-peck",
+          "lip-condor-mantled-step",
+          "lip-condor-beak-hammer",
+          "lip-condor-stair-sweep",
+          "lip-condor-crop-lunge",
+          "lip-condor-full-crop-fall",
+          "lip-condor-quill-rake"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 1000,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Drops from the ledge onto one fighter, climbing back on the wind; when walking the stair with its crop full it keeps its wings mantled and guards with them."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-wing",
+            "drop": "lip-condor-s-wing-quill",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 41000,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A condor with wings as wide as the Open Stair, roosting on the ledge above it and feeding on what the cold leaves and the Salt Puma abandons. On foot, it walks the steps with its crop full and its wings mantled.",
+        "tell": "A taut hide-sound comes from above before the stoop's shadow crosses the stair; once it walks, its mantled wings hold the guard that a broken wing loses.",
+        "verbs": [
+          "stooped",
+          "pecked",
+          "swept",
+          "raked"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Stoop",
+          "moves": [
+            "lip-condor-stoop",
+            "lip-condor-wing-clap",
+            "lip-condor-close-peck"
+          ],
+          "adds": null,
+          "status": null,
+          "ground": null,
+          "behavior": "Drops from the ledge onto a single fighter and climbs back on the wind, striking with its wing between stoops."
+        },
+        {
+          "below": 620,
+          "pattern": "On Foot",
+          "moves": [
+            "lip-condor-mantled-step",
+            "lip-condor-beak-hammer",
+            "lip-condor-stair-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "ground": null,
+          "behavior": "Walks the steps with its crop full and its wings mantled, keeping the guard as it pecks and sweeps the stair."
+        },
+        {
+          "below": 300,
+          "pattern": "The Open Stair",
+          "moves": [
+            "lip-condor-crop-lunge",
+            "lip-condor-quill-rake",
+            "lip-condor-beak-hammer"
+          ],
+          "adds": null,
+          "status": null,
+          "ground": null,
+          "behavior": "Keeps to the stair on foot and strikes close, leading with the crop and following with its hooked beak."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Full Crop",
+        "moves": [
+          "lip-condor-full-crop-fall"
+        ]
+      },
+      "reward": "lip-condor-quill-mantle",
+      "recommended_party": 18,
+      "recommended_level": 95
+    },
+    {
+      "card": "move",
+      "id": "salt-cat-shadowless-leap",
+      "name": "the shadowless leap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2600,
+      "accuracy": 3,
+      "startup": 28,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 15,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 50,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "salt-cat-seams-stop",
+          "looks_like": "the hairline seams stopping beside a ridge",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "salt-cat-no-shadow-at-noon",
+          "looks_like": "a pale shape crossing the crust without a shadow",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "leapt onto",
+        "struck down",
+        "landed"
+      ],
+      "description": "The Salt Cat crosses open crust at noon, when the sun leaves its shadow no wider than a foot, and lands on the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "salt-cat-ridge-rake",
+      "name": "the ridge rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1550,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 100,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "salt-cat-paw-turns",
+          "looks_like": "a pale paw turning at the ridge-foot",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "clawed",
+        "scratched"
+      ],
+      "description": "A short rake with the pale claws, struck while the cat is beside a ridge."
+    },
+    {
+      "card": "move",
+      "id": "vicuna-stud-ring-kick",
+      "name": "the backward ring kick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 1,
+      "startup": 24,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 240,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 55,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "vicuna-stud-rings",
+          "looks_like": "the stud trotting around the party",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "vicuna-stud-hooves-lift",
+          "looks_like": "the stud's hind hooves lifting behind him",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "kicked",
+        "drove back",
+        "stamped"
+      ],
+      "description": "The stud finishes his ring and strikes backward at the fighter following behind him."
+    },
+    {
+      "card": "move",
+      "id": "vicuna-stud-warning-charge",
+      "name": "the warning charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 13,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "vicuna-stud-stamps",
+          "looks_like": "the stud stamping once and lowering his chest",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stamped",
+        "charged",
+        "drove"
+      ],
+      "description": "A short charge and stamp when the herd is approached."
+    },
+    {
+      "card": "move",
+      "id": "salt-puma-ridge-drop",
+      "name": "the ridge drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 2,
+      "startup": 32,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 380,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "salt-puma-dust-trickle",
+          "looks_like": "salt dust trickling down a ridge face in still air",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "salt-puma-haunches-coil",
+          "looks_like": "the puma's haunches coiling at the crest",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped onto",
+        "struck down",
+        "bounded"
+      ],
+      "description": "The puma drops from the ridge crest onto a fighter on the crust."
+    },
+    {
+      "card": "move",
+      "id": "salt-puma-haunch-sweep",
+      "name": "the haunch sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 11,
+      "cooldown": 110,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "salt-puma-turns-on-ridge",
+          "looks_like": "the puma turning along the ridge line",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "raked",
+        "clawed"
+      ],
+      "description": "A low claw sweep across the line of fighters as the puma circles the ridge."
+    },
+    {
+      "card": "move",
+      "id": "salt-puma-line-ambush",
+      "name": "the line ambush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 1,
+      "startup": 20,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 13,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "salt-puma-crosses-the-line",
+          "looks_like": "the puma cutting across the Main Lane",
+          "specificity": 1
+        },
+        {
+          "at": 13,
+          "cue": "salt-puma-head-lowers",
+          "looks_like": "its head lowering toward the line",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drove through",
+        "scattered",
+        "rushed"
+      ],
+      "description": "The puma rushes across the Main Lane, scattering whoever stands in the gap."
+    },
+    {
+      "card": "move",
+      "id": "salt-puma-ridge-return",
+      "name": "the ridge return",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1800,
+      "accuracy": 3,
+      "startup": 16,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 140,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "salt-puma-salt-slides",
+          "looks_like": "salt sliding down the face behind the puma",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bounded back",
+        "raked",
+        "circled"
+      ],
+      "description": "The puma bounds back up the ridge face and strikes at the last fighter still on the lane."
+    },
+    {
+      "card": "move",
+      "id": "salt-puma-false-wall-pass",
+      "name": "the wall pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 2,
+      "startup": 32,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 380,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "salt-puma-dust-trickle",
+          "looks_like": "salt dust trickling down a ridge face in still air",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "salt-puma-wall-shadow",
+          "looks_like": "the puma's shadow crossing the wall behind the raid",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "salt-puma-ridge-drop",
+      "verbs": [
+        "came from behind",
+        "struck down",
+        "pounced"
+      ],
+      "description": "The false story says the wall blocks a cat from coming at a party's back; this blow comes over the top of the ridge instead."
+    },
+    {
+      "card": "move",
+      "id": "lip-condor-stoop",
+      "name": "the ledge stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 2,
+      "startup": 32,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 750
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lip-condor-hide-taut",
+          "looks_like": "a hide pulled taut above the Open Stair",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "lip-condor-wings-open",
+          "looks_like": "the broad wings opening over the ledge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped",
+        "cracked",
+        "climbed"
+      ],
+      "description": "The condor falls from its ledge onto a single fighter, then climbs back on the wind off the Isle's face."
+    },
+    {
+      "card": "move",
+      "id": "lip-condor-wing-clap",
+      "name": "the wing clap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1600,
+      "accuracy": 1,
+      "startup": 13,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 10,
+      "cooldown": 110,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lip-condor-feathers-flare",
+          "looks_like": "the feathers opening over the stair",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clapped",
+        "swept",
+        "buffeted"
+      ],
+      "description": "A beat of the condor's wings catches the fighters at the front of the stair."
+    },
+    {
+      "card": "move",
+      "id": "lip-condor-close-peck",
+      "name": "the close peck",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 11,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 9,
+      "cooldown": 100,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lip-condor-beak-turns",
+          "looks_like": "the hooked beak turning toward the nearest fighter",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pecked",
+        "pierced",
+        "jabbed"
+      ],
+      "description": "A quick jab of the hooked beak at a fighter within reach."
+    },
+    {
+      "card": "move",
+      "id": "lip-condor-mantled-step",
+      "name": "the mantled step",
+      "known_as": null,
+      "user": "natural",
+      "kind": "basic",
+      "channel": "blunt",
+      "damage": 1000,
+      "accuracy": 1,
+      "startup": 10,
+      "active": 2,
+      "recovery": 18,
+      "stamina": 7,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "stepped into",
+        "buffeted",
+        "drove"
+      ],
+      "description": "The condor takes one step down the stair, wings mantled, and drives its weight into the fighter ahead."
+    },
+    {
+      "card": "move",
+      "id": "lip-condor-beak-hammer",
+      "name": "the beak hammer",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 2,
+      "startup": 27,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 17,
+      "cooldown": 340,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lip-condor-beak-drawn-back",
+          "looks_like": "the beak drawing back under the mantle",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "lip-condor-beak-raised",
+          "looks_like": "the hooked beak lifted over a fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hammered",
+        "pierced",
+        "struck"
+      ],
+      "description": "A full downward blow of the hooked beak at a fighter on the steps."
+    },
+    {
+      "card": "move",
+      "id": "lip-condor-stair-sweep",
+      "name": "the stair sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1250,
+      "accuracy": 1,
+      "startup": 20,
+      "active": 2,
+      "recovery": 31,
+      "stamina": 13,
+      "cooldown": 250,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lip-condor-wings-set-wide",
+          "looks_like": "the wings spreading across the narrow stair",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "lip-condor-feathers-press-down",
+          "looks_like": "the great feathers pressing down over the steps",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "drove off",
+        "pushed"
+      ],
+      "description": "The condor sweeps both wings across the narrow stair and pushes the front rank back."
+    },
+    {
+      "card": "move",
+      "id": "lip-condor-crop-lunge",
+      "name": "the crop lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 1,
+      "startup": 28,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 17,
+      "cooldown": 330,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lip-condor-crop-swells",
+          "looks_like": "the full crop shifting beneath its mantle",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "lip-condor-crop-leads",
+          "looks_like": "the crop thrust out ahead of the beak",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lunged",
+        "struck",
+        "bore"
+      ],
+      "description": "The condor thrusts forward with its full crop and bears its weight into the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "lip-condor-full-crop-fall",
+      "name": "the full crop fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 2,
+      "startup": 32,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lip-condor-hide-taut",
+          "looks_like": "a hide pulled taut above the Open Stair",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "lip-condor-wings-open",
+          "looks_like": "the broad wings opening over the ledge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "lip-condor-stoop",
+      "verbs": [
+        "fell onto",
+        "struck down",
+        "fell"
+      ],
+      "description": "The old story says a fed condor cannot rise and must be baited below; this blow is a falling strike instead."
+    },
+    {
+      "card": "move",
+      "id": "lip-condor-quill-rake",
+      "name": "the quill rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 15,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 11,
+      "cooldown": 120,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lip-condor-wing-wrist-turns",
+          "looks_like": "the wing wrist turning against the stair",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "scratched",
+        "cut"
+      ],
+      "description": "A rake of the long outer quills across the steps."
+    },
+    {
+      "card": "armor",
+      "id": "lip-condor-quill-mantle",
+      "name": "Lip Condor Quill Mantle",
+      "floor": 88,
+      "rarity": "rare",
+      "slot": "cloak",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 10,
+        "fire": 0
+      },
+      "coverage": 810,
+      "encumbrance": 5,
+      "durability": 410,
+      "buy_price": null,
+      "sell_price": 510000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "lip-condor"
+        }
+      ],
+      "flavor": "The wrist quills of the Lip Condor laid over felt and stitched to a hide mantle, each shaft set to turn a blow away from the shoulders."
+    }
+  ]
+}

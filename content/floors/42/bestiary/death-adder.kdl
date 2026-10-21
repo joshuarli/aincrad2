@@ -1,0 +1,95 @@
+// Maintained by hand.
+// Death Adder. A short, thick, pale-banded snake that buries itself in the litter under the bitterbark with only the tip of its tail showing, twitching like a grub. It lies out on the Ridge after dusk, warm from the day, and Redwash buries a few of its people to it every year.
+
+world {
+    monster "Death Adder" {
+        level 48
+        col-min 87400
+        col-max 88600
+        drop "Death Adder Skin" chance=600 quantity=1
+        drop "Death Adder Fang" chance=240 quantity=1
+    }
+}
+
+battle {
+    status "drawn" tags="lure" {
+        duration 60
+        modifier stat="fleet" kind="permille" amount=-400 category="lure"
+        modifier stat="guard" kind="permille" amount=-200 category="lure"
+        modifier stat="evasion" kind="permille" amount=-150 category="lure"
+        bias "compel" "mobility"
+        control immunity=120
+    }
+
+    cue "death-adder-tail-tip-twitching"
+    cue "death-adder-litter-stirring"
+
+    // The tip of the tail twitches in the litter like a grub, and the nearest fighter finds himself bending to it.
+    ability "death-adder-grub-twitch" tags="melee heavy pointed natural" {
+        intent "control" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "apply-status" "drawn" ticks=72
+        telegraph at=0 cue="death-adder-tail-tip-twitching" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The snake comes up out of the litter in a single bent-necked strike at whoever has stooped to the tail.
+    ability "death-adder-bent-neck-strike" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=160
+            }
+        }
+        telegraph at=0 cue="death-adder-tail-tip-twitching" specificity=2
+        telegraph at=4 cue="death-adder-litter-stirring" specificity=3
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "death-adder-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "death-adder-grub-twitch"
+        grants "death-adder-bent-neck-strike"
+    }
+
+    equipment "death-adder-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // The tail twitches to bring the nearest fighter bending, and the strike comes at whoever bends. A party that watches the tail and does not stoop finds the snake lying in plain sight; a drawn fighter is slow and open for the strike.
+    species "death-adder" body="serpent" doctrine="lurk" bulk=120 tags="serpent ambusher" mirrors-monster="Death Adder" {
+        attribute "might" 9
+        attribute "agility" 16
+        attribute "endurance" 9
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "death-adder-fangs"
+        natural "death-adder-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "status" "drawn" "drawn on toward the bait"
+    term "cue" "death-adder-tail-tip-twitching" "the tip of a tail twitching in the litter like a grub"
+    term "cue" "death-adder-litter-stirring" "the litter stirring under the twitching tip"
+    term "ability" "death-adder-grub-twitch" "grub twitch"
+    term "ability" "death-adder-bent-neck-strike" "bent-neck strike"
+    term "equipment" "death-adder-fangs" "fangs"
+    term "species" "death-adder" "death adder" plural="death adders"
+}

@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Elm Bat. A bat of the hollow elms that hunts the lane at head height from the last rooks going in to the first dark. It passes, strikes, is gone and passes again, and no pass is the last.
+
+world {
+    monster "Elm Bat" {
+        level 12
+        col-min 19100
+        col-max 20000
+        drop "Bat Skin" chance=550 quantity=1
+    }
+}
+
+battle {
+    cue "elm-bat-dropping-to-head-height"
+    cue "elm-bat-wings-folding"
+    cue "elm-bat-banking-at-the-lane-end"
+
+    // It comes down the lane at the height of a face, touches the head with teeth and wing in passing, and is already past.
+    ability "elm-bat-head-pass" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=7 resolve=1 recovery=14
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=42
+            }
+        }
+        telegraph at=0 cue="elm-bat-dropping-to-head-height" specificity=2
+        telegraph at=4 cue="elm-bat-wings-folding" specificity=2
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    // At the end of the lane it banks on one wing and comes back along the line the other way, and the second pass takes the fighter who turned to look for the first.
+    ability "elm-bat-return-pass" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=24
+            }
+        }
+        telegraph at=0 cue="elm-bat-banking-at-the-lane-end" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "elm-bat-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=3 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "elm-bat-head-pass"
+        grants "elm-bat-return-pass"
+    }
+
+    equipment "elm-bat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Its hour is short, from the last rooks home to full dark. Every pass at the head leaves a fighter dazed, so keep the guard high and strike it on the return, when it banks at the end of the lane.
+    species "elm-bat" body="bat" doctrine="opportunist" bulk=150 tags="bat skirmisher" mirrors-monster="Elm Bat" {
+        attribute "might" 5
+        attribute "agility" 14
+        attribute "endurance" 5
+        attribute "perception" 14
+        attribute "experience" 12
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "elm-bat-fangs"
+        natural "elm-bat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "elm-bat-dropping-to-head-height" "a bat dropping to the height of a face"
+    term "cue" "elm-bat-wings-folding" "its wings folding for the pass"
+    term "cue" "elm-bat-banking-at-the-lane-end" "a bat banking on one wing at the end of the lane"
+    term "ability" "elm-bat-head-pass" "head pass"
+    term "ability" "elm-bat-return-pass" "return pass"
+    term "equipment" "elm-bat-fangs" "fangs"
+    term "species" "elm-bat" "elm bat" plural="elm bats"
+}

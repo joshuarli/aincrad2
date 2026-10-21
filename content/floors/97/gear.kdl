@@ -1,0 +1,147 @@
+// Imported from content cards.
+// The weapons and armor of floor 97: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A stone-headed mallet for dressing marble blocks.
+    item "Mason's Mallet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 740000
+        sell-price 246666
+    }
+
+    // An iron bar for levering and lifting a cut block from its bed.
+    item "Lifting Bar" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 765000
+        sell-price 255000
+    }
+
+    // A long steel point set on a haft for cutting a narrow mark in stone.
+    item "Long Point" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 790000
+        sell-price 263333
+    }
+
+    // A steel claw filed to catch and lift the edge of a cut block.
+    item "Stone Claw" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 835000
+        sell-price 278333
+    }
+
+    // A heavy hammer for working the Yard's marble blocks.
+    item "Stone Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 810000
+        sell-price 270000
+    }
+
+    // A quilted felt coat worn beneath the leather aprons used in the Yard.
+    item "Felt Arming Coat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 12
+        durability 400
+        buy-price 2600000
+        sell-price 866666
+    }
+
+    // A leather mask with narrow eye slits, worn against the Yard’s reflected glare.
+    item "Leather Slit-Mask" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 400
+        buy-price 2600000
+        sell-price 866666
+    }
+
+}
+
+battle {
+    equipment "mason-mallet" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Mason's Mallet" {
+        weapon family="mace" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=4
+    }
+
+    equipment "lifting-bar" slot="main-hand" integrity=360 encumbrance=9 tags="able-to-parry" mirrors-item="Lifting Bar" {
+        weapon family="staff" power=31 channel="blunt" penetration=100 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "long-point" slot="main-hand" integrity=360 encumbrance=8 tags="able-to-parry" mirrors-item="Long Point" {
+        weapon family="spear" power=31 channel="pierce" penetration=190 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "stone-claw" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Stone Claw" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "stone-hammer" slot="main-hand" integrity=360 encumbrance=10 tags="able-to-parry" mirrors-item="Stone Hammer" {
+        weapon family="hammer" power=31 channel="blunt" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "felt-arming-coat" slot="torso" integrity=400 encumbrance=4 mirrors-item="Felt Arming Coat" {
+        armor layer=1 {
+            covers "torso" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 4
+        }
+    }
+
+    equipment "leather-slit-mask" slot="head" integrity=400 encumbrance=2 mirrors-item="Leather Slit-Mask" {
+        armor layer=1 {
+            covers "head" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+}
+
+text {
+    term "equipment" "mason-mallet" "Mason's Mallet"
+    term "equipment" "lifting-bar" "Lifting Bar"
+    term "equipment" "long-point" "Long Point"
+    term "equipment" "stone-claw" "Stone Claw"
+    term "equipment" "stone-hammer" "Stone Hammer"
+    term "equipment" "felt-arming-coat" "Felt Arming Coat"
+    term "equipment" "leather-slit-mask" "Leather Slit-Mask"
+}

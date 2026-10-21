@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Skerry Gull. A grey-backed gull with a yellow bill and a red spot on it, that nests in a colony on the bare skerries of the First Lake and lives on spent salmon and other birds' eggs. There is no sea behind it and it has never seen one.
+
+world {
+    monster "Skerry Gull" {
+        level 24
+        col-min 31100
+        col-max 32200
+        drop "Skerry Feather" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "skerry-gull-skerry-lifting"
+    cue "skerry-gull-screaming-rising"
+    cue "skerry-gull-wings-wheeling"
+    cue "skerry-gull-ring-tightening"
+
+    // A dozen come down together, each a small blow, and the noise of the dozen is a roar that drowns the calls of the company and wears at nerve more than at flesh.
+    ability "skerry-gull-colony-comes-down" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="morale" amount=160
+            }
+        }
+        telegraph at=0 cue="skerry-gull-skerry-lifting" specificity=1
+        telegraph at=8 cue="skerry-gull-screaming-rising" specificity=2
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // The colony wheels low over the landing in a ring, shrieking, and no order carries from one fighter to the next through the din.
+    ability "skerry-gull-din-over-the-boat" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=32
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="focus" amount=160
+            }
+        }
+        telegraph at=0 cue="skerry-gull-wings-wheeling" specificity=1
+        telegraph at=10 cue="skerry-gull-ring-tightening" specificity=2
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    equipment "skerry-gull-bills" slot="jaws" natural=#true {
+        weapon family="gull-bills" power=2 channel="pierce" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "skerry-gull-colony-comes-down"
+        grants "skerry-gull-din-over-the-boat"
+    }
+
+    equipment "skerry-gull-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // The salt gulls of floor 18 do nothing to a whole man, and these do nothing unless he lands. Land a boat on the skerry and a dozen come down at once, each a small blow, and the din breaks a company's calls and wears the nerve more than the flesh: do not land among the nests.
+    species "skerry-gull" body="bird" doctrine="mob" bulk=150 tags="bird swarm" mirrors-monster="Skerry Gull" {
+        attribute "might" 5
+        attribute "agility" 13
+        attribute "endurance" 7
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "skerry-gull-bills"
+        natural "skerry-gull-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "skerry-gull-skerry-lifting" "the whole skerry lifting off its stones at once"
+    term "cue" "skerry-gull-screaming-rising" "the screaming rising to a roar"
+    term "cue" "skerry-gull-wings-wheeling" "the wings wheeling in a ring over the boat"
+    term "cue" "skerry-gull-ring-tightening" "the ring tightening down toward the heads"
+    term "ability" "skerry-gull-colony-comes-down" "colony comes down"
+    term "ability" "skerry-gull-din-over-the-boat" "din over the boat"
+    term "equipment" "skerry-gull-bills" "bills"
+    term "species" "skerry-gull" "skerry gull" plural="skerry gulls"
+}

@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Red Tear Ghee Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 101250
+        sell-price 25312
+    }
+
+    remedy "Red Tear Ghee Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Whey Aloe Posset" {
+        rarity "common"
+        kind "consumable"
+        buy-price 118400
+        sell-price 29600
+    }
+
+    remedy "Whey Aloe Posset" {
+        kind "slow-draught"
+        heals 5640
+    }
+
+    item "Pale Tear Steep" {
+        rarity "common"
+        kind "consumable"
+        buy-price 156300
+        sell-price 39075
+    }
+
+    remedy "Pale Tear Steep" {
+        kind "antidote"
+    }
+
+    item "Sorrel Windfall Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 133200
+        sell-price 33300
+    }
+
+    remedy "Sorrel Windfall Tonic" {
+        kind "tonic"
+    }
+
+    item "Pale Tear Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 107900
+        sell-price 26975
+    }
+
+    remedy "Pale Tear Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Baobab-Bark Throw Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 117500
+        sell-price 29375
+    }
+
+    remedy "Baobab-Bark Throw Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "red-tear-ghee-dressing" ability="bind-wound" mirrors-item="Red Tear Ghee Dressing"
+    item "whey-aloe-posset" ability="drink-slow-draught" mirrors-item="Whey Aloe Posset"
+    item "pale-tear-steep" ability="drink-antidote" mirrors-item="Pale Tear Steep"
+    item "sorrel-windfall-tonic" ability="drink-tonic" mirrors-item="Sorrel Windfall Tonic"
+    item "pale-tear-smoke-pot" ability="throw-smoke" mirrors-item="Pale Tear Smoke Pot"
+    item "baobab-bark-throw-net" ability="throw-net" mirrors-item="Baobab-Bark Throw Net"
+}

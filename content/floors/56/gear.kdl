@@ -1,0 +1,226 @@
+// Imported from content cards.
+// The weapons and armor of floor 56: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A birch pole with an iron shoe on its foot, the staff every shepherd carries to strike the moss ahead at each step, and that rings differently on thick crust and on thin; swung, it is a stout stick with a point of iron on it.
+    item "Iron-Shod Prod" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 98100
+        sell-price 32700
+    }
+
+    // A spear on a shaft of birch with a socketed head of iron from Hammerpond, lighter than the prod and carried in the hand that is not testing the ground.
+    item "Crook-Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 101400
+        sell-price 33800
+    }
+
+    // A narrow blade of Granzam steel, ground thin on both sides for the fleece of the ewes in spring and kept for nothing else until the day it is needed.
+    item "Shearing Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 104700
+        sell-price 34900
+    }
+
+    // A sling plaited of grey wool and tarred at the pouch, that sends a chip of the black stone of the flow across a crack to where a ewe will not go, and across a crack at a worm if the chip is big enough.
+    item "Shepherd's Sling" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sling"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 108000
+        sell-price 36000
+    }
+
+    // The short axe of a man who cuts turf for the roofs, its head thin and square and its haft of birch worn pale where the palm goes, that goes through the skin of the moss and the roots under it as through cloth.
+    item "Turf-Cutter's Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 111300
+        sell-price 37100
+    }
+
+    // A hook of iron on a birch handle for the creeping willow and the bramble that the ewes are fed on in the winter, heavy in the head and long enough to cut at a distance a man does not have to kneel to.
+    item "Bramble-Cutter's Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 368
+        buy-price 114600
+        sell-price 38200
+    }
+
+    // A hammer with a head cast of bar iron from Hammerpond and a haft of birch, heavy enough to move a slab lid on the vent, and the only thing in the town that is made to be swung down onto stone.
+    item "Slab Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 117900
+        sell-price 39300
+    }
+
+    // A prod of birch with its iron shoe set into a point of the Weaver's own leg, wound from the head to the grip in the pale silk of the tube, that rings once on the stone and carries the sense of the strand along it into the hand that holds it.
+    item "Strand-Wound Prod" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 220000
+    }
+
+    // A hood of felted grey wool under a cap of black glaze chips set in rows and held down with the Maker's own grit, that rings when it is struck and turns a blow that would have gone through felt.
+    item "Tube-Glaze Hood" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 130000
+    }
+
+    // Sleeves of felted grey wool quilted with hoar moss between the layers, thick enough to turn rain and a glancing edge, and laced at the wrist with a cord of the undyed fleece.
+    item "Moss-Quilted Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 18
+        durability 398
+        buy-price 333000
+        sell-price 111000
+    }
+
+    // Gaiters of sheepskin tanned in the bark of Crust Willow, worn wool inward from the knee to the ankle, that go over a boot on the cairn roads and turn the lash of a crack as well as hide can.
+    item "Sheepskin Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 402
+        buy-price 351000
+        sell-price 117000
+    }
+
+}
+
+battle {
+    equipment "iron-shod-prod" slot="main-hand" integrity=346 encumbrance=6 tags="able-to-parry" mirrors-item="Iron-Shod Prod" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "crook-spear" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Crook-Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "shearing-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Shearing Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "shepherds-sling" slot="main-hand" integrity=352 encumbrance=2 mirrors-item="Shepherd's Sling" {
+        weapon family="sling" power=30 channel="blunt" penetration=70 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "turf-cutters-axe" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Turf-Cutter's Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "bramble-cutters-hook" slot="main-hand" integrity=368 encumbrance=7 mirrors-item="Bramble-Cutter's Hook" {
+        weapon family="billhook" power=30 channel="slash" penetration=120 reach=0 hands=1 block=4
+    }
+
+    equipment "slab-hammer" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Slab Hammer" {
+        weapon family="hammer" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=7
+    }
+
+    equipment "strand-wound-prod" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Strand-Wound Prod" {
+        weapon family="staff" power=33 channel="pierce" penetration=260 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "tube-glaze-hood" slot="head" integrity=420 encumbrance=5 mirrors-item="Tube-Glaze Hood" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "moss-quilted-sleeves" slot="arms" integrity=398 encumbrance=4 mirrors-item="Moss-Quilted Sleeves" {
+        armor layer=1 {
+            covers "arm" 790
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 6
+        }
+    }
+
+    equipment "sheepskin-gaiters" slot="legs" integrity=402 encumbrance=5 mirrors-item="Sheepskin Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "iron-shod-prod" "Iron-Shod Prod"
+    term "equipment" "crook-spear" "Crook-Spear"
+    term "equipment" "shearing-knife" "Shearing Knife"
+    term "equipment" "shepherds-sling" "Shepherd's Sling"
+    term "equipment" "turf-cutters-axe" "Turf-Cutter's Axe"
+    term "equipment" "bramble-cutters-hook" "Bramble-Cutter's Hook"
+    term "equipment" "slab-hammer" "Slab Hammer"
+    term "equipment" "strand-wound-prod" "Strand-Wound Prod"
+    term "equipment" "tube-glaze-hood" "Tube-Glaze Hood"
+    term "equipment" "moss-quilted-sleeves" "Moss-Quilted Sleeves"
+    term "equipment" "sheepskin-gaiters" "Sheepskin Gaiters"
+}

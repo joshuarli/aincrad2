@@ -1,0 +1,252 @@
+pack "world"
+
+item "Sinter Horsetail" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Spring Horsetail" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Rim Pine Nut" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Rim Bilberry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Sinter Horsetail" {
+    group "greens"
+    from how="forage" id="The Green Runs"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+ingredient "Spring Horsetail" {
+    group "greens"
+    from how="forage" id="The Green Runs"
+}
+
+ingredient "Rim Pine Nut" {
+    group "grain"
+    from how="forage" id="The Cold Ring"
+}
+
+ingredient "Rim Bilberry" {
+    group "fruit"
+    from how="forage" id="The Cold Ring"
+}
+
+find "Sinter Horsetail" {
+    location "The Green Runs"
+    hours 6 18
+    rule "fills-more" amount=2
+    look-alike "Spring Horsetail" cooked-as="Spring Horsetail Pot" difficulty=560 chance=350 harm="violent-sickness" trained="Sinter Horsetail comes up in the warm banks in spring as a pale shoot with a tight scaled sheath at each joint; Spring Horsetail is the same shoot from the cold seeps among them, a shade greyer, bitter where a corner is chewed."
+}
+
+find "Rim Pine Nut" {
+    location "The Cold Ring"
+    hours 8 17
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+find "Rim Bilberry" {
+    location "The Cold Ring"
+    hours 8 17
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+item "Pine Nut Mash" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pine Nut Mash" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Pine Nut Mash" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "pine-nut-mash" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pine Nut Mash" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rim Pine Nut" 3
+    servings 2
+}
+
+item "Bilberry Cakes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Bilberry Cakes" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Bilberry Cakes" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "bilberry-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bilberry Cakes" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rim Bilberry" 3
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Horsetail Shoot Pot" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Horsetail Shoot Pot" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Horsetail Shoot Pot" {
+    rule "fills-more" amount=2
+}
+
+recipe "horsetail-shoot-pot" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Horsetail Shoot Pot" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Sinter Horsetail" 2
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+item "Spring Horsetail Pot" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Spring Horsetail Pot" {
+    savour "greens"
+    price 18
+}
+
+recipe "spring-horsetail-pot" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Spring Horsetail Pot" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Spring Horsetail" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+creature-taste "Steam Bear" {
+    loves "Terrace Rudd" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A bear on the edge of a pool will stop for a rudd laid out on the sinter and eat it where it lies. Vinegar on a cloth in the steam turns it back to the water."
+}
+
+creature-taste "Lean Bear" {
+    loves "Venison" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A starved bear drops what it is tearing for a joint of roe thrown down in the snow, and takes it away. Pepper on the wind makes it swing its head and go."
+}
+
+creature-taste "Rut Bull" {
+    loves "Salt" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A bull in the rut will stop on the Way for salt laid on a flat stone and lick the stone clean. Vinegar poured across the track sends him round it."
+}
+
+creature-taste "Basin Hind" {
+    loves "Bath Radish" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A hind forgets the bull she stands beside for a radish held out in the hand. Pepper on the air makes her break off along the bank."
+}
+
+creature-taste "Steam Adder" {
+    loves "Pool Pupfish" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "An adder that has struck at nothing will lift its head from the run for a pupfish dropped by the bank and take it down. Vinegar splashed on the stones drives it to the far end of the channel."
+}
+
+creature-taste "Pool Coil" {
+    loves "Cut Dace" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A coil lying in a pool will come to the surface for a dace thrown to it and be busy with the fish. Pepper dusted on the water makes it sink and move off."
+}
+
+creature-taste "Basin Snapper" {
+    loves "Spill Char" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A snapper under a ledge will take a char dangled on a line before it takes anything else. Vinegar poured on the ledge makes it back out into the pool."
+}
+
+creature-taste "Sinter Crab" {
+    loves "Dye Tench" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A crab on the terrace will stop for a dead tench set in the film and pick at it. Pepper blown across the lip sends it down into the next pool."
+}
+
+creature-taste "Spring Newt" {
+    loves "Mat Larva Bait" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A newt turns from a party to a handful of larvae spilled on the mat and goes after them. Vinegar on the edge of the pool makes it slide into the water."
+}
+
+creature-taste "Mat Frog" {
+    loves "Mat Larva Bait" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A frog will stay where it sits for larvae thrown across the mat and eat them off it. Pepper on the pool's rim sends it leaping out of the steam."
+}
+
+creature-taste "Mud Pot" {
+    loves "Field Hare" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A pot will lob nothing at a hare dropped on its rim, and sinks to take it in. Vinegar poured at the edge of the mud makes it draw under and stay there."
+}
+
+gift-rule "Rim Bilberry" {
+    welcome "longing" 0
+}
+
+gift-rule "Rim Pine Nut" {
+    welcome "curiosity" 0
+}

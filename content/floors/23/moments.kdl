@@ -1,0 +1,334 @@
+pack "world"
+
+moment "The ring in the spray" {
+    title "The ring in the spray"
+    describe "At first light the mist thrown up by the fall closes into a ring below the rail, and the watcher's shadow sits in the middle of it, crowned with light. A step sideways takes the ring along, and the person at the next post is looking at one of their own."
+    location "The Lip"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 9
+    days 0 65535
+    notice 450
+}
+
+moment "Reed down the fall" {
+    title "Reed down the fall"
+    describe "Yellow stems squared at both ends, an arm long, come down the fall in bundles still tied, turn in the plunge basin and slide out into the green water of the gorge. Nothing on the floor grows reed, and the bundles come from a country the watcher has not seen."
+    location "The Head"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 16
+    days 14 65535
+    notice 450
+    keepsake "Rack-reed stem"
+}
+
+item "Rack-reed stem" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Scales in the spray" {
+    title "Scales in the spray"
+    describe "Silver flecks hang in the mist the fall throws up and lie along the rail and the leaves of the last cedar, fish scales by the hundred, round and flat. They go over the rim in every spray, and a few come to rest on a sleeve."
+    location "The Lip"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 16
+    days 28 65535
+    notice 450
+    weather "clear"
+    keepsake "Scale from the spray"
+}
+
+item "Scale from the spray" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The blade of sun" {
+    title "The blade of sun"
+    describe "In the side light of the sun-blade the six fish cut in the top of the sill show their fins, five clear and the first worn to a smooth oval with an eye left in it. In a joint of the sill, under a finger of running water, a rosette of blue-green leaves lies flat on the stone with one white flower the size of a thumbnail open on it."
+    location "Holdweir"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 42 65535
+    notice 450
+    weather "clear"
+    keepsake "Sill rosette"
+}
+
+item "Sill rosette" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A note comes out of the roar" {
+    title "A note comes out of the roar"
+    describe "A keeper mending a net on the street stops with the needle raised and turns his head a quarter-turn upstream, as a man turns who has heard his name. Nothing in the roar has changed that a stranger could tell; it is one weir's note, picked out by the one who knows it."
+    location "Holdweir"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 5 9
+    days 35 65535
+    notice 350
+}
+
+moment "A lamp at each end" {
+    title "A lamp at each end"
+    describe "When the keepers come off the weir tops at dusk a lamp is lit on a post at each end of the Third Weir, and the two lamps say to each other across the roar what the hands said all day, one covering and uncovering in the dark and the other answering."
+    location "Holdweir"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 18 22
+    days 0 65535
+    notice 350
+}
+
+moment "A rope on the wet face" {
+    title "A rope on the wet face"
+    describe "Down the slick wall of the sill hangs a grey rope with no end in the water or on the top, and as a lamp goes past it sways toward the light, slowly, as a rope sways in a draught that is not there."
+    location "Cracked Helve"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 21 23
+    days 21 65535
+    notice 350
+}
+
+moment "The roar turned aside" {
+    title "The roar turned aside"
+    describe "For the length of a few paces in the slot the roar is gone, turned off by a bend in the wall and a single cedar, and a voice carries as it does in a house. The one who speaks first is startled by the sound of it."
+    location "Firstword"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 19
+    days 0 65535
+    notice 350
+}
+
+moment "Otters two by two" {
+    title "Otters two by two"
+    describe "At dusk the creel otters go along the creels on the sill stones two by two, one a body's length behind the other, and stop at each as a buyer stops at a stall. The first bites and rolls into the race, and the second is already at the next creel."
+    location "Cracked Helve"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 20
+    days 7 65535
+    notice 350
+}
+
+moment "Hands across the weir" {
+    title "Hands across the weir"
+    describe "Two keepers on the tops of two weirs a long cast apart talk without a sound, the hands flying and the faces still, and one laughs. Every child on the street learns the sign before words, and a small one on the bank answers a keeper with both hands."
+    location "Holdweir"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 18
+    days 14 65535
+    notice 350
+}
+
+moment "Chub at the piles" {
+    title "Chub at the piles"
+    describe "The chub rise under the back doors of the street to what the houses drop through their floors, nosing at the piles in a slow ring, and one takes a crust with a sound like a kiss. The suckers graze the silt below them with their mouths turned down."
+    location "Holdweir"
+    occasion "fish"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 16
+    days 21 65535
+    notice 350
+}
+
+moment "The dipper under the white water" {
+    title "The dipper under the white water"
+    describe "A small grey bird walks into the white water at the foot of the sill and goes under, and walks along the race floor against the current with its wings half open, and comes out on a stone with a nymph in its bill and bobs. It nests behind the spray."
+    location "Cracked Helve"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 16
+    days 35 65535
+    notice 350
+}
+
+moment "Run berries on the cane" {
+    title "Run berries on the cane"
+    describe "Along the slot edges the cane is thick with orange berries, soft and swollen with juice, and the bears have been standing in it: the cane is bent as high as a bear's chest and the berries are gone from there to the ground."
+    location "The Lip"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 16
+    days 56 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Caps under the spruce" {
+    title "Caps under the spruce"
+    describe "After rain the cinnamon caps push up through the needles under the spruce, smooth and brown, and beside them in the same needles a cap with a thin ring of veil on the stem that a child has been taught to leave. A stick stands in the ground by a good patch."
+    location "The Head"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 7 14
+    days 70 65535
+    notice 350
+    weather "rain"
+}
+
+moment "Camas in blue sheets" {
+    title "Camas in blue sheets"
+    describe "On the balds above the hammer roof the camas lies in blue sheets that run to the edge of the soil and stop at the rock, and here and there a clump with a cream flower stands among it with nothing to tell it by but the colour."
+    location "Cracked Helve"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 16
+    days 21 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Split fish at dusk" {
+    title "Split fish at dusk"
+    describe "The street's racks are hung at dusk with split salmon, red-fleshed and shining, each cut down the backbone and opened like a book, and the alder smoke comes up from the smokehouses behind them and lies along the street in a flat layer a man's height from the ground."
+    location "Holdweir"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 28 65535
+    notice 350
+}
+
+moment "The hot stone in the trough" {
+    title "The hot stone in the trough"
+    describe "A hammerman drops a hot stone into the quench trough and waits for the water to stop spitting before he takes the blade from the bloom, because gorge water will crack a poor blade, and the stone is the difference."
+    location "Cracked Helve"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 14 65535
+    notice 350
+    keepsake "Spent hammer scale"
+}
+
+item "Spent hammer scale" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Reed raked off the screen" {
+    title "Reed raked off the screen"
+    describe "In the morning a keeper stands at the top of a weir's race and rakes the yellow reed that has caught on the screen into a heap on the bank, and a woman carries it by the armful to the racks. Where it falls short the keepers buy cut reed and mats from the floor above."
+    location "Holdweir"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 9
+    days 28 65535
+    notice 350
+}
+
+moment "Notches on the counting board" {
+    title "Notches on the counting board"
+    describe "The counting board of the Tenth Fish has a notch cut in its edge for every tenth of every weir's catch, and the oldest are worn into one groove that the thumb of a man counting finds without looking."
+    location "Holdweir"
+    occasion "evening"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 17 21
+    days 49 65535
+    notice 350
+    keepsake "Counting groove"
+}
+
+item "Counting groove" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Screens on ropes" {
+    title "Screens on ropes"
+    describe "A screen is hung at the head of a weir's race from a rope run through a block, so that one keeper can haul it clear in the dark, and the rope is new and the iron pins it hangs from are old. Every screen on the floor hangs from a rope."
+    location "Holdweir"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 17
+    days 7 65535
+    notice 350
+}
+
+moment "Bones laid head to the current" {
+    title "Bones laid head to the current"
+    describe "In the race below the sill a whole set of salmon bones lies on the cobble with the skull to the current, picked clean and set straight, laid by someone who did not hurry. Holdweir says that is what keeps the run coming."
+    location "Holdweir"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 0 65535
+    notice 450
+}
+
+moment "A fish on the Tenth Stone" {
+    title "A fish on the Tenth Stone"
+    describe "On the waist-high slab at the water's edge lies the wet print of a hand with webbing to the first knuckle, drying from the edges inward, and nobody is near. The water at the foot of the stone is flat and clear to the gravel."
+    location "Lastfish"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 18
+    days 35 65535
+    notice 350
+}
+
+moment "The lamp and the gaff" {
+    title "The lamp and the gaff"
+    describe "A keeper's door at the Head has a lamp on its post and a gaff leaning on the frame, and the keeper sleeps between them with the roar covering every step and every wing, so that nothing is heard coming and the lamp is the only thing that will say."
+    location "Lastfish"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 20 23
+    days 14 65535
+    notice 350
+}
+
+moment "The man on the far bank" {
+    title "The man on the far bank"
+    describe "On the far bank of the Pool a grey-green man stands at the water's edge facing this bank, his arms hanging and his hands open, and does not move for as long as the watcher stays. The keeper fishing the margin does not look up from his line."
+    location "The Pool"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 18
+    days 42 65535
+    notice 350
+}

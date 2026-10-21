@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Hive Stand Loft" {
+    location "Brightwax"
+    rung "let-room"
+    rent-weekly 70300
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft over the hive stands at the back of the street, floored in cane laid a finger apart, so that the smell of cut comb rising from the baskets underneath is the first thing the lodger knows in the morning and the bears that come to the stands at night are the last."
+    drawback "The bears come to the stands after dark, and the lodger learns to sleep through a muzzle at the wall below his head."
+}
+
+dwelling "The Thimble Hall Gallery" {
+    location "Brightwax"
+    rung "let-room"
+    rent-weekly 94800
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A cane-walled gallery over the dipping vat at Thimble Hall, with a window on the street and the Rope Platform at its foot, where the wax in the vat is kept warm all day and the lodger sleeps in the smell of it."
+    drawback "The vat is fired before light, and the Hall's weighing begins under the floor as soon as the sellers come."
+}
+
+dwelling "The Chandler's Row House" {
+    location "Brightwax"
+    rung "lease"
+    rent-weekly 477400
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A house of grey Tumble stone in the chandlers' row, roofed in slabs jointed with wax, with a hearth under a slab hood for the melting pot, a rack under the beams where the dipped tapers are hung to set, and a bench along the street wall where the wicks are cut."
+    drawback "The melting pot stands on the hearth from the first light, and the whole house smells of hot wax, in the bedding as in the bread."
+}
+
+dwelling "The Platform Warden's Hall" {
+    location "Brightwax"
+    rung "deed"
+    price 42590000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The warden's hall at the head of the street, with its seaward gallery out over the lip beside the Rope Platform, a cellar cut in the cliff-top rock for the casks of mead, a kitchen under a slab hood, a bench in the window where the tally of the pots is kept, and a notch in the sill for every Descent the warden has counted."
+    drawback "The Platform hums under the feet in the afternoon, and the house is woken on the morning of the Descent by the call of the first name down the face."
+}
+
+dwelling "The Cane Hut by the Ninth Hearth" {
+    location "Smokewatch"
+    rung "let-room"
+    rent-weekly 60400
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A cane hut set back of the ninth fire pit along the Reach, with a bed of cane laid on stones and a slit that looks along the line of the hearths to Brightwax, where the household of the pit keeps the lodger as a second watcher."
+    drawback "The pit is kept smoking in the hornet weeks, and the lodger is woken at every change of the watch."
+}
+
+dwelling "The Hearth-Keeper's House" {
+    location "Smokewatch"
+    rung "lease"
+    rent-weekly 406500
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house of a keeper of the fires on the Tumble, a hut of cane on a footing of fallen stone, with a stone-lined pit in the middle of the floor, a cellar cut into the rubble for the bundles of smokewort and the mead, and a bench by the door where the bundles are tied."
+    drawback "The pit is never let out in the hornet weeks, and the smoke never leaves the roof."
+}

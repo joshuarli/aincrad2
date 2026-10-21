@@ -1,0 +1,858 @@
+world {
+    material "Mossed Frog Skin" {
+        stock "hide"
+        worth 80
+    }
+
+    material "Cup Frog Skin" {
+        stock "hide"
+        worth 82
+    }
+
+    material "Glass Frog Skin" {
+        stock "hide"
+        worth 84
+    }
+
+    material "Cloud Bat Wing" {
+        stock "fibre"
+        worth 86
+    }
+
+    material "Veil Moth Scale" {
+        stock "fibre"
+        worth 88
+    }
+
+    material "Dew Spider Thread" {
+        stock "fibre"
+        worth 90
+    }
+
+    material "Cushion Spider Silk" {
+        stock "fibre"
+        worth 92
+    }
+
+    material "Mossback Pelt" {
+        stock "hide"
+        worth 94
+    }
+
+    material "Ridge Cat Pelt" {
+        stock "hide"
+        worth 96
+    }
+
+    material "Walker Hump Moss" {
+        stock "fibre"
+        worth 98
+    }
+
+    material "Step Leech Skin" {
+        stock "hide"
+        worth 100
+    }
+
+    material "Clay Centipede Shell" {
+        stock "bone"
+        worth 102
+    }
+
+    material "Cup Frog Gland" {
+        stock "bone"
+        worth 148
+    }
+
+    material "Roost Bat Fang" {
+        stock "bone"
+        worth 162
+    }
+
+    material "Dew Spider Fang" {
+        stock "bone"
+        worth 176
+    }
+
+    material "Mossback Claw" {
+        stock "bone"
+        worth 190
+    }
+
+    material "Ridge Cat Fang" {
+        stock "bone"
+        worth 204
+    }
+
+    material "Walker Knuckle" {
+        stock "bone"
+        worth 218
+    }
+
+    material "Clay Centipede Jaw" {
+        stock "bone"
+        worth 232
+    }
+
+    item "Cane Shoot Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Knocking Cane" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Peeled-Bark Sling" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "sling"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pod Knife" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "knife"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Cane-Splitting Hatchet" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Strand-Strung Bow" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "bow"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Plate-Faced Post Maul" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Moss-Felt Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Dusk Veil Hood" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Moss-Felt Mitts" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Resin-Waxed Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Cut-Pelt Coat" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hump-Padded Sleeves" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 28
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bat-Wing Veil Hood" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 28
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Old Mossback's Cut Pelt" {
+        from how="boss-part" id="Old Mossback"
+        harvest part="right-foreleg" state="broken"
+        chance 1000
+    }
+
+    key "Ulmeth's Forewing Plate" {
+        from how="boss-part" id="Ulmeth The Veil Moth"
+        harvest part="left-wing" state="broken"
+        chance 1000
+    }
+
+    item "Pack Walker's Turned Hump" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Pack Walker's Turned Hump" {
+        from how="drop" id="Pack Walker"
+        harvest part="torso" state="broken"
+        chance 300
+    }
+
+    item "Dew Spider's Beaded Strand" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Dew Spider's Beaded Strand" {
+        from how="drop" id="Dew Spider"
+        harvest part="spinnerets" state="broken"
+        chance 300
+    }
+
+    item "Cloud Bat's Roost Wing" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Cloud Bat's Roost Wing" {
+        from how="drop" id="Cloud Bat"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    item "Post Catfish Barbel" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Post Catfish Barbel" {
+        from how="fish" id="The Gorge"
+        chance 1000
+    }
+
+    item "Snow Pupfish Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Snow Pupfish Scale" {
+        from how="fish" id="The Ridge Tarn"
+        chance 1000
+    }
+
+    item "Hollow Cane Stave" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Hollow Cane Stave" {
+        from how="chest" id="redpeel-chamber-hollow-root-cache"
+        chance 1000
+    }
+
+    item "Fitted Redpeel Slab" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Fitted Redpeel Slab" {
+        from how="chest" id="cup-gallery-dry-slab-box"
+        chance 1000
+    }
+
+    item "Ridge Count Knot" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Ridge Count Knot" {
+        from how="quest" id="knots-for-the-count-cord"
+        chance 1000
+    }
+
+    item "Cane Slab Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Cane Slab Table" {
+        kind "table"
+        comfort 2
+    }
+
+    item "Hooded Bark Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Hooded Bark Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    item "Knock Post Board" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Knock Post Board" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    item "Knot Cord Board" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Knot Cord Board" {
+        kind "shelf"
+        comfort 2
+    }
+
+    item "Trout Line Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Trout Line Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    item "Gorge-Line Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Gorge-Line Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Post Catfish"
+        opens "The Snow Pupfish"
+    }
+
+    item "Post-Whisker Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+    remedy "Post-Whisker Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "shape-redpeel-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "bone" 189
+        part "fittings" 1
+        in-book "The Hafter's Rule"
+    }
+
+    recipe "fit-hafter-steel-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Hooks and Wedges"
+    }
+
+    recipe "make-cane-shoot-spear" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Cane Shoot Spear" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "The Hafter's Rule"
+    }
+
+    recipe "make-knocking-cane" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Knocking Cane" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "The Hafter's Rule"
+    }
+
+    recipe "make-peeled-bark-sling" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Peeled-Bark Sling" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 614
+        fuel "hide" 214
+        part "fittings" 1
+        in-book "The Hafter's Rule"
+    }
+
+    recipe "make-pod-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Pod Knife" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 614
+        fuel "fibre" 214
+        part "grip" 1
+        in-book "The Hafter's Rule"
+    }
+
+    recipe "make-cane-splitting-hatchet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Cane-Splitting Hatchet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Hooks and Wedges"
+    }
+
+    recipe "make-moss-felt-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Moss-Felt Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Bark Cloth and Felt"
+    }
+
+    recipe "make-dusk-veil-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Dusk Veil Hood" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Bark Cloth and Felt"
+    }
+
+    recipe "make-moss-felt-mitts" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Moss-Felt Mitts" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Bark Cloth and Felt"
+    }
+
+    recipe "make-resin-waxed-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Resin-Waxed Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Bark Cloth and Felt"
+    }
+
+    recipe "make-cane-slab-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Cane Slab Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "The Hafter's Rule"
+    }
+
+    recipe "make-hooded-bark-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Hooded Bark Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 823
+        fuel "metal" 118
+        part "fittings" 1
+        in-book "Hooks and Wedges"
+    }
+
+    recipe "make-trout-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Trout Line Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "The Hafter's Rule"
+    }
+
+    recipe "make-cut-pelt-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Cut-Pelt Coat" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Old Mossback's Cut Pelt" 1
+        in-book "The Pelt and the Hump"
+    }
+
+    recipe "make-hump-padded-sleeves" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Hump-Padded Sleeves" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 1411
+        fuel "hide" 353
+        part "fittings" 1
+        key "Pack Walker's Turned Hump" 1
+        in-book "The Pelt and the Hump"
+    }
+
+    recipe "make-bat-wing-veil-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Bat-Wing Veil Hood" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 1411
+        fuel "bone" 353
+        part "fittings" 1
+        key "Cloud Bat's Roost Wing" 1
+        in-book "The Pelt and the Hump"
+    }
+
+    recipe "make-strand-strung-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Strand-Strung Bow" qty=1
+        difficulty 840
+        minutes 270
+        fuel "bone" 992
+        fuel "fibre" 215
+        part "haft" 1
+        part "grip" 1
+        key "Dew Spider's Beaded Strand" 1
+        in-book "The Beaded Strand"
+    }
+
+    recipe "make-gorge-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Gorge-Line Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "bone" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Hollow Cane Stave" 1
+        in-book "The Hollow Cane Rod"
+    }
+
+    recipe "make-knock-post-board" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Knock Post Board" qty=1
+        difficulty 840
+        minutes 270
+        fuel "bone" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Fitted Redpeel Slab" 1
+        in-book "The Hollow Cane Rod"
+    }
+
+    recipe "make-knot-cord-board" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Knot Cord Board" qty=1
+        difficulty 840
+        minutes 270
+        fuel "bone" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Ridge Count Knot" 1
+        in-book "The Hollow Cane Rod"
+    }
+
+    recipe "make-post-whisker-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Post-Whisker Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Post Catfish Barbel" 1
+        ingredient "Pod Pulp" 2
+        ingredient-of "greens" 3
+        in-book "Roast and Cherry"
+    }
+
+    recipe "make-plate-faced-post-maul" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Plate-Faced Post Maul" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Ulmeth's Forewing Plate" 1
+        key "Snow Pupfish Scale" 1
+        in-book "The Plate-Faced Maul"
+    }
+}
+
+battle {
+    equipment "cane-shoot-spear" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Cane Shoot Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "knocking-cane" slot="main-hand" integrity=352 encumbrance=6 tags="able-to-parry" mirrors-item="Knocking Cane" {
+        weapon family="staff" power=31 channel="blunt" penetration=40 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "peeled-bark-sling" slot="main-hand" integrity=372 encumbrance=3 tags="able-to-parry" mirrors-item="Peeled-Bark Sling" {
+        weapon family="sling" power=30 channel="blunt" penetration=60 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "pod-knife" slot="main-hand" integrity=372 encumbrance=2 tags="able-to-parry" mirrors-item="Pod Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "cane-splitting-hatchet" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Cane-Splitting Hatchet" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "strand-strung-bow" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Strand-Strung Bow" {
+        weapon family="bow" power=34 channel="pierce" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "plate-faced-post-maul" slot="main-hand" integrity=380 encumbrance=9 tags="able-to-parry" mirrors-item="Plate-Faced Post Maul" {
+        weapon family="hammer" power=37 channel="blunt" penetration=200 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "moss-felt-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Moss-Felt Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "dusk-veil-hood" slot="head" integrity=380 encumbrance=3 mirrors-item="Dusk Veil Hood" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "moss-felt-mitts" slot="arms" integrity=410 encumbrance=4 mirrors-item="Moss-Felt Mitts" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "resin-waxed-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Resin-Waxed Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+    equipment "cut-pelt-coat" slot="torso" integrity=440 encumbrance=8 mirrors-item="Cut-Pelt Coat" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+    equipment "hump-padded-sleeves" slot="arms" integrity=410 encumbrance=5 mirrors-item="Hump-Padded Sleeves" {
+        armor layer=2 {
+            covers "arm" 840
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 2
+        }
+    }
+    equipment "bat-wing-veil-hood" slot="head" integrity=410 encumbrance=4 mirrors-item="Bat-Wing Veil Hood" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 2
+        }
+    }
+}
+
+text {
+    term "equipment" "cane-shoot-spear" "Cane Shoot Spear"
+    term "equipment" "knocking-cane" "Knocking Cane"
+    term "equipment" "peeled-bark-sling" "Peeled-Bark Sling"
+    term "equipment" "pod-knife" "Pod Knife"
+    term "equipment" "cane-splitting-hatchet" "Cane-Splitting Hatchet"
+    term "equipment" "strand-strung-bow" "Strand-Strung Bow"
+    term "equipment" "plate-faced-post-maul" "Plate-Faced Post Maul"
+    term "equipment" "moss-felt-jerkin" "Moss-Felt Jerkin"
+    term "equipment" "dusk-veil-hood" "Dusk Veil Hood"
+    term "equipment" "moss-felt-mitts" "Moss-Felt Mitts"
+    term "equipment" "resin-waxed-cap" "Resin-Waxed Cap"
+    term "equipment" "cut-pelt-coat" "Cut-Pelt Coat"
+    term "equipment" "hump-padded-sleeves" "Hump-Padded Sleeves"
+    term "equipment" "bat-wing-veil-hood" "Bat-Wing Veil Hood"
+}

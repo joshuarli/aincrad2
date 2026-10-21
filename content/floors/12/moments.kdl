@@ -1,0 +1,345 @@
+pack "world"
+
+moment "Pink through and notched" {
+    title "Pink through and notched"
+    describe "A petal lies on the bare earth of the slip among the hawthorn leaves, pink through to the heart and notched at the tip. No tree on the floor bears one, and another comes over the lip on the wind as the light grows."
+    location "Corbet's Gap"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 10
+    days 0 65535
+    notice 450
+    keepsake "Almond petal"
+}
+
+item "Almond petal" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A rook in the open" {
+    title "A rook in the open"
+    describe "On the root-hung lip a rook stands on bare earth with its back to the drop, black, grey-faced and as big as a hen. In the lanes nobody has ever seen one; here it turns its head, looks, and goes on picking at what the slip has laid open."
+    location "Corbet's Gap"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 9
+    days 14 65535
+    notice 450
+    weather "clear"
+}
+
+moment "A net of hedge-tops" {
+    title "A net of hedge-tops"
+    describe "Standing on the slip, a person sees the whole floor at once, which no lane person has done at home: hedge-tops and elm lines packed to the edge of the dark, no lane in any of it, and one smoke standing up out of the Cross. Away along the rim the Fall hangs from the roof's edge like a dropped thread."
+    location "Corbet's Gap"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 12
+    days 28 65535
+    notice 450
+    weather "clear"
+}
+
+moment "A flower in the rut" {
+    title "A flower in the rut"
+    describe "In a cart rut worn into the sandstone of the lane, in the water the rut holds, one flower the colour of cider stands nodding on a stalk as fine as a hair, no bigger than a pea. Crushed between two fingers it smells of apples."
+    location "Leat Lane"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 15
+    days 42 65535
+    notice 450
+    temperament "curiosity" at=350
+    keepsake "Amber rut flower"
+}
+
+item "Amber rut flower" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The roost goes quiet" {
+    title "The roost goes quiet"
+    describe "After dark the rookery sinks to a muttering that never quite stops, and under the elm line the lane lies black and cool, with the whole floor going down to it in one low voice."
+    location "Corbet's Gap"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 19 23
+    days 0 65535
+    notice 350
+}
+
+moment "A bar of light down the lane" {
+    title "A bar of light down the lane"
+    describe "The light comes in level for a quarter of an hour and fills the lane from end to end with a bar of gold, laid down the brown of the stream. Every leaf on the bank has a bright edge, and then the bar is gone."
+    location "Leat Lane"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 19
+    days 21 65535
+    notice 350
+    weather "clear"
+}
+
+moment "A room with a green wall" {
+    title "A room with a green wall"
+    describe "In the middle of a close the hedge stands twice a man's height all round and the sky is a lid. The tussock is warm, the sows lie in the banks, and nothing moves but the head of a thistle."
+    location "Hayward's Closes"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 11 14
+    days 35 65535
+    notice 350
+}
+
+moment "The black pool" {
+    title "The black pool"
+    describe "At the low end of the lane the stream stands in a pool as black as slate. A leaf comes down on it and the rings go out and out without reaching an edge."
+    location "The Blind Lane"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 17
+    days 49 65535
+    notice 350
+}
+
+moment "A hob in the lane" {
+    title "A hob in the lane"
+    describe "A small grey figure sits in the middle of the lane with a billhook across its knees, sulking. It has been drawn out of its bank and does not look up, and every child who passes it walks round with elaborate care."
+    location "Leat Lane"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 16
+    days 21 65535
+    notice 350
+}
+
+moment "Eels over the paving" {
+    title "Eels over the paving"
+    describe "On a wet night the eels come up out of the Leat and across the paving at the foot of the Cross steps, black and shining in the shuttered lantern-light, and the children are out with their sleeves rolled to take them by hand off the ledges."
+    location "Sedley's Cross"
+    occasion "fish"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 19 23
+    days 14 65535
+    notice 350
+    weather "rain"
+}
+
+moment "The first must" {
+    title "The first must"
+    describe "The runner stands on its edge between pressings and the boards of the trough are red to the height of an elbow. A boy runs a cup of the first must from the screw to the bench, and every table passes it from hand to hand until it is empty."
+    location "Quarrie's Press"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 22
+    days 28 65535
+    notice 350
+}
+
+moment "Hornets at the windfall" {
+    title "Hornets at the windfall"
+    describe "Windfall lies split in the grass, and the hornets drink at it, heavy and slow, walking over the apples. One goes off sideways, sits down in the grass and cleans its face."
+    location "Quarrie's Orchard"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 11 16
+    days 35 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The gales have been" {
+    title "The gales have been"
+    describe "After a night of wind the orchard grass is thick with fruit, apples and small hard pears split and brown and wet. One bitten is sour enough to shut an eye, and a pocketful smells of cider already."
+    location "Quarrie's Orchard"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 7 14
+    days 0 65535
+    notice 450
+    weather "wind"
+}
+
+moment "Garlic before the leaves" {
+    title "Garlic before the leaves"
+    describe "The smell comes up the bank under the elm line before the first white star is seen. A picker wades into the sheet of leaves with a knife, tearing a leaf at every step and eating it."
+    location "Corbet's Gap"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 7 12
+    days 14 65535
+    notice 350
+    weather "rain"
+}
+
+moment "Roach at the pomace" {
+    title "Roach at the pomace"
+    describe "A boy throws crumbs of pressed pomace in at the lip of the pond and the roach come up in a ring, red-finned and quick, and the whole pond dimples. He throws a crust to see how many take it."
+    location "Quarrie's Press"
+    occasion "fish"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 10
+    days 28 65535
+    notice 350
+}
+
+moment "Hips along the bank" {
+    title "Hips along the bank"
+    describe "Dog-rose hips hang scarlet along the bank over the close, split by a thumb and packed with seed and fine hair. A picker spits the seeds and wipes the itch off his tongue with a leaf."
+    location "Hayward's Closes"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 15
+    days 42 65535
+    notice 350
+    keepsake "Dried hip"
+}
+
+item "Dried hip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A new gate counted" {
+    title "A new gate counted"
+    describe "A carter who has hung a new gate takes the tally irons off the bench and burns its count along the bar, the five-bladed iron first and then the four, a stroke for every gate between it and the Cross and a long stroke to each five. The smell of scorched ash goes up through the rail."
+    location "Sedley's Cross"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 14 65535
+    notice 350
+    keepsake "Gate-count stave"
+}
+
+item "Gate-count stave" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Pomace between hurdles" {
+    title "Pomace between hurdles"
+    describe "A hand lays a layer of pomace on a hazel hurdle, a hurdle on that and a layer on that, until the heap stands to the shoulder and the screw is wound down on it. The red juice comes out at the foot of the heap in threads."
+    location "Quarrie's Press"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 28 65535
+    notice 350
+    keepsake "Hurdle peg"
+}
+
+item "Hurdle peg" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "An edge tried on hazel" {
+    title "An edge tried on hazel"
+    describe "At the bench under the forge window a new billhook is tried on a hazel stem: one stroke, and the stem falls in two with a white face. The smith holds up the cut end for whoever stands by."
+    location "Sedley's Cross"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 42 65535
+    notice 350
+}
+
+moment "A pollard lopped" {
+    title "A pollard lopped"
+    describe "A hedger stands on a ladder in the crown of a hollow ash with a light hatchet and takes off the poles one by one, drawing each out of the crown by its beard before it falls. The cut ends are white against the grey."
+    location "Leat Lane"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 49 65535
+    notice 350
+    keepsake "Ash pole slip"
+}
+
+item "Ash pole slip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Quick under the elms" {
+    title "Quick under the elms"
+    describe "Under the oldest elm line a woman walks fast with her eyes up in the dead air of the afternoon, and when a wind begins she slows to a crawl and sets down each foot with care."
+    location "Corbet's Gap"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 9 17
+    days 7 65535
+    notice 350
+}
+
+moment "A gate read by hand" {
+    title "A gate read by hand"
+    describe "In the dark a carter walks the lane with nothing lit and his thumb on the top bar of each gate, feeling for the fork and counting the long strokes and the short, and turns his feet toward the shorter count."
+    location "Leat Lane"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 20 23
+    days 21 65535
+    notice 350
+}
+
+moment "A crust at the foot of the length" {
+    title "A crust at the foot of the length"
+    describe "A carter sets a bowl of hot cider and a crust at the foot of a length of bank and walks on under it at an even pace without looking up."
+    location "Hayward's Closes"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 35 65535
+    notice 350
+}
+
+moment "Eight steps over the bank" {
+    title "Eight steps over the bank"
+    describe "A stile of eight sandstone steps goes over Corbet's Bank beside the park gate, worn hollow in the middle, with a mark cut on the riser of each. No two marks share a stroke. There is no ninth step and no room for one."
+    location "Corbet's Garth"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 17
+    days 0 65535
+    notice 450
+}

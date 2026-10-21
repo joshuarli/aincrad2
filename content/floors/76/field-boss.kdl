@@ -1,0 +1,204 @@
+// Imported from content cards.
+// The Great Cairn, the field boss of floor 76, whose fall opens the way into its labyrinth. A heap of pale stones as high as a house against the foot of the Needle beside the door of the stair, the oldest Cairn Thing on the table, with a soft pale body in the middle of its stones as big as a cart. Every party takes it for the stair's own cairn.
+
+world {
+    pattern "Standing (The Great Cairn)" {
+    }
+
+    pattern "Walking and Scattered" {
+    }
+
+    pattern "The Lee of the Cairn" {
+    }
+
+    boss "The Great Cairn" {
+        location "The Needle Slots"
+        sentinel "Cairn Thing"
+        reward "Cement-Flecked Mantle"
+        recommended-power 14240
+        xp 63469750
+        col 1153450
+        raid-min-level 88
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Standing (The Great Cairn)" hp=2310
+        phase 2 below-hp=500 pattern="Walking and Scattered" hp=2310
+    }
+}
+
+battle {
+    cue "great-cairn-heap-sitting-still-with-a-fighter-in-reach"
+    cue "great-cairn-top-courses-rolling-forward"
+    cue "great-cairn-heap-coming-apart"
+    cue "great-cairn-stones-closing-round-the-party"
+    cue "great-cairn-hollow-under-the-overhang-opening"
+
+    // The heap comes down on the fighter within a pace of it with the weight of all its stones.
+    ability "great-cairn-standing-slam" tags="melee heavy blunt natural standing-the-great-cairn" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "stunned" ticks=70
+            }
+        }
+        telegraph at=0 cue="great-cairn-heap-sitting-still-with-a-fighter-in-reach" specificity=2
+        telegraph at=15 cue="great-cairn-top-courses-rolling-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The heap leans its weight into whoever stands nearest and shoves him off his feet.
+    ability "great-cairn-heap-shove" tags="melee skill blunt natural standing-the-great-cairn" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=48
+            }
+        }
+        telegraph at=0 cue="great-cairn-heap-sitting-still-with-a-fighter-in-reach" specificity=1
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    // The heap throws itself apart into a ring of stones round the party and the ring closes.
+    ability "great-cairn-stone-ring" tags="melee area blunt natural walking-and-scattered" {
+        intent "damage" "control" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=112
+            }
+        }
+        telegraph at=0 cue="great-cairn-heap-coming-apart" specificity=2
+        telegraph at=11 cue="great-cairn-stones-closing-round-the-party" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Courses of stone fall from the walking heap onto the fighter nearest it.
+    ability "great-cairn-fallen-courses" tags="melee skill blunt natural walking-and-scattered" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=50
+            }
+        }
+        telegraph at=0 cue="great-cairn-heap-coming-apart" specificity=1
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    // The slam the raid expects only after the second rest, struck at the first with the same lift of the heap as the standing slam.
+    ability "great-cairn-belly-wake" tags="melee heavy blunt natural the-lee-of-the-cairn" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "stunned" ticks=70
+            }
+        }
+        telegraph at=0 cue="great-cairn-heap-sitting-still-with-a-fighter-in-reach" specificity=2
+        telegraph at=15 cue="great-cairn-hollow-under-the-overhang-opening" specificity=3
+        cooldown 340
+    }
+
+    equipment "the-great-cairn-heap" slot="jaws" natural=#true {
+        weapon family="wall-slab" power=7 channel="blunt" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "great-cairn-standing-slam"
+        grants "great-cairn-heap-shove"
+        grants "great-cairn-stone-ring"
+        grants "great-cairn-fallen-courses"
+        grants "great-cairn-belly-wake"
+    }
+
+    equipment "the-great-cairn-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 2
+            protection "fire" 2
+        }
+    }
+
+    // It sits as a cairn until a fighter comes within a pace, and then one heavy slam stuns him; the stones fall from it as it is struck and show the pale soft body under them. Hurt, it throws itself apart into a ring round the party that nets whoever is in it. Its stones turn a blade and give to a blunt blow.
+    species "the-great-cairn" body="valved" doctrine="warden" bulk=5500 tags="statue valved boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 6
+        attribute "endurance" 20
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "the-great-cairn-heap"
+        natural "the-great-cairn-hide"
+        ability "advance"
+    }
+
+    // Sits as a cairn against the foot of the Needle and brings the heap down on the fighter within a pace, with a shove of the heap between slams.
+    doctrine "the-great-cairn-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="great-cairn-standing-slam" target="highest(threat)"
+        rule do="great-cairn-heap-shove" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Stands and walks with its courses falling off it, and throws what is left into a ring round the raid that closes, while two Cairn Things rise from the heaps it has shed.
+    doctrine "the-great-cairn-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="great-cairn-stone-ring"
+        rule do="great-cairn-fallen-courses" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Great Cairn" species="the-great-cairn" sentinel="cairn-thing" {
+        phase below=1000 doctrine="the-great-cairn-phase-1" {
+        }
+        phase below=500 doctrine="the-great-cairn-phase-2" {
+            reinforcement species="cairn-thing" count=2
+        }
+        pattern "Standing (The Great Cairn)" tag="standing-the-great-cairn"
+        pattern "Walking and Scattered" tag="walking-and-scattered"
+        pattern "The Lee of the Cairn" tag="the-lee-of-the-cairn"
+        drop part="foot" item="Great Cairn's Pale Hide"
+    }
+}
+
+text {
+    term "cue" "great-cairn-heap-sitting-still-with-a-fighter-in-reach" "the heap sitting still as a cairn with a fighter within a pace of it"
+    term "cue" "great-cairn-top-courses-rolling-forward" "the top courses of the heap rolling forward"
+    term "cue" "great-cairn-heap-coming-apart" "the heap coming apart into a ring of stones"
+    term "cue" "great-cairn-stones-closing-round-the-party" "the stones closing round the party"
+    term "cue" "great-cairn-hollow-under-the-overhang-opening" "the hollow under the overhang of the heap opening"
+    term "ability" "great-cairn-standing-slam" "standing slam"
+    term "ability" "great-cairn-heap-shove" "heap shove"
+    term "ability" "great-cairn-stone-ring" "stone ring"
+    term "ability" "great-cairn-fallen-courses" "fallen courses"
+    term "ability" "great-cairn-belly-wake" "belly wake"
+    term "equipment" "the-great-cairn-heap" "heaped stones"
+    term "species" "the-great-cairn" "the great cairn" plural="great cairns"
+}

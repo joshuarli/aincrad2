@@ -1,0 +1,30 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 29 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "cartfast-apothecary" {
+    stock "Lichen Pack" price=9580
+    stock "Cranberry Steep" price=9150
+    stock "Gum and Fat Salve" price=17400
+    stock "Pole-Bearer's Tonic" price=21400
+    stock "Smudge Tin" price=9330
+    stock "Coal Tin" price=10700
+}
+
+shelf "cartfast-armorer" {
+    stock "Moosehide Mitts" price=88800
+    stock "Babiche-Laced Leggings" price=96900
+}
+
+shelf "cartfast-smith" {
+    stock "Carrier's Pole" price=26100
+    stock "Trapper's Hatchet" price=26700
+    stock "Spruce Bark Knife" price=27300
+    stock "Pike Pole" price=27900
+    stock "Jackfish Spear" price=28500
+    stock "Tamarack Sinew Bow" price=29100
+    stock "Stake Maul" price=29700
+    stock "Stint Axe" price=30300
+}
+

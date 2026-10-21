@@ -1,0 +1,755 @@
+{
+ "part": "floor-21-places",
+ "cards": [
+  {
+   "card": "level",
+   "id": "the-char-floor",
+   "name": "The Char Floor",
+   "floor": 21,
+   "labyrinth": "the-char-floor",
+   "order": 1,
+   "level_min": 23,
+   "level_max": 24,
+   "stair_difficulty": 540,
+   "barred_by": "the-lodge-mother",
+   "describe": "The bottom of the charge of the Tall Kiln, a hand deep in char, opens out of the door in the beavers' mound; a ring of low doors stands in the round wall, each plugged with clay, and every plug is black and slick with seep but one, which is dry and pale where hands have been at it.",
+   "ground": [
+    "dark",
+    "narrow"
+   ],
+   "encounters": [
+    {
+     "monster": "girdle-vole",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    },
+    {
+     "monster": "ash-raven",
+     "count_min": 3,
+     "count_max": 4,
+     "weight": 30
+    },
+    {
+     "monster": "snow-ermine",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [
+    "the-char-floor-ash-cache"
+   ],
+   "holds": "The way on is the one clay plug that is dry and pale."
+  },
+  {
+   "card": "level",
+   "id": "the-post-ring",
+   "name": "The Post Ring",
+   "floor": 21,
+   "labyrinth": "the-char-floor",
+   "order": 2,
+   "level_min": 23,
+   "level_max": 24,
+   "stair_difficulty": 575,
+   "barred_by": null,
+   "describe": "A gallery on a ring of birch posts as thick as a man, black with tar and still sound, round the hollow of the charge; sheets of bark lie on the boards where they have blown, and one of the posts is rowan, which the burners hang over a kiln for luck.",
+   "ground": [
+    "narrow",
+    "heights"
+   ],
+   "encounters": [
+    {
+     "monster": "stump-owl",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 30
+    },
+    {
+     "monster": "girdle-vole",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "tar-fox",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    },
+    {
+     "monster": "kiln-wolf",
+     "count_min": 3,
+     "count_max": 4,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [
+    "the-post-ring-rowan-box"
+   ],
+   "holds": "The way on is the door the rowan post hangs over."
+  },
+  {
+   "card": "level",
+   "id": "the-mouth",
+   "name": "The Mouth",
+   "floor": 21,
+   "labyrinth": "the-char-floor",
+   "order": 3,
+   "level_min": 23,
+   "level_max": 24,
+   "stair_difficulty": 610,
+   "barred_by": null,
+   "describe": "The open top of the charge, young birch grown out of the char round a bare floor, with a stair of rough steps going out through the roof on the far side; the steps are littered with long brown needles in pairs, and the hollows in them hold black water that has stood.",
+   "ground": [
+    "open",
+    "overlooked"
+   ],
+   "encounters": [
+    {
+     "monster": "rut-elk",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 30
+    },
+    {
+     "monster": "birch-goshawk",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    },
+    {
+     "monster": "stump-owl",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 35
+    }
+   ],
+   "encounters_per_hour": 1,
+   "chests": [],
+   "holds": "The way on is the bare floor, and the rough steps on its far side."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "seven-pits",
+   "ground": [
+    "open",
+    "loose-footing"
+   ],
+   "note": "Each pit is a round dip as deep as a man, lined in fitted stone and ringed with char that gives under the foot, and a fighter forced back across the shelf goes into one; there is nothing to stand behind but the Blazed Birch."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "flood-meadow",
+   "ground": [
+    "loose-footing",
+    "deep-water"
+   ],
+   "note": "The sedge hides the Cuts, which are straight-sided and deeper than a man's waist, and the corduroy of the tar road has sunk at Bitten Ford so that a fighter in the water cannot be quick."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "peeled-row",
+   "ground": [
+    "wooded",
+    "overlooked"
+   ],
+   "note": "Dead stems stand close enough to give a back to lean on and the white litter under them is quiet to walk on, and every broken top has a hole in it from which the whole row is overlooked."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "kilnside",
+   "ground": [
+    "wooded",
+    "heights"
+   ],
+   "note": "The birches thin to the lip, where a low ring of fitted granite is all there is between the kiln floor and the drop, and the loose bark that the evening air lifts off the floor goes over the edge with anything that goes with it."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "the-held-water",
+   "ground": [
+    "deep-water",
+    "wooded"
+   ],
+   "note": "Alder carr comes down to the water in a mat of roots, the shore is moss over mud that gives to the ankle, and the pond a pace out is deeper than a fighter can wade."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "first-thaw",
+   "ground": [
+    "open",
+    "overlooked"
+   ],
+   "note": "The ring of bare ground is open to the whole slope above it, and the moss in it is green and soft and gives to the ankle at the pool's edge, where the ground is wet."
+  },
+  {
+   "card": "creature-kinds",
+   "floor": 21,
+   "of": [
+    {
+     "creature": "dam-beaver",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "girdle-vole",
+     "kinds": [
+      "swarm"
+     ]
+    },
+    {
+     "creature": "rut-elk",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "cow-elk",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "pond-mink",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "snow-ermine",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "kiln-wolf",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "tar-fox",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "birch-goshawk",
+     "kinds": [
+      "bird"
+     ]
+    },
+    {
+     "creature": "ash-raven",
+     "kinds": [
+      "bird"
+     ]
+    },
+    {
+     "creature": "stump-owl",
+     "kinds": [
+      "bird"
+     ]
+    },
+    {
+     "creature": "wood-grouse",
+     "kinds": [
+      "bird"
+     ]
+    },
+    {
+     "creature": "meadow-pike",
+     "kinds": [
+      "fish"
+     ]
+    },
+    {
+     "creature": "the-lodge-mother",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "ashrack-the-standing-bull",
+     "kinds": [
+      "beast"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "remedy",
+   "id": "pitch-lint-bandage",
+   "name": "Pitch-Lint Bandage",
+   "floor": 21,
+   "rarity": "common",
+   "kind": "bandage",
+   "describe": "Strips of white birch bast pulled into lint and soaked in warm tar until they are supple and dried in the smoke of a vent, bound over a cut the way a burner binds the bite of a hook. It stops bleeding but does nothing for venom or for a break.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "bleeding",
+   "gives": null,
+   "lasts_ticks": null,
+   "price": 6500,
+   "sold_by": [
+    "pitchfall-apothecary"
+   ],
+   "making": {
+    "craft": "tailoring",
+    "station": "loom",
+    "difficulty": 375,
+    "minutes": 50,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": null,
+      "group": "greens",
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "wood",
+      "amount": 3
+     },
+     {
+      "stock": "fibre",
+      "amount": 4
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "cowberry-sap-cordial",
+   "name": "Cowberry Sap Cordial",
+   "floor": 21,
+   "rarity": "common",
+   "kind": "slow-draught",
+   "describe": "Cowberries boiled down in the first sap of the run until the syrup is red and will hold a spoon, taken at the stem on the morning the cut weeps. It mends a body slowly after a goring or a fall, and leaves venom and open cuts to the other remedies.",
+   "heals": 1650,
+   "over_ticks": 2400,
+   "treats": null,
+   "gives": null,
+   "lasts_ticks": null,
+   "price": 6200,
+   "sold_by": [
+    "pitchfall-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "kitchen",
+    "difficulty": 410,
+    "minutes": 90,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": null,
+      "group": "fruit",
+      "qty": 1
+     },
+     {
+      "id": null,
+      "group": "sweet",
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "wood",
+      "amount": 1
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "pollen-vinegar-antidote",
+   "name": "Pollen Vinegar Antidote",
+   "floor": 21,
+   "rarity": "common",
+   "kind": "antidote",
+   "describe": "A spoon of the yellow bloom skimmed from the ponds, stirred into vinegar and drunk, the burners' answer to the red berries that grow beside the good ones. It ends the poisoning; it will not close a wound.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "poisoned",
+   "gives": null,
+   "lasts_ticks": 600,
+   "price": 11900,
+   "sold_by": [
+    "pitchfall-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "still",
+    "difficulty": 440,
+    "minutes": 65,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": "vinegar",
+      "group": null,
+      "qty": 1
+     },
+     {
+      "id": null,
+      "group": "fruit",
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "wood",
+      "amount": 1
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "pollen-dust-tonic",
+   "name": "Pollen Dust Tonic",
+   "floor": 21,
+   "rarity": "common",
+   "kind": "tonic",
+   "describe": "Pond pollen stirred into warm sap and drunk with a pinch of the dry spice from below, the cup of a burner who has been at the vent since the night before. It takes the breathlessness out of a fighter who has been run down and plants his feet, and it will not heal him.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "winded",
+   "gives": "braced",
+   "lasts_ticks": 600,
+   "price": 14200,
+   "sold_by": [
+    "pitchfall-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "kitchen",
+    "difficulty": 480,
+    "minutes": 70,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": null,
+      "group": "sweet",
+      "qty": 1
+     },
+     {
+      "id": null,
+      "group": "spice",
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "wood",
+      "amount": 1
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "field-tool",
+   "id": "kiln-tar-flask",
+   "name": "Kiln Tar Flask",
+   "floor": 21,
+   "rarity": "common",
+   "kind": "fire-flask",
+   "describe": "Tar scraped off the floor of a cooled pit and sealed into a clay flask with a twist of bark for a wick. Lit and thrown, it bursts on what it hits and burns with a low sooty flame that clings to fur, feather and wood alike.",
+   "puts": "burning",
+   "lasts_ticks": 140,
+   "price": 6600,
+   "sold_by": [
+    "pitchfall-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "still",
+    "difficulty": 400,
+    "minutes": 55,
+    "makes_qty": 2,
+    "ingredients": [],
+    "fuel": [
+     {
+      "stock": "wood",
+      "amount": 4
+     }
+    ],
+    "parts": [
+     {
+      "id": "pot",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  {
+   "card": "field-tool",
+   "id": "bark-smoke-pot",
+   "name": "Bark Smoke Pot",
+   "floor": 21,
+   "rarity": "common",
+   "kind": "smoke-pot",
+   "describe": "A clay pot of rolled white bark packed round a coal, the way the watchers smoke a vent that has begun to draw badly. Thrown, it fills a space with a thick white smoke that stings the eyes of whatever stands in it.",
+   "puts": "smoke-blind",
+   "lasts_ticks": 450,
+   "price": 6200,
+   "sold_by": [
+    "pitchfall-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "kitchen",
+    "difficulty": 385,
+    "minutes": 40,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": null,
+      "group": "greens",
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "fibre",
+      "amount": 4
+     }
+    ],
+    "parts": [
+     {
+      "id": "pot",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  {
+   "card": "dwelling",
+   "id": "pitchfall-bark-tier-bed",
+   "name": "Bark Tier Room",
+   "floor": 21,
+   "zone": "pitchfall",
+   "rung": "let-room",
+   "rent_weekly": 18900,
+   "price": null,
+   "beds": 2,
+   "comfort": 2,
+   "features": [],
+   "furnish_slots": 3,
+   "describe": "A room made by the floor of one tier of seasoning bark over the head of another, with sheets laid flat in courses on both sides of the bed and a gap at the end for the door.",
+   "drawback": "The tiers are turned at first light and the whole loft shakes with every sheet that moves."
+  },
+  {
+   "card": "dwelling",
+   "id": "pitchfall-pit-niche-room",
+   "name": "Pit Niche Room",
+   "floor": 21,
+   "zone": "pitchfall",
+   "rung": "let-room",
+   "rent_weekly": 23800,
+   "price": null,
+   "beds": 2,
+   "comfort": 3,
+   "features": [],
+   "furnish_slots": 4,
+   "describe": "A room cut into the granite beside the Pit's store, cool through the wall from the racked casks, with a niche for a lamp and a shelf for a tar-stained book.",
+   "drawback": "The Pit is topped up from the rafts at all hours, and the casks knock on the wall as they are set down."
+  },
+  {
+   "card": "dwelling",
+   "id": "pitchfall-skinned-pond-room",
+   "name": "Skinned Pond Room",
+   "floor": 21,
+   "zone": "pitchfall",
+   "rung": "let-room",
+   "rent_weekly": 30400,
+   "price": null,
+   "beds": 3,
+   "comfort": 3,
+   "features": [
+    "view"
+   ],
+   "furnish_slots": 5,
+   "describe": "A room at the top of a log house on the shore, with its window on the Skinned Pond and the sheen the tar left on it, which has the colours of oil at low sun.",
+   "drawback": "The pond is skinned over for half the year and the ice booms in the night when it takes the cold."
+  },
+  {
+   "card": "dwelling",
+   "id": "pitchfall-plate-gallows-room",
+   "name": "Plate Gallows Room",
+   "floor": 21,
+   "zone": "pitchfall",
+   "rung": "let-room",
+   "rent_weekly": 37200,
+   "price": null,
+   "beds": 3,
+   "comfort": 4,
+   "features": [
+    "bench"
+   ],
+   "furnish_slots": 5,
+   "describe": "A room under the gallows frame where the iron kiln-door plate hangs, dry, with a bench under the window to work at and the black beams tarred a hand thick.",
+   "drawback": "The Plate is struck for the sap-run and for a kiln that blows, and the beams carry the note into the bed."
+  },
+  {
+   "card": "dwelling",
+   "id": "pitchfall-watchers-house",
+   "name": "Watcher's House",
+   "floor": 21,
+   "zone": "pitchfall",
+   "rung": "lease",
+   "rent_weekly": 154000,
+   "price": null,
+   "beds": 6,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "cellar",
+    "bench"
+   ],
+   "furnish_slots": 7,
+   "describe": "The watcher's own house, within call of his kiln's vent, with the kitchen on the flue of his fire, a cellar in the till and a bench for mending hooks.",
+   "drawback": "The kiln is lit when it is lit, and the household sleeps in shifts for the length of the burn."
+  },
+  {
+   "card": "dwelling",
+   "id": "pitchfall-tar-coopers-house",
+   "name": "Tar Cooper's House",
+   "floor": 21,
+   "zone": "pitchfall",
+   "rung": "lease",
+   "rent_weekly": 186000,
+   "price": null,
+   "beds": 5,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "larder",
+    "curing-rack",
+    "shopfront"
+   ],
+   "furnish_slots": 7,
+   "describe": "The cooper's house on the street above the Pit, with the shopfront in front and the cask yard behind, where staves are steamed, a hoop is set on a cask and a rack under the roof-tree holds the hoops till they are wanted.",
+   "drawback": "The cooperage runs from before light, and the tar that seeps from the new casks gets into the bedding."
+  },
+  {
+   "card": "dwelling",
+   "id": "third-dam-pole-stack-room",
+   "name": "Pole Stack Room",
+   "floor": 21,
+   "zone": "third-dam",
+   "rung": "let-room",
+   "rent_weekly": 19400,
+   "price": null,
+   "beds": 2,
+   "comfort": 2,
+   "features": [],
+   "furnish_slots": 3,
+   "describe": "A room made inside the end of the Pole Shed's stack, aspen poles crossed on three sides and a door on the fourth.",
+   "drawback": "Every autumn the poles are drawn out by the household and the room is open to the wind until the stack is built again."
+  },
+  {
+   "card": "dwelling",
+   "id": "third-dam-crown-road-room",
+   "name": "Crown Road Room",
+   "floor": 21,
+   "zone": "third-dam",
+   "rung": "let-room",
+   "rent_weekly": 24200,
+   "price": null,
+   "beds": 2,
+   "comfort": 3,
+   "features": [
+    "view"
+   ],
+   "furnish_slots": 4,
+   "describe": "A room on the crown of the dam itself, with a window on the road and, past the road, on the Held Water lying flat to the foot of the Tall Kiln.",
+   "drawback": "The crown is a street, and the beavers' work at dusk can be heard through the shutter."
+  },
+  {
+   "card": "dwelling",
+   "id": "third-dam-held-water-room",
+   "name": "Held Water Room",
+   "floor": 21,
+   "zone": "third-dam",
+   "rung": "let-room",
+   "rent_weekly": 29800,
+   "price": null,
+   "beds": 3,
+   "comfort": 3,
+   "features": [
+    "view"
+   ],
+   "furnish_slots": 5,
+   "describe": "A room on the pond side of the dam with the drip falling in the water outside and the alder carr dim and green beyond it, and a shutter that closes on the lodge.",
+   "drawback": "The drip falls all day and all night, and the damp comes in with it."
+  },
+  {
+   "card": "dwelling",
+   "id": "third-dam-peelers-loft",
+   "name": "Peeler's Loft",
+   "floor": 21,
+   "zone": "third-dam",
+   "rung": "let-room",
+   "rent_weekly": 36000,
+   "price": null,
+   "beds": 3,
+   "comfort": 4,
+   "features": [
+    "bench"
+   ],
+   "furnish_slots": 5,
+   "describe": "A loft over the peelers' shed where the sheets are laid in tiers after the sap-run, with a bench under the roof window and the smell of the season's bark in every board.",
+   "drawback": "The sheets are carried in by the armful in the weeks after the sap-run and the stairs are never clear."
+  },
+  {
+   "card": "dwelling",
+   "id": "third-dam-dam-keepers-house",
+   "name": "Dam Keeper's House",
+   "floor": 21,
+   "zone": "third-dam",
+   "rung": "lease",
+   "rent_weekly": 148000,
+   "price": null,
+   "beds": 6,
+   "comfort": 4,
+   "features": [
+    "kitchen",
+    "cellar",
+    "bench"
+   ],
+   "furnish_slots": 7,
+   "describe": "The house of the household that keeps the crown in repair: kitchen to the road, a cellar dug into the dam's clay, and a bench by the door where posts are trued.",
+   "drawback": "The beavers mend the dam at night and the keeper's household mends it by day, and the house is awake for both."
+  },
+  {
+   "card": "dwelling",
+   "id": "third-dam-bark-boxers-house",
+   "name": "Bark Boxer's House",
+   "floor": 21,
+   "zone": "third-dam",
+   "rung": "lease",
+   "rent_weekly": 170000,
+   "price": null,
+   "beds": 5,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "bench",
+    "shopfront"
+   ],
+   "furnish_slots": 6,
+   "describe": "A dam-road house whose front room is a shop, with a bench behind where sheets of bark are cut, bent and stitched into boxes and net floats for the lakes above.",
+   "drawback": "The stitching goes on from first light and the shopfront is open to every wagon that crosses the dam."
+  }
+ ]
+}

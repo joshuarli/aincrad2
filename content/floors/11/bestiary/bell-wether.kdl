@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Bell Wether. He leads a flock, and wears for it the riveted iron bell Taft buckles on its lead wether at the shearing, boot-shaped, on a leather strap behind the horns. He fights little and rings a great deal, and every ewe within hearing of the bell comes to the fight.
+
+world {
+    monster "Bell Wether" {
+        level 12
+        col-min 19000
+        col-max 20000
+        drop "Wether Horn" chance=550 quantity=1
+        drop "Bell Rivet" chance=280 quantity=1
+    }
+}
+
+battle {
+    cue "bell-wether-head-thrown-up"
+    cue "bell-wether-clapper-swinging"
+    cue "bell-wether-shoulders-squaring"
+    cue "bell-wether-horns-dropping"
+
+    // He throws his head up and back, the iron bell swings out on its strap and speaks across the downs, and ewes that were grazing the next slope come in at a run.
+    ability "bell-wether-bell-toll" tags="melee skill pointed natural" {
+        intent "defense"
+        phases startup=14 resolve=1 recovery=30
+        cost stamina=6
+        effect "summon" species="down-ewe" count=2
+        telegraph at=0 cue="bell-wether-head-thrown-up" specificity=2
+        telegraph at=8 cue="bell-wether-clapper-swinging" specificity=3
+        interrupt by="stagger"
+        cooldown 420
+    }
+
+    // He drops his horns and takes one step into the nearest fighter, a hook with all the weight of his shoulders behind it.
+    ability "bell-wether-horn-set" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="bell-wether-shoulders-squaring" specificity=1
+        telegraph at=8 cue="bell-wether-horns-dropping" specificity=3
+        interrupt by="stagger"
+    }
+
+    equipment "bell-wether-horns" slot="horns" natural=#true {
+        weapon family="horn" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "bell-wether-bell-toll"
+        grants "bell-wether-horn-set"
+    }
+
+    equipment "bell-wether-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // Let him ring, and two more ewes come every time it speaks; a wether with his horns broken has nothing left to ring or butt with, and the strap behind them may come away whole.
+    species "bell-wether" body="ox" doctrine="herd" bulk=900 tags="beast ox guardian" mirrors-monster="Bell Wether" {
+        attribute "might" 11
+        attribute "agility" 8
+        attribute "endurance" 12
+        attribute "perception" 12
+        attribute "experience" 12
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bell-wether-horns"
+        natural "bell-wether-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "bell-wether-head-thrown-up" "the wether's head thrown up and back"
+    term "cue" "bell-wether-clapper-swinging" "the iron clapper swinging out against the bell's lip"
+    term "cue" "bell-wether-shoulders-squaring" "the wether's shoulders squaring to the nearest fighter"
+    term "cue" "bell-wether-horns-dropping" "the horns dropping to the height of a belt"
+    term "ability" "bell-wether-bell-toll" "bell toll"
+    term "ability" "bell-wether-horn-set" "horn set"
+    term "equipment" "bell-wether-horns" "horns"
+    term "species" "bell-wether" "bell wether" plural="bell wethers"
+}

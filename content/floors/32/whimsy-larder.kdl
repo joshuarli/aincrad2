@@ -1,0 +1,464 @@
+pack "world"
+
+item "Cup Heart" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cup Heart" {
+    group "greens"
+    from how="forage" id="The Long Line"
+}
+
+find "Cup Heart" {
+    location "The Long Line"
+    hours 6 20
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+item "Cloud Cane Shoot" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cloud Cane Shoot" {
+    group "greens"
+    from how="forage" id="The Rills"
+    raw-risk "food-poisoned"
+    prepare "boil"
+    season "spring"
+}
+
+find "Cloud Cane Shoot" {
+    location "The Rills"
+    hours 0 23
+    rule "fills-more" amount=2
+}
+
+item "Bean Cherry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Bean Cherry" {
+    group "fruit"
+    from how="forage" id="Ridgeless"
+    season "summer"
+}
+
+find "Bean Cherry" {
+    location "Ridgeless"
+    hours 7 18
+    rule "wakes" amount=180 condition="alert"
+}
+
+item "Pod Pulp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Pod Pulp" {
+    group "sweet"
+    from how="forage" id="Ridgeless"
+    season "autumn"
+}
+
+find "Pod Pulp" {
+    location "Ridgeless"
+    hours 0 23
+    rule "eases-homesick"
+}
+
+item "Cloud Bramble" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Slope Nightberry" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cloud Bramble" {
+    group "fruit"
+    from how="forage" id="The Long Line"
+    season "summer"
+}
+
+ingredient "Slope Nightberry" {
+    group "fruit"
+    from how="forage" id="The Long Line"
+    season "summer"
+}
+
+find "Cloud Bramble" {
+    location "The Long Line"
+    hours 0 23
+    look-alike "Slope Nightberry" cooked-as="Nightberry Crock" difficulty=560 chance=350 harm="poisoning" trained="Cloud Bramble has a black berry that dulls to bloom and a leaf with a toothed edge that is rough underneath; Slope Nightberry has the same black and shine, and a smooth leaf with a whole edge and a purple stalk."
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+item "Cloud Tuber" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Moss Tuber" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cloud Tuber" {
+    group "grain"
+    from how="forage" id="Ridgeless"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+ingredient "Moss Tuber" {
+    group "grain"
+    from how="forage" id="Ridgeless"
+}
+
+find "Cloud Tuber" {
+    location "Ridgeless"
+    hours 0 23
+    look-alike "Moss Tuber" cooked-as="Moss Tuber Mash" difficulty=580 chance=350 harm="violent-sickness" trained="Cloud Tuber has a waxy skin and a leaf folded along its midrib like a boat; Moss Tuber has a skin without the wax and a flat leaf with the midrib sunk, and it comes up out of the moss and not out of the strip."
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+item "Terrace Squash" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Terrace Squash" {
+    group "fruit"
+    from how="forage" id="Ridgeless"
+    season "autumn"
+}
+
+find "Terrace Squash" {
+    location "Ridgeless"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+item "Cup Heart Salad" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Cup Heart Salad" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Cup Heart Salad" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "cup-heart-salad" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cup Heart Salad" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cup Heart" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Boiled Cane Shoot" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Boiled Cane Shoot" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Boiled Cane Shoot" {
+    rule "fills-more" amount=2
+}
+
+recipe "boiled-cane-shoot" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Cane Shoot" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cloud Cane Shoot" 1
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+item "Cherry Steep" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Cherry Steep" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Cherry Steep" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "cherry-steep" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cherry Steep" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Bean Cherry" 1
+    servings 2
+}
+
+item "Pod Pulp Crock" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pod Pulp Crock" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Pod Pulp Crock" {
+    rule "eases-homesick"
+}
+
+recipe "pod-pulp-crock" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pod Pulp Crock" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pod Pulp" 2
+    ingredient "Bean Cherry" 1
+    servings 2
+}
+
+item "Bramble Crock" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Bramble Crock" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Bramble Crock" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "bramble-crock" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bramble Crock" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cloud Bramble" 2
+    ingredient "Pod Pulp" 1
+    servings 2
+}
+
+item "Tuber Mash" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Tuber Mash" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Tuber Mash" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "tuber-mash" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Tuber Mash" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cloud Tuber" 1
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+item "Roast Terrace Squash" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Roast Terrace Squash" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Roast Terrace Squash" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "roast-terrace-squash" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Roast Terrace Squash" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Terrace Squash" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Nightberry Crock" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Nightberry Crock" {
+    savour "sweet"
+    price 18
+}
+
+recipe "nightberry-crock" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Nightberry Crock" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Slope Nightberry" 2
+    ingredient "Pod Pulp" 1
+    servings 2
+}
+
+item "Moss Tuber Mash" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Moss Tuber Mash" {
+    savour "grain"
+    price 18
+}
+
+recipe "moss-tuber-mash" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Moss Tuber Mash" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Moss Tuber" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+creature-taste "Moss Frog" {
+    loves "Beetle Grub Bait" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A frog on its cushion at the root's edge turns its head to a beetle grub rolled across the moss and takes it without leaving the cushion. Pepper in the air makes it flatten and creep off the root."
+}
+
+creature-taste "Cup Frog" {
+    loves "Cup Gnat Bait" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A frog on the rim of its cup comes down to a pinch of gnat larvae dropped in the water and sits to eat them. Vinegar on the limb sends it back into the leaf bases."
+}
+
+creature-taste "Cloud Bat" {
+    loves "Moth Gut Bait" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A bat hanging in its beard drops to the guts of a moth held up on a stick and takes it on the wing. Pepper on the wind sends the whole roost up the limb."
+}
+
+creature-taste "Veil Moth" {
+    loves "Salt" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A moth that has found a face will leave it for a pinch of salt wet on a rag and settle on that. Pepper in the cloth makes it beat off and not return."
+}
+
+creature-taste "Dew Spider" {
+    loves "Moth Gut Bait" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A spider behind its sheet will leave a fight to go for a moth's guts hung on the web. Vinegar on the thread makes it drop out of its own web."
+}
+
+creature-taste "Mossback Cat" {
+    loves "Game Bird" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A cat on its limb will leave a file for a bird laid on the root below it. Vinegar on the bark sends it along the limb and away."
+}
+
+creature-taste "Ridge Cat" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A cat in its hollow will leave a fight for a hare laid on the snow beyond it. Pepper on the wind makes it rise out of the hollow and go."
+}
+
+creature-taste "Pack Walker" {
+    loves "Bean Cherry" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A walker on the path ahead stops for a handful of cherries spilled on the root and eats them with its back to the file. Vinegar on the root makes it go up into the limbs."
+}
+
+gift-rule "Bean Cherry" {
+    welcome "sociability" 0
+}
+
+gift-rule "Slope Nightberry" {
+    slight "sociability" 0
+}

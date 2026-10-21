@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Cord and Resin Bandage" {
+        rarity "common"
+        kind "consumable"
+        buy-price 13495
+        sell-price 3373
+    }
+
+    remedy "Cord and Resin Bandage" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Cress and Bilberry Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 12878
+        sell-price 3219
+    }
+
+    remedy "Cress and Bilberry Broth" {
+        kind "slow-draught"
+        heals 2700
+    }
+
+    item "Warmed Resin Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 24509
+        sell-price 6127
+    }
+
+    remedy "Warmed Resin Antidote" {
+        kind "antidote"
+    }
+
+    item "Ravine Leek Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 30124
+        sell-price 7531
+    }
+
+    remedy "Ravine Leek Tonic" {
+        kind "tonic"
+    }
+
+    item "Tunnel Cord Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 15062
+        sell-price 3765
+    }
+
+    remedy "Tunnel Cord Net" {
+        kind "net"
+    }
+
+    item "Thicket Black Phial" {
+        rarity "common"
+        kind "consumable"
+        buy-price 16380
+        sell-price 4095
+    }
+
+    remedy "Thicket Black Phial" {
+        kind "venom-phial"
+    }
+
+}
+battle {
+    item "cord-and-resin-bandage" ability="bind-wound" mirrors-item="Cord and Resin Bandage"
+    item "cress-and-bilberry-broth" ability="drink-slow-draught" mirrors-item="Cress and Bilberry Broth"
+    item "warmed-resin-antidote" ability="drink-antidote" mirrors-item="Warmed Resin Antidote"
+    item "ravine-leek-tonic" ability="drink-tonic" mirrors-item="Ravine Leek Tonic"
+    item "tunnel-cord-net" ability="throw-net" mirrors-item="Tunnel Cord Net"
+    item "thicket-black-phial" ability="coat-blade" mirrors-item="Thicket Black Phial"
+}

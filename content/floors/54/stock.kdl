@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 54 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "cutters-fall-apothecary" {
+    stock "Wool-Fat Dressing" price=33300
+    stock "Buckthorn Juice Cup" price=36900
+    stock "Melt-Rind Antidote" price=41100
+    stock "Footing Tonic" price=38700
+    stock "Tallow-Cord Throw Net" price=36200
+    stock "Henbane Phial" price=40600
+}
+
+shelf "cutters-fall-armorer" {
+    stock "Quilted Horn Sleeves" price=321000
+    stock "Hobnailed Boot Gaiters" price=342600
+}
+
+shelf "cutters-fall-smith" {
+    stock "Pipesmith's Ice-Axe" price=90000
+    stock "Granzam-Headed Pole-Spear" price=91530
+    stock "Level Hand-Adze" price=93000
+    stock "Hammerpond Maul" price=96300
+    stock "Gut-Strung Fall Bow" price=98100
+    stock "Wall-Scoring Knife" price=99900
+    stock "Gleanings Long Hook" price=102000
+}
+

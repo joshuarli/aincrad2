@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Seep Vole. A water vole of the floor above's leats, where its kin riddle every bank, that lives badly in the trickle down the Pith's wall with no bank to go into. Struck, it drops into the wet and is gone from the place it stood.
+
+world {
+    monster "Seep Vole" {
+        level 54
+        col-min 105500
+        col-max 107300
+        drop "Seep Vole Pelt" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "seep-vole-crouched-in-the-groove"
+    cue "seep-vole-hind-legs-gathering"
+
+    // The vole springs out of the groove with its teeth first and goes in to the bone before it has finished landing.
+    ability "seep-vole-groove-spring" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="seep-vole-crouched-in-the-groove" specificity=1
+        telegraph at=10 cue="seep-vole-hind-legs-gathering" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // A quick bite at the back of the heel from a vole that has come no further out of the wet than it must.
+    ability "seep-vole-wet-nip" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=16
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=30
+            }
+        }
+        telegraph at=0 cue="seep-vole-crouched-in-the-groove" specificity=1
+        cooldown 100
+    }
+
+    equipment "seep-vole-teeth" slot="jaws" natural=#true {
+        weapon family="mink-teeth" power=3 channel="pierce" penetration=70 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "seep-vole-groove-spring"
+        grants "seep-vole-wet-nip"
+    }
+
+    equipment "seep-vole-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // A vole crouched in the groove is about to spring, and the nip that shares its first moment is the quicker and the lighter of the two. It dodges after it has hit, so strike as it comes in, and keep to the ones that are in front of you.
+    species "seep-vole" body="tailed-quadruped" doctrine="harry" bulk=90 tags="beast tailed-quadruped skirmisher" mirrors-monster="Seep Vole" {
+        attribute "might" 7
+        attribute "agility" 15
+        attribute "endurance" 9
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "seep-vole-teeth"
+        natural "seep-vole-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "seep-vole-crouched-in-the-groove" "a vole crouched low in the wet groove"
+    term "cue" "seep-vole-hind-legs-gathering" "the hind legs gathering under the body"
+    term "ability" "seep-vole-groove-spring" "groove spring"
+    term "ability" "seep-vole-wet-nip" "wet nip"
+    term "equipment" "seep-vole-teeth" "teeth"
+    term "species" "seep-vole" "seep vole" plural="seep voles"
+}

@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Waste-Wool Lint Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 26700
+        sell-price 6675
+    }
+
+    remedy "Waste-Wool Lint Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Eel Liquor Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 30600
+        sell-price 7650
+    }
+
+    remedy "Eel Liquor Broth" {
+        kind "slow-draught"
+        heals 3750
+    }
+
+    item "Charcoal Slurry Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 45100
+        sell-price 11275
+    }
+
+    remedy "Charcoal Slurry Antidote" {
+        kind "antidote"
+    }
+
+    item "Cinder Wash Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 38100
+        sell-price 9525
+    }
+
+    remedy "Cinder Wash Tonic" {
+        kind "tonic"
+    }
+
+    item "Withy Throw Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 31500
+        sell-price 7875
+    }
+
+    remedy "Withy Throw Net" {
+        kind "net"
+    }
+
+    item "Clinker Fire Flask" {
+        rarity "common"
+        kind "consumable"
+        buy-price 28900
+        sell-price 7225
+    }
+
+    remedy "Clinker Fire Flask" {
+        kind "fire-flask"
+    }
+
+}
+battle {
+    item "waste-wool-lint-dressing" ability="bind-wound" mirrors-item="Waste-Wool Lint Dressing"
+    item "eel-liquor-broth" ability="drink-slow-draught" mirrors-item="Eel Liquor Broth"
+    item "charcoal-slurry-antidote" ability="drink-antidote" mirrors-item="Charcoal Slurry Antidote"
+    item "cinder-wash-tonic" ability="drink-tonic" mirrors-item="Cinder Wash Tonic"
+    item "withy-throw-net" ability="throw-net" mirrors-item="Withy Throw Net"
+    item "clinker-fire-flask" ability="throw-flask" mirrors-item="Clinker Fire Flask"
+}

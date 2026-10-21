@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Fall Mud Binding" {
+        rarity "common"
+        kind "consumable"
+        buy-price 84700
+        sell-price 21175
+    }
+
+    remedy "Fall Mud Binding" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Ash Ginger Decoction" {
+        rarity "common"
+        kind "consumable"
+        buy-price 110800
+        sell-price 27700
+    }
+
+    remedy "Ash Ginger Decoction" {
+        kind "antidote"
+    }
+
+    item "Sick-Bed Rice Gruel" {
+        rarity "common"
+        kind "consumable"
+        buy-price 120500
+        sell-price 30125
+    }
+
+    remedy "Sick-Bed Rice Gruel" {
+        kind "slow-draught"
+        heals 5220
+    }
+
+    item "Chill Ginger Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 99400
+        sell-price 24850
+    }
+
+    remedy "Chill Ginger Tonic" {
+        kind "tonic"
+    }
+
+    item "Casuarina Chip Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 79800
+        sell-price 19950
+    }
+
+    remedy "Casuarina Chip Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Wash Hand-Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 92800
+        sell-price 23200
+    }
+
+    remedy "Wash Hand-Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "fall-mud-binding" ability="bind-wound" mirrors-item="Fall Mud Binding"
+    item "ash-ginger-decoction" ability="drink-antidote" mirrors-item="Ash Ginger Decoction"
+    item "sick-bed-rice-gruel" ability="drink-slow-draught" mirrors-item="Sick-Bed Rice Gruel"
+    item "chill-ginger-tonic" ability="drink-tonic" mirrors-item="Chill Ginger Tonic"
+    item "casuarina-chip-pot" ability="throw-smoke" mirrors-item="Casuarina Chip Pot"
+    item "wash-hand-net" ability="throw-net" mirrors-item="Wash Hand-Net"
+}

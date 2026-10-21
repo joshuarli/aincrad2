@@ -1,0 +1,100 @@
+// Imported from content cards.
+// Elder Ape. The old male of a troop, who sits apart on a boulder in a ring of bare earth and is fed by the troop with a heap of cones set at the edge of it each morning. He fights with a dead limb as long as a spear, one slow blow or a sweep along the row.
+
+world {
+    monster "Elder Ape" {
+        level 41
+        col-min 62400
+        col-max 63900
+        drop "Elder Ape Mane" chance=600 quantity=1
+        drop "Elder Ape Wrist Bone" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "elder-ape-rising-from-the-boulder"
+    cue "elder-ape-club-limb-lifted-over-the-shoulder"
+    cue "elder-ape-club-head-hanging-behind-the-back"
+    cue "elder-ape-club-trailing-along-the-moss"
+    cue "elder-ape-hip-turning-to-the-line"
+
+    // The old male stands, takes up the dead limb and brings it down once on the fighter before him, with all the slow weight of his shoulders.
+    ability "elder-ape-slow-club-limb" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3100 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=48
+            }
+        }
+        telegraph at=0 cue="elder-ape-rising-from-the-boulder" specificity=1
+        telegraph at=16 cue="elder-ape-club-limb-lifted-over-the-shoulder" specificity=2
+        telegraph at=26 cue="elder-ape-club-head-hanging-behind-the-back" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The limb comes round low and flat along the whole row of fighters before him, and takes the feet of the ones it reaches.
+    ability "elder-ape-row-sweep" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=30
+            }
+        }
+        telegraph at=0 cue="elder-ape-club-trailing-along-the-moss" specificity=2
+        telegraph at=12 cue="elder-ape-hip-turning-to-the-line" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    equipment "elder-ape-fists" slot="jaws" natural=#true {
+        weapon family="ape-fists" power=6 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "elder-ape-slow-club-limb"
+        grants "elder-ape-row-sweep"
+    }
+
+    equipment "elder-ape-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // Read his ground: the only bare earth in a glade, a ring round one stone, with the troop's offering of cones heaped at its edge at first light; a heap still whole at noon says he is not there to eat it. His club is slow and the tell is long, so step out of the line of the swing, and the sweep takes everyone in a row at once. He holds to his ground and does not follow a party that goes.
+    species "elder-ape" body="giant" doctrine="warden" bulk=2200 tags="giant bruiser" mirrors-monster="Elder Ape" {
+        attribute "might" 18
+        attribute "agility" 10
+        attribute "endurance" 17
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        natural "elder-ape-fists"
+        natural "elder-ape-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "elder-ape-rising-from-the-boulder" "the old male getting up from his boulder"
+    term "cue" "elder-ape-club-limb-lifted-over-the-shoulder" "the limb-club lifted back over the shoulder"
+    term "cue" "elder-ape-club-head-hanging-behind-the-back" "the head of the club hanging behind the back"
+    term "cue" "elder-ape-club-trailing-along-the-moss" "the club trailing along the moss"
+    term "cue" "elder-ape-hip-turning-to-the-line" "the hip turning to the line of fighters"
+    term "ability" "elder-ape-slow-club-limb" "slow club-limb"
+    term "ability" "elder-ape-row-sweep" "row sweep"
+    term "equipment" "elder-ape-fists" "fists"
+    term "species" "elder-ape" "elder ape" plural="elder apes"
+}

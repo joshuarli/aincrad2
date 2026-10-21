@@ -1,0 +1,97 @@
+// Imported from content cards.
+// Grave Boar. The wood's boar grown black and huge on mast and what the graves hold, with a bristle stiff with mould and tusks yellowed to the colour of old bone. Nobody in Ralberg eats one, since every boar here has rooted graves.
+
+world {
+    monster "Grave Boar" {
+        level 21
+        col-min 41200
+        col-max 43600
+        drop "Mould Bristle" chance=600 quantity=1
+        drop "Grave Tusk" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "grave-boar-head-dropping"
+    cue "grave-boar-forefeet-scraping"
+    cue "grave-boar-haunches-bunching"
+    cue "grave-boar-snout-sinking"
+
+    // It lowers its head and runs straight and blind across the ground it has dug, and cannot turn from the line it has chosen; whatever stands on the line is thrown, and whoever steps aside onto the firm leaves the boar to its own holes.
+    ability "grave-boar-grave-charge" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "off-balance" ticks=30
+            }
+        }
+        telegraph at=0 cue="grave-boar-head-dropping" specificity=1
+        telegraph at=14 cue="grave-boar-forefeet-scraping" specificity=2
+        telegraph at=26 cue="grave-boar-haunches-bunching" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    // Where it has rooted a grave open it puts its snout down beside the fighter and comes up under him, the tusks taking him off his feet in the boar's own spoil.
+    ability "grave-boar-root-toss" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "downed" ticks=30
+            }
+        }
+        telegraph at=0 cue="grave-boar-head-dropping" specificity=1
+        telegraph at=12 cue="grave-boar-snout-sinking" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    equipment "grave-boar-tusks" slot="jaws" natural=#true {
+        weapon family="boar-tusk" power=6 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "grave-boar-grave-charge"
+        grants "grave-boar-root-toss"
+    }
+
+    equipment "grave-boar-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // Its charge cannot turn once it has begun, so step aside onto firm ground and let it run into its own holes, where it lies stunned; the other toss starts with the same dropped head, but the snout goes into the litter and not the forefeet scraping.
+    species "grave-boar" body="tusker" doctrine="mob" bulk=1000 tags="beast tusker elite" mirrors-monster="Grave Boar" {
+        attribute "might" 17
+        attribute "agility" 9
+        attribute "endurance" 15
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "grave-boar-tusks"
+        natural "grave-boar-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "grave-boar-head-dropping" "the head dropping to the height of a fighter's knees"
+    term "cue" "grave-boar-forefeet-scraping" "the forefeet scraping at the litter"
+    term "cue" "grave-boar-haunches-bunching" "the haunches bunching behind a straight line"
+    term "cue" "grave-boar-snout-sinking" "the snout sinking into the litter"
+    term "ability" "grave-boar-grave-charge" "grave charge"
+    term "ability" "grave-boar-root-toss" "root toss"
+    term "equipment" "grave-boar-tusks" "tusks"
+    term "species" "grave-boar" "grave boar" plural="grave boars"
+}

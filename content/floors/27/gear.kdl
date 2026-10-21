@@ -1,0 +1,246 @@
+// Imported from content cards.
+// The weapons and armor of floor 27: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // The pick that cuts a room out of tuff, a bird-beaked head of hard steel on a shaft of apricot wood, shipped up the stair finished and ground at the town's lever-smith until the beak is as bright as a spoon; it cuts a house, and a wall is only a house not yet cut.
+    item "Cutter's Pick" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 24000
+        sell-price 8000
+    }
+
+    // The adze of the Cutting Yard, its blade set across the shaft to square a block of cut tuff before it is sold, with a hammer face on the poll for the wedges; iron is dear, and the blade has been ground to a hand's breadth.
+    item "Block Adze" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 24400
+        sell-price 8133
+    }
+
+    // The iron lever that rolls a door-stone, as long as a hip and a hand, with a cranked end that goes through the hole in the stone and a pad of goat-hide at the other; every house keeps one by its stone and every household has had to be told to bring it.
+    item "Door Lever" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 24800
+        sell-price 8266
+    }
+
+    // A short spear with a leaf of Holdweir steel on a haft of squared cedar, cut off at the length of a passage a shoulder wide, so that it can be thrust and drawn without touching either wall; the cedar came up the stair and is dearer than the steel.
+    item "Passage Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 25200
+        sell-price 8400
+    }
+
+    // The hooked blade on a pole that the lamp-lighters used to lift a lamp from its niche and to cut its wick short; it hangs a lamp or draws a limb off line with the same turn of the wrist, and its pole is blackened to the hand.
+    item "Lamp Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 25600
+        sell-price 8533
+    }
+
+    // A maul of apricot root with a stone-hard head, the weight of two loaves, made to drive wedges into a seam of tuff before the block is lifted; it comes down on a thing the way it comes down on a wedge.
+    item "Wedge Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 374
+        buy-price 26000
+        sell-price 8666
+    }
+
+    // A thin knife with a hilt of apricot wood, made to trim a wick of twisted door-silk and to cut the pin out of a groove from the wrong side; it has done both of those more often than it has done anything else.
+    item "Wick Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 26400
+        sell-price 8800
+    }
+
+    // A club turned from the thick end of the pin that lies in a door-groove, its knot of root left on the head for weight, black with the hands of the household that kept it; the pins are the only wood the floor grows and are burned only when the tree has stopped bearing.
+    item "Apricot Pin Club" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 368
+        buy-price 26800
+        sell-price 8933
+    }
+
+    // A long pole of apricot wood blackened to the grain, with a cup of beaten brass at the head that closes over a flame, and a hard knob at the other end that is the only part of it a lamp-lighter ever had to clean; it goes through a fighter's guard as it goes through a lamp's glow.
+    item "Snuffer's Pole" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 376
+        buy-price 0
+        sell-price 53500
+    }
+
+    // Five of the curled plates of a back, grey as the Foot Door and riveted through their rims to a hoop of apricot wood, so that each overlaps the next as the segments of a pill millipede do when it shuts; it takes a blow on the curve and gives nothing back to the stone behind it.
+    item "Pill Plate Targe" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 27
+        durability 440
+        buy-price 0
+        sell-price 34500
+    }
+
+    // Sleeves of felt that came down the stair from the Wolf Plains, quilted over with dove down in rows of the household's own stitching and laced at the wrist; they turn a blow aside as a quilt does and are warm in the draught.
+    item "Felt-Quilted Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 396
+        buy-price 86000
+        sell-price 28666
+    }
+
+    // Gaiters of goat hide tanned pale yellow in terebinth bark, stiff as a board for the first month and laced to the knee; they are cut to a stair-street, with no more calf than a shoulder-wide passage lets a man swing.
+    item "Terebinth-Tanned Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 398
+        buy-price 96000
+        sell-price 32000
+    }
+
+}
+
+battle {
+    equipment "cutters-pick" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Cutter's Pick" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=300 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "block-adze" slot="main-hand" integrity=366 encumbrance=4 tags="able-to-parry" mirrors-item="Block Adze" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=150 reach=0 hands=1 block=4
+    }
+
+    equipment "door-lever" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Door Lever" {
+        weapon family="staff" power=31 channel="blunt" penetration=40 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "passage-spear" slot="main-hand" integrity=350 encumbrance=5 tags="able-to-parry" mirrors-item="Passage Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "lamp-hook" slot="main-hand" integrity=358 encumbrance=4 mirrors-item="Lamp Hook" {
+        weapon family="billhook" power=30 channel="slash" penetration=110 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "wedge-maul" slot="main-hand" integrity=374 encumbrance=8 tags="able-to-parry" mirrors-item="Wedge Maul" {
+        weapon family="hammer" power=31 channel="blunt" penetration=90 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "wick-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Wick Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "apricot-pin-club" slot="main-hand" integrity=368 encumbrance=7 tags="able-to-parry" mirrors-item="Apricot Pin Club" {
+        weapon family="mace" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=4
+    }
+
+    equipment "snuffers-pole" slot="main-hand" integrity=376 encumbrance=6 tags="able-to-parry" mirrors-item="Snuffer's Pole" {
+        weapon family="staff" power=33 channel="blunt" penetration=120 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "pill-plate-targe" slot="off-hand" integrity=440 encumbrance=7 mirrors-item="Pill Plate Targe" {
+        armor layer=2 {
+            covers "arm" 420
+            covers "torso" 336
+            protection "slash" 9
+            protection "pierce" 9
+            protection "blunt" 8
+            protection "fire" 2
+        }
+    }
+
+    equipment "felt-quilted-sleeves" slot="arms" integrity=396 encumbrance=4 mirrors-item="Felt-Quilted Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "terebinth-tanned-gaiters" slot="legs" integrity=398 encumbrance=5 mirrors-item="Terebinth-Tanned Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+}
+
+text {
+    term "equipment" "cutters-pick" "Cutter's Pick"
+    term "equipment" "block-adze" "Block Adze"
+    term "equipment" "door-lever" "Door Lever"
+    term "equipment" "passage-spear" "Passage Spear"
+    term "equipment" "lamp-hook" "Lamp Hook"
+    term "equipment" "wedge-maul" "Wedge Maul"
+    term "equipment" "wick-knife" "Wick Knife"
+    term "equipment" "apricot-pin-club" "Apricot Pin Club"
+    term "equipment" "snuffers-pole" "Snuffer's Pole"
+    term "equipment" "pill-plate-targe" "Pill Plate Targe"
+    term "equipment" "felt-quilted-sleeves" "Felt-Quilted Sleeves"
+    term "equipment" "terebinth-tanned-gaiters" "Terebinth-Tanned Gaiters"
+}

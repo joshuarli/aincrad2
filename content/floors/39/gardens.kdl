@@ -1,0 +1,94 @@
+pack "world"
+
+plot "The Leat House" {
+    dwelling "The Leat House"
+    area 3
+    soil "loam"
+}
+
+plot "The Old Mast Store" {
+    dwelling "The Old Mast Store"
+    area 4
+    soil "loam"
+}
+
+plot "Nolfret allotment 1" {
+    location "Nolfret"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Nolfret allotment 2" {
+    location "Nolfret"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Nolfret allotment 3" {
+    location "Nolfret"
+    rent 9
+    area 3
+    soil "sand"
+}
+
+plot "Wallless allotment 1" {
+    location "Wallless"
+    rent 6
+    area 2
+    soil "sand"
+}
+
+plot "Wallless allotment 2" {
+    location "Wallless"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Wallless allotment 3" {
+    location "Wallless"
+    rent 9
+    area 3
+    soil "sand"
+}
+
+item "Lawn Sorrel Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Ride Garlic Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+crop "Lawn Sorrel" {
+    seed "Lawn Sorrel Seed"
+    days 40
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=800
+    season "autumn" yield=900
+    season "winter" yield=300
+    hardy #true
+    thirst 4
+    blight 6
+}
+
+crop "Ride Garlic" {
+    seed "Ride Garlic Sets"
+    days 60
+    yield 3
+    season "spring" yield=1000
+    season "autumn" yield=700
+    hardy #true
+    thirst 3
+    blight 5
+    stray "Ride Arum" chance=120
+}

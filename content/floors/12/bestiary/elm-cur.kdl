@@ -1,0 +1,83 @@
+// Imported from content cards.
+// Elm Cur. A farm dog gone to the banks, thin as the hedge-stems, that has learned a lane is a pipe with two ends. Three hunt together, and they bark only to turn a party.
+
+world {
+    monster "Elm Cur" {
+        level 12
+        col-min 19300
+        col-max 20400
+        drop "Lane Cur Pelt" chance=600 quantity=1
+        drop "Cur Sinew" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "elm-cur-heads-lifting-at-both-ends"
+    cue "elm-cur-ribs-bunching-on-the-bank"
+
+    // From both ends of the lane at once the curs bark, and a party that turns toward one end has its back to the other.
+    ability "elm-cur-end-barking" tags="melee skill edged natural" {
+        intent "control" "single"
+        phases startup=16 resolve=1 recovery=20
+        cost stamina=4
+        selector "enemy"
+        effect "apply-status" "shaken" ticks=84
+        telegraph at=0 cue="elm-cur-heads-lifting-at-both-ends" specificity=2
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // The cur at the end the party has turned from comes in at the back of the knee and snaps, and the cur on the bank drops onto the flank.
+    ability "elm-cur-end-snap" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=56
+            }
+        }
+        telegraph at=0 cue="elm-cur-ribs-bunching-on-the-bank" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "elm-cur-jaws" slot="jaws" natural=#true {
+        weapon family="wolf-jaws" power=4 channel="slash" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "elm-cur-end-barking"
+        grants "elm-cur-end-snap"
+    }
+
+    equipment "elm-cur-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // Two come in at the two ends of a lane and the third comes down the bank, so there is no good way to face. Do not answer the barking, which comes from both ends at once and only means that the ends are shut; stand in a gateway if the lane has one, since a gap in the bank takes away an end.
+    species "elm-cur" body="quadruped" doctrine="opportunist" bulk=600 tags="beast quadruped packhunter" mirrors-monster="Elm Cur" {
+        attribute "might" 10
+        attribute "agility" 12
+        attribute "endurance" 8
+        attribute "perception" 12
+        attribute "experience" 12
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "elm-cur-jaws"
+        natural "elm-cur-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "elm-cur-heads-lifting-at-both-ends" "heads lifting at both ends of the lane"
+    term "cue" "elm-cur-ribs-bunching-on-the-bank" "ribs bunching on the lip of the bank"
+    term "ability" "elm-cur-end-barking" "end barking"
+    term "ability" "elm-cur-end-snap" "end snap"
+    term "equipment" "elm-cur-jaws" "jaws"
+    term "species" "elm-cur" "elm cur" plural="elm curs"
+}

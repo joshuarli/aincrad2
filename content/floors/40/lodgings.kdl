@@ -1,0 +1,155 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 40 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Stranger's Cot Room" {
+    location "Jaileum"
+    rung "let-room"
+    rent-weekly 46000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "The cot room that every keep keeps for the guest who is caught on the wrong side of a gap at dusk, with a frame of pine poles, a blanket of goat hair and a jar of foxfire on the hook, rented by the week to a guest who has stopped being one."
+    drawback "The cot is slept in by whoever the dusk basket leaves, and the lodger is asked to give it up on the nights the last basket is late."
+}
+
+dwelling "Hoist Post Room" {
+    location "Jaileum"
+    rung "let-room"
+    rent-weekly 54300
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A narrow room behind the post where the hollow board hangs at the Gate Pillar's landing, with a bed built into the wall and the knocks of the waiting heard through the stone as one knock for a haul and two for a lowering."
+    drawback "The board is knocked all day, and the lodger learns the hours of the floor's business by the number of knocks in them."
+}
+
+dwelling "Tarleaf Gantry Room" {
+    location "Jaileum"
+    rung "let-room"
+    rent-weekly 71200
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room slung under the east gantry of the Gate Pillar, with a window on the ravine and a hook on the sill for the ember cloth, from which the black flakes can be watched coming down over the lip in the week they fall."
+    drawback "The ember-watch is posted at this window in the tarleaf week, and the lodger sleeps behind a man with a wet cloth on a pole."
+}
+
+dwelling "Laying Walk Room" {
+    location "Jaileum"
+    rung "let-room"
+    rent-weekly 88400
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room at the end of the long pent roof of the Laying Walk, with a bench along the wall for the splicing, the smell of tallow and wet bast, and the hum of a rope being laid up outside from the first light."
+    drawback "The ratio of goat hair to bast is the household's own, and a lodger who asks it is told the weather."
+}
+
+dwelling "Rope-Layers' House" {
+    location "Jaileum"
+    rung "lease"
+    rent-weekly 296000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house of the pale conglomerate on the Cobbles side of the Gate Pillar held by a household of rope-layers, with a kitchen under a slab hood for the dung fire, a cellar cut in the pillar's rock for the hard cheese and a bench for the strands."
+    drawback "The household lays up on the walk at dawn, and the dung is burned before the day is warm enough to make the house smell of anything else."
+}
+
+dwelling "Salt Wall House" {
+    location "Jaileum"
+    rung "lease"
+    rent-weekly 331500
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "The house with the salt kept in its wall, where a hatch at the front opens on the landing for the sale of cured kid and hard cheese, a rack under the beams carries the kids, and a larder is cut deep into the stone behind."
+    drawback "The goats of the landings gather at the hatch every dusk and stand with their tongues out, and the hatch is never left open."
+}
+
+dwelling "Kettle Rail Room" {
+    location "Stairless"
+    rung "let-room"
+    rent-weekly 45200
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room against the rail round the kettle yard of the tar-keep, with a bed of planks and a slit that looks along the line of the one rope going away into the white."
+    drawback "The kettles are lit by day only, and the rail is hot to the hand from the first fire until the last."
+}
+
+dwelling "Charcoal Store Room" {
+    location "Stairless"
+    rung "let-room"
+    rent-weekly 52800
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A dry room cut into the pillar beside the charcoal store, black to the beams and warm in all weathers, where the coal that came up in kegs from Pitchfall is weighed out in the morning for the day's kettles."
+    drawback "The black of the store gets into the bedding, and the lodger leaves a mark on everything he touches for the length of his stay."
+}
+
+dwelling "Rope Gantry Room" {
+    location "Stairless"
+    rung "let-room"
+    rent-weekly 74500
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room in the foot of the gantry that carries the one rope, with a slit on each side to watch it by and a stool for the keeper whose turn it is, so that the rope's note is the sound of the room."
+    drawback "The rope sings a half note lower in the damp, and the lodger knows by morning whether it has been a wet night."
+}
+
+dwelling "Tar Walk Room" {
+    location "Stairless"
+    rung "let-room"
+    rent-weekly 85900
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room off the walk round the tar-keep's kettles, with a bench worn by the tar ladles and a hook for the apron, warm through the wall from the fires and smelling of resin."
+    drawback "The tar is poured in the dry months and the room is not cool for any of them."
+}
+
+dwelling "Kettle Keepers' House" {
+    location "Stairless"
+    rung "lease"
+    rent-weekly 288500
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of the household who tend the kettles, with a kitchen that cooks over the charcoal of the day, a cellar cut in the stone for the cheese and the grayling on their lines, and a bench in the yard where the ladles are mended."
+    drawback "The kettles are lit before dawn in the dry months, and the household is up before them."
+}
+
+dwelling "Charcoal House" {
+    location "Stairless"
+    rung "lease"
+    rent-weekly 310200
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A low house of the tar-keep's stone with a larder cut deep for the kegs of the floor's winter and a rack along the roof where the fish are dried on lines in the wind."
+    drawback "The fish hang in the draught off the ravine, and every gust that crosses the roof rattles them against the beams."
+}
+

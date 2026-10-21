@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Puddle Bullfrog. A small bullfrog of the swamp above, that came down the stair with the water and sits in the puddles of the Seep Flights. It eats what drowns there, and its bellow carries up and down the stair.
+
+world {
+    monster "Puddle Bullfrog" {
+        level 43
+        col-min 66000
+        col-max 67500
+        drop "Puddle Bullfrog Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "puddle-bullfrog-throat-puffing"
+    cue "puddle-bullfrog-mouth-gaping"
+    cue "puddle-bullfrog-hind-legs-folding"
+    cue "puddle-bullfrog-water-lifting"
+
+    // The frog fills its throat and bellows in the face of the fighter in front, and the sound goes through the skull.
+    ability "puddle-bullfrog-bellow" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=72
+            }
+        }
+        telegraph at=0 cue="puddle-bullfrog-throat-puffing" specificity=1
+        telegraph at=10 cue="puddle-bullfrog-mouth-gaping" specificity=2
+        interrupt by="stagger"
+    }
+
+    // The frog leaps out of the puddle and strikes the fighter on the chest with its whole body.
+    ability "puddle-bullfrog-wade-leap" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=36
+            }
+        }
+        telegraph at=0 cue="puddle-bullfrog-hind-legs-folding" specificity=1
+        telegraph at=8 cue="puddle-bullfrog-water-lifting" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "puddle-bullfrog-tongue" slot="jaws" natural=#true {
+        weapon family="frog-strike" power=3 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "puddle-bullfrog-bellow"
+        grants "puddle-bullfrog-wade-leap"
+    }
+
+    equipment "puddle-bullfrog-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Where the water has a skin of green and no sheen, it is the frog or the leech. It bellows when it is hurt, not before, and the bellow staggers whoever stands in front; after that it is only a frog.
+    species "puddle-bullfrog" body="amphibian" doctrine="bold" bulk=450 tags="amphibian skirmisher" mirrors-monster="Puddle Bullfrog" {
+        attribute "might" 8
+        attribute "agility" 11
+        attribute "endurance" 9
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "puddle-bullfrog-tongue"
+        natural "puddle-bullfrog-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "puddle-bullfrog-throat-puffing" "the throat puffing out like a bladder"
+    term "cue" "puddle-bullfrog-mouth-gaping" "the mouth gaping wide at the leader"
+    term "cue" "puddle-bullfrog-hind-legs-folding" "the hind legs folding under the body"
+    term "cue" "puddle-bullfrog-water-lifting" "the water lifting round the haunches"
+    term "ability" "puddle-bullfrog-bellow" "bellow"
+    term "ability" "puddle-bullfrog-wade-leap" "wade leap"
+    term "equipment" "puddle-bullfrog-tongue" "tongue"
+    term "species" "puddle-bullfrog" "puddle bullfrog" plural="puddle bullfrogs"
+}

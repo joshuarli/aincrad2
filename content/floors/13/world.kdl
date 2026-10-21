@@ -1,0 +1,216 @@
+pack "world"
+
+// Imported from content cards.
+
+// Straight almonds stand in open ranks along the Foot on either side of Venn's Yard, bare through the cold and pink for a fortnight, the brightest country on the floor. Below the last rank are the roofless drying-sheds of the Cobbolds, with their racks and sacking rotted into the floor, and a pale dust lifts out of them in the afternoon.
+location "Cobbold's Almonds" {
+    kind "field"
+    safe #false
+    level-min 13
+    level-max 13
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Cobbold's Almonds"
+}
+
+// Grey olives in ranks, each trunk split in three and gone hollow round a tree's worth of shoots, in strips the roots have heaved out of true. At the foot of every wall, where the weep gathers, lie hollows of fallen fruit that never dries, and the smell of vinegar carries from the next strip.
+location "Marden's Olives" {
+    kind "field"
+    safe #false
+    level-min 13
+    level-max 14
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Marden's Olives"
+}
+
+// A strip of fig is one tree here, gone through on all fours under limbs that root where they touch, and the crowns have met across every wall so that the light comes down to the red earth in coins. The hornets have hung their paper among the fruit, and in the oldest crowns the bats hang by day.
+location "Ashby's Figs" {
+    kind "field"
+    safe #false
+    level-min 13
+    level-max 14
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Ashby's Figs"
+}
+
+// The wet strips of the Head, above the last wall anyone still mends, where the brown water first runs from wall to wall and every step is black and dished. The figs are stunted, small and nearly black, and a track climbs through them to the Top Wall, where a fig has split the highest wall in two and Gaskell's Trough lies at its foot catching the Fall.
+location "Tarrant's Flights" {
+    kind "field"
+    safe #false
+    level-min 13
+    level-max 14
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Tarrant's Flights"
+}
+
+// The oldest and narrowest strip on the floor, walled in unsquared stones each fitted by eye, with old trunks of fig, olive and almond standing hollow along its foot and held up by their own shoots. The first channel runs past them in one long cut, and the Orsley Press-House stands on the strip below with the oldest fig on the floor leaning over its door, and from a limb of that fig hangs a grey paper nest as big as a cask.
+location "The First Terrace" {
+    kind "field"
+    safe #false
+    level-min 13
+    level-max 14
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The First Terrace"
+}
+
+// A vaulted chamber cut under the almonds where the weep of the Foot was led to a well, reached by a stair behind a wall face built to look like any other. The water in the well is the clearest on the floor, black, cold and still, and the vault roof is hung with sleeping bats while the chinks of its dressed walls hold adders.
+location "Harcourt's Cistern" {
+    kind "field"
+    safe #false
+    level-min 13
+    level-max 14
+    hidden #true
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Harcourt's Cistern"
+}
+
+// The loft under the press-beam, a round room of dressed stone with the beam across the whole of its width, thirty billets of olive pinned with almond pegs and bound with hemp. The shutters are closed against the rain, the screw-head stands in the middle of the floor, and the stair out goes up through a hole in the roof stones.
+location "The Roost" {
+    kind "boss"
+    safe #false
+    level-min 14
+    level-max 14
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-13-route-0" {
+    from "Cobbold's Almonds"
+    to "Venn's Yard"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-13-route-1" {
+    from "Cobbold's Almonds"
+    to "Marden's Olives"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-13-route-2" {
+    from "Cobbold's Almonds"
+    to "Harcourt's Cistern"
+    minutes 10
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-13-route-3" {
+    from "Ashby's Figs"
+    to "Marden's Olives"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-13-route-4" {
+    from "Ashby's Figs"
+    to "Tarrant's Flights"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-13-route-5" {
+    from "Ashby's Figs"
+    to "The First Terrace"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-13-route-6" {
+    from "Lisle's Wall"
+    to "Tarrant's Flights"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-13-labyrinth-door" {
+    from "Orsley Press-House"
+    to "The First Terrace"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "Cobbold's Almonds" {
+    group "Fig Moth" count=3 weight=26
+    group "Fig Moth" count=4 weight=13
+    group "Hawk Moth" count=1 weight=23
+    group "Hawk Moth" count=2 weight=11
+    group "Mason Wasp" count=1 weight=16
+    group "Mason Wasp" count=2 weight=8
+}
+
+encounter-table "Marden's Olives" {
+    group "Windfall Boar" count=1 weight=23
+    group "Windfall Boar" count=2 weight=11
+    group "Wall Boar" count=1 weight=15
+    group "Wall Adder" count=1 weight=16
+    group "Wall Adder" count=2 weight=8
+    group "Mason Wasp" count=1 weight=16
+    group "Mason Wasp" count=2 weight=8
+}
+
+encounter-table "Ashby's Figs" {
+    group "Fig Hornet" count=3 weight=23
+    group "Fig Hornet" count=4 weight=11
+    group "False Fig" count=1 weight=13
+    group "False Fig" count=2 weight=6
+    group "Fig Snake" count=1 weight=16
+    group "Fig Snake" count=2 weight=8
+    group "Fruit Bat" count=2 weight=13
+    group "Fruit Bat" count=3 weight=6
+}
+
+encounter-table "Tarrant's Flights" {
+    group "Wall Adder" count=1 weight=20
+    group "Wall Adder" count=2 weight=10
+    group "Mason Wasp" count=1 weight=13
+    group "Mason Wasp" count=2 weight=6
+    group "Fruit Bat" count=3 weight=20
+    group "Fruit Bat" count=4 weight=10
+    group "Channel Snake" count=1 weight=20
+}
+
+encounter-table "The First Terrace" {
+    group "Fig Snake" count=1 weight=23
+    group "Fig Snake" count=2 weight=11
+    group "Channel Snake" count=1 weight=30
+    group "Fig Hornet" count=2 weight=23
+    group "Fig Hornet" count=3 weight=11
+}
+
+encounter-table "Harcourt's Cistern" {
+    group "Fruit Bat" count=2 weight=30
+    group "Fruit Bat" count=3 weight=15
+    group "Wall Adder" count=1 weight=23
+    group "Wall Adder" count=2 weight=11
+    group "Fig Moth" count=3 weight=13
+    group "Fig Moth" count=4 weight=6
+}
+

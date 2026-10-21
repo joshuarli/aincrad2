@@ -1,0 +1,577 @@
+{
+  "part": "floor-13-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "cobbolds-almonds",
+      "floor": 13,
+      "name": "Cobbold's Almonds",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 13,
+      "level_max": 13,
+      "description": "Straight almonds stand in open ranks along the Foot on either side of Venn's Yard, bare through the cold and pink for a fortnight, the brightest country on the floor. Below the last rank are the roofless drying-sheds of the Cobbolds, with their racks and sacking rotted into the floor, and a pale dust lifts out of them in the afternoon.",
+      "connects": [
+        {
+          "to": "venn-s-yard",
+          "minutes": 15
+        },
+        {
+          "to": "mardens-olives",
+          "minutes": 20
+        },
+        {
+          "to": "harcourts-cistern",
+          "minutes": 10
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "fig-moth",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 40
+        },
+        {
+          "monster": "hawk-moth",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "mason-wasp",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "mardens-olives",
+      "floor": 13,
+      "name": "Marden's Olives",
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 13,
+      "level_max": 14,
+      "description": "Grey olives in ranks, each trunk split in three and gone hollow round a tree's worth of shoots, in strips the roots have heaved out of true. At the foot of every wall, where the weep gathers, lie hollows of fallen fruit that never dries, and the smell of vinegar carries from the next strip.",
+      "connects": [
+        {
+          "to": "cobbolds-almonds",
+          "minutes": 20
+        },
+        {
+          "to": "ashbys-figs",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "windfall-boar",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "wall-boar",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        },
+        {
+          "monster": "wall-adder",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "mason-wasp",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "ashbys-figs",
+      "floor": 13,
+      "name": "Ashby's Figs",
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 13,
+      "level_max": 14,
+      "description": "A strip of fig is one tree here, gone through on all fours under limbs that root where they touch, and the crowns have met across every wall so that the light comes down to the red earth in coins. The hornets have hung their paper among the fruit, and in the oldest crowns the bats hang by day.",
+      "connects": [
+        {
+          "to": "mardens-olives",
+          "minutes": 20
+        },
+        {
+          "to": "tarrants-flights",
+          "minutes": 25
+        },
+        {
+          "to": "the-first-terrace",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "fig-hornet",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "false-fig",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "fig-snake",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "fruit-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "tarrants-flights",
+      "floor": 13,
+      "name": "Tarrant's Flights",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 13,
+      "level_max": 14,
+      "description": "The wet strips of the Head, above the last wall anyone still mends, where the brown water first runs from wall to wall and every step is black and dished. The figs are stunted, small and nearly black, and a track climbs through them to the Top Wall, where a fig has split the highest wall in two and Gaskell's Trough lies at its foot catching the Fall.",
+      "connects": [
+        {
+          "to": "ashbys-figs",
+          "minutes": 25
+        },
+        {
+          "to": "lisle-s-wall",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "wall-adder",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "mason-wasp",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "fruit-bat",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "channel-snake",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-first-terrace",
+      "floor": 13,
+      "name": "The First Terrace",
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 13,
+      "level_max": 14,
+      "description": "The oldest and narrowest strip on the floor, walled in unsquared stones each fitted by eye, with old trunks of fig, olive and almond standing hollow along its foot and held up by their own shoots. The first channel runs past them in one long cut, and the Orsley Press-House stands on the strip below with the oldest fig on the floor leaning over its door, and from a limb of that fig hangs a grey paper nest as big as a cask.",
+      "connects": [
+        {
+          "to": "ashbys-figs",
+          "minutes": 20
+        },
+        {
+          "to": "orsley-press-house",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "fig-snake",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "channel-snake",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "fig-hornet",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "harcourts-cistern",
+      "floor": 13,
+      "name": "Harcourt's Cistern",
+      "kind": "cave",
+      "safe": false,
+      "hidden": true,
+      "level_min": 13,
+      "level_max": 14,
+      "description": "A vaulted chamber cut under the almonds where the weep of the Foot was led to a well, reached by a stair behind a wall face built to look like any other. The water in the well is the clearest on the floor, black, cold and still, and the vault roof is hung with sleeping bats while the chinks of its dressed walls hold adders.",
+      "connects": [
+        {
+          "to": "cobbolds-almonds",
+          "minutes": 10
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "fruit-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 45
+        },
+        {
+          "monster": "wall-adder",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "fig-moth",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-roost",
+      "floor": 13,
+      "name": "The Roost",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 14,
+      "level_max": 14,
+      "description": "The loft under the press-beam, a round room of dressed stone with the beam across the whole of its width, thirty billets of olive pinned with almond pegs and bound with hemp. The shutters are closed against the rain, the screw-head stands in the middle of the floor, and the stair out goes up through a hole in the roof stones.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "olive-press-mallet",
+      "name": "Olive Press Mallet",
+      "type": "hammer",
+      "floor": 13,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -2,
+      "penetration": 90,
+      "durability": 372,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 12420,
+      "sell_price": 4140,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "venns-yard-smith"
+        }
+      ],
+      "flavor": "The mallet the pressmen drove their wedges with, a head of almond wood, the hardest on the floor, on an olive haft pegged through it; it is the heaviest thing the Yard makes and it drives a stake as readily as a wedge."
+    },
+    {
+      "card": "weapon",
+      "id": "cane-shafted-spear",
+      "name": "Cane-Shafted Spear",
+      "type": "spear",
+      "floor": 13,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 200,
+      "durability": 350,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 12060,
+      "sell_price": 4020,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "venns-yard-smith"
+        }
+      ],
+      "flavor": "A long cane cut from the channel banks with a leaf-point of Sedley iron bound on in hemp; cane is the one long straight thing on the floor, and it whips in the hand like a rod."
+    },
+    {
+      "card": "weapon",
+      "id": "pruning-knife",
+      "name": "Pruning Knife",
+      "type": "knife",
+      "floor": 13,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 6,
+      "penetration": 170,
+      "durability": 346,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 11940,
+      "sell_price": 3980,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "venns-yard-smith"
+        }
+      ],
+      "flavor": "A hooked blade of the kind the pickers used on the crowns before the crowns grew past reaching, kept sharp on the lip of a spout stone, with a fig-wood handle worn to the shape of three fingers."
+    },
+    {
+      "card": "weapon",
+      "id": "orchard-billhook",
+      "name": "Orchard Billhook",
+      "type": "billhook",
+      "floor": 13,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 150,
+      "durability": 366,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 12300,
+      "sell_price": 4100,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "venns-yard-smith"
+        }
+      ],
+      "flavor": "A billhook with a short hooked blade and a haft of olive, bought to clear the strips of the suckers that come up from every stump; it opens a way through shoots and takes the footing from a boar."
+    },
+    {
+      "card": "weapon",
+      "id": "terrace-mattock",
+      "name": "Terrace Mattock",
+      "type": "war-pick",
+      "floor": 13,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": -1,
+      "penetration": 330,
+      "durability": 368,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 12660,
+      "sell_price": 4220,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "venns-yard-smith"
+        }
+      ],
+      "flavor": "A mender's mattock, one end a pick for prising a coping stone out of its bed, the other flat for tamping it back, with a haft long enough to lean on while the wall is read."
+    },
+    {
+      "card": "weapon",
+      "id": "almond-peg-club",
+      "name": "Almond-Peg Club",
+      "type": "mace",
+      "floor": 13,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 130,
+      "durability": 374,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 12540,
+      "sell_price": 4180,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "venns-yard-smith"
+        }
+      ],
+      "flavor": "A club of olive burr studded with the almond pegs the press-beam was pinned with, driven in at the head and left standing; almond is the hardest wood on the floor and the pegs never worked loose."
+    },
+    {
+      "card": "weapon",
+      "id": "pickers-cane-hook",
+      "name": "Picker's Cane Hook",
+      "type": "staff",
+      "floor": 13,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 3,
+      "penetration": 60,
+      "durability": 356,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 12180,
+      "sell_price": 4060,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "venns-yard-smith"
+        }
+      ],
+      "flavor": "The cane and wire hook the Yard's pickers take a false fig down with, never a hand, long enough to stand clear of the stinging and light enough to turn a bat."
+    },
+    {
+      "card": "weapon",
+      "id": "kiln-stair-sword",
+      "name": "Kiln-Stair Sword",
+      "type": "sword",
+      "floor": 13,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 110,
+      "durability": 360,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 12780,
+      "sell_price": 4260,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "venns-yard-smith"
+        }
+      ],
+      "flavor": "A plain sword of the lowland pattern that came up the kiln-house stair from Sedley's Cross in a carter's bundle; iron is dear here and swords are scarce, so every one is kept oiled and carried by its owner."
+    },
+    {
+      "card": "weapon",
+      "id": "press-beam-halberd",
+      "name": "Press-Beam Halberd",
+      "type": "halberd",
+      "floor": 13,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "slash",
+      "accuracy": 2,
+      "penetration": 300,
+      "durability": 360,
+      "encumbrance": 11,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 21000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-roost-mother"
+        }
+      ],
+      "flavor": "The long shaft is made of short things, billets of olive pinned and bound the way the press-beam was, so that it flexes in the hand like cane and does not split; the head is a pruning hook ground long, and nothing else on the floor that is long is made so."
+    },
+    {
+      "card": "armor",
+      "id": "pickers-oil-sleeves",
+      "name": "Picker's Oil Sleeves",
+      "floor": 13,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 41100,
+      "sell_price": 13700,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "venns-yard-armorer"
+        }
+      ],
+      "flavor": "Leather dressed in olive oil, there being no oak on the floor to tan it with, and laced to the wrist: it turns an edge, and it keeps the milk of a green fig off the skin, which is what the pickers wear sleeves for."
+    },
+    {
+      "card": "armor",
+      "id": "menders-wall-gaiters",
+      "name": "Mender's Wall Gaiters",
+      "floor": 13,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 1
+      },
+      "coverage": 770,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 45300,
+      "sell_price": 15100,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "venns-yard-armorer"
+        }
+      ],
+      "flavor": "Hide gaiters oiled black and laced to the knee, worn by the wall-menders at Lisle's Wall for standing on a loose coping and kneeling to a wall foot, and scored all over by the stones they have knelt on."
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 71 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// The ring at the foot of the Catch's drum where the nine notches of the wall are, and where the flood goes into the shaft: a gallery knee-deep in the wet half and ankle-deep in leaf wrack and grey silt in the dry, filled with the roar of the water going in. The silt is grey everywhere except at one door in the outer wall, where a drift of it is black.
+location "Gate Ring" {
+    kind "labyrinth"
+    safe #false
+    level-min 83
+    level-max 84
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Gate Ring"
+}
+
+// A stair that winds up inside the thickness of the drum round the upper shaft, its inner wall warm to the hand all the way as an oven wall is, and dry, and loud with the draught that comes up the shaft. Moths sit along the wall in rows at the height of a lamp, and a smell like a struck flint, with eggs in it, grows as the flights go up.
+location "Warm Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 83
+    level-max 84
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Warm Stair"
+}
+
+// The gallery at the head of the drum under the roof stone, a hundred paces round, with the warm air coming out of the shaft's mouth as steady as a held breath and the roof stone sweating above. The draught keeps its floor swept to the bare stone, and the dark of the roof is close and running with wet.
+location "Top Ring" {
+    kind "labyrinth"
+    safe #false
+    level-min 83
+    level-max 84
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Top Ring"
+}
+
+edge "floor-71-level-1-stair" {
+    from "Gate Ring"
+    to "Warm Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-71-level-2-stair" {
+    from "Warm Stair"
+    to "Top Ring"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-71-level-3-stair" {
+    from "Top Ring"
+    to "Knot's Landing"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Gate Ring" {
+    group "Sulphur Boar" count=1 weight=35
+    group "Rain Leech" count=1 weight=35
+    group "Snake Raft" count=1 weight=30
+}
+
+encounter-table "Warm Stair" {
+    group "Flue Gecko" count=1 weight=45
+    group "Sulphur Boar" count=1 weight=25
+    group "Tent Bat" count=1 weight=20
+    group "Tent Bat" count=2 weight=10
+}
+
+encounter-table "Top Ring" {
+    group "Flue Gecko" count=1 weight=35
+    group "Snake Raft" count=1 weight=35
+    group "Sulphur Boar" count=1 weight=30
+}
+
+labyrinth "Gate Ring" {
+    entrance "floor-71-labyrinth-door"
+    level "Gate Ring" stair="floor-71-level-1-stair" difficulty=540 barred-by="The Troop Father" {
+        describe "The ring at the foot of the Catch's drum where the nine notches of the wall are, and where the flood goes into the shaft: a gallery knee-deep in the wet half and ankle-deep in leaf wrack and grey silt in the dry, filled with the roar of the water going in. The silt is grey everywhere except at one door in the outer wall, where a drift of it is black."
+        holds "The way on is the stair behind the one door in the outer wall where the drift of silt is black, the black sand of the Grey's bed rolled and wallowed in by something."
+    }
+    level "Warm Stair" stair="floor-71-level-2-stair" difficulty=580 {
+        describe "A stair that winds up inside the thickness of the drum round the upper shaft, its inner wall warm to the hand all the way as an oven wall is, and dry, and loud with the draught that comes up the shaft. Moths sit along the wall in rows at the height of a lamp, and a smell like a struck flint, with eggs in it, grows as the flights go up."
+        holds "The way on is the door at the one landing where the rows of moths break, a gap two hands wide with no moth for a stride on either side."
+    }
+    level "Top Ring" stair="floor-71-level-3-stair" difficulty=620 {
+        describe "The gallery at the head of the drum under the roof stone, a hundred paces round, with the warm air coming out of the shaft's mouth as steady as a held breath and the roof stone sweating above. The draught keeps its floor swept to the bare stone, and the dark of the roof is close and running with wet."
+        holds "The way on is the door where a heap of cast snake skins has banked against the threshold, the one place the draught has not swept, and it leads to the platform at the mouth of the shaft."
+    }
+}
+
+ground "The Teak Rim" {
+    is "wooded"
+    is "heights"
+    note "Roots as thick as a man run over a bank of red stone, and the crowns lean in from the open side so that the light comes in white and low; the lip of the floor lies close beyond the big trunks, spray from the Grey Fall wets the stone at the south-west end, and a fighter forced the wrong way finds only the edge."
+}
+
+ground "The Ringed Stands" {
+    is "open"
+    is "overlooked"
+    note "The ground under the white trunks is bare earth strewn with fallen limbs, open to the sky between the dead crowns; whatever sits in a crown has the whole of the party below it in sight, and the limbs underfoot roll."
+}
+
+ground "The Flood Flats" {
+    is "deep-water"
+    is "loose-footing"
+    note "Warm water over grey mud with the floor hidden under it, knee-deep at the edge and waist-deep over the flats and to the chest in the hollows; a boot goes down through the mud and the thickets of rattan stand in the water with their spines."
+}
+
+ground "The Causeway" {
+    is "narrow"
+    is "overlooked"
+    note "A bank a cart wide with the flood or the flats on either side of it, and the White Stands of dead trees standing along both edges, so that the whole road lies open to the crowns; there is room to stand two abreast and no room to go round."
+}
+
+ground "Gate Ring" {
+    is "loose-footing"
+    is "dark"
+}
+
+ground "Warm Stair" {
+    is "narrow"
+    is "dark"
+}
+
+ground "Top Ring" {
+    is "open"
+    is "heights"
+}
+

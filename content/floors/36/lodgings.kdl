@@ -1,0 +1,158 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 36 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Hook-Sign Room" {
+    location "Blindpath"
+    rung "let-room"
+    rent-weekly 43200
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room behind the smith's forge, where every household's sign is struck in the iron and a board by the window shows the signs in a row, with a bench of red wood under it where the finished hooks are laid to be counted before they are collected."
+    drawback "The hooks are struck on the anvil next door from the first light, and a lodger counts every blow."
+}
+
+dwelling "Well-Line Room" {
+    location "Blindpath"
+    rung "let-room"
+    rent-weekly 52800
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A slab room at the foot of the fan with its window cut toward the line of wells, from which the stream is seen going into the gravel at the head and the cleaned water coming up at the foot, and the buckets going up the roof ladders every dry month."
+    drawback "The bucket line begins before dawn on the dry months and each bucket is passed past the window."
+}
+
+dwelling "Charcoal Room" {
+    location "Blindpath"
+    rung "let-room"
+    rent-weekly 40400
+    beds 3
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 3
+    describe "A narrow room built against the back of the charcoal store, which comes up the stair a sack at a time and is the only fuel the cooks may burn, with poles across the rafters where wet hoods are hung to dry beside the warm slab wall."
+    drawback "The charcoal dust gets into everything in the room and the sacks are heaved in and out at all hours."
+}
+
+dwelling "Burl Shed Room" {
+    location "Blindpath"
+    rung "let-room"
+    rent-weekly 61100
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room tacked on the side of the shed where the burls are kept after the billhook takes them from the wall, drying on racks for a season before they go down the stair; the room smells of red wood, and the grain of the new cuts runs along the walls like flame."
+    drawback "The shed is turned out once a month and a lodger is woken by the burls being counted into the sacks."
+}
+
+dwelling "Cutter's House" {
+    location "Blindpath"
+    rung "lease"
+    rent-weekly 311500
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of a keeper who holds three reaches, built of slab with a roof of curled leaf laid in rows, a kitchen on a stone hearth under a slab hood, a cellar cut down to the cold of the wells and a bench along the lee wall where billhooks are whetted at dusk and the stems of the day's cutting are stacked in lengths."
+    drawback "The household cuts at the first grey and comes in by the turn of the air, and the stems are stacked in the yard where every wind brings the smell of the sap."
+}
+
+dwelling "Hood House" {
+    location "Blindpath"
+    rung "lease"
+    rent-weekly 340600
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "shopfront"
+    feature "curing-rack"
+    furnish-slots 7
+    describe "The waxers' house at the edge of the Scour, with a shopfront on the road where the bark-cloth hoods, coats and wraps that come up from Skyless are waxed against the drip and sold, a rack under the beams where the wax is cured, and a kitchen at the back that burns charcoal like the rest."
+    drawback "The wax is warmed at the front of the house every morning, and the house smells of it to the rafters."
+}
+
+dwelling "Fall Room" {
+    location "Afterturn"
+    rung "let-room"
+    rent-weekly 41300
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room in a house at the foot of the fall, framed in fir pole and roofed in fir bark, with the roar in the wall behind the bed and the spray on the window; the lodger sleeps on a leaf-stuffed tick and shouts across the room to the one who shares it."
+    drawback "The damp of the spray comes through the bark roof at the corner above the bed, and the lodger moves the tick a hand along each week to keep ahead of it."
+}
+
+dwelling "Plunge Rail Room" {
+    location "Afterturn"
+    rung "let-room"
+    rent-weekly 49100
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room that looks across the clearing to the rail of red wood round the Plunge Pool, where the keepers stand with their cups in the spray, with a window on the basin and the plunge of the fall seen white in the dusk."
+    drawback "The keepers along the rail are loud from dusk to the turn and cannot be heard doing it."
+}
+
+dwelling "Fir Stint Room" {
+    location "Afterturn"
+    rung "let-room"
+    rent-weekly 57400
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room beside the yard where the head fir cut under the stint is seasoned, with a bench worn bright by the draw-knife and the clean smell of resin; a stint-mark is burned in the lintel for each tree allowed since the household came."
+    drawback "The stint is counted aloud at the yard each morning, and a lodger who is not a fir-cutter is counted with it."
+}
+
+dwelling "Door Board Room" {
+    location "Afterturn"
+    rung "let-room"
+    rent-weekly 63200
+    beds 3
+    comfort 4
+    feature "bench"
+    feature "view"
+    furnish-slots 5
+    describe "The room at the last house before the Door Reach, with a board on its outer wall whose nails show who is in the tower, and a bench at the window from which the first of the reach can be seen going up into the leaf."
+    drawback "The board is read twice a day, and the lodger is asked to move from the window when it is."
+}
+
+dwelling "Stint House" {
+    location "Afterturn"
+    rung "lease"
+    rent-weekly 296800
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of the household that keeps the tally of the fir, built of slab and fir pole with a kitchen on a hearth under a hood of stone, a cellar cut into the cold moss and a bench of red wood where the cut staves are measured against the stint-rod before they are paid for."
+    drawback "The staves come in at all hours and are measured at the door, and the household will not close it on a tally."
+}
+
+dwelling "Gully House" {
+    location "Afterturn"
+    rung "lease"
+    rent-weekly 309900
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A house on the side gully path above the clearing, nearest the tower, with a larder cut into the rock behind it, a rack under the beams where hare and pheasant skins are hung, and a kitchen that cooks by the sound of the fall."
+    drawback "The fall's spray reaches the door by noon and the path below the step is green with it from the first frost to the last."
+}
+

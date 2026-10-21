@@ -1,0 +1,75 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 77 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "baobab-pulp-posset" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Baobab Pulp Posset" qty=2
+    difficulty 440
+    minutes 70
+    ingredient-of "fruit" 2
+    ingredient-of "greens" 1
+    fuel "bone" 1
+}
+
+recipe "tamarind-salt-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Tamarind Salt Tonic" qty=2
+    difficulty 480
+    minutes 80
+    ingredient-of "fruit" 2
+    ingredient-of "spice" 1
+    fuel "bone" 1
+}
+
+recipe "tanned-boa-wrap" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Tanned Boa Wrap" qty=2
+    difficulty 420
+    minutes 45
+    ingredient-of "fruit" 1
+    fuel "hide" 4
+    fuel "fibre" 3
+}
+
+recipe "pitcher-water-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Pitcher-Water Antidote" qty=2
+    difficulty 500
+    minutes 60
+    ingredient-of "spice" 2
+    ingredient-of "greens" 1
+    fuel "bone" 1
+}
+
+recipe "cut-thorn-smoke-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Cut-Thorn Smoke Pot" qty=2
+    difficulty 400
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+}
+
+recipe "baobab-cord-throw-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Baobab-Cord Throw Net" qty=1
+    difficulty 420
+    minutes 60
+    fuel "fibre" 10
+}
+

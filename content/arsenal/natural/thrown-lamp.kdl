@@ -1,0 +1,35 @@
+// Imported from content cards.
+// The thrown lamp, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A clay oil lamp, lit, thrown by a lamp-lighter who knows exactly how it breaks.
+    family "thrown-lamp" {
+        ability "lamp-hurl"
+    }
+
+    // A clay lamp flung at the chest, bursting on it and leaving oil burning on the clothes.
+    ability "lamp-hurl" tags="melee basic fire natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 channel="fire" {
+            on-hit {
+                effect "apply-status" "burning" ticks=30
+            }
+        }
+    }
+}
+
+text {
+    term "family" "thrown-lamp" "thrown lamp"
+    term "ability" "lamp-hurl" "lamp hurl"
+    verbs "thrown-lamp" family="thrown-lamp" {
+        tier 0 "singed" "licked"
+        tier 1 "threw a lamp at" "splashed with burning oil" "set alight"
+        tier 2 "threw a lamp at" "splashed with burning oil" "set alight"
+        tier 3 "threw a lamp at" "splashed with burning oil" "set alight"
+        finisher "burned down" "felled"
+    }
+}

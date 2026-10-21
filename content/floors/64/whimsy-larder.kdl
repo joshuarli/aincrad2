@@ -1,0 +1,546 @@
+pack "world"
+
+item "Avenue Lime Flower" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Knot Hyssop" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Attar Rose Petal" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Parterre Asparagus" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Parterre Sorrel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Wall Pea" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Chain Pod" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Wall Shallot" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Border Bulb" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Wall Pear" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Wall Quince" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Thicket Hip" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Yew Aril" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Tub Orange" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2400
+    sell-price 600
+}
+
+item "Rose Attar" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 2400
+    sell-price 600
+}
+
+item "Duckweed Cake Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2200
+    sell-price 550
+}
+
+item "Web Moth Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2200
+    sell-price 550
+}
+
+ingredient "Avenue Lime Flower" {
+    group "spice"
+    from how="forage" id="The Great Avenue"
+    season "summer"
+}
+
+ingredient "Knot Hyssop" {
+    group "spice"
+    from how="forage" id="Knot-Gardener's Parterre"
+}
+
+ingredient "Attar Rose Petal" {
+    group "spice"
+    from how="forage" id="Knot-Gardener's Parterre"
+    season "summer"
+}
+
+ingredient "Parterre Asparagus" {
+    group "greens"
+    from how="forage" id="Knot-Gardener's Parterre"
+    season "spring"
+}
+
+ingredient "Parterre Sorrel" {
+    group "greens"
+    from how="forage" id="Knot-Gardener's Parterre"
+}
+
+ingredient "Wall Pea" {
+    group "greens"
+    from how="forage" id="The Great Avenue"
+    season "summer"
+}
+
+ingredient "Chain Pod" {
+    group "greens"
+    from how="forage" id="The Great Avenue"
+    season "summer"
+}
+
+ingredient "Wall Shallot" {
+    group "greens"
+    from how="forage" id="The Great Avenue"
+}
+
+ingredient "Border Bulb" {
+    group "greens"
+    from how="forage" id="The Great Avenue"
+}
+
+ingredient "Wall Pear" {
+    group "fruit"
+    from how="forage" id="The Great Avenue"
+    season "autumn"
+}
+
+ingredient "Wall Quince" {
+    group "fruit"
+    from how="forage" id="The Great Avenue"
+    raw-risk "food-poisoned" chance=350
+    prepare "boil"
+    season "autumn"
+    season "winter"
+}
+
+ingredient "Thicket Hip" {
+    group "fruit"
+    from how="forage" id="The Great Avenue"
+    raw-risk "food-poisoned" chance=300
+    prepare "dress"
+    season "autumn"
+    season "winter"
+}
+
+ingredient "Yew Aril" {
+    group "fruit"
+    from how="forage" id="The Statuary"
+    raw-risk "poisoning"
+    prepare "dress"
+    season "autumn"
+}
+
+ingredient "Tub Orange" {
+    group "fruit"
+    from how="shop" id="yard-grocer"
+}
+
+ingredient "Rose Attar" {
+    group "spice"
+    from how="quest" id="plumes-for-the-attar-phials"
+}
+
+ingredient "Duckweed Cake Bait" {
+    group "bait"
+    from how="shop" id="lodge-general"
+}
+
+ingredient "Web Moth Bait" {
+    group "bait"
+    from how="drop" id="Dead-End Weaver"
+    raw-risk "food-poisoned"
+}
+
+find "Avenue Lime Flower" {
+    location "The Great Avenue"
+    hours 6 20
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+find "Knot Hyssop" {
+    location "Knot-Gardener's Parterre"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+find "Attar Rose Petal" {
+    location "Knot-Gardener's Parterre"
+    hours 6 18
+    rule "eases-homesick"
+}
+
+find "Parterre Asparagus" {
+    location "Knot-Gardener's Parterre"
+    hours 5 19
+    rule "fills-more" amount=2
+}
+
+find "Parterre Sorrel" {
+    location "Knot-Gardener's Parterre"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+}
+
+find "Wall Pea" {
+    location "The Great Avenue"
+    hours 6 20
+    rule "keeps-walking" amount=240 condition="long-stride"
+    look-alike "Chain Pod" cooked-as="Chain Pod Stew" difficulty=560 chance=350 harm="poisoning" trained="Wall Pea hangs in a flat green pod on a stake, soft and furred inside, that splits along the seam and rattles when it is dry; Chain Pod hangs from the laburnum in a string of pods of the same size and colour, dark-seeded and hard in the seam, that stay shut through the winter."
+}
+
+find "Wall Shallot" {
+    location "The Great Avenue"
+    hours 7 18
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+    look-alike "Border Bulb" cooked-as="Border Bulb Fry" difficulty=580 chance=350 harm="violent-sickness" trained="Wall Shallot is a bulb in a brown skin that smells of onion when it is scratched, set in a row under the brick; Border Bulb has the same size and the same brown skin and smells of nothing at all, and comes up in drifts under the pear trees with a pale flower in the spring."
+}
+
+find "Wall Pear" {
+    location "The Great Avenue"
+    hours 8 18
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+find "Wall Quince" {
+    location "The Great Avenue"
+    hours 8 18
+    rule "steadies-nerve" condition="steadied"
+}
+
+find "Thicket Hip" {
+    location "The Great Avenue"
+    hours 8 18
+    rule "settles-stomach"
+}
+
+find "Yew Aril" {
+    location "The Statuary"
+    hours 6 18
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+item "Boiled Asparagus" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Boiled Asparagus" {
+    savour "greens"
+    price 18
+}
+fare-rule "Boiled Asparagus" {
+    rule "fills-more" amount=2
+}
+recipe "boiled-asparagus" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Asparagus" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Parterre Asparagus" 3
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Summer Pea Soup" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Summer Pea Soup" {
+    savour "greens"
+    price 18
+}
+fare-rule "Summer Pea Soup" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+recipe "summer-pea-soup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Summer Pea Soup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Wall Pea" 3
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Baked Wall Pear" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Baked Wall Pear" {
+    savour "sweet"
+    price 18
+}
+fare-rule "Baked Wall Pear" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+recipe "baked-wall-pear" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Baked Wall Pear" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Wall Pear" 3
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Quince Paste" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Quince Paste" {
+    savour "sweet"
+    price 18
+    keeps #true
+}
+fare-rule "Quince Paste" {
+    rule "steadies-nerve" condition="steadied"
+}
+recipe "quince-paste" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Quince Paste" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Wall Quince" 3
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+item "Rimberry Jelly" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Rimberry Jelly" {
+    savour "sweet"
+    price 18
+}
+fare-rule "Rimberry Jelly" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+recipe "rimberry-jelly" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rimberry Jelly" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Yew Aril" 3
+    ingredient "Wall Pear" 1
+    step "dress"
+    servings 2
+}
+
+item "Hip Syrup" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Hip Syrup" {
+    savour "sweet"
+    price 18
+}
+fare-rule "Hip Syrup" {
+    rule "settles-stomach"
+}
+recipe "hip-syrup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Hip Syrup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Thicket Hip" 3
+    ingredient "Salt" 1
+    step "dress"
+    servings 2
+}
+
+item "Sorrel Sauce" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Sorrel Sauce" {
+    savour "greens"
+    price 18
+}
+fare-rule "Sorrel Sauce" {
+    rule "wakes" amount=180 condition="alert"
+}
+recipe "sorrel-sauce" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sorrel Sauce" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Parterre Sorrel" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Chain Pod Stew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Chain Pod Stew" {
+    savour "greens"
+    price 18
+}
+recipe "chain-pod-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Chain Pod Stew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Chain Pod" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Border Bulb Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Border Bulb Fry" {
+    savour "greens"
+    price 18
+}
+recipe "border-bulb-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Border Bulb Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Border Bulb" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+creature-taste "Parterre Peacock" {
+    loves "Yew Aril" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A peacock on the beds will stop for a rimberry set out on the gravel, though it has beetles under the box in reach. Pepper in the air sends it screaming back along the walk."
+}
+
+creature-taste "Yew Whelp" {
+    loves "Field Hare" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A half-grown dog on the stair will stop for a hare laid on the tread and fall on it, though it has a collar too large and a stair to find. Vinegar on a cloth in the draught turns it back up the stair."
+}
+
+creature-taste "Dead-End Weaver" {
+    loves "Web Moth Bait" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A weaver in the corner of a dead end will leave a fight for moths shaken out of a bait bag on the way out. Vinegar splashed on the hedge-top drives it back into its corner."
+}
+
+creature-taste "Bone Spider" {
+    loves "Web Moth Bait" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "The spider in the skull will leave a fight for moths laid on the sill of its niche. Pepper blown into the socket makes it draw its leg in."
+}
+
+gift-rule "Wall Pear" {
+    welcome "sociability" 0
+}
+
+gift-rule "Chain Pod" {
+    slight "curiosity" 0
+}

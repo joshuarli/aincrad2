@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The weighted cord, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A cord with a knucklebone weight at each end, whirled and thrown to wrap whatever it hits.
+    family "weighted-cord" {
+        ability "cord-lash"
+    }
+
+    // The stone-weighted cord whirled and let fly at a weapon arm.
+    ability "cord-lash" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=18
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="blunt"
+    }
+}
+
+text {
+    term "family" "weighted-cord" "weighted cord"
+    term "ability" "cord-lash" "lash of the weighted cord"
+    verbs "weighted-cord" family="weighted-cord" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "lashed" "whipped" "wrapped"
+        tier 2 "lashed" "whipped" "wrapped"
+        tier 3 "lashed" "whipped" "wrapped"
+        finisher "struck down" "felled"
+    }
+}

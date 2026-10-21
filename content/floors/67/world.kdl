@@ -1,0 +1,186 @@
+pack "world"
+
+// Imported from content cards.
+
+// The last hall of the long axis, a nave of fourteen bays whose roof and outer wall went over the rim together, leaving a floor of slabs between two rows of columns that run out to a broken lip. A fig stands in each of the last three bays and a silk-cotton at the end holds the paving to the edge; the guest chambers of the Harbinger's Range line the road in from it, and at morning the sun comes up level with the paving and gilds every column down the axis.
+location "The Open Hall" {
+    kind "field"
+    safe #false
+    level-min 78
+    level-max 79
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Open Hall"
+}
+
+// A paved road three paces wide on a bank of laterite across the thirty paces of the Moat, running from the Doorward's Gate, where the stele of offices stands in the arch over its black slab, to the store courts. The balustrade along its left side is whole, a post every six paces; along its right it has fallen into the green water and shows as a row of stumps, and at the foot of the bank on both sides a stone apron a pace wide runs awash at the water's edge.
+location "The Bridgeward's Causeway" {
+    kind "field"
+    safe #false
+    level-min 78
+    level-max 79
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Bridgeward's Causeway"
+}
+
+// Three courts set round the inner halls behind the Moat. Spicer's Court holds the household's fig paste in glazed jars as tall as a man, stoppered with clay and cord, in rows ten deep; Cellarer's Court holds oil gone dark and wine gone sour in the same jars; Granger's Court holds bins for grain that is gone. The apes sit on the jars, and the paving is strewn with the shards of those they have thrown.
+location "The Store Courts" {
+    kind "field"
+    safe #false
+    level-min 78
+    level-max 79
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Store Courts"
+}
+
+// A roofed cloister of ninety-six arches that runs round the inner halls, the quickest road from any court to any other, with a curtain of aerial roots hanging from the fig above every few lintels and the arch behind it the lit one. Wardrober's Hall opens off it, two rows of cracked columns with eight root-pillars among them as thick as mill-wheels, and in the garth within the leaf lies deep under the gallery trees.
+location "The Remembrancer's Gallery" {
+    kind "field"
+    safe #false
+    level-min 78
+    level-max 79
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Remembrancer's Gallery"
+}
+
+// The north end of Pantler's Court, beyond the low wall that the folk are building across it out of the stones that have been thrown at them, where the first stair of the Muniment Tower begins at the foot of a heap of fallen cornice carved with leaves. The heap rests on one slab that was the lintel of the tower's door, and the Great Fig's roots lie across the ground behind it in knee-high ridges.
+location "The Cornice Heap" {
+    kind "field"
+    safe #false
+    level-min 78
+    level-max 79
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Cornice Heap"
+}
+
+// A hall sixty paces long under a roof of teak beams at the head of the Waiting Stair, with the Steward's chair on a dais at the far end and the trunk of the Great Fig rising out of its back through the beams. Fruit and leaf lie on the paving, and the stair up to the floor above lies behind the dais, closed with roots.
+location "The Hall of Offices" {
+    kind "boss"
+    safe #false
+    level-min 79
+    level-max 79
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-67-route-0" {
+    from "Bailiff's Hall"
+    to "The Open Hall"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-67-route-1" {
+    from "The Bridgeward's Causeway"
+    to "The Open Hall"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-67-route-2" {
+    from "Bailiff's Hall"
+    to "The Bridgeward's Causeway"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-67-route-3" {
+    from "The Bridgeward's Causeway"
+    to "The Store Courts"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-67-route-4" {
+    from "The Remembrancer's Gallery"
+    to "The Store Courts"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-67-route-5" {
+    from "The Cornice Heap"
+    to "The Remembrancer's Gallery"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-67-route-6" {
+    from "Pantler's Court"
+    to "The Cornice Heap"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-67-labyrinth-door" {
+    from "The Root Stair"
+    to "The Cornice Heap"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Open Hall" {
+    group "Hall Cobra" count=1 weight=30
+    group "Hall Cobra" count=2 weight=15
+    group "Root Python" count=1 weight=35
+    group "Store Ape" count=2 weight=13
+    group "Store Ape" count=3 weight=6
+}
+
+encounter-table "The Bridgeward's Causeway" {
+    group "Rail Naga" count=1 weight=45
+    group "Roll Reader" count=1 weight=30
+    group "Root Python" count=1 weight=25
+}
+
+encounter-table "The Store Courts" {
+    group "Store Ape" count=2 weight=30
+    group "Store Ape" count=3 weight=15
+    group "Hall Cobra" count=1 weight=30
+    group "Root Python" count=1 weight=25
+}
+
+encounter-table "The Remembrancer's Gallery" {
+    group "Root Curtain" count=1 weight=20
+    group "Root Curtain" count=2 weight=10
+    group "Fig Pillar" count=1 weight=16
+    group "Fig Pillar" count=2 weight=8
+    group "Root Python" count=1 weight=20
+    group "Hall Parakeet" count=2 weight=16
+    group "Hall Parakeet" count=3 weight=8
+}
+
+encounter-table "The Cornice Heap" {
+    group "Store Ape" count=2 weight=23
+    group "Store Ape" count=3 weight=11
+    group "Root Curtain" count=1 weight=16
+    group "Root Curtain" count=2 weight=8
+    group "Root Python" count=1 weight=20
+    group "Hall Parakeet" count=2 weight=13
+    group "Hall Parakeet" count=3 weight=6
+}
+

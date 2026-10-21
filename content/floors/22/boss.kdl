@@ -1,0 +1,320 @@
+// Imported from content cards.
+// Lakecoil The Mere Serpent, lord of floor 22. A serpent as thick as a mast, dark green above and pale below, that lies in the round hall at the top of the Mere Tower, a lake held inside stone. It has never been seen to leave the water, and the hall's water has never been seen to rise or fall.
+
+world {
+    pattern "Still Water" {
+    }
+
+    pattern "Coil Round" {
+    }
+
+    pattern "Ring and Drown" {
+    }
+
+    pattern "The Drawn Breath" {
+    }
+
+    boss "Lakecoil The Mere Serpent" {
+        location "Brimful Hall"
+        sentinel "Water Tiger"
+        reward "Ledge Fang Falchion"
+        recommended-power 10000
+        xp 8300
+        col 206860
+        raid-min-level 25
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Still Water" hp=1925
+        phase 2 below-hp=650 pattern="Coil Round" hp=1925
+        phase 3 below-hp=300 pattern="Ring and Drown" hp=1650
+    }
+}
+
+battle {
+    cue "lakecoil-the-mere-serpent-ring-spreading"
+    cue "lakecoil-the-mere-serpent-head-rising"
+    cue "lakecoil-the-mere-serpent-neck-bowing"
+    cue "lakecoil-the-mere-serpent-surface-trembling"
+    cue "lakecoil-the-mere-serpent-snout-lifting"
+    cue "lakecoil-the-mere-serpent-coils-rising"
+    cue "lakecoil-the-mere-serpent-loop-opening"
+    cue "lakecoil-the-mere-serpent-loop-closing"
+    cue "lakecoil-the-mere-serpent-ring-lifting"
+    cue "lakecoil-the-mere-serpent-ring-sweeping"
+    cue "lakecoil-the-mere-serpent-head-lifting"
+    cue "lakecoil-the-mere-serpent-jaws-opening"
+    cue "lakecoil-the-mere-serpent-held-fighter-lifted"
+    cue "lakecoil-the-mere-serpent-head-sinking"
+    cue "lakecoil-the-mere-serpent-water-closing"
+    cue "lakecoil-the-mere-serpent-ring-tightening"
+    cue "lakecoil-the-mere-serpent-water-rising"
+    cue "lakecoil-the-mere-serpent-head-turning"
+    cue "lakecoil-the-mere-serpent-fangs-bared"
+    cue "lakecoil-the-mere-serpent-water-smoothing"
+    cue "lakecoil-the-mere-serpent-ledge-quiet"
+
+    // Only the head shows, and out of still water it strikes at whoever stands at the ledge's edge, the whole length of the neck behind the fangs.
+    ability "lakecoil-the-mere-serpent-ledge-edge-strike" tags="melee heavy pointed natural still-water" {
+        intent "damage" "single"
+        phases startup=32 resolve=2 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3200 channel="pierce"
+        telegraph at=0 cue="lakecoil-the-mere-serpent-ring-spreading" specificity=1
+        telegraph at=16 cue="lakecoil-the-mere-serpent-head-rising" specificity=2
+        telegraph at=26 cue="lakecoil-the-mere-serpent-neck-bowing" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A flick of the snout out of the water at the nearest fighter on the ledge, and the head is under the surface again before the answer.
+    ability "lakecoil-the-mere-serpent-water-flick" tags="melee skill pointed natural still-water" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="pierce"
+        telegraph at=0 cue="lakecoil-the-mere-serpent-surface-trembling" specificity=1
+        telegraph at=7 cue="lakecoil-the-mere-serpent-snout-lifting" specificity=2
+        interrupt by="stagger"
+    }
+
+    // It comes up on the ledge itself and lays a loop of its body round whoever is nearest, and the loop closes.
+    ability "lakecoil-the-mere-serpent-ledge-constrict" tags="melee heavy blunt natural coil-round" {
+        intent "damage" "single"
+        phases startup=34 resolve=2 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=140
+            }
+        }
+        telegraph at=0 cue="lakecoil-the-mere-serpent-coils-rising" specificity=1
+        telegraph at=16 cue="lakecoil-the-mere-serpent-loop-opening" specificity=2
+        telegraph at=28 cue="lakecoil-the-mere-serpent-loop-closing" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The body that lies round the hall in a ring sweeps along the ledge and knocks everyone standing on it off their feet.
+    ability "lakecoil-the-mere-serpent-coil-sweep" tags="melee area blunt natural coil-round" {
+        intent "damage" "area"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=72
+            }
+        }
+        telegraph at=0 cue="lakecoil-the-mere-serpent-ring-lifting" specificity=1
+        telegraph at=14 cue="lakecoil-the-mere-serpent-ring-sweeping" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // From the ledge it bites at the nearest head, quick, and draws the coils back round itself.
+    ability "lakecoil-the-mere-serpent-ledge-bite" tags="melee skill pointed natural coil-round" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 channel="pierce"
+        telegraph at=0 cue="lakecoil-the-mere-serpent-head-lifting" specificity=1
+        telegraph at=7 cue="lakecoil-the-mere-serpent-jaws-opening" specificity=2
+        interrupt by="stagger"
+    }
+
+    // It pulls what it holds under the lip of the ledge and the water closes over the place, and the breath goes out of the fighter in the coils.
+    ability "lakecoil-the-mere-serpent-under-pull" tags="melee heavy blunt natural ring-and-drown" {
+        intent "damage" "single"
+        phases startup=36 resolve=2 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=160
+                effect "drain" gauge="stamina" amount=200
+            }
+        }
+        telegraph at=0 cue="lakecoil-the-mere-serpent-held-fighter-lifted" specificity=1
+        telegraph at=18 cue="lakecoil-the-mere-serpent-head-sinking" specificity=2
+        telegraph at=30 cue="lakecoil-the-mere-serpent-water-closing" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The ring draws in round the ledge and everyone on it is pressed together against the wall, the water coming up over their boots.
+    ability "lakecoil-the-mere-serpent-ring-crush" tags="melee area blunt natural ring-and-drown" {
+        intent "damage" "area"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=160
+            }
+        }
+        telegraph at=0 cue="lakecoil-the-mere-serpent-ring-tightening" specificity=1
+        telegraph at=14 cue="lakecoil-the-mere-serpent-water-rising" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A bite at the fighter in the coils, from so close that the long fangs find him however he turns.
+    ability "lakecoil-the-mere-serpent-held-bite" tags="melee skill pointed natural ring-and-drown" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 channel="pierce"
+        telegraph at=0 cue="lakecoil-the-mere-serpent-head-turning" specificity=1
+        telegraph at=7 cue="lakecoil-the-mere-serpent-fangs-bared" specificity=2
+        interrupt by="stagger"
+    }
+
+    // The strike the old story promises out of a hall gone quite still, where the sleeper is said to lie.
+    ability "lakecoil-the-mere-serpent-sleeping-still-strike" tags="melee heavy pointed natural the-drawn-breath" {
+        intent "damage" "single"
+        phases startup=32 resolve=2 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3200 channel="pierce"
+        telegraph at=0 cue="lakecoil-the-mere-serpent-ring-spreading" specificity=1
+        telegraph at=16 cue="lakecoil-the-mere-serpent-water-smoothing" specificity=2
+        telegraph at=26 cue="lakecoil-the-mere-serpent-ledge-quiet" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "lakecoil-the-mere-serpent-coils" slot="natural" natural=#true {
+        weapon family="slam" power=6 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "lakecoil-the-mere-serpent-ledge-edge-strike"
+        grants "lakecoil-the-mere-serpent-water-flick"
+        grants "lakecoil-the-mere-serpent-ledge-constrict"
+        grants "lakecoil-the-mere-serpent-coil-sweep"
+        grants "lakecoil-the-mere-serpent-ledge-bite"
+        grants "lakecoil-the-mere-serpent-under-pull"
+        grants "lakecoil-the-mere-serpent-ring-crush"
+        grants "lakecoil-the-mere-serpent-held-bite"
+        grants "lakecoil-the-mere-serpent-sleeping-still-strike"
+    }
+
+    equipment "lakecoil-the-mere-serpent-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=7 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "lakecoil-the-mere-serpent-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    // A single ring spreading on the water from under the ledge is the tell of the strike. The stillness is the aim: it feels the ledge through the water, and a quiet crossing is no safer than a loud one. Break the head and the long fang comes away whole, and the blows of the fangs with it.
+    species "lakecoil-the-mere-serpent" body="serpent" doctrine="lurk" bulk=12000 tags="serpent boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 12
+        attribute "endurance" 19
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4583
+        scale "blood" 3437
+        scale "shock" 2291
+        scale "poise" 2291
+        natural "lakecoil-the-mere-serpent-coils"
+        natural "lakecoil-the-mere-serpent-fangs"
+        natural "lakecoil-the-mere-serpent-hide"
+        ability "advance"
+    }
+
+    // Lies with only the head above the still water and strikes at whoever stands at the ledge's edge; one ring spreading from under the ledge comes before the strike.
+    doctrine "lakecoil-the-mere-serpent-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="lakecoil-the-mere-serpent-ledge-edge-strike" target="highest(threat)"
+        rule do="lakecoil-the-mere-serpent-water-flick" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Comes up onto the ledge and lays its coils round the nearest fighter, sweeping the rest off their feet with the ring of its body while the head bites from above.
+    doctrine "lakecoil-the-mere-serpent-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="lakecoil-the-mere-serpent-ledge-constrict" target="highest(threat)"
+        rule do="lakecoil-the-mere-serpent-coil-sweep"
+        rule do="lakecoil-the-mere-serpent-ledge-bite" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Draws the ring in round the ledge and pulls what it holds under the lip, the water rising over the stone, while the water tigers of the flooded hall seize the hands of the fighters at the edge.
+    doctrine "lakecoil-the-mere-serpent-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="lakecoil-the-mere-serpent-under-pull" target="highest(threat)"
+        rule do="lakecoil-the-mere-serpent-ring-crush"
+        rule do="lakecoil-the-mere-serpent-held-bite" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Lakecoil The Mere Serpent" species="lakecoil-the-mere-serpent" sentinel="water-tiger" {
+        phase below=1000 doctrine="lakecoil-the-mere-serpent-phase-1" {
+        }
+        phase below=650 doctrine="lakecoil-the-mere-serpent-phase-2" {
+        }
+        phase below=300 doctrine="lakecoil-the-mere-serpent-phase-3" {
+            reinforcement species="water-tiger" count=1 per=8
+        }
+        pattern "Still Water" tag="still-water"
+        pattern "Coil Round" tag="coil-round"
+        pattern "Ring and Drown" tag="ring-and-drown"
+        pattern "The Drawn Breath" tag="the-drawn-breath"
+        drop part="head" item="Lakecoil's Long Fang"
+    }
+}
+
+text {
+    term "cue" "lakecoil-the-mere-serpent-ring-spreading" "one ring spreading on the water from under the ledge"
+    term "cue" "lakecoil-the-mere-serpent-head-rising" "the black head rising a hand above the water"
+    term "cue" "lakecoil-the-mere-serpent-neck-bowing" "the neck bowing back to strike"
+    term "cue" "lakecoil-the-mere-serpent-surface-trembling" "the surface trembling over the head"
+    term "cue" "lakecoil-the-mere-serpent-snout-lifting" "the snout lifting clear of the water"
+    term "cue" "lakecoil-the-mere-serpent-coils-rising" "wet coils rising over the lip of the ledge"
+    term "cue" "lakecoil-the-mere-serpent-loop-opening" "a loop opening on the stone"
+    term "cue" "lakecoil-the-mere-serpent-loop-closing" "the loop closing round the nearest fighter"
+    term "cue" "lakecoil-the-mere-serpent-ring-lifting" "the tail of the ring lifting from the water"
+    term "cue" "lakecoil-the-mere-serpent-ring-sweeping" "the ring sweeping along the ledge"
+    term "cue" "lakecoil-the-mere-serpent-head-lifting" "the head lifting over the lip of the ledge"
+    term "cue" "lakecoil-the-mere-serpent-jaws-opening" "the jaws opening above the fighters"
+    term "cue" "lakecoil-the-mere-serpent-held-fighter-lifted" "the held fighter lifted from the stone"
+    term "cue" "lakecoil-the-mere-serpent-head-sinking" "the head sinking under the lip of the ledge"
+    term "cue" "lakecoil-the-mere-serpent-water-closing" "the water closing over the edge of the ledge"
+    term "cue" "lakecoil-the-mere-serpent-ring-tightening" "the ring tightening round the ledge"
+    term "cue" "lakecoil-the-mere-serpent-water-rising" "the water rising a thumb over the lip"
+    term "cue" "lakecoil-the-mere-serpent-head-turning" "the head turning toward the fighter in the coils"
+    term "cue" "lakecoil-the-mere-serpent-fangs-bared" "the fangs bared above the held man"
+    term "cue" "lakecoil-the-mere-serpent-water-smoothing" "the water smoothing over to a sheet"
+    term "cue" "lakecoil-the-mere-serpent-ledge-quiet" "the ledge standing quiet over the sheet"
+    term "ability" "lakecoil-the-mere-serpent-ledge-edge-strike" "ledge-edge strike"
+    term "ability" "lakecoil-the-mere-serpent-water-flick" "water flick"
+    term "ability" "lakecoil-the-mere-serpent-ledge-constrict" "ledge constrict"
+    term "ability" "lakecoil-the-mere-serpent-coil-sweep" "coil sweep"
+    term "ability" "lakecoil-the-mere-serpent-ledge-bite" "ledge bite"
+    term "ability" "lakecoil-the-mere-serpent-under-pull" "under pull"
+    term "ability" "lakecoil-the-mere-serpent-ring-crush" "ring crush"
+    term "ability" "lakecoil-the-mere-serpent-held-bite" "held bite"
+    term "ability" "lakecoil-the-mere-serpent-sleeping-still-strike" "sleeping still strike"
+    term "equipment" "lakecoil-the-mere-serpent-coils" "coils"
+    term "equipment" "lakecoil-the-mere-serpent-fangs" "fangs"
+    term "species" "lakecoil-the-mere-serpent" "lakecoil the mere serpent" plural="lakecoils"
+}

@@ -1,0 +1,585 @@
+{
+  "part": "floor-15-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "lingards-beck",
+      "floor": 15,
+      "name": "Lingard's Beck",
+      "kind": "swamp",
+      "safe": false,
+      "hidden": false,
+      "level_min": 16,
+      "level_max": 16,
+      "description": "The beck comes out of the wet hollows tea-black and slow over white sand, under alder and sallow, and the track beside it has worn through the pan so that the way along it is a string of brown puddles with tussocks of hair-grass between.",
+      "connects": [
+        {
+          "to": "jessop-s-green",
+          "minutes": 20
+        },
+        {
+          "to": "skeppers-rows",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "funnel-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "heath-lurcher",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 35
+        },
+        {
+          "monster": "heath-harrier",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "skeppers-rows",
+      "floor": 15,
+      "name": "Skepper's Rows",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 16,
+      "level_max": 17,
+      "description": "Long open sheds of juniper posts and ling thatch stand along the swells with their doors out to the afternoon sun, each in a ring of bare sand forty paces across, and on the shelf under every roof stand the skeps, straw domes as high as a barrel with one low door each and a hum inside them.",
+      "connects": [
+        {
+          "to": "jessop-s-green",
+          "minutes": 25
+        },
+        {
+          "to": "lingards-beck",
+          "minutes": 25
+        },
+        {
+          "to": "fenwicks-rides",
+          "minutes": 30
+        },
+        {
+          "to": "beesleys-garth",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "skep-wasp",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "heather-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "heath-hornet",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "skep-hob",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-stone-row",
+      "floor": 15,
+      "name": "The Stone Row",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 16,
+      "level_max": 17,
+      "description": "A ridge of bare gravel runs along the east where the pan has been scoured through and the heath thins to stubble, and grey boulders as tall as a man stand on end along it a stride apart, each sunk to the waist and lichened on its north face, until the ridge turns at the lip and goes out over the cloud.",
+      "connects": [
+        {
+          "to": "jessop-s-green",
+          "minutes": 35
+        },
+        {
+          "to": "fenwicks-rides",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "stone-adder",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 40
+        },
+        {
+          "monster": "heath-coiler",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "heath-lurcher",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 25
+        },
+        {
+          "monster": "heath-harrier",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "fenwicks-rides",
+      "floor": 15,
+      "name": "Fenwick's Rides",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 16,
+      "level_max": 17,
+      "description": "Six lengths of heath lie between six bare rides that run out from the sand hill like the spokes of a wheel, and each length is fired in its turn, so that the ground is always a patchwork of black stubble, green flush and purple ling in strips with the white sand of the rides between them.",
+      "connects": [
+        {
+          "to": "fenwick-s-stone",
+          "minutes": 20
+        },
+        {
+          "to": "skeppers-rows",
+          "minutes": 30
+        },
+        {
+          "to": "whinneys-brake",
+          "minutes": 25
+        },
+        {
+          "to": "the-stone-row",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "burn-hawk",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "cinder-crow",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "stone-adder",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "heath-lurcher",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "whinneys-brake",
+      "floor": 15,
+      "name": "Whinney's Brake",
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 16,
+      "level_max": 17,
+      "description": "The largest gorse on the floor, forty paces of it on the bare skirt of the Beacon's hill where the ling never took and so no fire has reached, its stems as thick as a thigh and hollow at the heart, with a roof of thorn so close that daylight comes through it in coins.",
+      "connects": [
+        {
+          "to": "fenwicks-rides",
+          "minutes": 25
+        },
+        {
+          "to": "ansell-beacon",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "heath-hornet",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "funnel-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "heather-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "beesleys-garth",
+      "floor": 15,
+      "name": "Beesley's Garth",
+      "kind": "ruin",
+      "safe": false,
+      "hidden": true,
+      "level_min": 16,
+      "level_max": 17,
+      "description": "A ring wall of fitted pan-stone as high as a chest stands on the north swell with forty niches in its inner face, an old skep gone black in each, and juniper grown over the gap in it; the board over the gate still has its name on it, and the name has the word bee in it.",
+      "connects": [
+        {
+          "to": "skeppers-rows",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "skep-wasp",
+          "count_min": 2,
+          "count_max": 2,
+          "weight": 45
+        },
+        {
+          "monster": "skep-hob",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "heath-hornet",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-cresset",
+      "floor": 15,
+      "name": "The Cresset",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 17,
+      "level_max": 17,
+      "description": "The open top of the beacon, flagged and warm after a day of the roof's light, with the beacon's iron basket standing on the flags beside the first stone of the Row and a black ring on the flags where the last fire was lit.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "juniper-stave",
+      "name": "Juniper Stave",
+      "type": "staff",
+      "floor": 15,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 40,
+      "durability": 372,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 13152,
+      "sell_price": 4384,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "jessops-green-smith"
+        }
+      ],
+      "flavor": "A stave of juniper cut on the ridges, slow-grown and as hard as horn, peeled in a spring and cured in the smoke of the Copper; it is the post of a skep row as much as it is a weapon, and there is one in every house on the Green."
+    },
+    {
+      "card": "weapon",
+      "id": "skep-knife",
+      "name": "Skep Knife",
+      "type": "knife",
+      "floor": 15,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 150,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 13500,
+      "sell_price": 4500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "jessops-green-smith"
+        }
+      ],
+      "flavor": "A long knife of Kemble steel ground away to a sliver on the Green, thin enough to go between two coils of a skep and cut the comb out of it; iron is the dear thing on the heath, and a blade is not thrown away until there is nothing left to grind."
+    },
+    {
+      "card": "weapon",
+      "id": "sod-hoe",
+      "name": "Sod Hoe",
+      "type": "war-pick",
+      "floor": 15,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 280,
+      "durability": 366,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 13980,
+      "sell_price": 4660,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "jessops-green-smith"
+        }
+      ],
+      "flavor": "A hoe with an iron head from Kemble on a juniper shaft, made for cutting sods from the edge of a ride and turning the turf for the Copper, with a beak on the back of the head for the pan, which rings under it like an anvil."
+    },
+    {
+      "card": "weapon",
+      "id": "furze-hook",
+      "name": "Furze Hook",
+      "type": "hand-axe",
+      "floor": 15,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 358,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 14400,
+      "sell_price": 4800,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "jessops-green-smith"
+        }
+      ],
+      "flavor": "A hand-axe with a bearded hook on its back, the tool the Green cuts gorse with for faggots, short in the haft for working inside a bush and hooked to draw a cut branch out of the thorn."
+    },
+    {
+      "card": "weapon",
+      "id": "hind-spear",
+      "name": "Hind Spear",
+      "type": "spear",
+      "floor": 15,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 140,
+      "durability": 346,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 14760,
+      "sell_price": 4920,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "jessops-green-smith"
+        }
+      ],
+      "flavor": "A juniper shaft fire-hardened at the point and shod with a Kemble head, made for the hind when it comes onto a new length; it is long enough to keep the antlers off and light enough to put the weight of a long step behind."
+    },
+    {
+      "card": "weapon",
+      "id": "pan-stone-mace",
+      "name": "Pan-Stone Mace",
+      "type": "mace",
+      "floor": 15,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -2,
+      "penetration": 120,
+      "durability": 356,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 15120,
+      "sell_price": 5040,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "jessops-green-smith"
+        }
+      ],
+      "flavor": "A club headed with a lump of the iron-cemented pan, brown and pitted and heavier than its size, bound to a juniper haft with ling rope; the head is one stone that cannot break, and it rings when it strikes."
+    },
+    {
+      "card": "weapon",
+      "id": "ling-sickle",
+      "name": "Ling Sickle",
+      "type": "curved-sword",
+      "floor": 15,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 100,
+      "durability": 364,
+      "encumbrance": 3,
+      "upgrade_cap": 5,
+      "buy_price": 15480,
+      "sell_price": 5160,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "jessops-green-smith"
+        }
+      ],
+      "flavor": "The curved blade the Green cuts ling thatch with in the dry weeks after the flowers, honed each day on a wet pan-stone and hooked to draw a handful of stems back and cut them at the root."
+    },
+    {
+      "card": "weapon",
+      "id": "stairhead-sword",
+      "name": "Stairhead Sword",
+      "type": "sword",
+      "floor": 15,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 110,
+      "durability": 350,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 16320,
+      "sell_price": 5440,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "jessops-green-smith"
+        }
+      ],
+      "flavor": "A plain sword of lower-floor make, left at the head of the stair by an owner who climbed on with a worse one; the heath has no smith who could forge one, so it buys the few that are left and keeps them oiled."
+    },
+    {
+      "card": "weapon",
+      "id": "warden-s-fire-hook",
+      "name": "Warden's Fire-Hook",
+      "type": "halberd",
+      "floor": 15,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 200,
+      "durability": 360,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 24000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-old-adder"
+        }
+      ],
+      "flavor": "The long iron hook the wardens of the beacon turned the burning faggots with, its socket black from the fire and the inside of its hook worn bright by the faggots' weight; it was left in the Cresset when the last fire went out, and the pair under the stone have never touched it."
+    },
+    {
+      "card": "armor",
+      "id": "tormentil-tanned-sleeves",
+      "name": "Tormentil-Tanned Sleeves",
+      "floor": 15,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 760,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 43800,
+      "sell_price": 14600,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "jessops-green-armorer"
+        }
+      ],
+      "flavor": "Sleeves of hind hide cured in tormentil root, since there is no oak on the heath to tan with, and gone the red of the pan; they are stiff as board for a month and then turn an edge like one."
+    },
+    {
+      "card": "armor",
+      "id": "hind-hide-gaiters",
+      "name": "Hind-Hide Gaiters",
+      "floor": 15,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 1
+      },
+      "coverage": 780,
+      "encumbrance": 5,
+      "durability": 398,
+      "buy_price": 47400,
+      "sell_price": 15800,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "jessops-green-armorer"
+        }
+      ],
+      "flavor": "Gaiters laced from ankle to knee over the hide of a hind taken on a new length, hair side out, for walking the ling in the dry months; the hair is full of heather seed by noon, and the Green says a gaiter on its second owner is worth two on its first."
+    }
+  ]
+}

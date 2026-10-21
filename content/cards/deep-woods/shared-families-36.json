@@ -1,0 +1,9 @@
+{
+  "part": "shared",
+  "cards": [
+    {"card": "weapon-type", "id": "plant-lash", "name": "plant lash", "plural": "plant lash", "hands": 1, "reach": "short", "channels": ["blunt"], "identity": "A vine, a stem or a lid swung or closed on whoever has been drawn in: a plain lash, and nothing that holds.", "basic_move": "stem-lash", "moves": ["stem-lash"], "first_floor": 36},
+    {"card": "move", "id": "stem-lash", "name": "lash of the stem", "known_as": null, "user": "plant-lash", "kind": "basic", "channel": "blunt", "damage": 1050, "accuracy": 0, "startup": 11, "active": 2, "recovery": 20, "stamina": 7, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false, "effects": [], "tells": [], "lookalike_of": null, "verbs": ["lashed", "whipped", "closed on"], "description": "A length of vine or stem swung round at the arm or the knee of the fighter nearest."},
+    {"card": "weapon-type", "id": "snail-foot", "name": "snail foot", "plural": "snail foot", "hands": 1, "reach": "short", "channels": ["blunt"], "identity": "The wet muscular foot of a snail, slow to move and slower to be moved: it rasps across what it meets and leaves its slime behind.", "basic_move": "foot-rasp", "moves": ["foot-rasp"], "first_floor": 36},
+    {"card": "move", "id": "foot-rasp", "name": "rasp of the foot", "known_as": null, "user": "snail-foot", "kind": "basic", "channel": "blunt", "damage": 1100, "accuracy": -2, "startup": 14, "active": 2, "recovery": 24, "stamina": 8, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false, "effects": [], "tells": [], "lookalike_of": null, "verbs": ["rasped", "scraped", "ground against"], "description": "The foot drawn out from under the shell and dragged across the boots of the fighter in front of it."}
+  ]
+}

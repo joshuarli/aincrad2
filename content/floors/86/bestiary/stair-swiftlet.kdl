@@ -1,0 +1,82 @@
+// Imported from content cards.
+// Stair Swiftlet. A dark swiftlet of the cave floor above, nesting in the niches of the Turning Well where the draught from the cave reaches the Cleft, and flying by sound: its click goes ahead of it down the stair. It comes at the file in a quick flurry, cutting at whoever is in reach, and turns at the tail to come again.
+
+world {
+    monster "Stair Swiftlet" {
+        level 94
+        col-min 745000
+        col-max 765000
+        drop "Swiftlet Dark Down" chance=600 quantity=1
+        drop "Swiftlet Click-Bone" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "stair-swiftlet-clicks-coming-down-the-stair"
+    cue "stair-swiftlet-clicking-stopping"
+    cue "stair-swiftlet-dark-wings-wheeling-at-the-tail"
+
+    // The bird runs the length of the file in one low flurry, and a wing-claw opens the fighter it passes.
+    ability "stair-swiftlet-flurry-down-the-file" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=3 recovery=26
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=28
+            }
+        }
+        telegraph at=0 cue="stair-swiftlet-clicks-coming-down-the-stair" specificity=2
+        telegraph at=8 cue="stair-swiftlet-clicking-stopping" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // At the end of the file the bird wheels in the air of the stair and comes back at the last fighter, who feels the wing-claw before the beat of the wings.
+    ability "stair-swiftlet-turn-at-the-tail" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=3 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=30
+            }
+        }
+        telegraph at=0 cue="stair-swiftlet-clicks-coming-down-the-stair" specificity=1
+        telegraph at=10 cue="stair-swiftlet-dark-wings-wheeling-at-the-tail" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    equipment "stair-swiftlet-wings" slot="jaws" natural=#true {
+        weapon family="wing-buffet" power=3 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "stair-swiftlet-flurry-down-the-file"
+        grants "stair-swiftlet-turn-at-the-tail"
+    }
+
+    // The clicking comes down the stair a breath before the birds do, and stops. Its two heavy blows are the flurry down the file and the turn at the tail, thrown in turn at the fighter who is the greatest threat, with a plain flap of the wings between. The wing-claw is the part worth breaking, and nothing the swiftlet throws is lost with it.
+    species "stair-swiftlet" body="bird" doctrine="mob" bulk=40 tags="bird swarm" mirrors-monster="Stair Swiftlet" {
+        attribute "might" 8
+        attribute "agility" 19
+        attribute "endurance" 9
+        attribute "perception" 16
+        attribute "experience" 19
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stair-swiftlet-wings"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "stair-swiftlet-clicks-coming-down-the-stair" "the clicking coming down the stair"
+    term "cue" "stair-swiftlet-clicking-stopping" "the clicking stopping dead"
+    term "cue" "stair-swiftlet-dark-wings-wheeling-at-the-tail" "dark wings wheeling at the tail of the file"
+    term "ability" "stair-swiftlet-flurry-down-the-file" "flurry down the file"
+    term "ability" "stair-swiftlet-turn-at-the-tail" "turn at the tail"
+    term "equipment" "stair-swiftlet-wings" "wing-claws"
+    term "species" "stair-swiftlet" "stair swiftlet" plural="stair swiftlets"
+}

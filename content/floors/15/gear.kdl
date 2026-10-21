@@ -1,0 +1,244 @@
+// Imported from content cards.
+// The weapons and armor of floor 15: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A stave of juniper cut on the ridges, slow-grown and as hard as horn, peeled in a spring and cured in the smoke of the Copper; it is the post of a skep row as much as it is a weapon, and there is one in every house on the Green.
+    item "Juniper Stave" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 13152
+        sell-price 4384
+    }
+
+    // A long knife of Kemble steel ground away to a sliver on the Green, thin enough to go between two coils of a skep and cut the comb out of it; iron is the dear thing on the heath, and a blade is not thrown away until there is nothing left to grind.
+    item "Skep Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 13500
+        sell-price 4500
+    }
+
+    // A hoe with an iron head from Kemble on a juniper shaft, made for cutting sods from the edge of a ride and turning the turf for the Copper, with a beak on the back of the head for the pan, which rings under it like an anvil.
+    item "Sod Hoe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 13980
+        sell-price 4660
+    }
+
+    // A hand-axe with a bearded hook on its back, the tool the Green cuts gorse with for faggots, short in the haft for working inside a bush and hooked to draw a cut branch out of the thorn.
+    item "Furze Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 14400
+        sell-price 4800
+    }
+
+    // A juniper shaft fire-hardened at the point and shod with a Kemble head, made for the hind when it comes onto a new length; it is long enough to keep the antlers off and light enough to put the weight of a long step behind.
+    item "Hind Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 14760
+        sell-price 4920
+    }
+
+    // A club headed with a lump of the iron-cemented pan, brown and pitted and heavier than its size, bound to a juniper haft with ling rope; the head is one stone that cannot break, and it rings when it strikes.
+    item "Pan-Stone Mace" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 356
+        buy-price 15120
+        sell-price 5040
+    }
+
+    // The curved blade the Green cuts ling thatch with in the dry weeks after the flowers, honed each day on a wet pan-stone and hooked to draw a handful of stems back and cut them at the root.
+    item "Ling Sickle" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 15480
+        sell-price 5160
+    }
+
+    // A plain sword of lower-floor make, left at the head of the stair by an owner who climbed on with a worse one; the heath has no smith who could forge one, so it buys the few that are left and keeps them oiled.
+    item "Stairhead Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 16320
+        sell-price 5440
+    }
+
+    // The long iron hook the wardens of the beacon turned the burning faggots with, its socket black from the fire and the inside of its hook worn bright by the faggots' weight; it was left in the Cresset when the last fire went out, and the pair under the stone have never touched it.
+    item "Warden's Fire-Hook" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 0
+        sell-price 24000
+    }
+
+    // A cloak spun of the Weaver's own silk with a thorn laid in at every hand's breadth, grey and springy and as cold to touch as wet wire; a blade must find the silk between the thorns to cut it, and the wearer learns by the first night where the thorns are.
+    item "Thornsilk Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 27
+        durability 420
+        buy-price 0
+        sell-price 17500
+    }
+
+    // Sleeves of hind hide cured in tormentil root, since there is no oak on the heath to tan with, and gone the red of the pan; they are stiff as board for a month and then turn an edge like one.
+    item "Tormentil-Tanned Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 43800
+        sell-price 14600
+    }
+
+    // Gaiters laced from ankle to knee over the hide of a hind taken on a new length, hair side out, for walking the ling in the dry months; the hair is full of heather seed by noon, and the Green says a gaiter on its second owner is worth two on its first.
+    item "Hind-Hide Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 398
+        buy-price 47400
+        sell-price 15800
+    }
+
+}
+
+battle {
+    equipment "juniper-stave" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Juniper Stave" {
+        weapon family="staff" power=31 channel="blunt" penetration=40 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "skep-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Skep Knife" {
+        weapon family="knife" power=31 channel="slash" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "sod-hoe" slot="main-hand" integrity=366 encumbrance=7 tags="able-to-parry" mirrors-item="Sod Hoe" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=280 reach=0 hands=1 block=7
+    }
+
+    equipment "furze-hook" slot="main-hand" integrity=358 encumbrance=4 tags="able-to-parry" mirrors-item="Furze Hook" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=110 reach=0 hands=1 block=4
+    }
+
+    equipment "hind-spear" slot="main-hand" integrity=346 encumbrance=5 tags="able-to-parry" mirrors-item="Hind Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "pan-stone-mace" slot="main-hand" integrity=356 encumbrance=7 tags="able-to-parry" mirrors-item="Pan-Stone Mace" {
+        weapon family="mace" power=31 channel="blunt" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "ling-sickle" slot="main-hand" integrity=364 encumbrance=3 tags="able-to-parry" mirrors-item="Ling Sickle" {
+        weapon family="curved-sword" power=30 channel="slash" penetration=100 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "stairhead-sword" slot="main-hand" integrity=350 encumbrance=5 tags="able-to-parry" mirrors-item="Stairhead Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=110 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "warden-s-fire-hook" slot="main-hand" integrity=360 encumbrance=9 tags="able-to-parry" mirrors-item="Warden's Fire-Hook" {
+        weapon family="halberd" power=34 channel="slash" penetration=200 reach=1 hands=2 block=5
+    }
+
+    equipment "thornsilk-mantle" slot="torso" integrity=420 encumbrance=4 mirrors-item="Thornsilk Mantle" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 8
+            protection "pierce" 9
+            protection "blunt" 8
+        }
+    }
+
+    equipment "tormentil-tanned-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Tormentil-Tanned Sleeves" {
+        armor layer=1 {
+            covers "arm" 760
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "hind-hide-gaiters" slot="legs" integrity=398 encumbrance=5 mirrors-item="Hind-Hide Gaiters" {
+        armor layer=1 {
+            covers "leg" 780
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "juniper-stave" "Juniper Stave"
+    term "equipment" "skep-knife" "Skep Knife"
+    term "equipment" "sod-hoe" "Sod Hoe"
+    term "equipment" "furze-hook" "Furze Hook"
+    term "equipment" "hind-spear" "Hind Spear"
+    term "equipment" "pan-stone-mace" "Pan-Stone Mace"
+    term "equipment" "ling-sickle" "Ling Sickle"
+    term "equipment" "stairhead-sword" "Stairhead Sword"
+    term "equipment" "warden-s-fire-hook" "Warden's Fire-Hook"
+    term "equipment" "thornsilk-mantle" "Thornsilk Mantle"
+    term "equipment" "tormentil-tanned-sleeves" "Tormentil-Tanned Sleeves"
+    term "equipment" "hind-hide-gaiters" "Hind-Hide Gaiters"
+}

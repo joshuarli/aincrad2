@@ -1,0 +1,214 @@
+pack "world"
+
+trap "fallen-room-skin" {
+    location "The Foot Graves"
+    kind "pit"
+    difficulty 450
+    describe "A round dish in the litter a pace across, where the roof of a room has thinned over its own emptiness; the leaves lie as level as the rest of the slope and bear the first foot before they give."
+}
+
+trap "fence-cross-fall" {
+    location "The Foot Graves"
+    kind "charnel"
+    difficulty 450
+    describe "A cross that leans out over the path from the Fence with its socket washed loose, set in a slope of grave soil, which comes down across the way when a shoulder brushes the arm."
+}
+
+trap "fell-clamp-fume" {
+    location "Marlow's Fell"
+    kind "gas"
+    difficulty 500
+    describe "A clamp left banked on a still evening, whose flue breathes a heavy air that sits in the hollow of the stead like water and puts a sleeper to sleep for good."
+}
+
+trap "fell-hedge-snare" {
+    location "Marlow's Fell"
+    kind "snare"
+    difficulty 500
+    describe "A tangle of young beech grown back as dense as a hedge, with a root arched across a gap at the height of an ankle under a drift of dead leaf."
+}
+
+trap "ride-turf-lip" {
+    location "The Long Ride"
+    kind "pit"
+    difficulty 550
+    describe "The one place a foot lands where it was put: a skin of turf over a grave the boars rooted and the grass has closed, bearing a boot's weight until the second step."
+}
+
+trap "ride-leaf-tick" {
+    location "The Long Ride"
+    kind "alarm"
+    difficulty 550
+    describe "A drift of dry leaf across the width of the Ride, so thick that a step through it ticks as loud as the whole wood and carries the length of the turf."
+}
+
+trap "hill-spoil-sag" {
+    location "The Hills"
+    kind "pit"
+    difficulty 600
+    describe "A slope of brown litter with a streak of yellow sand through it, the spoil of a Digger, over a pit he has already opened in the dark below the leaves."
+}
+
+trap "hill-room-roof" {
+    location "The Hills"
+    kind "pit"
+    difficulty 600
+    describe "A fallen room under the skin of a slope, its roof gone to a skin of leaf over a drop to the niches, which holds under a rod's point and not under a boot."
+}
+
+trap "hall-rim-edge" {
+    location "Lumley's Hall"
+    kind "pit"
+    difficulty 650
+    describe "The rim of the fallen hall, where the beeches stand on a lip of undercut sandstone with the roots hanging out over sixty paces of black water."
+}
+
+trap "room-charcoal-dust" {
+    location "Pettifer's Room"
+    kind "snuffer"
+    difficulty 650
+    describe "A niche whose bed of charcoal has been disturbed, giving up a cloud of black dust in the dusk that smothers whatever light is held beside it."
+}
+
+trap "vault-slab-slide" {
+    location "The Sexton's Vaults"
+    kind "pit"
+    difficulty 700
+    describe "A slab laid on the floor of a low room over a niche scraped down to the stone, which slides under a foot and drops the walker to the knee."
+}
+
+trap "stair-rest-keening" {
+    location "The Bearers' Stair"
+    kind "alarm"
+    difficulty 700
+    describe "A landing where the bearers set the coffin down, whose worn stone rings under a boot and carries up the well of the stair to wherever a keener sits."
+}
+
+trap "gallery-board-give" {
+    location "The Keeners' Gallery"
+    kind "pit"
+    difficulty 750
+    describe "A board of the loft floor gone soft with the damp, boarded over the way a window is boarded, which gives under a boot onto the vaults below."
+}
+
+hidden-room "foot-graves-lamp-niche" {
+    location "The Foot Graves"
+    difficulty 1250
+    describe "A niche low in the wall of the old yard behind the last plumb cross, cut square in the yellow stone, dry and cool, with a ledge for a lamp and a bench just long enough to lie on. The town has forgotten it and nobody stands over it."
+    rest
+}
+
+hidden-room "pettifer-bed-hollow" {
+    location "Pettifer's Room"
+    difficulty 1300
+    describe "A niche at the end of the room's far row, empty and swept, where the owners laid a bed of charcoal and no one was ever put on it, and where no sound from the rest of the floor comes. Leaves have not drifted into it."
+    quiet
+}
+
+hidden-room "bearers-rope-alcove" {
+    location "The Bearers' Stair"
+    difficulty 1400
+    describe "At one landing the rope of the handrail runs into the wall where no wall should take it, and the wall is a door, shut off by a fall of the stair's own stones, behind which grey wings turn in the dark."
+    lair "Beech Bat" count=3
+}
+
+hidden-room "sexton-slab-niche" {
+    location "The Sexton's Vaults"
+    difficulty 1350
+    describe "One niche of the low rooms has been scraped down to the bare stone, and its slab slides. Behind it a sexton kept the small change of his trade, and a little col lies in the dust of the bed."
+    cache col=1750
+}
+
+chance-at "The Foot Graves" {
+    happens "cache" odds=25
+    happens "wounded-stranger" odds=40
+}
+
+chance-at "Marlow's Fell" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "The Long Ride" {
+    happens "spring" odds=30
+    happens "met-in-the-dark" odds=40
+}
+
+chance-at "The Hills" {
+    happens "met-in-the-dark" odds=40
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Lumley's Hall" {
+    happens "met-in-the-dark" odds=50
+    happens "spring" odds=30
+}
+
+chance-at "Pettifer's Room" {
+    happens "cache" odds=30
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Sexton's Vaults" {
+    happens "met-in-the-dark" odds=50
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Bearers' Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "The Keeners' Gallery" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "fence-foot-box" {
+    location "The Foot Graves"
+    describe "A box of beech planks is sunk in the foot of the last cross of the Fence, in the socket packed with fist-sized stones, as if a carpenter had set his tools at the cross he cut."
+    searching-min 700
+    book "Beech and the Tub"
+    col 8525
+}
+
+chest "bearers-rope-door" {
+    location "The Bearers' Stair"
+    describe "A case of tarred hemp hangs on a hook behind the rope that runs into the wall, where a bearer left what he carried for the walk up the stair."
+    searching-min 860
+    book "Hides Cured in Smoke"
+    col 15983
+}
+
+chest "sexton-niche-slab" {
+    location "The Sexton's Vaults"
+    describe "A sexton's box of beech sits in the niche scraped down to the stone, under the slab that slides, with a smith's marks burned into its lid."
+    searching-min 940
+    book "What the Sextons Left"
+    col 23441
+}
+
+chest "pettifer-niche-wand" {
+    location "Pettifer's Room"
+    describe "A wand of straight beech lies along the charcoal bed of a niche in the last row, laid with the dead where another man's rod would be, with the leaves drifted over it and over him."
+    searching-min 1080
+    key "Pettifer's Wand"
+    col 30902
+}
+
+chest "clamp-stead-wedge-box" {
+    location "Marlow's Fell"
+    describe "A box of beech stands against the flank of a clamp that was never lit, with the wedges of a billet-splitter in it and a maul laid across them."
+    searching-min 1000
+    gear "Peg-Driver"
+    col 38363
+}
+
+chest "hall-rim-box" {
+    location "Lumley's Hall"
+    describe "A narrow box hangs from a root over the black water on the rim of the hall, with a pole laid in it along its length and the pitch on its shoe gone hard."
+    searching-min 1090
+    gear "Pitch-Shod Pole"
+    col 53277
+}

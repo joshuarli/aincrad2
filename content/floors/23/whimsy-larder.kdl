@@ -1,0 +1,506 @@
+pack "world"
+
+item "Bench Camas" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Bench Camas" {
+    group "grain"
+    from how="forage" id="Cracked Helve"
+    raw-risk "food-poisoned"
+}
+
+item "Cream Camas" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cream Camas" {
+    group "grain"
+    from how="forage" id="Cracked Helve"
+}
+
+find "Bench Camas" {
+    location "Cracked Helve"
+    hours 0 23
+    rule "fills-more" amount=3
+    look-alike "Cream Camas" cooked-as="Cream Camas Bake" difficulty=580 chance=350 harm="violent-sickness" trained="Bench Camas has narrow grass-like leaves and a blue flower in spring over a bulb with a brown coat; Cream Camas has the same leaf and a cream flower with a pale green gland at the base of each petal, and its bulb is the same."
+}
+
+item "Cinnamon Cap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cinnamon Cap" {
+    group "mushroom"
+    from how="forage" id="The Head"
+    raw-risk "food-poisoned"
+    season "autumn"
+}
+
+item "Veil Cap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Veil Cap" {
+    group "mushroom"
+    from how="forage" id="The Head"
+}
+
+find "Cinnamon Cap" {
+    location "The Head"
+    hours 6 18
+    after "rain"
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Veil Cap" cooked-as="Veil Cap Fry" difficulty=620 chance=350 harm="poisoning" trained="Cinnamon Cap has a smooth cinnamon-brown cap and a rusty spore print and no ring on the stem; Veil Cap has a ring of thin veil hanging from the stem and a spore print the colour of old iron."
+}
+
+item "Run Berry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Run Berry" {
+    group "fruit"
+    from how="forage" id="The Lip"
+    season "summer"
+}
+
+find "Run Berry" {
+    location "The Lip"
+    hours 6 18
+    weather "clear"
+    rule "eases-homesick"
+}
+
+item "Seep Cabbage" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Seep Cabbage" {
+    group "greens"
+    from how="forage" id="The Stand"
+    raw-risk "food-poisoned"
+}
+
+find "Seep Cabbage" {
+    location "The Stand"
+    hours 0 23
+    rule "warms" amount=300 condition="warmed-through"
+}
+
+item "Gorge Nettle" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Gorge Nettle" {
+    group "greens"
+    from how="forage" id="The Stand"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+find "Gorge Nettle" {
+    location "The Stand"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+}
+
+item "Cedar Tip" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cedar Tip" {
+    group "spice"
+    from how="forage" id="Cracked Helve"
+    season "spring"
+}
+
+find "Cedar Tip" {
+    location "Cracked Helve"
+    hours 6 18
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+item "Maple Leaf" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Maple Leaf" {
+    group "greens"
+    from how="forage" id="The Head"
+}
+
+find "Maple Leaf" {
+    location "The Head"
+    hours 0 23
+    rule "no-kitchen"
+}
+
+item "Sedge Root" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Sedge Root" {
+    group "sweet"
+    from how="forage" id="The Pool"
+}
+
+find "Sedge Root" {
+    location "The Pool"
+    hours 0 23
+    rule "ends-hangover"
+}
+
+item "Camas Bulb Bake" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Camas Bulb Bake" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Camas Bulb Bake" {
+    rule "fills-more" amount=3
+}
+
+recipe "camas-bulb-bake" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Camas Bulb Bake" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Bench Camas" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Pressed Run Berries" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pressed Run Berries" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Pressed Run Berries" {
+    rule "eases-homesick"
+}
+
+recipe "pressed-run-berries" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pressed Run Berries" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Run Berry" 2
+    ingredient "Salmon Fat" 1
+    servings 2
+}
+
+item "Baked Seep Cabbage" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Baked Seep Cabbage" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Baked Seep Cabbage" {
+    rule "warms" amount=300 condition="warmed-through"
+}
+
+recipe "baked-seep-cabbage" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Baked Seep Cabbage" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Seep Cabbage" 1
+    ingredient "Salmon Fat" 1
+    servings 2
+}
+
+item "Cinnamon Cap Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Cinnamon Cap Fry" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Cinnamon Cap Fry" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "cinnamon-cap-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cinnamon Cap Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cinnamon Cap" 1
+    ingredient "Salmon Fat" 1
+    servings 2
+}
+
+item "Nettle Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Nettle Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Nettle Tea" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "nettle-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Nettle Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Gorge Nettle" 1
+    step "boil"
+    servings 2
+}
+
+item "Cedar Tip Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Cedar Tip Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Cedar Tip Tea" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "cedar-tip-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cedar Tip Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cedar Tip" 1
+    servings 2
+}
+
+item "Maple Leaf Bundle" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Maple Leaf Bundle" {
+    savour "fish"
+    price 18
+}
+
+fare-rule "Maple Leaf Bundle" {
+    rule "no-kitchen"
+}
+
+recipe "maple-leaf-bundle" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Maple Leaf Bundle" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Maple Leaf" 1
+    ingredient "Dried Salmon" 1
+    servings 2
+}
+
+item "Roast Sedge Root" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Roast Sedge Root" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Roast Sedge Root" {
+    rule "ends-hangover"
+}
+
+recipe "roast-sedge-root" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Roast Sedge Root" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Sedge Root" 1
+    ingredient "Salmon Fat" 1
+    servings 2
+}
+
+creature-taste "Rack Bear" {
+    loves "Dried Salmon" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A bear at a rack will leave a fight for a split dried salmon held out to it, since the fish was the reason it came. Vinegar on the air sends it back from the rack."
+}
+
+creature-taste "Cub Sow" {
+    loves "Run Berry" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A sow thin from the winter stops for a run berry whatever stands in front of her cedar. The sour of vinegar on the air turns her back to her cubs."
+}
+
+creature-taste "Creel Otter" {
+    loves "Slash Trout" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "An otter that has bitten off the lip of a sill stops to eat a trout thrown to it, and the pair forget the creel. Pepper on the air drives them off the weir."
+}
+
+creature-taste "Gorge Fisher" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A fisher leaves a file for a hare laid out on its ledge, and lies down on it to eat. The smell of vinegar sends it up the wall."
+}
+
+creature-taste "Gaff Hand" {
+    loves "Gorge Lamprey" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "The river people count a lamprey the best of the race, and a Gaff Hand will leave a fight for one held out on a stick. Pepper in the air sends him back to the water."
+}
+
+creature-taste "Gorge Eagle" {
+    loves "Gorge Salmon" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "An eagle that lives on broken fish stops in the stoop for a salmon laid on the stones. Pepper in the draught turns it off the weir."
+}
+
+creature-taste "Weir Crayfish" {
+    loves "Dried Salmon" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A crayfish eats what has died in the race, and a bit of dried salmon dropped by its stone holds the claw back from a foot. Vinegar in the water drives it under the sill."
+}
+
+creature-taste "Gorge Terrapin" {
+    loves "Crayfish" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A terrapin on its stone stops for a crayfish dropped by it, and eats with its head out. Pepper in its nose sends it into its shell."
+}
+
+gift-rule "Run Berry" {
+    welcome "sociability" 0
+}
+
+gift-rule "Veil Cap" {
+    slight "sociability" 0
+}
+
+item "Cream Camas Bake" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Cream Camas Bake" {
+    savour "grain"
+}
+
+recipe "cream-camas-bake" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cream Camas Bake" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Cream Camas" 1
+    ingredient "Salmon Fat" 1
+    servings 2
+}
+
+item "Veil Cap Fry" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Veil Cap Fry" {
+    savour "greens"
+}
+
+recipe "veil-cap-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Veil Cap Fry" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Veil Cap" 1
+    ingredient "Salmon Fat" 1
+    servings 2
+}

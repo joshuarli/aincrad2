@@ -1,0 +1,55 @@
+pack "world"
+
+dwelling "The Shell Room" {
+    location "Netline"
+    rung "let-room"
+    rent-weekly 489000
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A single room under half a tortoise shell set dome-up on a ring of dune-stone one course high, bought from Limeburn and cut with a smoke-hole, with a bench of piled needles along the curve and a door-flap of sealskin facing the Net House wall. The rings of the shell are the years of the animal that wore it, and the household next door can say how old the back is."
+    drawback "The only fuel is Fog Beard, which is gone in a handful of minutes, so the fire under the smoke-hole wants feeding all evening or the room goes cold."
+}
+
+dwelling "The Hatch Shed Corner" {
+    location "Netline"
+    rung "let-room"
+    rent-weekly 662000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A corner of the packed-sand floor of the oldest building in Netline, against the wall beside the hatch where the stair comes up, curtained off with a length of worn net. The one window looks along the first stones of the Line, and the hatch is a pace away."
+    drawback "The keeper hangs a net across the hatch at night against the blown sand, and carriers who sleep round it in their cloaks come in at all hours."
+}
+
+dwelling "The Drip Rack House" {
+    location "Netline"
+    rung "lease"
+    rent-weekly 3260000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A house of dune-stone and a shell roof at the head of the Trough, with a kitchen under a smoke-hole, a larder cut into the dry bay beside the steps, a bench along the wall and a bed of its own on racks of flat dune-stone in the drip of the first pools."
+    drawback "The racks are fed by the drip of the stones and not by any tap, so in a week without thick fog the bed goes dry and the household buys its water at the day's price like any stranger."
+}
+
+dwelling "The Door Stone House" {
+    location "Netline"
+    rung "deed"
+    price 298900000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "The house nearest the Net House door, a step from the first stone of the Line, with a kitchen under a shell, a cellar cut down beside the Tank's dry bay, a bench against the wall of dune-stone that breaks the fog-wind, and a window that looks along the whole Line. Its roof-poles are dead bristlecone, dear and carried up from Drywood."
+    drawback "The house is a step from the Hatch Shed's door and hears every carrier who comes up the stair, whatever the hour."
+}

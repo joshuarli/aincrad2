@@ -1,0 +1,206 @@
+pack "world"
+
+floor-life "40" {
+    weather "wind" 360
+    weather "fog" 300
+    weather "clear" 170
+    weather "overcast" 100
+    weather "rain" 70
+    weather-note "The Fall draws a wind up the ravine at every hour and fills it with cloud from the mouth: thin and gone by mid-morning in the dry weeks, level with the brim for days together in the wet, so that a keep may stand in sun at noon or in a white room until dusk, and the ropes between the pillars sing the weather an hour before it comes."
+    scarce "wood"
+    tempering-key "Stone Dropper's Talon"
+    tempering-key "Ghorran's Horn"
+    tempering-key "Edge Eagle's Pinion"
+}
+
+location "Jaileum" {
+    kind "town"
+    safe #true
+    level-min 46
+    level-max 46
+    inn-price 7425
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Stairless" {
+    kind "village"
+    safe #true
+    level-min 46
+    level-max 46
+    inn-price 7425
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1260
+}
+
+edge "floor-40-stair" {
+    from "Crown Hall"
+    to "Jaileum"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-40-one-rope" {
+    from "Jaileum"
+    to "Stairless"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+town "Jaileum" {
+    tavern "The Note House"
+    describe "A round room cut into the rock of the Gate Pillar round the axle of the oldest wheel, with a board table laid over the drum, so that the table hums whenever a basket is loaded on the Long Hoist; the regulars call the note before the board does, and whoever calls it wrong pays the round of soured whey."
+    house-dish "Cheese on the Hot Stone"
+    house-drink "Skin Whey"
+    kitchen-fee 8
+    market-day 4
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Stairless" {
+    tavern "The Axe Peg"
+    describe "The one room of the tar-keep with a bench along each wall and the cut-axe hanging on its peg over the door to the gantry, in sight of every seat; the kettles are cold when the room is full, and what is ladled out is dried grayling and cloud water, which is the whole of the board."
+    house-dish "Wind-Dried Grayling"
+    house-drink "Cloud Water"
+    kitchen-fee 8
+    market-day 1
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "jaileum-tavern" {
+    location "Jaileum"
+    smith #false
+    stock "Small Beer" price=11
+    stock "Table Wine" price=130
+    stock "Skin Whey" price=1480
+}
+
+vendor "jaileum-grocer" {
+    location "Jaileum"
+    smith #false
+    stock "Flour" price=46
+    stock "Salt" price=96
+    stock "Goat Curd" price=620
+    stock "Hard Goat Cheese" price=1970
+    stock "Goat Whey" price=260
+    stock "Kid Meat" price=1520
+    stock "Goat Tallow" price=230
+    stock "Ledge Chive Sets" price=5
+    stock "Cliff Savory Seed" price=4
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "jaileum-smith" {
+    location "Jaileum"
+    smith #true
+}
+
+vendor "jaileum-armorer" {
+    location "Jaileum"
+    smith #false
+}
+
+vendor "jaileum-general" {
+    location "Jaileum"
+    smith #false
+    stock "Cliff Savory Draught" price=22275
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Fig Mash Bait" price=680
+    stock "Crack Pine Work" price=20800
+    stock "Pin and Hook" price=29700
+    stock "Tarred Hide and Cord" price=20800
+    stock "The Note House Board" price=17800
+    stock "Whey and Cloud" price=20800
+    stock "The Three Waters" price=11900
+}
+
+vendor "jaileum-apothecary" {
+    location "Jaileum"
+    smith #false
+}
+
+vendor "stairless-tavern" {
+    location "Stairless"
+    smith #false
+    stock "Small Beer" price=12
+    stock "Table Wine" price=136
+    stock "Cloud Water" price=240
+}
+
+vendor "stairless-grocer" {
+    location "Stairless"
+    smith #false
+    stock "Flour" price=48
+    stock "Salt" price=100
+    stock "Hard Goat Cheese" price=2010
+    stock "Goat Tallow" price=236
+    stock "Ledge Chive Sets" price=5
+    stock "Cliff Savory Seed" price=4
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "The Ravine from the Landing Rail" {
+    location "Hoist Landing"
+    describe "At the morning the cloud lies level with the brim of the ravine from wall to wall and the pillars stand out of it in their file with a keep on every one, all their tops at the height of the Cobbles on both sides. The sun comes down the ravine's length and gilds the cloud and every east face, and between the pillars the ropes show as bright slants where the wet is on them, each one humming."
+    best-at "dawn"
+}
+
+vista "Foxfire in the Cloud" {
+    location "The Rope Gaps"
+    describe "When the cloud has risen to meet the dusk, the jars of foxfire on the hooks of the keeps light it from within, so that every pillar is a lamp behind a curtain and the grey smoke of moths goes up between them past the swifts; nobody crosses, and the ropes are quiet in the lit white."
+    best-at "night"
+}
+
+errand "goat-hair-for-the-laying-walk" {
+    title "Goat Hair for the Laying Walk"
+    giver "Jaileum"
+    summary "The Cordkeeper tests every new rope by plucking it once against the master cord, and the Laying Walk has run short of goat hair and spider whipping for the strands that are to be spliced in. She pays for the combings of the ledge herds by the hank, and for the thread of the rope spiders, which whips the ends better than any yarn, with a strand of the cord itself."
+    needs "Pillar Goat Hair" 8
+    needs "Rope Spider Thread" 3
+    reward-key "Cordkeeper's Strand"
+    reward-col 12900
+}
+
+errand "quills-for-the-tar-brushes" {
+    title "Quills for the Tar Brushes"
+    giver "Stairless"
+    summary "The tarring at Stairless is done with brushes, and a brush for a rope wants a stiff short quill set in a hank of down, which a pillar-top crow or a hawk of the grass fires moults in plenty. The keeper of the third kettle pays in coin and in the book of how the longest rod on the floor is made."
+    needs "Rope Crow Quill" 5
+    needs "Smoke Hawk Feather" 3
+    reward-book "The Unrung Rod"
+    reward-col 14800
+}
+
+errand "kid-hides-for-the-baskets" {
+    title "Kid Hides for the Baskets"
+    giver "Jaileum"
+    summary "Every basket is lined with hide within and tarred outside, and the lining wears through at the knees of the guests in a season; the gate-keep wants salt-goat hide for the floor of them and the fleece of the rams for the rims, and pays with a round of the first kid cheese of the year."
+    needs "Salt Goat Hide" 6
+    needs "Ledge Ram Fleece" 4
+    reward-ingredient "Kid Cheese"
+    reward-col 13300
+}

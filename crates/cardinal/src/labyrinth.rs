@@ -163,6 +163,16 @@ mod tests {
         crate::story::compile(&root,&[],&pack).unwrap();
     }
 
+    #[test]
+    fn an_explicitly_quiet_labyrinth_level_has_no_encounter_table_or_spawn_pool() {
+        let fixture=Fixture::new();
+        fixture.replace("world.kdl","    encounters-per-hour 2\n    spawn-pool 70\n    respawn-per-hour 3\n    encounter-table \"Town Watch Beat\"\n","    encounters-per-hour 0\n    spawn-pool 0\n    respawn-per-hour 0\n");
+        let pack=crate::compile(&fixture.dir).unwrap();
+        let place=pack.locations.iter().find(|location|location.name=="Town Watch Beat").unwrap();
+        assert_eq!((place.kind,place.safe,place.encounter_table,place.encounters_per_hour,place.spawn_pool,place.respawn_per_hour),(LocationKind::Labyrinth,false,None,0,0,0));
+        assert_eq!(Content::from_bytes(&pack.to_bytes()).unwrap(),pack);
+    }
+
     const FILE:&str="floors/1/labyrinth.kdl";
     /// The first floor's four tiers as a chain, entered from Tolbana, the second barred by a boss of its own.
     const CHAIN:&str="pattern \"Chain and Hook\" {\n}\nboss \"Rusk the Chain Captain\" {\n    location \"Town Watch Beat\"\n    sentinel \"Ruin Kobold Sentry\"\n    reward \"Anneal Blade\"\n    recommended-power 400\n    xp 300\n    col 400\n    raid-min-level 1\n    raid-min-size 1\n    phase 1 below-hp=1000 pattern=\"Chain and Hook\" hp=900\n}\nlabyrinth \"Town Watch Beat\" {\n    entrance \"route-7\"\n    level \"Town Watch Beat\" stair=\"route-8\" difficulty=240 {\n        describe \"Patrolled streets.\"\n        holds \"A cellar.\"\n    }\n    level \"Kobold Warrens\" stair=\"route-9\" difficulty=280 barred-by=\"Rusk the Chain Captain\" {\n        describe \"Low tunnels.\"\n        holds \"A forge.\"\n    }\n    level \"Sunken Spider Den\" stair=\"route-10\" difficulty=320 {\n        describe \"Black water.\"\n        holds \"A ledge.\"\n    }\n    level \"Burrow Depths\" stair=\"route-11\" difficulty=360 {\n        describe \"Deep burrows.\"\n        holds \"A door.\"\n    }\n}\nground \"Sunken Spider Den\" {\n    is \"dark\"\n    is \"loose-footing\"\n    note \"Half flooded.\"\n}\nground \"East Hills\" {\n    is \"heights\"\n}\n";

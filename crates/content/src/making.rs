@@ -27,11 +27,12 @@ impl Content {
         }
         self.recipes.iter().find(|recipe| matches!(recipe.makes, Made::Tempering { plus: to, .. } if to == plus))
     }
-    /// The food group a thing counts as when a recipe asks for any of one: an
-    /// ingredient's own, and fish for whatever comes out of a water.
+    /// The food group an edible ingredient or fish counts as when a recipe asks for any of one.
     pub fn food_group(&self, item: ItemKindId) -> Option<FoodGroup> {
         if let Some(group) = self.runtime.food_group_of(item, self.ingredients.len(), self.fish.len()) { return group; }
-        self.ingredients.iter().find(|def| def.item == item).map(|def| def.group).or_else(|| self.fish.iter().any(|def| def.item == item).then_some(FoodGroup::Fish))
+        if let Some(def)=self.ingredients.iter().find(|def|def.item==item) {return def.group;}
+        (self.items.get(item.index()).is_some_and(|def| def.kind == ItemKind::Ingredient)
+            && self.fish.iter().any(|def| def.item == item)).then_some(FoodGroup::Fish)
     }
     /// What eating the item raw may bring on, if it may bring anything.
     pub fn hazard(&self, item: ItemKindId) -> Option<&crate::HazardDef> { self.hazards.iter().find(|def| def.item == item) }
@@ -39,9 +40,11 @@ impl Content {
     pub fn hazard_chance(&self, hazard: &crate::HazardDef) -> u16 { hazard.chance.unwrap_or_else(|| self.fare.as_ref().map_or(0, |fare| fare.raw_risk)) }
     /// Whether a recipe performs a preparation step.
     pub fn performs(&self, recipe: RecipeId, step: crate::Preparation) -> bool { self.recipe_steps.iter().any(|row| row.recipe == recipe && row.step == step) }
-    /// Whether an ingredient may be put into a recipe at all: one that needs a preparation step
-    /// is cooked only in a recipe that performs it, and is left out of any other.
+    /// Whether an ingredient may be put into a recipe at all: a preparation hazard needs its
+    /// step, and a poisonous look-alike is left out of anything swallowed.
     pub fn sound_in(&self, recipe: RecipeId, item: ItemKindId) -> bool {
+        let poisonous_double=self.countryside.finds.iter().any(|find|find.lookalike.as_ref().is_some_and(|double|double.item==item&&matches!(double.outcome,crate::LookAlikeOutcome::Poisonous)));
+        if poisonous_double&&self.made_to_swallow(recipe) {return false;}
         let Some(step) = self.hazard(item).and_then(|hazard| hazard.prepare) else { return true };
         !self.made_to_swallow(recipe) || self.performs(recipe, step)
     }
@@ -208,5 +211,16 @@ mod tests {
         assert_eq!((at(0, Station::Still), at(1, Station::Still)), (None, Some(12)));
         assert_eq!((at(2, Station::Campfire), at(0, Station::Campfire)), (Some(0), Some(6)), "a fire is free outside a town, and in one a kitchen does its work");
         assert_eq!(at(0, Station::Loom), None);
+    }
+
+    #[test]
+    fn a_key_fish_has_no_food_group() {
+        let mut content = Content::empty("key-fish");
+        content.items.push(crate::ItemKindDef { id: ItemKindId(0), name: "Key Fish".into(), kind: ItemKind::Key, rarity: ItemRarity::Epic,
+            attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 0, sell_price: 0, weapon_type: None, armor_slot: None });
+        content.fish.push(crate::FishDef { item: ItemKindId(0), named: true, strength: Some(950), lore: None });
+        assert_eq!(content.food_group(ItemKindId(0)), None);
+        content.resolve_runtime().unwrap();
+        assert_eq!(content.food_group(ItemKindId(0)), None);
     }
 }

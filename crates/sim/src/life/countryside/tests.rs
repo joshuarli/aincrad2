@@ -7,7 +7,7 @@ fn world()->World {
     let mut world=World::new(&content,&battle,42);world.queue.retain(|_,event|!matches!(event,crate::state::EventKind::Wake {..}|crate::state::EventKind::DayStart));world.decision_queue.clear();world
 }
 /// The condition eating a double brings on, as the content says.
-fn harm_of(world:&World,double:ItemKindId)->ConditionId {world.content.countryside.finds.iter().filter_map(|find|find.lookalike.as_ref()).find(|row|row.item==double).and_then(|row|row.harm).expect("a double that harms")}
+fn harm_of(world:&World,double:ItemKindId)->ConditionId {world.content.countryside.finds.iter().filter_map(|find|find.lookalike.as_ref()).find(|row|row.item==double).map(|row|row.harm).expect("a double that harms")}
 fn time_at(day:u32,hour:u8)->SimTime {SimTime(day*1440+u32::from(hour)*60-a2_base::time::T0_MINUTE_OF_DAY)}
 fn item(world:&World,name:&str)->ItemKindId {world.content.items.iter().find(|item|item.name==name).unwrap().id}
 #[test]
@@ -105,7 +105,17 @@ fn moon_milk_improves_a_recipe_once_and_stops_at_superb() {
 fn loading_rejects_invalid_find_hours_and_a_missing_cooked_counterpart() {
     let world=world();let mut content=(*world.content).clone();content.countryside.finds[0].hours=(24,23);
     assert!(a2_content::Content::from_bytes(&content.to_bytes()).is_err());
-    let mut content=(*world.content).clone();let double=content.countryside.finds.iter_mut().find_map(|find|find.lookalike.as_mut()).unwrap();double.cooked_as=ItemKindId(u16::MAX);
+    let mut content=(*world.content).clone();let double=content.countryside.finds.iter_mut().find_map(|find|find.lookalike.as_mut()).unwrap();double.outcome=a2_content::LookAlikeOutcome::CookedDish {item:ItemKindId(u16::MAX)};
+    assert!(a2_content::Content::from_bytes(&content.to_bytes()).is_err());
+}
+#[test]
+fn a_poisonous_lookalike_cannot_enter_food_through_a_group_recipe() {
+    let world=world();let mut content=(*world.content).clone();
+    let (double,dish)={let def=content.countryside.finds.iter().find_map(|find|find.lookalike.as_ref()).unwrap();(def.item,def.cooked_dish().unwrap())};
+    let group=content.ingredients.iter().find(|ingredient|ingredient.item==double).unwrap().group.unwrap();
+    let recipe=content.recipes.iter_mut().find(|recipe|recipe.makes==a2_content::Made::Item(dish)).unwrap();
+    let need=recipe.ingredients.iter_mut().find(|(need,_)|*need==a2_content::IngredientNeed::Item(double)).unwrap();need.0=a2_content::IngredientNeed::AnyOf(group);
+    content.countryside.finds.iter_mut().find_map(|find|find.lookalike.as_mut()).unwrap().outcome=a2_content::LookAlikeOutcome::Poisonous;
     assert!(a2_content::Content::from_bytes(&content.to_bytes()).is_err());
 }
 #[test]

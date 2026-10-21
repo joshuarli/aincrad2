@@ -1,0 +1,254 @@
+pack "world"
+
+item "Smelt Strip Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5500
+    sell-price 1375
+}
+
+ingredient "Smelt Strip Bait" {
+    group "bait"
+    from how="shop" id="haulout-general"
+}
+
+item "Wallow Larva Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5500
+    sell-price 1375
+}
+
+ingredient "Wallow Larva Bait" {
+    group "bait"
+    from how="shop" id="haulout-general"
+}
+
+item "Pot-Lid Bannock" {
+    rarity "common"
+    kind "food"
+    buy-price 72500
+    sell-price 18125
+}
+
+dish "Pot-Lid Bannock" {
+    savour "grain"
+    price 72500
+}
+
+item "Run-Water Bay Cod" {
+    rarity "common"
+    kind "food"
+    buy-price 76100
+    sell-price 19025
+}
+
+dish "Run-Water Bay Cod" {
+    savour "fish"
+    price 76100
+}
+
+item "Fat-Fried Sticklebacks" {
+    rarity "common"
+    kind "food"
+    buy-price 74000
+    sell-price 18500
+}
+
+dish "Fat-Fried Sticklebacks" {
+    savour "fish"
+    price 74000
+}
+
+item "Dressed Tussock Pith" {
+    rarity "common"
+    kind "food"
+    buy-price 70200
+    sell-price 17550
+}
+
+dish "Dressed Tussock Pith" {
+    savour "greens"
+    price 70200
+}
+
+item "Boiled Bachelor Meat" {
+    rarity "common"
+    kind "food"
+    buy-price 78300
+    sell-price 19575
+}
+
+dish "Boiled Bachelor Meat" {
+    savour "red-meat"
+    price 78300
+}
+
+item "Kelp and Limpet Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 243000
+    sell-price 60750
+}
+
+dish "Kelp and Limpet Broth" {
+    savour "fish"
+    price 243000
+}
+
+item "Hard-Boiled Penguin Egg" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 238500
+    sell-price 59625
+}
+
+dish "Hard-Boiled Penguin Egg" {
+    savour "red-meat"
+    price 238500
+}
+
+item "Peat Berry Duff" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 241000
+    sell-price 60250
+}
+
+dish "Peat Berry Duff" {
+    savour "sweet"
+    price 241000
+    keeps #true
+}
+
+recipe "pot-lid-bannock" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Pot-Lid Bannock" qty=1
+    difficulty 466
+    minutes 40
+    ingredient "Flour" 2
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Render Slate"
+}
+
+recipe "peat-ash-goose" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Peat-Ash Goose" qty=1
+    difficulty 470
+    minutes 100
+    ingredient "Game Bird" 2
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Render Slate"
+}
+
+recipe "run-water-bay-cod" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Run-Water Bay Cod" qty=1
+    difficulty 462
+    minutes 60
+    ingredient "Kelp Cod" 2
+    ingredient "Bank Cabbage" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Render Slate"
+}
+
+recipe "fat-fried-sticklebacks" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fat-Fried Sticklebacks" qty=1
+    difficulty 466
+    minutes 50
+    ingredient "Tarn Stickleback" 3
+    ingredient "Seal Oil" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Render Slate"
+}
+
+recipe "dressed-tussock-pith" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dressed Tussock Pith" qty=1
+    difficulty 460
+    minutes 30
+    ingredient "Tussock Pith" 3
+    ingredient "Seal Oil" 1
+    servings 3
+    in-book "The Render Slate"
+}
+
+recipe "boiled-bachelor-meat" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Bachelor Meat" qty=1
+    difficulty 470
+    minutes 90
+    ingredient "Seal Meat" 3
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Render Slate"
+}
+
+recipe "kelp-and-limpet-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Kelp and Limpet Broth" qty=1
+    difficulty 650
+    minutes 90
+    ingredient "Kelp Frond" 2
+    ingredient "Bay Limpet" 2
+    ingredient "Salt" 1
+    step "soak"
+    servings 3
+    in-book "The Render Slate"
+}
+
+recipe "hard-boiled-penguin-egg" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Hard-Boiled Penguin Egg" qty=1
+    difficulty 655
+    minutes 40
+    ingredient "Penguin Egg" 3
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Render Slate"
+}
+
+recipe "peat-berry-duff" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Peat Berry Duff" qty=1
+    difficulty 650
+    minutes 70
+    ingredient "Flour" 2
+    ingredient "Peat Berry" 3
+    servings 4
+    in-book "The Render Slate"
+}
+
+recipe "berry-run-water" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Berry Run Water" qty=1
+    difficulty 440
+    minutes 20
+    ingredient "Peat Berry" 2
+    in-book "Run and Berry"
+}

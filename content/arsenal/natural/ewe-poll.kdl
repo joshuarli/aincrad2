@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The ewe's head, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A hard head with no horn on it: a plain bunt and no charge.
+    family "ewe-poll" {
+        ability "ewe-nudge"
+    }
+
+    // The ewe puts her poll to the fighter's knee and shoves.
+    ability "ewe-nudge" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=16
+        cost stamina=4
+        overdraw
+        selector "enemy"
+        effect "damage" scale=850 channel="blunt"
+    }
+}
+
+text {
+    term "family" "ewe-poll" "ewe's head"
+    term "ability" "ewe-nudge" "bunt of the head"
+    verbs "ewe-poll" family="ewe-poll" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "bunted" "butted" "nudged"
+        tier 2 "bunted" "butted" "nudged"
+        tier 3 "bunted" "butted" "nudged"
+        finisher "struck down" "felled"
+    }
+}

@@ -1,0 +1,2809 @@
+{
+  "part": "floor-67-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "fig-pillar",
+      "name": "Fig Pillar",
+      "plural": "Fig Pillars",
+      "floor": 67,
+      "zones": [
+        "the-remembrancers-gallery"
+      ],
+      "level": 79,
+      "role": "guardian",
+      "body": "giant",
+      "bulk": 6000,
+      "attributes": {
+        "might": 19,
+        "agility": 5,
+        "endurance": 20,
+        "perception": 8,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "fig-pillar-roots",
+          "name": "roots",
+          "type": "treant-limbs",
+          "power": 8,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 7,
+        "blunt": 6,
+        "fire": 0
+      },
+      "moves": [
+        "fig-pillar-root-step",
+        "fig-pillar-root-lash"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands in the root-pillars of Wardrober's Hall and walks one root at a time toward whoever is in the hall, a pace and then a rest; it does not leave the hall's floor, and it lashes at the nearest feet when it has settled."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-leg",
+          "drop": "fig-pillar-s-heart-root",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "pillar-root-bark",
+          "chance": 620,
+          "quantity": 1
+        },
+        {
+          "item": "pillar-roof-flake",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 281500,
+      "col_max": 285200,
+      "world": {
+        "hp": 3792,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A root-pillar of a strangler fig, grown down through Wardrober's Hall until it carries a span of the roof, that walks when it is disturbed. The column leans after every step it takes, and grit comes down before the stone does.",
+      "tell": "Grit sifts from the joints a breath before each step, and the stone that follows falls on the front rank, so the rank to hold back is the front one; the lash comes after the pillar has settled, at the nearest feet.",
+      "verbs": [
+        "stepped on",
+        "dropped roof on",
+        "lashed with a root"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "store-ape",
+      "name": "Store Ape",
+      "plural": "Store Apes",
+      "floor": 67,
+      "zones": [
+        "the-open-hall",
+        "the-store-courts",
+        "the-cornice-heap"
+      ],
+      "level": 78,
+      "role": "skirmisher",
+      "body": "giant",
+      "bulk": 1000,
+      "attributes": {
+        "might": 16,
+        "agility": 15,
+        "endurance": 14,
+        "perception": 14,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "store-ape-fists",
+          "name": "fists",
+          "type": "ape-fists",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 1,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "store-ape-paste-jar",
+        "store-ape-oil-jar"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 600,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Sits on the jars of the store courts in a stack of three and throws what the household stored at the fighter who is weakest, then fights with its hands; it breaks off when it is hurt."
+      },
+      "group_min": 2,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": "store-ape-s-jar-neck",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "store-ape-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "store-ape-knuckle",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 283600,
+      "col_max": 288000,
+      "world": {
+        "hp": 3744,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey langur with a black face that lives on the jars of the household's stores and breaks them to get at the paste and the oil. Meeting one means meeting its stack, and the whole stack throws.",
+      "tell": "An ape holds a jar by its neck high over its shoulder before it throws, and that is the moment to be out of the line; the paste jar slows a fighter and the oil jar takes his footing, so the fast and the sure-footed are the ones to keep in front.",
+      "verbs": [
+        "threw a jar at",
+        "plastered",
+        "slapped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "hall-cobra",
+      "name": "Hall Cobra",
+      "plural": "Hall Cobras",
+      "floor": 67,
+      "zones": [
+        "the-open-hall",
+        "the-store-courts",
+        "root-stair"
+      ],
+      "level": 78,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 150,
+      "attributes": {
+        "might": 14,
+        "agility": 17,
+        "endurance": 11,
+        "perception": 17,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "hall-cobra-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 140
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "hall-cobra-hand-bite",
+        "hall-cobra-leg-and-breath-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies in the broken base of a doorpost with its head on the sill and bites whoever goes through the door, then backs into the post; it does not leave its doorway."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": "hall-cobra-s-fang",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "cobra-shed",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "hall-cobra-rib",
+          "chance": 210,
+          "quantity": 1
+        }
+      ],
+      "col_min": 280200,
+      "col_max": 283800,
+      "world": {
+        "hp": 3744,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A cobra as long as the door is wide, coiled in the broken base of a doorpost with its head on the sill. The sill is swept clean and bright where the body goes in and out.",
+      "tell": "A door with a bright swept sill has a cobra in its post, and the door on either side of it has none; the short bite goes for the weapon hand and loosens grip and aim, and the long bite takes the legs and then the breath, so a fighter who has taken the long bite twice should be drawn out of the fight.",
+      "verbs": [
+        "bit",
+        "struck at",
+        "backed into the post from"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "root-python",
+      "name": "Root Python",
+      "plural": "Root Pythons",
+      "floor": 67,
+      "zones": [
+        "the-open-hall",
+        "the-bridgewards-causeway",
+        "the-store-courts",
+        "the-remembrancers-gallery",
+        "the-cornice-heap",
+        "root-stair"
+      ],
+      "level": 79,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 2200,
+      "attributes": {
+        "might": 19,
+        "agility": 10,
+        "endurance": 17,
+        "perception": 13,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "root-python-coils",
+          "name": "coils",
+          "type": "snake-coil",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "root-python-leg-take",
+        "root-python-root-coil"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies along a great root in the colour and ridge of its bark and waits for a foot to be set on the root; it takes the legs of the fighter who steps there and holds him, and it never leaves the root it lies on."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": "root-python-s-shed-skin",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "python-hide",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "root-python-rib",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 292000,
+      "col_max": 297500,
+      "world": {
+        "hp": 3792,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A hunting python as thick as a thigh, lying along a root of the Great Fig in the colour of the bark. It has no poison, only weight and a long grip.",
+      "tell": "The first sign is that the root moves, the ridge shifting the wrong way on a floor with no wind; keep to the roots that are bare and to the paving, because it takes the legs of whoever steps on its root and holds him.",
+      "verbs": [
+        "took",
+        "coiled round",
+        "dropped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "root-curtain",
+      "name": "Root Curtain",
+      "plural": "Root Curtains",
+      "floor": 67,
+      "zones": [
+        "the-remembrancers-gallery",
+        "the-cornice-heap",
+        "root-stair"
+      ],
+      "level": 78,
+      "role": "ambusher",
+      "body": "plant",
+      "bulk": 1500,
+      "attributes": {
+        "might": 15,
+        "agility": 4,
+        "endurance": 15,
+        "perception": 9,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "root-curtain-threads",
+          "name": "threads",
+          "type": "plant-lash",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 1,
+          "penetration": 30
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "root-curtain-close",
+        "root-curtain-tighten"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hangs from the fig above a gallery arch to the paving and closes on the fighter who pushes through it; it does not move from its arch."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-vine",
+          "drop": "root-curtain-s-thread-hank",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "curtain-thread",
+          "chance": 620,
+          "quantity": 1
+        }
+      ],
+      "col_min": 282900,
+      "col_max": 286400,
+      "world": {
+        "hp": 3744,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A fall of aerial roots hanging from the fig above a gallery arch to the floor, a thousand threads as thin as a finger, with the arch behind them lit. It has nothing for bait but the way through.",
+      "tell": "The lit arch behind a curtain is the bait; the curtain closes on whoever pushes through it and tightens with every pull he makes, so a party goes by on the other side of the gallery or fights it from outside the threads.",
+      "verbs": [
+        "closed on",
+        "wound round",
+        "tightened on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "roll-reader",
+      "name": "Roll Reader",
+      "plural": "Roll Readers",
+      "floor": 67,
+      "zones": [
+        "the-bridgewards-causeway"
+      ],
+      "level": 79,
+      "role": "guardian",
+      "body": "statue",
+      "bulk": 1200,
+      "attributes": {
+        "might": 17,
+        "agility": 6,
+        "endurance": 15,
+        "perception": 12,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "roll-reader-pointer",
+          "name": "pointer",
+          "type": "elder-staff",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 50
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 6,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "roll-reader-head-of-the-list",
+        "roll-reader-lighter-office"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands on a black slab at the foot of the stele of offices with a palm-leaf in one hand and a pointer in the other and fights whoever steps onto the slab, a stroke for each office of the roll, heaviest at the head of it; it does not leave the slab."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": "roll-reader-s-pointer",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "reader-palm-leaf",
+          "chance": 620,
+          "quantity": 1
+        },
+        {
+          "item": "reader-nape-pin",
+          "chance": 210,
+          "quantity": 1
+        }
+      ],
+      "col_min": 286800,
+      "col_max": 291900,
+      "world": {
+        "hp": 3792,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A teak figure a hand taller than a man, in a clerk's long coat, held together by one pin at the nape. It reads the roll of the household's offices down the stele a stroke at a time, and has nobody left to read it to.",
+      "tell": "The pointer rests on a sign before every stroke, and the stroke is heaviest at the head of the list and lighter for every office down; the gap between the last office and the first is the party's opening, and a party that has read the stele knows which blow is coming.",
+      "verbs": [
+        "struck with its pointer",
+        "read a number on",
+        "brought the pointer down on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "rail-naga",
+      "name": "Rail Naga",
+      "plural": "Rail Nagas",
+      "floor": 67,
+      "zones": [
+        "the-bridgewards-causeway"
+      ],
+      "level": 79,
+      "role": "guardian",
+      "body": "serpent",
+      "bulk": 3200,
+      "attributes": {
+        "might": 18,
+        "agility": 8,
+        "endurance": 18,
+        "perception": 11,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "rail-naga-heads",
+          "name": "heads",
+          "type": "snake-coil",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 7,
+        "pierce": 8,
+        "blunt": 7,
+        "fire": 0
+      },
+      "moves": [
+        "rail-naga-seven-heads",
+        "rail-naga-head-strike"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Is the balustrade of the Bridgeward's Causeway, a stone serpent of seven heads reared at the posts, and strikes at whoever walks the paving of the causeway; it does not strike at the apron below."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "neck",
+          "drop": "rail-naga-s-head",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "naga-sandstone-chip",
+          "chance": 620,
+          "quantity": 1
+        },
+        {
+          "item": "naga-hood-stone",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 294500,
+      "col_max": 300400,
+      "world": {
+        "hp": 3792,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The balustrade of the Bridgeward's Causeway, cut as one serpent of seven heads reared at the posts with the rail between them for its body. It was cut to warn off those who were not called.",
+      "tell": "The hood opens a beat before the head falls; the heads strike in turn at the fighter nearest each, and a party that keeps to the apron at the causeway's foot is below the heads and out of their reach.",
+      "verbs": [
+        "struck down at",
+        "bit",
+        "brought a head down on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "seat-eaglet",
+      "name": "Seat Eaglet",
+      "plural": "Seat Eaglets",
+      "floor": 67,
+      "zones": [
+        "root-stair"
+      ],
+      "level": 78,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 80,
+      "attributes": {
+        "might": 11,
+        "agility": 19,
+        "endurance": 9,
+        "perception": 19,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "seat-eaglet-talons",
+          "name": "talons",
+          "type": "gorge-eagle-talons",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 5,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "seat-eaglet-single-stoop",
+        "seat-eaglet-seat-edge-rake"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 700,
+        "retreat_below": 350,
+        "focus": "weakest",
+        "notes": "Sits on a cut seat of the Waiting Stair and stoops from one side once, then cannot rise again for a long count; it is carried off the stair when it is hurt."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "eaglet-down",
+          "chance": 620,
+          "quantity": 1
+        },
+        {
+          "item": "eaglet-talon",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 298000,
+      "col_max": 303000,
+      "world": {
+        "hp": 3744,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A young eagle, still downy at the neck, that fell from a ledge of the crag above and could not climb back, and lives on the pigeons and mice that come in at the slot of the Waiting Stair. It sits on a cut seat.",
+      "tell": "It stoops from one side, once, and cannot rise again for a long count, so the fighter it stoops on takes one blow and the party takes the count; a veteran who waits for a second stoop from the other side will wait for nothing.",
+      "verbs": [
+        "stooped on",
+        "raked",
+        "struck"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "seat-viper",
+      "name": "Seat Viper",
+      "plural": "Seat Vipers",
+      "floor": 67,
+      "zones": [
+        "root-stair"
+      ],
+      "level": 78,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 90,
+      "attributes": {
+        "might": 13,
+        "agility": 18,
+        "endurance": 10,
+        "perception": 17,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "seat-viper-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 130
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "seat-viper-seat-strike",
+        "seat-viper-warm-stone-snap"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Basks on the warm stone of the cut seats under the slot of the Waiting Stair and strikes at whoever sits or lays a hand on a seat; it does not leave the seat it basks on."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "viper-skin",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 296000,
+      "col_max": 301000,
+      "world": {
+        "hp": 3744,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A horned viper, ash-pale, with a scale like a horn over each eye, that lies on the seats of the Waiting Stair that the slot's light has warmed. It came down from the cleft in the floor above and has no vapour to lie in.",
+      "tell": "It lies in the heat the seat has kept, and strikes the fighter who sits down on a seat or lays a hand on it; keep to the steps and leave the seats alone, and the venom is not met.",
+      "verbs": [
+        "bit",
+        "struck at",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "hall-parakeet",
+      "name": "Hall Parakeet",
+      "plural": "Hall Parakeets",
+      "floor": 67,
+      "zones": [
+        "the-remembrancers-gallery",
+        "the-cornice-heap"
+      ],
+      "level": 78,
+      "role": "swarm",
+      "body": "bird",
+      "bulk": 50,
+      "attributes": {
+        "might": 6,
+        "agility": 17,
+        "endurance": 7,
+        "perception": 14,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "hall-parakeet-beak",
+          "name": "hooked beak",
+          "type": "beak",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "hall-parakeet-crown-burst",
+        "hall-parakeet-screeching-flurry"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits in the fruiting fig in a noisy flock and goes up all together at whoever passes beneath it, then settles back into the crown between bursts."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "parakeet-wing-feather",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "parakeet-beak-hook",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 298000,
+      "col_max": 303000,
+      "world": {
+        "hp": 3744,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A green parakeet with a hooked red beak that lives on the figs of the halls and on floss-seed, and fills whichever tree is fruiting with its noise. It nests in the hollows of the roots over the galleries.",
+      "tell": "The flock goes quiet a breath before it rises, and then the whole crown comes down at once on the one who stands beneath it; a fighter who has walked out from under the fruiting fig has nothing to fear from it.",
+      "verbs": [
+        "burst down on",
+        "nipped",
+        "screeched at"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "troop-king",
+      "title": "Troop King",
+      "floor": 67,
+      "room": "the-cornice-heap",
+      "creature": {
+        "id": "troop-king",
+        "name": "Troop King",
+        "plural": "Troop Kings",
+        "floor": 67,
+        "zones": [
+          "the-cornice-heap"
+        ],
+        "level": 78,
+        "role": "field-boss",
+        "body": "giant",
+        "bulk": 5200,
+        "attributes": {
+          "might": 20,
+          "agility": 12,
+          "endurance": 19,
+          "perception": 14,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "troop-king-stones",
+            "name": "stones",
+            "type": "thrown-stone",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 6,
+          "blunt": 6,
+          "fire": 0
+        },
+        "moves": [
+          "troop-king-cornice-hurl",
+          "troop-king-leaf-stone-volley",
+          "troop-king-chain-disc-swing",
+          "troop-king-beam-sweep",
+          "troop-king-slab-kick"
+        ],
+        "behavior": {
+          "doctrine": "thrower",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Sits on the heap of carved stone at the north end of Pantler's Court and throws what the heap holds at whoever comes inside his range; when the heap is gone he comes down with a roof beam and swings the Pantler's chain, and he does not go after a party that leaves the court."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "torso",
+            "drop": "troop-king-s-chain-disc",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 13104,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The oldest male of the store courts' langurs, a grey ape as big as an ox, black-faced and grey at the mouth, who sits on a heap of fallen cornice at the foot of the Muniment Tower with the Pantler's chain of office round his neck. The heap rests on the one slab that was the lintel of the tower's door.",
+        "tell": "He throws first, and everything he throws is on the heap, so a fighter who stands out of the arc of the arm is only watched; when the heap is gone he comes down with a roof beam and swings the chain, and a party that waits at the foot of the heap for him to climb down stands in front of the slab the heap rests on.",
+        "verbs": [
+          "hurled stone at",
+          "swung the chain at",
+          "brought the heap down on"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Heap",
+          "moves": [
+            "troop-king-cornice-hurl",
+            "troop-king-leaf-stone-volley"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Sits above the party on the heap and throws cut stone off it, a block at a time at the fighter who matters most and the small stones in handfuls across the rank, until the heap is thrown out."
+        },
+        {
+          "below": 450,
+          "pattern": "The Beam",
+          "moves": [
+            "troop-king-chain-disc-swing",
+            "troop-king-beam-sweep"
+          ],
+          "adds": {
+            "monster": "store-ape",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Comes down off the empty heap with a roof beam out of the ruined arcade and swings the Pantler's chain with the disc for its head, while two apes of his troop come in off the jars."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Long Climb Down",
+        "moves": [
+          "troop-king-slab-kick"
+        ]
+      },
+      "reward": "pantlers-chain-hauberk",
+      "recommended_party": 8,
+      "recommended_level": 79
+    },
+    {
+      "card": "boss",
+      "id": "fig-steward",
+      "title": "Fig Steward",
+      "floor": 67,
+      "room": "the-hall-of-offices",
+      "creature": {
+        "id": "fig-steward",
+        "name": "Fig Steward",
+        "plural": "Fig Stewards",
+        "floor": 67,
+        "zones": [
+          "the-hall-of-offices"
+        ],
+        "level": 79,
+        "role": "field-boss",
+        "body": "plant",
+        "bulk": 14000,
+        "attributes": {
+          "might": 20,
+          "agility": 4,
+          "endurance": 20,
+          "perception": 12,
+          "will": 18,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "fig-steward-roots",
+            "name": "roots",
+            "type": "lash",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 220
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 7,
+          "blunt": 5,
+          "fire": 0
+        },
+        "moves": [
+          "fig-steward-floor-root-seize",
+          "fig-steward-root-lash",
+          "fig-steward-fruit-drop",
+          "fig-steward-bough-fall",
+          "fig-steward-bough-lash",
+          "fig-steward-pillar-pull",
+          "fig-steward-roof-slab-fall",
+          "fig-steward-lintel-drop",
+          "fig-steward-cut-pillar-roof-fall"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 900,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Is the Great Fig, grown from the Steward's chair in the Hall of Offices through the tower and the roof beams; it does not move, and fights with the roots of the hall floor, then with its boughs, then with the roof the root-pillars hold up."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "roots",
+            "drop": null,
+            "disables": []
+          },
+          {
+            "part": "bulb",
+            "drop": "fig-steward-s-chair-knot",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 34128,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A strangler fig that began as a seed in the back of the Steward's chair at the head of the Muniment Tower and sent its roots down through the tower and out through the walls, so that the tower is inside it and the Root Stair is its roots. The chair is where its heart is, a knot of red heartwood the size of a barrel grown into the seat's back.",
+        "tell": "It fights in three: the roots of the hall floor first, then boughs and fruit dropped from the roof beams, then the root-pillars pulled one after another and the roof brought down in stages. The thick pillar-root that comes down through the middle of the hall is a pillar, not a heart; cut it and the fig shudders and drops its leaves, and the roof comes down where the pillar was.",
+        "verbs": [
+          "seized",
+          "dropped a limb on",
+          "brought the roof down on"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Roots",
+          "moves": [
+            "fig-steward-floor-root-seize",
+            "fig-steward-root-lash"
+          ],
+          "adds": {
+            "monster": "root-curtain",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Raises the roots of the hall floor to seize feet and lash at the raid, while two curtains of its aerial roots drop from the beams to the paving behind the raid."
+        },
+        {
+          "below": 650,
+          "pattern": "Boughs",
+          "moves": [
+            "fig-steward-bough-fall",
+            "fig-steward-fruit-drop",
+            "fig-steward-bough-lash"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Drops fruit and boughs from the roof beams, a rain of soft figs across the front of the raid and now and then a great limb on one fighter."
+        },
+        {
+          "below": 300,
+          "pattern": "Fall",
+          "moves": [
+            "fig-steward-pillar-pull",
+            "fig-steward-roof-slab-fall",
+            "fig-steward-lintel-drop"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Pulls the root-pillars of the hall one after another toward its trunk, and each pillar pulled brings down the stage of roof it carried."
+        }
+      ],
+      "rumor": {
+        "phase": 3,
+        "believed": "The Pillar",
+        "moves": [
+          "fig-steward-cut-pillar-roof-fall"
+        ]
+      },
+      "reward": "stewards-heartwood-gavel",
+      "recommended_party": 20,
+      "recommended_level": 79
+    },
+    {
+      "card": "armor",
+      "id": "pantlers-chain-hauberk",
+      "name": "Pantler's Chain Hauberk",
+      "floor": 67,
+      "rarity": "rare",
+      "slot": "torso",
+      "class": "mail",
+      "protection": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 9,
+        "fire": 1
+      },
+      "coverage": 840,
+      "encumbrance": 7,
+      "durability": 420,
+      "buy_price": null,
+      "sell_price": 222000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "troop-king"
+        }
+      ],
+      "flavor": "A hauberk made over from the Pantler's chain of office, the bronze links as long as a hand opened and closed again round a quilted jack, with the great disc hung on the breast like a plate, that turns a blow with a ring and green-stains whatever it lies against."
+    },
+    {
+      "card": "move",
+      "id": "fig-pillar-root-step",
+      "name": "root step",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fig-pillar-grit-sifting-from-the-joints",
+          "looks_like": "grit sifting down from the joints of the roof over the pillar",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "fig-pillar-root-lifting-out-of-the-paving",
+          "looks_like": "a root lifting out of the paving a pace ahead of the column",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped a span of roof on",
+        "brought cut stone down on",
+        "stepped the column over"
+      ],
+      "description": "The pillar lifts a root out of the paving and sets it down a pace on, and the span of roof it was carrying slides off the column and rains cut stone down on the front rank."
+    },
+    {
+      "card": "move",
+      "id": "fig-pillar-root-lash",
+      "name": "root lash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 1,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 9,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fig-pillar-column-settling-with-a-groan",
+          "looks_like": "the column settling on its new root with a groan",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lashed",
+        "coiled a root round the feet of",
+        "pinned"
+      ],
+      "description": "When the column has settled, a root comes low along the paving to the nearest feet and coils them down."
+    },
+    {
+      "card": "move",
+      "id": "store-ape-paste-jar",
+      "name": "paste jar",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": -1,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 15,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "store-ape-jar-held-by-the-neck-over-a-shoulder",
+          "looks_like": "a tall jar held by its neck high over an ape's shoulder",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "store-ape-cord-swinging-as-the-jar-goes-back",
+          "looks_like": "the cord of the stopper swinging as the jar goes back",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "burst a jar of paste on",
+        "threw a stoppered jar at",
+        "plastered"
+      ],
+      "description": "The ape swings a jar of black fig paste back by its neck and throws it, and the jar bursts on the fighter and leaves him wading in paste."
+    },
+    {
+      "card": "move",
+      "id": "store-ape-oil-jar",
+      "name": "oil jar",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 9,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "store-ape-jar-held-by-the-neck-over-a-shoulder",
+          "looks_like": "a tall jar held by its neck high over an ape's shoulder",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "store-ape-paste-jar",
+      "verbs": [
+        "broke a jar of oil at the feet of",
+        "spilled oil under",
+        "threw oil at"
+      ],
+      "description": "A jar of dark oil thrown short, to break on the paving at a fighter's feet and take his footing with it."
+    },
+    {
+      "card": "move",
+      "id": "hall-cobra-hand-bite",
+      "name": "hand bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hall-cobra-head-lifting-off-the-sill",
+          "looks_like": "a flat head lifting off the sill of a door",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit the hand of",
+        "struck at the weapon hand of",
+        "snapped at"
+      ],
+      "description": "The cobra's head comes up off the sill and bites the hand that holds the weapon, and the fighter's grip and aim go with the bite."
+    },
+    {
+      "card": "move",
+      "id": "hall-cobra-leg-and-breath-bite",
+      "name": "leg and breath bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 3,
+      "startup": 22,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "apply-status",
+          "status": "winded",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hall-cobra-head-lifting-off-the-sill",
+          "looks_like": "a flat head lifting off the sill of a door",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "hall-cobra-body-gathering-back-into-the-post",
+          "looks_like": "the long body gathering back into the broken base of the doorpost",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit the legs of",
+        "drove its fangs into",
+        "bit and backed from"
+      ],
+      "description": "The cobra comes out over the sill for the legs of whoever is in the doorway and takes the breath with the second fang, then goes back into the post."
+    },
+    {
+      "card": "move",
+      "id": "root-python-leg-take",
+      "name": "leg take",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "root-python-ridge-shifting-the-wrong-way",
+          "looks_like": "the ridge of a great root shifting the wrong way on a floor with no wind",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "took the legs of",
+        "swept the feet from under",
+        "tripped"
+      ],
+      "description": "The python rolls along the root under a fighter's feet and takes his legs from under him."
+    },
+    {
+      "card": "move",
+      "id": "root-python-root-coil",
+      "name": "root coil",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2700,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 850
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "root-python-ridge-shifting-the-wrong-way",
+          "looks_like": "the ridge of a great root shifting the wrong way on a floor with no wind",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "root-python-bark-grey-coil-lifting-off-the-root",
+          "looks_like": "a bark-grey coil lifting off the root",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "coiled round",
+        "closed on",
+        "tightened on"
+      ],
+      "description": "The python throws its length round the fighter it has dropped and holds, and tightens on every breath he lets out."
+    },
+    {
+      "card": "move",
+      "id": "root-curtain-close",
+      "name": "curtain close",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "root-curtain-threads-swaying-with-no-air",
+          "looks_like": "a hanging fall of fine roots swaying where there is no air",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "root-curtain-threads-closing-over-the-fighter",
+          "looks_like": "the threads closing over a fighter who has pushed in among them",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "closed on",
+        "wound round",
+        "drew shut over"
+      ],
+      "description": "The fall of roots closes on a fighter who has pushed in among it and holds him where he stands."
+    },
+    {
+      "card": "move",
+      "id": "root-curtain-tighten",
+      "name": "tighten",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 1,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 9,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 30
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "root-curtain-threads-swaying-with-no-air",
+          "looks_like": "a hanging fall of fine roots swaying where there is no air",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tightened on",
+        "drew taut round",
+        "pulled in"
+      ],
+      "description": "The threads draw in on a fighter they already hold, tighter with every pull he makes against them."
+    },
+    {
+      "card": "move",
+      "id": "roll-reader-head-of-the-list",
+      "name": "head of the list",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "roll-reader-pointer-resting-on-a-sign",
+          "looks_like": "a teak pointer resting on a sign of the stele",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "roll-reader-pointer-on-the-stewards-sign",
+          "looks_like": "the pointer resting on the head of the first column, the Steward's sign",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck from above",
+        "brought the pointer down on",
+        "read the Steward's number on"
+      ],
+      "description": "The Reader begins the roll again from the head of the first column, and the pointer rests on the Steward's sign before it comes down with the heaviest blow of the list."
+    },
+    {
+      "card": "move",
+      "id": "roll-reader-lighter-office",
+      "name": "lighter office",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 1,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "roll-reader-pointer-resting-on-a-sign",
+          "looks_like": "a teak pointer resting on a sign of the stele",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck from above",
+        "read a lower office on",
+        "rapped"
+      ],
+      "description": "A lighter stroke of the pointer for each office further down the list, from above and with less weight at each."
+    },
+    {
+      "card": "move",
+      "id": "rail-naga-seven-heads",
+      "name": "seven heads",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 20,
+      "active": 3,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rail-naga-hoods-opening-along-the-rail",
+          "looks_like": "stone hoods opening one after another along the balustrade",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "rail-naga-first-head-falling",
+          "looks_like": "the first head falling at the fighter nearest the first post",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck down the rail at",
+        "bit in turn",
+        "struck from post to post at"
+      ],
+      "description": "Each head of the balustrade strikes in turn at the fighter nearest to it as he passes, one blow a head along the length of the causeway."
+    },
+    {
+      "card": "move",
+      "id": "rail-naga-head-strike",
+      "name": "head strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 15,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rail-naga-hoods-opening-along-the-rail",
+          "looks_like": "stone hoods opening one after another along the balustrade",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "rail-naga-hood-spread-over-a-post",
+          "looks_like": "a single hood spread wide on its post, a beat before the head falls",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "brought a stone head down on",
+        "bit"
+      ],
+      "description": "One head of the rail, hood spread, comes down on the fighter nearest its post with the weight of the stone behind it."
+    },
+    {
+      "card": "move",
+      "id": "seat-eaglet-single-stoop",
+      "name": "single stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 4,
+      "startup": 24,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 15,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "seat-eaglet-down-ruffling-on-a-cut-seat",
+          "looks_like": "downy neck feathers ruffling on a young eagle on a cut seat",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "seat-eaglet-wings-opening-to-one-side",
+          "looks_like": "wings opening wide to one side of the seat",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped on",
+        "dropped from its seat onto",
+        "struck from one side at"
+      ],
+      "description": "The eaglet drops from its seat on one side of the stair onto a fighter and strikes once, and then it is a long count before it can rise again."
+    },
+    {
+      "card": "move",
+      "id": "seat-eaglet-seat-edge-rake",
+      "name": "seat-edge rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "seat-eaglet-down-ruffling-on-a-cut-seat",
+          "looks_like": "downy neck feathers ruffling on a young eagle on a cut seat",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "snatched at",
+        "caught with a talon"
+      ],
+      "description": "A quick rake of the talons from the edge of its seat at a fighter who passes below it."
+    },
+    {
+      "card": "move",
+      "id": "seat-viper-seat-strike",
+      "name": "seat strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 3,
+      "startup": 22,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 850
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "seat-viper-ash-pale-coil-on-a-warm-seat",
+          "looks_like": "an ash-pale coil lying on a cut seat where the light has warmed it",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "seat-viper-horn-scale-lifting-over-an-eye",
+          "looks_like": "a scale like a horn lifting over an eye",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck from the seat at",
+        "bit",
+        "drove its fangs into"
+      ],
+      "description": "The viper strikes from the warm seat at a fighter who has sat on it or laid a hand on it, and the bite burns in the blood."
+    },
+    {
+      "card": "move",
+      "id": "seat-viper-warm-stone-snap",
+      "name": "warm-stone snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "seat-viper-ash-pale-coil-on-a-warm-seat",
+          "looks_like": "an ash-pale coil lying on a cut seat where the light has warmed it",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "nipped",
+        "bit"
+      ],
+      "description": "A quick snap from the edge of the seat at the hand or the leg that is nearest."
+    },
+    {
+      "card": "move",
+      "id": "troop-king-cornice-hurl",
+      "name": "cornice hurl",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": -2,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "troop-king-arm-going-back-over-the-heap",
+          "looks_like": "an arm going back over a heap of carved stone with a stone in the hand",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "troop-king-chain-disc-swinging-forward",
+          "looks_like": "the bronze disc on his chest swinging forward as the arm comes over",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hurled a carved stone at",
+        "threw cut stone at",
+        "dropped a cornice-stone on"
+      ],
+      "description": "The king takes a block of carved cornice off the heap, leaf-cut and as big as a child, and throws it with his whole back."
+    },
+    {
+      "card": "move",
+      "id": "troop-king-leaf-stone-volley",
+      "name": "leaf-stone volley",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 120
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "troop-king-arm-going-back-over-the-heap",
+          "looks_like": "an arm going back over a heap of carved stone with a stone in the hand",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "troop-king-both-hands-sweeping-the-heap",
+          "looks_like": "the arms sweeping a handful of small carved stones off the heap",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "showered stone over",
+        "swept stones across",
+        "pelted"
+      ],
+      "description": "He sweeps up the small stones of the heap in a double armful and throws them across the whole front of the party."
+    },
+    {
+      "card": "move",
+      "id": "troop-king-chain-disc-swing",
+      "name": "chain disc swing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "troop-king-roof-beam-going-back",
+          "looks_like": "a roof beam going back over his shoulder with the chain wound round his fist",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "troop-king-bronze-disc-at-the-end-of-the-chain",
+          "looks_like": "the bronze disc hanging from the chain at the end of the beam",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung the chain at",
+        "brought the disc down on",
+        "struck with the Pantler's chain"
+      ],
+      "description": "With the heap gone he comes down with a roof beam and swings the Pantler's chain, the bronze disc for its head."
+    },
+    {
+      "card": "move",
+      "id": "troop-king-beam-sweep",
+      "name": "beam sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "troop-king-roof-beam-going-back",
+          "looks_like": "a roof beam going back over his shoulder with the chain wound round his fist",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept the beam across",
+        "knocked down",
+        "cleared the paving with a beam"
+      ],
+      "description": "The ape heaves a squared beam of teak round on his haunches in a long flat arc, and the end of it clears the ground in front of the line at the height of an ankle."
+    },
+    {
+      "card": "move",
+      "id": "troop-king-slab-kick",
+      "name": "slab kick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "troop-king-roof-beam-going-back",
+          "looks_like": "a roof beam going back over his shoulder with the chain wound round his fist",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "troop-king-foot-set-against-the-lintel-slab",
+          "looks_like": "a foot set against the slab the heap rests on",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "troop-king-heap-shifting-on-its-slab",
+          "looks_like": "the whole heap shifting on its slab",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "troop-king-chain-disc-swing",
+      "verbs": [
+        "kicked out the slab under",
+        "brought the heap down on",
+        "buried"
+      ],
+      "description": "The king kicks out the one slab the heap rests on, and the heap comes down with him on whoever has been waiting at its foot."
+    },
+    {
+      "card": "move",
+      "id": "fig-steward-floor-root-seize",
+      "name": "floor root seize",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fig-steward-paving-lifting-in-a-ridge",
+          "looks_like": "the paving lifting in a ridge toward the party's feet",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "fig-steward-roots-closing-over-the-boots",
+          "looks_like": "roots closing over the boots of a fighter in the hall",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "seized the feet of",
+        "pinned",
+        "closed the floor roots on"
+      ],
+      "description": "The roots of the hall floor rise through the paving at a fighter's feet and close over them."
+    },
+    {
+      "card": "move",
+      "id": "fig-steward-root-lash",
+      "name": "root lash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 100
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fig-steward-paving-lifting-in-a-ridge",
+          "looks_like": "the paving lifting in a ridge toward the party's feet",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lashed",
+        "whipped a root across",
+        "struck"
+      ],
+      "description": "A root comes up out of the paving and lashes across the fighters nearest it."
+    },
+    {
+      "card": "move",
+      "id": "fig-steward-fruit-drop",
+      "name": "fruit drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fig-steward-leaves-trembling-in-the-crown",
+          "looks_like": "the leaves of the crown trembling over the roof beams",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "fig-steward-red-fruit-falling",
+          "looks_like": "soft red fruit beginning to fall through the beams",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped fruit on",
+        "pelted with figs",
+        "rained boughs on"
+      ],
+      "description": "Ripe fruit and small boughs come down off the roof beams across the front of the raid, and the paving under them goes slick."
+    },
+    {
+      "card": "move",
+      "id": "fig-steward-bough-fall",
+      "name": "bough fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fig-steward-leaves-trembling-in-the-crown",
+          "looks_like": "the leaves of the crown trembling over the roof beams",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "fig-steward-great-limb-leaning-off-its-beam",
+          "looks_like": "a great limb leaning off the beam it is wedged on",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped a limb on",
+        "brought a bough down on",
+        "felled a bough across"
+      ],
+      "description": "A great limb leans off its beam and falls on one fighter with the whole weight of the tree behind it."
+    },
+    {
+      "card": "move",
+      "id": "fig-steward-bough-lash",
+      "name": "bough lash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fig-steward-leaves-trembling-in-the-crown",
+          "looks_like": "the leaves of the crown trembling over the roof beams",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lashed",
+        "whipped a bough across",
+        "swept"
+      ],
+      "description": "A lower bough swings across the raid from the side."
+    },
+    {
+      "card": "move",
+      "id": "fig-steward-pillar-pull",
+      "name": "pillar pull",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fig-steward-root-pillar-drawing-taut",
+          "looks_like": "a root-pillar of the hall drawing taut from the floor to the crown",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "fig-steward-dust-falling-from-the-roof-slabs",
+          "looks_like": "dust falling from the joints of the roof slabs over the pillar",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pulled a pillar down on",
+        "wrenched a pillar at",
+        "brought the roof down on"
+      ],
+      "description": "The fig draws one of the hall's root-pillars toward its trunk, and the roof the pillar carried drops in a slab on the raid in front of it."
+    },
+    {
+      "card": "move",
+      "id": "fig-steward-roof-slab-fall",
+      "name": "roof slab fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fig-steward-dust-falling-from-the-roof-slabs",
+          "looks_like": "dust falling from the joints of the roof slabs over the pillar",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rained slabs on",
+        "brought slabs down across",
+        "buried the front of"
+      ],
+      "description": "A stage of the roof comes down in slabs across the front of the raid."
+    },
+    {
+      "card": "move",
+      "id": "fig-steward-lintel-drop",
+      "name": "lintel drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 11,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fig-steward-dust-falling-from-the-roof-slabs",
+          "looks_like": "dust falling from the joints of the roof slabs over the pillar",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped a lintel on",
+        "struck with a falling lintel",
+        "cracked"
+      ],
+      "description": "A single lintel works loose over the raid and falls."
+    },
+    {
+      "card": "move",
+      "id": "fig-steward-cut-pillar-roof-fall",
+      "name": "roof fall where the pillar was",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 380,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fig-steward-root-pillar-drawing-taut",
+          "looks_like": "a root-pillar of the hall drawing taut from the floor to the crown",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "fig-steward-fig-shuddering-and-dropping-leaves",
+          "looks_like": "the fig shuddering and dropping its leaves",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "fig-steward-roof-sagging-over-the-cut-pillar",
+          "looks_like": "the roof sagging over the place where the pillar was cut",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "fig-steward-pillar-pull",
+      "verbs": [
+        "brought the roof down on",
+        "buried",
+        "dropped the roof where the pillar had been on"
+      ],
+      "description": "When a root-pillar is cut the fig shudders and drops its leaves, and the roof that the pillar held falls where the pillar was, on whoever has been cutting."
+    },
+    {
+      "card": "move",
+      "id": "hall-parakeet-crown-burst",
+      "name": "crown burst",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 3,
+      "startup": 20,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hall-parakeet-fruiting-crown-gone-quiet",
+          "looks_like": "the noise of the fruiting crown stopping at once",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "hall-parakeet-green-wings-opening-in-the-leaves",
+          "looks_like": "green wings opening all through the leaves overhead",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "burst down on",
+        "fell out of the crown on",
+        "drove back"
+      ],
+      "description": "The flock goes up out of the fruiting fig together and comes down on the fighter beneath it, wings and hooked beaks, and takes his footing."
+    },
+    {
+      "card": "move",
+      "id": "hall-parakeet-screeching-flurry",
+      "name": "screeching flurry",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hall-parakeet-beaks-opening-on-a-screech",
+          "looks_like": "beaks opening on a screech",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "screeched at",
+        "nipped at",
+        "flurried about"
+      ],
+      "description": "A knot of the flock flings itself at a fighter's head with a scream, and the beaks nip at whatever they find."
+    }
+  ]
+}

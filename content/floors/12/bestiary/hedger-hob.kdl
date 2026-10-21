@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Hedger Hob. A small grey figure no taller than a child, hairy about the hands, that keeps one length of hedge-bank with a billhook for a household that is not there. It takes the bowl set at the foot of its length and, as far as anyone has seen, nothing else.
+
+world {
+    monster "Hedger Hob" {
+        level 13
+        col-min 20000
+        col-max 21000
+        drop "Binding Rod" chance=600 quantity=1
+        drop "Worn Billhook Blade" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "hedger-hob-hedge-shivering"
+    cue "hedger-hob-hook-showing"
+    cue "hedger-hob-stem-bending"
+
+    // From inside the hedge, with nothing showing but a stem that moves, he reaches the billhook out and draws it across the shin of whoever walks under his length, and the fighter goes down without having seen the hand.
+    ability "hedger-hob-bank-hook" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=80
+            }
+        }
+        telegraph at=0 cue="hedger-hob-hedge-shivering" specificity=1
+        telegraph at=12 cue="hedger-hob-hook-showing" specificity=3
+        cooldown 280
+    }
+
+    // He cuts the stems of the hedge half through at the foot and bends them toward the lane, and the bent stems and the hook behind them take the next fighter in the arm.
+    ability "hedger-hob-stem-cut" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="hedger-hob-stem-bending" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "hedger-hob-billhook" slot="jaws" natural=#true {
+        weapon family="hedger-billhook" power=5 channel="slash" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "hedger-hob-bank-hook"
+        grants "hedger-hob-stem-cut"
+    }
+
+    equipment "hedger-hob-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // He hooks from inside the hedge and never steps into the lane: a stem shivering at the height of a knee is the hook. A bowl at the foot of his length buys a walk past him, and drawn out into the lane he is a small man with a hook, sulking. Break the hand that holds the hook and he cannot hook at all.
+    species "hedger-hob" body="humanoid" doctrine="lurk" bulk=450 tags="humanoid ambusher" mirrors-monster="Hedger Hob" {
+        attribute "might" 10
+        attribute "agility" 12
+        attribute "endurance" 10
+        attribute "perception" 12
+        attribute "experience" 13
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hedger-hob-billhook"
+        natural "hedger-hob-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "hedger-hob-hedge-shivering" "a single stem of the hedge shivering at the height of a knee"
+    term "cue" "hedger-hob-hook-showing" "the tip of a hook showing in the leaf at the lane's edge"
+    term "cue" "hedger-hob-stem-bending" "a stem bent half over toward the lane"
+    term "ability" "hedger-hob-bank-hook" "bank hook"
+    term "ability" "hedger-hob-stem-cut" "stem cut"
+    term "equipment" "hedger-hob-billhook" "billhook"
+    term "species" "hedger-hob" "hedger hob" plural="hedger hobs"
+}

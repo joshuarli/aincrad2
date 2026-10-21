@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack format and built-in fact meanings. Bump on a breaking change.
-pub const PACK_FORMAT: u32 = 85;
+pub const PACK_FORMAT: u32 = 94;
 
 #[macro_use]
 pub mod stats;
@@ -44,6 +44,7 @@ pub mod sheet;
 mod materials;
 pub use materials::{ApprenticeshipDef, MaterialsDef, Need, StockMarketDef};
 pub mod codex;
+pub mod ladder;
 pub mod telling;
 mod garden;
 pub use garden::{CropDef, CropLoss, GardenDef, PlotDef, PlotHolder, Season, SoilDef, StrayDef, MAX_PLOT_AREA};
@@ -603,6 +604,15 @@ mod tests {
     fn existing_deed_witness_discriminants_are_stable() {
         assert_eq!(postcard::to_allocvec(&DeedWitness::AllPresent).unwrap(),[0]);
         assert_eq!(postcard::to_allocvec(&DeedWitness::Actors).unwrap(),[1]);
+    }
+
+    #[test]
+    fn boss_reward_origin_appends_a_stable_pack_discriminant() {
+        use a2_base::ids::BossId;
+        assert_eq!(postcard::to_allocvec(&Origin::Garden).unwrap(),[9]);
+        assert_eq!(postcard::to_allocvec(&Origin::BossReward(BossId(7))).unwrap(),[10,7]);
+        assert_eq!(Origin::BossReward(BossId(7)).how().name(),"boss-reward");
+        assert_eq!(OriginHow::parse("boss-reward"),Some(OriginHow::BossReward));
     }
 
     #[test]

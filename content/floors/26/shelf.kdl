@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Larch Resin Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 7900
+        sell-price 1975
+    }
+
+    remedy "Larch Resin Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Marmot Fat Rub" {
+        rarity "common"
+        kind "consumable"
+        buy-price 8300
+        sell-price 2075
+    }
+
+    remedy "Marmot Fat Rub" {
+        kind "slow-draught"
+        heals 2000
+    }
+
+    item "Gentian Gut Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 15100
+        sell-price 3775
+    }
+
+    remedy "Gentian Gut Draught" {
+        kind "antidote"
+    }
+
+    item "Cowberry Thin-Air Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 12800
+        sell-price 3200
+    }
+
+    remedy "Cowberry Thin-Air Tonic" {
+        kind "tonic"
+    }
+
+    item "Dwarf Pine Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 8100
+        sell-price 2025
+    }
+
+    remedy "Dwarf Pine Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Hair-Rope Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 9300
+        sell-price 2325
+    }
+
+    remedy "Hair-Rope Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "larch-resin-dressing" ability="bind-wound" mirrors-item="Larch Resin Dressing"
+    item "marmot-fat-rub" ability="drink-slow-draught" mirrors-item="Marmot Fat Rub"
+    item "gentian-gut-draught" ability="drink-antidote" mirrors-item="Gentian Gut Draught"
+    item "cowberry-thin-air-tonic" ability="drink-tonic" mirrors-item="Cowberry Thin-Air Tonic"
+    item "dwarf-pine-pot" ability="throw-smoke" mirrors-item="Dwarf Pine Pot"
+    item "hair-rope-net" ability="throw-net" mirrors-item="Hair-Rope Net"
+}

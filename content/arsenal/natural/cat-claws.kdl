@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The cat claws, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Retractable claws kept sharp by disuse: they come out only when the cat is already on its prey.
+    family "cat-claws" {
+        ability "ledge-claw"
+    }
+
+    // The claws of a cat landing from a ledge on the last of the file, driven in at the shoulders.
+    ability "ledge-claw" tags="melee basic edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=18
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="slash"
+    }
+}
+
+text {
+    term "family" "cat-claws" "cat claws"
+    term "ability" "ledge-claw" "claw from the ledge"
+    verbs "cat-claws" family="cat-claws" {
+        tier 0 "nicked" "grazed" "scored"
+        tier 1 "clawed" "raked" "dropped onto"
+        tier 2 "clawed" "raked" "dropped onto"
+        tier 3 "clawed" "raked" "dropped onto"
+        finisher "cut down" "felled"
+    }
+}

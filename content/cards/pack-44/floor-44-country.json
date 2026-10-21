@@ -1,0 +1,575 @@
+{
+  "part": "floor-44-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-reach",
+      "name": "The Reach",
+      "floor": 44,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 50,
+      "level_max": 51,
+      "description": "The mile of face between the Rope Platform and the Tumble, laid in courses of grey stone each standing out over the one below by a stride, with a comb hung under the lip of nearly every course like a curtain from a rod. A ledge a stride wide runs behind each comb, with a rope on it, and the hum of the hives is in the stone under the boots.",
+      "connects": [
+        {
+          "to": "redbell-thicket",
+          "minutes": 30
+        },
+        {
+          "to": "the-tumble",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "comb-guard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "cliff-bee",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "honey-bear",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "nurse-bee",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "redbell-thicket",
+      "name": "Redbell Thicket",
+      "floor": 44,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 50,
+      "level_max": 51,
+      "description": "The dark-leaved shrub that grows along the whole lip of the cliff top, waist high and rooted in the cracks, hung in the first warm weeks with red bells so thick that the thicket looks rusted. Its leaf is bitter and nothing browses it, so the thicket is whole, and the pavement under it is glazed with old wax drip and pale with the heads of bees.",
+      "connects": [
+        {
+          "to": "brightwax",
+          "minutes": 20
+        },
+        {
+          "to": "the-reach",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "collared-bear",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "hive-hornet",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "cliff-bee",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "pollen-bee",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "greypaper",
+      "name": "Greypaper",
+      "floor": 44,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 50,
+      "level_max": 51,
+      "description": "A bank of turf and old root at the inner edge of the cliff top where the Eave begins, holed like a sponge with mouths the size of a fist rimmed in grey chewed paper, and heaped with the black heads of bees a hand deep. The one road from the town to the Gold Slopes and the pillar passes under it, in a cut the old bed of the Run made.",
+      "connects": [
+        {
+          "to": "brightwax",
+          "minutes": 25
+        },
+        {
+          "to": "gold-slopes",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "hive-hornet",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "honey-buzzard",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "beewolf",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "bone-vulture",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "gold-slopes",
+      "name": "Gold Slopes",
+      "floor": 44,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 50,
+      "level_max": 51,
+      "description": "The meadow under the Eave, where the light still comes in sideways: aster, thistle and balsam to the thigh, spongy turf with a vole's hole every few paces, and steps of bare yellow sand where an old bed of stone breaks through and the beewolves have dug every one. The roof comes in a hundred metres up, streaked white where the milk of the floor above has sweated through, and the pillar of the Amber Comb stands gold at the far end of the swell.",
+      "connects": [
+        {
+          "to": "greypaper",
+          "minutes": 45
+        },
+        {
+          "to": "the-tumble",
+          "minutes": 55
+        },
+        {
+          "to": "cold-comb",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "pollen-bee",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "beewolf",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "nurse-bee",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "honey-buzzard",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-tumble",
+      "name": "The Tumble",
+      "floor": 44,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 50,
+      "level_max": 51,
+      "description": "The slope of fallen stone at the east end of the Reach, the rubble of the face itself, where smokewort grows nowhere else and the pika cut and dry their stems into ricks under the stones. The seep where the Weeping Course comes down into the rubble is the only water east of the Gullet, and the bones around it are cracked.",
+      "connects": [
+        {
+          "to": "the-reach",
+          "minutes": 40
+        },
+        {
+          "to": "smokewatch",
+          "minutes": 15
+        },
+        {
+          "to": "gold-slopes",
+          "minutes": 55
+        },
+        {
+          "to": "bare-courses",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "bone-vulture",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "collared-bear",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "hive-hornet",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "pollen-bee",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "bare-courses",
+      "name": "Bare Courses",
+      "floor": 44,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 50,
+      "level_max": 51,
+      "description": "The last courses of the face past the final comb, where the stone stops overhanging and nothing hangs from it, a staircase of ledges each a stride wide where the goral go to browse the aster and thistle that seed in the cracks. The stacks beyond stand against the cloud, and a ledge path runs out along their feet.",
+      "connects": [
+        {
+          "to": "the-tumble",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "honey-bear",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "bone-vulture",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "honey-buzzard",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "cliff-bee",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "garnet-hall",
+      "name": "Garnet Hall",
+      "floor": 44,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 51,
+      "level_max": 51,
+      "description": "The innermost hall of the Amber Comb, the store of the red honey, which has set to a dark red crust on the walls and stands liquid in a pool at the foot of the stair to the next floor. The floor slopes to the pool, the air is warm and heavy with the smell of sour fruit, and the wet crust of the one wall that the warm air from the stair keeps soft is gouged to the stone at the height of a bear's reach.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "iron-shod-cane-staff",
+      "name": "Iron-Shod Cane Staff",
+      "type": "staff",
+      "floor": 44,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 346,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 54150,
+      "sell_price": 18050,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "brightwax-smith"
+        }
+      ],
+      "flavor": "A staff of run cane, the one wood the cliff has, cut to the height of the man who will lean on it and shod at the foot in a ring of hard steel from Holdweir, that a hunter plants on a ledge a stride wide and swings at whatever comes along the ledge toward him."
+    },
+    {
+      "card": "weapon",
+      "id": "drone-fringe-knife",
+      "name": "Drone-Fringe Knife",
+      "type": "knife",
+      "floor": 44,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 55530,
+      "sell_price": 18510,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "brightwax-smith"
+        }
+      ],
+      "flavor": "A narrow hooked blade with a bone grip that cuts the drone fringe off a comb in one stroke and is whetted on the first morning of the Descent; the hunters wear it on a cord at the wrist so that it stays with them on a ladder."
+    },
+    {
+      "card": "weapon",
+      "id": "bear-fork-spear",
+      "name": "Bear-Fork Spear",
+      "type": "spear",
+      "floor": 44,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 358,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 57000,
+      "sell_price": 19000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "brightwax-smith"
+        }
+      ],
+      "flavor": "A cane shaft with an iron fork at the head, the two tines a hand apart, made to take a bear by the throat on a ledge too narrow to turn a spear in and carried by every hunter who works the Reach without a ladder to climb back by."
+    },
+    {
+      "card": "weapon",
+      "id": "ring-setting-hammer",
+      "name": "Ring-Setting Hammer",
+      "type": "hammer",
+      "floor": 44,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 58650,
+      "sell_price": 19550,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "brightwax-smith"
+        }
+      ],
+      "flavor": "A square-faced hammer of Holdweir steel on a haft of cane, with a notch in the claw that takes the staple of an iron ring; the warden of the Platform drives with it the rings that the five oldest ladders hang from, and the town sets the rungs of the rest."
+    },
+    {
+      "card": "weapon",
+      "id": "brightwax-hanger",
+      "name": "Brightwax Hanger",
+      "type": "sword",
+      "floor": 44,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 3,
+      "penetration": 140,
+      "durability": 352,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 60450,
+      "sell_price": 20150,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "brightwax-smith"
+        }
+      ],
+      "flavor": "A short curved sword of the kind that comes up the stair from the floors below and is scarce on the cliff, its grip wrapped in waxed thong and its scabbard slung under the arm out of the way of a rope; it is kept for the bear on a ledge and for nothing else."
+    },
+    {
+      "card": "weapon",
+      "id": "pot-pole-mace",
+      "name": "Pot-Pole Mace",
+      "type": "mace",
+      "floor": 44,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 140,
+      "durability": 366,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 63000,
+      "sell_price": 21000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "brightwax-smith"
+        }
+      ],
+      "flavor": "The cane pole that carries a smoke pot over a comb, capped at the head with a knob of iron so that the pole can be swung as well as lifted, and blackened to the grip by the smoke of a thousand Descents."
+    },
+    {
+      "card": "weapon",
+      "id": "rung-cutting-hatchet",
+      "name": "Rung-Cutting Hatchet",
+      "type": "hand-axe",
+      "floor": 44,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 67650,
+      "sell_price": 22550,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "brightwax-smith"
+        }
+      ],
+      "flavor": "A short hatchet with a thin bit that cuts a rung from the cane of the brake in two strokes and a lashing in one, hung from the belt of every ladder-maker in Brightwax and used on a bear only when the bear is on the ladder."
+    },
+    {
+      "card": "weapon",
+      "id": "claw-edged-comb-axe",
+      "name": "Claw-Edged Comb Axe",
+      "type": "hand-axe",
+      "floor": 44,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "slash",
+      "accuracy": 2,
+      "penetration": 260,
+      "durability": 372,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 121551,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "redmouth"
+        }
+      ],
+      "flavor": "A hand-axe whose bit is edged with a tip of the great bear's broken claw, set in a head forged of Kemble bar iron and bound to a cane haft in thong stained dark red by the honey of the Garnet Hall, that splits a set comb along its cells and rings when it is struck on stone."
+    },
+    {
+      "card": "armor",
+      "id": "wax-sealed-bark-sleeves",
+      "name": "Wax-Sealed Bark Sleeves",
+      "floor": 44,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "cloth",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 5,
+      "durability": 398,
+      "buy_price": 178330,
+      "sell_price": 59443,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "brightwax-armorer"
+        }
+      ],
+      "flavor": "Sleeves of bark cloth from Skyless sewn to the wrist and waxed twice inside and out, so that rain slides off them and the hornet's sting finds a layer to stop in before the third; the hunters tie them over the shirt on the morning of the Descent."
+    },
+    {
+      "card": "armor",
+      "id": "smokewort-goral-leggings",
+      "name": "Smokewort-Tanned Goral Leggings",
+      "floor": 44,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 213240,
+      "sell_price": 71080,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "brightwax-armorer"
+        }
+      ],
+      "flavor": "Leggings of goral hide tanned in the smoke of smokewort and rubbed with wax, pale yellow and stiff as a board for a week, that a hunter wears down the face with the rope between his knees and up it again with the same two stripes worn bright where the rope ran."
+    }
+  ]
+}

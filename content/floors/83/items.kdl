@@ -1,0 +1,144 @@
+world {
+    item "Peat-Tanned Hide Sheet" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 72620
+    }
+
+    item "Penguin Breast-Down" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 75160
+    }
+
+    item "Skua Wing-Down" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 77700
+    }
+
+    item "Midge Wing-Film" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 80240
+    }
+
+    item "Shrimp Shell-Husk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 82780
+    }
+
+    item "Bull Rib-Bone" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 115090
+    }
+
+    item "Penguin Bill-Horn" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 119315
+    }
+
+    item "Skua Hook-Bill" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 123540
+    }
+
+    item "Midge Brood-Bead" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 127765
+    }
+
+    item "Shrimp Tail-Fan" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 131990
+    }
+
+    item "Wallow Heap's Shed Hide" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Rock Penguin's Crest Feather" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tussock Skua's Wing Quill" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tide Leopard's Tooth" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 486300
+    }
+
+    item "Beachmaster's Trunk Skin" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 907680
+    }
+
+    item "Bank Cabbage Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 180200
+        sell-price 60067
+    }
+    remedy "Bank Cabbage Draught" {
+        kind "quick-draught"
+        heals 2995
+    }
+
+    item "Peat-Ash Goose" {
+        rarity "common"
+        kind "food"
+        buy-price 80600
+        sell-price 20150
+    }
+    dish "Peat-Ash Goose" {
+        savour "red-meat"
+        price 80600
+    }
+
+    item "Berry Run Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 2600
+        sell-price 650
+    }
+    drink "Berry Run Water" {
+        kind "soft"
+        strength 0
+    }
+
+}
+
+battle {
+    item "bank-cabbage-draught" ability="drink-draught" mirrors-item="Bank Cabbage Draught"
+}

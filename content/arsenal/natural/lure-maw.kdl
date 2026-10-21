@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The lure maw, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A wide soft mouth with a rim of teeth, lit by the lamp it wears.
+    family "lure-maw" {
+        ability "niche-bite"
+    }
+
+    // A mouth set behind a niche lamp that closes on the hand that reaches for it.
+    ability "niche-bite" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=18
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="pierce"
+    }
+}
+
+text {
+    term "family" "lure-maw" "lure maw"
+    term "ability" "niche-bite" "bite from the niche"
+    verbs "lure-maw" family="lure-maw" {
+        tier 0 "pricked" "grazed"
+        tier 1 "bit through" "snapped shut on" "took"
+        tier 2 "bit through" "snapped shut on" "took"
+        tier 3 "bit through" "snapped shut on" "took"
+        finisher "ran through" "felled"
+    }
+}

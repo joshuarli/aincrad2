@@ -1,0 +1,156 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 33 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Bolt Bay Room" {
+    location "Underfern"
+    rung "let-room"
+    rent-weekly 37300
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A bay between stacked cedar bolts in the long hall of the Bolt House, with a plank bed, a bark-cloth curtain for a door and a smell of cut cedar so strong that a stranger sleeps badly for two nights and then not at all."
+    drawback "The stacks are restacked whenever a bundle is carried in, and a bolt that settles on the far side of the curtain is a knock on the bed."
+}
+
+dwelling "Stool End Room" {
+    location "Underfern"
+    rung "let-room"
+    rent-weekly 45500
+    beds 2
+    comfort 2
+    feature "stable"
+    furnish-slots 3
+    describe "A room at the sweeper's end of the Ear, with a stall for one pig under the bed boards and the glut and the cords of the frame sounding through the wall."
+    drawback "The keeper tunes the billets at the end of the evening, and each note comes through the planks."
+}
+
+dwelling "Landing Loft Room" {
+    location "Underfern"
+    rung "let-room"
+    rent-weekly 59400
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A loft over the carrying yard where the cut timber is landed and bundled for the stair, with a slit window on the buttresses of the great stump a bowshot off."
+    drawback "The bundles are roped before first light, and the carriers shout the count across the yard."
+}
+
+dwelling "Pier House Room" {
+    location "Underfern"
+    rung "let-room"
+    rent-weekly 72300
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A back room of a house on stump piers, with a seat cut into the window slab and a floor levelled with wedges so many times that the boards ring."
+    drawback "The clay drowns a sill after rain, and the piers settle by a hand's breadth in the night."
+}
+
+dwelling "Maul House" {
+    location "Underfern"
+    rung "lease"
+    rent-weekly 324300
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A slab house with a clay hearth and a cellar dug into the bank behind it, and under the eaves a bench and a row of pegs where the household's mauls hang by their heads."
+    drawback "The roof is riven with shakes laid by the owner, and the owner is expected to re-lay one course each wet spell."
+}
+
+dwelling "Shake House" {
+    location "Underfern"
+    rung "lease"
+    rent-weekly 373300
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A paling house whose front shutter drops to make a counter, with a curing rack in the rafters and a larder cut into the clay, and the riven shakes bundled in the yard behind."
+    drawback "The shutter faces the street, and the counter is grey all day with the clay dust off the boots of every carrier that passes."
+}
+
+dwelling "Rail Room" {
+    location "Floorless"
+    rung "let-room"
+    rent-weekly 35650
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room with the rail for one wall and the salt groove worn bright round the foot of its post."
+    drawback "The platform moves with every pair that goes down a ladder, and the bed moves with it."
+}
+
+dwelling "Salt Room" {
+    location "Floorless"
+    rung "let-room"
+    rent-weekly 42800
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room at the middle of the camp where the salt for the grooves is kept in a clay jar by the door, with a plank floor that has been scrubbed with it until it is white."
+    drawback "The grooves are renewed at each wet spell, and the lodger is turned out of the room for the day it takes."
+}
+
+dwelling "Ladder Head Room" {
+    location "Floorless"
+    rung "let-room"
+    rent-weekly 52400
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room beside the head of the longest ladder in the camp, with a bench at the rail where the pairs wait for light and a bark-cloth rope worn pale where the knots are."
+    drawback "The ladder is climbed in the dark by the first gang and the rope creaks all night."
+}
+
+dwelling "Log End Room" {
+    location "Floorless"
+    rung "let-room"
+    rent-weekly 63300
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A room on the last platform, whose rail looks along the fallen buttress log that is the one dry crossing of the gully, with a row of wedges on the upper edge of it."
+    drawback "The file for the log forms at the rail before first light, and the planks creak under the wait."
+}
+
+dwelling "Gang House" {
+    location "Floorless"
+    rung "lease"
+    rent-weekly 309300
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "Two platforms lashed into one house for a riving gang, with a hearth on a stone slab at one end, dry bolts stacked under the boards for the cold weeks, and a bench along the rail under the mauls hung by their heads."
+    drawback "The rope between the two platforms is retied each wet spell, and the house is closed for the day it takes."
+}
+
+dwelling "Froe House" {
+    location "Floorless"
+    rung "lease"
+    rent-weekly 267700
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A small house of rounds and bark cloth at the east end of the camp, with the curing rack slung from the roof-tree, a larder in a hollow log and a froe rack on the wall inside the door."
+    drawback "The east fly-fire is lit under the rack at dusk and the smoke comes through the roof."
+}
+

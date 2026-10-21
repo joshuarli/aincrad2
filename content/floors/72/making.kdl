@@ -1,0 +1,72 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 72 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "fall-mud-binding" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Fall Mud Binding" qty=2
+    difficulty 420
+    minutes 45
+    fuel "fibre" 6
+    fuel "bone" 2
+}
+
+recipe "ash-ginger-decoction" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Ash Ginger Decoction" qty=2
+    difficulty 460
+    minutes 60
+    fuel "bone" 3
+    part "pot" 1
+}
+
+recipe "sick-bed-rice-gruel" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Sick-Bed Rice Gruel" qty=2
+    difficulty 440
+    minutes 80
+    ingredient-of "grain" 2
+    fuel "bone" 2
+}
+
+recipe "chill-ginger-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Chill Ginger Tonic" qty=2
+    difficulty 500
+    minutes 70
+    ingredient-of "spice" 1
+    fuel "bone" 1
+}
+
+recipe "casuarina-chip-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Casuarina Chip Pot" qty=2
+    difficulty 400
+    minutes 40
+    fuel "wood" 3
+    fuel "fibre" 3
+    part "pot" 1
+}
+
+recipe "wash-hand-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Wash Hand-Net" qty=1
+    difficulty 420
+    minutes 60
+    fuel "fibre" 10
+}
+

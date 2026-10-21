@@ -1,0 +1,25 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 82 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "drinkwater-apothecary" {
+    stock "Mud Brine Wash" price=124000
+    stock "Seed and Sap Draught" price=136000
+    stock "Kelp Ash Antidote" price=176000
+    stock "Palm Smoke Pot" price=122000
+    stock "Fibre Binding Net" price=132000
+}
+
+shelf "drinkwater-armorer" {
+    stock "Monitor Hide Arm Bindings" price=1260000
+    stock "Palm Fibre Leg Wraps" price=1260000
+}
+
+shelf "drinkwater-smith" {
+    stock "Ring Spear" price=352500
+    stock "Hook Pole" price=345780
+    stock "Skinning Knife" price=364500
+    stock "Hide Sling" price=345780
+}
+

@@ -1,0 +1,82 @@
+// Imported from content cards.
+// Hall Frog. A grey-white frog with a pink throat sits half submerged where the river slows. It throws one low note up the Hall and the whole cave returns it a count later.
+
+world {
+    monster "Hall Frog" {
+        level 94
+        col-min 741299
+        col-max 818148
+    }
+}
+
+battle {
+    cue "hall-frog-basin-skin-shivers"
+    cue "hall-frog-throat-swells"
+    cue "hall-frog-throat-settles"
+
+    // The frog calls once and the Hall returns the note across every wall a count later.
+    ability "hall-frog-call-and-return" tags="melee area blunt natural" {
+        intent "control" "area"
+        phases startup=14 resolve=2 recovery=30
+        cost stamina=8
+        selector "enemy" shape="row(front)"
+        effect "apply-status" "dazed" ticks=48
+        telegraph at=0 cue="hall-frog-basin-skin-shivers" specificity=2
+        telegraph at=7 cue="hall-frog-throat-swells" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A heavy jaw strike follows the returning call.
+    ability "hall-frog-jaw-strike" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1450 channel="blunt"
+        telegraph at=0 cue="hall-frog-throat-settles" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "hall-frog-strike" slot="jaws" natural=#true {
+        weapon family="frog-strike" power=4 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "hall-frog-call-and-return"
+        grants "hall-frog-jaw-strike"
+    }
+
+    equipment "hall-frog-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // The water shivers before the call, and crickets keep clear of the bank; any sound made before the echo lands draws the answer to its maker.
+    species "hall-frog" body="amphibian" doctrine="lurk" bulk=1100 tags="amphibian guardian" mirrors-monster="Hall Frog" {
+        attribute "might" 12
+        attribute "agility" 7
+        attribute "endurance" 13
+        attribute "perception" 12
+        attribute "experience" 19
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hall-frog-strike"
+        natural "hall-frog-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hall-frog-basin-skin-shivers" "the skin of the Basin shivering"
+    term "cue" "hall-frog-throat-swells" "a pale throat swelling before a low call"
+    term "cue" "hall-frog-throat-settles" "the pale throat settling after a call"
+    term "ability" "hall-frog-call-and-return" "call and return"
+    term "ability" "hall-frog-jaw-strike" "jaw strike"
+    term "equipment" "hall-frog-strike" "jaw"
+    term "species" "hall-frog" "hall frog" plural="hall frogs"
+}

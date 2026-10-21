@@ -1,0 +1,167 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 52 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// The ore hoppers of the lowest terrace of the Stamp Works, stone chutes funnelling into the drum of the stair, with red dust drifted at the foot of every chute. The drifts all lean one way, drawn by the draught that comes down from the stair.
+location "The Bins" {
+    kind "labyrinth"
+    safe #false
+    level-min 60
+    level-max 61
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Bins"
+}
+
+// The middle terrace, a hall of stamp boxes in rows with an iron plate cast with dots on the face of each, from one to twenty. Five stamps to a box and twenty boxes make the hundred the Row talks about, and the dust on the plates lies undisturbed except at one place.
+location "The Battery" {
+    kind "labyrinth"
+    safe #false
+    level-min 60
+    level-max 61
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Battery"
+}
+
+// The top terrace under the overhang of the Cold Floor, with the drive shafts and cams still in their dry bearings and rust on everything. The stone of the upper landing is wet where all the rest is dry as bone, and a thin milky seep runs down the last flight.
+location "The Cam Loft" {
+    kind "labyrinth"
+    safe #false
+    level-min 60
+    level-max 61
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Cam Loft"
+}
+
+edge "floor-52-level-1-stair" {
+    from "The Bins"
+    to "The Battery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-52-level-2-stair" {
+    from "The Battery"
+    to "The Cam Loft"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-52-level-3-stair" {
+    from "The Cam Loft"
+    to "Court of the Stamps"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Bins" {
+    group "Ochre Beetle" count=1 weight=15
+    group "Ochre Beetle" count=2 weight=10
+    group "Ochre Beetle" count=3 weight=5
+    group "Ironstone Scorpion" count=1 weight=16
+    group "Ironstone Scorpion" count=2 weight=8
+    group "Iron Centipede" count=1 weight=16
+    group "Iron Centipede" count=2 weight=8
+    group "Pit Borer" count=1 weight=13
+    group "Pit Borer" count=2 weight=6
+}
+
+encounter-table "The Battery" {
+    group "Iron Centipede" count=1 weight=20
+    group "Iron Centipede" count=2 weight=10
+    group "Hummock Skink" count=1 weight=13
+    group "Hummock Skink" count=2 weight=6
+    group "Ironstone Scorpion" count=1 weight=16
+    group "Ironstone Scorpion" count=2 weight=8
+    group "Ochre Beetle" count=1 weight=12
+    group "Ochre Beetle" count=2 weight=8
+    group "Ochre Beetle" count=3 weight=4
+}
+
+encounter-table "The Cam Loft" {
+    group "Iron Centipede" count=1 weight=20
+    group "Iron Centipede" count=2 weight=10
+    group "Ironstone Scorpion" count=1 weight=16
+    group "Ironstone Scorpion" count=2 weight=8
+    group "Hummock Skink" count=1 weight=13
+    group "Hummock Skink" count=2 weight=6
+    group "Pit Borer" count=1 weight=16
+    group "Pit Borer" count=2 weight=8
+}
+
+labyrinth "The Bins" {
+    entrance "floor-52-labyrinth-door"
+    level "The Bins" stair="floor-52-level-1-stair" difficulty=560 barred-by="Ochre Chief" {
+        describe "The ore hoppers of the lowest terrace of the Stamp Works, stone chutes funnelling into the drum of the stair, with red dust drifted at the foot of every chute. The drifts all lean one way, drawn by the draught that comes down from the stair."
+        holds "Follow the red dust to the chute that every drift is drawn toward."
+    }
+    level "The Battery" stair="floor-52-level-2-stair" difficulty=600 {
+        describe "The middle terrace, a hall of stamp boxes in rows with an iron plate cast with dots on the face of each, from one to twenty. Five stamps to a box and twenty boxes make the hundred the Row talks about, and the dust on the plates lies undisturbed except at one place."
+        holds "The sixteenth plate is missing, and that box is the door."
+    }
+    level "The Cam Loft" stair="floor-52-level-3-stair" difficulty=640 {
+        describe "The top terrace under the overhang of the Cold Floor, with the drive shafts and cams still in their dry bearings and rust on everything. The stone of the upper landing is wet where all the rest is dry as bone, and a thin milky seep runs down the last flight."
+        holds "The shaft nearest the drum is rubbed bright for the width of a man at the height of a back, and the way on is where the bright band ends."
+    }
+}
+
+ground "The Headpool" {
+    is "open"
+    is "loose-footing"
+    note "Bare band and a gravel bar of round stones that roll underfoot, open to the wind off the rim, with the hollows of the dead hummocks the only place a body can lie out of sight."
+}
+
+ground "The Red Lip" {
+    is "open"
+    is "heights"
+    note "Slab and scree to a clean edge with the cloud white below it, nothing between a fighter and the drop but the width of the ledge, and the glare off the stripes at noon."
+}
+
+ground "The Diggings" {
+    is "narrow"
+    is "loose-footing"
+    note "Capped shafts, open ones and heaps of spoil make lanes a body wide between them, and the slabs tilt and the red gravel slides on the heaps."
+}
+
+ground "The Gorge Pools" {
+    is "narrow"
+    is "deep-water"
+    is "overlooked"
+    note "A strip of shelf above the pools with the red water below and the ledges of the eagles above it, and the walls close enough to cut the day to a strip."
+}
+
+ground "The Ford" {
+    is "open"
+    is "deep-water"
+    is "loose-footing"
+    note "Flat slabs across a shin-deep stream that tilt and ring, open to the sky between walls that stand back a hundred paces, and the water cold enough to numb a foot."
+}
+
+ground "The Bins" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Battery" {
+    is "dark"
+    is "loose-footing"
+}
+
+ground "The Cam Loft" {
+    is "narrow"
+    is "overlooked"
+}
+

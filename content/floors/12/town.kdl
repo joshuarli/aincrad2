@@ -1,0 +1,230 @@
+pack "world"
+
+floor-life "12" {
+    weather "overcast" 260
+    weather "clear" 220
+    weather "rain" 220
+    weather "fog" 150
+    weather "wind" 100
+    weather "heat" 30
+    weather "snow" 20
+    weather-note "Wind goes over the lanes and is heard and not felt, and rain comes down off the hedges for an hour after it has stopped overhead; in the Cross, where the banks are lowest, the sun reaches the ground at noon and nowhere else in the lanes does."
+    scarce "metal"
+    tempering-key "Deepsett Badger's Right Foreclaw"
+    tempering-key "Hall Hob's Billhook"
+    tempering-key "Hedger Hob's Laying Hook"
+}
+
+location "Sedley's Cross" {
+    kind "town"
+    safe #true
+    level-min 12
+    level-max 12
+    inn-price 1894
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Quarrie's Press" {
+    kind "village"
+    safe #true
+    level-min 12
+    level-max 12
+    inn-price 1894
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+edge "floor-12-stair" {
+    from "Gorley's Counting Room"
+    to "Sedley's Cross"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-12-press-road" {
+    from "Sedley's Cross"
+    to "Quarrie's Press"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+town "Sedley's Cross" {
+    tavern "The Mark Room"
+    describe "The tally irons hang from the bench in the middle of the room, one five-bladed for the count and four for the signs of the lanes, and the bar is scored along its length with the burnt count of every gate a carter has hung."
+    house-dish "Cross Rabbit in Cider"
+    house-drink "Cross Small Cider"
+    brewhouse #true
+    kitchen-fee 6
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Quarrie's Press" {
+    tavern "The Pound House"
+    describe "The tables are set round the trough of the pound-house, where the stone runner stands on its edge between pressings, and every board along the trough's rim is stained red to the height of an elbow."
+    house-dish "Press Baked Apples"
+    house-drink "Press Perry"
+    kitchen-fee 6
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vista "The Black River" {
+    location "Corbet's Gap"
+    describe "At dusk the sun goes down level through the Gap and lights the hanging roots, the Fall and the rooks from the side, and the rooks go up out of every close at once and over the hedge-tops to the elm lines of the rim, for the better part of an hour, a black river in a red sky; as the last go in the elm bats come out of the hollow elms, and for a minute the air has both."
+    best-at "dusk"
+}
+
+vista "The Pink Water" {
+    location "Leat Lane"
+    describe "In the last cold weeks, before anything on the floor has budded, the Leat and the lane streams run pink with almond blossom come over the rim from the terraces above, pink through and notched at the tip, which no tree on the floor bears; it clogs the gratings of the water-gates, and the Cross sends its children down Gap Lane with rakes."
+    best-at "overcast"
+}
+
+errand "iron-for-the-cross-forge" {
+    title "Iron for the Cross Forge"
+    giver "Sedley's Cross"
+    summary "The Cross forge has the only fire on the floor and not enough iron to feed it: Kemble bar comes up four stairs and is gone by the next carter. The smith pays for three worn blades taken from the hedger hobs and three cart pins taken from the carter hobs, which are the only iron the lanes make of their own, and lends the pattern of the tally irons, which every carter has seen on the bench of the Mark Room."
+    needs "Worn Billhook Blade" 3
+    needs "Cart Pin" 3
+    reward-book "The Tally Irons"
+    reward-col 4100
+}
+
+errand "hurdles-for-the-press" {
+    title "Hurdles for the Press"
+    giver "Quarrie's Press"
+    summary "The Press builds its pomace in layers between hazel hurdles, and the hurdles wear out in a season. The presser pays for eight binding rods out of the hedger hobs' lengths and four elm spokes off the carter hobs' carts, to mend and bind before the first gales bring the windfall, and sends up a rabbit from its own brash smoke with the carrier."
+    needs "Binding Rod" 8
+    needs "Elm Spoke" 4
+    reward-ingredient "Brash-Smoked Rabbit"
+    reward-col 3750
+}
+
+errand "collars-for-the-lanes" {
+    title "Collars for the Lanes"
+    giver "Sedley's Cross"
+    summary "On a floor without sheep the water's fur is the one warm pelt, and the Cross's carters want collars before the laying frost. They pay for four otter furs and four sow hides, alder-cured, for the collars and the aprons that go under them."
+    needs "Otter Fur" 4
+    needs "Sow Hide" 4
+    reward-col 3000
+}
+
+vendor "cross-tavern" {
+    location "Sedley's Cross"
+    smith #false
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Cross Small Cider" price=330
+}
+
+vendor "cross-grocer" {
+    location "Sedley's Cross"
+    smith #false
+    stock "Flour" price=12
+    stock "Salt" price=16
+    stock "Sugar" price=12
+    stock "Cooking Oil" price=13
+    stock "Vinegar" price=3
+    stock "Leaven" price=5
+    stock "Black Pepper" price=15
+    stock "Cabbage Seed" price=4
+    stock "Seed Beans" price=5
+    stock "Sage Seed" price=5
+    stock "Ramson Bulbs" price=5
+    stock "Orache Seed" price=4
+    stock "Dog Rose Cuttings" price=7
+    stock "Primrose Roots" price=6
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "cross-smith" {
+    location "Sedley's Cross"
+    smith #true
+}
+
+vendor "cross-armorer" {
+    location "Sedley's Cross"
+    smith #false
+}
+
+vendor "cross-general" {
+    location "Sedley's Cross"
+    smith #false
+    stock "Haw Draught" price=5682
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "cross-apothecary" {
+    location "Sedley's Cross"
+    smith #false
+}
+
+vendor "press-tavern" {
+    location "Quarrie's Press"
+    smith #false
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Press Perry" price=700
+}
+
+vendor "press-grocer" {
+    location "Quarrie's Press"
+    smith #false
+    stock "Flour" price=13
+    stock "Salt" price=17
+    stock "Sugar" price=13
+    stock "Cooking Oil" price=14
+    stock "Vinegar" price=3
+    stock "Leaven" price=5
+    stock "Black Pepper" price=16
+    stock "Verjuice" price=6
+    stock "Cabbage Seed" price=4
+    stock "Seed Beans" price=5
+    stock "Sage Seed" price=5
+    stock "Ramson Bulbs" price=5
+    stock "Orache Seed" price=4
+    stock "Dog Rose Cuttings" price=7
+    stock "Primrose Roots" price=6
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+shelf "cross-general" {
+    stock "Pomace Paste Bait" price=227
+    stock "Ground to a Sliver" price=7573
+    stock "Alder and Hemp" price=5303
+    stock "The Laying Supper" price=4543
+    stock "Cider and Verjuice" price=5301
+    stock "The Lanes and Their Waters" price=3029
+}

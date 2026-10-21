@@ -1,0 +1,214 @@
+pack "world"
+
+world {
+    material "Crest Glider Wing-Rib" {
+        stock "bone"
+        worth 160
+    }
+    material "Ridge Burrower Mouth Plate" {
+        stock "bone"
+        worth 166
+    }
+    material "Pellet Beetle Hind Spur" {
+        stock "bone"
+        worth 172
+    }
+    material "Ridge Worm Belt" {
+        stock "hide"
+        worth 250
+    }
+    material "Clay Wright Comb-Spur" {
+        stock "bone"
+        worth 260
+    }
+    material "Ridge Jerboa Pelt" {
+        stock "hide"
+        worth 270
+    }
+    material "Clay Partridge Feather" {
+        stock "fibre"
+        worth 280
+    }
+
+    key "Crest Glider's Wing Rib" {
+        from how="drop" id="Crest Glider"
+        harvest part="body" state="broken"
+        chance 300
+    }
+
+    key "Ridge Burrower's Mouth Plate" {
+        from how="drop" id="Ridge Burrower"
+        harvest part="snout" state="broken"
+        chance 300
+    }
+
+    key "Pellet Beetle's Hind Spur" {
+        from how="drop" id="Pellet Beetle"
+        harvest part="abdomen" state="broken"
+        chance 300
+    }
+
+    key "The Ridge Worm's Belt" {
+        from how="boss-part" id="The Ridge Worm"
+        harvest part="back" state="broken"
+        chance 1000
+    }
+
+    key "The Clay Wright's Comb-Spur" {
+        from how="boss-part" id="The Clay Wright"
+        harvest part="abdomen" state="broken"
+        chance 1000
+    }
+
+    key "The Rain Fish" {
+        from how="fish" id="The Weep"
+        chance 1000
+    }
+
+    key "The Door Carp" {
+        from how="fish" id="The Old Bore"
+        chance 1000
+    }
+
+    item "Fan-Rib Clay Spade" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 122
+        per-plus 5
+        max-plus 12
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Mouth-Plate Wire Saw" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 122
+        per-plus 5
+        max-plus 12
+        durability 412
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Horn-Spur Reed Staff" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 124
+        per-plus 5
+        max-plus 12
+        durability 430
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Belt-Weighted Clay Sling" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "sling"
+        attack 122
+        per-plus 5
+        max-plus 12
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Comb-Spur Felt Coat" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 27
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Ridge-Belt Reed Shield" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 28
+        durability 430
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-fan-rib-clay-spade" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Fan-Rib Clay Spade" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 972
+        fuel "wood" 162
+        part "haft" 1
+        key "Crest Glider's Wing Rib" 1
+    }
+
+    recipe "make-mouth-plate-wire-saw" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Mouth-Plate Wire Saw" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 972
+        fuel "fibre" 162
+        key "Ridge Burrower's Mouth Plate" 1
+    }
+
+    recipe "make-horn-spur-reed-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Horn-Spur Reed Staff" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "haft" 1
+        key "Pellet Beetle's Hind Spur" 1
+    }
+
+    recipe "make-belt-weighted-clay-sling" {
+        craft "tailoring"
+        station "bench"
+        tier "rare"
+        makes "Belt-Weighted Clay Sling" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 972
+        fuel "hide" 162
+        key "The Ridge Worm's Belt" 1
+    }
+
+    recipe "make-comb-spur-felt-coat" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Comb-Spur Felt Coat" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 972
+        fuel "hide" 162
+        key "The Clay Wright's Comb-Spur" 1
+    }
+
+    recipe "make-ridge-belt-reed-shield" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Ridge-Belt Reed Shield" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 972
+        fuel "bone" 162
+        key "The Ridge Worm's Belt" 1
+    }
+}

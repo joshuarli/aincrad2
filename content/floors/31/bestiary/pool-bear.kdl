@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Pool Bear. A heavy bear that has found a week's feast in a pool the shift cut off and will not leave it while a fish is alive in the mud. When the pool has sunk into the gravel it is only a bear on a bar, and it knows the pool is going.
+
+world {
+    monster "Pool Bear" {
+        level 36
+        col-min 51400
+        col-max 52800
+        drop "Pool Bear Hide" chance=600 quantity=1
+        drop "Pool Bear Claw" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "pool-bear-rearing-in-the-pool"
+    cue "pool-bear-forepaws-rising-together"
+    cue "pool-bear-weight-going-back"
+    cue "pool-bear-forepaw-dipping"
+
+    // The bear rears to its full height in the pool and brings both forepaws down together on whoever stands nearest, a blow that can be watched the whole way down, and a fighter who stays under it takes the full weight of the bear.
+    ability "pool-bear-paired-blow" tags="melee heavy edged natural" {
+        intent "damage" "control" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=20
+        selector "enemy"
+        effect "damage" scale=3400 channel="slash" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=16
+            }
+        }
+        telegraph at=0 cue="pool-bear-rearing-in-the-pool" specificity=1
+        telegraph at=18 cue="pool-bear-forepaws-rising-together" specificity=2
+        telegraph at=28 cue="pool-bear-weight-going-back" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // Between its great blows the bear lays a forepaw in the water as a man tests a cup, then rakes it back across whatever has come within reach of the pool's edge.
+    ability "pool-bear-wading-claw" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=32
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="pool-bear-forepaw-dipping" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "pool-bear-paws" slot="jaws" natural=#true {
+        weapon family="bear-paws" power=6 channel="slash" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "pool-bear-paired-blow"
+        grants "pool-bear-wading-claw"
+    }
+
+    equipment "pool-bear-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // It stands in the pool and rears for one paired blow whose whole fall can be watched: both forepaws go up together and the weight goes back before they drop. A party that stays out of its reach is not followed.
+    species "pool-bear" body="quadruped" doctrine="warden" bulk=2900 tags="beast quadruped guardian" mirrors-monster="Pool Bear" {
+        attribute "might" 18
+        attribute "agility" 10
+        attribute "endurance" 18
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pool-bear-paws"
+        natural "pool-bear-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "pool-bear-rearing-in-the-pool" "the bear rearing up out of the water of the pool"
+    term "cue" "pool-bear-forepaws-rising-together" "both forepaws rising together over its head"
+    term "cue" "pool-bear-weight-going-back" "the weight going back onto the haunches"
+    term "cue" "pool-bear-forepaw-dipping" "a forepaw dipping to the water and coming up with the pool running off it"
+    term "ability" "pool-bear-paired-blow" "paired blow"
+    term "ability" "pool-bear-wading-claw" "wading claw"
+    term "equipment" "pool-bear-paws" "paws"
+    term "species" "pool-bear" "pool bear" plural="pool bears"
+}

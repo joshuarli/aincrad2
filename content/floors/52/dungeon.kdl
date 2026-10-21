@@ -1,0 +1,153 @@
+pack "world"
+
+trap "bent-needle-hummock" {
+    location "The Headpool"
+    kind "dart"
+    difficulty 450
+    describe "A hummock of needle grass with its blades drawn back to the middle and pinned under a flat stone, so that the first boot to knock the stone loose lets the whole ring spring upright at the height of a face."
+}
+
+trap "scaling-lip-shelf" {
+    location "The Red Lip"
+    kind "pit"
+    difficulty 500
+    describe "A shelf of banded flakes at the edge of the drop, laid in a shingle on nothing and held by the frost, that slides outward under a boot and leaves the walker's leg hanging over the stripes."
+}
+
+trap "slab-over-the-old-shaft" {
+    location "The Diggings"
+    kind "pit"
+    difficulty 550
+    describe "A slab laid across the mouth of a shaft that was let go, with red spoil heaped to hide its edge and a single prop under it, that bears the weight of a hummock hare and tilts under a person into the dark below."
+}
+
+trap "pegged-hide-noose" {
+    location "The Gorge Pools"
+    kind "snare"
+    difficulty 600
+    describe "A noose of twisted hide pegged flat on the narrow path of the Eagle Ledges and covered with a dusting of red gravel, that springs from a trigger-stick and takes a foot close to the wall."
+}
+
+trap "rattling-pebble-line" {
+    location "The Ford"
+    kind "alarm"
+    difficulty 650
+    describe "A line of sinew strung just under the water between two of the stepping-stones with dry pebbles tied along it, so that a foot that breaks it sets the pebbles knocking together and the sound carries up the wall of the gorge to the galleries."
+}
+
+trap "drifted-chute-mouth" {
+    location "The Bins"
+    kind "pit"
+    difficulty 700
+    describe "A chute of the lowest terrace with its mouth drifted over with red dust to the level of the floor, that bears a barrow's weight and drops a walker to the hip into the stone funnel under it."
+}
+
+trap "cocked-stamp-stem" {
+    location "The Battery"
+    kind "alarm"
+    difficulty 750
+    describe "A stamp stem left resting on its cam in the box beside the missing plate, held up by a wedge of rust, that falls when the wedge is touched and rings the iron plate of the box through the whole hall."
+}
+
+trap "board-over-the-shaft-well" {
+    location "The Cam Loft"
+    kind "pit"
+    difficulty 800
+    describe "A board laid across the well of a drive shaft where the floor has been taken up, wet on its upper face from the seep and rusted at its end, that bears a man's step and tilts under the second."
+}
+
+hidden-room "the-breathing-adit" {
+    location "The Diggings"
+    difficulty 1200
+    describe "A drift into a hill of banded stone, dug by diggers who followed a bed that gave out in forty paces. At noon it breathes out a cold wind and at night it breathes in, and the only green grass on the Bands in the dry grows in a tuft at its mouth. Six can lie in it out of the sun."
+    rest
+}
+
+hidden-room "the-lid" {
+    location "The Headpool"
+    difficulty 1250
+    describe "A bowl worn in the top of a range as wide as a washtub, with a slab fitted over it, that holds a year's rain. The water in it is still and clear and cold, and nothing is in it."
+    quiet
+}
+
+chance-at "The Headpool" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=25
+}
+
+chance-at "The Red Lip" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Diggings" {
+    happens "cache" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "The Gorge Pools" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Ford" {
+    happens "met-in-the-dark" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Bins" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Battery" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Cam Loft" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "the-headpool-stone-bar-box" {
+    location "The Headpool"
+    describe "A box of gum plank wedged between two round grey stones at the back of the gravel bar, strapped with a hoop of Hammerpond iron and weighted down with a heap of the same round stones."
+    searching-min 700
+    book "Seam and Plate"
+    col 26100
+}
+
+chest "the-diggings-bar-cache" {
+    location "The Diggings"
+    describe "A pouch of hide thrust into a crack of a banded wall behind a capped shaft, tied with sinew and caked with red dust, left by a digger who scraped the wall for a bed and did not come back for it."
+    searching-min 820
+    book "Under the Noon Rock"
+    col 50100
+}
+
+chest "the-bins-chute-box" {
+    location "The Bins"
+    describe "At the foot of the chute that every drift leans toward, under a mound of red dust, an iron-bound box with a pair of sleeves folded on its lid."
+    searching-min 900
+    gear "Hummock Sleeves"
+    col 73600
+}
+
+chest "the-battery-sixteenth-box" {
+    location "The Battery"
+    describe "In a stamp box three along from the missing plate, under a lid of rusted iron, a cap of banded plate set on a bed of dry gum, with a crescent of scraped dust round the edge of the box."
+    searching-min 1000
+    gear "Banded Plate Cap"
+    col 94300
+}
+
+chest "the-ford-gallery-cache" {
+    location "The Ford"
+    describe "A gallery mouth in the soft band above the stepping-stones, bored too small for a lizard-man to enter, with a jerkin of red-dressed hide pushed into it and a cap of hopper hide on top."
+    searching-min 1100
+    gear "Red Hopper Jerkin"
+    col 115000
+}

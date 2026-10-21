@@ -1,0 +1,103 @@
+pack "world"
+
+item "Spout Rudd" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+fish "Spout Rudd" {}
+item "Spout Gudgeon" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+fish "Spout Gudgeon" {}
+item "Bath Tench" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+fish "Bath Tench" {
+    raw-risk "food-poisoned" chance=500
+    prepare "soak"
+}
+item "Bath Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+fish "Bath Roach" {}
+item "Pipe Perch" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+fish "Pipe Perch" {
+    raw-risk "food-poisoned" chance=500
+    prepare "soak"
+}
+item "Pipe Bream" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+fish "Pipe Bream" {
+    raw-risk "food-poisoned" chance=500
+    prepare "soak"
+}
+item "The Peeling Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1981350
+    sell-price 1981350
+}
+fish "The Peeling Carp" {
+    named #true
+    strength 950
+    lore "The fish of legend of the Spout Pool, said to have come down in the curtain with the lacquer peelings and to carry a red edge on every scale. It is said to rise only in rain, and nobody has landed it."
+}
+item "The Pipe Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1981350
+    sell-price 1981350
+}
+fish "The Pipe Carp" {
+    named #true
+    strength 950
+    lore "The fish of legend of the Pipe Pool, said to go down the lead pipe to the moats of 98 and come back. It has been seen in both and nobody has landed it."
+}
+
+water "The Spout Pool" {
+    location "The Spout Court"
+    describe "The pool beneath the spouts, fished from the Court's flags with a line and hand-net. The rudd takes what falls in the curtain, while the gudgeon feeds among the gravel."
+    stock-per-day 100
+    named-fish "The Peeling Carp"
+    catch "Spout Rudd" weight=550 min-proficiency=0
+    catch "Spout Gudgeon" weight=449 min-proficiency=400
+    catch "The Peeling Carp" weight=1 min-proficiency=950 from-hour=6 to-hour=8 weather="rain" bait="Roof Pheasant Feather"
+}
+
+water "The Bath" {
+    location "The Weathering Ground"
+    describe "The stone basin where starwort roots in the silt. A scoop-net and thorn hook take tench from the weeds and roach from the open water."
+    stock-per-day 80
+    catch "Bath Tench" weight=500 min-proficiency=0
+    catch "Bath Roach" weight=500 min-proficiency=350
+}
+
+water "The Pipe Pool" {
+    location "The Roof Ridge"
+    describe "The deepest pool in the roof, fished from the Pipe Wall by a line lowered over the lead coping. Perch take the smaller fish that come down the Long Gutter in a spate, and bream sift shrimp and silt."
+    stock-per-day 60
+    named-fish "The Pipe Carp"
+    catch "Pipe Perch" weight=500 min-proficiency=0
+    catch "Pipe Bream" weight=499 min-proficiency=400
+    catch "The Pipe Carp" weight=1 min-proficiency=950 from-hour=18 to-hour=20 weather="rain" bait="Bath Shrimp Shell"
+}

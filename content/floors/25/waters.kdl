@@ -1,0 +1,303 @@
+pack "world"
+
+item "Shelf Minnow" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 143
+    sell-price 143
+}
+
+fish "Shelf Minnow" {
+}
+
+item "Gate Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1150
+    sell-price 1150
+}
+
+fish "Gate Loach" {
+}
+
+item "Shelf Trout" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1270
+    sell-price 1270
+}
+
+fish "Shelf Trout" {
+}
+
+item "Throw Trout" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1430
+    sell-price 1430
+}
+
+fish "Throw Trout" {
+}
+
+item "Gate Bullhead" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 4850
+    sell-price 4850
+}
+
+fish "Gate Bullhead" {
+}
+
+item "Throw Charr" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 5700
+    sell-price 5700
+}
+
+fish "Throw Charr" {
+}
+
+item "The Gilt Trout" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 136000
+    sell-price 136000
+}
+
+fish "The Gilt Trout" {
+    named #true
+    strength 950
+    lore "The pool under the fall at the foot of the Steps is the deepest water on the near side, and Giltstein says a gold trout lies in it that nobody has seen come up."
+}
+
+item "The Hollow Charr" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 136000
+    sell-price 136000
+}
+
+fish "The Hollow Charr" {
+    named #true
+    strength 950
+    lore "Giltstein says it lies in the hole at the middle of Short Throw, as big as a lamb, on the stone the first giant threw."
+}
+
+water "Burn Pool" {
+    location "Cleft Steps"
+    describe "The pool under the fall of the Burn at the foot of the Steps, cold, fast and gritty, the deepest water on the near side, with small trout in its pools and minnows in the slack along the stones. The scree water brings nothing with it but grit, and what lives there lives on the mayflies of the warm weeks."
+    stock-per-day 100
+    named-fish "The Gilt Trout"
+    catch "Shelf Minnow" weight=560 min-proficiency=0
+    catch "Shelf Trout" weight=439 min-proficiency=450 from-hour=5 to-hour=10
+    catch "The Gilt Trout" weight=1 min-proficiency=950 from-hour=10 to-hour=14 weather="overcast" bait="Gilt Needle Bait"
+}
+
+water "Short Throw" {
+    location "Peat Flat"
+    describe "A small round tarn in a hollow of the Flat that takes no stream, fed only by the roof's drip and the moor's seep, shallow at its stony edge and dropping to a hole in the middle. The charr spawn on the shallows in the weeks of the folding with their bellies red, and the trout lie under the banks."
+    stock-per-day 90
+    named-fish "The Hollow Charr"
+    catch "Throw Trout" weight=600 min-proficiency=0
+    catch "Throw Charr" weight=399 min-proficiency=500 from-hour=5 to-hour=10
+    catch "The Hollow Charr" weight=1 min-proficiency=950 from-hour=5 to-hour=8 weather="fog" bait="Leatherjacket Bait"
+}
+
+water "Gate Pool" {
+    location "Dyke Gap"
+    describe "A basin of black water below the low arch where the Fold Burn goes under the Dyke, ringed with fitted stone, where the bullheads lie under the flat tops and the loach work the grit. Lambs that come through the arch in a spate wander down to it."
+    stock-per-day 80
+    catch "Gate Loach" weight=600 min-proficiency=0
+    catch "Gate Bullhead" weight=400 min-proficiency=400 bait="Fleece Grub Bait"
+}
+
+battle {
+    cue "gilt-trout-rises-to-the-needle"
+
+    status "work-the-gilt-trout-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-gilt-trout-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="gilt-trout-rises-to-the-needle" specificity=1
+        telegraph at=12 cue="gilt-trout-rises-to-the-needle" specificity=2
+        telegraph at=24 cue="gilt-trout-rises-to-the-needle" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-gilt-trout-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "gilt-trout-drops-under-the-fall"
+
+    status "work-the-gilt-trout-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-gilt-trout-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="gilt-trout-drops-under-the-fall" specificity=1
+        telegraph at=12 cue="gilt-trout-drops-under-the-fall" specificity=2
+        telegraph at=24 cue="gilt-trout-drops-under-the-fall" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-gilt-trout-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "gilt-trout-turns-its-gold-flank"
+
+    status "work-the-gilt-trout-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-gilt-trout-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="gilt-trout-turns-its-gold-flank" specificity=1
+        telegraph at=12 cue="gilt-trout-turns-its-gold-flank" specificity=2
+        telegraph at=24 cue="gilt-trout-turns-its-gold-flank" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-gilt-trout-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-gilt-trout" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-gilt-trout-phase-1"
+        ability "work-the-gilt-trout-phase-2"
+        ability "work-the-gilt-trout-phase-3"
+    }
+
+    work-bout "work-the-gilt-trout" kind="line" title="The Gilt Trout" worker="work-worker" challenge="work-the-gilt-trout" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Gilt Trout" {
+        grades 30 50 70 90
+
+        phase "the trout rising to the needle" ability="work-the-gilt-trout-phase-1" response="work-give-line" cue="gilt-trout-rises-to-the-needle" mishap="work-the-gilt-trout-line-fouled"
+
+        phase "the trout under the fall" ability="work-the-gilt-trout-phase-2" response="work-turn-the-fish" cue="gilt-trout-drops-under-the-fall" mishap="work-the-gilt-trout-line-snagged"
+
+        phase "the trout on the stones" ability="work-the-gilt-trout-phase-3" response="work-strike" cue="gilt-trout-turns-its-gold-flank" mishap="work-the-gilt-trout-hook-slipped"
+    }
+
+    cue "hollow-charr-leaves-the-hole"
+
+    status "work-the-hollow-charr-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-hollow-charr-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="hollow-charr-leaves-the-hole" specificity=1
+        telegraph at=12 cue="hollow-charr-leaves-the-hole" specificity=2
+        telegraph at=24 cue="hollow-charr-leaves-the-hole" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-hollow-charr-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "hollow-charr-rolls-in-the-shallows"
+
+    status "work-the-hollow-charr-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-hollow-charr-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="hollow-charr-rolls-in-the-shallows" specificity=1
+        telegraph at=12 cue="hollow-charr-rolls-in-the-shallows" specificity=2
+        telegraph at=24 cue="hollow-charr-rolls-in-the-shallows" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-hollow-charr-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "hollow-charr-turns-its-red-belly"
+
+    status "work-the-hollow-charr-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-hollow-charr-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="hollow-charr-turns-its-red-belly" specificity=1
+        telegraph at=12 cue="hollow-charr-turns-its-red-belly" specificity=2
+        telegraph at=24 cue="hollow-charr-turns-its-red-belly" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-hollow-charr-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-hollow-charr" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-hollow-charr-phase-1"
+        ability "work-the-hollow-charr-phase-2"
+        ability "work-the-hollow-charr-phase-3"
+    }
+
+    work-bout "work-the-hollow-charr" kind="line" title="The Hollow Charr" worker="work-worker" challenge="work-the-hollow-charr" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Hollow Charr" {
+        grades 30 50 70 90
+
+        phase "the charr leaving the hole" ability="work-the-hollow-charr-phase-1" response="work-give-line" cue="hollow-charr-leaves-the-hole" mishap="work-the-hollow-charr-line-fouled"
+
+        phase "the charr over the shallows" ability="work-the-hollow-charr-phase-2" response="work-turn-the-fish" cue="hollow-charr-rolls-in-the-shallows" mishap="work-the-hollow-charr-line-snagged"
+
+        phase "the charr on the stone" ability="work-the-hollow-charr-phase-3" response="work-strike" cue="hollow-charr-turns-its-red-belly" mishap="work-the-hollow-charr-hook-slipped"
+    }
+}

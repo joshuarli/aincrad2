@@ -1,0 +1,80 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 84 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Peg-Wall Room" {
+    location "Netline"
+    rung "let-room"
+    rent-weekly 395000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room built against the east wall of the Cup Board, behind the bristlecone plank with its forty-one pegs, with a bed-shelf, a window the width of a hand and the sound of the cups being measured through the boards."
+    drawback "The Tallier comes in at first light with each net's reading and moves the pegs one by one, and the whole wall knocks."
+}
+
+dwelling "Cord Shed Loft" {
+    location "Netline"
+    rung "let-room"
+    rent-weekly 440000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A loft over the Cord Shed, floored on piled needles and netting, where palm-fibre cord is cut and coiled below and hangs from the rafters in hanks."
+    drawback "The needles shift in the walls when the wind turns, and the lodger hears them tick against each other all night."
+}
+
+dwelling "Tank Steps Room" {
+    location "Netline"
+    rung "let-room"
+    rent-weekly 520000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room cut off the top of the steps down to the Tank under the Net House, with its door to the stair wall where the depth marks of the years are scratched and one window on the first stones of the Line."
+    drawback "The cold of the cistern climbs the steps to the door, and the damp that comes with it beads on the lodger's bedding."
+}
+
+dwelling "Shell Row End Room" {
+    location "Netline"
+    rung "let-room"
+    rent-weekly 640000
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room in the last Shell of the ring on the dunes' side, a ring of dune-stone one course high under half a tortoise shell set dome-up, with a bench of piled needles along the curve and a smoke-hole cut in the crown."
+    drawback "It stands on the side of the ring away from the Net House wall, and the wind that the wall holds off the others comes straight in at the door-flap."
+}
+
+dwelling "Dye Vat House" {
+    location "Netline"
+    rung "lease"
+    rent-weekly 2590000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 6
+    describe "A house at the edge of the ring with a kitchen under a shell, a rack for drying the cakes of lichen dye and a counter in the window where they are sold, the vats of lime and ash standing in a row along the back wall."
+    drawback "The dye ferments a month in covered bowls, and the whole house smells of it from the first bowl to the last cake."
+}
+
+dwelling "Net-Minders' Long Shell" {
+    location "Netline"
+    rung "lease"
+    rent-weekly 2300000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "A long house of a household of net-minders, two shells joined at the ring with a kitchen under a smoke-hole, a cellar cut down beside the Tank's dry bay for the year's flour and a bench along the wall of dune-stone."
+    drawback "The house keeps the nets of three households' worth of poles on its walls, and a pole is carried in at every thick fog."
+}
+

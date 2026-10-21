@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 56 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "pani-apothecary" {
+    stock "Tallow-Wool Dressing" price=36900
+    stock "Lichen Jelly Draught" price=47800
+    stock "Mint and Sap Antidote" price=52400
+    stock "Birch Sap Tonic" price=58200
+    stock "Damp Lichen Smoke Jar" price=41200
+    stock "Wool-Cord Throw Net" price=44700
+}
+
+shelf "pani-armorer" {
+    stock "Moss-Quilted Sleeves" price=333000
+    stock "Sheepskin Gaiters" price=351000
+}
+
+shelf "pani-smith" {
+    stock "Iron-Shod Prod" price=98100
+    stock "Crook-Spear" price=101400
+    stock "Shearing Knife" price=104700
+    stock "Shepherd's Sling" price=108000
+    stock "Turf-Cutter's Axe" price=111300
+    stock "Bramble-Cutter's Hook" price=114600
+    stock "Slab Hammer" price=117900
+}
+

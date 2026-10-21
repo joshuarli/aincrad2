@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Cloud Bat. A small brown bat that hangs in the beards of felt moss over the path by the dozen, in a roost that is only a shaggy clump. Struck, or shaken from the limb, the clump sends its bats down on one fighter at once.
+
+world {
+    monster "Cloud Bat" {
+        level 36
+        col-min 50644
+        col-max 51700
+        drop "Cloud Bat Wing" chance=600 quantity=1
+        drop "Roost Bat Fang" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "cloud-bat-bare-patch-under-the-beard"
+    cue "cloud-bat-warm-smell-off-the-beard"
+    cue "cloud-bat-beard-letting-go"
+
+    // The clump comes away from the limb all at once, and the bats in it fasten on the nearest fighter's neck and hands.
+    ability "cloud-bat-roost-drop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=70
+            }
+        }
+        telegraph at=0 cue="cloud-bat-bare-patch-under-the-beard" specificity=1
+        telegraph at=12 cue="cloud-bat-warm-smell-off-the-beard" specificity=2
+        telegraph at=18 cue="cloud-bat-beard-letting-go" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A bat that has bitten once turns on the wing under the roof and comes back along it for a second nip.
+    ability "cloud-bat-wheeling-nip" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=18
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=21
+            }
+        }
+        telegraph at=0 cue="cloud-bat-bare-patch-under-the-beard" specificity=1
+        interrupt by="stagger"
+        cooldown 70
+    }
+
+    equipment "cloud-bat-fangs" slot="jaws" natural=#true {
+        weapon family="bat-fangs" power=2 channel="pierce" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "cloud-bat-roost-drop"
+        grants "cloud-bat-wheeling-nip"
+    }
+
+    equipment "cloud-bat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A bare patch under a beard of felt moss, with a warm smell about it, is a roost, and the whole beard lets go on whoever is nearest. Fight the roost and not the bat, and keep out from under it; porters duck beneath every beard and shake no limb.
+    species "cloud-bat" body="bat" doctrine="harry" bulk=25 tags="bat skirmisher" mirrors-monster="Cloud Bat" {
+        attribute "might" 6
+        attribute "agility" 15
+        attribute "endurance" 7
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cloud-bat-fangs"
+        natural "cloud-bat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cloud-bat-bare-patch-under-the-beard" "a bare patch beneath a beard of felt moss"
+    term "cue" "cloud-bat-warm-smell-off-the-beard" "a warm smell and a shiver in the beard"
+    term "cue" "cloud-bat-beard-letting-go" "the whole beard letting go of the limb"
+    term "ability" "cloud-bat-roost-drop" "roost drop"
+    term "ability" "cloud-bat-wheeling-nip" "wheeling nip"
+    term "equipment" "cloud-bat-fangs" "fangs"
+    term "species" "cloud-bat" "cloud bat" plural="cloud bats"
+}

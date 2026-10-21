@@ -383,7 +383,14 @@ impl BattlePack {
                 for phase in &boss.phases {
                     reference(phase.doctrine.index(), self.doctrines.len(), "boss doctrine")?;
                     if let Some(status) = phase.status { self.status(status)?; }
-                    require((1..=1000).contains(&phase.below) && (phase.adds > 0 || phase.adds_per == 0) && (phase.adds == 0 || boss.sentinel.is_some()), "invalid boss phase threshold or company")?;
+                    if let Some(ground) = phase.ground { require(self.core.ground[ground.index()].is_some(), "boss phase ground needs a core binding")?; }
+                    require((1..=1000).contains(&phase.below), "invalid boss phase threshold")?;
+                    let mut reinforcements = std::collections::BTreeSet::new();
+                    for reinforcement in &phase.reinforcements {
+                        reference(reinforcement.species.index(), self.species.len(), "boss reinforcement species")?;
+                        require(reinforcements.insert(reinforcement.species), "boss phase repeats a reinforcement species")?;
+                        require(reinforcement.count > 0, "boss phase reinforcement count must be positive")?;
+                    }
                     if let Some(id) = phase.draw {
                         reference(id.index(), self.equipment.len(), "boss drawn equipment")?;
                         require(self.species[boss.species.index()].loadout.contains(&id) && matches!(self.equipment[id.index()].kind, EquipKind::Weapon(_)), "boss phase must draw a carried weapon")?;
@@ -828,6 +835,13 @@ mod tests {
             edit(&mut pack);
             assert!(pack.validate_runtime().is_err(), "malformed linked pack must return an error rather than panic");
         }
+    }
+
+    #[test]
+    fn boss_phase_ground_requires_a_core_binding() {
+        let mut pack=linked_fixture();
+        pack.bridge.as_mut().unwrap().bosses[0].phases[0].ground=Some(crate::tempo::Ground::Soft);
+        assert!(pack.validate_runtime().unwrap_err().contains("boss phase ground needs a core binding"));
     }
 
     #[test]

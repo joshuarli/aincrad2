@@ -1,0 +1,221 @@
+// Imported from content cards.
+// The weapons and armor of floor 34: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A greataxe hafted in a block of the Great Borer's brown jaw, the cutting edge ground along the grain where the jaw bit through the Door Log, so heavy in the head that it carries itself through a swing and leaves the arm to guide it.
+    item "Jawblock Greataxe" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "greataxe"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 0
+        sell-price 41000
+    }
+
+    // A maul of pool oak with its striking face shod in a plate of Holdweir iron, the picker's tool for sounding a trunk: struck on the log it answers dull and short or rings, and the same blow is enough for a wolf.
+    item "Iron-Shod Knock-Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 33300
+        sell-price 11100
+    }
+
+    // A picking knife with a head of hard steel and a brush of boar bristle set in the end of its handle, for cutting a cap clean at the stalk and brushing the litter off the gills before it goes in the basket.
+    item "Iron Picking Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 33930
+        sell-price 11310
+    }
+
+    // A short axe for lopping a lime limb from a fallen trunk, with a bit of bought iron wedged into a haft of pool oak and the poll rounded off from a life of being struck with a mallet.
+    item "Windfall Hand-Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 34560
+        sell-price 11520
+    }
+
+    // A pole of pool oak with a two-pronged fork of iron at the head, made for turning a cap over to read its gills, and long enough to keep a fighter a pace beyond a bracket's reach.
+    item "Iron-Forked Turning-Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 35190
+        sell-price 11730
+    }
+
+    // A stave bow cut from a pool-oak heart and strung with gut, drawn short to clear the trunks, which the pickers use for the roe at the edge of the windfall at dawn and dusk.
+    item "Roe Stave Bow" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "bow"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 35820
+        sell-price 11940
+    }
+
+    // A billhook with a hooked iron blade and a haft of pool oak, honed for slicing the black cords of the litter from an ankle at the stalk; it is carried for the Bootlace and used on everything.
+    item "Cord-Cutting Billhook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 36450
+        sell-price 12150
+    }
+
+    // A long staff of pool oak shod in an iron cap, with which a picker raps the trunk ahead and listens for a hum before he steps; its reach is longer than a bracket's cone, so a fighter can strike what spits at him without stepping into it.
+    item "Sounding Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 370
+        buy-price 37080
+        sell-price 12360
+    }
+
+    // A flail whose swingle is a length of Armund's black cord, polished by the mat to the sheen of horn and weighted at the end with a knot of the old stalk, which strikes at the end of its arc as the stalks struck from the floor.
+    item "Black Cord Flail" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "flail"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 0
+        sell-price 62000
+    }
+
+    // Bracers of boar hide tanned in the oak-brown water of the Tea Pools until the hide is the colour of the pool, laced at the wrist with cedar string from the autumn drift, which keeps them from rotting in a wet sleeve.
+    item "Pool-Tanned Hide Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 112200
+        sell-price 37400
+    }
+
+    // Gaiters of boar hide worn hair-side in, cut to the knee and tied below it with bark cord, against the cords of the litter that close on an ankle and the borer's frass that gets into a boot.
+    item "Boar-Hide Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 123600
+        sell-price 41200
+    }
+
+}
+
+battle {
+    equipment "jawblock-greataxe" slot="main-hand" integrity=360 encumbrance=12 tags="able-to-parry" mirrors-item="Jawblock Greataxe" {
+        weapon family="greataxe" power=35 channel="slash" penetration=300 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "iron-shod-knock-maul" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Iron-Shod Knock-Maul" {
+        weapon family="hammer" power=31 channel="blunt" penetration=120 reach=0 hands=1 block=7
+    }
+
+    equipment "iron-picking-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Iron Picking Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "windfall-hand-axe" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Windfall Hand-Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=130 reach=0 hands=1 block=4
+    }
+
+    equipment "iron-forked-turning-pole" slot="main-hand" integrity=352 encumbrance=5 tags="able-to-parry" mirrors-item="Iron-Forked Turning-Pole" {
+        weapon family="spear" power=31 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "roe-stave-bow" slot="main-hand" integrity=372 encumbrance=6 mirrors-item="Roe Stave Bow" {
+        weapon family="bow" power=33 channel="pierce" penetration=190 reach=1 hands=2 block=5
+    }
+
+    equipment "cord-cutting-billhook" slot="main-hand" integrity=366 encumbrance=5 mirrors-item="Cord-Cutting Billhook" {
+        weapon family="billhook" power=30 channel="slash" penetration=140 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "sounding-staff" slot="main-hand" integrity=370 encumbrance=6 tags="able-to-parry" mirrors-item="Sounding Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=80 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "black-cord-flail" slot="main-hand" integrity=360 encumbrance=9 mirrors-item="Black Cord Flail" {
+        weapon family="flail" power=35 channel="blunt" penetration=200 reach=1 hands=2 block=5
+    }
+
+    equipment "pool-tanned-hide-bracers" slot="arms" integrity=400 encumbrance=4 mirrors-item="Pool-Tanned Hide Bracers" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "boar-hide-gaiters" slot="legs" integrity=396 encumbrance=5 mirrors-item="Boar-Hide Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "jawblock-greataxe" "Jawblock Greataxe"
+    term "equipment" "iron-shod-knock-maul" "Iron-Shod Knock-Maul"
+    term "equipment" "iron-picking-knife" "Iron Picking Knife"
+    term "equipment" "windfall-hand-axe" "Windfall Hand-Axe"
+    term "equipment" "iron-forked-turning-pole" "Iron-Forked Turning-Pole"
+    term "equipment" "roe-stave-bow" "Roe Stave Bow"
+    term "equipment" "cord-cutting-billhook" "Cord-Cutting Billhook"
+    term "equipment" "sounding-staff" "Sounding Staff"
+    term "equipment" "black-cord-flail" "Black Cord Flail"
+    term "equipment" "pool-tanned-hide-bracers" "Pool-Tanned Hide Bracers"
+    term "equipment" "boar-hide-gaiters" "Boar-Hide Gaiters"
+}

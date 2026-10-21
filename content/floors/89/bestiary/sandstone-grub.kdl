@@ -1,0 +1,84 @@
+// Imported from content cards.
+// Sandstone Grub. A pale, soft, ribbed grub as long as a forearm, blind and close against the green band in a sandstone face. It rasps the life out of that seam, leaving a thin skin above and clean grit below.
+
+world {
+    monster "Sandstone Grub" {
+        level 94
+        col-min 817282
+        col-max 902007
+        drop "Grub-Cast Grit" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "sandstone-grub-green-band-at-the-face"
+    cue "sandstone-grub-skin-swelling"
+
+    // The trench skin bursts outward in a spray of grit, and the grub strikes with its whole length before slipping back under the face.
+    ability "sandstone-grub-skin-burst" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=38
+        cost stamina=17
+        selector "enemy"
+        effect "damage" scale=2900 accuracy=-1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=80
+            }
+        }
+        telegraph at=0 cue="sandstone-grub-green-band-at-the-face" specificity=2
+        telegraph at=16 cue="sandstone-grub-skin-swelling" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The grub reaches out from beneath the sandstone and draws its rasping length once across the fighter nearest the face.
+    ability "sandstone-grub-rasp-strike" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1450 channel="blunt"
+        telegraph at=0 cue="sandstone-grub-green-band-at-the-face" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "sandstone-grub-mouth" slot="jaws" natural=#true {
+        weapon family="grit-mouth" power=5 channel="blunt" penetration=70 hands=0
+        modifier stat="accuracy" kind="flat" amount=-51
+        grants "sandstone-grub-skin-burst"
+        grants "sandstone-grub-rasp-strike"
+    }
+
+    equipment "sandstone-grub-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Look at the green line before passing a face: where the grub has fed, the band is pale, and it lies under the point where the pale trench ends. It bursts through the skin in a spray of grit, strikes once, and is back in the rock; the head carries its rasping mouth.
+    species "sandstone-grub" body="grub" doctrine="lurk" bulk=900 tags="crawler grub ambusher" mirrors-monster="Sandstone Grub" {
+        attribute "might" 16
+        attribute "agility" 5
+        attribute "endurance" 15
+        attribute "perception" 13
+        attribute "experience" 19
+        attribute "will" 5
+        gauges "blood" "stamina" "shock" "poise"
+        natural "sandstone-grub-mouth"
+        natural "sandstone-grub-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "sandstone-grub-green-band-at-the-face" "the green band in the face ending at a pale trench"
+    term "cue" "sandstone-grub-skin-swelling" "the thin skin swelling outward"
+    term "ability" "sandstone-grub-skin-burst" "skin burst"
+    term "ability" "sandstone-grub-rasp-strike" "rasp strike"
+    term "equipment" "sandstone-grub-mouth" "rasping mouth"
+    term "species" "sandstone-grub" "sandstone grub" plural="sandstone grubs"
+}

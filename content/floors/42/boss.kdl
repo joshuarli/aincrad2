@@ -1,0 +1,319 @@
+// Imported from content cards.
+// The Cathedral Python, lord of floor 42. A brooding python as thick as a barrel, coiled round a clutch in the hollow at the foot of the Cathedral's central chimney, where the wall holds the heat she wants. She has eaten nothing since she laid, and she takes whatever comes near the eggs.
+
+world {
+    pattern "The Chimney" {
+    }
+
+    pattern "The Gallery" {
+    }
+
+    pattern "The Broken Wall" {
+    }
+
+    pattern "The Full Belly" {
+    }
+
+    boss "The Cathedral Python" {
+        location "The Chimney"
+        sentinel "Glue Soldier"
+        reward "Brooder's Fang Rapier"
+        recommended-power 19600
+        xp 236950
+        col 548910
+        raid-min-level 49
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Chimney" hp=3704
+        phase 2 below-hp=650 pattern="The Gallery" hp=3704
+        phase 3 below-hp=300 pattern="The Broken Wall" hp=3175
+    }
+}
+
+battle {
+    cue "python-ring-swaying"
+    cue "python-head-dropping"
+    cue "python-jaws-opening"
+    cue "python-tail-flicking"
+    cue "python-coils-loosening"
+    cue "python-body-sliding-down"
+    cue "python-loop-closing"
+    cue "python-loop-tightening"
+    cue "python-tail-whipping-round"
+    cue "python-shivering-over-clutch"
+    cue "python-neck-drawing-back"
+    cue "python-jaws-gaping"
+    cue "python-body-surging"
+    cue "python-belly-sagging"
+
+    // She lets go of the ring with the front half of her body and comes down the stair onto the front rank, biting and holding on.
+    ability "the-cathedral-python-ring-drop-bite" tags="melee heavy pointed natural the-chimney" {
+        intent "damage" "control" "single"
+        phases startup=32 resolve=2 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=136
+            }
+        }
+        telegraph at=0 cue="python-ring-swaying" specificity=1
+        telegraph at=18 cue="python-head-dropping" specificity=2
+        telegraph at=26 cue="python-jaws-opening" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The loose end of her tail comes down the stair in a lash across the legs of the front rank.
+    ability "the-cathedral-python-stair-lash" tags="melee skill blunt natural the-chimney" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="python-ring-swaying" specificity=1
+        telegraph at=8 cue="python-tail-flicking" specificity=3
+        interrupt by="stagger"
+    }
+
+    // Her whole length comes down off the ring and round one fighter, a loop and a second loop, and draws tight.
+    ability "the-cathedral-python-barrel-coil" tags="melee heavy blunt natural the-gallery" {
+        intent "damage" "single"
+        phases startup=30 resolve=2 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=180
+            }
+        }
+        telegraph at=0 cue="python-coils-loosening" specificity=1
+        telegraph at=16 cue="python-body-sliding-down" specificity=2
+        telegraph at=24 cue="python-loop-closing" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    // She draws the loop in on the fighter she holds until the breath goes out of him in a single push.
+    ability "the-cathedral-python-throat-squeeze" tags="melee skill blunt natural the-gallery" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=200
+            }
+        }
+        telegraph at=0 cue="python-loop-tightening" specificity=3
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // The tail goes round the floor of the gallery in a flat sweep, and everyone not held in her coils is swept with it.
+    ability "the-cathedral-python-loop-sweep" tags="melee area blunt natural the-gallery" {
+        intent "damage" "area"
+        phases startup=18 resolve=3 recovery=30
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="blunt"
+        telegraph at=0 cue="python-coils-loosening" specificity=1
+        telegraph at=10 cue="python-tail-whipping-round" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // From over the clutch she lunges the length of her neck at whoever has come nearest to it, and has him before the neck has fully straightened.
+    ability "the-cathedral-python-bare-clutch-lunge" tags="melee heavy pointed natural the-broken-wall" {
+        intent "damage" "control" "single"
+        phases startup=20 resolve=2 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=112
+            }
+        }
+        telegraph at=0 cue="python-shivering-over-clutch" specificity=1
+        telegraph at=10 cue="python-neck-drawing-back" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A snap out of the shivering, too quick to see begin, at the hand that comes within a length of the eggs.
+    ability "the-cathedral-python-shiver-snap" tags="melee skill pointed natural the-broken-wall" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="python-shivering-over-clutch" specificity=1
+        telegraph at=4 cue="python-jaws-gaping" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    // She surges along the line of the fallen wall and bears into the nearest of the raid with her shoulders.
+    ability "the-cathedral-python-wall-rush" tags="melee skill blunt natural the-broken-wall" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=32
+            }
+        }
+        telegraph at=0 cue="python-shivering-over-clutch" specificity=1
+        telegraph at=6 cue="python-body-surging" specificity=3
+        interrupt by="stagger"
+    }
+
+    // The slow, sagging drop of a snake that has eaten and lies down to it, which she never makes.
+    ability "the-cathedral-python-fed-slump" tags="melee heavy blunt natural the-full-belly" {
+        intent "damage" "single"
+        phases startup=34 resolve=2 recovery=44
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=18
+            }
+        }
+        telegraph at=0 cue="python-ring-swaying" specificity=1
+        telegraph at=20 cue="python-belly-sagging" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "the-cathedral-python-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=6 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-cathedral-python-ring-drop-bite"
+        grants "the-cathedral-python-stair-lash"
+        grants "the-cathedral-python-barrel-coil"
+        grants "the-cathedral-python-throat-squeeze"
+        grants "the-cathedral-python-loop-sweep"
+        grants "the-cathedral-python-bare-clutch-lunge"
+        grants "the-cathedral-python-shiver-snap"
+        grants "the-cathedral-python-wall-rush"
+        grants "the-cathedral-python-fed-slump"
+    }
+
+    equipment "the-cathedral-python-coils" slot="natural" natural=#true {
+        weapon family="snake-coil" power=6 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "the-cathedral-python-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 6
+        }
+    }
+
+    // The swelling in her body is her coil round the clutch, and she is warming it by shivering, so she is quick and not slow. Her jaw is the part to break: break the head and her biting moves go with it, and the jaw comes away whole.
+    species "the-cathedral-python" body="serpent" doctrine="bold" bulk=9500 tags="serpent boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 12
+        attribute "endurance" 19
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "the-cathedral-python-jaws"
+        natural "the-cathedral-python-coils"
+        natural "the-cathedral-python-hide"
+        ability "advance"
+    }
+
+    // Hangs from the vent's ring with her coils round the shaft and strikes down the stair at the front rank, biting and holding the fighter she takes.
+    doctrine "the-cathedral-python-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-cathedral-python-ring-drop-bite" target="highest(threat)"
+        rule do="the-cathedral-python-stair-lash" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Comes down the stair into the gallery and takes one fighter at a time in the loops of her body, with the tail sweeping the floor for whoever is not held.
+    doctrine "the-cathedral-python-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-cathedral-python-barrel-coil" target="highest(threat)"
+        rule do="the-cathedral-python-throat-squeeze" target="highest(threat)"
+        rule do="the-cathedral-python-loop-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // A length of the wall falls in and the clutch lies bare in the light; she is quicker over it than she has been, and the grass nation sends its soldiers to the breach.
+    doctrine "the-cathedral-python-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-cathedral-python-bare-clutch-lunge" target="highest(threat)"
+        rule do="the-cathedral-python-shiver-snap" target="highest(threat)"
+        rule do="the-cathedral-python-wall-rush" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Cathedral Python" species="the-cathedral-python" sentinel="glue-soldier" {
+        phase below=1000 doctrine="the-cathedral-python-phase-1" {
+        }
+        phase below=650 doctrine="the-cathedral-python-phase-2" {
+        }
+        phase below=300 doctrine="the-cathedral-python-phase-3" status="hasted" {
+            reinforcement species="glue-soldier" count=2
+        }
+        pattern "The Chimney" tag="the-chimney"
+        pattern "The Gallery" tag="the-gallery"
+        pattern "The Broken Wall" tag="the-broken-wall"
+        pattern "The Full Belly" tag="the-full-belly"
+        drop part="head" item="Cathedral Python's Jaw"
+    }
+}
+
+text {
+    term "cue" "python-ring-swaying" "the body swaying on the vent's ring"
+    term "cue" "python-head-dropping" "the head dropping down the stair"
+    term "cue" "python-jaws-opening" "the jaws opening over the front rank"
+    term "cue" "python-tail-flicking" "the tail flicking down the stair"
+    term "cue" "python-coils-loosening" "the coils loosening from the ring"
+    term "cue" "python-body-sliding-down" "the thick body sliding down the stair"
+    term "cue" "python-loop-closing" "a loop closing round one fighter"
+    term "cue" "python-loop-tightening" "the loop tightening on the held fighter"
+    term "cue" "python-tail-whipping-round" "the tail whipping round the gallery floor"
+    term "cue" "python-shivering-over-clutch" "the body shivering over the bare clutch"
+    term "cue" "python-neck-drawing-back" "the neck drawing back in an S"
+    term "cue" "python-jaws-gaping" "the jaws gaping low over the eggs"
+    term "cue" "python-body-surging" "the body surging along the broken wall"
+    term "cue" "python-belly-sagging" "the swollen belly sagging heavy on the ring"
+    term "ability" "the-cathedral-python-ring-drop-bite" "ring drop bite"
+    term "ability" "the-cathedral-python-stair-lash" "stair lash"
+    term "ability" "the-cathedral-python-barrel-coil" "barrel coil"
+    term "ability" "the-cathedral-python-throat-squeeze" "throat squeeze"
+    term "ability" "the-cathedral-python-loop-sweep" "loop sweep"
+    term "ability" "the-cathedral-python-bare-clutch-lunge" "bare clutch lunge"
+    term "ability" "the-cathedral-python-shiver-snap" "shiver snap"
+    term "ability" "the-cathedral-python-wall-rush" "wall rush"
+    term "ability" "the-cathedral-python-fed-slump" "fed slump"
+    term "equipment" "the-cathedral-python-jaws" "jaws"
+    term "equipment" "the-cathedral-python-coils" "coils"
+    term "species" "the-cathedral-python" "the cathedral python" plural="cathedral pythons"
+}

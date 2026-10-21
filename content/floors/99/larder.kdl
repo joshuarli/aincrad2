@@ -1,0 +1,93 @@
+pack "world"
+
+item "Tench in a Claypit Pot" {
+    rarity "common"
+    kind "food"
+    buy-price 600000
+    sell-price 150000
+}
+
+dish "Tench in a Claypit Pot" {
+    savour "fish"
+    price 600000
+}
+
+item "Stonecrop with Oil" {
+    rarity "common"
+    kind "food"
+    buy-price 276020
+    sell-price 69005
+}
+
+dish "Stonecrop with Oil" {
+    savour "greens"
+    price 276020
+}
+
+item "Soaked Stockfish and Mustard Greens" {
+    rarity "common"
+    kind "food"
+    buy-price 550000
+    sell-price 137500
+}
+
+dish "Soaked Stockfish and Mustard Greens" {
+    savour "fish"
+    price 550000
+}
+
+recipe "pheasant-pie" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Pheasant Pie" qty=1
+    difficulty 650
+    minutes 90
+    ingredient "Game Bird" 2
+    ingredient "Flour" 2
+    ingredient "Salt" 1
+    servings 4
+    in-book "The Imping Table Board"
+}
+
+recipe "tench-in-a-claypit-pot" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Tench in a Claypit Pot" qty=1
+    difficulty 650
+    minutes 85
+    ingredient "Bath Tench" 2
+    ingredient "Silt Mustard" 1
+    ingredient "Salt" 1
+    step "soak"
+    servings 3
+    in-book "The Imping Table Board"
+}
+
+recipe "stonecrop-with-oil" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Stonecrop with Oil" qty=1
+    difficulty 470
+    minutes 20
+    ingredient "Roof Stonecrop" 3
+    ingredient "Cooking Oil" 1
+    servings 2
+    in-book "The Imping Table Board"
+}
+
+recipe "soaked-stockfish-and-mustard-greens" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Soaked Stockfish and Mustard Greens" qty=1
+    difficulty 620
+    minutes 90
+    ingredient "Hung Stockfish" 2
+    ingredient "Silt Mustard" 2
+    ingredient "Salt" 1
+    servings 4
+    in-book "The Imping Table Board"
+}

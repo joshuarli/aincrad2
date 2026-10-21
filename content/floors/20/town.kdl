@@ -1,0 +1,220 @@
+pack "world"
+
+floor-life "20" {
+    weather "clear" 340
+    weather "rain" 200
+    weather "wind" 190
+    weather "heat" 120
+    weather "overcast" 100
+    weather "fog" 50
+    weather-note "Every glade makes its own weather: the roof's thread comes down as a shower a few paces across, so that a party crosses sun, shade and rain in a hundred paces, the red grit under the oaks turns to grease where the shower lands, and the afternoon heat stands dead still under the crowns."
+    scarce "metal"
+    tempering-key "Black Boar's Left Tusk"
+    tempering-key "Cork Mantis's Spur Hook"
+    tempering-key "Bark Mantis Elbow Joint"
+}
+
+location "Dunstan's Glade" {
+    kind "town"
+    safe #true
+    level-min 22
+    level-max 22
+    inn-price 2798
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Lorimer's Corkyard" {
+    kind "village"
+    safe #true
+    level-min 22
+    level-max 22
+    inn-price 2798
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1320
+}
+
+edge "floor-20-stair" {
+    from "Wardle Nave"
+    to "Dunstan's Glade"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-20-ledge-road" {
+    from "Dunstan's Glade"
+    to "Lorimer's Corkyard"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+town "Dunstan's Glade" {
+    tavern "The Trough Room"
+    describe "The room is built round the drove trough, one block of limestone as long as the room and hollowed like a boat, that the Dunstans fed their first drove from; the bowls are set in the hollow now, and at its end hangs the board of the Roll, every household's ear-notch cut into oak beside its name."
+    house-dish "Trough Acorn Pork"
+    house-drink "Roast Acorn Brew"
+    kitchen-fee 7
+    market-day 4
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Lorimer's Corkyard" {
+    tavern "The Count House"
+    describe "The clerks' shed has a roof white to the ridge with curls of ledger-bark, each one a stripping written in gall ink and hung from a cord on the rafter, and all of them rustle together when the rim wind finds the door; the tables stand under them, and the oldest curls are brown and brittle and none has ever been taken down."
+    house-dish "Corkyard Cardoon in Lard"
+    house-drink "Corkyard Strawberry Wine"
+    kitchen-fee 7
+    market-day 1
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vista "The Corkers' Rail" {
+    location "Escott's Stand"
+    describe "Along the lip a rail of oak poles seated in the notches of posts at the height of a hip is polished dark by every hand that ever steadied on it, and in the one gap a field gate of oak slats stands open on the brink, hung from its post by a loop of hemp, with nothing on either side that needs shutting; in a wind it swings to, knocks once on its post and the latch drops. The trunks behind it run from orange through copper, red, bronze and brown to grey in nine summers, each with one white figure on it."
+    best-at "noon"
+}
+
+vista "The Rainbow Fall" {
+    location "Yardley's Fall"
+    describe "In the afternoon the thread from the roof comes down into the cleft as spray, and the whole glade is a mile of low mist with a rainbow standing in it, lit from above by the pale grey underside of the roof and from the side by the open rim."
+    best-at "rain"
+}
+
+errand "galls-by-the-weight" {
+    title "Galls by the Weight"
+    giver "Lorimer's Corkyard"
+    summary "The clerks of the Count House write every stripping in gall ink, and the galls have to be gathered before the wasp is out of them, which is a matter of weeks. They are short of the pot's worth and pay by the weight for round whole galls, and for the wing feathers of jays, since a jay's feather is the only pen the clerks will cut."
+    needs "Oak Gall" 8
+    needs "Jay Feather" 3
+    reward-key "Count House Seal"
+    reward-col 4600
+}
+
+errand "iron-for-the-wedge-butts" {
+    title "Iron for the Wedge-Butts"
+    giver "Dunstan's Glade"
+    summary "A corker's hatchet is ground to a sliver before it is thrown away, and the smith of the Glade has no iron left to draw a new wedge butt on. He pays for three of the iron spikes the swineherds' mastiffs wear in their collars, and for two of the tusks the old boars of the mast leave in the grass."
+    needs "Mastiff Collar Spike" 3
+    needs "Oak Boar Tusk" 2
+    reward-book "A Wedge for the Butt"
+    reward-col 5400
+}
+
+errand "pelts-for-the-tanyard" {
+    title "Pelts for the Tanyard"
+    giver "Lorimer's Corkyard"
+    summary "The tanyard behind the stacks steeps pigskin and stag hide in oak bark through the wet months, and it has more bark than hide. The tanners pay for mast-fed pigskins and for the pelts of wolves that pace the open wood, which tan to a darker brown than any hide they raise themselves."
+    needs "Mast Pigskin" 6
+    needs "Cork Wolf Pelt" 4
+    reward-ingredient "Pork Cracklings"
+    reward-col 4900
+}
+
+vendor "dunstans-glade-tavern" {
+    location "Dunstan's Glade"
+    smith #false
+    stock "Small Beer" price=5
+    stock "Table Wine" price=46
+    stock "Roast Acorn Brew" price=480
+}
+
+vendor "dunstans-glade-grocer" {
+    location "Dunstan's Glade"
+    smith #false
+    stock "Flour" price=11
+    stock "Salt" price=16
+    stock "Sugar" price=13
+    stock "Cooking Oil" price=12
+    stock "Vinegar" price=8
+    stock "Leaven" price=6
+    stock "Black Pepper" price=15
+    stock "Mast Ham" price=1010
+    stock "Crock Lard" price=120
+    stock "Leek Sets" price=5
+    stock "Cardoon Seed" price=4
+    stock "Strawberry Tree Cuttings" price=8
+    stock "Asphodel Roots" price=6
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "dunstans-glade-smith" {
+    location "Dunstan's Glade"
+    smith #true
+}
+
+vendor "dunstans-glade-armorer" {
+    location "Dunstan's Glade"
+    smith #false
+}
+
+vendor "dunstans-glade-general" {
+    location "Dunstan's Glade"
+    smith #false
+    stock "Tannin Draught" price=8394
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "dunstans-glade-apothecary" {
+    location "Dunstan's Glade"
+    smith #false
+}
+
+vendor "lorimers-corkyard-tavern" {
+    location "Lorimer's Corkyard"
+    smith #false
+    stock "Small Beer" price=5
+    stock "Table Wine" price=48
+    stock "Corkyard Strawberry Wine" price=900
+}
+
+vendor "lorimers-corkyard-grocer" {
+    location "Lorimer's Corkyard"
+    smith #false
+    stock "Flour" price=12
+    stock "Salt" price=17
+    stock "Sugar" price=14
+    stock "Cooking Oil" price=13
+    stock "Vinegar" price=8
+    stock "Leaven" price=6
+    stock "Black Pepper" price=16
+    stock "Crock Lard" price=130
+    stock "Leek Sets" price=5
+    stock "Cardoon Seed" price=4
+    stock "Asphodel Roots" price=6
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+shelf "dunstans-glade-general" {
+    stock "Acorn Mash Bait" price=335
+    stock "Iron to a Sliver" price=11190
+    stock "Oak-Bark Leather" price=7840
+    stock "The Trough Room Supper" price=6715
+    stock "Strawberry and Acorn" price=7835
+    stock "The Glade's Three Waters" price=4478
+}

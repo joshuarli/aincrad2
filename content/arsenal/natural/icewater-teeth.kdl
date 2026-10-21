@@ -1,0 +1,35 @@
+// Imported from content cards.
+// The icewater teeth, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Teeth that have been through the ice a hundred times; what they touch is soaked in cold.
+    family "icewater-teeth" {
+        ability "icewater-bite"
+    }
+
+    // A bite from the hole in the ice, with the water streaming off the jaws.
+    ability "icewater-bite" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1050 channel="pierce" {
+            on-hit {
+                effect "apply-status" "chilled" ticks=80
+            }
+        }
+    }
+}
+
+text {
+    term "family" "icewater-teeth" "icewater teeth"
+    term "ability" "icewater-bite" "bite from the hole"
+    verbs "icewater-teeth" family="icewater-teeth" {
+        tier 0 "pricked" "grazed"
+        tier 1 "bit" "snapped at" "dragged at"
+        tier 2 "bit" "snapped at" "dragged at"
+        tier 3 "bit" "snapped at" "dragged at"
+        finisher "ran through" "felled"
+    }
+}

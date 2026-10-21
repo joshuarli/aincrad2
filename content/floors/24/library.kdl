@@ -1,0 +1,185 @@
+pack "world"
+
+item "Under the Thatch" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 8800
+    sell-price 2200
+}
+
+book "Under the Thatch" {
+    craft "carpentry"
+    teaches "shape-willow-haft"
+    teaches "make-willow-boat-hook"
+    teaches "make-willow-bird-bow"
+    teaches "make-bone-barb-gig"
+    teaches "make-stake-mallet"
+    teaches "make-oil-cup-lamp-pole"
+    teaches "make-reed-bundle-seat"
+    teaches "make-reed-pole-rod"
+    min-proficiency 0
+    from how="shop" id="panareze-general"
+    price 8800
+}
+
+item "Sturgeon Leather" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 9530
+    sell-price 2382
+}
+
+book "Sturgeon Leather" {
+    craft "tailoring"
+    teaches "make-sturgeon-skin-jerkin"
+    teaches "make-reed-mat-cap"
+    teaches "make-oiled-sturgeon-gloves"
+    teaches "make-mat-weave-hood"
+    min-proficiency 0
+    from how="shop" id="panareze-general"
+    price 9530
+}
+
+item "Holdweir Heads" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 13600
+    sell-price 3400
+}
+
+book "Holdweir Heads" {
+    craft "smithing"
+    teaches "fit-holdweir-iron-fittings"
+    teaches "make-reed-cutters-hook"
+    min-proficiency 0
+    from how="shop" id="panareze-general"
+    price 13600
+}
+
+item "The Brine Trough Table" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 8160
+    sell-price 2040
+}
+
+book "The Brine Trough Table" {
+    craft "cooking"
+    teaches "grit-bed-sturgeon"
+    teaches "float-bleak-in-oil"
+    teaches "cured-silverside-and-bread"
+    teaches "fried-lamp-smelt"
+    teaches "roast-coot"
+    teaches "bed-rat-stew"
+    teaches "bead-broth-and-lily-meal"
+    teaches "autumn-goose-roast"
+    teaches "burn-char-on-sedge"
+    teaches "burn-char-with-beads"
+    teaches "the-underfloor-table"
+    min-proficiency 0
+    from how="shop" id="panareze-general"
+    price 8160
+}
+
+item "Bitter and Mash" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 9520
+    sell-price 2380
+}
+
+book "Bitter and Mash" {
+    craft "mixing"
+    teaches "steeped-bitter"
+    teaches "lily-mash-ale"
+    teaches "make-char-fin-salve"
+    min-proficiency 0
+    from how="shop" id="panareze-general"
+    price 9520
+}
+
+item "A Dry Spear" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "A Dry Spear" {
+    craft "smithing"
+    teaches "make-dry-spear-harpoon"
+    min-proficiency 760
+    from how="quest" id="a-dry-spear-for-the-ferry"
+}
+
+item "Window Poles" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Window Poles" {
+    craft "carpentry"
+    teaches "make-stave-rod"
+    teaches "make-rope-bound-boat-hook"
+    teaches "make-hide-strung-drum"
+    teaches "make-quay-tally-board"
+    min-proficiency 760
+    from how="chest" id="shaken-mat-reed-box"
+    copies 1
+}
+
+item "The Scute Jerkin" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Scute Jerkin" {
+    craft "tailoring"
+    teaches "make-scute-plated-jerkin"
+    min-proficiency 760
+    from how="chest" id="stack-wet-ledge-box"
+    copies 1
+}
+
+item "The Folded Mantle" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Folded Mantle" {
+    craft "tailoring"
+    teaches "make-folded-hide-mantle"
+    min-proficiency 890
+    from how="find" id="The Reed Hall"
+    copies 1
+}
+
+item "The Bay, the Beds and the Burns" {
+    rarity "common"
+    kind "book"
+    buy-price 5440
+    sell-price 1360
+}
+
+book "The Bay, the Beds and the Burns" {
+    fact "The Outer Bay is at the Reed Quay and begins a fresh day with one hundred and twenty catches."
+    fact "Bay silverside runs the bay at any hour, lamp smelt takes between hours 16 and 22, and bay sturgeon takes midge larva bait and no other."
+    fact "Underfloor takes gutting offal bait in a fog between hours 3 and 8."
+    fact "The Beds are fished from the Shaken Mat and begin a fresh day with one hundred catches, and bed bleak rises between hours 17 and 21."
+    fact "Bed shiner takes lily mash bait and no other."
+    fact "Burn Foot is on the north shore and begins a fresh day with eighty catches, and burn sculpin takes any bait at any hour."
+    fact "Burn char bites between hours 5 and 10."
+    fact "Spray Char takes midge larva bait in a wind between hours 5 and 9."
+    fact "Neither Underfloor nor Spray Char can be held on any rod but the Stave Rod."
+    fact "Reed coot is about the Outer Bay all day and all year, and bed rat lies in the Cut Beds between hours 17 and 22."
+    fact "Flat goose grazes the grit of Burn Foot in autumn only."
+    min-proficiency 0
+    from how="shop" id="panareze-general"
+    price 5440
+}

@@ -1,0 +1,439 @@
+pack "world"
+
+item "Lily Nut" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Lily Nut" {
+    group "grain"
+    from how="forage" id="The Cut Beds"
+    season "autumn"
+}
+
+find "Lily Nut" {
+    location "The Cut Beds"
+    hours 6 18
+    weather "clear"
+    rule "fills-more" amount=2
+}
+
+item "Lake Beads" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Lake Beads" {
+    group "greens"
+    from how="forage" id="The Shaken Mat"
+}
+
+find "Lake Beads" {
+    location "The Shaken Mat"
+    hours 0 23
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Scum Bead" cooked-as="Scum Bead Broth" difficulty=580 chance=350 harm="violent-sickness" trained="Lake Beads are dark clear jelly in strings on the stems and stones, firm to the finger and smelling of nothing; Scum Bead is green, soft and in clots on the still water of a warm backwater, and smells of mud when it is lifted."
+}
+
+item "Scum Bead" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Scum Bead" {
+    group "greens"
+    from how="forage" id="The Shaken Mat"
+}
+
+item "Lake Bitter" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Lake Bitter" {
+    group "greens"
+    from how="forage" id="The Cut Beds"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+find "Lake Bitter" {
+    location "The Cut Beds"
+    hours 0 23
+    rule "ends-hangover"
+}
+
+item "Weed Shrimp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Weed Shrimp" {
+    group "fish"
+    from how="forage" id="The Shaken Mat"
+    raw-risk "food-poisoned"
+}
+
+find "Weed Shrimp" {
+    location "The Shaken Mat"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+item "Mat Snail" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Mat Snail" {
+    group "fish"
+    from how="forage" id="The Shaken Mat"
+    raw-risk "food-poisoned"
+}
+
+find "Mat Snail" {
+    location "The Shaken Mat"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+item "Thread Weed" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Thread Weed" {
+    group "greens"
+    from how="forage" id="The Outer Bay"
+}
+
+find "Thread Weed" {
+    location "The Outer Bay"
+    hours 0 23
+    rule "steadies-nerve" condition="steadied"
+}
+
+item "Reed Shoot" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Reed Shoot" {
+    group "greens"
+    from how="forage" id="The Cut Beds"
+    season "winter"
+}
+
+find "Reed Shoot" {
+    location "The Cut Beds"
+    hours 6 16
+    rule "wakes" amount=150 condition="alert"
+}
+
+item "Sedge Nut" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Sedge Nut" {
+    group "sweet"
+    from how="forage" id="Burn Foot"
+}
+
+find "Sedge Nut" {
+    location "Burn Foot"
+    hours 0 23
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+item "Parched Lily Nuts" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Parched Lily Nuts" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Parched Lily Nuts" {
+    rule "fills-more" amount=2
+}
+
+recipe "parched-lily-nuts" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Parched Lily Nuts" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Lily Nut" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Beads in Vinegar" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Beads in Vinegar" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Beads in Vinegar" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "beads-in-vinegar" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Beads in Vinegar" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Lake Beads" 2
+    ingredient "Vinegar" 1
+    servings 2
+}
+
+item "Shrimp in Smelt Oil" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Shrimp in Smelt Oil" {
+    savour "fish"
+    price 18
+}
+
+fare-rule "Shrimp in Smelt Oil" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "shrimp-in-smelt-oil" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Shrimp in Smelt Oil" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Weed Shrimp" 2
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Snail Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Snail Broth" {
+    savour "fish"
+    price 18
+}
+
+fare-rule "Snail Broth" {
+    rule "settles-stomach"
+}
+
+recipe "snail-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Snail Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Mat Snail" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Thread Weed Salad" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Thread Weed Salad" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Thread Weed Salad" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "thread-weed-salad" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Thread Weed Salad" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Thread Weed" 2
+    ingredient "Vinegar" 1
+    servings 2
+}
+
+item "Pale Shoot Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pale Shoot Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Pale Shoot Broth" {
+    rule "wakes" amount=150 condition="alert"
+}
+
+recipe "pale-shoot-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pale Shoot Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Reed Shoot" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Sedge Nut Cakes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Sedge Nut Cakes" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Sedge Nut Cakes" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "sedge-nut-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sedge Nut Cakes" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Sedge Nut" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+creature-taste "Quay Raider" {
+    loves "Bay Silverside" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A raider coming up the quay with the reed-cutters' blood in his eye will stop for a silverside held out to him, though his shoal is already on the planks. Pepper flung into his eyes sends him back down the planks to the water."
+}
+
+creature-taste "Lake Diver" {
+    loves "Weed Shrimp" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A diver lying under the edge of the planks will take a handful of weed shrimp thrown on the water and forget the ankle he came for. A splash of vinegar along the edge of the planks keeps him under."
+}
+
+creature-taste "Basin Turtle" {
+    loves "Mat Snail" does="stops-to-eat"
+    hates "Black Pepper" does="enraged"
+    note "A turtle on the grit will turn its neck from a party to a mat snail held out, and eat it slowly. Pepper in the nose makes it wild, and the neck goes out at everything."
+}
+
+creature-taste "Tongue Frog" {
+    loves "Bed Bleak" does="stops-to-eat"
+    hates "Black Pepper" does="enraged"
+    note "A frog on its perch strikes at a bleak dangled on a string as it strikes at a midge, and has no tongue to spare for the party. Pepper in the reed sets it snapping at whoever is nearest."
+}
+
+creature-taste "Reed Constrictor" {
+    loves "Field Hare" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A snake in a quay roof comes down for the meat of a bed rat, which is what the roof holds it for. Vinegar on the thatch drives it up into the bundles."
+}
+
+creature-taste "Lake Grebe" {
+    loves "Bed Bleak" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A raft of grebes turns on a bleak flung into the water and dives for it all together, ring and all. Pepper on the wind sends the raft off across the bay, away from the one who flung it."
+}
+
+creature-taste "Net Cormorant" {
+    loves "Lamp Smelt" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A cormorant on its mast leaves any fight for a smelt held out, as it leaves the net for one. A net rinsed in vinegar keeps it off the mesh."
+}
+
+creature-taste "Shore Caracara" {
+    loves "Bed Shiner" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A caracara walking the flats will leave a bleeding fighter for a shiner thrown ahead of it on the shingle. A pinch of pepper on the wind turns the pair away down the shingle."
+}
+
+gift-rule "Lily Nut" {
+    welcome "sociability" 0
+}
+
+gift-rule "Scum Bead" {
+    slight "sociability" 0
+}
+
+item "Scum Bead Broth" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+dish "Scum Bead Broth" {
+    savour "greens"
+}
+
+recipe "scum-bead-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Scum Bead Broth" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Scum Bead" 1
+    ingredient "Salt" 1
+    servings 2
+}

@@ -1,0 +1,24 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 81 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "ropehead-apothecary" {
+    stock "Down Wad Dressing" price=122500
+    stock "Cress Broth Draught" price=134500
+    stock "Sorrel Steep Antidote" price=176500
+    stock "Fulmar Oil Rub" price=150500
+    stock "Smouldering Turf Pot" price=121500
+    stock "Plaited Hair Throw Net" price=132500
+}
+
+shelf "ropehead-armorer" {
+    stock "Down-Faced Sleeves" price=1179000
+    stock "Neck-Skin Boots" price=1239000
+}
+
+shelf "ropehead-smith" {
+    stock "Fowler's Gaff" price=352500
+    stock "Sheep-Bone Lance" price=340500
+}
+

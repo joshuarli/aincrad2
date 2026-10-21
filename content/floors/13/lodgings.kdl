@@ -1,0 +1,155 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 13 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Tray Stack Loft" {
+    location "Venn's Yard"
+    rung "let-room"
+    rent-weekly 14300
+    beds 2
+    comfort 3
+    feature "curing-rack"
+    furnish-slots 4
+    describe "A loft over the tray store, where the cane trays stand in stacks to the rafters and a rack under the ridge holds dried fig and almond in leaf-wrapped bars beside the beds."
+    drawback "The trays go out to the yard when the shadow of the wall leaves it and come in again at the first bat, and the ladder is busy at both."
+}
+
+dwelling "Kiln Back Room" {
+    location "Venn's Yard"
+    rung "let-room"
+    rent-weekly 17700
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room against the back wall of the second kiln, warm through the stone in every season, with a bench under the window where a tenant can sit and split fruit by the hearth-light."
+    drawback "The flue of the kiln runs up the party wall and the room smells of burning turf and a little of the bog."
+}
+
+dwelling "Oil Store Room" {
+    location "Venn's Yard"
+    rung "let-room"
+    rent-weekly 21600
+    beds 3
+    comfort 3
+    feature "larder"
+    furnish-slots 4
+    describe "A dry room over the oil store with a cool shelf cut into the north wall, where jars of pressed oil stand in rows and what is kept on the shelf keeps."
+    drawback "Oil is weighed out through a trapdoor in the floor from first light and the whole room is slippery and smells of it."
+}
+
+dwelling "Besom Room" {
+    location "Venn's Yard"
+    rung "let-room"
+    rent-weekly 12900
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A low room at the end of the dryers' row where the cane-top besoms are kept that sweep the Yard each morning of its fine brown dust, and the dust of a hundred mornings has never come out of the walls."
+    drawback "The sweepers start at first light and the besoms scrape the yard stones under the single window."
+}
+
+dwelling "Pressers' House" {
+    location "Venn's Yard"
+    rung "lease"
+    rent-weekly 94800
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "A long house on the broad flat strip behind the kilns, with a cellar cut down into the hill where oil keeps cool, a kitchen with an oven in its wall and room on the floor for a company of six."
+    drawback "The cellar floor is wet from the weep in the spring and the ladder down to it is always slick."
+}
+
+dwelling "Dryers' Row House" {
+    location "Venn's Yard"
+    rung "lease"
+    rent-weekly 118500
+    beds 5
+    comfort 3
+    feature "curing-rack"
+    feature "shopfront"
+    feature "loom"
+    furnish-slots 6
+    describe "A house on the row where the trays are laid, with a shopfront on the yard where bars of fruit and almond are weighed out, a rack in the eaves and a loom in the back room for sacking."
+    drawback "The shopfront faces the open rim, and the wind that dries the fruit blows all day through the room."
+}
+
+dwelling "Coping Chamber" {
+    location "Lisle's Wall"
+    rung "let-room"
+    rent-weekly 15800
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A chamber in the thickness of the wall at the height of the coping, with a slit window along the whole outside of the room from which every wall below is visible, rule on rule down the hill."
+    drawback "The hearth flue of the next chamber runs through the party wall, and in the evening the whole room is hot and full of smoke."
+}
+
+dwelling "Flue Room" {
+    location "Lisle's Wall"
+    rung "let-room"
+    rent-weekly 19400
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 4
+    describe "A chamber beside the chimney core of the wall, warm all night from the flue behind the bed, with a bench set into the stone under a lamp niche."
+    drawback "A mender's mallet starts at the next wall face at first light, and every blow comes through the stone."
+}
+
+dwelling "Passage Room" {
+    location "Lisle's Wall"
+    rung "let-room"
+    rent-weekly 24100
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A chamber off the stone passage of the Throughstone, with a niche for a lamp on each side and a window on the way up to the Top Wall."
+    drawback "The tavern is on the other side of the passage wall, and its benches scrape and its songs go on until the lamp is trimmed."
+}
+
+dwelling "Mender's Bay" {
+    location "Lisle's Wall"
+    rung "let-room"
+    rent-weekly 13100
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A bay in the wall's inner face where the rods and the cane measures of the menders hang, taken by whoever mends and let by the bed to anyone who will tolerate the tools."
+    drawback "A mender wakes before the others to be at the rod, and takes his measures down off the pegs by the sleepers' heads."
+}
+
+dwelling "Double-Face House" {
+    location "Lisle's Wall"
+    rung "lease"
+    rent-weekly 88900
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "forge"
+    furnish-slots 6
+    describe "A house built across the thickness of the wall with a door in each face, a kitchen on the sunny side and a small forge on the other where the menders' bars are drawn out and straightened."
+    drawback "A fire is lit in the forge at the foot of the wall at dawn and the smoke of both hearths goes up through the same flue."
+}
+
+dwelling "Rod-Measurers' House" {
+    location "Lisle's Wall"
+    rung "lease"
+    rent-weekly 126000
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "view"
+    furnish-slots 7
+    describe "The house where a mender copies his rod of the first terrace's wall before he is trusted with a coping: a long room with a kitchen at one end, a cellar under it and a window over the whole hill."
+    drawback "Menders in their trial come at all hours to measure the long rod set along the wall of the house, and do not much trouble to be quiet."
+}
+

@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Limed Hide Bandage" {
+        rarity "common"
+        kind "consumable"
+        buy-price 16200
+        sell-price 4050
+    }
+
+    remedy "Limed Hide Bandage" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Bark Pith Poultice" {
+        rarity "common"
+        kind "consumable"
+        buy-price 24300
+        sell-price 6075
+    }
+
+    remedy "Bark Pith Poultice" {
+        kind "slow-draught"
+        heals 2910
+    }
+
+    item "Oak-Bark Water" {
+        rarity "common"
+        kind "consumable"
+        buy-price 28600
+        sell-price 7150
+    }
+
+    remedy "Oak-Bark Water" {
+        kind "antidote"
+    }
+
+    item "Ride Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 34100
+        sell-price 8525
+    }
+
+    remedy "Ride Tonic" {
+        kind "tonic"
+    }
+
+    item "Wet-Bracken Smudge" {
+        rarity "common"
+        kind "consumable"
+        buy-price 15200
+        sell-price 3800
+    }
+
+    remedy "Wet-Bracken Smudge" {
+        kind "smoke-pot"
+    }
+
+    item "Hazel Hurdle Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 17400
+        sell-price 4350
+    }
+
+    remedy "Hazel Hurdle Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "limed-hide-bandage" ability="bind-wound" mirrors-item="Limed Hide Bandage"
+    item "bark-pith-poultice" ability="drink-slow-draught" mirrors-item="Bark Pith Poultice"
+    item "oak-bark-water" ability="drink-antidote" mirrors-item="Oak-Bark Water"
+    item "ride-tonic" ability="drink-tonic" mirrors-item="Ride Tonic"
+    item "wet-bracken-smudge" ability="throw-smoke" mirrors-item="Wet-Bracken Smudge"
+    item "hazel-hurdle-net" ability="throw-net" mirrors-item="Hazel Hurdle Net"
+}

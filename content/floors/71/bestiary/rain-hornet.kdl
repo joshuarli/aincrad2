@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Rain Hornet. A black hornet, thumb-long, that slings its comb under a stem in the rattan thickets a hand above the day's water. In the wet half a stem carries a stair of grey empty combs below the live one, one for each rise of the flood.
+
+world {
+    monster "Rain Hornet" {
+        level 83
+        col-min 340000
+        col-max 348000
+        drop "Rain Hornet Husk" chance=600 quantity=1
+        drop "Rain Hornet Sting" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "rain-hornet-thrum-like-a-plucked-string"
+    cue "rain-hornet-wings-beating-dry-above-the-stem"
+    cue "rain-hornet-stem-dripping-onto-dry-leaf"
+
+    // The hornets come out from under the stem in a wave at the lead fighter's face, each stinging once.
+    ability "rain-hornet-first-wave" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=72
+            }
+        }
+        telegraph at=0 cue="rain-hornet-thrum-like-a-plucked-string" specificity=2
+        telegraph at=10 cue="rain-hornet-wings-beating-dry-above-the-stem" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // A second wave from the same stem, lighter than the first, with the same thrum before it.
+    ability "rain-hornet-second-wave" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=36
+            }
+        }
+        telegraph at=0 cue="rain-hornet-thrum-like-a-plucked-string" specificity=1
+        telegraph at=8 cue="rain-hornet-stem-dripping-onto-dry-leaf" specificity=2
+        interrupt by="stagger"
+        cooldown 600
+    }
+
+    equipment "rain-hornet-sting" slot="jaws" natural=#true {
+        weapon family="hornet-sting" power=3 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "rain-hornet-first-wave"
+        grants "rain-hornet-second-wave"
+    }
+
+    equipment "rain-hornet-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // A thrum like a plucked string begins in a thicket, the colony drying its wings. The first wave is a heavy sting at the lead fighter's face that dazes, and the second is lighter; between them it jabs with the plain sting. The comb-paper comes off a broken head.
+    species "rain-hornet" body="insect" doctrine="harry" bulk=12 tags="insect skirmisher" mirrors-monster="Rain Hornet" {
+        attribute "might" 7
+        attribute "agility" 18
+        attribute "endurance" 8
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rain-hornet-sting"
+        natural "rain-hornet-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "rain-hornet-thrum-like-a-plucked-string" "a thrum like a plucked string in the thicket"
+    term "cue" "rain-hornet-wings-beating-dry-above-the-stem" "wings beating dry above the stem"
+    term "cue" "rain-hornet-stem-dripping-onto-dry-leaf" "the stem dripping onto a dry leaf"
+    term "ability" "rain-hornet-first-wave" "first wave"
+    term "ability" "rain-hornet-second-wave" "second wave"
+    term "equipment" "rain-hornet-sting" "sting"
+    term "species" "rain-hornet" "rain hornet" plural="rain hornets"
+}

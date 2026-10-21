@@ -95,12 +95,25 @@ impl Content {
         self.integrity_rules()?;
         self.integrity_calibration()?;
         self.integrity_method_expansion()?;
+        self.integrity_money()?;
         self.validate_numeric_rules()?;
         self.validate_armor_slots()?;
         self.validate_dwelling_capacities()?;
         self.validate_public_briefings()?;
         self.validate_countryside()?;
         self.validate_garden()?;
+        Ok(())
+    }
+
+    fn integrity_money(&self)->Result<(),String> {
+        let fits=|what:&str,name:&str,amount:u32|if i32::try_from(amount).is_ok() {Ok(())}else{Err(format!("{what} {name} is {amount} Col; money in a world is at most {}",i32::MAX))};
+        for monster in &self.monsters {fits("monster",&monster.name,monster.col_max)?;}
+        for item in &self.items {fits("item",&item.name,item.buy_price.max(item.sell_price))?;}
+        for vendor in &self.vendors {for line in &vendor.stock {fits("vendor",&vendor.name,line.price)?;}}
+        for location in &self.locations {fits("location",&location.name,location.inn_price)?;}
+        for dish in &self.dishes {fits("dish",&self.items[dish.item.index()].name,dish.price.unwrap_or(0))?;}
+        for book in &self.books {fits("book",&self.items[book.item.index()].name,book.price.unwrap_or(0))?;}
+        for town in &self.towns {fits("town",&self.locations[town.location.index()].name,town.bathhouse_fee.unwrap_or(0))?;}
         Ok(())
     }
 
@@ -175,7 +188,13 @@ impl Content {
     }
 
     fn integrity_origin(&self,origin:Origin)->Result<(),String> {
-        let (name,index,len)=match origin {Origin::Drop(id)=>("origin monster",id.index(),self.monsters.len()),Origin::Forage(id)|Origin::Find(id)=>("origin location",id.index(),self.locations.len()),Origin::Shop(Some(id))=>("origin vendor",id.index(),self.vendors.len()),Origin::Fish(id)=>("origin water",id.index(),self.waters.len()),Origin::BossPart(id)=>("origin boss",id.index(),self.bosses.len()),Origin::Quest(id)=>("origin errand",id.index(),self.errands.len()),Origin::Chest(id)=>("origin chest",id.index(),self.chests.len()),Origin::Game(id)=>("origin game",id.index(),self.game.len()),Origin::Shop(None)|Origin::Garden=>return Ok(())};reference(name,index,len)
+        let (name,index,len)=match origin {Origin::Drop(id)=>("origin monster",id.index(),self.monsters.len()),Origin::Forage(id)|Origin::Find(id)=>("origin location",id.index(),self.locations.len()),Origin::Shop(Some(id))=>("origin vendor",id.index(),self.vendors.len()),Origin::Fish(id)=>("origin water",id.index(),self.waters.len()),Origin::BossPart(id)|Origin::BossReward(id)=>("origin boss",id.index(),self.bosses.len()),Origin::Quest(id)=>("origin errand",id.index(),self.errands.len()),Origin::Chest(id)=>("origin chest",id.index(),self.chests.len()),Origin::Game(id)=>("origin game",id.index(),self.game.len()),Origin::Shop(None)|Origin::Garden=>return Ok(())};reference(name,index,len)
+    }
+
+    fn integrity_origin_item(&self,item:ItemKindId,origin:Origin)->Result<(),String> {
+        self.integrity_origin(origin)?;
+        if let Origin::BossReward(boss)=origin {if self.bosses[boss.index()].reward!=item {return Err(format!("boss reward source for {} does not award {}",self.items[item.index()].name,self.bosses[boss.index()].name));}}
+        Ok(())
     }
 
     fn integrity_fact(&self,fact:&QuestFactDef)->Result<(),String> {
@@ -192,8 +211,11 @@ impl Content {
         macro_rules! opt {($id:expr,$table:ident)=>{if let Some(id)=$id {fk!(id,$table);}};}
         macro_rules! items {($($table:ident),*)=>{$(unique(concat!(stringify!($table)," item"),self.$table.iter().map(|row|row.item))?;for row in &self.$table {fk!(row.item,items);})*};}
         items!(materials,keys,ingredients,hazards,fish,dishes,drinks,tools,furnishings,books,remedies);
-        for key in &self.keys {self.integrity_origin(key.from)?;}
-        for ingredient in &self.ingredients {self.integrity_origin(ingredient.from)?;}
+        for key in &self.keys {
+            self.integrity_origin_item(key.item,key.from)?;
+            if matches!(key.from,Origin::BossReward(_))&&(key.harvest.is_some()||key.chance!=a2_base::Permille::ONE) {return Err("boss reward keys are guaranteed and have no harvest condition".into());}
+        }
+        for ingredient in &self.ingredients {self.integrity_origin_item(ingredient.item,ingredient.from)?;}
         for hazard in &self.hazards {fk!(hazard.condition,conditions);if hazard.chance.is_some_and(|chance|chance>1000) {return Err("hazard chance exceeds 1000".into());}}
         for step in &self.recipe_steps {fk!(step.recipe,recipes);}
         for soothing in &self.soothing {fk!(soothing.dish,items);fk!(soothing.mark,traits);}
@@ -202,8 +224,12 @@ impl Content {
         for recipe in &self.recipes {fk!(recipe.craft,skills);if let Made::Item(item)=recipe.makes {fk!(item,items);}for &(item,quantity) in &recipe.keys {fk!(item,items);if quantity==0 {return Err("recipe key quantity must be positive".into());}}for &(need,quantity) in &recipe.ingredients {if let IngredientNeed::Item(item)=need {fk!(item,items);}if quantity==0 {return Err("recipe ingredient quantity must be positive".into());}}if recipe.minutes==0||recipe.quantity==0||recipe.servings==Some(0) {return Err("recipe duration, quantity and servings must be positive".into());}}
         for dish in &self.dishes {opt!(dish.home_food,comfort_foods);}
         for tool in &self.tools {opt!(tool.fuel,items);for &item in &tool.opens {fk!(item,items);}}
-        for book in &self.books {opt!(book.craft,skills);for &id in &book.teaches {fk!(id,recipes);}self.integrity_origin(book.from)?;}
-        for chest in &self.chests {fk!(chest.location,locations);opt!(chest.book,items);opt!(chest.key,items);opt!(chest.gear,items);}
+        for book in &self.books {opt!(book.craft,skills);for &id in &book.teaches {fk!(id,recipes);}self.integrity_origin_item(book.item,book.from)?;}
+        for chest in &self.chests {
+            fk!(chest.location,locations);opt!(chest.book,items);opt!(chest.key,items);opt!(chest.gear,items);
+            unique("chest item reward",chest.items.iter().map(|reward|reward.item))?;
+            for reward in &chest.items {fk!(reward.item,items);if reward.quantity==0||self.material(reward.item).is_none() {return Err("chest item rewards must be counted materials with positive quantities".into());}}
+        }
         for dwelling in &self.dwellings {fk!(dwelling.location,locations);}
         for vista in &self.vistas {fk!(vista.location,locations);}
         unique("town location",self.towns.iter().map(|town|town.location))?;
@@ -323,6 +349,50 @@ mod tests {
         content.locations[0].id=LocationId(0);content.locations[0].encounter_table=Some(EncounterTableId(9));
         assert!(content.validate_integrity().unwrap_err().contains("encounter_tables"));
         assert!(Content::from_bytes(&content.to_bytes()).is_err());
+    }
+
+    #[test]
+    fn a_boss_reward_origin_names_the_item_the_boss_awards() {
+        let mut content=Content::empty("boss-reward-source");
+        content.locations.push(location());
+        content.monsters.push(MonsterDef {id:MonsterId(0),name:"sentinel".into(),level:1,col_min:0,col_max:0,drops:Vec::new()});
+        content.patterns.push(PatternDef {id:PatternId(0),name:"opening".into()});
+        content.items.extend([thing(0,ItemKind::Key,0,0),thing(1,ItemKind::Key,0,0)]);
+        content.bosses.push(BossDef {id:BossId(0),name:"keeper".into(),location:LocationId(0),phases:vec![BossPhaseDef {below_hp:a2_base::Permille::ONE,pattern:PatternId(0),hp:1}],sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:0,xp:0,col:0,field:false,raid_min_level:1,raid_min_size:1});
+        content.keys.push(KeyDef {item:ItemKindId(1),from:Origin::BossReward(BossId(0)),harvest:None,chance:a2_base::Permille::ONE});
+        assert!(content.validate_integrity().unwrap_err().contains("does not award"));
+        content.keys[0].item=ItemKindId(0);
+        assert_eq!(content.validate_integrity(),Ok(()));
+    }
+
+    fn thing(id:u16,kind:ItemKind,buy:u32,sell:u32)->ItemKindDef {ItemKindDef {id:ItemKindId(id),name:format!("thing-{id}"),kind,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:buy,sell_price:sell,weapon_type:None,armor_slot:None}}
+
+    fn the_hundredth_floor()->Content {
+        let top=crate::ladder::rung(crate::ladder::LAST_FLOOR).unwrap();let prices=top.prices.unwrap();
+        let mut content=Content::empty("hundredth floor");
+        content.locations.push(LocationDef {inn_price:top.bed_price,..location()});
+        content.monsters.push(MonsterDef {id:MonsterId(0),name:"guard".into(),level:u16::from(top.new_levels.most),col_min:prices.kill_pay.least,col_max:prices.kill_pay.most,drops:Vec::new()});
+        content.items.extend([thing(0,ItemKind::Armor,prices.armor_price.most,prices.armor_price.most/3),thing(1,ItemKind::Food,0,0),thing(2,ItemKind::Drink,0,0),thing(3,ItemKind::Book,prices.lease_rent.most,prices.lease_rent.most/3)]);
+        content.items[0].armor_slot=Some(ArmorSlot::Torso);
+        content.vendors.push(VendorDef {id:VendorId(0),name:"armorer".into(),location:LocationId(0),smith:false,stock:vec![VendorStockDef {item:ItemKindId(0),price:prices.armor_price.most}]});
+        content.dishes.push(DishDef {item:ItemKindId(1),savour:FoodGroup::Grain,price:Some(prices.trophy_sell.most),home_food:None,genuine:false,keeps:false});
+        content.books.push(BookDef {item:ItemKindId(3),craft:None,teaches:Vec::new(),facts:vec!["A fact.".into()],min_proficiency:0,from:Origin::Shop(None),copies:None,price:Some(prices.lease_rent.most)});
+        content.towns.push(TownDef {location:LocationId(0),tavern:"Inn".into(),describe:String::new(),house_dish:ItemKindId(1),house_drink:ItemKindId(2),bathhouse_fee:Some(prices.trophy_sell.most),brewhouse:false,kitchen_fee:6,market_day:None,grocer_lacks:Vec::new(),rooms:0});
+        content
+    }
+
+    #[test]
+    fn the_money_of_the_hundredth_floor_is_kept_and_money_past_a_transaction_is_refused() {
+        let content=the_hundredth_floor();
+        content.validate_integrity().unwrap();
+        let decoded=Content::from_bytes(&content.to_bytes()).unwrap();
+        assert_eq!((decoded.monsters,decoded.items,decoded.vendors,decoded.locations,decoded.dishes,decoded.books,decoded.towns),(content.monsters.clone(),content.items.clone(),content.vendors.clone(),content.locations.clone(),content.dishes.clone(),content.books.clone(),content.towns.clone()));
+        let mut dear=the_hundredth_floor();dear.monsters[0].col_max=u32::MAX;
+        assert!(dear.validate_integrity().unwrap_err().contains("guard"));
+        let mut dear=the_hundredth_floor();dear.items[0].sell_price=i32::MAX as u32+1;
+        assert!(dear.validate_integrity().unwrap_err().contains("thing-0"));
+        let mut dear=the_hundredth_floor();dear.towns[0].bathhouse_fee=Some(u32::MAX);
+        assert!(Content::from_bytes(&dear.to_bytes()).is_err());
     }
 
     #[test]

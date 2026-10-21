@@ -1,0 +1,245 @@
+// Imported from content cards.
+// The weapons and armor of floor 25: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A shepherd's crook on a shaft of cedar spliced from three short lengths, because no cedar comes up the stair longer; the hook is a bent bar of iron, and the splices are served with goat-hair cord that has gone black with handling.
+    item "Spliced Cedar Crook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 21560
+        sell-price 7186
+    }
+
+    // An iron pick with a basalt weight lashed on the back of the head, made for prising column-ends out of the Dyke's courses where the turf has heaved them; the point has been ground thinner every year, and the weight is a column-end chipped to fit.
+    item "Dyke-Course Pick" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 22020
+        sell-price 7340
+    }
+
+    // A maul with a head of column-end the size of a loaf, bound to a cedar haft with wet hide that dries to iron, kept for driving the stakes of a hurdle into a pasture that is rock an arm's length down.
+    item "Basalt-Headed Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 380
+        buy-price 22480
+        sell-price 7493
+    }
+
+    // A knife ground from the broken half of a giant's shear-blade, long enough in the hand to be a short sword, with a hilt of goat horn; the steel is Holdweir's, thinned by every year on the wheel, and it takes an edge from basalt.
+    item "Shear-Blade Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 22940
+        sell-price 7646
+    }
+
+    // The knob end of a worn-out fold-gate post, sawn off and bound with iron rings, heavy enough to turn a ewe and carried by the porters of the Steps against the goats; the cedar has gone grey, and the post was a gate's before it was a mace.
+    item "Gate-Post Mace" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 23400
+        sell-price 7800
+    }
+
+    // A cedar shaft with a leaf-shaped head of Holdweir iron and a crossbar below it, made to hold a dog off a ewe by the chest rather than to kill it; the smith sells it to those who walk the Flat at dusk.
+    item "Hound Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 23860
+        sell-price 7953
+    }
+
+    // A broad single-edged axe on a short cedar helve, with a flat for squaring the bank and a spur on the back for lifting a sod; it cuts peat and a rope in the same stroke, and the Flat's cutters take it up the Steps with their sacks.
+    item "Peat-Cutter's Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 24320
+        sell-price 8106
+    }
+
+    // A plain straight sword of the hard steel that comes up two stairs from Holdweir in bars, forged on the Shelf into a blade that is a little shorter than the bar was; the giants want that steel as they want salt, so the smith here wastes none of it.
+    item "Holdweir Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 24780
+        sell-price 8260
+    }
+
+    // A giant's shear-blade honed down on the Honing Floor over thirty folding days until it was a sword for a man, the back left thick and black from the basalt wheel; it keeps an edge that iron loses on the wheel, and it hums in the wind across the gaps.
+    item "Honed Shear Greatsword" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "greatsword"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 48500
+    }
+
+    // The fleece off the shoulders of the ram who kept the Throat, matted by the Lane's wet into a board and tawed in salt and whey over a frame of spliced cedar; a blade turns in it as it turned in the ram.
+    item "Gate Ram Fleece Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 31270
+    }
+
+    // Bracers cut from the hide of an old wether and tawed in salt and whey until they are grey and stiff as board, laced at the forearm with goat-hair cord; they turn the spray and a hook better than they turn a boulder, and a porter wears them for the rope of the Lowering Line.
+    item "Whey-Tawed Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 78100
+        sell-price 26033
+    }
+
+    // Gaiters of mutton hide cured in a bath of Garrard's salt and left to dry in the wind-houses for a season, grey and hard to the knee and laced with a thong; they are made for the black tops of the Shelf, where the film of the spray would take the edge off any smoother sole.
+    item "Salt-Tawed Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 87300
+        sell-price 29100
+    }
+
+}
+
+battle {
+    equipment "spliced-cedar-crook" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Spliced Cedar Crook" {
+        weapon family="staff" power=31 channel="blunt" penetration=40 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "dyke-course-pick" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Dyke-Course Pick" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=210 reach=0 hands=1 block=7
+    }
+
+    equipment "basalt-headed-maul" slot="main-hand" integrity=380 encumbrance=8 tags="able-to-parry" mirrors-item="Basalt-Headed Maul" {
+        weapon family="hammer" power=31 channel="blunt" penetration=90 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "shear-blade-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Shear-Blade Knife" {
+        weapon family="knife" power=31 channel="slash" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "gate-post-mace" slot="main-hand" integrity=366 encumbrance=7 tags="able-to-parry" mirrors-item="Gate-Post Mace" {
+        weapon family="mace" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=4
+    }
+
+    equipment "hound-spear" slot="main-hand" integrity=346 encumbrance=5 tags="able-to-parry" mirrors-item="Hound Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "peat-cutters-axe" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Peat-Cutter's Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+    }
+
+    equipment "holdweir-sword" slot="main-hand" integrity=352 encumbrance=5 tags="able-to-parry" mirrors-item="Holdweir Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=90 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "honed-shear-greatsword" slot="main-hand" integrity=372 encumbrance=9 tags="able-to-parry" mirrors-item="Honed Shear Greatsword" {
+        weapon family="greatsword" power=35 channel="slash" penetration=230 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "gate-ram-fleece-mantle" slot="torso" integrity=440 encumbrance=7 mirrors-item="Gate Ram Fleece Mantle" {
+        armor layer=1 {
+            covers "torso" 588
+            covers "arm" 336
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "whey-tawed-bracers" slot="arms" integrity=400 encumbrance=3 mirrors-item="Whey-Tawed Bracers" {
+        armor layer=1 {
+            covers "arm" 760
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "salt-tawed-gaiters" slot="legs" integrity=396 encumbrance=4 mirrors-item="Salt-Tawed Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "spliced-cedar-crook" "Spliced Cedar Crook"
+    term "equipment" "dyke-course-pick" "Dyke-Course Pick"
+    term "equipment" "basalt-headed-maul" "Basalt-Headed Maul"
+    term "equipment" "shear-blade-knife" "Shear-Blade Knife"
+    term "equipment" "gate-post-mace" "Gate-Post Mace"
+    term "equipment" "hound-spear" "Hound Spear"
+    term "equipment" "peat-cutters-axe" "Peat-Cutter's Axe"
+    term "equipment" "holdweir-sword" "Holdweir Sword"
+    term "equipment" "honed-shear-greatsword" "Honed Shear Greatsword"
+    term "equipment" "gate-ram-fleece-mantle" "Gate Ram Fleece Mantle"
+    term "equipment" "whey-tawed-bracers" "Whey-Tawed Bracers"
+    term "equipment" "salt-tawed-gaiters" "Salt-Tawed Gaiters"
+}

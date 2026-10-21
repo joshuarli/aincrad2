@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Comb Wax Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 19000
+        sell-price 4750
+    }
+
+    remedy "Comb Wax Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Aster Fever Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 22800
+        sell-price 5700
+    }
+
+    remedy "Aster Fever Broth" {
+        kind "slow-draught"
+        heals 3260
+    }
+
+    item "Propolis Sting Salve" {
+        rarity "common"
+        kind "consumable"
+        buy-price 33400
+        sell-price 8350
+    }
+
+    remedy "Propolis Sting Salve" {
+        kind "antidote"
+    }
+
+    item "Red Honey Thimble" {
+        rarity "common"
+        kind "consumable"
+        buy-price 38700
+        sell-price 9675
+    }
+
+    remedy "Red Honey Thimble" {
+        kind "tonic"
+    }
+
+    item "Smokewort Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 19400
+        sell-price 4850
+    }
+
+    remedy "Smokewort Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Gauze Throw Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 22200
+        sell-price 5550
+    }
+
+    remedy "Gauze Throw Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "comb-wax-dressing" ability="bind-wound" mirrors-item="Comb Wax Dressing"
+    item "aster-fever-broth" ability="drink-slow-draught" mirrors-item="Aster Fever Broth"
+    item "propolis-sting-salve" ability="drink-antidote" mirrors-item="Propolis Sting Salve"
+    item "red-honey-thimble" ability="drink-tonic" mirrors-item="Red Honey Thimble"
+    item "smokewort-smoke-pot" ability="throw-smoke" mirrors-item="Smokewort Smoke Pot"
+    item "gauze-throw-net" ability="throw-net" mirrors-item="Gauze Throw Net"
+}

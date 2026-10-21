@@ -142,8 +142,8 @@ fn two_suppers(content: &mut Content) -> [ItemKindId; 4] {
     };
     let (gruel, sop, barley, milk) = (add(content, "Barley Gruel", ItemKind::Food), add(content, "Milk Sop", ItemKind::Food), add(content, "Barley", ItemKind::Ingredient), add(content, "Milk", ItemKind::Ingredient));
     for dish in [gruel, sop] { content.dishes.push(DishDef { item: dish, savour: FoodGroup::Grain, price: None, home_food: None, genuine: false, keeps: false }); }
-    content.ingredients.push(IngredientDef { item: barley, group: FoodGroup::Grain, from: Origin::Shop(None) });
-    content.ingredients.push(IngredientDef { item: milk, group: FoodGroup::Dairy, from: Origin::Shop(None) });
+    content.ingredients.push(IngredientDef { item: barley, group: Some(FoodGroup::Grain), from: Origin::Shop(None) });
+    content.ingredients.push(IngredientDef { item: milk, group: Some(FoodGroup::Dairy), from: Origin::Shop(None) });
     for (name, makes, makings) in [("gruel", gruel, barley), ("sop", sop, milk)] {
         let id = RecipeId(u16::try_from(content.recipes.len()).unwrap());
         content.recipes.push(RecipeDef { id, name: name.into(), craft: COOKING, station: Station::Kitchen, tier: ItemRarity::Common, makes: Made::Item(makes), quantity: 1, difficulty: 0, minutes: 60,

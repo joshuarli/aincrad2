@@ -1,0 +1,155 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 35 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// A long room with a floor of granite flags, an arcade of four arches at its far end and a stair in the corner, roofed on whole cedar trunks laid side by side from wall to wall. In the pier of each arch an iron staple stands at the height of a hand, put in for the first guides' cords, and a pale strip hangs from a thread below the cord that runs along the wall.
+location "Tie Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 40
+    level-max 41
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Tie Hall"
+}
+
+// A hall like the first, its roof trunks weeping a drip that has come down through the moss of the floor above, with a cup cut in the flag under each arch to catch it and the cedar of the walls slick and dark. A fallen cedar log lies along the middle of the flags with a row of seedlings along its back, and nobody in Mishe remembers hauling it in.
+location "Drip Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 40
+    level-max 41
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Drip Hall"
+}
+
+// The flights between the Drip Hall and the top hall, choked with rhododendron leaves drawn down by the draught from the stair above and banked to the stairwell's roof, so that a low tunnel runs through them with a single way through. A sheet has been strung across the turns of it, and a green adder lies flat on the leaf along the walls.
+location "Leaf Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 40
+    level-max 41
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Leaf Stair"
+}
+
+edge "floor-35-level-1-stair" {
+    from "Tie Hall"
+    to "Drip Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-35-level-2-stair" {
+    from "Drip Hall"
+    to "Leaf Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-35-level-3-stair" {
+    from "Leaf Stair"
+    to "Hanging Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Tie Hall" {
+    group "Tie Worm" count=1 weight=26
+    group "Tie Worm" count=2 weight=13
+    group "Crier" count=1 weight=35
+    group "Tail Wolf" count=1 weight=25
+}
+
+encounter-table "Drip Hall" {
+    group "Glade Weaver" count=1 weight=35
+    group "Nurse Log" count=1 weight=35
+    group "Crier" count=1 weight=30
+}
+
+encounter-table "Leaf Stair" {
+    group "Lane Spider" count=1 weight=40
+    group "Leaf Adder" count=1 weight=40
+    group "Tie Worm" count=1 weight=20
+}
+
+labyrinth "Tie Hall" {
+    entrance "floor-35-labyrinth-door"
+    level "Tie Hall" stair="floor-35-level-1-stair" difficulty=540 barred-by="Great Lookout" {
+        describe "A long room with a floor of granite flags, an arcade of four arches at its far end and a stair in the corner, roofed on whole cedar trunks laid side by side from wall to wall. In the pier of each arch an iron staple stands at the height of a hand, put in for the first guides' cords, and a pale strip hangs from a thread below the cord that runs along the wall."
+        holds "The way on is the arch whose staple is worn bright on its inner face where cords were drawn through it; the other three are rusted dull."
+    }
+    level "Drip Hall" stair="floor-35-level-2-stair" difficulty=580 {
+        describe "A hall like the first, its roof trunks weeping a drip that has come down through the moss of the floor above, with a cup cut in the flag under each arch to catch it and the cedar of the walls slick and dark. A fallen cedar log lies along the middle of the flags with a row of seedlings along its back, and nobody in Mishe remembers hauling it in."
+        holds "The way on is the arch whose cup is stone and rings at every drop; the others are grown over with moss and are dumb."
+    }
+    level "Leaf Stair" stair="floor-35-level-3-stair" difficulty=620 {
+        describe "The flights between the Drip Hall and the top hall, choked with rhododendron leaves drawn down by the draught from the stair above and banked to the stairwell's roof, so that a low tunnel runs through them with a single way through. A sheet has been strung across the turns of it, and a green adder lies flat on the leaf along the walls."
+        holds "The way on is the tunnel that does not end in banked leaf, where the leaves lie flat and then stir in the draught from above."
+    }
+}
+
+ground "Hall Roof" {
+    is "open"
+    is "heights"
+    note "The roof is a floor of cedar trunks laid side by side with nothing taller than the limb to put a back against, and the edge of it drops to the court below; a fighter knocked back along the stones goes over."
+}
+
+ground "First Glade" {
+    is "open"
+    is "wooded"
+    note "The lawn is moss forty paces across ringed by cedars as wide as houses, with the fallen cedar lying over part of it, and every trunk is a place to stand behind; the moss gives back no sound, so a party cannot hear its last man."
+}
+
+ground "Uncounted Glades" {
+    is "wooded"
+    is "loose-footing"
+    note "The moss lies a hand thick over black acid soil and roots like hawsers, and hides cracks to the knee, so that a fighter driven backward goes down over a root or into a crack; the cedars of the ring stand a long throw apart."
+}
+
+ground "Cone Stand" {
+    is "wooded"
+    is "overlooked"
+    note "The boles stand close and are pale with peeling bark, and the crowns close forty paces overhead; a lookout at the top of the tallest cedar sees every fighter on the moss under it."
+}
+
+ground "Roe Rims" {
+    is "open"
+    is "overlooked"
+    note "The lawns are open to the eye from every cedar of the rim, and a wolf lies at the foot of each; the crossing between the cedars is where a web is strung at head height as the light goes."
+}
+
+ground "The Last Glade" {
+    is "heights"
+    is "loose-footing"
+    note "The moss gives way to turf of slope bamboo and the turf to granite, and the lawn ends at a lip with the cloud below it; the leaf lies in drifts against the last cedar, and a fighter knocked back along the rock goes over the edge."
+}
+
+ground "Tie Hall" {
+    is "narrow"
+    is "dark"
+}
+
+ground "Drip Hall" {
+    is "loose-footing"
+    is "dark"
+}
+
+ground "Leaf Stair" {
+    is "narrow"
+    is "dark"
+}
+

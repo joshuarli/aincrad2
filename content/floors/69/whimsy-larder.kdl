@@ -1,0 +1,202 @@
+pack "world"
+
+item "Cistern Jujube" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pan Saltbush" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Dune Truffle" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Sand Ball" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cistern Jujube" {
+    group "fruit"
+    from how="forage" id="Upper Fronts"
+    season "autumn"
+}
+
+ingredient "Pan Saltbush" {
+    group "greens"
+    from how="forage" id="Saltmaster's Beds"
+}
+
+ingredient "Dune Truffle" {
+    group "mushroom"
+    from how="forage" id="Receiver's Road"
+    raw-risk "food-poisoned"
+}
+
+ingredient "Sand Ball" {
+    group "mushroom"
+    from how="forage" id="Receiver's Road"
+}
+
+find "Cistern Jujube" {
+    location "Upper Fronts"
+    hours 6 18
+    rule "fills-more" amount=2
+}
+
+find "Pan Saltbush" {
+    location "Saltmaster's Beds"
+    hours 0 23
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+find "Dune Truffle" {
+    location "Receiver's Road"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Sand Ball" cooked-as="Sand Ball in the Ashes" difficulty=580 chance=350 harm="violent-sickness" trained="Dune Truffle has grey flesh inside when it is split, and smells of damp earth where the knife goes in; Sand Ball is the same lump from the top and has black flesh, and smells of nothing at all."
+}
+
+item "Dried Jujube" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Dried Jujube" {
+    savour "sweet"
+    price 18
+    keeps #true
+}
+
+fare-rule "Dried Jujube" {
+    rule "fills-more" amount=2
+}
+
+recipe "dried-jujube" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dried Jujube" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cistern Jujube" 3
+    servings 2
+}
+
+item "Saltbush Stew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Saltbush Stew" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Saltbush Stew" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "saltbush-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Saltbush Stew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pan Saltbush" 3
+    servings 2
+}
+
+item "Truffle in the Ashes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Truffle in the Ashes" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Truffle in the Ashes" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "truffle-in-the-ashes" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Truffle in the Ashes" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Dune Truffle" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Sand Ball in the Ashes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Sand Ball in the Ashes" {
+    savour "greens"
+    price 18
+}
+
+recipe "sand-ball-in-the-ashes" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Sand Ball in the Ashes" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Sand Ball" 1
+    servings 2
+}
+
+creature-taste "Plug Lizard" {
+    loves "Pan Saltbush" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A lizard in the mouth of its crack will stop for a leaf of saltbush held out on a stick, and eat it with its tail still in the crack. Vinegar on the stone round the mouth turns it back into the rock."
+}
+
+creature-taste "Well Wasp" {
+    loves "Stored Date" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A hornet of the shaft will stop at a date left on the curb of the well and work at it for as long as the sweet lasts. Pepper in the air of the shaft sends it back into its hole."
+}
+
+creature-taste "Rock Centipede" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A centipede in the roof will let go of its hold for a hare laid on the floor of the room and take it up into the dark. Pepper blown into the room turns it along the ceiling and out of the door."
+}
+
+gift-rule "Cistern Jujube" {
+    welcome "longing" 0
+}
+
+gift-rule "Dune Truffle" {
+    slight "sociability" 0
+}

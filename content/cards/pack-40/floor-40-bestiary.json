@@ -1,0 +1,3146 @@
+{
+  "part": "floor-40-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "pillar-goat",
+      "name": "Pillar Goat",
+      "plural": "Pillar Goats",
+      "floor": 40,
+      "zones": [
+        "door-ledge",
+        "goat-ledges"
+      ],
+      "level": 47,
+      "role": "guardian",
+      "body": "quadruped",
+      "bulk": 800,
+      "attributes": {
+        "might": 14,
+        "agility": 11,
+        "endurance": 17,
+        "perception": 11,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "pillar-goat-horns",
+          "name": "horns",
+          "type": "butting-horn",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 6,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "pillar-goat-file-braced-jab",
+        "pillar-goat-ledge-drive"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands on its ledge with the forefeet set one behind the other and the quarters to the cliff, and jabs whatever comes within reach of its horns; it does not step off the ledge after a party."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-foreleg",
+          "drop": "pillar-goat-s-hoof-sheath",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "pillar-goat-hair",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "pillar-goat-horn",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 75400,
+      "col_max": 77200,
+      "world": {
+        "hp": 2256,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey, shaggy wild goat with horns swept flat along its neck, that lives in herds of six or seven on the ledges of the pillars, each goat to a ledge a body wide. It climbs wherever the hoists go and stays where it has climbed to.",
+      "tell": "A goat with its forefeet set in file and its quarters to the rock has braced, and its blows come from that stance. Its hide turns the cut and the thrust and does little against a weight that comes down on it, so the hammer and the mace go in first and the light blades behind. A broken foreleg may yield the hoof sheath.",
+      "verbs": [
+        "jabbed",
+        "gored along the ledge",
+        "butted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ledge-ram",
+      "name": "Ledge Ram",
+      "plural": "Ledge Rams",
+      "floor": 40,
+      "zones": [
+        "goat-ledges",
+        "hoist-landing"
+      ],
+      "level": 47,
+      "role": "bruiser",
+      "body": "ox",
+      "bulk": 1100,
+      "attributes": {
+        "might": 18,
+        "agility": 12,
+        "endurance": 15,
+        "perception": 10,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ledge-ram-horns",
+          "name": "horns",
+          "type": "butting-horn",
+          "power": 8,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "ledge-ram-pawed-run",
+        "ledge-ram-gap-knock"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Paws the rock once, backs three paces and runs at the nearest fighter; between runs it knocks its horns on whatever is held up before it."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "horns",
+          "drop": "ledge-ram-s-horn-boss",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "ledge-ram-fleece",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "ledge-ram-horn",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 76800,
+      "col_max": 78600,
+      "world": {
+        "hp": 2256,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The old male of the pillar herds, brown-fleeced and heavy in the neck, who fights the other rams across the gaps between the pillars on every dawn of the rut, so that the knock of horn on horn runs down the ravine like a mallet on a post.",
+      "tell": "He paws the rock once, always once, and backs three paces before he runs. The run is the blow: it drives the fighter in front of it back and can leave him stunned, so the heavy hit is the one to read. Between runs he knocks his head at the nearest man instead. The horn boss, if the horns are broken, comes away whole.",
+      "verbs": [
+        "ran down",
+        "knocked",
+        "butted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "salt-goat",
+      "name": "Salt Goat",
+      "plural": "Salt Goats",
+      "floor": 40,
+      "zones": [
+        "door-ledge",
+        "hoist-landing",
+        "shaft-stair"
+      ],
+      "level": 46,
+      "role": "skirmisher",
+      "body": "quadruped",
+      "bulk": 700,
+      "attributes": {
+        "might": 12,
+        "agility": 15,
+        "endurance": 12,
+        "perception": 14,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "salt-goat-horns",
+          "name": "horns",
+          "type": "butting-horn",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "salt-goat-shin-butt",
+        "salt-goat-pack-tug"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 600,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "Comes down to the landings in twos and threes and butts at the shins of the nearest fighter, then tugs at his straps; it gives way to the rest of its herd only when it is hurt."
+      },
+      "group_min": 2,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "salt-goat-hide",
+          "chance": 550,
+          "quantity": 1
+        }
+      ],
+      "col_min": 75100,
+      "col_max": 76600,
+      "world": {
+        "hp": 2208,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A rangy goat grown up on the salt baskets that are set down in the wall of every landing, that stands with its tongue out and working on a stone or a strap or a hand. It is the only goat of the floor that comes down off the ledges, and a landing is where it is met.",
+      "tell": "The tongue comes out and works at a pack or a stone before the butt, and the butt is at the shin: it hobbles the leg, and the tug at the straps that follows it leaves a fighter on one foot. It has little hide to turn a blow, so it dies quickly to anyone who is not hobbled.",
+      "verbs": [
+        "butted",
+        "tugged at",
+        "hobbled"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "edge-eagle",
+      "name": "Edge Eagle",
+      "plural": "Edge Eagles",
+      "floor": 40,
+      "zones": [
+        "door-ledge",
+        "goat-ledges",
+        "the-cobbles",
+        "the-drumhead"
+      ],
+      "level": 47,
+      "role": "ambusher",
+      "body": "bird",
+      "bulk": 90,
+      "attributes": {
+        "might": 10,
+        "agility": 19,
+        "endurance": 11,
+        "perception": 20,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "edge-eagle-talons",
+          "name": "talons",
+          "type": "harrier-talons",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "edge-eagle-face-strike",
+        "edge-eagle-rail-pass"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hangs on set wings level with the party and goes for the face in one heavy stoop, then breaks away; between stoops it rakes in passing."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": "edge-eagle-s-pinion",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "edge-eagle-feather",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "edge-eagle-talon",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 79800,
+      "col_max": 82000,
+      "world": {
+        "hp": 2256,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A golden eagle that hangs on set wings in the updraught beside a pillar, level with the ledge, so that it is the one place in the castle where a person looks an eagle in the eye. It does not land on the pillars; the hare and the partridge it eats are taken on the Cobbles above.",
+      "tell": "The head turns, one eye and then the other, twice, and then it comes once at the face. The stoop is heavy and leaves a fighter dazed, and between stoops it rakes in passing. A wing broken on it brings off the pinion whole.",
+      "verbs": [
+        "stooped on",
+        "struck at the face of",
+        "raked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "keep-swift",
+      "name": "Keep Swift",
+      "plural": "Keep Swifts",
+      "floor": 40,
+      "zones": [
+        "the-cobbles",
+        "the-drumhead",
+        "shaft-stair"
+      ],
+      "level": 46,
+      "role": "swarm",
+      "body": "swarm",
+      "bulk": 300,
+      "attributes": {
+        "might": 6,
+        "agility": 17,
+        "endurance": 8,
+        "perception": 12,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "keep-swift-wings",
+          "name": "wings",
+          "type": "wing-buffet",
+          "power": 3,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "keep-swift-crack-pour",
+        "keep-swift-wall-of-wings"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Pours out of its crack at the nearest fighter in a cloud and beats about him to spoil his aim; it is fought through rather than waited out."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "front",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "keep-swift-down",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 74900,
+      "col_max": 76400,
+      "world": {
+        "hp": 2208,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Swifts that nest by the thousand in the cracks of the pillars, never landing, under a white stain of lime with a scream coming out of it that does not stop. A crack that is struck pours them out in a cloud.",
+      "tell": "The scream out of a crack thickens before the cloud comes, and what the cloud does is blind and slow more than wound. It is cut through and not waited out: a party that stands in it for the birds to thin is struck again by the next pour.",
+      "verbs": [
+        "poured over",
+        "beat against",
+        "swept over"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "rope-crow",
+      "name": "Rope Crow",
+      "plural": "Rope Crows",
+      "floor": 40,
+      "zones": [
+        "door-ledge",
+        "hoist-landing",
+        "the-cobbles",
+        "the-drumhead",
+        "shaft-stair"
+      ],
+      "level": 46,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 70,
+      "attributes": {
+        "might": 8,
+        "agility": 17,
+        "endurance": 9,
+        "perception": 16,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "rope-crow-bill",
+          "name": "bill",
+          "type": "crow-bill",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "rope-crow-hilt-snatch",
+        "rope-crow-rope-end-peck"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 600,
+        "retreat_below": 400,
+        "focus": "weakest",
+        "notes": "Sits on a rope at a basket's height and drops on the hand of the weakest fighter to snatch at his hilt, then pecks at him between snatches."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "rope-crow-quill",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 76300,
+      "col_max": 77900,
+      "world": {
+        "hp": 2208,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A black, bold crow that sits on the hoist ropes in rows, eating the grubs the Bast Moth leaves in the rope ends, and the carrion on the goat ledges; the keeps let it be. It has found out that a weapon can be carried.",
+      "tell": "It sits with its head cocked at a hilt, from a rope at a basket's height, and what it does comes in one snatch at the hand, and a fighter so snatched at is shaken and swings worse for some breaths. Keep the wounded hand out of the second peck.",
+      "verbs": [
+        "snatched at",
+        "pecked at",
+        "dropped on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ravine-bat",
+      "name": "Ravine Bat",
+      "plural": "Ravine Bats",
+      "floor": 40,
+      "zones": [
+        "goat-ledges",
+        "shaft-stair",
+        "the-drumhead",
+        "the-rope-gaps"
+      ],
+      "level": 46,
+      "role": "skirmisher",
+      "body": "bat",
+      "bulk": 50,
+      "attributes": {
+        "might": 9,
+        "agility": 18,
+        "endurance": 8,
+        "perception": 15,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ravine-bat-fangs",
+          "name": "fangs",
+          "type": "bat-fangs",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "ravine-bat-lip-bite",
+        "ravine-bat-under-pass"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "weakest",
+        "notes": "Comes up in a stream of three or four from under the ledge and bites at the legs of the weakest fighter, then goes back under the rock."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "ravine-bat-wing-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "ravine-bat-fang",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 74900,
+      "col_max": 76000,
+      "world": {
+        "hp": 2208,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A bat of the caves in the pillars' faces that comes out as the cloud rises to meet the dusk, to hunt the grey moths of the ravine and the swifts, three or four in a stream. It roosts under a ledge and goes back under the rock after every pass.",
+      "tell": "The moths show it: a grey dust lifting out of the cloud along a ledge's face means a bat is behind it, driving it up. The bite at the legs hamstrings, and the second pass opens a cut that bleeds on, so the bandage is out before the next stream comes.",
+      "verbs": [
+        "bit at the legs of",
+        "tore at",
+        "nipped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bast-moth",
+      "name": "Bast Moth",
+      "plural": "Bast Moths",
+      "floor": 40,
+      "zones": [
+        "the-cobbles",
+        "the-rope-gaps",
+        "shaft-stair"
+      ],
+      "level": 46,
+      "role": "fodder",
+      "body": "insect",
+      "bulk": 25,
+      "attributes": {
+        "might": 5,
+        "agility": 13,
+        "endurance": 6,
+        "perception": 10,
+        "will": 5,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "bast-moth-feet",
+          "name": "feet",
+          "type": "mandible-grind",
+          "power": 2,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "bast-moth-seam-pick",
+        "bast-moth-hem-drag"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Comes off the wall of a rope store in a handful and settles on the nearest fighter's coat, picking at it; it does little else."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "bast-moth-cocoon",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 74900,
+      "col_max": 75800,
+      "world": {
+        "hp": 2208,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A brown moth the size of a palm that lives in every rope store of the keeps; its grub is the reason every coil is tarred. The moth itself hooks out a stitch of bark cloth and then another with its feet.",
+      "tell": "A fine brown meal on the floor under the shelf and moths sitting on the wall with their wings tented: the store has them. Each sting cracks the armour a little more and the crack stays for the length of the fight, so the moths are killed before the coat is open.",
+      "verbs": [
+        "picked at",
+        "unpicked",
+        "dragged at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "gap-weaver",
+      "name": "Gap Weaver",
+      "plural": "Gap Weavers",
+      "floor": 40,
+      "zones": [
+        "the-rope-gaps"
+      ],
+      "level": 47,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 130,
+      "attributes": {
+        "might": 11,
+        "agility": 14,
+        "endurance": 10,
+        "perception": 17,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "gap-weaver-fangs",
+          "name": "fangs",
+          "type": "spider-fangs",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 130
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "gap-weaver-thread-cast",
+        "gap-weaver-web-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits in its crown on the far pillar and casts a thread to the nearest fighter and winds him in it; it does not come out of its crown."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "spinnerets",
+          "drop": "gap-weaver-s-spinneret",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "gap-weaver-silk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "gap-weaver-fang",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 79400,
+      "col_max": 81000,
+      "world": {
+        "hp": 2256,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey-brown spider that strings a web across the gap between two pillar tops, so that there is a web where there is no floor, and sits in a crown on the far pillar. The web is not for holding: the weaver casts a line across to whoever stands on the next ledge.",
+      "tell": "Its thread sings a tone above any rope and alone across the gap, and the keeps send the dawn basket out empty with a pole to clear it. When the forelegs draw in the thread is already cast: a fighter caught by it is netted and bitten next. The spinneret, if the spinnerets are broken, comes away whole.",
+      "verbs": [
+        "wound in thread",
+        "bit",
+        "cast a line over"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "rope-spider",
+      "name": "Rope Spider",
+      "plural": "Rope Spiders",
+      "floor": 40,
+      "zones": [
+        "hoist-landing",
+        "shaft-stair",
+        "the-rope-gaps"
+      ],
+      "level": 46,
+      "role": "skirmisher",
+      "body": "spider",
+      "bulk": 120,
+      "attributes": {
+        "might": 12,
+        "agility": 16,
+        "endurance": 9,
+        "perception": 14,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "rope-spider-fangs",
+          "name": "fangs",
+          "type": "spider-fangs",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "rope-spider-basket-drop",
+        "rope-spider-line-bite"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 750,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Runs along a rope or a landing's rail after the weakest fighter and drops on him, then runs back along it; it breaks off when it is hurt."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-legs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "rope-spider-thread",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "rope-spider-fang",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 75800,
+      "col_max": 77400,
+      "world": {
+        "hp": 2208,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Long-legged, brown and as big as a hand, it lives on the hoist ropes and runs them after baskets, because a basket carries something warm. It kills what is warm on a rope and eats what it kills.",
+      "tell": "The carrier drops half a note when a spider steps onto it, and the walkers feel it through the axle and stop the wheel: that is the warning the keeps live by. The drop poisons and the line bite slows, so the antidote and the fast hands are both wanted.",
+      "verbs": [
+        "dropped on",
+        "bit",
+        "ran along the rope to bite"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "wall-gnawer",
+      "name": "Wall Gnawer",
+      "plural": "Wall Gnawers",
+      "floor": 40,
+      "zones": [
+        "shaft-stair"
+      ],
+      "level": 46,
+      "role": "fodder",
+      "body": "tailed-quadruped",
+      "bulk": 250,
+      "attributes": {
+        "might": 6,
+        "agility": 14,
+        "endurance": 8,
+        "perception": 13,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "wall-gnawer-teeth",
+          "name": "teeth",
+          "type": "gnawer-teeth",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "wall-gnawer-mortar-nip",
+        "wall-gnawer-side-pop"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 600,
+        "retreat_below": 400,
+        "focus": "nearest",
+        "notes": "Pops out of a burrow in the mortar at a fighter's side, three at a time, and goes back in; each is weak, and they are a nuisance for being in so many holes."
+      },
+      "group_min": 3,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "wall-gnawer-pelt",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 74900,
+      "col_max": 75500,
+      "world": {
+        "hp": 2208,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A prairie gnawer of the floor above, the size of a loaf and tawny, that came down the stair and burrows in the mortar of the Grass Flights, where its holes run at the height of a knee. It comes out of a hole at a fighter's side in a family of three.",
+      "tell": "One high yip in the wall and a lip of fresh mortar under a hole: it is in that hole, and so are the other two. Each comes out at the party's side and nips, and each is weak, so they are killed as they come.",
+      "verbs": [
+        "nipped",
+        "popped out and bit",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "smoke-hawk",
+      "name": "Smoke Hawk",
+      "plural": "Smoke Hawks",
+      "floor": 40,
+      "zones": [
+        "shaft-stair"
+      ],
+      "level": 47,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 85,
+      "attributes": {
+        "might": 9,
+        "agility": 19,
+        "endurance": 9,
+        "perception": 18,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "smoke-hawk-talons",
+          "name": "talons",
+          "type": "harrier-talons",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 130
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "smoke-hawk-lamp-dive",
+        "smoke-hawk-circle-rake"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 700,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "Circles once over the party and dives on the nearest fighter, then breaks away; between dives it rakes in passing."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "smoke-hawk-feather",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "smoke-hawk-talon",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 78000,
+      "col_max": 80000,
+      "world": {
+        "hp": 2256,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A dark falcon of the grass fires on the floor above that followed the smoke of a burn down the stair, and sits now on the upper flights of the tower with the smell of burning still in its feathers.",
+      "tell": "It circles once overhead before it dives, and the dive can set a man burning; between dives it rakes in passing. A sour smell in the stair says it is near.",
+      "verbs": [
+        "dived on",
+        "raked",
+        "stooped on"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "stone-dropper",
+      "title": "Stone Dropper",
+      "floor": 40,
+      "room": "door-ledge",
+      "creature": {
+        "id": "stone-dropper",
+        "name": "Stone Dropper",
+        "plural": "Stone Droppers",
+        "floor": 40,
+        "zones": [
+          "door-ledge"
+        ],
+        "level": 46,
+        "role": "field-boss",
+        "body": "bird",
+        "bulk": 2400,
+        "attributes": {
+          "might": 16,
+          "agility": 15,
+          "endurance": 15,
+          "perception": 18,
+          "will": 14,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "stone-dropper-talons",
+            "name": "talons",
+            "type": "claw",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 4,
+          "blunt": 3,
+          "fire": 0
+        },
+        "moves": [
+          "stone-dropper-bone-fan",
+          "stone-dropper-glide-rake",
+          "stone-dropper-stone-ahead",
+          "stone-dropper-low-pass",
+          "stone-dropper-still-fighter-stone"
+        ],
+        "behavior": {
+          "doctrine": "harry",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Rides the updraught along the cliff over the Door Ledge and lets go a bone at the top of each glide, then, when the bones are spent, the pebbles of the cliff itself; she never lands and is never driven off."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "legs",
+            "drop": "stone-dropper-s-talon",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 7728,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A bearded vulture as wide across the wings as a doorway, nesting on the cliff over the Door Ledge, that carries the bones of the herds' dead up from the heaps and drops them on the stone to split them, and when the bones are done, the cliff's own pebbles. The door of the tower is below her ledge.",
+        "tell": "She never lands. Her shadow slides along the cliff before each drop. The bone bursts in a fan and cuts everyone on the stone, and the pebble stuns the fighter she has picked whether he runs or stands, so there is no safe way to wait for it. Break the talons and she has nothing to drop, and the talon comes away whole.",
+        "verbs": [
+          "dropped a stone on",
+          "raked",
+          "burst a bone among"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Bones",
+          "moves": [
+            "stone-dropper-bone-fan",
+            "stone-dropper-glide-rake"
+          ],
+          "adds": {
+            "monster": "rope-crow",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Glides along the cliff over the Door Ledge and lets go a bone at the top of each glide, to burst on the stone and spray splinters in a fan, while two crows that follow her down for the marrow work at the party's hands."
+        },
+        {
+          "below": 450,
+          "pattern": "The Stones",
+          "moves": [
+            "stone-dropper-stone-ahead",
+            "stone-dropper-low-pass"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Comes lower, a spear's length over the shelf at the moment she lets go, and drops the heavy pebbles of the cliff on whoever she has picked, moving or still."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Dropped Stone",
+        "moves": [
+          "stone-dropper-still-fighter-stone"
+        ]
+      },
+      "reward": "dropper-quill-vane-cowl",
+      "recommended_party": 8,
+      "recommended_level": 47
+    },
+    {
+      "card": "boss",
+      "id": "ghorran-the-pillar-ram",
+      "title": "Ghorran The Pillar Ram",
+      "floor": 40,
+      "room": "footless-hall",
+      "creature": {
+        "id": "ghorran-the-pillar-ram",
+        "name": "Ghorran The Pillar Ram",
+        "plural": "Pillar Rams",
+        "floor": 40,
+        "zones": [
+          "footless-hall"
+        ],
+        "level": 47,
+        "role": "field-boss",
+        "body": "ox",
+        "bulk": 11500,
+        "attributes": {
+          "might": 20,
+          "agility": 13,
+          "endurance": 19,
+          "perception": 14,
+          "will": 17,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "ghorran-the-pillar-ram-horns",
+            "name": "horns",
+            "type": "horn",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 230
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 6,
+          "blunt": 7,
+          "fire": 1
+        },
+        "moves": [
+          "ghorran-the-pillar-ram-outward-shove",
+          "ghorran-the-pillar-ram-nearest-butt",
+          "ghorran-the-pillar-ram-end-to-end-run",
+          "ghorran-the-pillar-ram-rim-gore",
+          "ghorran-the-pillar-ram-hall-turn",
+          "ghorran-the-pillar-ram-twin-pillar-leap",
+          "ghorran-the-pillar-ram-back-across-gore",
+          "ghorran-the-pillar-ram-ring-ledge-sweep",
+          "ghorran-the-pillar-ram-edge-leap-and-go"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Holds the middle of the Footless Hall and butts outward at the nearest of the raid, then backs the length of the hall to run it, and when he is hurt crosses to the twin pillar and fights from there; he is not driven off the crown."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "horns",
+            "drop": "ghorran-s-horn",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 20304,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The old ram that stands apart on the crown of the Great Pillar, in the Footless Hall, where the floor is the top of the pillar and the edge is all round. He fought the rams of the pillars across the gaps on the dawns of the rut until none of them would cross to him, and he has stood alone on the crown since.",
+        "tell": "The second knock is the tell: a horn knocked once on the stone is the gore or the turn, and the horn knocked twice is the run, end to end of the hall, which drives its target back two bands and leaves him stunned. His shove pushes one band and leaves a fighter off balance. Break the horn he leads with and the horn comes away whole.",
+        "verbs": [
+          "shoved",
+          "ran down",
+          "gored"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Held Ground",
+          "moves": [
+            "ghorran-the-pillar-ram-outward-shove",
+            "ghorran-the-pillar-ram-nearest-butt"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Holds the middle of the Footless Hall and butts outward at whoever is nearest, so that the raid is driven toward the rim by its own ranks."
+        },
+        {
+          "below": 650,
+          "pattern": "The Run",
+          "moves": [
+            "ghorran-the-pillar-ram-end-to-end-run",
+            "ghorran-the-pillar-ram-rim-gore",
+            "ghorran-the-pillar-ram-hall-turn"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Backs the length of the hall, knocks his horn on the stone twice and runs it end to end at the raid, gores along the rim as he turns and wheels for the next run."
+        },
+        {
+          "below": 300,
+          "pattern": "The Leap",
+          "moves": [
+            "ghorran-the-pillar-ram-twin-pillar-leap",
+            "ghorran-the-pillar-ram-back-across-gore",
+            "ghorran-the-pillar-ram-ring-ledge-sweep"
+          ],
+          "adds": {
+            "monster": "ledge-ram",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Goes to the rim and leaps to the twin pillar, twelve paces across the gap, and fights from there as rams do on the dawns of the rut, coming back over it onto whatever is exposed while two rams of the herd cross behind him."
+        }
+      ],
+      "rumor": {
+        "phase": 3,
+        "believed": "The Backed Ram",
+        "moves": [
+          "ghorran-the-pillar-ram-edge-leap-and-go"
+        ]
+      },
+      "reward": "pillar-rams-knock-pick",
+      "recommended_party": 20,
+      "recommended_level": 47
+    },
+    {
+      "card": "armor",
+      "id": "dropper-quill-vane-cowl",
+      "name": "Dropper Quill-Vane Cowl",
+      "floor": 40,
+      "rarity": "rare",
+      "slot": "head",
+      "class": "hide",
+      "protection": {
+        "slash": 8,
+        "pierce": 9,
+        "blunt": 10,
+        "fire": 0
+      },
+      "coverage": 820,
+      "encumbrance": 5,
+      "durability": 420,
+      "buy_price": null,
+      "sell_price": 59685,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "stone-dropper"
+        }
+      ],
+      "flavor": "A hood of tarred goat hide with the long vanes of the Stone Dropper's wing quills laid over the crown in overlapping rows, each trimmed to a hand's length and bound with the household's yarn, that shed a falling pebble the way a roof sheds rain and ring when one strikes them."
+    },
+    {
+      "card": "move",
+      "id": "pillar-goat-file-braced-jab",
+      "name": "file-braced jab",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 120,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pillar-goat-forefeet-in-file",
+          "looks_like": "the forefeet set one behind the other on the rock",
+          "specificity": 2
+        },
+        {
+          "at": 7,
+          "cue": "pillar-goat-head-low-along-the-ledge",
+          "looks_like": "the head dropping level with the ledge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "jabbed",
+        "pricked along the ledge",
+        "gored"
+      ],
+      "description": "The goat sets its forefeet in file and jabs once along the line of the ledge, and the braced stance is still under it when the blow is done."
+    },
+    {
+      "card": "move",
+      "id": "pillar-goat-ledge-drive",
+      "name": "ledge drive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pillar-goat-forefeet-in-file",
+          "looks_like": "the forefeet set one behind the other on the rock",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "pillar-goat-quarters-hard-to-the-rock",
+          "looks_like": "the quarters pressed flat to the cliff behind it",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drove into",
+        "heaved at",
+        "butted"
+      ],
+      "description": "The goat puts the weight of its body behind a single drive of the horns, its quarters shut against the cliff so that nothing gives behind it."
+    },
+    {
+      "card": "move",
+      "id": "ledge-ram-pawed-run",
+      "name": "pawed run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 2,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ledge-ram-forehoof-pawing-the-rock-once",
+          "looks_like": "one forehoof drawn once across the rock",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "ledge-ram-three-paces-backward",
+          "looks_like": "the ram backing three paces from its mark",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran down",
+        "butted off the line",
+        "drove back"
+      ],
+      "description": "The ram backs three paces from where it pawed and runs, and the butt drives whoever is in front of it back and leaves him reeling."
+    },
+    {
+      "card": "move",
+      "id": "ledge-ram-gap-knock",
+      "name": "gap knock",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ledge-ram-horns-dipping-for-a-knock",
+          "looks_like": "the horns dipping to meet a rival's",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "knocked",
+        "cracked horns with",
+        "struck head-on"
+      ],
+      "description": "The knock of horn on horn that runs down the ravine every dawn of the rut, given here to whatever is held up in front of the ram."
+    },
+    {
+      "card": "move",
+      "id": "salt-goat-shin-butt",
+      "name": "shin butt",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "salt-goat-tongue-working-at-a-pack",
+          "looks_like": "the tongue out and working at a strap or a stone",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "salt-goat-head-dropping-to-the-shin",
+          "looks_like": "the head dropping to the height of a shin",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "butted at the legs of",
+        "hobbled",
+        "rammed the shin of"
+      ],
+      "description": "A quick butt at the shin that leaves the leg slow to carry its fighter out of the next one."
+    },
+    {
+      "card": "move",
+      "id": "salt-goat-pack-tug",
+      "name": "pack tug",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "salt-goat-tongue-working-at-a-pack",
+          "looks_like": "the tongue out and working at a strap or a stone",
+          "specificity": 1
+        },
+        {
+          "at": 5,
+          "cue": "salt-goat-teeth-closing-on-a-strap",
+          "looks_like": "the teeth closing on a strap",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tugged at",
+        "hauled at the straps of",
+        "pulled over"
+      ],
+      "description": "The goat takes a strap in its teeth and pulls, and a fighter whose weight is on the other end of it goes over on one foot."
+    },
+    {
+      "card": "move",
+      "id": "edge-eagle-face-strike",
+      "name": "face strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 4,
+      "startup": 24,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "edge-eagle-one-eye-then-the-other",
+          "looks_like": "the head turned to one eye and then the other",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "edge-eagle-wings-set-still",
+          "looks_like": "the wings set still on the updraught",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck at the face of",
+        "stooped on",
+        "hit the face of"
+      ],
+      "description": "The eagle comes in once and hard at the face of a fighter at the lip, and breaks away after the blow."
+    },
+    {
+      "card": "move",
+      "id": "edge-eagle-rail-pass",
+      "name": "rail pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "edge-eagle-one-eye-then-the-other",
+          "looks_like": "the head turned to one eye and then the other",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "passed over",
+        "clawed"
+      ],
+      "description": "A pass along the line of the rail at the height of a head, with the talons let down to rake as it goes."
+    },
+    {
+      "card": "move",
+      "id": "keep-swift-crack-pour",
+      "name": "crack pour",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": -4,
+      "startup": 20,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "keep-swift-scream-that-does-not-stop",
+          "looks_like": "the scream out of a crack climbing and thickening",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "keep-swift-crack-pouring-wings",
+          "looks_like": "black wings pouring out of the crack in a cloud",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "poured over",
+        "buffeted",
+        "swept over"
+      ],
+      "description": "The birds of a struck crack come out all at once in a cloud that fills the eyes and the aim of whoever stands in front of it."
+    },
+    {
+      "card": "move",
+      "id": "keep-swift-wall-of-wings",
+      "name": "wall of wings",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": -6,
+      "startup": 16,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "keep-swift-scream-that-does-not-stop",
+          "looks_like": "the scream out of a crack climbing and thickening",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "beat against",
+        "walled off",
+        "flew into"
+      ],
+      "description": "The cloud holds together in front of the party for a moment, a wall of beating wings that clogs the footing as well as the sight."
+    },
+    {
+      "card": "move",
+      "id": "rope-crow-hilt-snatch",
+      "name": "hilt snatch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 4,
+      "startup": 22,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rope-crow-head-cocked-at-a-hilt",
+          "looks_like": "the head cocked at a hilt",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "rope-crow-wings-half-open-on-the-rope",
+          "looks_like": "the wings half open on the rope",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snatched at",
+        "struck the hand of",
+        "stooped on"
+      ],
+      "description": "The crow drops from its rope onto the hand that holds the weapon and strikes at the hilt, and the fighter's grip is jarred and his swing goes wide for some breaths."
+    },
+    {
+      "card": "move",
+      "id": "rope-crow-rope-end-peck",
+      "name": "rope-end peck",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rope-crow-head-cocked-at-a-hilt",
+          "looks_like": "the head cocked at a hilt",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pecked at",
+        "jabbed",
+        "tore at"
+      ],
+      "description": "A hard peck, the same that frees a grub from a rope end, put into the back of a hand or the eye of a hood."
+    },
+    {
+      "card": "move",
+      "id": "ravine-bat-lip-bite",
+      "name": "under-lip bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ravine-bat-grey-dust-lifting-along-the-ledge",
+          "looks_like": "a grey dust lifting out of the cloud along the face of the ledge",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "ravine-bat-dark-shapes-under-the-lip",
+          "looks_like": "dark shapes streaming under the lip of the ledge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit at the legs of",
+        "snapped at",
+        "nipped"
+      ],
+      "description": "A bite at the leg as the bat passes under the lip of the ledge, taken without slowing, and the bat gone under the rock again."
+    },
+    {
+      "card": "move",
+      "id": "ravine-bat-under-pass",
+      "name": "under pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 20,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ravine-bat-grey-dust-lifting-along-the-ledge",
+          "looks_like": "a grey dust lifting out of the cloud along the face of the ledge",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tore at",
+        "came up under",
+        "ripped the leg of"
+      ],
+      "description": "The bat comes up from below the ledge the party stands on and opens a leg in a single pass, from nowhere a fighter was watching."
+    },
+    {
+      "card": "move",
+      "id": "bast-moth-seam-pick",
+      "name": "seam pick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 18,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 10,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bast-moth-wings-tented-on-the-wall",
+          "looks_like": "moths on the wall with their wings tented",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "bast-moth-feet-working-at-a-seam",
+          "looks_like": "the forefeet working at a seam",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "picked at the seams of",
+        "hooked out the stitches of",
+        "unpicked"
+      ],
+      "description": "The moth hooks its forefeet into a seam of the coat and draws out the stitch, and then the next one, so that the cloth opens down its length."
+    },
+    {
+      "card": "move",
+      "id": "bast-moth-hem-drag",
+      "name": "hem drag",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 16,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 9,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bast-moth-wings-tented-on-the-wall",
+          "looks_like": "moths on the wall with their wings tented",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dragged at the hem of",
+        "tangled",
+        "clung to"
+      ],
+      "description": "A moth takes the hem of the coat in its feet and hangs from it, and the weight of one is nothing but a dozen fill the legs of a fighter with drag."
+    },
+    {
+      "card": "move",
+      "id": "gap-weaver-thread-cast",
+      "name": "thread cast",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 4,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gap-weaver-thread-singing-a-tone-high",
+          "looks_like": "a thread singing a tone above any rope",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "gap-weaver-forelegs-drawing-in",
+          "looks_like": "the forelegs drawing in one over the other",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "wound in thread",
+        "snared with a thread",
+        "cast a line over"
+      ],
+      "description": "The weaver casts a line across the gap to the fighter on the next ledge, and what the line touches is wound in thread before it can stand."
+    },
+    {
+      "card": "move",
+      "id": "gap-weaver-web-bite",
+      "name": "web bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gap-weaver-thread-singing-a-tone-high",
+          "looks_like": "a thread singing a tone above any rope",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "stung from the web",
+        "sank its fangs into"
+      ],
+      "description": "A bite taken from the middle of the web into whatever has been brought to it, with the weaver's poison in it."
+    },
+    {
+      "card": "move",
+      "id": "rope-spider-basket-drop",
+      "name": "basket drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 4,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rope-spider-carrier-dropping-half-a-note",
+          "looks_like": "the carrier rope dropping half a note",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "rope-spider-forelegs-over-the-rim",
+          "looks_like": "long forelegs coming over the rim of the basket",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "bit the back of",
+        "fell onto"
+      ],
+      "description": "The spider comes down the carrier onto whoever is in the basket and bites at the neck, with its whole weight behind the fangs."
+    },
+    {
+      "card": "move",
+      "id": "rope-spider-line-bite",
+      "name": "line bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rope-spider-carrier-dropping-half-a-note",
+          "looks_like": "the carrier rope dropping half a note",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "nipped along the line at",
+        "ran along the rope to bite"
+      ],
+      "description": "A quick bite from the line, with the spider already running back along it, that leaves the limb it was put into heavy."
+    },
+    {
+      "card": "move",
+      "id": "wall-gnawer-mortar-nip",
+      "name": "mortar nip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 7,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wall-gnawer-fresh-mortar-under-a-hole",
+          "looks_like": "a lip of fresh mortar under a hole in the wall",
+          "specificity": 1
+        },
+        {
+          "at": 5,
+          "cue": "wall-gnawer-one-high-yip",
+          "looks_like": "one high bark in the wall",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "nipped",
+        "popped out and bit",
+        "snapped at"
+      ],
+      "description": "A nip at the ankle out of a hole at the height of a knee, and the gnawer back into the wall before the foot has moved."
+    },
+    {
+      "card": "move",
+      "id": "wall-gnawer-side-pop",
+      "name": "side pop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 18,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wall-gnawer-fresh-mortar-under-a-hole",
+          "looks_like": "a lip of fresh mortar under a hole in the wall",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "popped up beside",
+        "leapt at",
+        "bit"
+      ],
+      "description": "The gnawer comes out of the wall at a fighter's side with its whole body, and the fighter turns to it and has a leg out from under him."
+    },
+    {
+      "card": "move",
+      "id": "smoke-hawk-lamp-dive",
+      "name": "flame dive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 4,
+      "startup": 24,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "smoke-hawk-circling-once-overhead",
+          "looks_like": "a dark bird circling once over the party's heads",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "smoke-hawk-wings-folding-on-the-flame",
+          "looks_like": "the wings folding as it drops on the flame",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dived on",
+        "stooped on the light of",
+        "struck from the smoke"
+      ],
+      "description": "The hawk folds its wings and drops on the nearest fighter, and the singe of the fires it came from goes into the stoop."
+    },
+    {
+      "card": "move",
+      "id": "smoke-hawk-circle-rake",
+      "name": "circle rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "smoke-hawk-circling-once-overhead",
+          "looks_like": "a dark bird circling once over the party's heads",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "swept across",
+        "clawed"
+      ],
+      "description": "A wide turn above the party with one foot let down, and the claws left in whatever it passes."
+    },
+    {
+      "card": "move",
+      "id": "stone-dropper-bone-fan",
+      "name": "bone fan",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stone-dropper-shadow-sliding-along-the-cliff",
+          "looks_like": "a wide shadow sliding along the face of the cliff",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "stone-dropper-pale-thing-let-go-at-the-top-of-the-glide",
+          "looks_like": "something pale let go from the talons at the top of the glide",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "burst on",
+        "sprayed splinters over",
+        "split on the stone among"
+      ],
+      "description": "A bone let go at the top of her glide, to burst on the stone of the ledge and spray its splinters across the fighters standing on it."
+    },
+    {
+      "card": "move",
+      "id": "stone-dropper-glide-rake",
+      "name": "glide rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stone-dropper-shadow-sliding-along-the-cliff",
+          "looks_like": "a wide shadow sliding along the face of the cliff",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "swept along the cliff past",
+        "clawed"
+      ],
+      "description": "The same glide with the talons let down before the bone is dropped, so that she rakes whoever is nearest the cliff."
+    },
+    {
+      "card": "move",
+      "id": "stone-dropper-stone-ahead",
+      "name": "stone ahead",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stone-dropper-talons-closing-on-a-pebble",
+          "looks_like": "the talons closing on a pebble from the cliff",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "stone-dropper-wings-lifting-over-the-shelf",
+          "looks_like": "the wings lifting over the shelf at its lowest",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped a stone on",
+        "let a stone fall on",
+        "crushed"
+      ],
+      "description": "A pebble the size of a head let go from a spear's length above the shelf onto the fighter she has picked, whether he runs or stands."
+    },
+    {
+      "card": "move",
+      "id": "stone-dropper-low-pass",
+      "name": "low pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stone-dropper-wings-lifting-over-the-shelf",
+          "looks_like": "the wings lifting over the shelf at its lowest",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept past",
+        "raked",
+        "struck down"
+      ],
+      "description": "A pass along the Door Ledge at the height of a head, her wing beating the nearest fighter off his feet."
+    },
+    {
+      "card": "move",
+      "id": "stone-dropper-still-fighter-stone",
+      "name": "still-fighter stone",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stone-dropper-talons-closing-on-a-pebble",
+          "looks_like": "the talons closing on a pebble from the cliff",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "stone-dropper-wings-lifting-over-the-shelf",
+          "looks_like": "the wings lifting over the shelf at its lowest",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "stone-dropper-stone-ahead",
+      "verbs": [
+        "dropped a stone on",
+        "let a stone fall on",
+        "crushed"
+      ],
+      "description": "The stone the party believes it knows, let go straight down onto the fighter who has stopped."
+    },
+    {
+      "card": "move",
+      "id": "ghorran-the-pillar-ram-outward-shove",
+      "name": "outward shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3100,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ghorran-the-pillar-ram-shoulders-squared-to-the-nearest",
+          "looks_like": "the shoulders squared to the nearest fighter",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "ghorran-the-pillar-ram-hooves-set-wide",
+          "looks_like": "the hooves set wide on the bare stone",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shoved",
+        "drove outward",
+        "butted toward the edge"
+      ],
+      "description": "He holds the middle of the hall and puts the whole weight of his shoulders into whoever is nearest, and the push is toward the rim."
+    },
+    {
+      "card": "move",
+      "id": "ghorran-the-pillar-ram-nearest-butt",
+      "name": "nearest butt",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ghorran-the-pillar-ram-shoulders-squared-to-the-nearest",
+          "looks_like": "the shoulders squared to the nearest fighter",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "butted",
+        "knocked",
+        "struck"
+      ],
+      "description": "A short butt between shoves, with the horns turned flat, at whoever stands closest to the middle of the hall."
+    },
+    {
+      "card": "move",
+      "id": "ghorran-the-pillar-ram-end-to-end-run",
+      "name": "end-to-end run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ghorran-the-pillar-ram-horn-knocked-on-the-stone",
+          "looks_like": "a horn knocked once on the stone",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "ghorran-the-pillar-ram-second-knock-on-the-stone",
+          "looks_like": "the horn knocked on the stone a second time",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran down",
+        "drove the length of the hall over",
+        "charged through"
+      ],
+      "description": "Having backed the length of the hall and knocked twice, he runs it end to end at the raid, and whoever is in the line is driven before him toward the far rim."
+    },
+    {
+      "card": "move",
+      "id": "ghorran-the-pillar-ram-rim-gore",
+      "name": "rim gore",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ghorran-the-pillar-ram-horn-knocked-on-the-stone",
+          "looks_like": "a horn knocked once on the stone",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gored",
+        "hooked",
+        "caught along the rim"
+      ],
+      "description": "A swing of the head along the rim of the hall as he turns at the end of a run, with the horn tip dragged through whoever is in its arc."
+    },
+    {
+      "card": "move",
+      "id": "ghorran-the-pillar-ram-hall-turn",
+      "name": "hall turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ghorran-the-pillar-ram-horn-knocked-on-the-stone",
+          "looks_like": "a horn knocked once on the stone",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "ghorran-the-pillar-ram-quarters-swinging-round",
+          "looks_like": "the quarters swinging round on the stone",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung round on",
+        "swept",
+        "knocked down"
+      ],
+      "description": "The ram wheels at the end of the hall on his hind legs and sweeps the ranks with his quarters before he sets off again."
+    },
+    {
+      "card": "move",
+      "id": "ghorran-the-pillar-ram-twin-pillar-leap",
+      "name": "twin-pillar leap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ghorran-the-pillar-ram-weight-gathered-at-the-rim",
+          "looks_like": "the weight gathered at the rim",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "ghorran-the-pillar-ram-forefeet-leaving-the-stone",
+          "looks_like": "the forefeet leaving the stone at the rim",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "landed on",
+        "came back over the gap onto",
+        "dropped from the twin pillar onto"
+      ],
+      "description": "Having crossed to the twin pillar he turns and comes back over the gap onto whatever is left exposed, with the weight of the leap behind the horns."
+    },
+    {
+      "card": "move",
+      "id": "ghorran-the-pillar-ram-back-across-gore",
+      "name": "back-across gore",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ghorran-the-pillar-ram-weight-gathered-at-the-rim",
+          "looks_like": "the weight gathered at the rim",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gored",
+        "hooked",
+        "caught from across the gap"
+      ],
+      "description": "He fights the dawn fights of the rut at the twin pillar's rim and hooks across the gap at whoever is nearest it."
+    },
+    {
+      "card": "move",
+      "id": "ghorran-the-pillar-ram-ring-ledge-sweep",
+      "name": "ring-ledge sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ghorran-the-pillar-ram-weight-gathered-at-the-rim",
+          "looks_like": "the weight gathered at the rim",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "ghorran-the-pillar-ram-head-swinging-low-round-the-rim",
+          "looks_like": "the head swinging low round the rim",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "clubbed",
+        "knocked back"
+      ],
+      "description": "A low swing of the whole body round the rim that clears the footing of everyone standing on it."
+    },
+    {
+      "card": "move",
+      "id": "ghorran-the-pillar-ram-edge-leap-and-go",
+      "name": "edge leap and go",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ghorran-the-pillar-ram-weight-gathered-at-the-rim",
+          "looks_like": "the weight gathered at the rim",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "ghorran-the-pillar-ram-forefeet-leaving-the-stone",
+          "looks_like": "the forefeet leaving the stone at the rim",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "ghorran-the-pillar-ram-twin-pillar-leap",
+      "verbs": [
+        "landed on",
+        "leapt away from",
+        "left"
+      ],
+      "description": "The leap the raid believes it knows, taken from the edge to the twin pillar and not turned back."
+    }
+  ]
+}

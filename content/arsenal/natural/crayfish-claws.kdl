@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The crayfish claws, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A pair of big pincers with serrated edges, made to hold a trout against the current: they close on a foot and keep closing.
+    family "crayfish-claws" {
+        ability "pincer-close"
+    }
+
+    // A claw closing on a foot or an ankle in the race and tightening.
+    ability "pincer-close" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=18
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="pierce"
+    }
+}
+
+text {
+    term "family" "crayfish-claws" "crayfish claws"
+    term "ability" "pincer-close" "closing pincer"
+    verbs "crayfish-claws" family="crayfish-claws" {
+        tier 0 "pricked" "grazed"
+        tier 1 "pinched" "gripped" "closed on"
+        tier 2 "pinched" "gripped" "closed on"
+        tier 3 "pinched" "gripped" "closed on"
+        finisher "ran through" "felled"
+    }
+}

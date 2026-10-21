@@ -1,0 +1,239 @@
+pack "world"
+
+// Imported from content cards.
+
+// The whole flat of the valley between the Meet and the flight, cut into panes by straight carriers and long raised banks, each pane with its sluice and its drowner's cottage on the bank. A plank with a notch in the rail crosses every carrier, and a boot goes through the bank to the knee a stride from the path, where the voles have run it into a honeycomb.
+location "Greenmeads" {
+    kind "field"
+    safe #false
+    level-min 55
+    level-max 56
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Greenmeads"
+}
+
+// The one road of the floor, gravel on chalk, that runs beside the corn mills from the Stair Yard at Lindarth toward Blackfalls with the ponies in strings on it, grain and copper going down and flour and brass coming back. A worn-out millstone lies in every yard and on every path as a step or a well-head, and every mill has the second wheel of its bell running in a channel of its own.
+location "The Sack Road" {
+    kind "field"
+    safe #false
+    level-min 55
+    level-max 56
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Sack Road"
+}
+
+// The flight, where the river drops over nine ledges of chalk in a mile and a half and each ledge is a fall for a mill. The hamlet runs the length of it, black with smoke and scale to the eaves, under roofs of beaten copper from spoilt batches gone green, and the nine tilt hammers knock down the valley like a stick drawn along railings and never settle into a beat.
+location "Blackfalls" {
+    kind "field"
+    safe #false
+    level-min 55
+    level-max 56
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Blackfalls"
+}
+
+// Where the river goes out of the floor: the last mill stands at the top of the final fall, and below it the tail runs a hundred paces over flat chalk to a weir of piled flint capped with elm, and goes over in a sheet as wide as a street and as thin as a pane of glass. Seven retired millstones lie flat along the bank above it, each dished smooth by a different sitter, and the withered tea of the floor above is banked against the screen.
+location "The Last Weir" {
+    kind "field"
+    safe #false
+    level-min 55
+    level-max 56
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Last Weir"
+}
+
+// A sill of piled flint capped with elm baulks across the neck of the Head Pond, a cart wide, with the Great Leat's sluice at its near end wedged and skinned with moss. The pond above it is still and green, reed-edged, with the pike lying in the sill's shadow, and behind the sill on its island the Great Mill stands seven floors high; the sill and the pond are the weir people's, and the town has never crossed it.
+location "The Head Weir" {
+    kind "field"
+    safe #false
+    level-min 55
+    level-max 56
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Head Weir"
+}
+
+// The beech wood on the chalk hill in the west, under the slot where the terrace water of the floor above comes through the roof as a rope of fine rain. The wood is dark with it and smells of stewed tea, and at its foot four springs break where the chalk meets the clay, each feeding a stepped run of gravel beds of cress walled on the stream side against the voles.
+location "The Hanger" {
+    kind "field"
+    safe #false
+    level-min 55
+    level-max 56
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Hanger"
+}
+
+// The top loft of the Great Mill, where the shaft of three scarfed and banded elm trunks comes up through the floor and ends in a crank-head standing in a lead-lined trough that the roof's seep keeps full. The planks round the shaft hole are gapped by the years of the mill's shake, the beams overhead are grey with wasp paper, and the stair to the floor above leaves the loft behind the crank.
+location "The Crank Loft" {
+    kind "boss"
+    safe #false
+    level-min 56
+    level-max 56
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-48-route-0" {
+    from "Greenmeads"
+    to "The Sack Road"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-48-route-1" {
+    from "Blackfalls"
+    to "Greenmeads"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-48-route-2" {
+    from "Greenmeads"
+    to "The Head Weir"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-48-route-3" {
+    from "Lindarth"
+    to "The Sack Road"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-48-route-4" {
+    from "Blackfalls"
+    to "The Sack Road"
+    minutes 55
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-48-route-5" {
+    from "Blackfalls"
+    to "The Last Weir"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-48-route-6" {
+    from "Lindarth"
+    to "The Head Weir"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-48-route-7" {
+    from "The Hanger"
+    to "The Head Weir"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-48-labyrinth-door" {
+    from "The Head Weir"
+    to "The Pit"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-48-route-8" {
+    from "Cressbeds"
+    to "The Hanger"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "Greenmeads" {
+    group "Leat Mink" count=1 weight=16
+    group "Leat Mink" count=2 weight=8
+    group "Water Vole" count=2 weight=20
+    group "Water Vole" count=3 weight=10
+    group "Chalk Crayfish" count=2 weight=12
+    group "Chalk Crayfish" count=3 weight=8
+    group "Chalk Crayfish" count=4 weight=4
+    group "Weed Cutter" count=1 weight=20
+}
+
+encounter-table "The Sack Road" {
+    group "Mill Ferret" count=1 weight=20
+    group "Mill Ferret" count=2 weight=10
+    group "Mill Wasp" count=1 weight=16
+    group "Mill Wasp" count=2 weight=8
+    group "Leat Mink" count=1 weight=13
+    group "Leat Mink" count=2 weight=6
+    group "Water Vole" count=2 weight=16
+    group "Water Vole" count=3 weight=8
+}
+
+encounter-table "Blackfalls" {
+    group "Mill Ferret" count=1 weight=20
+    group "Mill Ferret" count=2 weight=10
+    group "Mill Wasp" count=1 weight=20
+    group "Mill Wasp" count=2 weight=10
+    group "Stone Otter" count=1 weight=26
+    group "Stone Otter" count=2 weight=13
+}
+
+encounter-table "The Last Weir" {
+    group "Stone Otter" count=1 weight=16
+    group "Stone Otter" count=2 weight=8
+    group "Rod Fencer" count=1 weight=16
+    group "Rod Fencer" count=2 weight=8
+    group "Weed Cutter" count=1 weight=20
+    group "Great Mayfly" count=2 weight=15
+    group "Great Mayfly" count=3 weight=10
+    group "Great Mayfly" count=4 weight=5
+}
+
+encounter-table "The Head Weir" {
+    group "Rod Fencer" count=1 weight=20
+    group "Rod Fencer" count=2 weight=10
+    group "Weed Cutter" count=1 weight=13
+    group "Weed Cutter" count=2 weight=6
+    group "Signal Crayfish" count=1 weight=13
+    group "Signal Crayfish" count=2 weight=6
+    group "Great Mayfly" count=2 weight=15
+    group "Great Mayfly" count=3 weight=10
+    group "Great Mayfly" count=4 weight=5
+}
+
+encounter-table "The Hanger" {
+    group "Chalk Crayfish" count=2 weight=15
+    group "Chalk Crayfish" count=3 weight=10
+    group "Chalk Crayfish" count=4 weight=5
+    group "Signal Crayfish" count=1 weight=16
+    group "Signal Crayfish" count=2 weight=8
+    group "Water Vole" count=2 weight=16
+    group "Water Vole" count=3 weight=8
+    group "Rod Fencer" count=1 weight=20
+}
+

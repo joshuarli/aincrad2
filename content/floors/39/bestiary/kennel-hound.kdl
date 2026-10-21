@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Kennel Hound. A heavy hound of the park's old kennels, kept once to run the deer and loose since the kennels were left, some with an iron collar rusted into the neck. It bays before it runs, and every bay is answered from further off.
+
+world {
+    monster "Kennel Hound" {
+        level 45
+        col-min 73400
+        col-max 75100
+        drop "Hound Pelt" chance=600 quantity=1
+        drop "Hound Fang" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "kennel-hound-bay-from-the-kennel-yard"
+    cue "kennel-hound-bay-answered-nearer"
+    cue "kennel-hound-shoulders-dropping-over-a-mate"
+
+    // A long bay that every hound in hearing answers, each from a little nearer, until the party knows it has been counted.
+    ability "kennel-hound-counting-bay" tags="melee skill pointed natural" {
+        intent "control" "single"
+        phases startup=18 resolve=1 recovery=30
+        cost stamina=6
+        selector "enemy"
+        effect "apply-status" "shaken" ticks=84
+        telegraph at=0 cue="kennel-hound-bay-from-the-kennel-yard" specificity=1
+        telegraph at=10 cue="kennel-hound-bay-answered-nearer" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The next hound in the file steps over the one that is hurt and takes the throat or the arm of the fighter it was on.
+    ability "kennel-hound-stepped-over-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=40
+            }
+        }
+        telegraph at=0 cue="kennel-hound-shoulders-dropping-over-a-mate" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "kennel-hound-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "kennel-hound-counting-bay"
+        grants "kennel-hound-stepped-over-bite"
+    }
+
+    equipment "kennel-hound-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // It does not run first, it bays: one bay from the kennel yard, and the next, nearer, on the left. A party that has been bayed at has been counted, so do not fight where the answers are still coming. The hounds come down a ride in a file of up to four, each going for the fighter lowest on his feet, and the bay shakes whoever it is thrown at; a collar of iron rusted into the neck comes off with a blow to the head, but the same blow takes away the bite.
+    species "kennel-hound" body="quadruped" doctrine="harry" bulk=700 tags="beast quadruped packhunter" mirrors-monster="Kennel Hound" {
+        attribute "might" 15
+        attribute "agility" 14
+        attribute "endurance" 13
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "kennel-hound-jaws"
+        natural "kennel-hound-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "kennel-hound-bay-from-the-kennel-yard" "one bay from far off at the kennel yard"
+    term "cue" "kennel-hound-bay-answered-nearer" "the next bay answering nearer, on the left"
+    term "cue" "kennel-hound-shoulders-dropping-over-a-mate" "the shoulders dropping as it steps over a hurt mate"
+    term "ability" "kennel-hound-counting-bay" "counting bay"
+    term "ability" "kennel-hound-stepped-over-bite" "stepped-over bite"
+    term "equipment" "kennel-hound-jaws" "jaws"
+    term "species" "kennel-hound" "kennel hound" plural="kennel hounds"
+}

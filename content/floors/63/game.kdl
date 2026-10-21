@@ -1,0 +1,18 @@
+pack "world"
+
+game "Roof Pigeon" {
+    location "The Ropewalk"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 220
+}
+
+game "Pan Teal" {
+    location "The Reed Flats"
+    meat "Game Bird"
+    stock 8
+    regrow 2
+    wariness 260
+    season "winter"
+}

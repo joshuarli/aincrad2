@@ -1,0 +1,123 @@
+pack "world"
+
+trap "peat-gully-slump" {
+    location "The Tussock Bank"
+    kind "pit"
+    difficulty 450
+    describe "A gully between two pedestals, knee-deep in peat water, where a dead pedestal has slumped into it and left a hole under a skin of floating grass-blade. A boot put down on the skin goes through to the hip, and the peat sucks at it."
+}
+
+trap "blown-blade-net" {
+    location "The Tussock Bank"
+    kind "snare"
+    difficulty 500
+    describe "The long blades of a pedestal's fountain, blown across a gully by a gale and knotted there into a net at ankle height, dry and grey on the top and wet underneath. It looks like a drift of dead blade, and a foot put through it is held."
+}
+
+trap "weed-slick-shelf" {
+    location "The Leopard Pool"
+    kind "pit"
+    difficulty 550
+    describe "A shelf of the rock above the Pool that the Lift has been over, furred with brown weed to the lip. A boot set on the weed slides to the edge, and below the edge is the deep brown water behind the Sill."
+}
+
+trap "wrack-hollow-pit" {
+    location "The Surge Cave"
+    kind "pit"
+    difficulty 650
+    describe "A hollow in the floor of the hall that the Lift has filled with wrack, heaped level with the rest of the floor and black and wet. It gives under a boot like the floor of a bog, and the hollow under it is a man's height."
+}
+
+trap "low-hung-root-snare" {
+    location "The Hanging Gallery"
+    kind "snare"
+    difficulty 700
+    describe "A bay of the gallery where the roots of the tussock hang lower than in the others, to the height of a man's face, fine and wet and strong as hair. A head put through them is wound in, and the more it turns the tighter they pull."
+}
+
+trap "false-flight-tread" {
+    location "The Dry Flight"
+    kind "pit"
+    difficulty 750
+    describe "A tread of the false flight beside the true one, bare of the grey balls that lie in the corners of the true treads, whose riser has fallen away behind it. The flight beyond ends in a wall, and the tread gives under the first foot that trusts it."
+}
+
+hidden-room "bone-gully-oldest-heap" {
+    location "The Tussock Bank"
+    difficulty 1250
+    describe "A cleft in the flank of the Bluff behind the Wet Wall, where the old bulls go to die and have gone since before the hamlet. The heaps of bone are dry and white, and the oldest have tussock growing on them. The air is still and the roar of the sand does not come in."
+    quiet
+}
+
+hidden-room "warm-tarn-ring" {
+    location "The Tussock Bank"
+    difficulty 1300
+    describe "A black pool in the deepest wallow hollow that never freezes, with a skin of steam on it at dawn, ringed with Wallow Cabbage too dense for a goose to cross. The peat round it is warm to the hand and the cold of the hollow does not lie on it."
+    rest
+}
+
+chance-at "The Tussock Bank" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Leopard Pool" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Surge Cave" {
+    happens "met-in-the-dark" odds=50
+    happens "spring" odds=40
+}
+
+chance-at "The Hanging Gallery" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Dry Flight" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+    happens "wounded-stranger" odds=20
+}
+
+chest "tussock-bank-pedestal-cache" {
+    location "The Tussock Bank"
+    describe "A pouch of sealskin worked with oil until it sheds the wet, pushed up under the dead leaf-bases of a pedestal the height of two men's reach, tied with a cord of plaited hair and weighted with a flat stone from the shingle so that the rain does not move it."
+    searching-min 820
+    book "Tooth and Hide"
+    col 55100
+}
+
+chest "leopard-pool-skin-box" {
+    location "The Leopard Pool"
+    describe "A box of dried kelp stem lashed under a ledge of the penguins' slope, out of the reach of the skuas, with a lid pegged down by a peg of bone, left by a sealer who climbed there to hide it and did not climb down."
+    searching-min 700
+    book "Barb and Tooth"
+    col 28800
+}
+
+chest "surge-cave-dry-gully-box" {
+    location "The Surge Cave"
+    describe "At the head of the one gully where the wrack on the floor is dry and crisp, wedged in a crack of the roof where the Lift cannot reach, a small box of dried stem bound with a cord and kept as dry as the gully."
+    searching-min 900
+    key "Dry Gully Wrack Cord"
+    col 81200
+}
+
+chest "hanging-gallery-leaning-bay-box" {
+    location "The Hanging Gallery"
+    describe "In the one bay of the gallery where every root leans toward the stair, a box of grey wood let into the wall between two roots, so that the roots lean over its lid and hold it shut."
+    searching-min 1000
+    key "Leaning Root Hank"
+    col 104000
+}
+
+chest "dry-flight-true-flight-box" {
+    location "The Dry Flight"
+    describe "In the corner of a tread of the true flight, under the grey ball that lies in it, a box of pale stone with a lid lipped by a groove, swept clean of the dust that lies on the rest of the flight."
+    searching-min 1100
+    key "Tread Lichen Ball"
+    col 126800
+}

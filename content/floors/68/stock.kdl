@@ -1,0 +1,28 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 68 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "hollow-apothecary" {
+    stock "Asphodel Paste Dressing" price=68000
+    stock "Laurel Poultice" price=74000
+    stock "Gut Whey" price=82000
+    stock "Oregano Steep" price=92000
+    stock "Charcoal Clamp Smoke Jar" price=71000
+    stock "Bell-Pit Fire Flask" price=98000
+}
+
+shelf "hollow-armorer" {
+    stock "Three-Layer Hide Bracers" price=600000
+    stock "Painted Hide Gaiters" price=630000
+}
+
+shelf "hollow-smith" {
+    stock "Iron-Shod Crook" price=177000
+    stock "Goatherd's Javelin" price=183000
+    stock "Harness-Iron Billhook" price=189000
+    stock "Bell-Founder's Mallet" price=195000
+    stock "Dresser's Mask Knife" price=201000
+    stock "Salvager's Cutting Axe" price=207000
+}
+

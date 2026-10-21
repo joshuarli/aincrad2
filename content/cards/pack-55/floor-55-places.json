@@ -1,0 +1,694 @@
+{
+  "part": "floor-55-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "pump-level",
+      "name": "Pump Level",
+      "floor": 55,
+      "labyrinth": "pump-level",
+      "order": 1,
+      "level_min": 64,
+      "level_max": 65,
+      "stair_difficulty": 540,
+      "barred_by": "old-vug",
+      "describe": "The lowest drift of the old mine, where the springs of the floor above break out through the roof and the old pumpmen laid iron gratings over knee-deep warm water. The steam off it is the colour of milk, the Rust Lice work at the iron of the gratings, and many of the drifts are blind.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "rust-louse",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "geode-hermit",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "seam-chewer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "the-pump-level-float-box"
+      ],
+      "holds": "The way on is the drift where the water is warm and runs toward you; in every dead drift it stands still and cold."
+    },
+    {
+      "card": "level",
+      "id": "old-stopes",
+      "name": "Old Stopes",
+      "floor": 55,
+      "labyrinth": "pump-level",
+      "order": 2,
+      "level_min": 64,
+      "level_max": 65,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "The worked-out chambers above the drift, a stair of ladders and landings through rooms that were once ore, with the hermits and anglers in the vugs of the walls and the Vug Bear after them. At every junction the old shift-masters cut a mark in the rock.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "geode-hermit",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "spar-angler",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "vug-bear",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "the-old-stopes-assay-box"
+      ],
+      "holds": "The way on is marked with a crossed hammer and pick, square-cut, on the way to the cage, and a single bar on the way to dead ground; the Vug Bear has scored ragged bars across the true marks in the lower stopes, so read the square cut and not the new."
+    },
+    {
+      "card": "level",
+      "id": "upper-vein",
+      "name": "Upper Vein",
+      "floor": 55,
+      "labyrinth": "pump-level",
+      "order": 3,
+      "level_min": 64,
+      "level_max": 65,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "The last level of the mine, the Lode worked up toward the summit, with crystal standing in the walls in clusters and a draught coming down from the Vein Mouth. On the stair at the top the treads are slabs of dark basalt with a green felt of moss in the joints, and the air is warm and wet.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "spar-wyvern",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "geode-hermit",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "rust-louse",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "vug-bear",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "the-upper-vein-grit-cache"
+      ],
+      "holds": "The way on is the gallery floored with white grit that crunches underfoot, since the dragon goes in and out by it; the false galleries are swept clean by the damp."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-foot",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The Foot is gravel that moves under a crust of wind-packed snow which holds a walker for three steps in four, with no cover on it but the willow and the Horn Posts; whatever stoops from above has the whole party in sight."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "tip-ground",
+      "ground": [
+        "loose-footing",
+        "heights"
+      ],
+      "note": "The tips are crushed granite that gives under a boot, and a kicked stone comes down the slope; the crest gives its holder the slope and leaves the party below none, and the rock cuts of the rails have no side to step to."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "whelp-ledges",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "note": "Each shelf of the face is two carts wide with a fall on one side and granite on the other, and a fighter driven back off its edge lands on the shelf below or in the scree among the hounds."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "black-measures",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "note": "The adits of the Measures are low arches of rubble held by iron straps, with a wet scree below each and the damp of the coal lying in the roof of the galleries; a fighter in the portal has the lintel above his head and no room to swing."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "lode-cuttings",
+      "ground": [
+        "overlooked",
+        "loose-footing"
+      ],
+      "note": "The white walls of the cuttings throw the light about, and the floor of each pit is quartz gravel that rolls underfoot; the vugs in the wall are the places a mouth can be, and the Snowfield above looks down on the whole of the pit."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 55,
+      "of": [
+        {
+          "creature": "spar-wyvern",
+          "kinds": [
+            "dragon"
+          ]
+        },
+        {
+          "creature": "ledge-whelp",
+          "kinds": [
+            "lizard"
+          ]
+        },
+        {
+          "creature": "geode-hermit",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "seam-chewer",
+          "kinds": [
+            "grub"
+          ]
+        },
+        {
+          "creature": "rust-louse",
+          "kinds": [
+            "crawler"
+          ]
+        },
+        {
+          "creature": "adit-bear",
+          "kinds": [
+            "quadruped"
+          ]
+        },
+        {
+          "creature": "snow-bear",
+          "kinds": [
+            "quadruped"
+          ]
+        },
+        {
+          "creature": "vug-bear",
+          "kinds": [
+            "quadruped"
+          ]
+        },
+        {
+          "creature": "spoil-wolf",
+          "kinds": [
+            "quadruped"
+          ]
+        },
+        {
+          "creature": "rail-hound",
+          "kinds": [
+            "quadruped"
+          ]
+        },
+        {
+          "creature": "spar-angler",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "old-vug",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "the-dragon",
+          "kinds": [
+            "dragon"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "coal-tar-dressing",
+      "name": "Coal-Tar Dressing",
+      "floor": 55,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A dressing of lint spread with the tar that comes off the coke ovens, black and sticky, which the surgeon's house sells by the strip and the carters bind over a cut from a coupling. It closes a cut and stops its bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 38000,
+      "sold_by": [
+        "granzam-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "hot-rowan-jelly",
+      "name": "Hot Rowan Jelly",
+      "floor": 55,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Rowan berries boiled down with a little game fat into a thick red jelly, thinned in hot water and drunk from a tin cup by miners coming off a cold shift. It mends slowly over a long spell and leaves poison and open cuts to other remedies.",
+      "heals": 4030,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 52000,
+      "sold_by": [
+        "granzam-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 430,
+        "minutes": 60,
+        "makes_qty": 3,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 3
+          }
+        ],
+        "fuel": [],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "coal-ash-antidote",
+      "name": "Coal-Ash Antidote",
+      "floor": 55,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "A cup of water stirred with sifted ash from a coal stove and a pinch of salt, given to a child or a carter who has eaten the red berry of the seeps for the cranberry or the blistering leaf for the sorrel. It draws a poison out of the blood and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 800,
+      "price": 64000,
+      "sold_by": [
+        "granzam-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "salt",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 4
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "snow-glare-wash",
+      "name": "Snow-Glare Wash",
+      "floor": 55,
+      "rarity": "uncommon",
+      "kind": "tonic",
+      "describe": "Cold water from the Melt Cut with a spoon of salt and a rag soaked in it, laid over eyes the lining of a geode or the snow of the Foot has burned white. It clears the white blot and steadies the feet for the length of a long walk.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "dazed",
+      "gives": "braced",
+      "lasts_ticks": 600,
+      "price": 71000,
+      "sold_by": [
+        "granzam-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 620,
+        "minutes": 35,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "cart-rope-net",
+      "name": "Cart Rope Net",
+      "floor": 55,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A net knotted of the tarred rope the carters lash their loads with, weighted at the edges with clinker from the spoil and folded into a throw. It wraps the legs of whatever it is thrown on and holds them.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 41000,
+      "sold_by": [
+        "granzam-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 430,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "coke-smoke-pot",
+      "name": "Coke Smoke Pot",
+      "floor": 55,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A clay pot packed with coke breeze and wet slag-wool, stopped with a plug of clay, of the kind the surgeon's house burns under a sickroom window. Thrown, it breaks and smoulders, and its grey smoke blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 58000,
+      "sold_by": [
+        "granzam-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "granzam-furnace-tier-bunk-room",
+      "name": "Furnace Tier Bunk Room",
+      "floor": 55,
+      "zone": "granzam",
+      "rung": "let-room",
+      "rent_weekly": 132000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "Two bunks along the warm wall of a house at the Weir end of the Furnace Tier, behind the stack of the second furnace, with a stove of coal in the corner and a slit that looks down the Race to the Tail Weir.",
+      "drawback": "The Bellows Wheels beat the wall at the same pace all night, and the lodger sleeps by their count or does not."
+    },
+    {
+      "card": "dwelling",
+      "id": "granzam-glass-tier-frame-room",
+      "name": "Glass Tier Frame Room",
+      "floor": 55,
+      "zone": "granzam",
+      "rung": "let-room",
+      "rent_weekly": 141000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room at the back of a long glass-roofed house of the Frames, with a bed under the green of the beds of cress and turnip and a pipe of Race water running warm along the floor.",
+      "drawback": "The glass roof goes from white to black in a minute in the afternoon, and the lodger wakes in the dark at noon."
+    },
+    {
+      "card": "dwelling",
+      "id": "granzam-assay-row-back-room",
+      "name": "Assay Row Back Room",
+      "floor": 55,
+      "zone": "granzam",
+      "rung": "let-room",
+      "rent_weekly": 168000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A back room on the High Tier behind the stalls of the Assay, with three beds in a row, a bench under the window for weighing and a stove that is kept in all the year.",
+      "drawback": "Every cart of ore that is weighed in the yard below is weighed with a clank that carries up the wall."
+    },
+    {
+      "card": "dwelling",
+      "id": "granzam-drying-rack-room",
+      "name": "Drying Rack Room",
+      "floor": 55,
+      "zone": "granzam",
+      "rung": "let-room",
+      "rent_weekly": 186000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A long room over a changing-house on the High Tier with a rack of poles under the roof for wet clothes, three beds along the chimney wall and a bench for mending harness.",
+      "drawback": "The wet wool of a whole shift hangs from the poles at the changing of every shift, and the room smells of it."
+    },
+    {
+      "card": "dwelling",
+      "id": "granzam-rail-carters-house",
+      "name": "Rail Carters' House",
+      "floor": 55,
+      "zone": "granzam",
+      "rung": "lease",
+      "rent_weekly": 855000,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A tall granite house at the head of the rails with a coal range in its kitchen, a cellar cut back into the rock of the shelf for the cheese and the stockfish, and a long bench in the yard where the carts are lashed and the louse nails are hung.",
+      "drawback": "The ore carts run under the front window all night, and the house keeps the shift's hours whether it will or no."
+    },
+    {
+      "card": "dwelling",
+      "id": "granzam-glasshouse-lane-house",
+      "name": "Glasshouse Lane House",
+      "floor": 55,
+      "zone": "granzam",
+      "rung": "lease",
+      "rent_weekly": 1020000,
+      "price": null,
+      "beds": 5,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house of dark slate on the Glass Tier beside the cooler drops of the Race, with a kitchen on a coal range, a bench by the door where cullet is picked over, and a window on the Frames that glows green in the evenings.",
+      "drawback": "The glasshouses next door pour at all hours, and the wall of the bedroom is hot to the hand."
+    },
+    {
+      "card": "dwelling",
+      "id": "shaftfoot-portal-slab-room",
+      "name": "Portal Slab Room",
+      "floor": 55,
+      "zone": "shaftfoot",
+      "rung": "let-room",
+      "rent_weekly": 124000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room in a low house of slab dug into the slope above the three Portals, with two bunks, a plank shutter that bars from inside and a coal stove that the household keeps in all night.",
+      "drawback": "The Incline's rope runs past the wall, and the room hears every cart that goes down."
+    },
+    {
+      "card": "dwelling",
+      "id": "shaftfoot-spoil-edge-room",
+      "name": "Spoil Edge Room",
+      "floor": 55,
+      "zone": "shaftfoot",
+      "rung": "let-room",
+      "rent_weekly": 135000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A back room of a slab house at the edge of the spoil, with a window on the scree and a stove, let to a man who wants a bed within a call of the Lamp Hall.",
+      "drawback": "The bears come to the midden on the spit of scree to the north, and the room hears them dig."
+    },
+    {
+      "card": "dwelling",
+      "id": "shaftfoot-check-board-room",
+      "name": "Check Board Room",
+      "floor": 55,
+      "zone": "shaftfoot",
+      "rung": "let-room",
+      "rent_weekly": 154000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room against the wall of the Lamp Hall with three beds, a bench for trimming lamps and a slit that looks onto the board where the brass checks are hung, so that the lodger sees at a glance who is below.",
+      "drawback": "The board is checked at the end of every shift, and the room is woken when a check is not returned."
+    },
+    {
+      "card": "dwelling",
+      "id": "shaftfoot-stove-wall-room",
+      "name": "Stove Wall Room",
+      "floor": 55,
+      "zone": "shaftfoot",
+      "rung": "let-room",
+      "rent_weekly": 171000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A long room built against the back of the Drying House stove with three beds laid along the warm wall and a bench by the door for boots.",
+      "drawback": "The stove is fed at both ends and the wall is hot to the touch, so that the nearest bed is the dearest and the farthest is cold."
+    },
+    {
+      "card": "dwelling",
+      "id": "shaftfoot-incline-hands-house",
+      "name": "Incline Hands' House",
+      "floor": 55,
+      "zone": "shaftfoot",
+      "rung": "lease",
+      "rent_weekly": 790000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A big slab house dug deep into the slope below the Incline, with a kitchen on a coal range, a cellar in the scree behind it and a bench at the door where the lamps of the household are cleaned, built for the hands of one shift of the main shaft to live in together.",
+      "drawback": "The household keeps the hours of the shaft, and the whole house is up at the changing of every shift."
+    },
+    {
+      "card": "dwelling",
+      "id": "shaftfoot-portal-row-house",
+      "name": "Portal Row House",
+      "floor": 55,
+      "zone": "shaftfoot",
+      "rung": "lease",
+      "rent_weekly": 940000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house on the row of slab houses that lead down to the Portals, with a coal stove in the kitchen and a bench under the eaves, and a bear-door of plank on its front.",
+      "drawback": "The Black Adit lets out a cold breath through the wall in the damp, and the kitchen is the only warm room."
+    }
+  ]
+}

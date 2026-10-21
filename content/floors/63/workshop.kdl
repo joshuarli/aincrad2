@@ -1,0 +1,943 @@
+world {
+    material "Gaffer Cullet" {
+        stock "bone"
+        worth 96
+    }
+
+    material "Lantern Glass Chip" {
+        stock "bone"
+        worth 98
+    }
+
+    material "Chainhand Leather Strip" {
+        stock "hide"
+        worth 100
+    }
+
+    material "Bead Diver Net Cord" {
+        stock "fibre"
+        worth 102
+    }
+
+    material "Wrack Crab Dried Wrack" {
+        stock "fibre"
+        worth 104
+    }
+
+    material "Bridge Turtle Hide" {
+        stock "hide"
+        worth 106
+    }
+
+    material "Ropewalk Rat Pelt" {
+        stock "hide"
+        worth 108
+    }
+
+    material "Doorway Snake Skin" {
+        stock "hide"
+        worth 110
+    }
+
+    material "Stair Hedge Box Sprig" {
+        stock "wood"
+        worth 112
+    }
+
+    material "Clipping Spider Silk" {
+        stock "fibre"
+        worth 114
+    }
+
+    material "Gaffer Red Core" {
+        stock "bone"
+        worth 170
+    }
+
+    material "Lantern Frame Ring" {
+        stock "metal"
+        worth 186
+    }
+
+    material "Chainhand Chain Link" {
+        stock "metal"
+        worth 202
+    }
+
+    material "Bead Diver Seed Beads" {
+        stock "bone"
+        worth 218
+    }
+
+    material "Wrack Crab Claw" {
+        stock "bone"
+        worth 234
+    }
+
+    material "Bridge Turtle Scute Plate" {
+        stock "bone"
+        worth 250
+    }
+
+    material "Doorway Snake Fang" {
+        stock "bone"
+        worth 266
+    }
+
+    material "Clipping Spider Fang" {
+        stock "bone"
+        worth 282
+    }
+
+    item "Pile Alder Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bone Gutting Spike" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Beaded Cord Sling" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "sling"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pile Driver's Maul" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hooked Gutter Pole" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Oiled Sailcloth Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Eel-Skin Hood" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Sailcloth Mitts" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bead-Studded Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "shape-boathook-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Alder and Gutter Box"
+    }
+
+    recipe "fit-boathook-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Iron at the Boathook"
+    }
+
+    recipe "make-pile-alder-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Pile Alder Pole" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Alder and Gutter Box"
+    }
+
+    recipe "make-bone-gutting-spike" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Bone Gutting Spike" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Alder and Gutter Box"
+    }
+
+    recipe "make-beaded-cord-sling" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Beaded Cord Sling" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 614
+        fuel "hide" 214
+        part "fittings" 1
+        in-book "Sailcloth and Bead"
+    }
+
+    recipe "make-pile-driver-s-maul" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Pile Driver's Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Iron at the Boathook"
+    }
+
+    recipe "make-hooked-gutter-pole" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Hooked Gutter Pole" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Iron at the Boathook"
+    }
+
+    recipe "make-oiled-sailcloth-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Oiled Sailcloth Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 740
+        fuel "hide" 120
+        part "fittings" 1
+        in-book "Sailcloth and Bead"
+    }
+
+    recipe "make-eel-skin-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Eel-Skin Hood" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Sailcloth and Bead"
+    }
+
+    recipe "make-sailcloth-mitts" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Sailcloth Mitts" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Sailcloth and Bead"
+    }
+
+    recipe "make-bead-studded-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Bead-Studded Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Sailcloth and Bead"
+    }
+
+    item "Plank-Top Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Plank-Top Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-plank-top-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Plank-Top Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Alder and Gutter Box"
+    }
+
+    item "Eel-Oil Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Eel-Oil Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-eel-oil-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Eel-Oil Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Iron at the Boathook"
+    }
+
+    item "Pot and Line Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Pot and Line Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-pot-and-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Pot and Line Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Alder and Gutter Box"
+    }
+
+    item "Lead Seal Weight" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Examiner's Stamp Die" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Ropewalk Tally Cord" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tallyscale Scale-Strip" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Gilt Dowager's Gill-Raker" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Roof Serpent's Shed Skin" {
+        from how="boss-part" id="Roof Serpent"
+        harvest part="tail" state="broken"
+        chance 1000
+    }
+
+    key "Chain-Master's Anchor Link" {
+        from how="boss-part" id="Chain-Master"
+        harvest part="right-arm" state="broken"
+        chance 1000
+    }
+
+    key "Glass Gaffer's Pipe" {
+        from how="drop" id="Glass Gaffer"
+        harvest part="right-arm" state="broken"
+        chance 300
+    }
+
+    key "Harbour Lantern's Pane" {
+        from how="drop" id="Harbour Lantern"
+        harvest part="torso" state="broken"
+        chance 300
+    }
+
+    key "Chainhand's Link" {
+        from how="drop" id="Chainhand"
+        harvest part="right-arm" state="broken"
+        chance 300
+    }
+
+    key "Bead Diver's Net" {
+        from how="drop" id="Bead Diver"
+        harvest part="left-arm" state="broken"
+        chance 300
+    }
+
+    key "Wrack Crab's Splinters" {
+        from how="drop" id="Wrack Crab"
+        harvest part="shell" state="broken"
+        chance 300
+    }
+
+    key "Bridge Turtle's Scute" {
+        from how="drop" id="Bridge Turtle"
+        harvest part="shell" state="broken"
+        chance 300
+    }
+
+    key "Tallyscale Scale-Strip" {
+        from how="fish" id="The Pans"
+        chance 1000
+    }
+
+    key "Gilt Dowager's Gill-Raker" {
+        from how="fish" id="The Conservator's Fall"
+        chance 1000
+    }
+
+    key "Lead Seal Weight" {
+        from how="chest" id="tidewaiters-gallery-lead-seal-box"
+        chance 1000
+    }
+
+    key "Examiner's Stamp Die" {
+        from how="chest" id="bond-loft-stamp-die-box"
+        chance 1000
+    }
+
+    key "Ropewalk Tally Cord" {
+        from how="quest" id="rope-ends-for-the-laying-shed"
+        chance 1000
+    }
+
+    item "Pontil Staff" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pontil-staff" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Pontil Staff" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Glass Gaffer's Pipe" 1
+        in-book "Under the Pipe"
+    }
+
+    item "Harbour Pane Lamp" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Harbour Pane Lamp" {
+        kind "lamp"
+        comfort 3
+    }
+
+    recipe "make-harbour-pane-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Harbour Pane Lamp" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Harbour Lantern's Pane" 1
+        in-book "Under the Pipe"
+    }
+
+    item "Mooring-Link Flail" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "flail"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 364
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-mooring-link-flail" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Mooring-Link Flail" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Chainhand's Link" 1
+        in-book "Under the Pipe"
+    }
+
+    item "Net-Cast Sling" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "sling"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-net-cast-sling" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Net-Cast Sling" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 919
+        fuel "hide" 215
+        part "fittings" 1
+        key "Bead Diver's Net" 1
+        in-book "Splinter and Scute"
+    }
+
+    item "Glass-Splinter Gauntlets" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-glass-splinter-gauntlets" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Glass-Splinter Gauntlets" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Wrack Crab's Splinters" 1
+        in-book "Splinter and Scute"
+    }
+
+    item "Scute Greaves" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "legs"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-scute-greaves" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Scute Greaves" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Bridge Turtle's Scute" 1
+        in-book "Splinter and Scute"
+    }
+
+    item "Shed-Skin Coat" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-shed-skin-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Shed-Skin Coat" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Roof Serpent's Shed Skin" 1
+        in-book "Splinter and Scute"
+    }
+
+    item "Weighted Pan Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Weighted Pan Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Tallyscale"
+        opens "The Gilt Dowager"
+    }
+
+    recipe "make-weighted-pan-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Weighted Pan Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Lead Seal Weight" 1
+        in-book "The Weighted Rod"
+    }
+
+    item "Stamped Standard Board" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Stamped Standard Board" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-stamped-standard-board" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Stamped Standard Board" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Examiner's Stamp Die" 1
+        in-book "The Weighted Rod"
+    }
+
+    item "Cord Tally Rack" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Cord Tally Rack" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-cord-tally-rack" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Cord Tally Rack" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Ropewalk Tally Cord" 1
+        in-book "The Weighted Rod"
+    }
+
+    item "Gilt Scale Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Gilt Scale Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-gilt-scale-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Gilt Scale Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Gilt Dowager's Gill-Raker" 1
+        ingredient "Eel Fat" 2
+        ingredient-of "greens" 3
+        in-book "Wort Ash and Eel Oil"
+    }
+
+    item "Tallied Anchor-Harpoon" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "harpoon"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tallied-anchor-harpoon" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Tallied Anchor-Harpoon" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "Chain-Master's Anchor Link" 1
+        key "Tallyscale Scale-Strip" 1
+        in-book "The Last Link"
+    }
+}
+
+battle {
+    equipment "pile-alder-pole" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Pile Alder Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "bone-gutting-spike" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Bone Gutting Spike" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "beaded-cord-sling" slot="main-hand" integrity=372 encumbrance=2 tags="able-to-parry" mirrors-item="Beaded Cord Sling" {
+        weapon family="sling" power=31 channel="blunt" penetration=110 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "pile-driver-s-maul" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Pile Driver's Maul" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "hooked-gutter-pole" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Hooked Gutter Pole" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "oiled-sailcloth-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Oiled Sailcloth Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "eel-skin-hood" slot="head" integrity=380 encumbrance=3 mirrors-item="Eel-Skin Hood" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "sailcloth-mitts" slot="arms" integrity=410 encumbrance=4 mirrors-item="Sailcloth Mitts" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "bead-studded-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Bead-Studded Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+    equipment "pontil-staff" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Pontil Staff" {
+        weapon family="staff" power=34 channel="blunt" penetration=90 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "mooring-link-flail" slot="main-hand" integrity=364 encumbrance=7 tags="able-to-parry" mirrors-item="Mooring-Link Flail" {
+        weapon family="flail" power=36 channel="blunt" penetration=180 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "net-cast-sling" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Net-Cast Sling" {
+        weapon family="sling" power=34 channel="blunt" penetration=150 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "glass-splinter-gauntlets" slot="arms" integrity=420 encumbrance=5 mirrors-item="Glass-Splinter Gauntlets" {
+        armor layer=2 {
+            covers "arm" 840
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+    equipment "scute-greaves" slot="legs" integrity=420 encumbrance=6 mirrors-item="Scute Greaves" {
+        armor layer=2 {
+            covers "leg" 840
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+    equipment "shed-skin-coat" slot="torso" integrity=440 encumbrance=8 mirrors-item="Shed-Skin Coat" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+    equipment "tallied-anchor-harpoon" slot="main-hand" integrity=380 encumbrance=8 tags="able-to-parry" mirrors-item="Tallied Anchor-Harpoon" {
+        weapon family="harpoon" power=37 channel="pierce" penetration=230 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+}
+
+text {
+    term "equipment" "pile-alder-pole" "Pile Alder Pole"
+    term "equipment" "bone-gutting-spike" "Bone Gutting Spike"
+    term "equipment" "beaded-cord-sling" "Beaded Cord Sling"
+    term "equipment" "pile-driver-s-maul" "Pile Driver's Maul"
+    term "equipment" "hooked-gutter-pole" "Hooked Gutter Pole"
+    term "equipment" "oiled-sailcloth-jerkin" "Oiled Sailcloth Jerkin"
+    term "equipment" "eel-skin-hood" "Eel-Skin Hood"
+    term "equipment" "sailcloth-mitts" "Sailcloth Mitts"
+    term "equipment" "bead-studded-cap" "Bead-Studded Cap"
+    term "equipment" "pontil-staff" "Pontil Staff"
+    term "equipment" "mooring-link-flail" "Mooring-Link Flail"
+    term "equipment" "net-cast-sling" "Net-Cast Sling"
+    term "equipment" "glass-splinter-gauntlets" "Glass-Splinter Gauntlets"
+    term "equipment" "scute-greaves" "Scute Greaves"
+    term "equipment" "shed-skin-coat" "Shed-Skin Coat"
+    term "equipment" "tallied-anchor-harpoon" "Tallied Anchor-Harpoon"
+}

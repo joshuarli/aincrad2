@@ -31,6 +31,12 @@ pub struct Imported {
     pub removes: Vec<String>,
 }
 
+/// The tag a move carries for what kind of move it is, which is what a doctrine's `tag:` rules ask for.
+pub(crate) fn place(card: &MoveCard, kind: &WeaponTypeCard) -> &'static str {
+    if card.kind == MoveKind::Basic && card.id != kind.basic_move && card.aimable { return "aimed"; }
+    match card.kind { MoveKind::Basic => "basic", MoveKind::Skill | MoveKind::Ultimate => "skill", MoveKind::Heavy => "heavy", MoveKind::Area => "area", MoveKind::Defensive => "counter", MoveKind::Mobility => "movement", MoveKind::Utility => "utility" }
+}
+
 /// Names the engine already has that cards do not list by kind.
 pub struct Engine {
     pub slots: Vec<String>,
@@ -68,6 +74,9 @@ fn harm(channel: Channel) -> &'static str {
     match channel { Channel::Slash => "edged", Channel::Pierce => "pointed", Channel::Blunt => "blunt", Channel::Fire => "fire" }
 }
 
+/// What an ultimate costs in momentum beside its stamina: about two blows landed running.
+const ULTIMATE_MOMENTUM: u16 = 12;
+
 /// Whether a weapon type is something held and practised: one of its techniques asks for skill.
 pub(crate) fn held(kind: &WeaponTypeCard, moves: &[&MoveCard]) -> bool {
     moves.iter().any(|card| card.user == kind.id && card.min_proficiency > 0)
@@ -86,9 +95,6 @@ pub(crate) struct Importer<'a> {
 }
 
 impl Importer<'_> {
-    /// These received labels asserted hand allocation without an action contract.
-    /// The exact reviewed wording correction is reported; unfamiliar claims still
-    /// reach the compiler and must establish their own mechanical evidence.
     pub(crate) fn reviewed_word(&mut self,id:&str,word:&str)->String {
         let replacement=match (id,word) {
             ("greatsword-hewing-cut","two-handed hewing cut")=>Some("hewing cut"),
@@ -101,6 +107,7 @@ impl Importer<'_> {
             ("rooted-thrust-drive","the back foot stamping as both hands extend")=>Some("the back foot stamping as the staff extends"),
             ("greatsword-giving-ground","the two-handed sword giving ground behind its guard")=>Some("the sword giving ground behind its guard"),
             ("greataxe-giving-ground","the two-handed axe giving ground behind its guard")=>Some("the axe giving ground behind its guard"),
+            ("head-drover-grips-yoke-bar","both hands closing on the broken yoke bar")=>Some("hands closing on the broken yoke bar"),
             _=>None,
         };
         if let Some(replacement)=replacement {self.notes.push(format!("{id}: reviewed wording {word:?} became {replacement:?}; the action does not declare two-grip allocation"));replacement.to_owned()}else{word.to_owned()}
@@ -110,15 +117,15 @@ impl Importer<'_> {
     }
 
     /// One technique as the battle pack writes it.
-    pub(crate) fn ability(&mut self, card: &MoveCard, kind: &WeaponTypeCard, natural: bool, out: &mut String) {
+    pub(crate) fn ability(&mut self, card: &MoveCard, kind: &WeaponTypeCard, natural: bool, patterns: &[String], out: &mut String) {
         let weapon = kind.channels.first().copied();
-        let place = if card.kind == MoveKind::Basic && card.id != kind.basic_move && card.aimable { "aimed" } else {
-            match card.kind { MoveKind::Basic => "basic", MoveKind::Skill => "skill", MoveKind::Heavy => "heavy", MoveKind::Area => "area", MoveKind::Defensive => "counter", MoveKind::Mobility => "movement", MoveKind::Utility => "utility" }
-        };
+        let place = place(card, kind);
         let mut tags = vec!["melee", place];
         if let Some(channel) = card.channel.or(weapon) { tags.push(harm(channel)); }
         if card.area && place != "area" { tags.push("area"); }
+        if card.kind == MoveKind::Ultimate { tags.push("ultimate"); }
         if natural { tags.push("natural"); }
+        tags.extend(patterns.iter().map(String::as_str));
         let _ = writeln!(out, "    // {}", card.description);
         let _ = writeln!(out, "    ability {:?} tags={:?} {{", card.id, tags.join(" "));
         let control = card.effects.iter().any(|effect| matches!(effect, MoveEffect::ApplyStatus { status, on_self: false, .. } if self.controls(status)));
@@ -130,7 +137,8 @@ impl Importer<'_> {
         let parting = card.kind == MoveKind::Defensive && card.damage > 0;
         if !parting { let _ = writeln!(out, "        phases startup={} resolve={} recovery={}", card.startup, card.active.max(1), card.recovery); }
         let focus = if place == "aimed" && !natural { " focus=15" } else { "" };
-        let _ = writeln!(out, "        cost stamina={}{focus}", if parting { card.stamina.min(4) } else { card.stamina });
+        let momentum = if card.kind == MoveKind::Ultimate { format!(" momentum={ULTIMATE_MOMENTUM}") } else { String::new() };
+        let _ = writeln!(out, "        cost stamina={}{focus}{momentum}", if parting { card.stamina.min(4) } else { card.stamina });
         if place == "basic" { let _ = writeln!(out, "        overdraw"); }
         if card.damage > 0 || afflicts { let _ = writeln!(out, "        selector \"enemy\"{}", if card.area { " shape=\"row(front)\"" } else { "" }); }
         let mut on_hit = String::new();
@@ -176,6 +184,7 @@ impl Importer<'_> {
         if rest != card.cooldown { self.notes.push(format!("move {}: given a cooldown of {rest} ticks; the card had none", card.id)); }
         if rest > 0 && !parting { let _ = writeln!(out, "        cooldown {rest}"); }
         if card.min_proficiency > 0 { let _ = writeln!(out, "        proficiency {}", card.min_proficiency); }
+        if card.kind == MoveKind::Ultimate { let _ = writeln!(out, "        charges 1"); }
         if card.aimable && !parting { let _ = writeln!(out, "        aimable"); }
         let _ = writeln!(out, "    }}");
     }
@@ -207,7 +216,7 @@ impl Importer<'_> {
         let _ = writeln!(battle, "    }}");
         for card in &ordered {
             battle.push('\n');
-            self.ability(card, kind, natural, &mut battle);
+            self.ability(card, kind, natural, &[], &mut battle);
         }
         let mut text = String::new();
         let claims=if kind.hands>=2 {" claims=\"two-handed\""}else{""};
@@ -235,7 +244,7 @@ impl Importer<'_> {
             Channel::Blunt => ("\"clipped\" \"glanced off\"", "\"struck down\" \"felled\""),
             Channel::Fire => ("\"singed\" \"licked\"", "\"burned down\" \"felled\""),
         };
-        let strongest = ordered.iter().copied().filter(|card| card.damage > 0).max_by_key(|card| card.damage).unwrap_or(ordered[0]);
+        let strongest = ordered.iter().copied().filter(|card| card.damage > 0 && card.kind != MoveKind::Ultimate).max_by_key(|card| card.damage).unwrap_or(ordered[0]);
         let _ = write!(text, "    verbs {:?} family={:?} {{\n        tier 0 {graze}\n        tier 1 {}\n        tier 2 {}\n        tier 3 {}\n        finisher {finish}\n    }}\n", kind.id, kind.id, quote(&ordered[0].verbs), quote(&ordered[0].verbs), quote(&strongest.verbs));
         for card in ordered.iter().skip(1).filter(|card| card.damage > 0 && !card.verbs.is_empty()) {
             let _ = write!(text, "    verbs {:?} ability={:?} {{\n        tier 1 {}\n        tier 2 {}\n        tier 3 {}\n    }}\n", card.id, card.id, quote(&card.verbs), quote(&card.verbs), quote(&card.verbs));
@@ -265,22 +274,21 @@ impl Importer<'_> {
         let _ = writeln!(text, "    term \"status\" {:?} {:?}", card.id, card.seen_as);
     }
 
-    /// The statuses a shared technique applies. One that only a floor's creatures cause
-    /// goes with that floor; one nothing causes is named in the notes.
-    fn statuses(&mut self, shared: &BTreeSet<&str>) -> Option<Written> {
-        let (mut battle, mut text) = (String::new(), String::new());
+    fn statuses(&mut self, shared: &BTreeSet<&str>) -> Vec<Written> {
+        let mut files = Vec::new();
         for card in self.statuses.clone() {
-            if shared.contains(card.id.as_str()) { self.status(card, &mut battle, &mut text); }
+            if !shared.contains(card.id.as_str()) || self.have.has(Kind::Status, &card.id) { continue; }
+            let (mut battle, mut text) = (String::new(), String::new());
+            self.status(card, &mut battle, &mut text);
+            files.push(Written { path: format!("rules/statuses/{}.kdl", card.id), text: format!("{MARK}\n// A state a pack of cards brought: {}.\n\nbattle {{\n{battle}}}\n\ntext {{\n{text}}}\n", card.seen_as) });
         }
-        if battle.is_empty() { return None; }
-        Some(Written { path: "rules/statuses.kdl".to_owned(), text: format!("{MARK}\n// States a pack of cards brought, and how each reads on someone.\n\nbattle {{\n{battle}}}\n\ntext {{\n{text}}}\n") })
+        files
     }
 
-    fn bodies(&mut self, plans: &[&BodyPlanCard]) -> Option<Written> {
-        if plans.is_empty() { return None; }
-        let mut slots: BTreeSet<&str> = BTreeSet::new();
-        let mut battle = String::new();
-        for plan in plans {
+    fn bodies(&mut self, plans: &[&BodyPlanCard]) -> Vec<Written> {
+        let mut declared: BTreeSet<&str> = BTreeSet::new();
+        let mut files = Vec::new();
+        for plan in plans.iter().filter(|plan| !self.engine.bodies.iter().any(|(known, _)| *known == plan.id)) {
             let tagged = |tag: &str| -> Vec<usize> { plan.parts.iter().enumerate().filter(|(_, part)| part.tags.iter().any(|known| known == tag)).map(|(index, _)| index).collect() };
             let root = plan.parts.iter().position(|part| part.parent.is_none()).unwrap_or(0);
             // What carries it about: legs if it has them, wings beside them, and failing both whatever limbs it has.
@@ -298,7 +306,8 @@ impl Importer<'_> {
             // Where its weapons sit: the first part of each kind carries the slot for it.
             let mount = |tag: &str, slot: &'static str| tagged(tag).first().map(|&index| (index, slot));
             let mounts: Vec<(usize, &'static str)> = [mount("head", "jaws"), mount("horn", "horns"), mount("tail", "tail"), mount("wing", "wings"), mount("leg", "claws"), Some((root, "natural")), Some((root, "hide"))].into_iter().flatten().collect();
-            if !battle.is_empty() { battle.push('\n'); }
+            let mut slots: BTreeSet<&str> = BTreeSet::new();
+            let mut battle = String::new();
             let _ = writeln!(battle, "// {}", plan.notes);
             let _ = writeln!(battle, "body-plan {:?} engage={} {{", plan.id, (plan.parts.len() / 2).clamp(2, 4));
             for (index, part) in plan.parts.iter().enumerate() {
@@ -312,14 +321,15 @@ impl Importer<'_> {
                 }
                 for (_, slot) in mounts.iter().filter(|(at, _)| *at == index) {
                     let _ = writeln!(battle, "        slot {slot:?}");
-                    if !self.engine.slots.iter().any(|known| known == slot) { slots.insert(slot); }
+                    if !self.engine.slots.iter().any(|known| known == slot) && declared.insert(slot) { slots.insert(slot); }
                 }
                 let _ = writeln!(battle, "    }}");
             }
             let _ = writeln!(battle, "}}");
+            let defined: String = slots.iter().map(|slot| format!("slot {slot:?}\n")).collect();
+            files.push(Written { path: format!("rules/battle/body-plans/{}.kdl", plan.id), text: format!("pack \"battle\"\n\n{MARK}\n\n{defined}{}{battle}", if defined.is_empty() { "" } else { "\n" }) });
         }
-        let defined: String = slots.iter().map(|slot| format!("slot {slot:?}\n")).collect();
-        Some(Written { path: "rules/battle/body-plans.kdl".to_owned(), text: format!("pack \"battle\"\n\n{MARK}\n// Body plans a pack of cards brought. What each part can do (see, carry, hold) and where\n// natural weapons sit follow from the part's tags.\n\n{defined}{}{battle}", if defined.is_empty() { "" } else { "\n" }) })
+        files
     }
 }
 
@@ -345,6 +355,9 @@ pub fn import_with(parts: &[PackPart], frontier: &[crate::frontier::Part], rewri
         statuses: cards().filter_map(|card| match card { Card::Status(card) => Some(card), _ => None }).collect(),
         cues: BTreeSet::new(), notes: Vec::new(), removes: Vec::new(),
     };
+    for species in frontier.iter().flat_map(|part| &part.cards).filter_map(|card| match card { crate::frontier::Card::GameSpecies(species) => Some(species), _ => None }) {
+        importer.notes.push(format!("game species {}: kept as a noncombat catalog identity; no harvest record is written", species.name));
+    }
     // A technique of a floor the arsenal pack does not describe whole is in no part of it.
     for card in rewrites.floors.values().flat_map(|floor| floor.moves.iter().copied()) { if !importer.moves.iter().any(|known| known.id == card.id) { importer.moves.push(card); } }
     let mut files = Vec::new();
@@ -366,18 +379,19 @@ pub fn import_with(parts: &[PackPart], frontier: &[crate::frontier::Part], rewri
 /// boss, creatures and levels are to be written all the same.
 ///
 /// The cards are read against the tree without what an earlier arsenal import wrote
-/// into it: that is the pack's own, to be written again. A frontier pack names the
-/// life of the floors it rewrites (their books, their plain recipes), so with one the
-/// tree is read with every floor it holds built.
+/// into it: that is the pack's own, to be written again.
 pub fn into(tree: &std::path::Path, parts: &[PackPart], frontier: &[crate::frontier::Part], deepen: &[u8], dry_run: bool) -> crate::Result<(Imported, Vec<String>)> {
+    let saying = crate::frontier::saying_resistance(frontier);
+    if !saying.is_empty() { return Err(format!("{}:\n{}", crate::frontier::NO_RESISTANCE, saying.join("\n")).into()); }
     let imported = if frontier.is_empty() {
         let (inventory, engine) = authored(tree, owns)?;
         import(parts, &inventory, &engine)
     } else {
-        let reading = Reading::whole(tree)?;
-        let (inventory, engine) = authored(reading.path(), owns)?;
+        let reading = Reading::of(tree, &manifest_floors(tree)?)?;
+        let (mut inventory, engine) = authored(reading.path(), owns)?;
+        add_unbuilt_names(tree, owns, &mut inventory)?;
         let world = a2_cardinal::compile(reading.path())?;
-        let rewrites = crate::import_frontier::Rewrites { floors: crate::frontier::by_floor(frontier), deepen: deepen.iter().copied().collect(), world: Some(&world), ways: a2_cardinal::ways(reading.path())? };
+        let rewrites = crate::import_frontier::Rewrites { floors: crate::frontier::by_floor(frontier), deepen: deepen.iter().copied().collect(), world: Some(&world), ways: a2_cardinal::ways(tree)? };
         import_with(parts, frontier, &rewrites, &inventory, &engine)
     };
     let kept = if dry_run { Vec::new() } else { apply(tree, &imported, owns)? };
@@ -387,6 +401,36 @@ pub fn into(tree: &std::path::Path, parts: &[PackPart], frontier: &[crate::front
 /// Whether a file of the tree, by its path from the root, is one an arsenal pack
 /// writes: any imported file that is not a life pack's.
 pub fn owns(path: &str) -> bool { !crate::import_life::owns(path) }
+
+fn manifest_floors(tree: &std::path::Path) -> crate::Result<BTreeSet<u8>> {
+    let manifest = match std::fs::read_to_string(tree.join("pack.kdl")) {
+        Ok(manifest) => manifest,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(BTreeSet::new()),
+        Err(error) => return Err(error.into()),
+    };
+    Ok(manifest.lines().filter(|line| says(line) == Some("floors")).flat_map(str::split_whitespace).filter_map(|word| word.parse().ok()).collect())
+}
+
+fn add_unbuilt_names(tree: &std::path::Path, owns: fn(&str) -> bool, inventory: &mut Inventory) -> crate::Result<()> {
+    let reading = if tree.join("pack.kdl").is_file() { Some(Reading::copy(tree, &floors_held(tree)?)?) } else { None };
+    let source = reading.as_ref().map_or(tree, Reading::path);
+    for declaration in a2_cardinal::declarations(source)? {
+        if declaration.facet != "world" || owns(&declaration.path) && marked(&tree.join(&declaration.path)) { continue; }
+        let kind = match declaration.category.as_str() {
+            "location" => Kind::Zone,
+            "monster" => Kind::Monster,
+            "boss" => Kind::Boss,
+            "item" => Kind::Item,
+            "vendor" => Kind::Vendor,
+            "quest" => Kind::Quest,
+            _ => continue,
+        };
+        let id = crate::cards::slug(&declaration.name);
+        let entries = inventory.entries.entry(kind).or_default();
+        if !entries.iter().any(|(known, _)| known == &id) { entries.push((id, declaration.name)); }
+    }
+    Ok(())
+}
 
 /// Whether a file still carries the import's mark: it was written by an import and
 /// nobody has taken it over since.
@@ -463,25 +507,29 @@ pub struct Reading {
 impl Reading {
     /// The tree with those of `floors` built that it holds a directory for and does not build.
     pub fn of(tree: &std::path::Path, floors: &BTreeSet<u8>) -> crate::Result<Reading> {
-        static COPIES: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
         let as_it_is = || Reading { path: tree.to_owned(), scratch: None };
         // A directory with no manifest is one pack's files, and builds whatever it holds.
         let Ok(manifest) = std::fs::read_to_string(tree.join("pack.kdl")) else { return Ok(as_it_is()); };
         let built: BTreeSet<u8> = manifest.lines().filter(|line| says(line) == Some("floors")).flat_map(str::split_whitespace).filter_map(|word| word.parse().ok()).collect();
-        let more: Vec<u8> = floors.iter().copied().filter(|floor| !built.contains(floor) && tree.join(format!("floors/{floor}")).is_dir()).collect();
+        let more: BTreeSet<u8> = floors.iter().copied().filter(|floor| !built.contains(floor) && tree.join(format!("floors/{floor}")).is_dir()).collect();
         if more.is_empty() { return Ok(as_it_is()); }
-        let scratch = std::env::temp_dir().join(format!("a2-reading-{}-{}", std::process::id(), COPIES.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
-        // Made before anything is copied, so that a copy that fails half way is still removed.
-        let reading = Reading { path: scratch.join("content"), scratch: Some(scratch) };
-        copy_sources(tree, &reading.path)?;
-        let listed = built.iter().chain(&more).map(u8::to_string).collect::<Vec<_>>().join(" ");
-        let rewritten: String = manifest.lines().map(|line| if says(line) == Some("floors") { format!("floors {listed}\n") } else { format!("{line}\n") }).collect();
-        std::fs::write(reading.path.join("pack.kdl"), rewritten)?;
-        Ok(reading)
+        Ok(Reading::copy(tree, &built.union(&more).copied().collect())?)
     }
 
     /// The tree with every floor built that it holds a directory for.
     pub fn whole(tree: &std::path::Path) -> crate::Result<Reading> { Reading::of(tree, &floors_held(tree)?) }
+
+    fn copy(tree: &std::path::Path, floors: &BTreeSet<u8>) -> crate::Result<Reading> {
+        static COPIES: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        let manifest = std::fs::read_to_string(tree.join("pack.kdl"))?;
+        let scratch = std::env::temp_dir().join(format!("a2-reading-{}-{}", std::process::id(), COPIES.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
+        let reading = Reading { path: scratch.join("content"), scratch: Some(scratch) };
+        copy_sources(tree, &reading.path)?;
+        let listed = floors.iter().map(u8::to_string).collect::<Vec<_>>().join(" ");
+        let rewritten: String = manifest.lines().map(|line| if says(line) == Some("floors") { format!("floors {listed}\n") } else { format!("{line}\n") }).collect();
+        std::fs::write(reading.path.join("pack.kdl"), rewritten)?;
+        Ok(reading)
+    }
 
     pub fn path(&self) -> &std::path::Path { &self.path }
 
@@ -605,6 +653,15 @@ pub(crate) mod tests {
 
     pub(crate) fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
+    #[test]
+    fn reviewed_cue_wording_drops_an_unsupported_two_grip_claim() {
+        let have=Inventory::default();
+        let engine=Engine {slots:Vec::new(),bodies:Vec::new()};
+        let mut importer=Importer {have:&have,engine:&engine,moves:Vec::new(),statuses:Vec::new(),cues:BTreeSet::new(),notes:Vec::new(),removes:Vec::new()};
+        assert_eq!(importer.reviewed_word("head-drover-grips-yoke-bar","both hands closing on the broken yoke bar"),"hands closing on the broken yoke bar");
+        assert_eq!(importer.notes,["head-drover-grips-yoke-bar: reviewed wording \"both hands closing on the broken yoke bar\" became \"hands closing on the broken yoke bar\"; the action does not declare two-grip allocation"]);
+    }
+
     pub(crate) fn check_imported_armor_slots(name:&str,file:Written,expected:&[(String,a2_content::ArmorSlot)]) {
         let dir=tree(name);
         std::fs::write(dir.join("arsenal/imported-armor-test.kdl"),file.text).unwrap();
@@ -618,12 +675,83 @@ pub(crate) mod tests {
         std::fs::remove_dir_all(dir.parent().unwrap()).unwrap();
     }
 
-    /// A scratch copy of the shipped content tree's source files, without the card packs.
+    /// A scratch copy of the shipped content tree's source files, without the card packs and
+    /// without the floors above the tenth, which the fixtures of those floors write for themselves.
     pub(crate) fn tree(name: &str) -> PathBuf {
+        let dir = shipped_tree(name);
+        for entry in std::fs::read_dir(dir.join("floors")).unwrap() {
+            let path = entry.unwrap().path();
+            if path.file_name().and_then(|name| name.to_str()).and_then(|name| name.parse::<u8>().ok()).is_some_and(|floor| floor > 10) { std::fs::remove_dir_all(path).unwrap(); }
+        }
+        drop_pieces_only_upper_floors_use(&dir);
+        dir
+    }
+
+    /// The statuses, body plans and natural weapons the shared parts of the upper floors
+    /// brought, imported or written by hand beside them, go with the floors when no kept file names them.
+    fn drop_pieces_only_upper_floors_use(dir: &Path) {
+        let mut pieces: Vec<PathBuf> = ["arsenal/natural", "rules/statuses", "rules/battle/body-plans"].iter()
+            .flat_map(|place| std::fs::read_dir(dir.join(place)).into_iter().flatten().map(|entry| entry.unwrap().path()))
+            .filter(|path| path.extension().is_some_and(|extension| extension == "kdl")).collect();
+        let mut kept: Vec<String> = sources(dir).into_iter().filter(|(path, _)| !pieces.iter().any(|piece| piece.ends_with(path))).map(|(_, text)| text).collect();
+        loop {
+            let (named, unnamed): (Vec<PathBuf>, Vec<PathBuf>) = pieces.into_iter().partition(|piece| {
+                let quoted = format!("\"{}\"", piece.file_stem().unwrap().to_str().unwrap());
+                kept.iter().any(|text| text.contains(&quoted))
+            });
+            pieces = unnamed;
+            if named.is_empty() { break; }
+            kept.extend(named.iter().map(|piece| std::fs::read_to_string(piece).unwrap()));
+        }
+        for piece in pieces { std::fs::remove_file(piece).unwrap(); }
+    }
+
+    fn shipped_tree(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("a2-import-{name}-{}", std::process::id())).join("content");
         let _ = std::fs::remove_dir_all(&dir);
         copy_sources(&root().join("content"), &dir).unwrap();
         dir
+    }
+
+    pub(crate) fn alone(name: &str) -> (PathBuf, Vec<PackPart>, Vec<crate::frontier::Part>) {
+        let dir = tree(name);
+        std::fs::create_dir_all(dir.join("floors/11")).unwrap();
+        std::fs::copy(root().join("tests/cards/alone/town.kdl"), dir.join("floors/11/town.kdl")).unwrap();
+        let mut files = Vec::new();
+        for place in ["content/cards/pack-01", "content/cards/pack-04/corrected", "content/cards/pack-05/corrected", "tests/cards/alone"] {
+            for path in crate::cards::files(&root().join(place)).unwrap() { files.push((path.display().to_string(), std::fs::read_to_string(&path).unwrap())); }
+        }
+        files.push(("shared.json".to_owned(), std::fs::read_to_string(root().join("docs/content/prompt-example/shared.json")).unwrap()));
+        let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::parse(&files).unwrap() else { panic!("the shipped packs are an arsenal pack") };
+        (dir, parts, frontier)
+    }
+
+    #[test]
+    fn frontier_import_builds_hand_references_to_generated_country_zones() {
+        let (dir, parts, frontier) = alone("frontier-country-zone");
+        let dungeon = dir.join("floors/11/dungeon.kdl");
+        let edge = |from: &str| format!("pack \"world\"\n\nedge \"hand-country-road\" {{\n    from {from:?}\n    to \"Quillmere\"\n    minutes 60\n    hidden #false\n    encounter-rate 0\n}}\n");
+        std::fs::write(&dungeon, edge("Tallow Heath")).unwrap();
+        let (mut inventory, _) = authored(&dir, owns).unwrap();
+        add_unbuilt_names(&dir, owns, &mut inventory).unwrap();
+        assert!(inventory.entries.get(&Kind::Item).is_some_and(|entries| entries.iter().any(|(_, name)| name == "Elk Antler")));
+        let preview = match into(&dir, &parts, &frontier, &[], true) { Ok((imported, _)) => imported, Err(error) => panic!("dry-run reads the manifest before country zones are generated: {error}") };
+        let elk = preview.files.iter().find(|file| file.path == "floors/11/bestiary/trembling-elk.kdl").unwrap();
+        assert!(elk.text.contains("drop \"Elk Antler\""), "{}", elk.text);
+        into(&dir, &parts, &frontier, &[], false).unwrap();
+        let reading = Reading::whole(&dir).unwrap();
+        let world = a2_cardinal::compile(reading.path()).unwrap();
+        assert!(world.locations.iter().any(|location| location.name == "Tallow Heath"));
+        let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+
+        let (dir, parts, frontier) = alone("frontier-missing-country-zone");
+        let dungeon = dir.join("floors/11/dungeon.kdl");
+        std::fs::write(&dungeon, edge("Unwritten Heath")).unwrap();
+        let before = sources(&dir);
+        let error = match into(&dir, &parts, &frontier, &[], false) { Ok(_) => panic!("the whole-tree validation rejects an unresolved held-floor reference"), Err(error) => error.to_string() };
+        assert!(error.contains("unknown location Unwritten Heath"), "{error}");
+        assert_eq!(sources(&dir), before, "a failed whole-tree validation leaves the live source unchanged");
+        let _ = std::fs::remove_dir_all(dir.parent().unwrap());
     }
 
     /// A scratch tree whose upper-floor encounters and rewards are still owned by the
@@ -666,15 +794,6 @@ pub(crate) mod tests {
         // would not build without it.
         let lives = ["rules/world/scales.kdl", "rules/world/habits.kdl"].map(|path| std::fs::read_to_string(dir.join(path)).unwrap());
         assert!(lives.iter().all(|text| text.contains(MARK)), "the shipped scales and habits are imported files");
-        // The tree leans on what an earlier and larger pack brought: its statuses, its body
-        // plans and what creatures are born with. For this small pack to be put in its
-        // place, all of that is kept by hand here, under another name where both packs
-        // write the same file. Only that pack's floors are left as an import's.
-        for path in ["rules/statuses.kdl", "rules/battle/body-plans.kdl"] {
-            let kept = std::fs::read_to_string(dir.join(path)).unwrap().replace(MARK, "// Kept by hand.");
-            std::fs::write(dir.join(path.replace(".kdl", "-kept.kdl")), kept).unwrap();
-            std::fs::remove_file(dir.join(path)).unwrap();
-        }
         for entry in std::fs::read_dir(dir.join("arsenal/natural")).unwrap() {
             let path = entry.unwrap().path();
             std::fs::write(&path, std::fs::read_to_string(&path).unwrap().replace(MARK, "// Kept by hand.")).unwrap();
@@ -695,13 +814,22 @@ pub(crate) mod tests {
         assert_eq!(crate::cards::check(&parts, &have), Vec::<String>::new());
         let imported = import(&parts, &have, &engine);
         let paths: Vec<&str> = imported.files.iter().map(|file| file.path.as_str()).collect();
-        assert_eq!(paths, ["arsenal/estoc.kdl", "arsenal/natural/antler.kdl", "floors/2/bestiary/trembling-elk.kdl", "floors/2/boss.kdl", "floors/2/items.kdl", "floors/2/quests.kdl", "floors/2/world.kdl", "rules/battle/body-plans.kdl", "rules/statuses.kdl"]);
+        assert_eq!(paths, ["arsenal/estoc.kdl", "arsenal/natural/antler.kdl", "floors/2/bestiary/trembling-elk.kdl", "floors/2/boss.kdl", "floors/2/items.kdl", "floors/2/quests.kdl", "floors/2/world.kdl", "rules/battle/body-plans/elk.kdl", "rules/statuses/example-chilled.kdl"]);
         assert!(imported.files.iter().all(|file| file.text.lines().take(4).any(|line| line == MARK)));
         // Putting it in clears what the earlier import left, and its floors, and leaves a life pack's files as they were.
         assert_eq!(apply(&dir, &imported, owns).unwrap(), Vec::<String>::new());
         assert!(!dir.join("floors/3/world.kdl").exists() && !dir.join("floors/2/bestiary/windwasp.kdl").exists(), "what the earlier import wrote is gone");
         assert_eq!(["rules/world/scales.kdl", "rules/world/habits.kdl"].map(|path| std::fs::read_to_string(dir.join(path)).unwrap()), lives);
         builds(&dir, "1 2");
+        let battle = a2_cardinal::battle::compile_battle_unlocked(&dir).unwrap().0;
+        assert!(battle.statuses.iter().any(|status| status.name == "example-chilled") && battle.bodies.iter().any(|body| body.name == "elk"), "the status and the body plan the pack brings are in the tree");
+        assert!(dir.join("rules/statuses.kdl").exists() && dir.join("rules/battle/body-plans.kdl").exists(), "the statuses and body plans kept by hand are left alone");
+        let star = battle.abilities.iter().find(|ability| ability.name == "star-lunge").unwrap();
+        assert!(battle.tag("ultimate").is_some_and(|ultimate| star.tags.contains(&ultimate)), "an ultimate card is the weapon's ultimate technique");
+        assert!(star.costs.iter().any(|&(gauge, amount)| Some(gauge) == battle.core.momentum && amount == i32::from(ULTIMATE_MOMENTUM)) && star.charges == 1 && star.proficiency == 900, "it is paid for in momentum, used once a fight and asks for the top of the weapon's skill");
+        let once = sources(&dir);
+        assert_eq!(apply(&dir, &imported, owns).unwrap(), Vec::<String>::new());
+        assert_eq!(sources(&dir), once, "importing again replaces the files it wrote and nothing else");
         // An import that would not build changes nothing: here one whose only file breaks the battle pack.
         let before = std::fs::read_to_string(dir.join("arsenal/estoc.kdl")).unwrap();
         let broken = Imported { files: vec![Written { path: "arsenal/estoc.kdl".to_owned(), text: format!("{MARK}\n\nbattle {{\n    family \"estoc\" {{\n        ability \"no-such-technique\"\n    }}\n}}\n") }], notes: Vec::new(), removes: Vec::new() };
@@ -735,7 +863,7 @@ pub(crate) mod tests {
 
     #[test]
     fn the_shipped_arsenal_pack_goes_into_the_shipped_tree_and_changes_nothing() {
-        let dir = tree("arsenal");
+        let dir = shipped_tree("arsenal");
         let before = sources(&dir);
         // What an earlier import of a pack brought is that pack's own, to be written again,
         // and is found with the earlier import still in place: what people wrote since
@@ -764,8 +892,14 @@ pub(crate) mod tests {
         let _ = std::fs::remove_dir_all(imported_town.parent().unwrap());
         // The arsenal and both frontier rewrites are read together so every floor keeps
         // the creatures and levels its life references.
-        let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::read(&["content/cards/pack-01", "content/cards/pack-04/corrected", "content/cards/pack-05/corrected"].map(|dir| root().join(dir))).unwrap() else { panic!("packs 01, 04 and 05 are an arsenal pack") };
-        assert_eq!((parts.len(), frontier.len()), (11, 29));
+        let life_or_superseded = ["pack-02", "pack-03", "pack-04", "pack-05", "whimsy"];
+        let mut packs = vec![root().join("content/cards/pack-04/corrected"), root().join("content/cards/pack-05/corrected")];
+        for entry in std::fs::read_dir(root().join("content/cards")).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() && !life_or_superseded.contains(&path.file_name().unwrap().to_str().unwrap()) { packs.push(path); }
+        }
+        packs.sort();
+        let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::read(&packs).unwrap() else { panic!("the shipped arsenal packs are an arsenal pack") };
         let (_, kept) = into(&dir, &parts, &frontier, &[], false).unwrap_or_else(|error| panic!("the import lands: {error}"));
         assert!(kept.iter().any(|path| path == "arsenal/rapier.kdl"), "a weapon type tuned by hand is kept: {kept:?}");
         assert_eq!(sources(&dir), before);

@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Flue Gecko. A pale gecko of the smoking hill's warm rock, come down the stair and settled on the one warm wall on the floor, the inside of the shaft. It clings there and goes where the wall goes.
+
+world {
+    monster "Flue Gecko" {
+        level 84
+        col-min 350000
+        col-max 362000
+        drop "Flue Gecko Skin" chance=600 quantity=1
+        drop "Gecko Toe-Bone" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "flue-gecko-pale-skin-flat-on-the-warm-wall"
+    cue "flue-gecko-forefeet-spread-toward-the-hand"
+
+    // The gecko leaves the wall at the fighter nearest it and fastens its feet on his hand.
+    ability "flue-gecko-wall-strike" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=80
+            }
+        }
+        telegraph at=0 cue="flue-gecko-pale-skin-flat-on-the-warm-wall" specificity=2
+        telegraph at=12 cue="flue-gecko-forefeet-spread-toward-the-hand" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A quick snap of the small jaws at the hand already held, with the same pale skin on the wall before it.
+    ability "flue-gecko-toe-hold" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=24
+            }
+        }
+        telegraph at=0 cue="flue-gecko-pale-skin-flat-on-the-warm-wall" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "flue-gecko-jaws" slot="jaws" natural=#true {
+        weapon family="lizard-snap" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "flue-gecko-wall-strike"
+        grants "flue-gecko-toe-hold"
+    }
+
+    equipment "flue-gecko-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // The moths on the Warm Stair sit in rows at the height of a lamp, and where a gecko lies the row has a clean gap two hands wide. Its strike takes the nearest fighter's hand and pins it, and the snap that follows has the same pale skin in front of it. The toe-pad comes from a broken forefoot.
+    species "flue-gecko" body="lizard" doctrine="lurk" bulk=90 tags="lizard ambusher" mirrors-monster="Flue Gecko" {
+        attribute "might" 9
+        attribute "agility" 17
+        attribute "endurance" 10
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "flue-gecko-jaws"
+        natural "flue-gecko-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "flue-gecko-pale-skin-flat-on-the-warm-wall" "a pale skin laid flat on the warm wall"
+    term "cue" "flue-gecko-forefeet-spread-toward-the-hand" "the forefeet spread toward a hand"
+    term "ability" "flue-gecko-wall-strike" "wall strike"
+    term "ability" "flue-gecko-toe-hold" "toe hold"
+    term "equipment" "flue-gecko-jaws" "jaws"
+    term "species" "flue-gecko" "flue gecko" plural="flue geckos"
+}

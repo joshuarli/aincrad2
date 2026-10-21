@@ -1,0 +1,729 @@
+{
+  "part": "floor-31-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "drift-flights",
+      "name": "Drift Flights",
+      "floor": 31,
+      "labyrinth": "drift-flights",
+      "order": 1,
+      "level_min": 35,
+      "level_max": 36,
+      "stair_difficulty": 520,
+      "barred_by": "stake-bull",
+      "describe": "A door in the back wall of the shelf above the back channel, and beyond it flight after flight of the Wrack Stair jammed to the roof with drift timber, bark-stripped logs wedged crosswise where the wet of some year pushed them up the steps. Almost every flight ends at a blind wall of timber, and a person squeezing between the logs hears water somewhere close above.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "wrack-raven",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "roof-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 35
+        },
+        {
+          "monster": "bar-otter",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "drift-flights-jam-box"
+      ],
+      "holds": "Of all the flights only one goes on, and it has a wall dark to head height where the water comes down it; the blind flights are dry, and the timber in them is white."
+    },
+    {
+      "card": "level",
+      "id": "gravel-hall",
+      "name": "Gravel Hall",
+      "floor": 31,
+      "labyrinth": "drift-flights",
+      "order": 2,
+      "level_min": 35,
+      "level_max": 36,
+      "stair_difficulty": 560,
+      "barred_by": null,
+      "describe": "A square hall whose floor is ridged like the bed of a river and lies knee-deep in gravel, brought up the steps by the flood and left in bars across the room, with moss in green cushions on the walls from the second flight in. The head of the stair is somewhere under the gravel, and the air is damp.",
+      "ground": [
+        "loose-footing",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "wallmoss-frog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "bar-otter",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "roof-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "gravel-hall-buried-case"
+      ],
+      "holds": "The way on is under the one willow seedling, a hand high, that grows out of the gravel: willow roots only where the gravel is wet, and the wet comes from the stair beneath it."
+    },
+    {
+      "card": "level",
+      "id": "weir-steps",
+      "name": "Weir Steps",
+      "floor": 31,
+      "labyrinth": "drift-flights",
+      "order": 3,
+      "level_min": 35,
+      "level_max": 36,
+      "stair_difficulty": 600,
+      "barred_by": null,
+      "describe": "A landing at the foot of a drop of seven steps over which the water comes down like a weir, with moss on the walls wet to the hand and mist standing in the stairwell and beading on everything. A small frog the colour of the moss sits on the wall beside the water.",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "wallmoss-frog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "roof-bat",
+          "count_min": 3,
+          "count_max": 3,
+          "weight": 35
+        },
+        {
+          "monster": "wrack-raven",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "Of the seven steps six are square and one is worn hollow in the middle by feet; the stair that goes on is the worn one."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "gravel-fans",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "There is no cover on the apron or the lower fans but the lee of a bar, and the sharp gravel moves underfoot; a fighter driven back across the stones loses his footing before he loses his ground."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-braids",
+      "ground": [
+        "deep-water",
+        "open"
+      ],
+      "note": "The channels run knee to waist deep over a bed that changed between one crossing and the next, and the cold of the water takes the feeling from a hand; a fighter pushed off a bar goes into water whose bottom he cannot see."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-thicket",
+      "ground": [
+        "wooded",
+        "narrow"
+      ],
+      "note": "The willow closes over a man's head and the lanes between the stems are a body wide, so that a rank cannot be kept and whatever lies up in the cover has the first blow."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-flats",
+      "ground": [
+        "loose-footing",
+        "open"
+      ],
+      "note": "Silt that takes a boot for a stride lies in the lee of every bar and the pools stand warm in the hollows; nothing on the flats is taller than the sedge, and a fighter stuck in the silt is stuck in the open."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "old-willows",
+      "ground": [
+        "wooded",
+        "dark"
+      ],
+      "note": "The crowns of the grove hold the mist under the grey roof of the floor above; the cemented gravel does not move, and a trunk as thick as a cart gives a back to put against."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "back-channel",
+      "ground": [
+        "deep-water",
+        "narrow"
+      ],
+      "note": "The channel runs against the rock wall of the shelf in a bed a few paces wide, the wall on one hand and the water on the other, and at the afternoon rise the water stands to the lintel of the stair's cave."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 31,
+      "of": [
+        {
+          "creature": "willow-bear",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "pool-bear",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "braid-moose",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "moose-dam",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "channel-wolf",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "stake-hound",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "glutton",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "bar-otter",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "fan-eagle",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "wrack-raven",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "wallmoss-frog",
+          "kinds": [
+            "amphibian"
+          ]
+        },
+        {
+          "creature": "roof-bat",
+          "kinds": [
+            "bat"
+          ]
+        },
+        {
+          "creature": "stake-bull",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "hurrod-the-drift-bear",
+          "kinds": [
+            "beast"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "kneeler-dressing",
+      "name": "Kneeler Dressing",
+      "floor": 31,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A wad of live moss off a kneeler, washed in a clear creek of the Risings and packed into a cut and bound over with bast, as the crews pack a landed man. It stops bleeding, and does nothing for poison or for a fever.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 10900,
+      "sold_by": [
+        "farbank-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 380,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 4
+          },
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "willow-bark-decoction",
+      "name": "Willow-Bark Decoction",
+      "floor": 31,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "The inner bark of the felt willow boiled brown with a handful of greens, drunk hot by the cup through a day, the crews' cure for a fever and a stiff joint. It mends a body slowly after a fall or a mauling and leaves cuts and poison to other remedies.",
+      "heals": 2350,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 10400,
+      "sold_by": [
+        "farbank-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 420,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 3
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "sorrel-cranberry-antidote",
+      "name": "Sorrel and Cranberry Antidote",
+      "floor": 31,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Sour leaves of bar sorrel and a spoon of cranberries steeped together in the pot until the water runs pink, given to a cook who has dug the wrong pea or picked the wrong morel. It draws out poison, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 19700,
+      "sold_by": [
+        "farbank-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 440,
+        "minutes": 65,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "rose-hip-tonic",
+      "name": "Rose-Hip Tonic",
+      "floor": 31,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Rose hips boiled soft and strained through felt into a syrup with a spoon of sweet, taken by the crew before the afternoon water. It clears the breath and braces the feet against a current for the length of a long wade.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 600,
+      "price": 23500,
+      "sold_by": [
+        "farbank-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 480,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "bast-drag-net",
+      "name": "Bast Drag-Net",
+      "floor": 31,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A net plaited of willow bast and weighted with river cobbles, hauled across a channel by two crews to bring in a run of whitefish and thrown over a beast it will hold by the legs for a good while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 11900,
+      "sold_by": [
+        "farbank-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "charcoal-mist-pot",
+      "name": "Charcoal Mist-Pot",
+      "floor": 31,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A clay pot of willow charcoal bedded in wet kneeler moss and stoppered with a plug of turf, lit by the crews on a bar to mark a landing in the mist. Thrown, it lays a thick smoke on the ground that blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 10500,
+      "sold_by": [
+        "farbank-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 380,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "farbank-kneeler-shed-room",
+      "name": "Kneeler Shed Room",
+      "floor": 31,
+      "zone": "farbank",
+      "rung": "let-room",
+      "rent_weekly": 30400,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room cut off the end of the shed behind the Ferry Office where the day's kneelers are stacked to drain, with a stove of willow charcoal at the foot of the bunks and the green smell of live moss in the planks.",
+      "drawback": "The kneelers are carried in at dusk from the boats, and the shed door bangs for an hour with the crews."
+    },
+    {
+      "card": "dwelling",
+      "id": "farbank-stake-rack-room",
+      "name": "Stake Rack Room",
+      "floor": 31,
+      "zone": "farbank",
+      "rung": "let-room",
+      "rent_weekly": 38700,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 3,
+      "describe": "A room at the end of the long shed where the spare stakes and the crews' willow poles are racked, with the new redpeel in lengths along one wall and a bench under the window where a pole is shaved to its weight.",
+      "drawback": "The poles are carried out before first light, and the racks ring with every one that is drawn."
+    },
+    {
+      "card": "dwelling",
+      "id": "farbank-lamp-oil-room",
+      "name": "Lamp Oil Room",
+      "floor": 31,
+      "zone": "farbank",
+      "rung": "let-room",
+      "rent_weekly": 49500,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A plank room over the press where the whitefish oil of the Risings is run off for the lamps of the town, with a window cut toward the Back Channel and a lamp to each of three bunks.",
+      "drawback": "The press is worked by day and the oil smell comes up through the floor into everything the lodger owns."
+    },
+    {
+      "card": "dwelling",
+      "id": "farbank-rope-walk-room",
+      "name": "Rope Walk Room",
+      "floor": 31,
+      "zone": "farbank",
+      "rung": "let-room",
+      "rent_weekly": 61000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "The long room beside the walk where the willow-bast ropes of the crossings are twisted, with a bench the length of the wall for the strands and three bunks at the dry end, out of the way of the coils.",
+      "drawback": "The new ropes are laid out to dry on the floor in the week of the shift, and the lodgers step over them."
+    },
+    {
+      "card": "dwelling",
+      "id": "farbank-first-stake-house",
+      "name": "First Stake House",
+      "floor": 31,
+      "zone": "farbank",
+      "rung": "lease",
+      "rent_weekly": 289000,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of the crew that keeps the first of the six stakes, built of drift posts and grey-plastered wattle with a sod roof, a kitchen with a stone trough for charcoal, a cellar cut into the slate below the hearth and a bench against the sheltered wall for mending lines.",
+      "drawback": "The crew's line is hung at first light from the stake nearest the door, and whoever sleeps in the house wakes to the creak of it."
+    },
+    {
+      "card": "dwelling",
+      "id": "farbank-net-loft-house",
+      "name": "Net Loft House",
+      "floor": 31,
+      "zone": "farbank",
+      "rung": "lease",
+      "rent_weekly": 318000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "A two-storey house of the netmakers on the street of the shelf, with a shutter at the front that opens for the sale of cord and bast net, a rack across the loft where the nets are hung to dry and a larder for the fish the nets bring in.",
+      "drawback": "The nets are hung out in the damp weeks and the loft is hung from end to end with wet bast."
+    },
+    {
+      "card": "dwelling",
+      "id": "overbar-skid-loft-room",
+      "name": "Skid Loft Room",
+      "floor": 31,
+      "zone": "overbar",
+      "rung": "let-room",
+      "rent_weekly": 29600,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A loft built into the forward end of a hut on its skids, with a ladder up from the working floor and a hatch for the heat of the charcoal trough below, under a roof of redpeel bark laid in overlapping courses.",
+      "drawback": "The hut is hauled a few paces whenever the apron shifts, and the loft tilts on the move."
+    },
+    {
+      "card": "dwelling",
+      "id": "overbar-sun-floor-room",
+      "name": "Sun Floor Room",
+      "floor": 31,
+      "zone": "overbar",
+      "rung": "let-room",
+      "rent_weekly": 36400,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A bunk-room at the edge of the sun-floor where the redpeel is stacked to dry, with a shutter on the apron and the rim of the floor above, and the logs ticking in the heat of the afternoon.",
+      "drawback": "The logs are turned at first light, and the shutter does not keep out the sound of it."
+    },
+    {
+      "card": "dwelling",
+      "id": "overbar-axe-bench-room",
+      "name": "Axe Bench Room",
+      "floor": 31,
+      "zone": "overbar",
+      "rung": "let-room",
+      "rent_weekly": 45800,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room off the end of the sorting bar where the salvagers' hand-axes are ground, with a bench along the wall worn by the whetstone and three bunks at the far end under the dry bark of the roof.",
+      "drawback": "The stone rings from before light, and the sparks have scorched the end of every bunk."
+    },
+    {
+      "card": "dwelling",
+      "id": "overbar-chop-mark-room",
+      "name": "Chop Mark Room",
+      "floor": 31,
+      "zone": "overbar",
+      "rung": "let-room",
+      "rent_weekly": 53900,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room in the family hut at the head of the camp, built around the one post that has the chop-marks of every salvager who claimed a log cut into it, with a window toward the threads coming over the rim.",
+      "drawback": "The threads fall in the window all night, and the family is up before light to sort what they brought down."
+    },
+    {
+      "card": "dwelling",
+      "id": "overbar-raft-masters-house",
+      "name": "Raft Master's House",
+      "floor": 31,
+      "zone": "overbar",
+      "rung": "lease",
+      "rent_weekly": 262000,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of the man who lashes the rafts for Farbank, on two peeled skids with a kitchen at the end, a cellar sunk in the gravel below the floor and a bench against the wall for splicing the lashings.",
+      "drawback": "A raft leaves on every good morning and the whole house is up to see it down the braid."
+    },
+    {
+      "card": "dwelling",
+      "id": "overbar-bark-rack-house",
+      "name": "Bark Rack House",
+      "floor": 31,
+      "zone": "overbar",
+      "rung": "lease",
+      "rent_weekly": 228000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A low house at the edge of the camp where the bark of the dried redpeel is peeled off and kept, with a kitchen, a larder against the north wall and a rack of lath the length of the roof on which the bark is hung.",
+      "drawback": "The bark curls and rattles in the rack in any wind, and the dust of it is in every blanket."
+    }
+  ]
+}

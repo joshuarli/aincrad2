@@ -1,0 +1,198 @@
+// Imported from content cards.
+// The Keening Raven, the field boss of floor 86, whose fall opens the way into its labyrinth. A raven as big as a hound on the dead crown of the Pipe Tree in the middle of the Silver Ground, the oldest of its kind on the floor, which has learnt every sound the Grove makes and the one the wind makes in the dead wood. It repeats what it hears and does not understand what it repeats; it has found that it works.
+
+world {
+    pattern "Footfalls" {
+    }
+
+    pattern "Two Voices" {
+    }
+
+    pattern "The Silent Raid" {
+    }
+
+    boss "The Keening Raven" {
+        location "The Silver Ground"
+        sentinel "Cache Raven"
+        reward "Quill-Ringed Hood"
+        recommended-power 15040
+        xp 127660350
+        col 1878870
+        raid-min-level 93
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Footfalls" hp=2685
+        phase 2 below-hp=450 pattern="Two Voices" hp=2196
+    }
+}
+
+battle {
+    cue "keening-raven-step-with-no-weight"
+    cue "keening-raven-step-falling-a-beat-late"
+    cue "keening-raven-hollow-trunks-taking-up-a-note"
+    cue "keening-raven-call-answered-from-the-far-side"
+    cue "keening-raven-one-order-in-two-places"
+
+    // The raven throws the sound of the party's own steps back behind its rear rank, a beat late, and strikes the fighter who turns to meet them.
+    ability "keening-raven-footfalls-behind" tags="melee heavy pointed natural footfalls" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=38
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2600 channel="pierce" {
+            on-hit {
+                effect "apply-status" "surprised" ticks=32
+            }
+        }
+        telegraph at=0 cue="keening-raven-step-with-no-weight" specificity=2
+        telegraph at=14 cue="keening-raven-step-falling-a-beat-late" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A high keen out of the hollow crown comes back from the ring of dead trunks round it, and the raven drops on the nearest fighter while he is looking for the voice.
+    ability "keening-raven-cry-from-the-crown" tags="melee skill pointed natural footfalls" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=21
+            }
+        }
+        telegraph at=0 cue="keening-raven-hollow-trunks-taking-up-a-note" specificity=2
+        interrupt by="stagger"
+        cooldown 130
+    }
+
+    // The raven repeats the leader's call a beat late from the other side, and an order is heard in two places and the file stands undecided between them.
+    ability "keening-raven-leaders-call-late" tags="melee area pointed natural two-voices" {
+        intent "damage" "area"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=22
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="pierce" {
+            on-hit {
+                effect "apply-status" "shaken" ticks=56
+                effect "drain" gauge="morale" amount=40
+            }
+        }
+        telegraph at=0 cue="keening-raven-call-answered-from-the-far-side" specificity=2
+        telegraph at=14 cue="keening-raven-one-order-in-two-places" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // While the file turns between the two voices the raven comes down and opens whoever has turned his back.
+    ability "keening-raven-bill-at-the-turn" tags="melee skill pointed natural two-voices" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=32
+            }
+        }
+        telegraph at=0 cue="keening-raven-call-answered-from-the-far-side" specificity=1
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // The raven cocks its head at a hush that gives it no step to throw, and pecks at the nearest fighter.
+    ability "keening-raven-hushed-copy" tags="melee skill pointed natural the-silent-raid" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="pierce"
+        telegraph at=0 cue="keening-raven-step-with-no-weight" specificity=1
+        interrupt by="stagger"
+        cooldown 130
+    }
+
+    equipment "the-keening-raven-bill" slot="jaws" natural=#true {
+        weapon family="beak" power=6 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "keening-raven-footfalls-behind"
+        grants "keening-raven-cry-from-the-crown"
+        grants "keening-raven-leaders-call-late"
+        grants "keening-raven-bill-at-the-turn"
+        grants "keening-raven-hushed-copy"
+    }
+
+    equipment "the-keening-raven-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // A footstep with no weight behind it: on the bare white stone, one that keeps the party's pace, falls a beat behind and stops when they stop. In the first part it throws that step behind the rear rank and strikes the one who turns; in the second it repeats the leader's call from the other side. A raid that fights without a word still has its own feet to be copied, and the raven copies those. The head carries the bill and every move the raven has; break it and it throws nothing.
+    species "the-keening-raven" body="bird" doctrine="opportunist" bulk=2800 tags="bird boss fieldboss" {
+        attribute "might" 14
+        attribute "agility" 17
+        attribute "endurance" 15
+        attribute "perception" 20
+        attribute "experience" 20
+        attribute "will" 17
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "the-keening-raven-bill"
+        natural "the-keening-raven-hide"
+        ability "advance"
+    }
+
+    // From the crown it throws the party's own steps back behind its rear rank, a beat late, and strikes whoever turns to meet them, with a keen from the hollow trunks between throws.
+    doctrine "the-keening-raven-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="keening-raven-footfalls-behind" target="highest(threat)"
+        rule do="keening-raven-cry-from-the-crown" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Below half, it repeats the leader's call from the far side so that an order is heard in two places, and two Cache Ravens of the nearest stretches come in to the second voice.
+    doctrine "the-keening-raven-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="keening-raven-bill-at-the-turn" target="highest(threat)"
+        rule do="keening-raven-leaders-call-late"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Keening Raven" species="the-keening-raven" sentinel="cache-raven" {
+        phase below=1000 doctrine="the-keening-raven-phase-1" {
+        }
+        phase below=450 doctrine="the-keening-raven-phase-2" {
+            reinforcement species="cache-raven" count=2
+        }
+        pattern "Footfalls" tag="footfalls"
+        pattern "Two Voices" tag="two-voices"
+        pattern "The Silent Raid" tag="the-silent-raid"
+        drop part="head" item="Keening Raven's Throat-Feather"
+    }
+}
+
+text {
+    term "cue" "keening-raven-step-with-no-weight" "a footstep with no weight behind it on the bare stone"
+    term "cue" "keening-raven-step-falling-a-beat-late" "the step falling a beat behind the party's own"
+    term "cue" "keening-raven-hollow-trunks-taking-up-a-note" "the hollow trunks round the crown taking up one note"
+    term "cue" "keening-raven-call-answered-from-the-far-side" "the leader's own call coming back from the far side of the party"
+    term "cue" "keening-raven-one-order-in-two-places" "one order heard in two places"
+    term "ability" "keening-raven-footfalls-behind" "footfalls behind"
+    term "ability" "keening-raven-cry-from-the-crown" "cry from the crown"
+    term "ability" "keening-raven-leaders-call-late" "leader's call, late"
+    term "ability" "keening-raven-bill-at-the-turn" "bill at the turn"
+    term "ability" "keening-raven-hushed-copy" "hushed copy"
+    term "equipment" "the-keening-raven-bill" "heavy bill"
+    term "species" "the-keening-raven" "the keening raven" plural="keening ravens"
+}

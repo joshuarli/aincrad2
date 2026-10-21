@@ -1,0 +1,95 @@
+pack "world"
+
+plot "The Goat Yard House" {
+    dwelling "The Goat Yard House"
+    area 3
+    soil "stony"
+}
+
+plot "The Gate Pillar Hall" {
+    dwelling "The Gate Pillar Hall"
+    area 3
+    soil "stony"
+}
+
+plot "Jaileum allotment 1" {
+    location "Jaileum"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Jaileum allotment 2" {
+    location "Jaileum"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Jaileum allotment 3" {
+    location "Jaileum"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Stairless allotment 1" {
+    location "Stairless"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Stairless allotment 2" {
+    location "Stairless"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Stairless allotment 3" {
+    location "Stairless"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Ledge Chive Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Cliff Savory Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+crop "Ledge Chive" {
+    seed "Ledge Chive Sets"
+    days 40
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=800
+    season "winter" yield=300
+    hardy #true
+    thirst 3
+    blight 5
+    stray "Ledge Crocus" chance=120
+}
+
+crop "Cliff Savory" {
+    seed "Cliff Savory Seed"
+    days 65
+    yield 3
+    season "spring" yield=700
+    season "summer" yield=1000
+    season "autumn" yield=900
+    hardy #true
+    thirst 2
+    blight 4
+}

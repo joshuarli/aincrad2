@@ -1,0 +1,415 @@
+{
+  "part": "floor-80-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "grey-flats",
+      "name": "Grey Flats",
+      "floor": 80,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 90,
+      "level_max": 91,
+      "description": "Ropes and slabs of old basalt cracked into plates and furred with lichen so close that the plain looks mown, grey-green after the dawn fog and the colour of ash by noon. The Shell Road runs across it as a groove a shell wide, and the one sound of the place is shell drawn over stone with a pause between each stroke.",
+      "connects": [
+        {
+          "to": "kamapar",
+          "minutes": 20
+        },
+        {
+          "to": "black-rock",
+          "minutes": 40
+        },
+        {
+          "to": "lichen-reach",
+          "minutes": 60
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "dome-tortoise",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "brink-hawk",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "lava-crab",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 20
+        },
+        {
+          "monster": "blood-finch",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "lichen-reach",
+      "name": "Lichen Reach",
+      "floor": 80,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 90,
+      "level_max": 91,
+      "description": "The belt of lichen behind the rim where the fog from the castle's flank lies thickest, bright and windy and the only damp ground on the floor. Threads of gold glass off the last flow ride the wind along the Lava Brink and catch the light, and feathers lie in every crack.",
+      "connects": [
+        {
+          "to": "paruka",
+          "minutes": 20
+        },
+        {
+          "to": "grey-flats",
+          "minutes": 60
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "dome-tortoise",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "brink-hawk",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "blood-finch",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "black-rock",
+      "name": "Black Rock",
+      "floor": 80,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 90,
+      "level_max": 91,
+      "description": "The younger flows between the Grey Flats and the Cone, glassy and bare, broken in places into clinker in ridges of black cinder-glass that rolls under a boot and cuts through hide. Nothing grows on it, and at dusk it is covered with red crabs grazing the film.",
+      "connects": [
+        {
+          "to": "grey-flats",
+          "minutes": 40
+        },
+        {
+          "to": "lagoon",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "lava-crab",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 45
+        },
+        {
+          "monster": "blood-finch",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "brink-hawk",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "lagoon",
+      "name": "Lagoon",
+      "floor": 80,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 90,
+      "level_max": 91,
+      "description": "A pan round the Cone's north foot, thigh-deep at its middle and rimmed with crusted salt, grey-green over the ledges and milk-white where the White Gullies come in. Three stacks of lava stand in it, white with droppings, and the Long Sand lies below the Cone's north door.",
+      "connects": [
+        {
+          "to": "black-rock",
+          "minutes": 30
+        },
+        {
+          "to": "kamapar",
+          "minutes": 45
+        },
+        {
+          "to": "cinder-foot",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "bachelor-sea-lion",
+          "count_min": 3,
+          "count_max": 3,
+          "weight": 35
+        },
+        {
+          "monster": "lava-iguana",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "roost-gannet",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "blood-finch",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "nesting-bowl",
+      "name": "Nesting Bowl",
+      "floor": 80,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 91,
+      "level_max": 91,
+      "description": "The crater of the Cone, a bowl of warm sand where the lava cooled round the oldest thing on the floor, with the pits of the nests dug along its rim and three old pads standing at its lip. The sky above the bowl is the roof, black and close, and the draught that comes up the stair ends here.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "glass-flake-scraper",
+      "name": "Glass-Flake Scraper",
+      "type": "knife",
+      "floor": 80,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 352,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 330000,
+      "sell_price": 110000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kamapar-smith"
+        }
+      ],
+      "flavor": "A flake of black glass struck from a clinker ridge and hafted in a split length of Tree Pad rib, bound with pad fibre. The edge is sharper than steel and does not last, and the camp keeps a bowl of flakes by the door."
+    },
+    {
+      "card": "weapon",
+      "id": "steel-hooked-gaff",
+      "name": "Steel-Hooked Gaff",
+      "type": "harpoon",
+      "floor": 80,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 160,
+      "durability": 366,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 352500,
+      "sell_price": 117500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kamapar-smith"
+        }
+      ],
+      "flavor": "A rib pole as long as a tall man with a steel hook socketed in the end, made for pulling mullet out of the shallows by the gill. The steel came up the stair and the rib was cut from a dead pad, and the two are bound with baobab cord."
+    },
+    {
+      "card": "weapon",
+      "id": "hide-cradle-sling",
+      "name": "Hide Cradle Sling",
+      "type": "sling",
+      "floor": 80,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 3,
+      "penetration": 110,
+      "durability": 346,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 321000,
+      "sell_price": 107000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kamapar-smith"
+        }
+      ],
+      "flavor": "A cradle of tanned reptile hide on two cords of pad fibre, thrown with a pebble of cinder from the Black Rock. The cords are doubled where they pass over the hand, because a sling thrown in the wind of the Brink wears through."
+    },
+    {
+      "card": "weapon",
+      "id": "steel-headed-rib-spear",
+      "name": "Steel-Headed Rib Spear",
+      "type": "spear",
+      "floor": 80,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 190,
+      "durability": 360,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 345000,
+      "sell_price": 115000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kamapar-smith"
+        }
+      ],
+      "flavor": "A spear shafted in the pale, light lattice of a dead Tree Pad's rib, with a steel head bought from the smiths of Dukhmalt and bound on with wet hide that shrinks as it dries. The rib is stronger than it looks and flexes under a load."
+    },
+    {
+      "card": "weapon",
+      "id": "cinder-head-mallet",
+      "name": "Cinder-Head Mallet",
+      "type": "hammer",
+      "floor": 80,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 372,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 372000,
+      "sell_price": 124000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kamapar-smith"
+        }
+      ],
+      "flavor": "A head of fused cinder the size of a loaf, drilled and wedged on a haft of Tree Pad rib, for knocking a limpet off a rock or a plate off a shell. It rings when it strikes, and the haft is wrapped in hide against the jar."
+    },
+    {
+      "card": "weapon",
+      "id": "nest-pit-maul",
+      "name": "Nest-Pit Maul",
+      "type": "maul",
+      "floor": 80,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 220,
+      "durability": 372,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 520000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-elder-tortoise"
+        }
+      ],
+      "flavor": "A maul whose head is a block of the Nesting Bowl's fused lava, warm to the hand long after it is cut, hafted in three ribs of the old pads at the bowl's lip lashed together with a strip of dome-plate hide. It has no balance but its own weight, and it does not need any."
+    },
+    {
+      "card": "armor",
+      "id": "iguana-hide-sleeves",
+      "name": "Iguana-Hide Sleeves",
+      "floor": 80,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 800,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 1050000,
+      "sell_price": 350000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kamapar-armorer"
+        }
+      ],
+      "flavor": "Sleeves cut from the spined hide of the Lagoon's iguanas, laid over flax quilting and laced at the shoulder and the wrist. The spines are shaved short on the outside and left long at the cuff, where they keep a grip from sliding."
+    },
+    {
+      "card": "armor",
+      "id": "boot-leather-gaiters",
+      "name": "Boot-Leather Gaiters",
+      "floor": 80,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 790,
+      "encumbrance": 4,
+      "durability": 395,
+      "buy_price": 1140000,
+      "sell_price": 380000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kamapar-armorer"
+        }
+      ],
+      "flavor": "Gaiters of tanned reptile hide, cut from the same hide as the soles of the Sole Bench and nailed at the instep, that reach from the boot to the knee. Clinker finds the ankle first, and these are made to stop it there."
+    }
+  ]
+}

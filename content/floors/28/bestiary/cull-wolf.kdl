@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Cull Wolf. The wolf of the open plain, grey as the grass and long in the leg, that follows whatever herd is nearest, saiga or wild mares or the herders' sheep, and takes what lags. A meeting with one is a meeting with the pack: one wolf watches from a bowshot and the rest lie in the grass.
+
+world {
+    monster "Cull Wolf" {
+        level 32
+        col-min 43000
+        col-max 45000
+        drop "Cull Wolf Pelt" chance=600 quantity=1
+        drop "Cull Wolf Fang" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "cull-wolf-eyes-on-the-legs"
+    cue "cull-wolf-weight-sinking-to-the-haunch"
+    cue "cull-wolf-nose-low-on-the-drops"
+
+    // One bite at the back of the knee, to leave the leg that will not carry its fighter out of the next reach.
+    ability "cull-wolf-hind-leg-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=1 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=128
+            }
+        }
+        telegraph at=0 cue="cull-wolf-eyes-on-the-legs" specificity=1
+        telegraph at=7 cue="cull-wolf-weight-sinking-to-the-haunch" specificity=2
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // A snap at the leg that is already bleeding, to open the cut again and keep the blood running.
+    ability "cull-wolf-blood-trail-snap" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=180
+            }
+        }
+        telegraph at=0 cue="cull-wolf-eyes-on-the-legs" specificity=1
+        telegraph at=6 cue="cull-wolf-nose-low-on-the-drops" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "cull-wolf-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "cull-wolf-hind-leg-bite"
+        grants "cull-wolf-blood-trail-snap"
+    }
+
+    equipment "cull-wolf-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // It goes for the legs, and for the fighter the rest of the pack is not yet on, and a hamstrung fighter cannot step out of the next bite while a bleeding one keeps feeding it: bind the cut at once, and do not let one fighter stand off from the rest while the wolves are in the grass. The bite is carried by the head, and a head broken brings the first fang away whole.
+    species "cull-wolf" body="quadruped" doctrine="skilled" bulk=750 tags="beast quadruped skirmisher" mirrors-monster="Cull Wolf" {
+        attribute "might" 13
+        attribute "agility" 16
+        attribute "endurance" 13
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cull-wolf-jaws"
+        natural "cull-wolf-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cull-wolf-eyes-on-the-legs" "the eyes fixed on the legs of the rank and not on the faces"
+    term "cue" "cull-wolf-weight-sinking-to-the-haunch" "the weight sinking back onto the haunches"
+    term "cue" "cull-wolf-nose-low-on-the-drops" "the nose dropping to the drops of blood on the grass"
+    term "ability" "cull-wolf-hind-leg-bite" "hind-leg bite"
+    term "ability" "cull-wolf-blood-trail-snap" "blood-trail snap"
+    term "equipment" "cull-wolf-jaws" "jaws"
+    term "species" "cull-wolf" "cull wolf" plural="cull wolves"
+}

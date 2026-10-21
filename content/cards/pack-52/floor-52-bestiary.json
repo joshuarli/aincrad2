@@ -1,0 +1,3036 @@
+{
+  "part": "floor-52-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "banded-chiton",
+      "name": "Banded Chiton",
+      "plural": "Banded Chitons",
+      "floor": 52,
+      "zones": [
+        "the-headpool",
+        "the-red-lip"
+      ],
+      "level": 61,
+      "role": "guardian",
+      "body": "valved",
+      "bulk": 1400,
+      "attributes": {
+        "might": 16,
+        "agility": 7,
+        "endurance": 19,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "banded-chiton-teeth",
+          "name": "iron teeth",
+          "type": "grit-mouth",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 6,
+        "blunt": 2,
+        "fire": 2
+      },
+      "moves": [
+        "banded-chiton-seam-clamp",
+        "banded-chiton-slab-scrape"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Holds the slab it grazes and closes its mouth on whatever comes within reach; it does not leave the stone to follow a party."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "middle-plate",
+          "drop": "banded-chiton-s-seam-plate",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "chiton-plate-flake",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "chiton-rasp-tooth",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 136000,
+      "col_max": 138000,
+      "world": {
+        "hp": 2928,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grazer the length of a wheelbarrow, eight plates laid like roof tiles on a soft foot, each the colour of the band it last fed on, red, black or blue. It takes the face off the slabs with a rasp of iron teeth and leaves them scraped pale, with a streak of red flour behind it.",
+      "tell": "Its plates turn the cut and the thrust and take little from a weight that comes down on them, so the maul and the hammer go in first. The teeth crack the armour they close on and are slow to open again, which makes the front fighter's plate the thing to mind. A broken middle plate may yield the seam plate.",
+      "verbs": [
+        "clamped",
+        "rasped",
+        "ground"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "pit-borer",
+      "name": "Pit Borer",
+      "plural": "Pit Borers",
+      "floor": 52,
+      "zones": [
+        "the-diggings",
+        "the-red-lip",
+        "the-bins"
+      ],
+      "level": 61,
+      "role": "ambusher",
+      "body": "burrower",
+      "bulk": 750,
+      "attributes": {
+        "might": 16,
+        "agility": 12,
+        "endurance": 14,
+        "perception": 13,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "pit-borer-maw",
+          "name": "ring of teeth",
+          "type": "worm-maw",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 130
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "pit-borer-ankle-take",
+        "pit-borer-back-into-the-hole"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits just inside its hole in a pit wall and takes the nearest ankle that comes by; it does not come out of the wall to follow."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "snout",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "borer-grey-hide",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "borer-ring-tooth",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 137500,
+      "col_max": 139400,
+      "world": {
+        "hp": 2928,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A thick grey stone-eater the size of a hound, bodied like a grub, with a ring of teeth for a mouth. It bores the walls of the pits round and smooth and sits just inside the hole it has made, and the diggers begin a new pit wherever one has sat.",
+      "tell": "It does not come out; the hole is what to watch, with a ring of dust shifting at its mouth. It takes one ankle as the line goes by and the bite hamstrings, and for some while after it throws no second take and only snaps and slips back, which is the time to go on. Its hide is soft, and a broken snout may yield the ring tooth.",
+      "verbs": [
+        "took the ankle of",
+        "bit through the boot of",
+        "dragged at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ochre-lizardman",
+      "name": "Ochre Lizardman",
+      "plural": "Ochre Lizardmen",
+      "floor": 52,
+      "zones": [
+        "the-gorge-pools",
+        "the-ford"
+      ],
+      "level": 61,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 900,
+      "attributes": {
+        "might": 15,
+        "agility": 14,
+        "endurance": 13,
+        "perception": 12,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ochre-lizardman-spear",
+          "name": "spear",
+          "type": "bone-spear",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 140
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 3,
+        "fire": 2
+      },
+      "moves": [
+        "ochre-lizardman-spear-cast",
+        "ochre-lizardman-crust-cut"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 700,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Throws the spear as soon as the party is in sight and closes with the crust cut; he comes in a band and each of them picks his own man."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "ochre-crusted-scale",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "spear-barb-of-bone",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 140200,
+      "col_max": 142400,
+      "world": {
+        "hp": 2928,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A lizard-man of the gorge, grey-green under a crust of wet ochre that he packs onto his scales at noon and lets the sun bake on, so that he keeps the day's warmth long after dark. He hunts skinks and beetles along the gorge walls with a spear that he throws before he cuts.",
+      "tell": "The spear comes first, thrown, and the cut comes after through the crust; either one can open a vein, so the bandage is out between them. Once the spear is gone he fights with the plain thrust until his wind is back, and the band never throws all at once.",
+      "verbs": [
+        "threw a spear at",
+        "cut",
+        "speared"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ochre-smearer",
+      "name": "Ochre Smearer",
+      "plural": "Ochre Smearers",
+      "floor": 52,
+      "zones": [
+        "the-gorge-pools",
+        "the-ford"
+      ],
+      "level": 60,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 700,
+      "attributes": {
+        "might": 9,
+        "agility": 12,
+        "endurance": 11,
+        "perception": 13,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ochre-smearer-staff",
+          "name": "staff",
+          "type": "elder-staff",
+          "power": 2,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 1
+      },
+      "moves": [
+        "ochre-smearer-daub",
+        "ochre-smearer-paste-flick"
+      ],
+      "behavior": {
+        "doctrine": "support",
+        "boldness": 350,
+        "retreat_below": 350,
+        "focus": "weakest",
+        "notes": "Stays behind the spears and raps at the weakest fighter with his staff; he leaves the fight when he is hurt."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-hand",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "smearer-s-paste-sack",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 136800,
+      "col_max": 138000,
+      "world": {
+        "hp": 2928,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A smaller, hunched lizard-man who hits badly, with a bag of fresh paste at his belt that he works with a flat bone. He stands behind the spears of his band and daubs ochre into a cut.",
+      "tell": "He keeps behind the front rank and raps with his staff at whoever is weakest; the rap is slow and light. The paste goes into his own cut, not into a neighbour's, so go past the spears and take him first.",
+      "verbs": [
+        "rapped",
+        "flicked paste at",
+        "struck"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "hummock-skink",
+      "name": "Hummock Skink",
+      "plural": "Hummock Skinks",
+      "floor": 52,
+      "zones": [
+        "the-headpool",
+        "the-diggings",
+        "the-bins"
+      ],
+      "level": 60,
+      "role": "ambusher",
+      "body": "lizard",
+      "bulk": 150,
+      "attributes": {
+        "might": 8,
+        "agility": 17,
+        "endurance": 9,
+        "perception": 15,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "hummock-skink-teeth",
+          "name": "teeth",
+          "type": "bite",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "hummock-skink-side-bite",
+        "hummock-skink-tail-flick"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 500,
+        "focus": "nearest",
+        "notes": "Strikes out of the side of its clump of needle grass and leaves the fight when it has lost half its life."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "skink-hide",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 135200,
+      "col_max": 136400,
+      "world": {
+        "hp": 2928,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A lizard the length of an arm that lives inside a clump of needle grass and bites out through the side of it. A hummock with a bitten hole in its side and the dust inside trodden flat is occupied.",
+      "tell": "It bites from the side of the clump and flicks away, and it is small enough that a hard blow takes half its life, at which it breaks off. A party that walks into the grass without looking is bitten before it has seen anything; the hole in the clump's side is the sign.",
+      "verbs": [
+        "bit through the clump at",
+        "snapped at",
+        "bit"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "iron-centipede",
+      "name": "Iron Centipede",
+      "plural": "Iron Centipedes",
+      "floor": 52,
+      "zones": [
+        "the-red-lip",
+        "the-diggings",
+        "the-bins"
+      ],
+      "level": 61,
+      "role": "ambusher",
+      "body": "crawler",
+      "bulk": 450,
+      "attributes": {
+        "might": 14,
+        "agility": 15,
+        "endurance": 12,
+        "perception": 12,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "iron-centipede-jaws",
+          "name": "jaws",
+          "type": "centipede-jaws",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 140
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "iron-centipede-leg-coil",
+        "iron-centipede-banded-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies along a band of the ironstone and takes the nearest leg that comes over it; it does not leave the band to follow."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "centipede-banded-plate",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "banded-centipede-fang",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 139000,
+      "col_max": 141000,
+      "world": {
+        "hp": 2928,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "As long as a pick handle and banded red and black like the ironstone it lies along, so that the eye reads it as a ridge of the rock. It comes up the leg that passes it and coils round it.",
+      "tell": "A length of banded stone with a head is the sign. The coil takes one leg and the fighter cannot step out of it until it lets go, so the others strike the centipede and not the knot. Break the head and it has neither bite nor coil.",
+      "verbs": [
+        "coiled round",
+        "bit",
+        "took the leg of"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ochre-beetle",
+      "name": "Ochre Beetle",
+      "plural": "Ochre Beetles",
+      "floor": 52,
+      "zones": [
+        "the-diggings",
+        "the-bins"
+      ],
+      "level": 60,
+      "role": "guardian",
+      "body": "insect",
+      "bulk": 300,
+      "attributes": {
+        "might": 13,
+        "agility": 8,
+        "endurance": 16,
+        "perception": 9,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ochre-beetle-shell",
+          "name": "horned shell",
+          "type": "beetle-shell",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 3,
+        "fire": 1
+      },
+      "moves": [
+        "ochre-beetle-plate-shed",
+        "ochre-beetle-cloud-beat"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits at the wet edge of the Red working ochre onto its back and answers the first blow with its shell, then fights on soft and slow once the plate has flaked away; it stays on its bank."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "abdomen",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "beetle-ochre-plate",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 135000,
+      "col_max": 136800,
+      "world": {
+        "hp": 2928,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A beetle as long as a boot that rolls wet ochre onto its back until it dries to a plate. The plate takes the first blows whole and then flakes away in a red cloud, and the cloud is the fight.",
+      "tell": "Its back turns a blade and gives more to a hammer. When it sheds the plate the cloud goes red over everyone in reach and fouls the eyes, so stand off from it after the shed and do not count on seeing the next blow.",
+      "verbs": [
+        "rammed",
+        "shed its plate on",
+        "beat at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ironstone-scorpion",
+      "name": "Ironstone Scorpion",
+      "plural": "Ironstone Scorpions",
+      "floor": 52,
+      "zones": [
+        "the-headpool",
+        "the-bins"
+      ],
+      "level": 61,
+      "role": "ambusher",
+      "body": "scorpion",
+      "bulk": 160,
+      "attributes": {
+        "might": 12,
+        "agility": 15,
+        "endurance": 12,
+        "perception": 14,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ironstone-scorpion-sting",
+          "name": "sting",
+          "type": "scorpion-sting",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "ironstone-scorpion-arm-sting",
+        "ironstone-scorpion-dust-kick"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Waits under its slab with the tail up and strikes what comes within reach; it does not leave the slab to follow."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "scorpion-banded-shell",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "scorpion-tail-barb",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 138300,
+      "col_max": 140200,
+      "world": {
+        "hp": 2928,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Black with red bars and the size of a dinner plate, it waits under a slab with its tail up. A slab with a fresh crescent of scraped dust round one edge has something under it.",
+      "tell": "It does not come out: it strikes what comes within reach and waits otherwise, so a party that opens on it from range is not touched. Its first stroke is a sting at the arm nearest to it, and it poisons, so the antidote is the thing to carry. A broken tail brings off the barb.",
+      "verbs": [
+        "stung",
+        "struck at the arm of",
+        "jabbed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "wash-worm",
+      "name": "Wash Worm",
+      "plural": "Wash Worms",
+      "floor": 52,
+      "zones": [
+        "the-gorge-pools"
+      ],
+      "level": 61,
+      "role": "ambusher",
+      "body": "grub",
+      "bulk": 1000,
+      "attributes": {
+        "might": 15,
+        "agility": 8,
+        "endurance": 14,
+        "perception": 11,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "wash-worm-maw",
+          "name": "mouth plates",
+          "type": "worm-maw",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 110
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "wash-worm-edge-take",
+        "wash-worm-mud-drag"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies in the mud of the pan with a hand's breadth of head out of it and takes whatever comes within reach of the edge; it never leaves the water."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "wash-worm-ring",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "worm-mouth-plate",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 138800,
+      "col_max": 140900,
+      "world": {
+        "hp": 2928,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "As thick as a man's leg, ringed and the dull red of the pans, it lies with a hand's breadth of head out of the mud and its mouth plates open. It feels a footfall through the water.",
+      "tell": "It never leaves its pan and does not come out to a party that keeps three steps from the edge. At the edge it takes an ankle and the take hamstrings, and the strike is over before the foot is out. Break the head and the mouth is gone.",
+      "verbs": [
+        "took the ankle of",
+        "seized",
+        "dragged at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "pit-eagle",
+      "name": "Pit Eagle",
+      "plural": "Pit Eagles",
+      "floor": 52,
+      "zones": [
+        "the-gorge-pools",
+        "the-ford"
+      ],
+      "level": 61,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 120,
+      "attributes": {
+        "might": 15,
+        "agility": 16,
+        "endurance": 13,
+        "perception": 19,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "pit-eagle-talons",
+          "name": "talons",
+          "type": "gorge-eagle-talons",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 170
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "pit-eagle-last-man-lift",
+        "pit-eagle-talon-rake"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 700,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Comes off its shelf of the gorge wall and lifts the fighter with the least life in him, then breaks away; between lifts it rakes in passing."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": "pit-eagle-s-flight-feather",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "pit-eagle-feather",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "pit-eagle-talon",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 143500,
+      "col_max": 146000,
+      "world": {
+        "hp": 2928,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Dark brown with a pale bar across each wing, it nests on the shelves of the gorge wall and carries what it takes out over the pool. Where nothing has fallen it sees to it.",
+      "tell": "Every Band Pigeon on the shelf goes up at once, and the eagle is behind them. It goes for the fighter with the least life in him, lifts him and throws him two bands out of the line; it does not hold, and it does not come twice in one breath. A broken wing brings off the flight feather.",
+      "verbs": [
+        "lifted",
+        "dropped",
+        "raked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "sun-falcon",
+      "name": "Sun Falcon",
+      "plural": "Sun Falcons",
+      "floor": 52,
+      "zones": [
+        "the-headpool",
+        "the-red-lip",
+        "the-ford"
+      ],
+      "level": 60,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 60,
+      "attributes": {
+        "might": 10,
+        "agility": 19,
+        "endurance": 9,
+        "perception": 20,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "sun-falcon-talons",
+          "name": "talons",
+          "type": "saker-talons",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 130
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "sun-falcon-dive-from-the-sun",
+        "sun-falcon-climbing-rake"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 700,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "Dives once out of the sun and climbs away out of reach; between dives it rakes in passing."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "sun-falcon-feather",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "sun-falcon-talon",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 141500,
+      "col_max": 143800,
+      "world": {
+        "hp": 2928,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small grey falcon that hunts the slopes of the Bands out of the glare, taking lizards and pigeons. It dives once and climbs out of reach.",
+      "tell": "Nothing in the glare can be read: its cues are all faint, and the dive is on the fighter before there is an answer to make. A party that fights with a wall on the sun side is passed over. The rake in passing is light; the dive is the blow.",
+      "verbs": [
+        "dived on",
+        "raked",
+        "struck out of the sun at"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "ochre-chief",
+      "title": "Ochre Chief",
+      "floor": 52,
+      "room": "the-ford",
+      "creature": {
+        "id": "ochre-chief",
+        "name": "Ochre Chief",
+        "plural": "Ochre Chiefs",
+        "floor": 52,
+        "zones": [
+          "the-ford"
+        ],
+        "level": 60,
+        "role": "field-boss",
+        "body": "humanoid",
+        "bulk": 1800,
+        "attributes": {
+          "might": 18,
+          "agility": 12,
+          "endurance": 17,
+          "perception": 14,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "ochre-chief-spear",
+            "name": "long spear",
+            "type": "bone-spear",
+            "power": 9,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 5,
+          "blunt": 4,
+          "fire": 3
+        },
+        "moves": [
+          "ochre-chief-ford-thrust",
+          "ochre-chief-crouch-and-jab",
+          "ochre-chief-rock-thrust",
+          "ochre-chief-noon-cut",
+          "ochre-chief-basking-lie"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Holds the ford with the water at his shins and does not cross it; when he is hurt he steps back onto the noon rock and fights from there."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "right-arm",
+            "drop": "ochre-chief-s-spearhead",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 10080,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The headman of the gorge lizard-men, who holds the ford of the Red with a long spear and a coat of the Row's fired purple laid on as thick as plaster, a layer a year. A cut through it shows the years like the rings of a tree.",
+        "tell": "In the water he is slow and heavy, and the long thrust takes the first fighter on the stepping-stones; he lies flat onto the slabs to crouch, and the jab out of that crouch is quick, so a rush on the ford is met by a spear at full speed. When he is hurt he steps back to the noon rock and is quick and low. Break the spear arm and the spearhead comes away whole.",
+        "verbs": [
+          "thrust down the ford at",
+          "jabbed",
+          "cut"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Cold Blood",
+          "moves": [
+            "ochre-chief-ford-thrust",
+            "ochre-chief-crouch-and-jab"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Stands in the stream with the water at his shins, slow and heavy, and brings the spear down the line of the ford in a long thrust at the first fighter on the stepping-stones; he lies flat onto the slabs between thrusts."
+        },
+        {
+          "below": 450,
+          "pattern": "Noon Rock",
+          "moves": [
+            "ochre-chief-rock-thrust",
+            "ochre-chief-noon-cut"
+          ],
+          "adds": {
+            "monster": "ochre-smearer",
+            "count": 1,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Steps back onto the noon rock on the far bank, where the sun has been all day, and fights quick and low with the spear shortened to a cutting hold, the coat of purple warm and cracking where he is struck. A smearer of his people comes down off the gallery ledge with a bag of fresh paste to daub his flank."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Basking Chief",
+        "moves": [
+          "ochre-chief-basking-lie"
+        ]
+      },
+      "reward": "fired-purple-coat",
+      "recommended_party": 8,
+      "recommended_level": 61
+    },
+    {
+      "card": "boss",
+      "id": "old-hundred",
+      "title": "Old Hundred",
+      "floor": 52,
+      "room": "court-of-the-stamps",
+      "creature": {
+        "id": "old-hundred",
+        "name": "Old Hundred",
+        "plural": "Old Hundreds",
+        "floor": 52,
+        "zones": [
+          "court-of-the-stamps"
+        ],
+        "level": 61,
+        "role": "field-boss",
+        "body": "crawler",
+        "bulk": 12000,
+        "attributes": {
+          "might": 20,
+          "agility": 15,
+          "endurance": 19,
+          "perception": 14,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "old-hundred-pincers",
+            "name": "pincers",
+            "type": "centipede-jaws",
+            "power": 9,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 240
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 5,
+          "blunt": 5,
+          "fire": 1
+        },
+        "moves": [
+          "old-hundred-ring-close",
+          "old-hundred-ring-bite",
+          "old-hundred-coil-left",
+          "old-hundred-tail-whip",
+          "old-hundred-stamp-drum",
+          "old-hundred-court-run",
+          "old-hundred-wake-sweep",
+          "old-hundred-pincer-bite",
+          "old-hundred-lift-and-coil-left"
+        ],
+        "behavior": {
+          "doctrine": "lurk",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Lies in a ring against the wall of the court and takes whoever steps inside it; when he is hurt he drums the floor and when he is hurt again he unwinds and runs the court."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "old-hundred-s-pincers",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 26352,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "An iron centipede as long as an ore cart, red and black, the oldest thing in the Pit. The Row calls him after the hundred stamps and swears he has as many legs.",
+        "tell": "He lies in a ring against the wall of the Court of the Stamps and takes whoever steps inside it. When he drums the floor the dust comes down from the Works, and then a lift of the rear segments is either a coil to the left, with the floor answering underfoot, or a whip of the tail to the right, in silence. Break the head plate and the pincers come away whole, and with them his bite and his coil.",
+        "verbs": [
+          "coiled round",
+          "whipped the tail across",
+          "ran down"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Coiled in the Pit",
+          "moves": [
+            "old-hundred-ring-close",
+            "old-hundred-ring-bite"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Holds the Court of the Stamps in a ring against the wall and takes whoever steps inside it, closing the coils behind him; outside the ring he bites at whoever stands nearest."
+        },
+        {
+          "below": 650,
+          "pattern": "Stamps Falling",
+          "moves": [
+            "old-hundred-coil-left",
+            "old-hundred-tail-whip",
+            "old-hundred-stamp-drum"
+          ],
+          "adds": {
+            "monster": "ironstone-scorpion",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Drums his rear legs on the floor in the old rhythm of the stamps while the floor answers and the Works above drops dust, and two scorpions shaken out from under the slabs of the court come in under the raid; between drumming he lifts the rear segments for a coil or a whip."
+        },
+        {
+          "below": 300,
+          "pattern": "Unwound",
+          "moves": [
+            "old-hundred-court-run",
+            "old-hundred-wake-sweep",
+            "old-hundred-pincer-bite"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Straightens out of the ring and runs the length of the court in one pass with the legs going like a battery, sweeps the floor behind the run, and bites at the front of it."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Hundredth Leg",
+        "moves": [
+          "old-hundred-lift-and-coil-left"
+        ]
+      },
+      "reward": "hundredth-stamp",
+      "recommended_party": 20,
+      "recommended_level": 61
+    },
+    {
+      "card": "move",
+      "id": "banded-chiton-seam-clamp",
+      "name": "seam clamp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "banded-chiton-plates-lifting",
+          "looks_like": "the plates lifting off the foot one after another",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "banded-chiton-mouth-opening-on-its-teeth",
+          "looks_like": "the mouth opening on a rasp of iron teeth",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clamped",
+        "closed its teeth on",
+        "cracked the plate of"
+      ],
+      "description": "The front plates come up, the mouth opens on its rasp of iron and shuts on the nearest armour, and holds shut until the metal gives."
+    },
+    {
+      "card": "move",
+      "id": "banded-chiton-slab-scrape",
+      "name": "slab scrape",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 270,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "banded-chiton-plates-lifting",
+          "looks_like": "the plates lifting off the foot one after another",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "banded-chiton-foot-sliding-forward",
+          "looks_like": "the whole foot sliding forward over the slab",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "scraped",
+        "swept the feet of",
+        "ground across"
+      ],
+      "description": "It drags its foot forward over the stone with the plates grinding, and the grit and the footing of everyone in reach go with it."
+    },
+    {
+      "card": "move",
+      "id": "pit-borer-ankle-take",
+      "name": "ankle take",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pit-borer-dust-shifting-at-the-hole-mouth",
+          "looks_like": "dust shifting at the mouth of a round hole in the wall",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "pit-borer-ring-of-teeth-showing",
+          "looks_like": "a ring of teeth showing in the dark of the hole",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "took the ankle of",
+        "bit through the boot of",
+        "seized"
+      ],
+      "description": "The ring of teeth comes out of the hole at the height of an ankle as the line passes, shuts on the nearest one and is back in the dark before the second rank has looked round."
+    },
+    {
+      "card": "move",
+      "id": "pit-borer-back-into-the-hole",
+      "name": "back into the hole",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 150,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 100,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pit-borer-head-drawing-back-into-the-wall",
+          "looks_like": "the head drawing back into the wall",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "nipped",
+        "bit at the shin of"
+      ],
+      "description": "A snap at whatever stands nearest the hole, and the head goes back into the wall in the same movement, so that the next blow meets stone."
+    },
+    {
+      "card": "move",
+      "id": "ochre-lizardman-spear-cast",
+      "name": "spear cast",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 1,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 14,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ochre-lizardman-spear-drawn-back-over-the-shoulder",
+          "looks_like": "the spear drawn back over the shoulder",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "ochre-lizardman-crust-cracking-at-the-elbow",
+          "looks_like": "the crust cracking at the elbow as the arm comes forward",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "threw a spear at",
+        "cast at",
+        "pinned with a spear"
+      ],
+      "description": "The spear goes out from the shoulder in a flat throw, the baked crust of the arm cracking as it comes forward, and the lizard-man is already reaching for the cut."
+    },
+    {
+      "card": "move",
+      "id": "ochre-lizardman-crust-cut",
+      "name": "crust cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ochre-lizardman-spear-hand-low-at-the-hip",
+          "looks_like": "the spear hand low at the hip",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut",
+        "opened",
+        "slashed across"
+      ],
+      "description": "A short cut with the spear's edge held close, from a crouch with the crust of the shoulder lifted against the return."
+    },
+    {
+      "card": "move",
+      "id": "ochre-smearer-daub",
+      "name": "daub",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "heal",
+          "amount": 200
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ochre-smearer-hand-in-the-paste-bag",
+          "looks_like": "a hand going into the bag at the belt",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "daubed",
+        "packed a cut",
+        "smeared"
+      ],
+      "description": "A fistful of fresh ochre paste worked into his own cut with the flat of a bone, until the bleeding stops and the sleeve stands stiff over the place."
+    },
+    {
+      "card": "move",
+      "id": "ochre-smearer-paste-flick",
+      "name": "paste flick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ochre-smearer-hand-in-the-paste-bag",
+          "looks_like": "a hand going into the bag at the belt",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "ochre-smearer-wet-red-fingers-flung-out",
+          "looks_like": "wet red fingers flung out at the face",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flicked paste at",
+        "slapped",
+        "daubed the face of"
+      ],
+      "description": "A flick of wet paste off the fingers at the nearest face, which blinds a fighter for a breath while the staff comes round."
+    },
+    {
+      "card": "move",
+      "id": "hummock-skink-side-bite",
+      "name": "side bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 20,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hummock-skink-needles-trembling-at-one-side",
+          "looks_like": "the needles of one side of the clump trembling",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "hummock-skink-bitten-hole-opening-in-the-clump",
+          "looks_like": "a bitten hole opening in the side of the clump",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit through the clump at",
+        "bit deep into",
+        "snapped at"
+      ],
+      "description": "A single hard bite through the side of the clump at whoever is walking past it, with the whole length of the lizard behind the jaw."
+    },
+    {
+      "card": "move",
+      "id": "hummock-skink-tail-flick",
+      "name": "tail flick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 80,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hummock-skink-needles-trembling-at-one-side",
+          "looks_like": "the needles of one side of the clump trembling",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flicked",
+        "whipped",
+        "snapped at"
+      ],
+      "description": "A flick of the tail out through the needles that opens the skin of a shin, and the body is back in the grass before the leg has moved."
+    },
+    {
+      "card": "move",
+      "id": "iron-centipede-leg-coil",
+      "name": "leg coil",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "iron-centipede-banded-length-sliding-along-the-band",
+          "looks_like": "a banded length sliding along the band of rock",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "iron-centipede-head-lifting-off-the-band",
+          "looks_like": "a head lifting off the rock at the height of a knee",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "coiled round",
+        "took the leg of",
+        "wound itself on"
+      ],
+      "description": "The banded length goes round the nearest leg in two turns and tightens, and the head comes up over the knee to hold the fighter where he stands."
+    },
+    {
+      "card": "move",
+      "id": "iron-centipede-banded-bite",
+      "name": "banded bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 130,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "iron-centipede-banded-length-sliding-along-the-band",
+          "looks_like": "a banded length sliding along the band of rock",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "stabbed with its jaws at",
+        "bit at the shin of"
+      ],
+      "description": "A quick bite with the paired jaws at the shin or the boot, from a body that has not moved from the stone."
+    },
+    {
+      "card": "move",
+      "id": "ochre-beetle-plate-shed",
+      "name": "plate shed",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ochre-beetle-red-plate-cracking-across",
+          "looks_like": "the dried red plate cracking across the back",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "ochre-beetle-plate-flaking-off-in-a-cloud",
+          "looks_like": "the plate flaking off in a red cloud",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shed its plate on",
+        "rammed",
+        "clouded the eyes of"
+      ],
+      "description": "The plate on its back splits and goes in one piece, and the beetle rams through the red cloud it leaves, which hangs in the eyes of whoever is standing in it."
+    },
+    {
+      "card": "move",
+      "id": "ochre-beetle-cloud-beat",
+      "name": "cloud beat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 270,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ochre-beetle-red-plate-cracking-across",
+          "looks_like": "the dried red plate cracking across the back",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "ochre-beetle-wing-cases-beating-the-dust-up",
+          "looks_like": "the wing cases beating the red dust up",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "beat red dust over",
+        "clouded",
+        "fouled the eyes of"
+      ],
+      "description": "The wing cases lift and beat, and the fine red dust of the plate goes up round every fighter within reach."
+    },
+    {
+      "card": "move",
+      "id": "ironstone-scorpion-arm-sting",
+      "name": "arm sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2900,
+      "accuracy": 1,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ironstone-scorpion-tail-up-over-the-slab",
+          "looks_like": "the tail standing up over the edge of the slab",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "ironstone-scorpion-tail-dropping-at-the-arm",
+          "looks_like": "the tail dropping at the nearest arm",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "struck at the arm of",
+        "drove its sting into"
+      ],
+      "description": "The tail comes down over the carapace in a single stroke at the arm that is nearest the slab, and the point goes through the sleeve."
+    },
+    {
+      "card": "move",
+      "id": "ironstone-scorpion-dust-kick",
+      "name": "dust kick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ironstone-scorpion-tail-up-over-the-slab",
+          "looks_like": "the tail standing up over the edge of the slab",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "kicked dust at",
+        "sprayed grit at",
+        "pinched"
+      ],
+      "description": "The legs scrape back and throw the red grit under the slab up at the face, and the claws close on whatever comes in behind it."
+    },
+    {
+      "card": "move",
+      "id": "wash-worm-edge-take",
+      "name": "edge take",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wash-worm-ripple-at-the-pan-edge",
+          "looks_like": "a ripple running to the edge of the pan",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "wash-worm-mouth-plates-opening-at-the-edge",
+          "looks_like": "the mouth plates opening out of the mud at the edge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "took the ankle of",
+        "seized",
+        "bit through the boot of"
+      ],
+      "description": "The head comes up out of the red mud at the very edge of the pan, the plates close on the nearest ankle, and the strike is over before the foot has come clear."
+    },
+    {
+      "card": "move",
+      "id": "wash-worm-mud-drag",
+      "name": "mud drag",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 150,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wash-worm-ripple-at-the-pan-edge",
+          "looks_like": "a ripple running to the edge of the pan",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dragged at",
+        "hauled at",
+        "pulled down"
+      ],
+      "description": "The ringed body heaves a length of itself up out of the pan and pulls the leg it has taken down into the wet mud, so that the next step comes slowly."
+    },
+    {
+      "card": "move",
+      "id": "pit-eagle-last-man-lift",
+      "name": "last-man lift",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3100,
+      "accuracy": 1,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pit-eagle-every-pigeon-going-up-off-the-shelf",
+          "looks_like": "every pigeon on the shelf going up at once",
+          "specificity": 3
+        },
+        {
+          "at": 12,
+          "cue": "pit-eagle-dark-shape-dropping-behind-the-last-man",
+          "looks_like": "a dark shape dropping behind the last fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lifted",
+        "carried off",
+        "dropped from a height"
+      ],
+      "description": "It comes down behind the last of the file, shuts both feet in his belt and shoulders, lifts him off the stone and lets him go from the height of a roof out over the drop."
+    },
+    {
+      "card": "move",
+      "id": "pit-eagle-talon-rake",
+      "name": "talon rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 1,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 130,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pit-eagle-wings-folding-off-the-wall",
+          "looks_like": "the wings folding off the wall",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "struck in passing",
+        "clawed"
+      ],
+      "description": "A pass along the file with the feet let down, which rakes the one nearest the wall and is out over the pool before the cut has begun to bleed."
+    },
+    {
+      "card": "move",
+      "id": "sun-falcon-dive-from-the-sun",
+      "name": "dive from the sun",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 3,
+      "startup": 18,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 16,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sun-falcon-black-point-in-the-glare",
+          "looks_like": "a black point in the glare of the sky",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "sun-falcon-wings-closing-in-the-glare",
+          "looks_like": "the wings closing against the glare",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dived on",
+        "struck out of the sun at",
+        "stooped on"
+      ],
+      "description": "It folds out of the glare and falls on the nearest fighter in one stoop, and is climbing again out of reach before the blow is felt."
+    },
+    {
+      "card": "move",
+      "id": "sun-falcon-climbing-rake",
+      "name": "climbing rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sun-falcon-black-point-in-the-glare",
+          "looks_like": "a black point in the glare of the sky",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "clawed in passing",
+        "scored"
+      ],
+      "description": "A rake across the shoulders of the last fighter, with the talons let down as the falcon climbs back into the glare."
+    },
+    {
+      "card": "move",
+      "id": "ochre-chief-ford-thrust",
+      "name": "ford thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ochre-chief-spear-laid-level-along-the-ford",
+          "looks_like": "the long spear laid level along the line of the ford",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "ochre-chief-spear-butt-braced-on-the-stream-bed",
+          "looks_like": "the butt of the spear braced against the stream bed",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "thrust down the ford at",
+        "ran through",
+        "drove back"
+      ],
+      "description": "The spear comes down the line of the ford at the full length of his arm, the butt braced in the stream bed, and it takes the first fighter on the stepping-stones off his feet."
+    },
+    {
+      "card": "move",
+      "id": "ochre-chief-crouch-and-jab",
+      "name": "crouch and jab",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 1,
+      "startup": 10,
+      "active": 2,
+      "recovery": 18,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ochre-chief-lowering-flat-on-the-ford-slabs",
+          "looks_like": "the whole body lowering flat onto the slabs of the ford",
+          "specificity": 2
+        },
+        {
+          "at": 6,
+          "cue": "ochre-chief-spear-hand-drawn-to-the-hip",
+          "looks_like": "the spear hand drawn back to the hip",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "jabbed",
+        "darted at",
+        "pricked"
+      ],
+      "description": "He drops flat onto the ford slabs with the spear drawn in to his hip, and the jab comes up out of the crouch at the speed of a man who has been waiting."
+    },
+    {
+      "card": "move",
+      "id": "ochre-chief-rock-thrust",
+      "name": "rock thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3300,
+      "accuracy": 1,
+      "startup": 20,
+      "active": 3,
+      "recovery": 32,
+      "stamina": 16,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ochre-chief-coat-steaming-on-the-noon-rock",
+          "looks_like": "the purple coat steaming on the noon rock",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "ochre-chief-spear-shortened-to-the-cutting-hold",
+          "looks_like": "the spear shortened to the cutting hold",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran through",
+        "thrust low at",
+        "drove into"
+      ],
+      "description": "The spear is held short for a cutting thrust from the warm rock, quick and low, and the coat of fired purple cracks along his flank as the arm goes out."
+    },
+    {
+      "card": "move",
+      "id": "ochre-chief-noon-cut",
+      "name": "noon cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1700,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 2,
+      "recovery": 16,
+      "stamina": 10,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ochre-chief-coat-steaming-on-the-noon-rock",
+          "looks_like": "the purple coat steaming on the noon rock",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut",
+        "slashed",
+        "opened"
+      ],
+      "description": "A short cut with the head of the spear from the noon rock, the coat warm and loose on the shoulder and the arm quick."
+    },
+    {
+      "card": "move",
+      "id": "ochre-chief-basking-lie",
+      "name": "basking lie",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 36,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 8,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ochre-chief-lowering-flat-on-the-ford-slabs",
+          "looks_like": "the whole body lowering flat onto the slabs of the ford",
+          "specificity": 2
+        },
+        {
+          "at": 6,
+          "cue": "ochre-chief-chest-rising-slow-in-the-sun",
+          "looks_like": "the chest rising slow in the sun",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "ochre-chief-crouch-and-jab",
+      "verbs": [
+        "lay in the sun beside",
+        "stirred at",
+        "prodded"
+      ],
+      "description": "He lies out on the slabs of the ford in the sun, the spear beside him, and does not move for a long breath."
+    },
+    {
+      "card": "move",
+      "id": "old-hundred-ring-close",
+      "name": "ring close",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-hundred-ring-tightening-on-the-court",
+          "looks_like": "the ring of his body drawing tighter on the court floor",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "old-hundred-head-rising-over-the-ring",
+          "looks_like": "the head rising over the ring",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "closed the ring on",
+        "coiled round",
+        "took"
+      ],
+      "description": "The ring of his body draws in on the middle of the court, and the head rises over it and comes down on whoever has stepped inside, with the coils shutting behind."
+    },
+    {
+      "card": "move",
+      "id": "old-hundred-ring-bite",
+      "name": "ring bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-hundred-pincers-opening-over-the-ring",
+          "looks_like": "the pincers opening over the ring",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "took with the pincers",
+        "stabbed"
+      ],
+      "description": "A bite with the pair of pincers at whoever stands nearest the ring, the head going out and back on the length of the body."
+    },
+    {
+      "card": "move",
+      "id": "old-hundred-coil-left",
+      "name": "coil left",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 380,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-hundred-rear-segments-lifting",
+          "looks_like": "the rear segments lifting off the floor",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "old-hundred-court-floor-answering-underfoot",
+          "looks_like": "the floor of the court answering underfoot",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "old-hundred-head-swinging-left-round-the-ring",
+          "looks_like": "the head swinging left round the ring",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "coiled left round",
+        "swung the length at",
+        "wound himself on"
+      ],
+      "description": "The rear segments lift, the floor answers them, and the whole length swings left round the court in a coil that takes everything on that side."
+    },
+    {
+      "card": "move",
+      "id": "old-hundred-tail-whip",
+      "name": "tail whip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-hundred-rear-segments-lifting",
+          "looks_like": "the rear segments lifting off the floor",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "old-hundred-court-quiet-under-the-lift",
+          "looks_like": "the court gone quiet under the lift",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "old-hundred-tail-drawn-round-to-the-right",
+          "looks_like": "the tail drawn round to the right",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "whipped the tail across",
+        "struck from the right at",
+        "swept"
+      ],
+      "description": "The rear segments lift with no sound from the floor, and the tail comes round to the right across the court in a single whip."
+    },
+    {
+      "card": "move",
+      "id": "old-hundred-stamp-drum",
+      "name": "stamp drum",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-hundred-rear-legs-drumming-the-floor",
+          "looks_like": "the rear legs drumming the floor in the old rhythm",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "old-hundred-dust-coming-down-from-the-works",
+          "looks_like": "dust coming down from the Works above",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drummed on",
+        "shook the floor under",
+        "buried in dust"
+      ],
+      "description": "The rear legs strike the floor in the rhythm of the stamps, the court answers underfoot, and the dust of the Works comes down on everyone standing in it."
+    },
+    {
+      "card": "move",
+      "id": "old-hundred-court-run",
+      "name": "court run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3600,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-hundred-length-straightening-along-the-wall",
+          "looks_like": "the whole length straightening out along the wall",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "old-hundred-legs-all-set-in-one-line",
+          "looks_like": "the legs set down in one line",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran down",
+        "ran the length of the court over",
+        "threw aside"
+      ],
+      "description": "He pays himself out of the ring and runs the length of the court in one pass, the legs going like a stamp-battery, and whatever stands in the line is thrown aside."
+    },
+    {
+      "card": "move",
+      "id": "old-hundred-wake-sweep",
+      "name": "wake sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-hundred-length-straightening-along-the-wall",
+          "looks_like": "the whole length straightening out along the wall",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "old-hundred-rear-segments-swinging-wide",
+          "looks_like": "the rear segments swinging wide behind the run",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "raked with his legs",
+        "trailed across"
+      ],
+      "description": "The rear of the length swings wide behind the run and the legs rake the court floor on either side of it."
+    },
+    {
+      "card": "move",
+      "id": "old-hundred-pincer-bite",
+      "name": "pincer bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1800,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-hundred-pincers-opening-over-the-ring",
+          "looks_like": "the pincers opening over the ring",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "took with the pincers",
+        "stabbed"
+      ],
+      "description": "The pair of pincers shut on the nearest fighter from the front of the length, quick, with the rest of him still running."
+    },
+    {
+      "card": "move",
+      "id": "old-hundred-lift-and-coil-left",
+      "name": "lift and coil left",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 380,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-hundred-rear-segments-lifting",
+          "looks_like": "the rear segments lifting off the floor",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "old-hundred-court-quiet-under-the-lift",
+          "looks_like": "the court gone quiet under the lift",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "old-hundred-head-swinging-left-round-the-ring",
+          "looks_like": "the head swinging left round the ring",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "old-hundred-tail-whip",
+      "verbs": [
+        "coiled left round",
+        "swung the length at",
+        "wound himself on"
+      ],
+      "description": "The rear segments lift in silence and the whole length is said to swing left round the court, which is the coil as the old crew told it."
+    },
+    {
+      "card": "armor",
+      "id": "fired-purple-coat",
+      "name": "Fired-Purple Coat",
+      "floor": 52,
+      "rarity": "rare",
+      "slot": "torso",
+      "class": "scale",
+      "protection": {
+        "slash": 10,
+        "pierce": 9,
+        "blunt": 9,
+        "fire": 2
+      },
+      "coverage": 850,
+      "encumbrance": 7,
+      "durability": 440,
+      "buy_price": null,
+      "sell_price": 107200,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "ochre-chief"
+        }
+      ],
+      "flavor": "A coat of hopper hide dressed red and plastered over with the Row's fired purple in a layer for each year of the Chief's rule, the purple cracked in a net by the heat of a hundred noons, that turns a thrust or a cut on the plaster and gives off the day's warmth to the wearer for an hour after the sun is down."
+    }
+  ]
+}

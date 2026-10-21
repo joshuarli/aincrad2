@@ -1,0 +1,215 @@
+pack "world"
+
+trap "slip-edge-slab" {
+    location "Corbet's Gap"
+    kind "pit"
+    difficulty 470
+    describe "A slab of earth at the lip of the slip, held up only by the roots that hang beneath it, which takes one boot and no more."
+}
+
+trap "cracked-elm-limb" {
+    location "Corbet's Gap"
+    kind "dart"
+    difficulty 470
+    describe "A limb as thick as a man, cracked through at the crown and held to the tree by its bark, over the white lane beneath the oldest line. It comes off at a footfall."
+}
+
+trap "leaf-mould-ledge" {
+    location "Leat Lane"
+    kind "pit"
+    difficulty 470
+    describe "A foot of leaf mould laid over the end of a sandstone ledge, so that the lane floor seems to run on level and does not."
+}
+
+trap "bramble-arch-over-the-run" {
+    location "Hayward's Closes"
+    kind "snare"
+    difficulty 520
+    describe "A bramble stool arched across a run between two banks, so low that a head goes under it, and the canes close again behind the shoulders."
+}
+
+trap "windfall-root-hollow" {
+    location "Quarrie's Orchard"
+    kind "pit"
+    difficulty 520
+    describe "A hollow where the root of an old apple tree has rotted out, filled to the brim with windfall, so that the grass over it looks as sound as the rest."
+}
+
+trap "gatehouse-bell-wire" {
+    location "Corbet's Garth"
+    kind "alarm"
+    difficulty 570
+    describe "A wire strung across the gatehouse arch at the height of a shin, run to a bell in the porter's niche that has hung there since the Hall had a porter. It rings at a touch, loud enough to be heard in the park."
+}
+
+trap "ivy-curtain-in-the-arch" {
+    location "The Blind Lane"
+    kind "snuffer"
+    difficulty 570
+    describe "A curtain of wet ivy hung in the arch of a blocked gate, which falls on a lantern carried under it and puts the flame out."
+}
+
+trap "drain-hole-breath" {
+    location "The Undercroft"
+    kind "gas"
+    difficulty 620
+    describe "The hole in the end wall where the drain goes out breathes up a sour cold air when weight comes on the floor, and a lamp held near it burns blue and low."
+}
+
+trap "wet-flag-tilt" {
+    location "The Undercroft"
+    kind "pit"
+    difficulty 620
+    describe "A flag at the edge of the drain, bedded on one corner only, which tilts under a boot and lets a leg down into the channel."
+}
+
+trap "black-flue-soot" {
+    location "The Screens"
+    kind "gas"
+    difficulty 670
+    describe "The black flues are packed with the soot of two hundred winters, and a hand put to one brings it down in a choking cloud."
+}
+
+trap "back-stair-draught" {
+    location "The Screens"
+    kind "snuffer"
+    difficulty 670
+    describe "A draught comes down the back stair from a broken window in the roof and takes the flame of any lamp that is carried across the foot of it."
+}
+
+trap "barred-window-nests" {
+    location "The Gallery Stair"
+    kind "alarm"
+    difficulty 720
+    describe "Paper nests hung in the bars of a window beside the hand-rail, so that whoever holds the rail shakes them, and the humming goes up the stair and brings more of the place down."
+}
+
+trap "dull-latch-drop" {
+    location "The Gallery Stair"
+    kind "pit"
+    difficulty 720
+    describe "Behind one of the four dull latches the floor has been taken up, and a boot goes through where the doorsill should be."
+}
+
+hidden-room "hoskins-cellar" {
+    location "Hayward's Closes"
+    difficulty 1270
+    describe "The cellar of a farm that is gone, behind a door the bank has grown round, dry and cool, with eleven casks on racks along its wall. Six can lie in it out of the weather."
+    rest
+}
+
+hidden-room "pickers-pear-hollow" {
+    location "Quarrie's Orchard"
+    difficulty 1320
+    describe "A hollow in the heart of a split pear tree, where somebody pushed a pouch of col in and went away. A little col lies in the dust of the wood."
+    cache col=1271
+}
+
+hidden-room "garth-hedge-ledge" {
+    location "Corbet's Garth"
+    difficulty 1220
+    describe "A seat cut into the bank under the yew of the garth hedge, with a root for an arm-rest, where the yew shuts out the light and the moat can be heard but not seen."
+    quiet
+}
+
+hidden-room "bat-hollow-elm" {
+    location "Corbet's Gap"
+    difficulty 1420
+    describe "The hollow of an elm at the edge of the slip, its mouth hidden by a skirt of ivy, with the floor of it deep in droppings and a rustling overhead."
+    lair "Elm Bat" count=3
+}
+
+chance-at "Corbet's Gap" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Leat Lane" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Hayward's Closes" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Quarrie's Orchard" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Corbet's Garth" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Blind Lane" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "The Undercroft" {
+    happens "met-in-the-dark" odds=50
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Screens" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Gallery Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "collapsed-passage" odds=30
+}
+
+chest "undercroft-cask-rack" {
+    location "The Undercroft"
+    describe "A coopers' box of split chestnut is wedged between two empty casks in the rack along the north wall, under a coat of cobweb."
+    searching-min 720
+    book "Elm and Ash"
+    col 6059
+}
+
+chest "screens-black-flue-box" {
+    location "The Screens"
+    describe "A box is let into the back of a black flue above the line of the soot, behind a loose brick."
+    searching-min 880
+    book "The Sett and the Bank"
+    col 11359
+}
+
+chest "gallery-latch-case" {
+    location "The Gallery Stair"
+    describe "A case of hide is wedged beneath the head of the gallery, behind the door whose latch is dull and whose floor is sound."
+    searching-min 960
+    book "A Winter Collar"
+    col 16659
+}
+
+chest "orchard-perry-fork" {
+    location "Quarrie's Orchard"
+    describe "In the fork of the oldest perry pear, a hand above the reach of the tallest picker, a case of hornet paper is jammed into the crotch with a stone."
+    searching-min 1100
+    key "Old Perry Wand"
+    col 21963
+}
+
+chest "hoskins-cellar-oldest-cask" {
+    location "Hayward's Closes"
+    describe "In the cellar of a farm that is gone, the oldest of eleven casks stands on the lowest rack with its bung driven home, and a flask hangs from the tap on a length of hemp."
+    searching-min 1020
+    key "Hoskin's Syrup Vinegar"
+    col 27262
+}
+
+chest "blind-lane-gatepost-box" {
+    location "The Blind Lane"
+    describe "A box of elm board is let into the post of the one gate that still hangs, under the tally nobody can read."
+    searching-min 1110
+    gear "Winter Otter Mantle"
+    col 37863
+}

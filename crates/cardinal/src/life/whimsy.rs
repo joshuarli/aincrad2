@@ -3,7 +3,8 @@ use super::*;
 const MOMENT:&[Field]=&[req("title",T),req("describe",T),req("location",T),req("occasion",T),req("flavour",T),req("condition",T),opt("weather",T),req("hours",&[Is::Whole,Is::Whole]),req("days",&[Is::Whole,Is::Whole]),req("notice",W),opt("song",F),opt("temperament",T).with(&[("at",Is::Whole,true)]),opt("keepsake",T)];
 const WHIMSY:&[Field]=&[req("notice",W),req("chance",W),req("echo-chance",W),req("cooldown-minutes",W),req("first-grade",W),req("picnic-grade",W),req("echo-grade",W),req("keepsake-comfort",W)];
 const RULE:Field=req("rule",T).with(&[("amount",Is::Whole,false),("condition",Is::Text,false)]);
-const FIND:&[Field]=&[req("location",T),opt("weather",T),opt("after",T),req("hours",&[Is::Whole,Is::Whole]),RULE,opt("look-alike",T).with(&[("difficulty",Is::Whole,true),("chance",Is::Whole,true),("harm",Is::Text,true),("trained",Is::Text,true),("cooked-as",Is::Text,true)])];
+const OPTIONAL_RULE:Field=Field {count:Count::Maybe,..RULE};
+const FIND:&[Field]=&[req("location",T),opt("weather",T),opt("after",T),req("hours",&[Is::Whole,Is::Whole]),OPTIONAL_RULE,opt("look-alike",T).with(&[("difficulty",Is::Whole,true),("chance",Is::Whole,true),("harm",Is::Text,true),("trained",Is::Text,true),("outcome",Is::Text,false),("cooked-as",Is::Text,false)])];
 const FARE_RULE:&[Field]=&[RULE];
 const CREATURE_TASTE:&[Field]=&[req("loves",T).with(&[("does",Is::Text,true)]),req("hates",T).with(&[("does",Is::Text,true)]),req("note",T)];
 const GIFT_RULE:&[Field]=&[many("welcome",TW),many("slight",TW)];
@@ -14,14 +15,25 @@ pub(super) fn compile(d:&Decl<'_>,name:&str,pack:&mut Content)->Result<()> {
     match d.source.category() {
         "find"|"fare-rule"=>{
             let item=ItemKindId(d.id("item",name)?);
-            let node=d.one("rule").expect(CHECKED);
-            let kind=d.listed("small rule",value(node,0),SmallRuleKind::parse)?;
-            let amount=d.prop::<u16>(node,"amount")?.unwrap_or(0);
-            let condition=node.prop("condition").map(|found|found.as_string().expect(CHECKED).to_owned()).map(|name|d.condition(&name)).transpose()?;
-            pack.countryside.rules.push(ItemRuleDef {item,kind,amount,condition});
+            if let Some(node)=d.one("rule") {
+                let kind=d.listed("small rule",value(node,0),SmallRuleKind::parse)?;
+                let amount=d.prop::<u16>(node,"amount")?.unwrap_or(0);
+                let condition=node.prop("condition").map(|found|found.as_string().expect(CHECKED).to_owned()).map(|name|d.condition(&name)).transpose()?;
+                pack.countryside.rules.push(ItemRuleDef {item,kind,amount,condition});
+            }
             if d.source.category()=="find" {
                 let node=d.one("hours").expect(CHECKED);let hours=(d.at(node,0)?,d.at(node,1)?);
-                let lookalike=d.one("look-alike").map(|node|Ok::<_,Error>(LookAlikeDef {item:ItemKindId(d.id("item",value(node,0))?),difficulty:d.need(node,"difficulty")?,chance:d.need(node,"chance")?,harm:{let name=node.prop("harm").expect(CHECKED).as_string().expect(CHECKED);if name=="nothing" {None}else{Some(d.condition(name)?)}},cooked_as:d.item(node.prop("cooked-as").expect(CHECKED).as_string().expect(CHECKED))?,trained:node.prop("trained").expect(CHECKED).as_string().expect(CHECKED).into()})).transpose()?;
+                let lookalike=d.one("look-alike").map(|node|Ok::<_,Error>({
+                    let outcome=node.prop("outcome").and_then(|value|value.as_string());
+                    let cooked=node.prop("cooked-as").and_then(|value|value.as_string());
+                    let outcome=match (outcome,cooked) {
+                        (None,Some(item))=>LookAlikeOutcome::CookedDish {item:d.item(item)?},
+                        (Some("poisonous"),None)=>LookAlikeOutcome::Poisonous,
+                        (None,None)=>return Err(d.source.error("look-alike needs cooked-as or outcome=\"poisonous\"")),
+                        _=>return Err(d.source.error("look-alike outcome and cooked-as disagree")),
+                    };
+                    LookAlikeDef {item:ItemKindId(d.id("item",value(node,0))?),difficulty:d.need(node,"difficulty")?,chance:d.need(node,"chance")?,harm:d.condition(node.prop("harm").expect(CHECKED).as_string().expect(CHECKED))?,outcome,trained:node.prop("trained").expect(CHECKED).as_string().expect(CHECKED).into()}
+                })).transpose()?;
                 pack.countryside.finds.push(FindDef {item,location:d.location("location")?,weather:d.opt_text("weather").map(|name|d.listed("weather",&name,Weather::parse)).transpose()?,after:d.opt_text("after").map(|name|d.listed("after weather",&name,AfterWeather::parse)).transpose()?,hours,lookalike});
             }
         },

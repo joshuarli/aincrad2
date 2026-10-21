@@ -1,0 +1,183 @@
+pack "world"
+
+item "Stove Peach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 12000
+}
+
+ingredient "Stove Peach" {
+    group "fruit"
+    from how="forage" id="The Long Range"
+}
+
+item "Stove Grape" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 10000
+}
+
+ingredient "Stove Grape" {
+    group "fruit"
+    from how="forage" id="The Long Range"
+}
+
+item "Tub Lemon" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 14000
+}
+
+ingredient "Tub Lemon" {
+    group "fruit"
+    from how="forage" id="The Long Range"
+}
+
+item "Stove Pineapple" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 18000
+}
+
+ingredient "Stove Pineapple" {
+    group "fruit"
+    from how="forage" id="The Long Range"
+}
+
+item "Sash Cucumber" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 8000
+}
+
+ingredient "Sash Cucumber" {
+    group "greens"
+    from how="garden"
+}
+
+item "Forcing Rhubarb" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 9000
+}
+
+ingredient "Forcing Rhubarb" {
+    group "greens"
+    from how="garden"
+}
+
+item "Tank Lily Seed" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 5000
+}
+
+ingredient "Tank Lily Seed" {
+    group "grain"
+    from how="forage" id="The Water House"
+}
+
+item "Lemon Pane Honey" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 30000
+}
+
+ingredient "Lemon Pane Honey" {
+    group "sweet"
+    from how="forage" id="The Long Range"
+}
+
+item "Peach Pane Honey" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 30000
+}
+
+ingredient "Peach Pane Honey" {
+    group "sweet"
+    from how="forage" id="The Long Range"
+}
+
+item "Mimosa Pane Honey" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 30000
+}
+
+ingredient "Mimosa Pane Honey" {
+    group "sweet"
+    from how="forage" id="The Long Range"
+}
+
+item "Heliotrope Pane Honey" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 30000
+}
+
+ingredient "Heliotrope Pane Honey" {
+    group "sweet"
+    from how="forage" id="The Long Range"
+}
+
+item "Azalea Pane Honey" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 0
+    sell-price 30000
+}
+
+ingredient "Azalea Pane Honey" {
+    group "sweet"
+    from how="forage" id="The Long Range"
+    raw-risk "poisoning" chance=500
+}
+
+item "Louvre Propolis" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 5000
+}
+
+ingredient "Louvre Propolis" {
+    group "spice"
+    from how="forage" id="The Long Range"
+}
+
+item "Honey Cake" {
+    rarity "common"
+    kind "food"
+    buy-price 164000
+    sell-price 41000
+}
+
+dish "Honey Cake" {
+    savour "sweet"
+    price 164000
+    keeps #true
+}
+
+recipe "honey-cake" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Honey Cake" qty=1
+    difficulty 440
+    minutes 50
+    ingredient "Flour" 3
+    ingredient "Lemon Pane Honey" 1
+    servings 4
+}

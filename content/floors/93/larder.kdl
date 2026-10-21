@@ -1,0 +1,162 @@
+pack "world"
+
+item "Steam Cress" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 6000
+}
+
+ingredient "Steam Cress" {
+    group "greens"
+    from how="forage" id="The Middle"
+}
+
+item "Brook Crowfoot" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+ingredient "Brook Crowfoot" {
+    group "greens"
+    from how="forage" id="The Middle"
+    raw-risk "poisoning"
+}
+
+item "Bank Mallow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 5000
+}
+
+ingredient "Bank Mallow" {
+    group "greens"
+    from how="forage" id="The Middle"
+}
+
+item "Bank Hip" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 7000
+}
+
+ingredient "Bank Hip" {
+    group "fruit"
+    from how="forage" id="The Middle"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+item "Belt Juniper Berry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 7000
+}
+
+ingredient "Belt Juniper Berry" {
+    group "spice"
+    from how="forage" id="The Middle"
+}
+
+item "Belt Milkcap" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 9000
+}
+
+ingredient "Belt Milkcap" {
+    group "mushroom"
+    from how="forage" id="The Middle"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+item "Pine Hotcap" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+ingredient "Pine Hotcap" {
+    group "mushroom"
+    from how="forage" id="The Middle"
+    raw-risk "violent-sickness"
+}
+
+item "Run Stockfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 12000
+    sell-price 3000
+}
+
+ingredient "Run Stockfish" {
+    group "fish"
+    from how="shop"
+}
+
+item "Cheese" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 12000
+    sell-price 3000
+}
+
+ingredient "Cheese" {
+    group "dairy"
+    from how="shop"
+}
+
+recipe "steam-cress-soup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Steam Cress Soup" qty=1
+    difficulty 420
+    minutes 45
+    ingredient "Steam Cress" 3
+    servings 2
+}
+
+recipe "roe-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Roe Broth" qty=1
+    difficulty 480
+    minutes 60
+    ingredient "Venison" 2
+    ingredient "Steam Cress" 1
+    servings 2
+}
+
+recipe "stockfish-and-cheese" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Stockfish and Cheese" qty=1
+    difficulty 440
+    minutes 45
+    ingredient "Run Stockfish" 2
+    ingredient "Cheese" 1
+    servings 2
+}
+
+recipe "hot-plum-cordial" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Hot Plum Cordial" qty=1
+    difficulty 0
+    minutes 10
+    ingredient "Plum Cordial" 1
+    ingredient "Belt Juniper Berry" 1
+    servings 1
+}

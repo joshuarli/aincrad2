@@ -1,0 +1,342 @@
+pack "world"
+
+moment "Lichen on the wind" {
+    title "Lichen on the wind"
+    describe "Strands of grey-green beard lichen as long as a forearm come down the Fall and over the sedge on the wind, soft and dry, and lodge in the tussocks until every blade wears a beard. The drifts move south across the marsh a few paces at a time."
+    location "The Spread"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 16
+    days 0 65535
+    notice 450
+    weather "wind"
+    keepsake "Strand of beard lichen"
+}
+
+item "Strand of beard lichen" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Plumes over the lip" {
+    title "Plumes over the lip"
+    describe "At the south edge of the East Grass the wind lifts silver awns off the tussocks in handfuls and carries them out over the lip of pale rock, where they drop into the cloud one by one and are gone without a sound."
+    location "The East Grass"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 17
+    days 14 65535
+    notice 450
+    weather "wind"
+    keepsake "Silver plume"
+}
+
+item "Silver plume" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Breath at first light" {
+    title "Breath at first light"
+    describe "Behind the outermost tent of the plain the herd lies bedded down along the last hundred paces of grass, and in the cold of first light each animal breathes out a plume. A thousand plumes stand still in the level sun until the whole edge of the plain smokes gold."
+    location "The East Grass"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 8
+    days 28 65535
+    notice 450
+}
+
+moment "A silver rosette in the ash" {
+    title "A silver rosette in the ash"
+    describe "In a ring of ash-grey ground where a hearth has stood, a low rosette of silver leaves has come up with one pale flower on it the size of a thumbnail, and nothing else grows within the ring."
+    location "Night Camp"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 16
+    days 42 65535
+    notice 450
+    keepsake "Silver hearth-ring rosette"
+}
+
+item "Silver hearth-ring rosette" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The hush finds its pitch" {
+    title "The hush finds its pitch"
+    describe "Ten kilometres of awns and blades go on with the long dry hush of sand poured on a tight hide, and over a long distance the hush finds one pitch and holds it. A person who stops walking hears nothing else."
+    location "The East Grass"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 18
+    days 0 65535
+    notice 350
+    weather "wind"
+}
+
+moment "The wind takes a breath" {
+    title "The wind takes a breath"
+    describe "For the length of one breath the wind slackens, and the herds lift their heads. The grass goes upright, a lark drops out of the song, and every animal on the swell is listening to the same thing."
+    location "The Bends"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 16
+    days 21 65535
+    notice 350
+}
+
+moment "Shadows lying one way" {
+    title "Shadows lying one way"
+    describe "Every tussock throws a thin shadow toward the core in the first and last hours, and the hollow of the old bend lies striped like a pelt with the sun standing in the grass between the stripes. Nothing in it moves."
+    location "The Bends"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 5 8
+    days 35 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The water goes under" {
+    title "The water goes under"
+    describe "At the lip of the hole the river slips down the pale rock without a sound and the pool above it is black and slow and does not show a ripple. The only noise is the hush of the grass on the ridge behind."
+    location "The Shoulder"
+    occasion "fish"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 16
+    days 49 65535
+    notice 350
+}
+
+moment "Jerboas between the pegs" {
+    title "Jerboas between the pegs"
+    describe "At dusk the jerboas come out of the gravel of the camp and hop between the tent pegs on their long hind legs, tails trailing like cords, and a child with a switch follows one round the whole ring of tents without touching it."
+    location "Bitter Well"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 21
+    days 7 65535
+    notice 350
+}
+
+moment "A lark going up" {
+    title "A lark going up"
+    describe "A lark climbs from the tussock at a walker's feet in a spiral of song and keeps climbing until it is a mote under the brown ceiling, and the song goes on after the mote is gone. Another starts behind it."
+    location "The East Grass"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 12
+    days 14 65535
+    notice 350
+    keepsake "Lark feather"
+}
+
+item "Lark feather" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Children on the roll" {
+    title "Children on the roll"
+    describe "A roll of wet wool lashed round a pole is towed at a walk behind a horse across the flat, and a row of children ride it, one on each end and three in the middle, shouting at the horse, which does not hurry."
+    location "Quarrel Ford"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 14
+    days 28 65535
+    notice 350
+}
+
+moment "The ring on the pin" {
+    title "The ring on the pin"
+    describe "In the Tether a tethered horse shifts outside, and the iron ring ticks on its pin. A second answers it from the far end of the rope, and the whole room, mid-sentence, falls into the same time for a breath."
+    location "Quarrel Ford"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 22
+    days 42 65535
+    notice 350
+}
+
+moment "Champignon in the ring" {
+    title "Champignon in the ring"
+    describe "In the dark ring that the dung has made in the sod a small buff mushroom with a bell cap stands in a curve, and beside it a pale smooth funnel that looks like it. The pickers turn each cap over and look at the gills before they cut."
+    location "The East Grass"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 5 10
+    days 14 65535
+    notice 350
+}
+
+moment "Chive or camas" {
+    title "Chive or camas"
+    describe "Two tufts stand together where a dung heap has lain, one with a round head of pink-purple flowers and one with a loose spray of pale blue. A herder crushes a blade of each between his fingers and smells before he pulls the root."
+    location "The Bends"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 14
+    days 21 65535
+    notice 350
+}
+
+moment "Curd in the wind" {
+    title "Curd in the wind"
+    describe "On a felt laid on the gravel at the downstream end of the Bar the curd of the year lies in rows of white stones, drying, and a woman turns each one over with two fingers as the wind comes round."
+    location "Quarrel Ford"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 15
+    days 35 65535
+    notice 350
+    weather "wind"
+}
+
+moment "The first cup" {
+    title "The first cup"
+    describe "A newcomer at the Tanners' Shed is poured the first cup of the well's water and drinks it, and the whole shed watches his face. Nobody says a word, and then someone passes him a bowl of curd in whey."
+    location "Bitter Well"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 49 65535
+    notice 350
+}
+
+moment "Beating the fleece" {
+    title "Beating the fleece"
+    describe "A fleece laid on a hide is beaten out with willow switches until it is a cloud, and the beater's arms move in a figure that does not change. The cloud settles in a thin layer on the mat of sedge."
+    location "Quarrel Ford"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 0 65535
+    notice 350
+}
+
+moment "Hides in the well" {
+    title "Hides in the well"
+    describe "Hides lie soaking in the bitter well-water in rows of pits, and the tanners turn them with poles. Beside them the iron pans simmer the rest of the water down to a grey crust that is raked up with a wooden rake."
+    location "Bitter Well"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 14 65535
+    notice 350
+}
+
+moment "Twisting the strands" {
+    title "Twisting the strands"
+    describe "At the rope-walk by the Tether three twisters walk backward down the gravel paying out strands of black horsehair while a fourth sits at the head and turns the crank. At the end of the walk the strands are laid up into rope as thick as an arm."
+    location "Quarrel Ford"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 28 65535
+    notice 350
+    keepsake "Strand of horsehair"
+}
+
+item "Strand of horsehair" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Counting the stint" {
+    title "Counting the stint"
+    describe "A man with a hatchet at the willow stand cuts one stem and makes a notch on the helve, cuts another and makes a second. When the notches reach the last mark on the helve he puts the hatchet in his belt and walks off."
+    location "The Spread"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 42 65535
+    notice 350
+}
+
+moment "The thumb at the door" {
+    title "The thumb at the door"
+    describe "A carrier going out of the Long Tent in the morning stops at the hearth end before he lifts the flap and puts his thumb to the face of one of the two nearest figures on the felt hanging, which has been rubbed to bare wool, and goes out."
+    location "Quarrel Ford"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 9
+    days 0 65535
+    notice 350
+}
+
+moment "A stone on the skirt" {
+    title "A stone on the skirt"
+    describe "A herder riding past the cone at the hole's edge gets down, lays a stone on the foot of it among the others, and goes round it once to the right before he remounts. The skirt of stones is as high as his horse."
+    location "The Shoulder"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 14 65535
+    notice 350
+    keepsake "Stone from the skirt"
+}
+
+item "Stone from the skirt" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A ring of eyes" {
+    title "A ring of eyes"
+    describe "After dark the herders sit up with the herd and a tent dog at every door, and at the edge of the firelight a ring of eyes lies down round the ring of horses. Nobody drives them off, and the horses stand without stamping."
+    location "The East Grass"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 20 23
+    days 28 65535
+    notice 350
+}
+
+moment "The cut line" {
+    title "The cut line"
+    describe "A woman who keeps the Wash Stone walks out on the gravel at first light to look at the water and the line cut across the slab, and looks until she is sure, and walks back without a word."
+    location "Quarrel Ford"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 8
+    days 42 65535
+    notice 350
+}

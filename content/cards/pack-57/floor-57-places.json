@@ -1,0 +1,725 @@
+{
+  "part": "floor-57-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "old-cellar",
+      "name": "Old Cellar",
+      "floor": 57,
+      "labyrinth": "old-cellar",
+      "order": 1,
+      "level_min": 66,
+      "level_max": 67,
+      "stair_difficulty": 520,
+      "barred_by": "queen-cow",
+      "describe": "A long vault of seven aisles cut in the foot of the Wall, with shelves in the rock tier on tier where the first dairy's wheels still lie, black as coal and hard as the rock beneath. In the still aisles the rinds are furred white; in one the air draws upward and the rinds are bare, black and dry.",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "rind-mite",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "cellar-rat",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "cave-marten",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "old-cellar-first-shelf-box"
+      ],
+      "holds": "The way on is the aisle where the rinds are bare, black and dry, since it is the one the stair draws its air up through."
+    },
+    {
+      "card": "level",
+      "id": "hay-gallery",
+      "name": "Hay Gallery",
+      "floor": 57,
+      "labyrinth": "old-cellar",
+      "order": 2,
+      "level_min": 66,
+      "level_max": 67,
+      "stair_difficulty": 560,
+      "barred_by": null,
+      "describe": "A loft cut along the face of the Wall above the cave mouths, where the first dairy stored its hay, hoisted from the Rap Walk through six doors, each with a beam over it to carry a rope. Five of the beams carry a rusted hook, and the sixth does not.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "rind-gull",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 35
+        },
+        {
+          "monster": "cellar-rat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        },
+        {
+          "monster": "barn-marten",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "rind-mite",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "hay-gallery-hookless-beam-box"
+      ],
+      "holds": "The way on is behind the door whose beam carries no hook, since nothing was ever hoisted through the stair's own door."
+    },
+    {
+      "card": "level",
+      "id": "wall-walk",
+      "name": "Wall Walk",
+      "floor": 57,
+      "labyrinth": "old-cellar",
+      "order": 3,
+      "level_min": 66,
+      "level_max": 67,
+      "stair_difficulty": 600,
+      "barred_by": null,
+      "describe": "The top of the tower, where the stair goes out of the Wall onto its open face by a path cut a body wide, with the goats' ledges forking from it at every turn, trodden bare and hung with droppings. A rock pool lies at the turn of the path, and the Horn is at its end.",
+      "ground": [
+        "heights",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "high-goat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "alp-wolf",
+          "count_min": 2,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "pool-seal",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "rind-gull",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "wall-walk-pool-ledge-cache"
+      ],
+      "holds": "The way on is where the droppings stop and the steps begin, since a goat takes a slope and will not climb a cut stair; a ledge with droppings leads out to air."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-mowings",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The mowings are cut turf over black grit, springy and wet, with the barns standing in them like boxes and no cover between; a boot sinks in it and a fighter driven back across it loses his footing."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "juniper-slopes",
+      "ground": [
+        "wooded",
+        "loose-footing"
+      ],
+      "note": "The flanks are steep turf and juniper brash over roots and burrows, with a bush at every few paces to break a sight line and nothing firm to stand on; a fighter pushed down the slope goes a long way."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-alp",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "note": "The high pasture is short turf tilted to the light, with the cow-paths cut across it in steps a hoof wide and no cover but a fold wall; whatever hunts on it sees the party the whole way up."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-ledges",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "note": "The path across a face is a goat wide with the sandstone on one hand and air on the other, sweating wet, and a fighter pushed off it falls to the ledge below."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-sorting-yard",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "note": "The yard is trodden cobble inside a ring of wall with a gateway at each side, and the herd stands on the wall and in the gateways, so that the whole of the party is in sight of all of them."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 57,
+      "of": [
+        {
+          "creature": "outcast-cow",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "dairy-bull",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "high-goat",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "cellar-rat",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "barn-marten",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "cave-marten",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "den-marmot",
+          "kinds": [
+            "beast",
+            "swarm"
+          ]
+        },
+        {
+          "creature": "alp-wolf",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "rind-mite",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "rind-gull",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "pool-seal",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "queen-cow",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "old-horn",
+          "kinds": [
+            "beast"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "tallow-linen-dressing",
+      "name": "Tallow Linen Dressing",
+      "floor": 57,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Tallow worked smooth and spread on a strip of cream-white linen, wound round a limb and tied off. It closes a cut and stops its bleeding, and does nothing for poison or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 36900,
+      "sold_by": [
+        "marten-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "red-meat",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "hay-flower-draught",
+      "name": "Hay Flower Draught",
+      "floor": 57,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Dried hay flower steeped in warm whey and drunk from a wooden cup, the dairies' medicine for the chest. It mends a body slowly after a mauling or a fall, and leaves poison and open cuts to other remedies.",
+      "heals": 4170,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 44200,
+      "sold_by": [
+        "marten-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "dairy",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "soured-whey-antidote",
+      "name": "Soured Whey Antidote",
+      "floor": 57,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Whey left to sour in the pail and given cold by the cupful to someone who has eaten the wrong thing off the floor. It draws a poison out of the blood, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 62800,
+      "sold_by": [
+        "marten-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "dairy",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "buttermilk-climbing-tonic",
+      "name": "Buttermilk Climbing Tonic",
+      "floor": 57,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Buttermilk stirred through with a handful of boiled spinach and drunk before a climb, that settles the breath and steadies the feet for the length of a long slope.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 53600,
+      "sold_by": [
+        "marten-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "dairy",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "juniper-smoke-jar",
+      "name": "Juniper Smoke Jar",
+      "floor": 57,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A jar of dried dung packed round a coal and a fistful of juniper brash and stopped with a plug of turf. Thrown, it breaks and smoulders, and its thick sour smoke blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 40800,
+      "sold_by": [
+        "marten-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "hay-rope-throw-net",
+      "name": "Hay-Rope Throw Net",
+      "floor": 57,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "Hay-rope twisted by hand into a loose mesh and knotted round pebbles from the Runs, cast by a shepherd to settle on a running animal. The coarse strands catch in the fetlocks and keep their hold for a good while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 44200,
+      "sold_by": [
+        "marten-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "marten-dung-wall-back-room",
+      "name": "Dung-Wall Back Room",
+      "floor": 57,
+      "zone": "marten",
+      "rung": "let-room",
+      "rent_weekly": 104000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "The rear room of a house cut back into the Spur, a box bed against the rock and the windward wall outside it stacked herringbone with dried dung to the eaves, so that the lodger sleeps inside a year's fuel.",
+      "drawback": "A wall that has thinned by March means a cold April, and the lodger is asked each spring how his side of it looks."
+    },
+    {
+      "card": "dwelling",
+      "id": "marten-stair-barn-loft-room",
+      "name": "Stair Barn Loft Room",
+      "floor": 57,
+      "zone": "marten",
+      "rung": "let-room",
+      "rent_weekly": 124500,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room in the hay of the Stair Barn at the lower end of the town, over the trap that was a hatch for pitching hay to the byre and was a stair first, with the bell-mender's bench below.",
+      "drawback": "The barn doors open to every comer from Pani, and the draught that pulls down the stair takes the warm out of the loft with it."
+    },
+    {
+      "card": "dwelling",
+      "id": "marten-kettle-wall-room",
+      "name": "Kettle Wall Room",
+      "floor": 57,
+      "zone": "marten",
+      "rung": "let-room",
+      "rent_weekly": 163000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room against the party wall of a make-house, warmed through the stone by the day's kettle, with a bench along the wall and the smell of curd and juniper smoke in the bedding.",
+      "drawback": "The kettle is lit before the dawn, and the lodger learns the day by the sound of the ladle."
+    },
+    {
+      "card": "dwelling",
+      "id": "marten-weigh-house-garret",
+      "name": "Weigh House Garret",
+      "floor": 57,
+      "zone": "marten",
+      "rung": "let-room",
+      "rent_weekly": 202500,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A garret over the vault of the Weigh House, with a window on the street and the creak of the great beam scale coming up through the boards at every wheel that is weighed in or out.",
+      "drawback": "The beam is loaded from first light, and the lodger is awake for every wheel of the town."
+    },
+    {
+      "card": "dwelling",
+      "id": "marten-cellarers-rear-house",
+      "name": "Cellarers' Rear-Cellar House",
+      "floor": 57,
+      "zone": "marten",
+      "rung": "lease",
+      "rent_weekly": 640000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house cut back into the Spur whose rear room is its own cellar, with a kitchen that borrows the day's kettle for its heat, a cold cellar in the rock for the household's wheels and a bench by the beck's channel.",
+      "drawback": "The household's year-old wheel goes out of the cellar and is cut at the door on the day of the coming-down, and the lessee is expected to keep a wheel on the lowest shelf for it."
+    },
+    {
+      "card": "dwelling",
+      "id": "marten-hay-road-house",
+      "name": "Hay Road House",
+      "floor": 57,
+      "zone": "marten",
+      "rung": "lease",
+      "rent_weekly": 716000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house at the foot of the hay road with a shopfront on the street for butter in kegs and hides in bales, a larder cut deep in the rock behind and a rack under the beams for grouse and roe cured in juniper smoke.",
+      "drawback": "The hay road ends at the door, and the cart-wheels start at first light."
+    },
+    {
+      "card": "dwelling",
+      "id": "cellarside-over-the-door-room",
+      "name": "Over-the-Door Room",
+      "floor": 57,
+      "zone": "cellarside",
+      "rung": "let-room",
+      "rent_weekly": 103500,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room over the door of a cave on the Rap Walk, where the cellarers live, with a cold stone floor and the wheel-ramp of riven chestnut running down outside the window.",
+      "drawback": "The door below is opened at first light for the morning's brining, and the lodger hears every wheel go in."
+    },
+    {
+      "card": "dwelling",
+      "id": "cellarside-brine-trough-room",
+      "name": "Brine Trough Room",
+      "floor": 57,
+      "zone": "cellarside",
+      "rung": "let-room",
+      "rent_weekly": 122000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room beside the Young Cave, where the new wheels are rubbed with brine each morning, with the trough's salt crusting the sill and a box bed built into the rock.",
+      "drawback": "Salt is the dearest thing on the floor, and the lodger is shown the trough and asked not to touch it."
+    },
+    {
+      "card": "dwelling",
+      "id": "cellarside-wheel-ramp-room",
+      "name": "Wheel Ramp Room",
+      "floor": 57,
+      "zone": "cellarside",
+      "rung": "let-room",
+      "rent_weekly": 160000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room at the head of a chestnut wheel-ramp, with a bench along the wall that the cellarers sit on to rap the wheels they bring up, and the hollow notes of the day coming through the stone.",
+      "drawback": "A wheel that rings flat is carried past the window to the Middle Cave, and the lodger hears the knock of each."
+    },
+    {
+      "card": "dwelling",
+      "id": "cellarside-yard-wall-room",
+      "name": "Yard Wall Room",
+      "floor": 57,
+      "zone": "cellarside",
+      "rung": "let-room",
+      "rent_weekly": 198000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room at the end of the Rap Walk with a window on the wall of the Sorting Yard and the feral herd standing along it, and the green of the Low Meadow running out beyond.",
+      "drawback": "The herd lows at the window at every hour, and the lodger learns the voices of the cows."
+    },
+    {
+      "card": "dwelling",
+      "id": "cellarside-deep-cave-house",
+      "name": "Deep Cave House",
+      "floor": 57,
+      "zone": "cellarside",
+      "rung": "lease",
+      "rent_weekly": 628000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of a household of cellarers over the Deep Cave, coldest and darkest of the three, with its own wheels on niches cut in the rock, a kitchen under a stone hood and a bench for the rapping.",
+      "drawback": "Every wheel in the house is rapped before it is turned, and the household does not like a guest to touch one."
+    },
+    {
+      "card": "dwelling",
+      "id": "cellarside-young-cave-house",
+      "name": "Young Cave House",
+      "floor": 57,
+      "zone": "cellarside",
+      "rung": "lease",
+      "rent_weekly": 702000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A low house over the Young Cave with a larder cut deep in the rock and a rack along the roof, where the new wheels are rubbed with brine each morning and the brine runs out under the door.",
+      "drawback": "The brine is carried through the house to the street, and the floor of the kitchen is wet from the first light."
+    }
+  ]
+}

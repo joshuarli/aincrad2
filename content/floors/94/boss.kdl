@@ -1,0 +1,202 @@
+// Imported from content cards.
+// The Scion Tree, lord of floor 94. One stock carries nine limbs grafted from the woods below, and each limb fights as its forest's kin. When the Head sinks in its curb, the stock settles and the yard floods around its roots.
+
+world {
+    pattern "The Stock" {
+    }
+
+    pattern "The Scions" {
+    }
+
+    pattern "The Roots (The Scion Tree)" {
+    }
+
+    pattern "The Graft Line" {
+    }
+
+    boss "The Scion Tree" {
+        location "The Herbarium Yard"
+        sentinel "Label Conk"
+        reward "Scion Collar"
+        recommended-power 35280
+        xp 223278800
+        col 6939890
+        raid-min-level 98
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Stock" hp=7140
+        phase 2 below-hp=660 pattern="The Scions" hp=6930
+        phase 3 below-hp=330 pattern="The Roots (The Scion Tree)" hp=6930
+    }
+}
+
+battle {
+    cue "scion-tree-stock-step-early"
+    cue "scion-tree-stock-step-late"
+    cue "scion-tree-thorn-vine-early"
+    cue "scion-tree-thorn-vine-late"
+    cue "scion-tree-root-coil-early"
+    cue "scion-tree-root-coil-late"
+    cue "scion-tree-head-flood-early"
+    cue "scion-tree-head-flood-late"
+
+    // The Scion Tree advances when the raid looks away and strikes the one who turned.
+    ability "scion-tree-stock-step" tags="melee heavy blunt area natural the-stock" {
+        intent "damage" "area"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2400 channel="blunt"
+        telegraph at=0 cue="scion-tree-stock-step-early" specificity=1
+        telegraph at=7 cue="scion-tree-stock-step-late" specificity=2
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // The Mist limb casts a thorned vine across the tallest fighter.
+    ability "scion-tree-thorn-vine" tags="melee heavy pointed natural the-scions" {
+        intent "damage" "single"
+        phases startup=19 resolve=1 recovery=32
+        cost stamina=11
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=36
+            }
+        }
+        telegraph at=0 cue="scion-tree-thorn-vine-early" specificity=1
+        telegraph at=7 cue="scion-tree-thorn-vine-late" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // A living graft drops a coil around one fighter's legs.
+    ability "scion-tree-root-coil" tags="melee skill blunt natural the-scions" {
+        intent "damage" "single"
+        phases startup=17 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=48
+            }
+        }
+        telegraph at=0 cue="scion-tree-root-coil-early" specificity=1
+        telegraph at=7 cue="scion-tree-root-coil-late" specificity=2
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // The stock settles and the yard floods around its roots, taking fighters who remain in the water.
+    ability "scion-tree-head-flood" tags="melee area blunt natural the-roots-the-scion-tree" {
+        intent "damage" "area"
+        phases startup=28 resolve=2 recovery=42
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=56
+            }
+        }
+        telegraph at=0 cue="scion-tree-head-flood-early" specificity=1
+        telegraph at=7 cue="scion-tree-head-flood-late" specificity=2
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    equipment "scion-tree-natural-weapon" slot="natural" natural=#true {
+        weapon family="treant-limbs" power=8 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "scion-tree-stock-step"
+        grants "scion-tree-thorn-vine"
+        grants "scion-tree-root-coil"
+        grants "scion-tree-head-flood"
+    }
+
+    equipment "scion-tree-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    // A limb changes colour a breath before it acts. The Head sinking inside its curb warns that the roots are taking the yard.
+    species "scion-tree" body="scion-tree" doctrine="bold" bulk=14000 tags="plant scion-tree boss fieldboss" {
+        attribute "might" 15
+        attribute "agility" 12
+        attribute "endurance" 16
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4464
+        scale "blood" 3348
+        scale "shock" 2232
+        scale "poise" 2232
+        natural "scion-tree-natural-weapon"
+        natural "scion-tree-hide"
+        ability "advance"
+    }
+
+    // The trunk stands while watched and steps toward the fighter who turns away.
+    doctrine "scion-tree-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="scion-tree-stock-step"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The grafts wake in stake order, no more than three together. A limb cut at its scar walks on as its forest kin.
+    doctrine "scion-tree-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="scion-tree-thorn-vine" target="highest(threat)"
+        rule do="scion-tree-root-coil" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The stock settles into the yard, the Head overflows, and roots take anyone standing in the warm flood.
+    doctrine "scion-tree-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="scion-tree-head-flood"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Scion Tree" species="scion-tree" sentinel="label-conk" {
+        phase below=1000 doctrine="scion-tree-phase-1" {
+        }
+        phase below=660 doctrine="scion-tree-phase-2" {
+        }
+        phase below=330 doctrine="scion-tree-phase-3" {
+        }
+        pattern "The Stock" tag="the-stock"
+        pattern "The Scions" tag="the-scions"
+        pattern "The Roots (The Scion Tree)" tag="the-roots-the-scion-tree"
+        pattern "The Graft Line" tag="the-graft-line"
+        drop part="collar" item="Scion Collar"
+    }
+}
+
+text {
+    term "cue" "scion-tree-stock-step-early" "The stock moves a pace when no fighter watches it."
+    term "cue" "scion-tree-stock-step-late" "The stock moves a pace when no fighter watches it."
+    term "cue" "scion-tree-thorn-vine-early" "A green limb splits its bark and lifts a thorned vine."
+    term "cue" "scion-tree-thorn-vine-late" "A green limb splits its bark and lifts a thorned vine."
+    term "cue" "scion-tree-root-coil-early" "A pale limb tightens at the scar where it joins the stock."
+    term "cue" "scion-tree-root-coil-late" "A pale limb tightens at the scar where it joins the stock."
+    term "cue" "scion-tree-head-flood-early" "The Head sinks inside its curb as the yard flags heave."
+    term "cue" "scion-tree-head-flood-late" "The Head sinks inside its curb as the yard flags heave."
+    term "ability" "scion-tree-stock-step" "stock step"
+    term "ability" "scion-tree-thorn-vine" "thorned vine"
+    term "ability" "scion-tree-root-coil" "root coil"
+    term "ability" "scion-tree-head-flood" "Head flood"
+    term "equipment" "scion-tree-natural-weapon" "grafted limbs"
+    term "species" "scion-tree" "the scion tree" plural="scion trees"
+}

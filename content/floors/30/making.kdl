@@ -1,0 +1,75 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 30 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "bone-fat-bandage" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Bone-Fat Bandage" qty=2
+    difficulty 380
+    minutes 50
+    ingredient-of "red-meat" 1
+    fuel "hide" 4
+    fuel "fibre" 4
+}
+
+recipe "bone-fat-broth" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Bone-Fat Broth" qty=2
+    difficulty 420
+    minutes 90
+    ingredient-of "red-meat" 1
+    ingredient-of "greens" 1
+    fuel "bone" 2
+}
+
+recipe "fell-rasp-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Fell Rasp Antidote" qty=2
+    difficulty 440
+    minutes 65
+    ingredient-of "fruit" 1
+    ingredient-of "greens" 1
+    fuel "bone" 1
+}
+
+recipe "herd-moss-cough-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Herd Moss Cough Tonic" qty=2
+    difficulty 480
+    minutes 70
+    ingredient-of "greens" 1
+    ingredient-of "sweet" 1
+    fuel "bone" 1
+}
+
+recipe "wet-moss-smudge" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Wet-Moss Smudge" qty=2
+    difficulty 380
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+}
+
+recipe "sinew-snare-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Sinew Snare Net" qty=1
+    difficulty 400
+    minutes 60
+    fuel "fibre" 10
+}
+

@@ -1,0 +1,155 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 37 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Haul Post Room" {
+    location "Farrim"
+    rung "let-room"
+    rent-weekly 43600
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room of laid limestone against the post of the Haul, with the shaft of the drums running through the corner and a shutter that opens on the line of the baskets, where the lodger sleeps to the knock of the tally stick on the post."
+    drawback "The drums are turned by hand when the heavier load is coming up, and the post sends the strain through every board of the bed."
+}
+
+dwelling "Taro Terrace Room" {
+    location "Farrim"
+    rung "let-room"
+    rent-weekly 58700
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room cut into the dry wall of the lowest terrace of the Breakdown, with a door onto the taro bed and a window that looks across the Dry Bench to the edge of the wood, and a whitened stake fence between the lodger and the apes."
+    drawback "The ducks sleep on the north shore and go down the terraces in a line at first light, and the line goes past the door."
+}
+
+dwelling "Spring Toe Room" {
+    location "Farrim"
+    rung "let-room"
+    rent-weekly 64200
+    beds 2
+    comfort 3
+    feature "bath"
+    furnish-slots 3
+    describe "A room at the toe of the Breakdown where the Clear Spring comes out of the rubble, with a stone trough filled by the spring and a floor of wet slab, cold in every month and sweet with the smell of rock."
+    drawback "The spring is hard and cold and the room is never warm, whatever is burnt in it."
+}
+
+dwelling "Duck Shed Room" {
+    location "Farrim"
+    rung "let-room"
+    rent-weekly 41300
+    beds 2
+    comfort 1
+    feature "stable"
+    furnish-slots 2
+    describe "A bed in the loft of the duck sheds on the Dry Bench, where the flock is shut in at night against the apes, with a hatch in the floor and the warm smell of feathers and wet clay coming up through it."
+    drawback "The ducks begin at first light, and a loft above them is awake with them."
+}
+
+dwelling "Wall Foot House" {
+    location "Farrim"
+    rung "lease"
+    rent-weekly 351200
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A long house under the overhang of the Roost Wall, where the rock keeps the bench dry and the air warm, built of laid limestone and roofed in split bamboo, with a kitchen at the cold end, a cellar cut into the clay and a bench along the whole front where the Shelves can be watched."
+    drawback "The roost stirs over the house at dusk and a thin rain of dung comes off the lip of the gallery, so that the roof is swept every morning."
+}
+
+dwelling "Loquat Slope House" {
+    location "Farrim"
+    rung "lease"
+    rent-weekly 262900
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A house on the slope of the Breakdown among the loquat and pomelo, with the terraces held by dry walls above and below it, a kitchen with a stone slab and a rack of whitened stakes for the candied rind and dried fruit."
+    drawback "The apes come for the fruit in the weeks when loquats lie fermented on the ground, and the fence round the house is mended every dawn."
+}
+
+dwelling "Kiln Lee Room" {
+    location "Pitless"
+    rung "let-room"
+    rent-weekly 47100
+    beds 3
+    comfort 2
+    furnish-slots 3
+    describe "A room in the lee of the six kilns on the rim of the dish, warmed through a party wall by the long heat of the firing, with a floor of beaten lime and a shutter that looks along the Lime Row."
+    drawback "The kilns are drawn at first light and the dust of the drawing comes through the shutter into everything."
+}
+
+dwelling "Cistern Room" {
+    location "Pitless"
+    rung "let-room"
+    rent-weekly 56800
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room built against the cisterns of barrel shell behind the Shell Row, with a window on the standing water and the red clay of the dish, where the water is always at hand and the dusk drips are heard on the shells."
+    drawback "The roof of the swamp weeps over the dish at every dusk, and the dripping on the shells goes on for an hour."
+}
+
+dwelling "Whitener's Room" {
+    location "Pitless"
+    rung "let-room"
+    rent-weekly 39800
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room next to the Whitener's store of limewash, where the pots stand in a row along the wall and the lime stones are stacked ready for the round of the lips at dusk, and a bench by the door is kept for the Whitener's boots."
+    drawback "The Whitener goes out with his pots at dusk and comes in after dark, and the door is not quiet at either hour."
+}
+
+dwelling "Dish Rim Room" {
+    location "Pitless"
+    rung "let-room"
+    rent-weekly 62300
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room on the rim of the dish with a slit of window cut toward the flat white pavement, where the first a traveller sees of the room's neighbours is the lip stones, and nothing of a pit at all."
+    drawback "The wind crosses the pavement unchecked and finds the slit, and sings in it."
+}
+
+dwelling "Lime Row Hall" {
+    location "Pitless"
+    rung "lease"
+    rent-weekly 482500
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "forge"
+    feature "bench"
+    furnish-slots 7
+    describe "The longest house in the dish, built against the wall of the oldest kiln, with a forge in the lee corner that borrows the kiln's heat, a kitchen along the street side and a bench that runs the length of the hall, where the burners eat after the drawing."
+    drawback "The kiln wall stays hot for two days after a firing and the house with it, in every season."
+}
+
+dwelling "Ladder House" {
+    location "Pitless"
+    rung "lease"
+    rent-weekly 289600
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    furnish-slots 6
+    describe "A house of the household that keeps the ladders to the three lesser pits with gardens, with the ladders racked along the front wall under a roof of split bamboo, and a kitchen and a curing rack at the back for the loquat and the taro the pits give."
+    drawback "The ladders are checked and re-pegged at first light, and the clink of the iron wakes the house."
+}
+

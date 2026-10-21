@@ -1,0 +1,81 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 85 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Spent Kiln Ledge" {
+    location "Limeburn"
+    rung "let-room"
+    rent-weekly 410900
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A bed ledge round the inner wall of the Spent Kiln, a burnt-out kiln that still holds the heat of its last firing, with a sack hung across the door when it is full and no draught from the Draw coming in."
+    drawback "The keeper hangs the sack across the door at dusk and the ledge is warmest in the week after a firing and cools after it, and the lodger sleeps in a stone loaf that smells of burnt lime."
+}
+
+dwelling "Slaking Bed Back Room" {
+    location "Limeburn"
+    rung "let-room"
+    rent-weekly 445100
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A small room built on the back of the Slaking Yard, with a bed shelf along the wall that the warmth of the beds comes through, and a hatch to the yard for the lodger's own pot on its cord."
+    drawback "The beds boil for a day after each drawing and the wall is too warm to lean on, and the grit of the yard comes in at the hatch."
+}
+
+dwelling "Cut Pit Side Room" {
+    location "Limeburn"
+    rung "let-room"
+    rent-weekly 515100
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room at the end of the first row with one window on the nearest of the Cut Pits, shelved and deep as a house, and a rope with a household's mark on it hung at the lip below."
+    drawback "The window is over a pit, and the lodger hears the ticking of claws on coral from below at dusk, when whatever is in it comes up to the lip."
+}
+
+dwelling "Bowl Bench Store Room" {
+    location "Limeburn"
+    rung "let-room"
+    rent-weekly 599400
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A low room behind the Bowl Bench in the lee of the third kiln, with a bench along the wall littered with shell scoops half cut, and the sound of the polishing coming through the boards."
+    drawback "The households cut and polish shell at the bench from first light, and the room smells of fresh-cut shell and sounds of rasp and grit."
+}
+
+dwelling "Shell-Roofed Row House" {
+    location "Limeburn"
+    rung "lease"
+    rent-weekly 2532700
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "A drum of limewashed cut block in the second row, roofed with one tortoise dome set mouth-down, with a kitchen under a clay hood, a cellar cut into the soft rock and a bench on the Flat side."
+    drawback "The roof-shell was a dead tortoise's before the walls were laid, and rings under rain; the cellar floor is damp in the week the lens rises."
+}
+
+dwelling "Slaking Yard House" {
+    location "Limeburn"
+    rung "lease"
+    rent-weekly 2827900
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 6
+    describe "A house on the yard side of the kilns with a shopfront on the lane, a kitchen with a pot rail over a warm wall, a larder in the rock and a curing rack on the roof for the hides and shells that come in."
+    drawback "The yard's smoke of burnt lime drifts through the shopfront on the days of a drawing, and the counter is white with it."
+}
+

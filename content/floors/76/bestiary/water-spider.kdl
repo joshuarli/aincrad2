@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Water Spider. A spider that lives under black water in a bell of silk that it carries down full of air, on the bottom below the ledge where the frogs sing. It rushes up at a fighter at the pool's edge and drags him under while it breathes from its bell.
+
+world {
+    monster "Water Spider" {
+        level 89
+        col-min 462000
+        col-max 474000
+        drop "Black Pool Silk" chance=600 quantity=1
+        drop "Water Spider Fang" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "water-spider-peeping-gone-quiet-over-the-pool"
+    cue "water-spider-black-water-humping-at-the-lip"
+
+    // The spider comes up out of the black water at the fighter nearest the edge and takes him under.
+    ability "water-spider-drag-under" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 channel="pierce" {
+            on-hit {
+                effect "apply-status" "held-under" ticks=144
+            }
+        }
+        telegraph at=0 cue="water-spider-peeping-gone-quiet-over-the-pool" specificity=2
+        telegraph at=15 cue="water-spider-black-water-humping-at-the-lip" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // The spider bites a fighter it has under and keeps him there a moment longer.
+    ability "water-spider-bell-bite" tags="melee skill pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "held-under" ticks=24
+            }
+        }
+        telegraph at=0 cue="water-spider-peeping-gone-quiet-over-the-pool" specificity=1
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    equipment "water-spider-fangs" slot="jaws" natural=#true {
+        weapon family="spider-fangs" power=6 channel="pierce" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "water-spider-drag-under"
+        grants "water-spider-bell-bite"
+    }
+
+    equipment "water-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // The peeping over a pool stops when something is in it, and the black water humps at the lip before the rush. The rush is one heavy drag that holds the fighter under, with a long wind-up, and the bite holds him between; keep off the lip of a pool that has gone quiet. The bell is its abdomen.
+    species "water-spider" body="spider" doctrine="lurk" bulk=220 tags="spider ambusher" mirrors-monster="Water Spider" {
+        attribute "might" 14
+        attribute "agility" 14
+        attribute "endurance" 12
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "water-spider-fangs"
+        natural "water-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "water-spider-peeping-gone-quiet-over-the-pool" "the peeping gone quiet over the pool"
+    term "cue" "water-spider-black-water-humping-at-the-lip" "the black water humping at the lip of the pool"
+    term "ability" "water-spider-drag-under" "drag under"
+    term "ability" "water-spider-bell-bite" "bell bite"
+    term "equipment" "water-spider-fangs" "fangs"
+    term "species" "water-spider" "water spider" plural="water spiders"
+}

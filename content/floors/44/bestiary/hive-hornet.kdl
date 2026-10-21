@@ -1,0 +1,84 @@
+// Imported from content cards.
+// Hive Hornet. The giant hornet that kills bees by taking their heads and carries the bodies to its grubs, whose heaps of black heads lie at the mouths of the bank at Greypaper. It dips below the line of a hunter's helm and comes up the line of his face.
+
+world {
+    monster "Hive Hornet" {
+        level 51
+        col-min 97900
+        col-max 100388
+        drop "Hive Hornet Head-Shell" chance=600 quantity=1
+        drop "Hive Hornet Sting" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "hive-hornet-dipping-below-head-height"
+    cue "hive-hornet-line-clean-to-the-head"
+
+    // The hornet drops below the line of the helm and comes up it, and its sting is in before the head has turned.
+    ability "hive-hornet-head-dip" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=1 recovery=24
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=6 channel="pierce"
+        telegraph at=0 cue="hive-hornet-dipping-below-head-height" specificity=2
+        telegraph at=8 cue="hive-hornet-line-clean-to-the-head" specificity=3
+        interrupt by="stagger"
+    }
+
+    // A second, shorter run along the same line, made from where the first ended.
+    ability "hive-hornet-clean-line" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=1 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="hive-hornet-dipping-below-head-height" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "hive-hornet-sting" slot="jaws" natural=#true {
+        weapon family="hornet-sting" power=6 channel="pierce" penetration=170 hands=0
+        modifier stat="accuracy" kind="flat" amount=-45
+        grants "hive-hornet-head-dip"
+        grants "hive-hornet-clean-line"
+    }
+
+    equipment "hive-hornet-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // It has none of the heath hornet's long wind-up: it dips, comes in on a clean line and is on you. For the instant of the strike its own guard is open, so the moment it has struck is the moment to answer. A wing broken on it brings off the wing whole.
+    species "hive-hornet" body="insect" doctrine="skilled" bulk=90 tags="insect elite" mirrors-monster="Hive Hornet" {
+        attribute "might" 13
+        attribute "agility" 19
+        attribute "endurance" 12
+        attribute "perception" 19
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hive-hornet-sting"
+        natural "hive-hornet-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hive-hornet-dipping-below-head-height" "the hornet dipping below the height of the head"
+    term "cue" "hive-hornet-line-clean-to-the-head" "a clean line drawn from the hornet to the head"
+    term "ability" "hive-hornet-head-dip" "head dip"
+    term "ability" "hive-hornet-clean-line" "clean line"
+    term "equipment" "hive-hornet-sting" "sting"
+    term "species" "hive-hornet" "hive hornet" plural="hive hornets"
+}

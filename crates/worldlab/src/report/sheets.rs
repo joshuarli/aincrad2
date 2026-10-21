@@ -1058,14 +1058,15 @@ impl<'a> Ctx<'a> {
             let end=boss.phases.get(index+1).map_or(0,|next|i64::from(next.below_hp.get()));
             let label=self.term_label(Term::Pattern(phase.pattern));
             let label=label.strip_prefix("the ").unwrap_or(&label).to_lowercase();
-            let mut said=super::works::capital(&label);
-            if let Some(fought)=mirrored.and_then(|mirrored|mirrored.phases.get(index)) {
-                if fought.adds>0 {
-                    let arrive=if fought.adds==1 {"arrives"} else {"arrive"};
-                    let clause=if fought.adds_per==0 {self.say_plain("sheet-row-of-its-guard",&[("{adds}",fought.adds.to_string()),("{arrive}",arrive.to_owned())])} else {self.say_plain("sheet-row-of-its-guard-for-every",&[("{adds}",fought.adds.to_string()),("{arrive}",arrive.to_owned()),("{adds_per}",fought.adds_per.to_string())])};
-                    said.push_str(&format!("; {}",clause.trim_start_matches(|letter:char|letter==';'||letter.is_whitespace())));
-                }
-            }
+            let said=super::works::capital(&label);
+            let reinforcements=mirrored.and_then(|mirrored|mirrored.phases.get(index)).filter(|fought|!fought.reinforcements.is_empty()).map(|fought| {
+                let arrivals=fought.reinforcements.iter().map(|reinforcement| {
+                    let species=self.mention(Ref::Term(Term::Rule(Rule::Species(reinforcement.species))));
+                    if reinforcement.per_raiders==0 {format!("{species} ×{}",reinforcement.count)} else {format!("{species} ×{} for every {} raiders",reinforcement.count,reinforcement.per_raiders)}
+                }).collect::<Vec<_>>().join(", ");
+                self.say_html("sheet-row-of-its-guards",&[("{reinforcements}",arrivals)])
+            });
+            let said=match reinforcements {Some(reinforcements)=>format!("{}{reinforcements}",escape(&said)),None=>escape(&said)};
             let status=mirrored.and_then(|mirrored|mirrored.phases.get(index)).and_then(|fought|fought.status).map(|status| {
                 // A form of the fight is named for what it makes of the boss ("lord wary"): the boss's own word is left off.
                 let name=self.label(Ref::Term(Term::Rule(Rule::Status(status))));
@@ -1076,7 +1077,7 @@ impl<'a> Ctx<'a> {
             // The first form lasts from the start, which the gauge itself says; the later ones name where they begin.
             let at=if index==0 {String::new()} else {format!("below {}",scales::percent(i64::from(phase.below_hp.get())))};
             let fill=match (index,start) {(0,_)=>"hp-high",(_,start) if start>=400=>"hp-mid",_=>"hp-low"};
-            context! {at,said=>html(match status {Some(status)=>format!("{}; {status}",escape(&said)),None=>escape(&said)}),width=>start-end,fill}
+            context! {at,said=>html(match status {Some(status)=>format!("{said}; {status}"),None=>said}),width=>start-end,fill}
         }).collect();
         sheet=sheet.section("phases","",None,self.assets.render("blocks.html",context! {blocks=>vec![context! {is=>"phases",phases}]}));
         // Everyone who came for it, on the days of the run.
@@ -1232,7 +1233,7 @@ impl<'a> Ctx<'a> {
         if let Some(remedy)=remedy {figures.push(("Kind",remedy.kind.name().replace('-'," ")));}
         figures.extend(durability.map(|durability|("Durability",durability)));
         if item.buy_price>0 {
-            let money=|amount:u16|format!("<span class=\"col-n\">{}</span>",super::grouped(u64::from(amount)));
+            let money=|amount:u32|format!("<span class=\"col-n\">{}</span>",super::grouped(u64::from(amount)));
             figures.push(("Vendor",self.say_html("sheet-item-prices",&[("{buy}",money(item.buy_price)),("{sell}",money(item.sell_price)),("{col}",self.mention(Word::Col))])));
         }
         assert!(figures.len()<=super::skeleton::MAX_HIGHLIGHTS,"an item's figures fit a strip of facts");

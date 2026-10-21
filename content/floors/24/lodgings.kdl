@@ -1,0 +1,155 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 24 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Hearth End Room" {
+    location "Panareze"
+    rung "let-room"
+    rent-weekly 23400
+    beds 3
+    comfort 3
+    furnish-slots 4
+    describe "A room at the end of a row, against the wall of the clay hearth-house bedded on quay-sand, so that the reed floor is warm underfoot and the mats smell of dry smoke."
+    drawback "The keeper rakes the hearth at dusk and the whole row wakes to the sound, and the room has no window but the door."
+}
+
+dwelling "Lamp Pole Room" {
+    location "Panareze"
+    rung "let-room"
+    rent-weekly 33800
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A room under a window pole, with the clay cup of oil hung outside the wall on its horn hook, so that the window is a ring of light on the water at dusk and a bar of grey on the Hem at dawn."
+    drawback "The cup is lit at dusk by whoever has the last boat in, and the room is never quite dark."
+}
+
+dwelling "Trough Loft" {
+    location "Panareze"
+    rung "let-room"
+    rent-weekly 27900
+    beds 3
+    comfort 3
+    feature "curing-rack"
+    furnish-slots 4
+    describe "A loft over the Brine Trough with the beams hung with fish brought up from the salting, so that the tenants sleep among the drying bleak with the stave benches creaking below them."
+    drawback "Salt creeps up through the boards and furs every iron thing in the room, and the cooks begin at five."
+}
+
+dwelling "Quay Mat Room" {
+    location "Panareze"
+    rung "let-room"
+    rent-weekly 21200
+    beds 3
+    comfort 2
+    furnish-slots 3
+    describe "A room made of three bundles' width of mat at the root of the Reed Quay, with the long creak of the pier's lashings running through the floor from end to end."
+    drawback "There is no sleeping through the creak for a stranger for the first two days, and the room lifts a hand's breadth on every swell."
+}
+
+dwelling "Third Row Room" {
+    location "Panareze"
+    rung "let-room"
+    rent-weekly 25400
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room in the third row of houses with a bench under the thatch for mending nets, and its frame of bundled reed standing a hand clear of the water."
+    drawback "The row's lane is strewn with quay-sand each spring and the grit works through the mats into the bedding."
+}
+
+dwelling "Thatch End Room" {
+    location "Panareze"
+    rung "let-room"
+    rent-weekly 30600
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A room under the thatch at the outer end of the island, the roof a hand thick over the beams and a window on the bay where the boats swing round to face the Hem at first light."
+    drawback "The wind off the rim comes straight through the window in the afternoons, and the thatch above the bed is loud in a gale."
+}
+
+dwelling "Salter's Frontage" {
+    location "Panareze"
+    rung "lease"
+    rent-weekly 196000
+    beds 5
+    comfort 4
+    feature "kitchen"
+    feature "curing-rack"
+    feature "shopfront"
+    feature "bench"
+    furnish-slots 7
+    describe "The frontage of a household of salters on the lane, with a shopfront on the street, a salt-room behind it and long tables where the catch is packed down before it goes to the Racks, and a clay hearth bedded on quay-sand at the end of the row."
+    drawback "The salt weighs on the floor, and the frame under the salt-room sits a hand lower in the water than the rest of the house."
+}
+
+dwelling "Netmaker's Frontage" {
+    location "Panareze"
+    rung "lease"
+    rent-weekly 168000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "dock"
+    furnish-slots 6
+    describe "A frontage on the Reed Quay side where nets are knotted from twisted reed cord and hung to dry on the poles, with a landing of its own and a kitchen that cooks on the hearth-house fire at the row's end."
+    drawback "The boats are moored stern-in along the lane end at first light, and the market goes on under the window."
+}
+
+dwelling "Mat Yard Room" {
+    location "Parted Float"
+    rung "let-room"
+    rent-weekly 21900
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room at the end of the mat yard, roofed with a lean-to of reed against the wall of the well-head, and with the lake standing a step below the door."
+    drawback "When the lake is high the water comes up the matted steps in the night and the mats go down the stair with it."
+}
+
+dwelling "Ferry Loft" {
+    location "Parted Float"
+    rung "let-room"
+    rent-weekly 29300
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A loft over the ferry stage, with the island a low oval on the water from the window and the ferry putting off for it at every light."
+    drawback "The stage is hammered and shouted over from before dawn, and the loft shakes with every rope thrown."
+}
+
+dwelling "Stair Foot House" {
+    location "Parted Float"
+    rung "lease"
+    rent-weekly 232000
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 8
+    describe "The house at the foot of the stone-lined well-head, on the only ground on the lake that does not rise and fall, with a cellar cut into the shingle beside the stair and a kitchen that bakes on a hearth of stone."
+    drawback "The cellar stands a hand above the water in a dry autumn and a hand under it in a wet one, and nothing in it is ever quite dry."
+}
+
+dwelling "Shingle House" {
+    location "Parted Float"
+    rung "lease"
+    rent-weekly 151000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    furnish-slots 6
+    describe "A house of reed over shingle where the float grounded, with roots through the floor and a corner where the ferry's lines are spliced, half island and half land."
+    drawback "The reed that rooted through the floor lifts the boards, and the house is never level for long."
+}
+

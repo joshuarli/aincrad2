@@ -1,0 +1,228 @@
+{
+  "part": "floor-96-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "the-doors",
+      "name": "The Doors",
+      "floor": 96,
+      "labyrinth": "the-doors",
+      "order": 1,
+      "level_min": 98,
+      "level_max": 99,
+      "stair_difficulty": 620,
+      "barred_by": "straw-bear",
+      "describe": "A lobby in the Armoury with three doors copied from the ice-house passage. Two leather draught-flaps hang still over blind store-rooms; the third stands flat in the cold air rising up the true stair.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "chests": [],
+      "holds": "The true door is the one whose leather flap stands out flat from its sill in the draught."
+    },
+    {
+      "card": "level",
+      "id": "pike-hall",
+      "name": "The Pike Hall",
+      "floor": 96,
+      "labyrinth": "the-doors",
+      "order": 2,
+      "level_min": 98,
+      "level_max": 99,
+      "stair_difficulty": 660,
+      "barred_by": null,
+      "describe": "A hall of pole-arm racks in long aisles. The kobolds keep their rounds along the true way, where every pike sits in its slot and each butt rests on its mat.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "rack-kobold",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "Take the aisle where the pole-arms are all returned to their slots and their butts line up on the mats."
+    },
+    {
+      "card": "level",
+      "id": "sword-gallery",
+      "name": "The Sword Gallery",
+      "floor": 96,
+      "labyrinth": "the-doors",
+      "order": 3,
+      "level_min": 98,
+      "level_max": 99,
+      "stair_difficulty": 700,
+      "barred_by": null,
+      "describe": "A high gallery of sword wheels and fans. Four stairs rise from it; frost furrows the blades on the one that reaches the Quench Gallery.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "chests": [],
+      "holds": "Climb the stair whose blades are furred white with frost; the others are bare."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "armourers-butts",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "Short turf and earth banks take a boot unevenly; marble chips roll underfoot along the mound."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "rack-walk",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "note": "Racks crowd the covered arcade, and thousands of blades hang over the path; weapons left on the floor are in reach of the kobolds."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "ice-yard",
+      "ground": [
+        "loose-footing",
+        "narrow"
+      ],
+      "note": "Loose straw hides the paving by the Yard Door and gives under a step; the pond quay is slick with ice in the cold half of the year."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 96,
+      "of": [
+        {
+          "creature": "mail-hound",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "rack-kobold",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "straw-bear",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "quench-wyvern",
+          "kinds": [
+            "dragon"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "wax-hand-salve",
+      "name": "Wax Hand Salve",
+      "floor": 96,
+      "rarity": "common",
+      "kind": "salve",
+      "describe": "Wax warmed with a spoon of honey and rubbed across a cracked hand, then covered with felt. It seals the split skin against cold and steel.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "cracked-hand",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 250000,
+      "sold_by": [],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 510,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "utility-tool",
+      "id": "ice-house-ice-hook",
+      "name": "Ice-House Ice Hook",
+      "floor": 96,
+      "rarity": "common",
+      "making": {
+        "craft": "smithing",
+        "station": "forge",
+        "difficulty": 510,
+        "minutes": 90,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 2
+          }
+        ],
+        "parts": [
+          {
+            "id": "haft",
+            "qty": 1
+          }
+        ]
+      },
+      "describe": "A yew-shafted hook with an iron head, used to draw a cut block along the channel to the Slide. In a fight its point can pull a fighter off balance.",
+      "sold_by": [
+        "ice-counter"
+      ],
+      "price": 260000
+    },
+    {
+      "card": "utility-tool",
+      "id": "ice-cutting-chisel",
+      "name": "Ice-Cutting Chisel",
+      "floor": 96,
+      "rarity": "common",
+      "making": {
+        "craft": "smithing",
+        "station": "forge",
+        "difficulty": 510,
+        "minutes": 90,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      },
+      "describe": "A short iron chisel for scoring the pond into squares before the saw enters the ice. The same edge can cut a leather tie or open a frozen seam.",
+      "sold_by": [
+        "ice-counter"
+      ],
+      "price": 280000
+    }
+  ]
+}

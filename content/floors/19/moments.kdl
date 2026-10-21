@@ -1,0 +1,343 @@
+pack "world"
+
+moment "A red coin at the end of the road" {
+    title "A red coin at the end of the road"
+    describe "The sun comes in under the roof of the wood as a red coin at the end of a slot of sky as long as a road, level with the lip of the hill, and the yellow stone of the Cross goes orange under it. It is the only place on the floor where the sun is to be seen at all."
+    location "Ralberg"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 19
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Light at the head of the Ride" {
+    title "Light at the head of the Ride"
+    describe "Late in the afternoon on a clear day the mouth of the Long Ride is lit, a patch of turf where the low sun gets in under the roof between two trunks and lies a few paces down the ribbon before the beeches take it. Behind the party the wood is the grey of the half hour after sunset, and in front of it there is one stripe of day."
+    location "The Long Ride"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 15 17
+    days 14 65535
+    notice 450
+    weather "clear"
+}
+
+moment "The dead in the level gold" {
+    title "The dead in the level gold"
+    describe "In the last of the sun the shadows of the seven crosses run down the slope and the dead of the old yard stand each at his cross, grey to the elbows, with the first beeches behind them glowing like coals. None of them turns, and the light is gone from the row in the time it takes to say so."
+    location "The Foot Graves"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 19
+    days 28 65535
+    notice 450
+}
+
+moment "Gold on the roof of the wood" {
+    title "Gold on the roof of the wood"
+    describe "From the slope of a hill after dark the underside of the canopy over Wardle Hill is lit a dull orange, a long way up, by a glow that comes out of the open nave and lies on the leaves. It is the only warm light on the floor, and the wood about it is black."
+    location "The Hills"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 20 23
+    days 42 65535
+    notice 600
+    temperament "curiosity" at=450
+}
+
+moment "A tick, a wait, a tick" {
+    title "A tick, a wait, a tick"
+    describe "A leaf lets go of a beech and lands on the litter with a dry tick, and in a wood this still every one within fifty paces is heard. A walker counts them for a day and then stops, and after that knows the wood by its gaps."
+    location "The Long Ride"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 17
+    days 0 65535
+    notice 350
+}
+
+moment "Cold water in the sand" {
+    title "Cold water in the sand"
+    describe "A round pool of one of Sillitoe's Springs lies clear in the middle and brown at the edge where the sand is, as cold as it is in every week of the year, with the leaves of the beeches turning slowly on it. Nothing in it stirs the bottom."
+    location "The Hills"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 12
+    days 14 65535
+    notice 350
+    weather "rain"
+}
+
+moment "Smoke standing straight" {
+    title "Smoke standing straight"
+    describe "On a windless hour the white smoke of a clamp not done goes straight up through the trunks to the canopy and flattens against it, and the blue of a finished burn rises beside it without a lean. The burners at the steads speak low."
+    location "Marlow's Fell"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 16
+    days 28 65535
+    notice 350
+}
+
+moment "The bench in the lee of the clamp" {
+    title "The bench in the lee of the clamp"
+    describe "In the lee of the busiest clamp a bench of split beech takes the evening's talk in low voices, and the day's burns are called by the colour of the smoke at the flue. White is steam and a clamp not done; blue is a burn finished."
+    location "Thorne's Clamp"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 21
+    days 0 65535
+    notice 350
+}
+
+moment "The town goes down the street" {
+    title "The town goes down the street"
+    describe "At the hour of the sun the whole of Ralberg comes up the street to the lych-gate to watch it go, from the grandmothers to the children on their fathers' shoulders, and when it has gone the town turns round and goes in again without a word. Nobody is told to come and nobody is late."
+    location "Ralberg"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 19
+    days 0 65535
+    notice 350
+}
+
+moment "Two pellets in a twist of leaf" {
+    title "Two pellets in a twist of leaf"
+    describe "A child on the street rolls pitch between finger and thumb into pellets the size of a pea and wraps two in a twist of beech leaf, as every child in Ralberg is taught to, and holds the twist out to anyone who looks. They are for the ears, when the keening starts."
+    location "Ralberg"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 16
+    days 14 65535
+    notice 350
+    keepsake "Twist of pitch pellets"
+}
+
+moment "Acorns against the first houses" {
+    title "Acorns against the first houses"
+    describe "In the first cool weeks acorns come over the rim of the floor above on the wind, brown, striped and cupped, and roll down the slope to lie in drifts against the first houses, where the town sweeps them up in baskets for its ponies. Nothing on the floor is an oak."
+    location "Ralberg"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 11
+    days 28 65535
+    notice 350
+    weather "wind"
+    keepsake "Striped acorn"
+}
+
+moment "The lamp never let out" {
+    title "The lamp never let out"
+    describe "At the head of the long beech board of the Wake Room a lamp of mast oil burns that is never let out, and the board it lights is the one the owners' dead lay on the night before their burying. The mourners ate beside them."
+    location "Ralberg"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 22
+    days 42 65535
+    notice 350
+}
+
+moment "Truffle under the rooted grave" {
+    title "Truffle under the rooted grave"
+    describe "Where a boar has rooted a shallow grave the black truffles lie bare in the turned earth over what was buried, warty and the size of a fist, and a nose finds them before an eye does. The smell is of garlic and old cheese."
+    location "The Hills"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 16
+    days 0 65535
+    notice 350
+}
+
+moment "Mast thick under the litter" {
+    title "Mast thick under the litter"
+    describe "In a mast year the litter under the beeches is brown with nuts, three-sided and fallen from their husks, and a walker feels them roll under the sole of his boot. The wood mouse and the vole have been before him, and every animal on the floor is fat."
+    location "The Hills"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 16
+    days 14 65535
+    notice 350
+    keepsake "Beech husk"
+}
+
+moment "Stool caps on the stump" {
+    title "Stool caps on the stump"
+    describe "After rain the stumps of the fells are crowded with stool caps in tawny clumps, a dozen to a stump, and the pickers kneel to them with a basket and turn each clump over, since a smooth stalk among the scaly ones means the wrong cap. A funeral bell grows in the same clumps."
+    location "Marlow's Fell"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 7 15
+    days 28 65535
+    notice 350
+    weather "rain"
+    keepsake "Spore-print leaf"
+}
+
+moment "Trout baked in ash" {
+    title "Trout baked in ash"
+    describe "A trout wrapped in beech leaves and baked in ash comes out of it grey and sweet, and the Blue Smoke eats it standing, with the leaves peeled back from the flesh. The smell of it crosses the stead against the smell of the pitch."
+    location "Thorne's Clamp"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 42 65535
+    notice 350
+}
+
+moment "Setting the dome" {
+    title "Setting the dome"
+    describe "A burner builds a clamp of beech billets on a stead of beaten earth, closes the dome with turf and slaps black dust over the turf, and leaves a flue at the top for the smoke. A clamp that is built well weeps its tar down the gutter and does not smoke at the seams."
+    location "Marlow's Fell"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 15
+    days 0 65535
+    notice 350
+    keepsake "Clamp-dust twist"
+}
+
+moment "Tar run to pitch" {
+    title "Tar run to pitch"
+    describe "The tar weeps down the clay gutter of a clamp into its pit and is carried to the iron pan at the Pitch-Boiler's Hut, where it is boiled down to pitch. The boiler lifts the ladle and lets the last of it pull away in a black thread."
+    location "Thorne's Clamp"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 17
+    days 14 65535
+    notice 350
+}
+
+moment "Steel ground to a sliver" {
+    title "Steel ground to a sliver"
+    describe "A burner at a grindstone turns a hatchet of Kemble steel against the stone until the blade is a sliver of edge and no more. Iron is dear in Ralberg, and a blade is ground until there is no blade."
+    location "Ralberg"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 16
+    days 28 65535
+    notice 350
+}
+
+moment "A new cross in the old socket" {
+    title "A new cross in the old socket"
+    describe "Whoever finds a cross of the seven rotted cuts a limb of beech on the spot, pegs a crossing in it, and sets it in the same socket packed with fist-sized stones, and the row is never fewer than seven. The shaving that comes off the peg curls like a ribbon."
+    location "The Foot Graves"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 42 65535
+    notice 350
+    keepsake "Peg shaving"
+}
+
+moment "The rod sounds the litter" {
+    title "The rod sounds the litter"
+    describe "Where the litter lies a hand deeper than its neighbours in an oval a body long, a rod finds something soft beneath it and the walker goes round; where it lies in a round dish, the rod finds nothing, and the walker does not step. Everyone in Ralberg carries one and sounds it before every step."
+    location "The Hills"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 0 23
+    days 0 65535
+    notice 350
+}
+
+moment "Counting heads at the sun's going" {
+    title "Counting heads at the sun's going"
+    describe "The keeper of the Bearers' House stands at the door as the sun leaves the Cross and counts heads, and counts them again when the wood greys. The bunks are laid along the benches the bearers sat on, and each is either filled or not."
+    location "Ralberg"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 16 18
+    days 14 65535
+    notice 350
+}
+
+moment "A lamp shown and hidden" {
+    title "A lamp shown and hidden"
+    describe "A lamp with a hood on it is shown down the Ride and hidden, and shown from the far end in answer, since nobody here calls out and a cry is answered by a keener. The walkers keep their eyes on the lamp and their mouths shut."
+    location "The Long Ride"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 23
+    days 28 65535
+    notice 350
+}
+
+moment "A hand on the first cross" {
+    title "A hand on the first cross"
+    describe "Nobody goes down into the wood without laying a hand on the first of the seven crosses, nor comes up without laying one on the seventh. The wood is grey at the foot of the first, and the beech is rubbed pale by the palms of everyone who has gone before."
+    location "Ralberg"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 0 23
+    days 42 65535
+    notice 350
+}
+
+item "Twist of pitch pellets" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Striped acorn" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Beech husk" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Spore-print leaf" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Clamp-dust twist" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Peg shaving" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}

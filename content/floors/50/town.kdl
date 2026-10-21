@@ -1,0 +1,199 @@
+pack "world"
+
+floor-life "50" {
+    weather "clear" 420
+    weather "wind" 200
+    weather "overcast" 180
+    weather "rain" 200
+    weather-note "The roofs are white at noon and the light throws back off the lime so hard that the roof-sleepers go indoors and the pigeons fly low; under the awnings it is the colour of the cloth above, and a lane in the wet months runs a hand deep down its drain channel with water the colour of weak tea. A wind that has blown in over the rim since spring drops for a morning in the hot weeks and comes back the other way, and the lofts open at first light and shut at dusk whatever the weather."
+    scarce "wood"
+    tempering-key "Hired Langur's Collar"
+    tempering-key "Long Coat's Coat"
+    tempering-key "Lead Bitch's Fang"
+}
+
+location "Algade" {
+    kind "town"
+    safe #true
+    level-min 58
+    level-max 58
+    inn-price 12094
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 600 690
+    tavern-session 1080 1200
+    tavern-session 1200 1380
+}
+
+location "Greenwall" {
+    kind "village"
+    safe #true
+    level-min 58
+    level-max 58
+    inn-price 12094
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 1260 1380
+    tavern-session 120 240
+}
+
+edge "floor-50-stair" {
+    from "The Twelfth Oven"
+    to "Algade"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-50-long-street" {
+    from "Algade"
+    to "Greenwall"
+    minutes 75
+    hidden #false
+    encounter-rate 0
+}
+
+town "Algade" {
+    tavern "The Slip House"
+    describe "The long loft room over Pepper Row's first warehouse, with a hatch in the wall where the birds come in and a bowl under it for the slips they carry, and a runner who reads each slip aloud to the room for a coin. The room drinks to a good price, and cheers the runner when the slip is a high one."
+    house-dish "Pepper-Fried Squab"
+    house-drink "Pepper Tea"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+}
+
+town "Greenwall" {
+    tavern "The Cart Lamp"
+    describe "A room beside the cart yard at the end of the canals, kept open from the third hour of the dark with a lamp on a pole over the door and a long table where the carters eat before the loading. The kitchen is cold by the afternoon, when the whole of Greenwall is asleep, and what is set on the table at night is stewed and cut with lime."
+    house-dish "Gourd and Lotus Stew"
+    house-drink "Lime Water"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+}
+
+vendor "algade-tavern" {
+    location "Algade"
+    smith #false
+    stock "Small Beer" price=18
+    stock "Table Wine" price=212
+    stock "Pepper Tea" price=2420
+}
+
+vendor "algade-grocer" {
+    location "Algade"
+    smith #false
+    stock "Flour" price=75
+    stock "Salt" price=620
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+    stock "Rose Tea" price=1500
+    stock "Squab" price=2400
+    stock "Lane Gourd Seed" price=5
+    stock "Roof Chilli Seed" price=6
+}
+
+vendor "algade-smith" {
+    location "Algade"
+    smith #true
+}
+
+vendor "algade-armorer" {
+    location "Algade"
+    smith #false
+}
+
+vendor "algade-general" {
+    location "Algade"
+    smith #false
+    stock "Lime and Ginger Draught" price=36282
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Boar Spear" price=160
+    stock "Lotus Paste Bait" price=1060
+    stock "Neem and Bamboo" price=32200
+    stock "Brass and Hammer" price=46000
+    stock "Dye and Lac" price=32200
+    stock "The Slip House Board" price=27600
+    stock "Cups of the Rows" price=32200
+    stock "Basin, Reach and Sluice" price=18400
+}
+
+vendor "algade-apothecary" {
+    location "Algade"
+    smith #false
+}
+
+vendor "greenwall-tavern" {
+    location "Greenwall"
+    smith #false
+    stock "Small Beer" price=20
+    stock "Table Wine" price=222
+    stock "Lime Water" price=390
+}
+
+vendor "greenwall-grocer" {
+    location "Greenwall"
+    smith #false
+    stock "Flour" price=78
+    stock "Salt" price=640
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+    stock "Lane Gourd Seed" price=5
+    stock "Roof Chilli Seed" price=6
+}
+
+vista "The Evening Flight" {
+    location "Kite Roof"
+    describe "From the bamboo parapet of the highest house on the rim the city lies behind in white and grey and every colour of its awnings, and in front the sky, the cloud below and the castle's own flank going down; at dusk the lofts open, every flock on the floor goes up together, and the birds turn silver in the last sun when they bank and then go in all at once as the lamps are lit."
+    best-at "dusk"
+}
+
+vista "The Grey Sheet" {
+    location "The Bund"
+    describe "At the north end of the embankment the five gates of the Sluice Yard hold the whole river of the city and let it out over the lip in one broad sheet, the colour of the day's rinse, that falls so far before it breaks that nothing is heard of it but a long soft pour; the spray comes back up over the marsh as a mist that beads on the pepper vines."
+    best-at "overcast"
+}
+
+errand "quills-for-the-ink-lane" {
+    title "Quills for the Ink Lane"
+    giver "Algade"
+    summary "The scribes of the Ink Lane write the slips of the Rows with a crow's quill cut square and a kite's feather for the finest hand, and the ruled columns of small marks cannot be set down with a reed. The lane's head scribe pays by the quill and the feather, and gives with the coin a brass ring that came off the leg of a bird found at the foot of the Stair Gate, where the birds that lose the wind fall."
+    needs "House Crow Quill" 8
+    needs "Black Kite Feather" 4
+    reward-key "Lent Bird's Leg Ring"
+    reward-col 124000
+}
+
+errand "hides-for-the-pepper-gloves" {
+    title "Hides for the Pepper Gloves"
+    giver "Greenwall"
+    summary "The pickers of the wall pepper work the face of the Bund bare-handed in the sun, and the vines cut and the berries stain, so that the best of them want a glove of dog hide with the seam on the outside. The headwoman of the beds pays in coin for the pelts of the lane dogs and the hides of the courtyard guards, and in a pot of the best pepper cuttings."
+    needs "Pariah Dog Pelt" 6
+    needs "Chain Dog Hide" 4
+    reward-ingredient "Wall Pepper"
+    reward-col 118000
+}
+
+errand "cord-for-the-roof-keepers" {
+    title "Cord for the Roof Keepers"
+    giver "Algade"
+    summary "A keeper turns his flock over his roof with a pole and a rag, and the rag is tied on with cord of langur hair, which the wet does not rot, and the kites of the Kite Roof are pasted on paper cases the bagworm leaves. The kite-maker of the highest house wants hair by the skein and cases by the dozen, and pays with the carpenter's book of the longest rod on the floor."
+    needs "Awning Langur Hair" 6
+    needs "Kite Paper Case" 4
+    reward-book "The Sluice-Cane Rod"
+    reward-col 129000
+}

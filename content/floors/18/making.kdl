@@ -1,0 +1,75 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 18 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "brine-pack" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Brine Pack" qty=2
+    difficulty 400
+    minutes 50
+    ingredient "Salt" 2
+    fuel "fibre" 5
+}
+
+recipe "sweet-water-eye-wash" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Sweet-Water Eye Wash" qty=2
+    difficulty 440
+    minutes 60
+    ingredient-of "greens" 1
+    ingredient "Salt" 1
+    fuel "fibre" 3
+}
+
+recipe "reed-shoot-broth" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Reed-Shoot Broth" qty=2
+    difficulty 420
+    minutes 90
+    ingredient-of "greens" 2
+    ingredient "Barley" 1
+    fuel "fibre" 4
+}
+
+recipe "dyke-vinegar-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Dyke Vinegar Antidote" qty=2
+    difficulty 430
+    minutes 60
+    ingredient "Vinegar" 1
+    ingredient-of "spice" 1
+    fuel "fibre" 2
+}
+
+recipe "bitter-dust-pot" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Bitter Dust Pot" qty=2
+    difficulty 460
+    minutes 45
+    fuel "bone" 4
+    part "pot" 1
+}
+
+recipe "withy-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Tamarisk Withy Net" qty=2
+    difficulty 420
+    minutes 60
+    fuel "fibre" 8
+    part "fittings" 1
+}
+

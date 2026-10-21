@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The frog strike, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // The quick strike of a frog, with a tongue or with both feet, from a perch it can leave at once.
+    family "frog-strike" {
+        ability "perch-strike"
+        ability "frog-strike-break-off"
+    }
+
+    // A single lash of the tongue or kick of the feet from a wet leaf, rock or cushion of moss, aimed before it can be seen to be aimed.
+    ability "perch-strike" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="blunt"
+    }
+
+    // The frog turns on its perch and is a shape among shapes again.
+    ability "frog-strike-break-off" tags="melee utility blunt natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "frog-strike" "frog strike"
+    term "ability" "perch-strike" "strike from the perch"
+    term "ability" "frog-strike-break-off" "back to the perch"
+    verbs "frog-strike" family="frog-strike" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "struck" "flicked" "snagged"
+        tier 2 "struck" "flicked" "snagged"
+        tier 3 "struck" "flicked" "snagged"
+        finisher "struck down" "felled"
+    }
+}

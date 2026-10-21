@@ -1,0 +1,269 @@
+// Imported from content cards.
+// The beater: the techniques it grants and how they look coming, the plain weapon of the kind, and the words for it.
+
+world {
+    weapon-type "beater" {
+        title "Beater"
+    }
+}
+
+battle {
+    cue "paddle-held-low"
+    cue "paddle-swung-wide"
+    cue "paddle-held-steady"
+    cue "paddle-drawn-back-square"
+    cue "paddle-raised-flat"
+    cue "wrist-cocked-back"
+    cue "paddle-face-dropping"
+    cue "paddle-carried-low"
+    cue "eyes-on-the-hem"
+    cue "paddle-skimming-the-ground"
+    cue "paddle-turned-edge-on"
+    cue "paddle-lifted-to-the-line"
+    cue "paddle-lifted-overhead"
+    cue "weight-over-the-pole"
+    cue "paddle-driven-down-to-smother"
+    cue "paddle-whirled-to-the-flank"
+
+    // A flat paddle of leather and wire on a short pole, made to beat out a grass fire and to sweep bees and ants off a fighter: its plain blow sweeps the whole band at light force, and it has no heavy technique and little reach.
+    family "beater" {
+        ability "beater-sweep"
+        ability "beater-placed-slap"
+        ability "beater-parting-flick"
+        ability "flat-beat"
+        ability "hem-beat"
+        ability "wire-rake"
+        ability "fire-line-sweep"
+        ability "smother-fall"
+        ability "burn-break"
+    }
+
+    // The paddle swung low and flat from one side to the other so that it takes everything standing in its width: light on each, and the same on all of them.
+    ability "beater-sweep" tags="melee basic blunt area" {
+        intent "damage" "area"
+        phases startup=9 resolve=2 recovery=16
+        cost stamina=6
+        overdraw
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=650 accuracy=2
+        telegraph at=0 cue="paddle-held-low" specificity=1
+        telegraph at=5 cue="paddle-swung-wide" specificity=2
+    }
+
+    // The paddle held back a moment on one chosen place and brought down square on it: slower than the sweep, and it is meant for one body.
+    ability "beater-placed-slap" tags="melee aimed blunt" {
+        intent "damage" "single"
+        phases startup=12 resolve=1 recovery=18
+        cost stamina=7 focus=15
+        selector "enemy"
+        effect "damage" scale=880 accuracy=4
+        telegraph at=0 cue="paddle-held-steady" specificity=1
+        telegraph at=7 cue="paddle-drawn-back-square" specificity=2
+        aimable
+    }
+
+    // As someone turns from the fight the wire edge of the paddle is flicked across their guard: little force behind it, and enough to spoil their step.
+    ability "beater-parting-flick" tags="melee counter blunt" {
+        intent "damage" "single"
+        cost stamina=3
+        selector "enemy"
+        effect "damage" scale=600 {
+            on-hit {
+                effect "drain" gauge="poise" amount=60
+            }
+        }
+        reaction on="leaves-reach" delay=6
+    }
+
+    // The paddle brought down flat on the shoulder from above: a loud blow that jars more than it cuts.
+    ability "flat-beat" tags="melee skill blunt" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=18
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1150 accuracy=3 {
+            on-hit {
+                effect "drain" gauge="poise" amount=90
+            }
+        }
+        telegraph at=0 cue="paddle-raised-flat" specificity=1
+        telegraph at=5 cue="wrist-cocked-back" specificity=2
+        telegraph at=8 cue="paddle-face-dropping" specificity=3
+        interrupt by="stagger"
+        proficiency 220
+    }
+
+    // The paddle carried along the ground the way it is carried along a fire line, so that every pair of legs in its width is struck at the shin.
+    ability "hem-beat" tags="melee skill blunt area" {
+        intent "damage" "area"
+        phases startup=12 resolve=2 recovery=20
+        cost stamina=11
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=800 {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="paddle-carried-low" specificity=1
+        telegraph at=6 cue="eyes-on-the-hem" specificity=2
+        telegraph at=10 cue="paddle-skimming-the-ground" specificity=3
+        interrupt by="stagger"
+        proficiency 400
+    }
+
+    // The same raised paddle as the shoulder beat, turned at the last moment so that the wire binding rakes across the skin.
+    ability "wire-rake" tags="melee skill blunt" {
+        intent "damage" "single"
+        phases startup=15 resolve=1 recovery=22
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=2 {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="paddle-raised-flat" specificity=1
+        telegraph at=5 cue="wrist-cocked-back" specificity=2
+        telegraph at=12 cue="paddle-turned-edge-on" specificity=3
+        interrupt by="stagger"
+        proficiency 560
+    }
+
+    // The low carry of the hem beat lifted at the last moment into a long chest-high sweep, which drives the wind out of everything in its width.
+    ability "fire-line-sweep" tags="melee skill blunt area" {
+        intent "damage" "area"
+        phases startup=15 resolve=3 recovery=24
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1000 accuracy=-2 {
+            on-hit {
+                effect "drain" gauge="stamina" amount=140
+            }
+        }
+        telegraph at=0 cue="paddle-carried-low" specificity=1
+        telegraph at=6 cue="eyes-on-the-hem" specificity=2
+        telegraph at=13 cue="paddle-lifted-to-the-line" specificity=3
+        interrupt by="stagger"
+        proficiency 700
+    }
+
+    // The whole body behind the pole, the paddle brought down on one place the way it is brought down on a flame that must not spread.
+    ability "smother-fall" tags="melee skill blunt" {
+        intent "damage" "single"
+        phases startup=21 resolve=1 recovery=28
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=4 {
+            on-hit {
+                effect "apply-status" "staggered" ticks=20
+            }
+        }
+        telegraph at=0 cue="paddle-lifted-overhead" specificity=1
+        telegraph at=8 cue="weight-over-the-pole" specificity=2
+        telegraph at=17 cue="paddle-driven-down-to-smother" specificity=3
+        interrupt by="stagger"
+        proficiency 860
+    }
+
+    // The paddle taken up on its pole and swung round the whole front of a body of enemies the way a burn is beaten out before it can take the grass: nothing in its sweep keeps its feet.
+    ability "burn-break" tags="melee skill blunt area ultimate" {
+        intent "damage" "area"
+        phases startup=30 resolve=3 recovery=46
+        cost stamina=26 momentum=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2000 accuracy=6 {
+            on-hit {
+                effect "apply-status" "staggered" ticks=24
+                effect "drain" gauge="poise" amount=200
+            }
+        }
+        telegraph at=0 cue="paddle-lifted-overhead" specificity=1
+        telegraph at=8 cue="weight-over-the-pole" specificity=2
+        telegraph at=24 cue="paddle-whirled-to-the-flank" specificity=3
+        interrupt by="stagger"
+        proficiency 900
+        charges 1
+    }
+
+    // The plain beater: numbers derived from the timing of its basic attack.
+    equipment "beater" slot="main-hand" integrity=120 encumbrance=5 {
+        weapon family="beater" power=13 channel="blunt" penetration=100 reach=0 hands=1 block=4
+    }
+}
+
+text {
+    term "family" "beater" "beater"
+    term "equipment" "beater" "beater"
+    term "ability" "beater-sweep" "paddle swept across the band"
+    term "ability" "beater-placed-slap" "paddle laid on one place"
+    term "ability" "beater-parting-flick" "flick of the wire"
+    term "ability" "flat-beat" "shoulder beat" known="Shoulder Beat"
+    term "ability" "hem-beat" "low beat at the hem" known="Hem Beat"
+    term "ability" "wire-rake" "wire edge dragged across" known="Wire Rake"
+    term "ability" "fire-line-sweep" "sweep at the line" known="Fire Line Sweep"
+    term "ability" "smother-fall" "paddle brought down to smother" known="Smother Fall"
+    term "ability" "burn-break" "break of the burn" known="Burn Break"
+    term "cue" "paddle-held-low" "the paddle held low and flat"
+    term "cue" "paddle-swung-wide" "the paddle swung wide across the band"
+    term "cue" "paddle-held-steady" "the paddle held steady over one place"
+    term "cue" "paddle-drawn-back-square" "the paddle drawn back square to the mark"
+    term "cue" "paddle-raised-flat" "the paddle raised flat over the shoulder"
+    term "cue" "wrist-cocked-back" "the wrist cocked back"
+    term "cue" "paddle-face-dropping" "the flat of the paddle dropping square"
+    term "cue" "paddle-carried-low" "the paddle carried low beside the knee"
+    term "cue" "eyes-on-the-hem" "the eyes dropping to the hem"
+    term "cue" "paddle-skimming-the-ground" "the paddle skimming the ground"
+    term "cue" "paddle-turned-edge-on" "the paddle turned edge-on at the last moment"
+    term "cue" "paddle-lifted-to-the-line" "the paddle lifted to the height of the chest"
+    term "cue" "paddle-lifted-overhead" "the paddle lifted high over the head"
+    term "cue" "weight-over-the-pole" "the weight coming over the pole"
+    term "cue" "paddle-driven-down-to-smother" "the paddle driven down to smother"
+    term "cue" "paddle-whirled-to-the-flank" "the paddle whirled round to the flank"
+    verbs "beater" family="beater" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "swept" "beat across" "slapped flat"
+        tier 2 "swept" "beat across" "slapped flat"
+        tier 3 "smothered" "beat down on" "pounded flat"
+        finisher "struck down" "felled"
+    }
+    verbs "beater-placed-slap" ability="beater-placed-slap" {
+        tier 1 "slapped" "laid the paddle on" "clapped"
+        tier 2 "slapped" "laid the paddle on" "clapped"
+        tier 3 "slapped" "laid the paddle on" "clapped"
+    }
+    verbs "beater-parting-flick" ability="beater-parting-flick" {
+        tier 1 "flicked" "whipped with the wire" "caught across the arm"
+        tier 2 "flicked" "whipped with the wire" "caught across the arm"
+        tier 3 "flicked" "whipped with the wire" "caught across the arm"
+    }
+    verbs "flat-beat" ability="flat-beat" {
+        tier 1 "beat down on" "slapped hard onto" "clouted"
+        tier 2 "beat down on" "slapped hard onto" "clouted"
+        tier 3 "beat down on" "slapped hard onto" "clouted"
+    }
+    verbs "hem-beat" ability="hem-beat" {
+        tier 1 "beat at the legs of" "swept the feet from" "knocked the footing from"
+        tier 2 "beat at the legs of" "swept the feet from" "knocked the footing from"
+        tier 3 "beat at the legs of" "swept the feet from" "knocked the footing from"
+    }
+    verbs "wire-rake" ability="wire-rake" {
+        tier 1 "raked" "dragged the wire across" "scored"
+        tier 2 "raked" "dragged the wire across" "scored"
+        tier 3 "raked" "dragged the wire across" "scored"
+    }
+    verbs "fire-line-sweep" ability="fire-line-sweep" {
+        tier 1 "swept the breath from" "beat back" "drove back"
+        tier 2 "swept the breath from" "beat back" "drove back"
+        tier 3 "swept the breath from" "beat back" "drove back"
+    }
+    verbs "smother-fall" ability="smother-fall" {
+        tier 1 "smothered" "beat down on" "pounded flat"
+        tier 2 "smothered" "beat down on" "pounded flat"
+        tier 3 "smothered" "beat down on" "pounded flat"
+    }
+    verbs "burn-break" ability="burn-break" {
+        tier 1 "broke the line of" "beat flat" "drove into the ground"
+        tier 2 "broke the line of" "beat flat" "drove into the ground"
+        tier 3 "broke the line of" "beat flat" "drove into the ground"
+    }
+}

@@ -1,0 +1,2754 @@
+{
+  "part": "floor-66-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "embrasure-pikeman",
+      "name": "Embrasure Pikeman",
+      "plural": "Embrasure Pikemen",
+      "floor": 66,
+      "zones": [
+        "the-walk",
+        "riders-reach"
+      ],
+      "level": 77,
+      "role": "guardian",
+      "body": "statue",
+      "bulk": 1800,
+      "attributes": {
+        "might": 18,
+        "agility": 7,
+        "endurance": 19,
+        "perception": 11,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "embrasure-pikeman-pike",
+          "name": "pike",
+          "type": "bone-spear",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 220
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 8,
+        "pierce": 8,
+        "blunt": 5,
+        "fire": 2
+      },
+      "moves": [
+        "embrasure-pikeman-full-length-thrust",
+        "embrasure-pikeman-short-jab"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands in its embrasure with the helm to the field and strikes down the Walk with the pike's whole length; it never leaves the sill, and a party that backs out of its reach is let go."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": "pikeman-s-pike-head",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "pikeman-rivet",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "pike-socket",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 270100,
+      "col_max": 276400,
+      "world": {
+        "hp": 3696,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "An empty suit of iron plate set in an embrasure of the wall by the household and standing in it still, the helm turned to the field and the pike a pole's length longer than the embrasure is deep. It eats nothing and is held together by one pin at the nape.",
+      "tell": "The click of the pike's butt seating in the notch of the sill comes a breath before the thrust, and the helm turns to look down the Walk. The stroke reaches the whole length of the pike, and the shorter jab comes in the gaps while it is not ready. Iron turns the cut and the thrust better than the hammer, shears at a rivet, and ends at the pin under the gorget if a blow gets there. A broken arm may yield the pike-head.",
+      "verbs": [
+        "thrust down the Walk at",
+        "ran the pike into",
+        "speared"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "banner-harness",
+      "name": "Banner Harness",
+      "plural": "Banner Harnesses",
+      "floor": 66,
+      "zones": [
+        "the-walk",
+        "riders-reach",
+        "armoury-court",
+        "hall-court",
+        "mural-stair"
+      ],
+      "level": 77,
+      "role": "guardian",
+      "body": "statue",
+      "bulk": 1900,
+      "attributes": {
+        "might": 17,
+        "agility": 8,
+        "endurance": 18,
+        "perception": 12,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "banner-harness-pole",
+          "name": "pole",
+          "type": "scarecrow-pole",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 8,
+        "pierce": 7,
+        "blunt": 5,
+        "fire": 2
+      },
+      "moves": [
+        "banner-harness-rag-sweep",
+        "banner-harness-butt-under-the-pole"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Holds the post it was set in with the pole planted beside it, and swings the pole across whatever comes within its length; it does not follow a party out of its court."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": "banner-harness-s-ferrule",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "brocade-rag",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "harness-brass",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 268200,
+      "col_max": 272900,
+      "world": {
+        "hp": 3696,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A suit of plate set at a tower or between two, carrying a pole that flies a rag of the household's brocade rotted to dust. Every harness on the wall has one, and the wind off the cloud cracks them all together.",
+      "tell": "The rag cracks as the pole comes round, and that crack is the warning of the sweep; the dust of the cloth fills the eyes of the front rank. The butt strikes low under the rag in the gaps. The harness is iron and takes a hammer worse than a blade, and a blow at the pin under its gorget ends it. A broken arm may yield the ferrule of the pole.",
+      "verbs": [
+        "swept the rag across",
+        "filled the eyes of",
+        "struck under the pole at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "drop-hole-harness",
+      "name": "Drop-Hole Harness",
+      "plural": "Drop-Hole Harnesses",
+      "floor": 66,
+      "zones": [
+        "hall-court"
+      ],
+      "level": 78,
+      "role": "guardian",
+      "body": "statue",
+      "bulk": 2100,
+      "attributes": {
+        "might": 19,
+        "agility": 6,
+        "endurance": 19,
+        "perception": 12,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "drop-hole-harness-block",
+          "name": "block",
+          "type": "wall-slab",
+          "power": 8,
+          "channel": "blunt",
+          "accuracy": -1,
+          "penetration": 180
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 6,
+        "fire": 2
+      },
+      "moves": [
+        "drop-hole-harness-block-drop",
+        "drop-hole-harness-hauling-cuff"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Crouches over the floor-holes of the Upper Gate with a cut block in its arms and drops it on the gate below, then hauls up another; it never leaves its crouch."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-arm",
+          "drop": "drop-hole-harness-s-pulley",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "gate-plate-scrap",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 273800,
+      "col_max": 279300,
+      "world": {
+        "hp": 3744,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A suit of plate crouched over the row of floor-holes in the vault of the Upper Gate, where the household went in state, with a block of cut stone in its arms. Nobody who lives on the floor goes under it.",
+      "tell": "The block is lifted over the hole before it falls, and the long creak of the rope through the haul that follows is the count in which the gate is clear. The harness is iron plate and takes a hammer worse than a blade; a blow at the pin under its gorget ends it. A broken arm may yield the pulley it hauls on.",
+      "verbs": [
+        "dropped a block on",
+        "crushed under a block",
+        "cuffed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "cupbearer",
+      "name": "Cupbearer",
+      "plural": "Cupbearers",
+      "floor": 66,
+      "zones": [
+        "marshals-hall"
+      ],
+      "level": 77,
+      "role": "skirmisher",
+      "body": "skeletal-humanoid",
+      "bulk": 400,
+      "attributes": {
+        "might": 6,
+        "agility": 11,
+        "endurance": 10,
+        "perception": 12,
+        "will": 15,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "cupbearer-ewer",
+          "name": "ewer and cup",
+          "type": "weighted-cord",
+          "power": 3,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "cupbearer-pour-the-ewer",
+        "cupbearer-cup-flung"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "weakest",
+        "notes": "Stays at the end of the High Table in the household's livery and pours the ewer over himself when he has been struck, then strikes with the cup; he is the weakest of the dead of the hall and it is to the party's good to kill him first."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-hand",
+          "drop": "cupbearer-s-ewer",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "livery-net",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 266400,
+      "col_max": 269800,
+      "world": {
+        "hp": 3696,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A dead boy in the household's livery worn to a net, with a brass ewer in one hand and a cup on a cord, standing at the end of the High Table to pour for a table that has not sat down in years. He is brown, dry and light, and he is the one who tends the rest.",
+      "tell": "The ewer tilting over the cup is the sign of the pour, which mends the boy himself and not the dead beside him. Alone he strikes weakly with the cup. He is brittle bone in a net of cloth and falls fast to any blade, and the ewer, brass with a lip like a bird's, may come away whole from a broken hand.",
+      "verbs": [
+        "poured the ewer over",
+        "flung the cup at",
+        "swung the cup into"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "carver",
+      "name": "Carver",
+      "plural": "Carvers",
+      "floor": 66,
+      "zones": [
+        "marshals-hall"
+      ],
+      "level": 78,
+      "role": "skirmisher",
+      "body": "skeletal-humanoid",
+      "bulk": 900,
+      "attributes": {
+        "might": 13,
+        "agility": 15,
+        "endurance": 12,
+        "perception": 15,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "carver-knife",
+          "name": "knife and fork",
+          "type": "shearer-knife",
+          "power": 6,
+          "channel": "slash",
+          "accuracy": 3,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "carver-knife-carve",
+        "carver-fork-pin"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 600,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Stands at the Carving Table in his clean apron and works through whoever comes into the hall, knife first and then the fork; he does not leave the table's end of the hall."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-hand",
+          "drop": "carver-s-fork",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "apron-linen",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "whetted-steel-sliver",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 269000,
+      "col_max": 274800,
+      "world": {
+        "hp": 3744,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A dead carver in a clean apron, with a long knife in one hand and a two-tined fork in the other, standing at the Carving Table along the south wall of the Marshal's Hall to serve the noon meal. He whets the knife on the steel at his belt before each cut.",
+      "tell": "The whet on the steel is the sign that the knife is coming, and it comes first at the sword arm; the fork follows at the shield arm and holds it. He works through a party fighter by fighter and leaves one he has taken for the next. He is dry bone in an apron and falls to any steady blade, and the fork, from a broken left hand, may come away whole.",
+      "verbs": [
+        "carved at",
+        "forked",
+        "laid the knife across"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "gallery-minstrel",
+      "name": "Gallery Minstrel",
+      "plural": "Gallery Minstrels",
+      "floor": 66,
+      "zones": [
+        "marshals-hall"
+      ],
+      "level": 78,
+      "role": "skirmisher",
+      "body": "skeletal-humanoid",
+      "bulk": 450,
+      "attributes": {
+        "might": 8,
+        "agility": 12,
+        "endurance": 10,
+        "perception": 15,
+        "will": 16,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "gallery-minstrel-pipe",
+          "name": "pipe and drum",
+          "type": "drumstick",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 1,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "gallery-minstrel-pipe-shriek",
+        "gallery-minstrel-eight-bars"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 400,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Plays from the Minstrels' Gallery over the screens and does not come down; the front rank cannot reach him, and he sounds the high note at whoever is nearest."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-hand",
+          "drop": "gallery-minstrel-s-drum",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "drum-skin",
+          "chance": 580,
+          "quantity": 1
+        },
+        {
+          "item": "pipe-bone-joint",
+          "chance": 210,
+          "quantity": 1
+        }
+      ],
+      "col_min": 271500,
+      "col_max": 277200,
+      "world": {
+        "hp": 3744,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A dead piper in the Minstrels' Gallery over the screens at the lower end of the Marshal's Hall, with a pipe at his lips and a small drum at his belt, playing the same eight bars over and over. He is the farthest of the three dead of the hall from the dais.",
+      "tell": "The drum tapped at the belt starts the tune, and the tune quickens the piper only. The pipe raised over the screens and the long breath that follows are the warning of the high note, which rings the head of the fighter it is aimed at. He plays from the gallery, out of the front rank's reach. The drum, from a broken left hand, may come away whole.",
+      "verbs": [
+        "shrilled at",
+        "piped at",
+        "sounded over"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "wall-raven",
+      "name": "Wall Raven",
+      "plural": "Wall Ravens",
+      "floor": 66,
+      "zones": [
+        "the-walk",
+        "riders-reach",
+        "armoury-court",
+        "hall-court",
+        "mural-stair"
+      ],
+      "level": 77,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 130,
+      "attributes": {
+        "might": 11,
+        "agility": 17,
+        "endurance": 10,
+        "perception": 18,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "wall-raven-beak",
+          "name": "bill",
+          "type": "track-raven-bill",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "wall-raven-eye-strike",
+        "wall-raven-stoop-and-rake"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 700,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Keeps a tower and the reaches either side of it and comes down on the fighter least protected, then breaks off to the parapet and comes again."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": "wall-raven-s-pinion",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "wall-raven-feather",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "wall-raven-bill",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 267800,
+      "col_max": 272400,
+      "world": {
+        "hp": 3696,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The largest raven in the castle, black and as big as a goose, one to a tower of the wall. It goes for the eyes of a fighter who has no helm.",
+      "tell": "It comes at the weakest of a party and a helm is the thing it looks for: the head cocked at a bare head and the wings folding are the sign of the eye strike. It breaks off to the parapet after each blow and returns when the strike is ready. A broken wing may yield the pinion.",
+      "verbs": [
+        "struck at the eyes of",
+        "raked",
+        "pecked at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "banner-bat",
+      "name": "Banner Bat",
+      "plural": "Banner Bats",
+      "floor": 66,
+      "zones": [
+        "marshals-hall"
+      ],
+      "level": 77,
+      "role": "ambusher",
+      "body": "bat",
+      "bulk": 60,
+      "attributes": {
+        "might": 8,
+        "agility": 18,
+        "endurance": 9,
+        "perception": 15,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "banner-bat-fangs",
+          "name": "fangs",
+          "type": "gallery-bat-fangs",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "banner-bat-cloak-of-wings",
+        "banner-bat-fold-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Roosts in the folds of the furled banners in the roof of the Marshal's Hall and comes out of a banner that is struck or pulled; it does not follow a party out of the hall."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": "banner-bat-s-wing",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "banner-bat-wing-skin",
+          "chance": 620,
+          "quantity": 1
+        },
+        {
+          "item": "banner-bat-fang",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 267100,
+      "col_max": 270900,
+      "world": {
+        "hp": 3696,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A colony of small bats roosting in the folds of the household's old banners in the roof of the Marshal's Hall, one colony to a banner. A hall left alone is quiet.",
+      "tell": "A fold shaking is the warning of the cloak, which closes round one fighter's head and blinds it; the single bite from the fold comes in the gaps. The colony comes out of a banner that is struck or pulled and not before. A broken wing may yield a wing of cloth-grey skin.",
+      "verbs": [
+        "wrapped the head of",
+        "bit from the fold",
+        "nipped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stair-macaque",
+      "name": "Stair Macaque",
+      "plural": "Stair Macaques",
+      "floor": 66,
+      "zones": [
+        "mural-stair"
+      ],
+      "level": 77,
+      "role": "skirmisher",
+      "body": "giant",
+      "bulk": 350,
+      "attributes": {
+        "might": 11,
+        "agility": 16,
+        "endurance": 10,
+        "perception": 14,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "stair-macaque-fist",
+          "name": "fist",
+          "type": "ape-fists",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 1,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "stair-macaque-fig-volley",
+        "stair-macaque-fig-throw"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 450,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Stays up the wall of the stair and throws what it has, the fruit that falls into the stair from the floor above; it will not come down to fight."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "stair-macaque-pelt",
+          "chance": 560,
+          "quantity": 1
+        },
+        {
+          "item": "stair-macaque-tooth",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 268800,
+      "col_max": 273200,
+      "world": {
+        "hp": 3696,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small brown ape of the fig trees that has come down the stair from the floor above and lives badly on the red fruit that falls into it. It throws trodden fig where its cousins above throw jars and cut stone.",
+      "tell": "A hand closing on a red handful is the sign of the single throw, and a heaped handful of fig with the arm drawn back is the sign of the volley; each puts pulp in the eyes. It goes up the wall after throwing and does not come down. It is light and soft and takes any blade.",
+      "verbs": [
+        "pelted",
+        "threw a fig at",
+        "spattered"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "root-snake",
+      "name": "Root Snake",
+      "plural": "Root Snakes",
+      "floor": 66,
+      "zones": [
+        "mural-stair"
+      ],
+      "level": 78,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 250,
+      "attributes": {
+        "might": 12,
+        "agility": 14,
+        "endurance": 12,
+        "perception": 15,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "root-snake-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "root-snake-root-strike",
+        "root-snake-quick-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies along the root where it comes into the stair, the colour and the ridge of the bark, and strikes whoever touches the root; it does not leave it."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "root-snake-skin",
+          "chance": 580,
+          "quantity": 1
+        },
+        {
+          "item": "root-snake-fang",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 272200,
+      "col_max": 278900,
+      "world": {
+        "hp": 3744,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A snake the brown-grey colour of the root that comes down through the vault of the Muster Floor's stair, with a ridge down its back like the ridge of the bark. It has followed the mice and the figs down from the floor above.",
+      "tell": "It is the root until it moves: the ridge shifting along the length and the length drawing into a bend are the warning, and the first strike at anyone touching the root comes before it is seen. The quick bite follows. It is not seen from a distance and it does not leave the root. A broken tail may yield its fang-tipped end.",
+      "verbs": [
+        "struck from the root at",
+        "bit",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-wall-rider",
+      "title": "The Wall Rider",
+      "floor": 66,
+      "room": "riders-reach",
+      "creature": {
+        "id": "the-wall-rider",
+        "name": "The Wall Rider",
+        "plural": "Wall Riders",
+        "floor": 66,
+        "zones": [
+          "riders-reach"
+        ],
+        "level": 77,
+        "role": "field-boss",
+        "body": "quadruped",
+        "bulk": 3200,
+        "attributes": {
+          "might": 19,
+          "agility": 14,
+          "endurance": 17,
+          "perception": 14,
+          "will": 14,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-wall-rider-forehooves",
+            "name": "forehooves",
+            "type": "hoof",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 200
+          },
+          {
+            "id": "the-wall-rider-watch-spear",
+            "name": "watch-spear",
+            "type": "bone-spear",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 1,
+            "penetration": 250
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 6,
+          "blunt": 4,
+          "fire": 1
+        },
+        "moves": [
+          "the-wall-rider-couched-charge",
+          "the-wall-rider-tower-rear",
+          "the-wall-rider-office-mace-blow",
+          "the-wall-rider-mace-rap",
+          "the-wall-rider-corner-check"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Patrols the Rider's Reach from tower to tower at a canter and holds the corner at the Cross Tower; when the mare is down he fights on foot and keeps the Walk to himself, and he is never driven off it."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "body",
+            "drop": "wall-rider-s-girth",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 12936,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A dead horseman on a dead horse, a bay mare shod in iron and dried to the bone, who rides the Rider's Reach with the watch-spear couched and strikes it on the stone at each tower. The Walk is a pace and a half wide and the canter cannot be got out of except by stepping into an embrasure.",
+        "tell": "The spear couched under the arm and the mare's quarters gathering are the warning of the charge, which cannot be outrun on a Walk this narrow and is stepped out of only by an embrasure. At each tower she rears to turn, and the hooves land where the raid has been told he checks. When the mare goes down he rises with the mace. The girth under the barrel of the mare can be reached only at a tower, and a broken girth may come away whole.",
+        "verbs": [
+          "rode down",
+          "struck with the forehooves",
+          "crushed with the mace"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Canter",
+          "moves": [
+            "the-wall-rider-couched-charge",
+            "the-wall-rider-tower-rear"
+          ],
+          "adds": {
+            "monster": "wall-raven",
+            "count": 1,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Rides the reach and back at a canter with the spear couched, rears the mare to turn at each tower, and is joined at the tower by the raven that keeps it, which goes for whoever has no helm."
+        },
+        {
+          "below": 450,
+          "pattern": "On Foot",
+          "moves": [
+            "the-wall-rider-office-mace-blow",
+            "the-wall-rider-mace-rap"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The mare is down and the rider is up with the mace of his office, and he has the whole Walk to himself, standing his ground where he stands."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Corner Window",
+        "moves": [
+          "the-wall-rider-corner-check"
+        ]
+      },
+      "reward": "riders-spurred-greaves",
+      "recommended_party": 8,
+      "recommended_level": 78
+    },
+    {
+      "card": "boss",
+      "id": "the-castellan",
+      "title": "The Castellan",
+      "floor": 66,
+      "room": "the-banner-room",
+      "creature": {
+        "id": "the-castellan",
+        "name": "The Castellan",
+        "plural": "Castellans",
+        "floor": 66,
+        "zones": [
+          "the-banner-room"
+        ],
+        "level": 78,
+        "role": "field-boss",
+        "body": "statue",
+        "bulk": 12500,
+        "attributes": {
+          "might": 20,
+          "agility": 12,
+          "endurance": 20,
+          "perception": 14,
+          "will": 17,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-castellan-staff",
+            "name": "staff",
+            "type": "slam",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 220
+          },
+          {
+            "id": "the-castellan-halberd",
+            "name": "halberd",
+            "type": "bone-spear",
+            "power": 9,
+            "channel": "slash",
+            "accuracy": 0,
+            "penetration": 260
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 10,
+          "pierce": 10,
+          "blunt": 7,
+          "fire": 3
+        },
+        "moves": [
+          "the-castellan-waist-sweep",
+          "the-castellan-shin-sweep",
+          "the-castellan-halberd-chop",
+          "the-castellan-halberd-sweep",
+          "the-castellan-halberd-thrust",
+          "the-castellan-plates-let-go",
+          "the-castellan-bare-run-in",
+          "the-castellan-mail-sweep",
+          "the-castellan-strap-cut-fall"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Stands at the head of the last stair under the beams and fights the room in three: the staff, then the halberd, then what is left when the plates have dropped off; he is not drawn from the stair-head."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "pin",
+            "drop": "castellan-s-pin",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 33696,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "An empty suit of iron plate hung with the keys and the staff of the castle's castellan, taller than the harnesses of the wall and plated thicker, at the head of the Standard Tower's last stair under the beams where the standards hang in rags. The keys at his belt are of every size.",
+        "tell": "The staff is swept at the waist and the shin, and when the halberd is taken from beside the stair head the reach doubles. In the last third the plates drop off him as the straps part and what is left is faster. Cutting the straps does not bring him down; the pin at the nape holds him, under the gorget in the first two and bare in the third, and a blow that reaches it may break it free.",
+        "verbs": [
+          "swept at the waist of",
+          "hewed",
+          "shed plate on"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Staff",
+          "moves": [
+            "the-castellan-waist-sweep",
+            "the-castellan-shin-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Holds the head of the stair with the long staff and sweeps it at the waist of the front rank and at the shins of everyone behind, a turn of the whole suit at a time."
+        },
+        {
+          "below": 650,
+          "pattern": "Halberd",
+          "moves": [
+            "the-castellan-halberd-chop",
+            "the-castellan-halberd-sweep",
+            "the-castellan-halberd-thrust"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Lays the staff down and takes the halberd that hangs beside the stair head; the reach doubles and the keys swing out on his belt at every turn."
+        },
+        {
+          "below": 300,
+          "pattern": "Unbuckled",
+          "moves": [
+            "the-castellan-plates-let-go",
+            "the-castellan-mail-sweep",
+            "the-castellan-bare-run-in"
+          ],
+          "adds": {
+            "monster": "banner-bat",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "The plates drop off him as the straps part and ring on the boards under the beams, and what is left, a mail shirt hung on the bare pin, is fast; the standards shake with each fall and two colonies come out of them."
+        }
+      ],
+      "rumor": {
+        "phase": 3,
+        "believed": "The Buckles",
+        "moves": [
+          "the-castellan-strap-cut-fall"
+        ]
+      },
+      "reward": "castellans-staff-of-keys",
+      "recommended_party": 20,
+      "recommended_level": 78
+    },
+    {
+      "card": "armor",
+      "id": "riders-spurred-greaves",
+      "name": "Rider's Spurred Greaves",
+      "floor": 66,
+      "rarity": "rare",
+      "slot": "legs",
+      "class": "plate",
+      "protection": {
+        "slash": 9,
+        "pierce": 9,
+        "blunt": 8,
+        "fire": 1
+      },
+      "coverage": 840,
+      "encumbrance": 7,
+      "durability": 420,
+      "buy_price": null,
+      "sell_price": 212200,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-wall-rider"
+        }
+      ],
+      "flavor": "Greaves of the dead rider's harness, plate over banner-cloth quilting to the knee, with a spur of brass at each heel worn bright on one side by the iron flank of a mare, that ring on the flag of the Walk with the sound of a horse at a canter."
+    },
+    {
+      "card": "move",
+      "id": "embrasure-pikeman-full-length-thrust",
+      "name": "full-length thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "embrasure-pikeman-notch-click",
+          "looks_like": "the butt of the pike clicking home in its notch on the sill",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "embrasure-pikeman-helm-turned-down-the-walk",
+          "looks_like": "the helm turning to look down the length of the Walk",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "thrust down the Walk at",
+        "ran the pike into",
+        "speared"
+      ],
+      "description": "The pike seats in its notch and goes out along its whole length in one stroke, reaching a party that has not yet closed."
+    },
+    {
+      "card": "move",
+      "id": "embrasure-pikeman-short-jab",
+      "name": "short jab",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "embrasure-pikeman-pike-held-short",
+          "looks_like": "the pike drawn back along the sill to a short hold",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "jabbed",
+        "pricked",
+        "stabbed short at"
+      ],
+      "description": "With the pike held short in its harness the figure jabs once at whatever has come close, and the long stroke is not ready again for a while."
+    },
+    {
+      "card": "move",
+      "id": "banner-harness-rag-sweep",
+      "name": "rag sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "banner-harness-rag-lifted-on-its-pole",
+          "looks_like": "the rag of brocade lifted on its pole above the helm",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "banner-harness-cloth-cracking-round",
+          "looks_like": "the cloth cracking as the pole comes round",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept the rag across",
+        "filled the eyes of",
+        "dusted"
+      ],
+      "description": "The pole comes round at the height of a face and the rotted brocade throws its dust over the front rank."
+    },
+    {
+      "card": "move",
+      "id": "banner-harness-butt-under-the-pole",
+      "name": "butt under the pole",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "banner-harness-butt-dropping-below-the-rag",
+          "looks_like": "the butt of the pole dropping below the rag",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck under the pole at",
+        "drove the butt into",
+        "rapped"
+      ],
+      "description": "Under the cover of the cloth the pole is turned end for end and the butt is driven in low."
+    },
+    {
+      "card": "move",
+      "id": "drop-hole-harness-block-drop",
+      "name": "block drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "drop-hole-harness-block-lifted-over-the-hole",
+          "looks_like": "the cut block lifted in the arms over the floor-hole",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "drop-hole-harness-arms-opening",
+          "looks_like": "the arms opening above the gate",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped a block on",
+        "crushed under a block",
+        "brought stone down on"
+      ],
+      "description": "The block is let fall through the floor-hole on whoever stands in the gate below, and the harness must haul up another before it can do it again."
+    },
+    {
+      "card": "move",
+      "id": "drop-hole-harness-hauling-cuff",
+      "name": "hauling cuff",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 1,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "drop-hole-harness-rope-creaking",
+          "looks_like": "the rope creaking through the haul of a fresh block",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cuffed",
+        "backhanded",
+        "knocked aside"
+      ],
+      "description": "With the other block still coming up on its rope the harness lashes out with a free arm at what stands at the lip of the opening."
+    },
+    {
+      "card": "move",
+      "id": "cupbearer-pour-the-ewer",
+      "name": "pour the ewer",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "heal",
+          "amount": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cupbearer-ewer-tilting-over-the-cup",
+          "looks_like": "the brass ewer tilting over the cup",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "poured the ewer over",
+        "tipped the ewer",
+        "wet"
+      ],
+      "description": "The dead boy tips the bird-lipped ewer over his own head and shoulders and stands the straighter for it."
+    },
+    {
+      "card": "move",
+      "id": "cupbearer-cup-flung",
+      "name": "cup flung",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 1,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cupbearer-cup-swung-back-on-its-cord",
+          "looks_like": "the cup swung back on its cord",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flung the cup at",
+        "knocked with the cup",
+        "swung the cup into"
+      ],
+      "description": "The cup is swung on its cord at the nearest face, a weak blow from a boy who is not a fighter."
+    },
+    {
+      "card": "move",
+      "id": "carver-knife-carve",
+      "name": "knife carve",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "reeling",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "carver-knife-whetted-on-the-steel",
+          "looks_like": "the long knife drawn along the steel at the belt",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "carver-knife-held-level-at-the-sword-arm",
+          "looks_like": "the knife held level at a sword arm",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "carved at",
+        "took the arm of",
+        "laid the knife across"
+      ],
+      "description": "After the whet the long knife goes in at the sword arm of the fighter nearest the Carving Table and the blade is knocked from the hand."
+    },
+    {
+      "card": "move",
+      "id": "carver-fork-pin",
+      "name": "fork pin",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "carver-fork-lifted-at-the-shield-arm",
+          "looks_like": "the two-tined fork lifted at a shield arm",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pinned",
+        "forked",
+        "stuck with the fork"
+      ],
+      "description": "The two-tined fork is driven down through the shield arm and into whatever is behind it, and the arm is held there."
+    },
+    {
+      "card": "move",
+      "id": "gallery-minstrel-pipe-shriek",
+      "name": "pipe shriek",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gallery-minstrel-pipe-raised-over-the-screens",
+          "looks_like": "the pipe raised to the lips over the screens",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "gallery-minstrel-long-breath-drawn",
+          "looks_like": "the chest drawing a long breath for the high note",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shrilled at",
+        "split the ears of",
+        "pierced the head of"
+      ],
+      "description": "One high note is held from the gallery, loud enough to make the ears of the nearest fighter ring."
+    },
+    {
+      "card": "move",
+      "id": "gallery-minstrel-eight-bars",
+      "name": "the eight bars",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 8,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hasted",
+          "ticks": 200,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gallery-minstrel-drum-tapped-at-the-belt",
+          "looks_like": "a small drum tapped at the belt",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "piped",
+        "played",
+        "sounded"
+      ],
+      "description": "The same eight bars are played over again, and the piper himself moves quicker for the tune."
+    },
+    {
+      "card": "move",
+      "id": "wall-raven-eye-strike",
+      "name": "eye strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wall-raven-head-cocked-at-a-bare-head",
+          "looks_like": "the head cocked at a fighter without a helm",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "wall-raven-wings-folding-for-the-drop",
+          "looks_like": "the black wings folding for the drop",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck at the eyes of",
+        "stabbed at the face of",
+        "pecked out toward"
+      ],
+      "description": "The raven drops on a bare head and goes for the eyes with its whole weight behind the bill."
+    },
+    {
+      "card": "move",
+      "id": "wall-raven-stoop-and-rake",
+      "name": "stoop and rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wall-raven-wings-lifting-off-the-merlon",
+          "looks_like": "the black wings lifting off a merlon",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "clawed down",
+        "swept past"
+      ],
+      "description": "A stoop off the parapet with the claws let down, over before the fighter has turned."
+    },
+    {
+      "card": "move",
+      "id": "banner-bat-cloak-of-wings",
+      "name": "cloak of wings",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "banner-bat-fold-of-cloth-shaking",
+          "looks_like": "a fold of the banner shaking",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "banner-bat-wings-opening-round-a-head",
+          "looks_like": "wings opening round one fighter's head",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "wrapped the head of",
+        "smothered",
+        "closed round"
+      ],
+      "description": "The colony comes out of the cloth as one cloak of wings and closes round a single head."
+    },
+    {
+      "card": "move",
+      "id": "banner-bat-fold-bite",
+      "name": "fold bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "banner-bat-small-head-out-of-the-fold",
+          "looks_like": "a small head poking out of the fold",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit from the fold",
+        "nipped",
+        "snapped at"
+      ],
+      "description": "A single bat comes half out of the cloth and bites at the nearest hand."
+    },
+    {
+      "card": "move",
+      "id": "stair-macaque-fig-volley",
+      "name": "fig volley",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-macaque-heaped-handful-of-trodden-fig",
+          "looks_like": "a heaped handful of trodden fig held high",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "stair-macaque-arm-drawn-back-over-the-shoulder",
+          "looks_like": "the arm drawn back over the shoulder",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pelted",
+        "flung a double handful at",
+        "plastered"
+      ],
+      "description": "A heaped handful of trodden fruit is flung at once into a fighter's face, red pulp and seed."
+    },
+    {
+      "card": "move",
+      "id": "stair-macaque-fig-throw",
+      "name": "fig throw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-macaque-hand-closing-on-a-red-handful",
+          "looks_like": "a hand closing on a red handful",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "threw a fig at",
+        "spattered",
+        "hit with a fig"
+      ],
+      "description": "A single handful is thrown from the wall, and the ape is already climbing."
+    },
+    {
+      "card": "move",
+      "id": "root-snake-root-strike",
+      "name": "root strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "surprised",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "root-snake-ridge-shifting-along-the-root",
+          "looks_like": "the ridge of the root shifting along its length",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "root-snake-length-drawn-into-a-bend",
+          "looks_like": "the length of the root drawn into a bend",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck from the root at",
+        "bit unseen",
+        "drove its fangs into"
+      ],
+      "description": "The root turns out to be a snake that was lying along it, and the first strike is delivered before anyone has seen it move."
+    },
+    {
+      "card": "move",
+      "id": "root-snake-quick-bite",
+      "name": "quick bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "root-snake-head-lifting-off-the-bark",
+          "looks_like": "the head lifting off the bark",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped at",
+        "nipped at"
+      ],
+      "description": "A short bite from a head lifted off the bark, with the rest of the length still lying on the root."
+    },
+    {
+      "card": "move",
+      "id": "the-wall-rider-couched-charge",
+      "name": "couched charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-wall-rider-spear-couched-under-the-arm",
+          "looks_like": "the watch-spear couched under the arm",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "the-wall-rider-mare-gathering-for-the-run",
+          "looks_like": "the mare's quarters gathering for the run",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rode down",
+        "ran the spear through",
+        "charged over"
+      ],
+      "description": "The spear is couched and the mare is put at the Walk at a canter, from one tower toward the next, and nothing in the way stands but whoever steps into an embrasure."
+    },
+    {
+      "card": "move",
+      "id": "the-wall-rider-tower-rear",
+      "name": "tower rear",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-wall-rider-reins-drawn-in-at-the-tower",
+          "looks_like": "the reins drawn in at the foot of a tower",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "the-wall-rider-forehooves-leaving-the-stone",
+          "looks_like": "the iron-shod forehooves leaving the stone",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck with the forehooves",
+        "reared over",
+        "came down on"
+      ],
+      "description": "Where the Walk widens round a tower the mare rears to turn and brings her iron forehooves down on whoever stands in the turn."
+    },
+    {
+      "card": "move",
+      "id": "the-wall-rider-office-mace-blow",
+      "name": "office mace blow",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-wall-rider-mace-raised-of-office",
+          "looks_like": "the mace of his office raised overhead",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "the-wall-rider-shoulders-turning-in",
+          "looks_like": "the shoulders turning in behind the blow",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "brought the mace down on",
+        "crushed with the mace",
+        "clubbed"
+      ],
+      "description": "On foot, with the mare down behind him, the rider swings the mace that was made to mark a rider as a club, and it lands with the weight of the plate."
+    },
+    {
+      "card": "move",
+      "id": "the-wall-rider-mace-rap",
+      "name": "mace rap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-wall-rider-mace-swung-low",
+          "looks_like": "the mace swung low at the knee",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rapped",
+        "struck with the mace",
+        "knocked"
+      ],
+      "description": "A short swing of the mace at whoever is nearest, a quick blow between the heavy ones."
+    },
+    {
+      "card": "move",
+      "id": "the-wall-rider-corner-check",
+      "name": "corner check",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-wall-rider-reins-drawn-in-at-the-tower",
+          "looks_like": "the reins drawn in at the foot of a tower",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "the-wall-rider-mare-standing-short-at-the-corner",
+          "looks_like": "the mare standing short at the corner",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-wall-rider-tower-rear",
+      "verbs": [
+        "checked",
+        "stood short before",
+        "pulled up at"
+      ],
+      "description": "The mare pulls up short at the corner and stands, as the raid has been told she must, before she goes on."
+    },
+    {
+      "card": "move",
+      "id": "the-castellan-waist-sweep",
+      "name": "waist sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-castellan-staff-drawn-back-level",
+          "looks_like": "the long staff drawn back level with the waist",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "the-castellan-plate-turning-on-its-pin",
+          "looks_like": "the plate turning on its pin behind the swing",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept at the waist of",
+        "struck across",
+        "swung the staff into"
+      ],
+      "description": "The long staff is drawn back and swept flat at the waist of the front rank in one turn of the whole suit."
+    },
+    {
+      "card": "move",
+      "id": "the-castellan-shin-sweep",
+      "name": "shin sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-castellan-staff-lowered-to-the-shin",
+          "looks_like": "the staff lowered to the height of a shin",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "the-castellan-foot-planted-wide",
+          "looks_like": "a foot planted wide on the boards",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept the shins of",
+        "cut the feet from",
+        "knocked low"
+      ],
+      "description": "The staff is carried low across the whole front of the room at the height of the shin."
+    },
+    {
+      "card": "move",
+      "id": "the-castellan-halberd-chop",
+      "name": "halberd chop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-castellan-halberd-lifted-from-the-stair-head",
+          "looks_like": "the halberd lifted from beside the stair head",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "the-castellan-grip-slid-high-on-the-haft",
+          "looks_like": "the grip slid high on the haft",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hewed",
+        "chopped down on",
+        "brought the halberd to"
+      ],
+      "description": "With the staff laid down he takes the halberd that hangs beside the stair and brings its axe-head down with the reach doubled."
+    },
+    {
+      "card": "move",
+      "id": "the-castellan-halberd-sweep",
+      "name": "halberd sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-castellan-halberd-swinging-wide",
+          "looks_like": "the halberd swinging wide at the hip",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "the-castellan-keys-swinging-out-on-the-belt",
+          "looks_like": "the keys swinging out on his belt",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung the halberd across",
+        "reaped",
+        "swept round"
+      ],
+      "description": "The halberd goes round at arm's length with the keys swinging out on the belt, and its edge reaches farther than the staff."
+    },
+    {
+      "card": "move",
+      "id": "the-castellan-halberd-thrust",
+      "name": "halberd thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-castellan-halberd-point-levelled",
+          "looks_like": "the halberd's point levelled at the nearest",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "thrust the halberd into",
+        "pricked",
+        "ran the point into"
+      ],
+      "description": "The castellan lunges with the halberd's spike held level at the nearest fighter's chest, the quick stroke he uses while the axe-blade is being raised."
+    },
+    {
+      "card": "move",
+      "id": "the-castellan-plates-let-go",
+      "name": "plates let go",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-castellan-straps-parting-at-the-shoulder",
+          "looks_like": "the straps parting at the shoulder",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "the-castellan-plate-falling-from-the-arm",
+          "looks_like": "a plate falling from the arm",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shed plate on",
+        "dropped iron on",
+        "let fall a plate on"
+      ],
+      "description": "The straps part and a plate of the arm drops from him onto the boards at the feet of the front rank, and he is the lighter and quicker for it."
+    },
+    {
+      "card": "move",
+      "id": "the-castellan-bare-run-in",
+      "name": "bare run-in",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1700,
+      "accuracy": 3,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-castellan-mail-shirt-swaying-on-the-pin",
+          "looks_like": "the mail shirt swaying on the pin",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran in on",
+        "slashed across",
+        "darted at"
+      ],
+      "description": "Stripped of his plate he is on the nearest fighter before the tell is done, with a short slash of the halberd."
+    },
+    {
+      "card": "move",
+      "id": "the-castellan-mail-sweep",
+      "name": "mail sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 1,
+      "startup": 20,
+      "active": 3,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-castellan-halberd-drawn-in-short",
+          "looks_like": "the halberd drawn in short against the chest",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "the-castellan-pin-bare-at-the-nape",
+          "looks_like": "the pin bare at the nape",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "turned the halberd on",
+        "scythed through"
+      ],
+      "description": "A fast turn of the whole mail shirt with the halberd held short, catching those closest at the pin."
+    },
+    {
+      "card": "move",
+      "id": "the-castellan-strap-cut-fall",
+      "name": "strap cut fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-castellan-straps-parting-at-the-shoulder",
+          "looks_like": "the straps parting at the shoulder",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "the-castellan-suit-slumping-where-it-stands",
+          "looks_like": "the whole suit slumping where it stands",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-castellan-plates-let-go",
+      "verbs": [
+        "slumped on",
+        "fell on",
+        "collapsed onto"
+      ],
+      "description": "The suit is believed to come down in a heap when its straps are cut, as the raid has been told it does."
+    }
+  ]
+}

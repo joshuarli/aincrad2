@@ -1,0 +1,313 @@
+pack "world"
+
+moment "The fog comes over the Fog Line" {
+    title "The fog comes over the Fog Line"
+    describe "In the half hour before sunrise the white seam under the rim of the Reef thickens to a lip, the lip grows beads, and the fog rolls down onto the Fields at the pace of a walking person, toward the sun. The lichen at the brink wets and goes quiet in a long wave inwards."
+    location "The Fields"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 4 7
+    days 0 65535
+    notice 450
+    weather "fog"
+}
+
+moment "A needle in the lichen" {
+    title "A needle in the lichen"
+    describe "Among the lichen at the Fog Line lies a needle of pink-white coral a finger long and hollow as a quill, point up, its edge as sharp as the thorn of a bush. It came over the rim of the floor above in the cold hours and lay where it fell."
+    location "The Fields"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 10
+    days 14 65535
+    notice 450
+    keepsake "Rim needle"
+}
+
+item "Rim needle" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Pink at the heart of the dune" {
+    title "Pink at the heart of the dune"
+    describe "Where a slip has cut a crescent open the sand is pink at its heart and white at its edge, and the roof overhead shows faintly pink over the dunes where the grit of the Reef gives back the day. It is ground shard, and every grain was once the size of a finger."
+    location "The Dunes"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 14
+    days 28 65535
+    notice 450
+    weather "clear"
+}
+
+moment "The cloud under the brink" {
+    title "The cloud under the brink"
+    describe "Out past the low brink of lichen and gravel the cloud lies level and grey, and the flank of the castle goes down into it. Overhead the underside of the Reef is a dark line, and along it runs the white seam that is the fog before it has come."
+    location "The Fields"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 9
+    days 42 65535
+    notice 450
+}
+
+moment "The lichen stops" {
+    title "The lichen stops"
+    describe "When the wind drops, the papery hush of the dry lichen stops over the whole of the Fields at once, and the plain is so quiet that the tick of one stone against another can be heard from the next net along the Line."
+    location "The Fields"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 14 17
+    days 14 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Frost in the east Gravel" {
+    title "Frost in the east Gravel"
+    describe "On a cold morning the lichen on the floor of a bowl in the east Gravel is furred with frost, the only frost on the floor, and the air in the bowl is cold and still and does not move however the wind goes over its lip."
+    location "The Fields"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 5 8
+    days 56 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The nets swing in the night" {
+    title "The nets swing in the night"
+    describe "After midnight the cold of the lichen fields drains off the Gravel toward the east rim in a steady low wind that smells of nothing, and the nets of the Line swing with it on their poles, bowl and mesh together, all the length of the Line."
+    location "Netline"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 0 4
+    days 0 65535
+    notice 350
+}
+
+moment "Husks in the lee" {
+    title "Husks in the lee"
+    describe "Out of the wind in the horn of a dune the husks of Fog Beetles lie in drifts to the knee, black and light and dimpled, carried there by the wind and left. Nothing stirs among them but a feather."
+    location "The Dunes"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 15
+    days 70 65535
+    notice 350
+}
+
+moment "The first stones of the Line" {
+    title "The first stones of the Line"
+    describe "The first of the dune-stones lies a step from the door of the Hatch Shed, black and flat and wet-faced. It and the stones after it are set deeper in the gravel than the rest, and closer together, and the tenth of them is cut with its count."
+    location "Netline"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 18
+    days 14 65535
+    notice 500
+}
+
+moment "A hand on the stones" {
+    title "A hand on the stones"
+    describe "In the white a walker keeps a hand on the wet face of the stone beside him and does not go on until he can see the next, because it is the only thing within reach that stays where it was."
+    location "The Fields"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 4 7
+    days 0 65535
+    notice 400
+    weather "fog"
+}
+
+moment "The bowls emptied before the wind" {
+    title "The bowls emptied before the wind"
+    describe "In the fog hours the households take the Line in turns in sealskin and empty the shell bowls of the nets before the wind can spill them, and set upright any post that has begun to lean."
+    location "The Fields"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 4 8
+    days 28 65535
+    notice 400
+    weather "fog"
+}
+
+moment "The Tallier reads the Line" {
+    title "The Tallier reads the Line"
+    describe "At first light the Tallier comes back from the far nets with each bowl read in cups and moves each net's peg on the plank in the Cup Board to the number. The peg of a net that gave nothing goes down to the bottom."
+    location "Netline"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 9
+    days 42 65535
+    notice 400
+}
+
+moment "Hares in a row" {
+    title "Hares in a row"
+    describe "Along the lip of a frosted bowl in the Gravel a row of sand-coloured hares sits side by side with their long ears turning in the wind, each as still as a stone until a shadow crosses."
+    location "The Fields"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 8
+    days 42 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Beard balls to the Brink" {
+    title "Beard balls to the Brink"
+    describe "The children of Netline run a drift of dry Fog Beard down the Gravel, grey balls the size of a head light as a bird's nest, and roll them one after another to the Brink to see them go over the lip and out above the floor below."
+    location "The Fields"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 13 17
+    days 56 65535
+    notice 400
+    weather "wind"
+    keepsake "Fog Beard ball"
+}
+
+item "Fog Beard ball" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A gecko at its eye" {
+    title "A gecko at its eye"
+    describe "On the post of a net a pale gecko a hand long licks the beads from its own eye with a tongue as long as its head, one eye and then the other, and goes still."
+    location "The Fields"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 10
+    days 28 65535
+    notice 400
+}
+
+moment "A yearling on the landing" {
+    title "A yearling on the landing"
+    describe "At the end of the groove across the sand, against the wall, a tortoise no bigger than a pail sits with its shell the colour of the needles and eats the film of lichen the damp raises on the stone. It does not look up."
+    location "The Sand Gallery"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 16
+    days 70 65535
+    notice 400
+}
+
+moment "A bead at every finger's breadth" {
+    title "A bead at every finger's breadth"
+    describe "At the Cord Shed a household knots palm-fibre cord into a mesh, tying in a bead at every finger's breadth, row on row to the width of a table."
+    location "Netline"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 14 65535
+    notice 400
+}
+
+moment "A needle hafted" {
+    title "A needle hafted"
+    describe "A coral needle picked up in the lichen is set point-out in a grip of bristlecone and bound with wet palm cord, which shrinks tight as it dries. Iron has to be carried up, and a needle only has to be picked up."
+    location "Netline"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 28 65535
+    notice 400
+}
+
+moment "Dye Crust scraped" {
+    title "Dye Crust scraped"
+    describe "On the stones at the west edge of the Fields, where the fog is thickest, a pale crust is scraped off with the edge of a shell into a bowl, to be pounded with kelp ash and fermented a month in a covered bowl."
+    location "The Fields"
+    occasion "forage"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 11
+    days 42 65535
+    notice 400
+}
+
+moment "A shell set on its ring" {
+    title "A shell set on its ring"
+    describe "A half tortoise shell bought from Limeburn is lifted dome-up onto a ring of dune-stone one course high, and a smoke-hole is cut in its crown. The rings of the plates are the years of the animal that wore it."
+    location "Netline"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 56 65535
+    notice 400
+}
+
+moment "Grey porridge at the Cup Board" {
+    title "Grey porridge at the Cup Board"
+    describe "Gravel Leaf soaked three days and boiled with flour goes into a bowl as a grey porridge, and is eaten at the stone table of the Cup Board under the plank with its forty-one pegs."
+    location "Netline"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 0 65535
+    notice 400
+}
+
+moment "Hare in the pot" {
+    title "Hare in the pot"
+    describe "A hare is stewed with Gravel Leaf that has been soaked and boiled, in a pot over a fire that a child feeds with Fog Beard all evening, because a handful of it is gone in minutes."
+    location "Netline"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 14 65535
+    notice 400
+}
+
+moment "Lark on the spit" {
+    title "Lark on the spit"
+    describe "A fog lark taken at dawn on a lee face is spitted over a small fire of Fog Beard on the dune and turned fast, the skin crisping before the last of the tinder has gone grey."
+    location "The Dunes"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 42 65535
+    notice 400
+}
+
+moment "Flowers steeped in the Hatch Shed" {
+    title "Flowers steeped in the Hatch Shed"
+    describe "The small pale flowers that open with the first bead and close at noon hang dried on a cord in the Hatch Shed. A few are steeped in hot water, and the tea is sweet and eases a throat that the salt has dried."
+    location "Netline"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 28 65535
+    notice 400
+}

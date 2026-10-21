@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The great cat claws, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // The forepaws of a tiger or a lion, thrown with the whole weight of the pounce behind them: one rake, deep, from a cat that has come a long way to deliver it.
+    family "great-cat-claws" {
+        ability "pounce-rake"
+    }
+
+    // The forepaws come down together as the body lands, and the claws are drawn back through whatever they met.
+    ability "pounce-rake" tags="melee basic edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1100 accuracy=3 channel="slash"
+    }
+}
+
+text {
+    term "family" "great-cat-claws" "great cat claws"
+    term "ability" "pounce-rake" "claws raked from the pounce"
+    verbs "great-cat-claws" family="great-cat-claws" {
+        tier 0 "nicked" "grazed" "scored"
+        tier 1 "raked" "mauled" "tore at"
+        tier 2 "raked" "mauled" "tore at"
+        tier 3 "raked" "mauled" "tore at"
+        finisher "cut down" "felled"
+    }
+}

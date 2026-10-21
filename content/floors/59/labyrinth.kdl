@@ -1,0 +1,150 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 59 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// The lowest loft of the Shed, rows of slatted pens floored with battens a finger apart so that the droppings fall through to the hill, with tags of wool caught in the slats everywhere and the air coming up between them from the open pens below.
+location "Holding Pens" {
+    kind "labyrinth"
+    safe #false
+    level-min 68
+    level-max 69
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Holding Pens"
+}
+
+// The shearing floor, a long hall with twenty-four stands in a row, each with a post and a hook where the shears hang open and point down, and the hot pipes of the Board running up the wall of the stair, where a failed joint hisses and has grown a yellow crust.
+location "The Board" {
+    kind "labyrinth"
+    safe #false
+    level-min 68
+    level-max 69
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Board"
+}
+
+// The second loft, bale on bale of pressed fleece branded with the flock marks in red earth and blue, warm and dry, with a scour trough along one wall that runs yellow with sulphur and lime and a crust of both where its water dries.
+location "The Wool Room" {
+    kind "labyrinth"
+    safe #false
+    level-min 68
+    level-max 69
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Wool Room"
+}
+
+edge "floor-59-level-1-stair" {
+    from "Holding Pens"
+    to "The Board"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-59-level-2-stair" {
+    from "The Board"
+    to "The Wool Room"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-59-level-3-stair" {
+    from "The Wool Room"
+    to "The Top Loft"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Holding Pens" {
+    group "Cast Ewe" count=1 weight=26
+    group "Cast Ewe" count=2 weight=13
+    group "Hogget Flock" count=1 weight=30
+    group "Hill Ram" count=1 weight=30
+}
+
+encounter-table "The Board" {
+    group "Hill Ram" count=1 weight=35
+    group "Board Adder" count=1 weight=26
+    group "Board Adder" count=2 weight=13
+    group "Hogget Flock" count=1 weight=25
+}
+
+encounter-table "The Wool Room" {
+    group "Trough Newt" count=1 weight=30
+    group "Trough Newt" count=2 weight=15
+    group "Lead Wether" count=1 weight=30
+    group "Hill Ram" count=1 weight=25
+}
+
+labyrinth "Holding Pens" {
+    entrance "floor-59-labyrinth-door"
+    level "Holding Pens" stair="floor-59-level-1-stair" difficulty=540 barred-by="Old Hawk" {
+        describe "The lowest loft of the Shed, rows of slatted pens floored with battens a finger apart so that the droppings fall through to the hill, with tags of wool caught in the slats everywhere and the air coming up between them from the open pens below."
+        holds "The way on is the way the tags lean: every tag in the slats stands up and leans toward the stair, lifted by the draught that climbs it."
+    }
+    level "The Board" stair="floor-59-level-2-stair" difficulty=580 {
+        describe "The shearing floor, a long hall with twenty-four stands in a row, each with a post and a hook where the shears hang open and point down, and the hot pipes of the Board running up the wall of the stair, where a failed joint hisses and has grown a yellow crust."
+        holds "The way on is behind the one stand where the shears hang closed with the thong looped twice."
+    }
+    level "The Wool Room" stair="floor-59-level-3-stair" difficulty=620 {
+        describe "The second loft, bale on bale of pressed fleece branded with the flock marks in red earth and blue, warm and dry, with a scour trough along one wall that runs yellow with sulphur and lime and a crust of both where its water dries."
+        holds "The way on is behind the one bale that carries no flock mark."
+    }
+}
+
+ground "The Soft Rim" {
+    is "open"
+    is "heights"
+    note "The turf runs to a lip with no wall and no rail, and the bank beyond it is air; a fighter driven back across the clover goes toward the drop, and whatever stoops from above has the whole party in sight."
+}
+
+ground "The Netters' Warren" {
+    is "loose-footing"
+    is "open"
+    note "The turf is hollow over the burrows and gives under a boot, with the netters' ditch and wall cut across the slope; a party with its back to either meets a swarm a few at a time, and one in the open meets all of it."
+}
+
+ground "The Cast Hollows" {
+    is "loose-footing"
+    is "narrow"
+    note "The hollows are deep enough that a ewe in one cannot climb out, and a fighter knocked into one has to climb the soft crumbling side; the ground between them is a ridge of turf no wider than a cart."
+}
+
+ground "The Beef Flat" {
+    is "open"
+    note "The flat is level, short and open to the sky from edge to edge, with the dyke and the gully at one end and a swell at the other; a party standing between the bullock and the dyke has shut his way out."
+}
+
+ground "The Shearers' Ridge" {
+    is "open"
+    is "heights"
+    note "The ridge is bare, high and open on every side, with the outcrop at the top and the ramp of the loading door at the foot; a hawk on the outcrop sees every fighter on the slope."
+}
+
+ground "Holding Pens" {
+    is "narrow"
+    is "loose-footing"
+}
+
+ground "The Board" {
+    is "open"
+    is "overlooked"
+}
+
+ground "The Wool Room" {
+    is "narrow"
+    is "dark"
+}
+

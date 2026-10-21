@@ -1,0 +1,318 @@
+pack "world"
+
+item "Burn Sculpin" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 136
+    sell-price 136
+}
+
+fish "Burn Sculpin" {
+}
+
+item "Bed Bleak" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 150
+    sell-price 150
+}
+
+fish "Bed Bleak" {
+}
+
+item "Bay Silverside" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1094
+    sell-price 1094
+}
+
+fish "Bay Silverside" {
+}
+
+item "Lamp Smelt" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1209
+    sell-price 1209
+}
+
+fish "Lamp Smelt" {
+}
+
+item "Bed Shiner" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1361
+    sell-price 1361
+}
+
+fish "Bed Shiner" {
+}
+
+item "Burn Char" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 4619
+    sell-price 4619
+}
+
+fish "Burn Char" {
+}
+
+item "Bay Sturgeon" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 5433
+    sell-price 5433
+}
+
+fish "Bay Sturgeon" {
+    raw-risk "food-poisoned"
+    prepare "dress"
+}
+
+item "Underfloor" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 129600
+    sell-price 129600
+}
+
+fish "Underfloor" {
+    named #true
+    strength 950
+    lore "A sturgeon as long as a reed boat, grey and plated, which the island says lies in the bed of old floors under the town and eats them from below, and that is why the island has never grounded."
+}
+
+item "Spray Char" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 129600
+    sell-price 129600
+}
+
+fish "Spray Char" {
+    named #true
+    strength 950
+    lore "The char the porters say holds the pool under the thinnest of the falls and takes any fly that is cast into the spray, though nobody on the north shore has landed it."
+}
+
+water "The Outer Bay" {
+    location "The Outer Bay"
+    describe "The south end of the lake, deep and clear to the depth of a man and black below, fished from reed boats with line and long net between the island and the Hem; the swell never stops, and a boat that stops on it is carried toward the sill a hand at a time."
+    stock-per-day 120
+    named-fish "Underfloor"
+    catch "Bay Silverside" weight=470 min-proficiency=0
+    catch "Lamp Smelt" weight=300 min-proficiency=250 from-hour=16 to-hour=22
+    catch "Bay Sturgeon" weight=229 min-proficiency=520 bait="Midge Larva Bait"
+    catch "Underfloor" weight=1 min-proficiency=950 from-hour=3 to-hour=8 weather="fog" bait="Gutting Offal Bait"
+}
+
+water "The Beds" {
+    location "The Shaken Mat"
+    describe "The edges of the standing reed, fished from the quaking mat or from the stern of a boat by whoever dares, in water brown with the soup of the old straw and so shallow that the line touches the roots; the lake people's nurseries lie behind the first stems."
+    stock-per-day 100
+    catch "Bed Bleak" weight=560 min-proficiency=0 from-hour=17 to-hour=21
+    catch "Bed Shiner" weight=440 min-proficiency=350 bait="Lily Mash Bait"
+}
+
+water "Burn Foot" {
+    location "Burn Foot"
+    describe "The cold water where the burns enter the lake, fished from the shingle by the porters of Second Landing: hard water that lets go of its lime on whatever it touches, so that the line comes in white-crusted and the stones of the pool are furred with it."
+    stock-per-day 80
+    named-fish "Spray Char"
+    catch "Burn Sculpin" weight=560 min-proficiency=0
+    catch "Burn Char" weight=439 min-proficiency=480 from-hour=5 to-hour=10
+    catch "Spray Char" weight=1 min-proficiency=950 from-hour=5 to-hour=9 weather="wind" bait="Midge Larva Bait"
+}
+
+battle {
+    cue "underfloor-lifts-the-silt"
+
+    status "work-underfloor-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-underfloor-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="underfloor-lifts-the-silt" specificity=1
+        telegraph at=12 cue="underfloor-lifts-the-silt" specificity=2
+        telegraph at=24 cue="underfloor-lifts-the-silt" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-underfloor-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "underfloor-rolls-in-the-old-reed"
+
+    status "work-underfloor-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-underfloor-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="underfloor-rolls-in-the-old-reed" specificity=1
+        telegraph at=12 cue="underfloor-rolls-in-the-old-reed" specificity=2
+        telegraph at=24 cue="underfloor-rolls-in-the-old-reed" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-underfloor-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "underfloor-shows-its-plates"
+
+    status "work-underfloor-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-underfloor-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="underfloor-shows-its-plates" specificity=1
+        telegraph at=12 cue="underfloor-shows-its-plates" specificity=2
+        telegraph at=24 cue="underfloor-shows-its-plates" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-underfloor-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-underfloor" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-underfloor-phase-1"
+        ability "work-underfloor-phase-2"
+        ability "work-underfloor-phase-3"
+    }
+
+    work-bout "work-underfloor" kind="line" title="Underfloor" worker="work-worker" challenge="work-underfloor" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Underfloor" {
+        grades 30 50 70 90
+
+        phase "the sturgeon rising under the quay" ability="work-underfloor-phase-1" response="work-give-line" cue="underfloor-lifts-the-silt" mishap="work-underfloor-line-fouled"
+
+        phase "the plated back turning in the old reed" ability="work-underfloor-phase-2" response="work-turn-the-fish" cue="underfloor-rolls-in-the-old-reed" mishap="work-underfloor-line-snagged"
+
+        phase "the sturgeon across the sill" ability="work-underfloor-phase-3" response="work-strike" cue="underfloor-shows-its-plates" mishap="work-underfloor-hook-slipped"
+    }
+
+
+    cue "spray-char-leaves-the-pool"
+
+    status "work-spray-char-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-spray-char-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="spray-char-leaves-the-pool" specificity=1
+        telegraph at=12 cue="spray-char-leaves-the-pool" specificity=2
+        telegraph at=24 cue="spray-char-leaves-the-pool" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-spray-char-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "spray-char-drops-under-the-fall"
+
+    status "work-spray-char-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-spray-char-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="spray-char-drops-under-the-fall" specificity=1
+        telegraph at=12 cue="spray-char-drops-under-the-fall" specificity=2
+        telegraph at=24 cue="spray-char-drops-under-the-fall" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-spray-char-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "spray-char-turns-its-flank"
+
+    status "work-spray-char-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-spray-char-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="spray-char-turns-its-flank" specificity=1
+        telegraph at=12 cue="spray-char-turns-its-flank" specificity=2
+        telegraph at=24 cue="spray-char-turns-its-flank" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-spray-char-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-spray-char" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-spray-char-phase-1"
+        ability "work-spray-char-phase-2"
+        ability "work-spray-char-phase-3"
+    }
+
+    work-bout "work-spray-char" kind="line" title="Spray Char" worker="work-worker" challenge="work-spray-char" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Spray Char" {
+        grades 30 50 70 90
+
+        phase "the char leaving the pool" ability="work-spray-char-phase-1" response="work-give-line" cue="spray-char-leaves-the-pool" mishap="work-spray-char-line-fouled"
+
+        phase "the char under the white water" ability="work-spray-char-phase-2" response="work-turn-the-fish" cue="spray-char-drops-under-the-fall" mishap="work-spray-char-line-snagged"
+
+        phase "the char on the grit" ability="work-spray-char-phase-3" response="work-strike" cue="spray-char-turns-its-flank" mishap="work-spray-char-hook-slipped"
+    }
+
+}

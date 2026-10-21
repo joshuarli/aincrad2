@@ -1,0 +1,244 @@
+pack "world"
+
+world {
+    item "Teak Tiger Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 39900
+    }
+
+    item "Langur Grey Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 41300
+    }
+
+    item "Raft Leaf Mat" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 42700
+    }
+
+    item "Cut Teak Midrib" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 44100
+    }
+
+    item "Rain Hornet Husk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 45500
+    }
+
+    item "Rain Leech Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 46900
+    }
+
+    item "Flue Gecko Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 48300
+    }
+
+    item "Sulphur Boar Bristle" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 49700
+    }
+
+    item "Tiger Eye-Tooth" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 64000
+    }
+
+    item "Langur Knuckle-Bone" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 65900
+    }
+
+    item "Raft Snake Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 67800
+    }
+
+    item "Tent Bat Wing-Bone" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 69700
+    }
+
+    item "Rain Hornet Sting" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 71600
+    }
+
+    item "Rain Leech Jaw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 73500
+    }
+
+    item "Gecko Toe-Bone" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 75400
+    }
+
+    item "Black-Sand Crust" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 77300
+    }
+
+    item "Teak Tiger's Dew-Claw" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Girdle Langur's Grip-Pad" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Raft Snake's Cast Skin" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tent Bat's Wing Skin" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Stem-Comb Paper" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Leech Sucker-Ring" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Flue Gecko's Toe-Pad" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Sulphur Boar's Tusk" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Troop Father's Hand-Callus" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 270000
+    }
+
+    item "Knot's Heart-Skin" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 505000
+    }
+
+    item "Rise Bark Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 101085
+        sell-price 33695
+    }
+    remedy "Rise Bark Draught" {
+        kind "quick-draught"
+        heals 2575
+    }
+
+    item "Scalded Fish Stew" {
+        rarity "common"
+        kind "food"
+        buy-price 45500
+        sell-price 11375
+    }
+    dish "Scalded Fish Stew" {
+        savour "fish"
+        price 45500
+    }
+
+    item "Twice-Boiled Yam" {
+        rarity "common"
+        kind "food"
+        buy-price 44400
+        sell-price 11100
+    }
+    dish "Twice-Boiled Yam" {
+        savour "grain"
+        price 44400
+    }
+
+    item "Cinnamon Date-Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 1664
+        sell-price 416
+    }
+    drink "Cinnamon Date-Water" {
+        kind "soft"
+        strength 0
+    }
+
+    item "Cold Cinnamon Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 1727
+        sell-price 431
+    }
+    drink "Cold Cinnamon Water" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "rise-bark-draught" ability="drink-draught" mirrors-item="Rise Bark Draught"
+}

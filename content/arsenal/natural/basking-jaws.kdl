@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The basking jaws, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A lizard's small even teeth in a wide dry mouth: a quick snap from a body that has warmed itself on stone, and a dart off the ledge once the bite is in.
+    family "basking-jaws" {
+        ability "sunlit-snap"
+        ability "basking-jaws-break-off"
+    }
+
+    // A lunge from a ledge in the warmth, the jaws shut on the first thing in reach and let go as quickly.
+    ability "sunlit-snap" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=15
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=2 channel="pierce"
+    }
+
+    // The lizard drops from the ledge into a crack as flat as a coin, and what it bit is still stinging.
+    ability "basking-jaws-break-off" tags="melee utility pointed natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "basking-jaws" "basking jaws"
+    term "ability" "sunlit-snap" "sunlit snap"
+    term "ability" "basking-jaws-break-off" "off the ledge"
+    verbs "basking-jaws" family="basking-jaws" {
+        tier 0 "pricked" "grazed"
+        tier 1 "snapped" "nipped" "bit into"
+        tier 2 "snapped" "nipped" "bit into"
+        tier 3 "snapped" "nipped" "bit into"
+        finisher "ran through" "felled"
+    }
+}

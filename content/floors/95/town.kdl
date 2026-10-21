@@ -1,0 +1,54 @@
+pack "world"
+
+floor-life "95" {
+    weather "overcast" 360
+    weather "clear" 260
+    weather "rain" 220
+    weather "wind" 160
+    weather-note "The roof sweats and the glass sheds water into the butts; the rain is kept, the wind carries straw over the rim, and the cold settles first at the Glass End. The Long Range stays warm while its louvres are shut."
+    scarce "wood"
+    tempering-key "Pane Bee Wing-Case"
+    tempering-key "Aphid Shepherd Jaw"
+    tempering-key "Orchid Mantis Petal-Limb"
+    tempering-key "Putty Termite Paste"
+}
+
+edge "floor-95-stair" {
+    from "The Herbarium Yard"
+    to "The Stove-House"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+town "The Stove-House" {
+    tavern "The Turning Floor"
+    describe "A stone room over the Litter Pit, with a cast-iron drum above its flue and a brick bench warm along the floor. The stokers eat after the dusk forking and keep one bed-length each on the Warm Shelf."
+    house-dish "Honey Cake"
+    house-drink "Mead"
+    kitchen-fee 8
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Eggs"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+vendor "stove-house-tavern" {
+    location "The Stove-House"
+    smith #false
+    stock "Mead" price=7200
+}
+
+vendor "stove-house-grocer" {
+    location "The Stove-House"
+    smith #false
+    stock "Flour" price=220
+    stock "Salt" price=420
+    stock "Honey Cake" price=164000
+}
+
+vendor "glaziers-store" {
+    location "The Stove-House"
+    smith #true
+}

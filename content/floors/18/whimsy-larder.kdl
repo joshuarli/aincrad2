@@ -1,0 +1,544 @@
+pack "world"
+
+item "Pan Grey Salt" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Pan Grey Salt" {
+    group "spice"
+    from how="forage" id="The Rakers' Wall"
+}
+
+find "Pan Grey Salt" {
+    location "The Rakers' Wall"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+item "Pan White Salt" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Pan White Salt" {
+    group "spice"
+    from how="forage" id="The Rakers' Wall"
+}
+
+item "Pan Bitter Crust" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Pan Bitter Crust" {
+    group "spice"
+    from how="forage" id="The Rakers' Wall"
+}
+
+find "Pan White Salt" {
+    location "The Rakers' Wall"
+    hours 5 11
+    rule "keeps-walking" amount=240 condition="long-stride"
+    look-alike "Pan Bitter Crust" cooked-as="Bitter Crust Biscuit" difficulty=570 chance=350 harm="violent-sickness" trained="Pan White Salt is white and clean to the grain and tastes of salt alone; Pan Bitter Crust is as white and lies in the crust of a table cut too late, and leaves a bitter edge on the tongue."
+}
+
+item "Pan Flower Salt" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Pan Flower Salt" {
+    group "spice"
+    from how="forage" id="Anderton's Pans"
+}
+
+item "Pan Bitter Bloom" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Pan Bitter Bloom" {
+    group "spice"
+    from how="forage" id="Anderton's Pans"
+}
+
+find "Pan Flower Salt" {
+    location "Anderton's Pans"
+    hours 17 19
+    weather "clear"
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Pan Bitter Bloom" cooked-as="Bitter Bloom Eggs" difficulty=590 chance=350 harm="violent-sickness" trained="Pan Flower Salt is a flat thin film lifted whole from a calm pan that melts on the tongue as clean salt; Pan Bitter Bloom stands up in feathers on the broken shell of a bitter heap and leaves a sour edge on the tongue."
+}
+
+item "Pan Glasswort" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Pan Glasswort" {
+    group "greens"
+    from how="forage" id="Lawton's Pans"
+}
+
+find "Pan Glasswort" {
+    location "Lawton's Pans"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+}
+
+item "Pan Plantain" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Pan Plantain" {
+    group "greens"
+    from how="forage" id="Lawton's Pans"
+}
+
+item "Pan Arrow-Grass" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Pan Arrow-Grass" {
+    group "greens"
+    from how="forage" id="Lawton's Pans"
+}
+
+find "Pan Plantain" {
+    location "Lawton's Pans"
+    hours 0 23
+    rule "steadies-nerve" condition="steadied"
+    look-alike "Pan Arrow-Grass" cooked-as="Arrow-Grass Wraps" difficulty=560 chance=350 harm="poisoning" trained="Pan Plantain is a fleshy rosette whose crushed leaf smells of green salt; Pan Arrow-Grass is a narrow tuft of grass whose crushed leaf smells of bitter almond."
+}
+
+item "Dyke Beet" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Dyke Beet" {
+    group "greens"
+    from how="forage" id="The Rakers' Wall"
+}
+
+find "Dyke Beet" {
+    location "The Rakers' Wall"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+item "Crust Nut" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Crust Nut" {
+    group "grain"
+    from how="forage" id="The Rakers' Wall"
+}
+
+find "Crust Nut" {
+    location "The Rakers' Wall"
+    hours 0 23
+    rule "fills-more" amount=3
+}
+
+item "Horse Cap" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Horse Cap" {
+    group "mushroom"
+    from how="forage" id="Plumley's Reed"
+}
+
+item "Dung Cap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Dung Cap" {
+    group "mushroom"
+    from how="forage" id="Plumley's Reed"
+}
+
+find "Horse Cap" {
+    location "Plumley's Reed"
+    hours 5 9
+    weather "overcast"
+    rule "no-kitchen"
+    look-alike "Dung Cap" cooked-as="Dung Cap Fry" difficulty=600 chance=350 harm="food-poisoned" trained="Horse Cap is a broad white cap with pink gills that darken to brown and a smell of fresh meal; Dung Cap is a small brown cap on a thin stem with a smell of damp straw."
+}
+
+item "Wich Reed Shoot" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Wich Reed Shoot" {
+    group "greens"
+    from how="forage" id="Plumley's Reed"
+    season "spring"
+}
+
+item "Grey Salt Draught" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 19
+    sell-price 3
+}
+
+drink "Grey Salt Draught" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Grey Salt Draught" {
+    rule "settles-stomach"
+}
+
+recipe "grey-salt-draught" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Grey Salt Draught" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pan Grey Salt" 1
+    ingredient "Barley" 1
+    servings 2
+}
+
+item "White Salt Biscuit" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 19
+    sell-price 3
+}
+
+dish "White Salt Biscuit" {
+    savour "grain"
+    price 19
+}
+
+fare-rule "White Salt Biscuit" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "white-salt-biscuit" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "White Salt Biscuit" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pan White Salt" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Flower-Salted Eggs" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 19
+    sell-price 3
+}
+
+dish "Flower-Salted Eggs" {
+    savour "red-meat"
+    price 19
+}
+
+fare-rule "Flower-Salted Eggs" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "flower-salted-eggs" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Flower-Salted Eggs" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pan Flower Salt" 1
+    ingredient "Eggs" 2
+    servings 2
+}
+
+item "Glasswort Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 19
+    sell-price 3
+}
+
+dish "Glasswort Fry" {
+    savour "greens"
+    price 19
+}
+
+fare-rule "Glasswort Fry" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "glasswort-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Glasswort Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pan Glasswort" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Plantain Wraps" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 19
+    sell-price 3
+}
+
+dish "Plantain Wraps" {
+    savour "greens"
+    price 19
+}
+
+fare-rule "Plantain Wraps" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "plantain-wraps" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Plantain Wraps" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pan Plantain" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Dyke Beet Mash" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 19
+    sell-price 3
+}
+
+dish "Dyke Beet Mash" {
+    savour "greens"
+    price 19
+}
+
+fare-rule "Dyke Beet Mash" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "dyke-beet-mash" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dyke Beet Mash" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Dyke Beet" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Crust Nut Cakes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 19
+    sell-price 3
+}
+
+dish "Crust Nut Cakes" {
+    savour "grain"
+    price 19
+}
+
+fare-rule "Crust Nut Cakes" {
+    rule "fills-more" amount=3
+}
+
+recipe "crust-nut-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Crust Nut Cakes" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Crust Nut" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+creature-taste "Pool Crab" {
+    loves "Pan Shrimp" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A crab that holds a green pan takes a dead shrimp from the water and stops where it is to eat it. Vinegar sours its pan, and it sidles out of it."
+}
+
+creature-taste "Marsh Terrapin" {
+    loves "Reed Snail Bait" does="stops-to-eat"
+    hates "Garden Sage" does="driven-off"
+    note "A terrapin of the Skin takes a reed snail held down to the water and stays where it is while it eats it. Sage on the air sends it under the reed."
+}
+
+creature-taste "Pot Crab" {
+    loves "Hard Bread" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A pot crab will stop on the heap for a crust of hard bread thrown at its pot, being a crab that lives on whatever the households threw after the pots. Pepper on the wind drives it back under the pot."
+}
+
+creature-taste "Pan Beetle" {
+    loves "Crust Nut" does="stops-to-eat"
+    hates "Garden Sage" does="driven-off"
+    note "A pan beetle takes the kernel of a split burr as it takes the dew, and stops on its head to do it. Sage on the wind turns it from the bank."
+}
+
+creature-taste "Salt Gull" {
+    loves "Lead Killifish" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A gull of the shore leaves a fight for a killifish held out on the palm. Vinegar on the wind is the smell of the pickle crock, and the whole flock lifts."
+}
+
+creature-taste "Lake Raven" {
+    loves "Skin Perch" does="leaves-fight"
+    hates "Black Pepper" does="enraged"
+    note "A raven will leave a fighter to carry off a perch from the Skin held out to it, as it carries off what the lake kills. Pepper in its nose makes it go for whatever shines."
+}
+
+gift-rule "Pan Flower Salt" {
+    welcome "loyalty" 0
+}
+
+gift-rule "Wich Reed Shoot" {
+    welcome "longing" 0
+}
+
+item "Bitter Crust Biscuit" {
+    rarity "common"
+    kind "food"
+    buy-price 11
+    sell-price 1
+}
+
+dish "Bitter Crust Biscuit" {
+    savour "grain"
+}
+
+recipe "bitter-crust-biscuit" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bitter Crust Biscuit" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Pan Bitter Crust" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Bitter Bloom Eggs" {
+    rarity "common"
+    kind "food"
+    buy-price 11
+    sell-price 1
+}
+
+dish "Bitter Bloom Eggs" {
+    savour "red-meat"
+}
+
+recipe "bitter-bloom-eggs" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bitter Bloom Eggs" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Pan Bitter Bloom" 1
+    ingredient "Eggs" 2
+    servings 2
+}
+
+item "Arrow-Grass Wraps" {
+    rarity "common"
+    kind "food"
+    buy-price 11
+    sell-price 1
+}
+
+dish "Arrow-Grass Wraps" {
+    savour "greens"
+}
+
+recipe "arrow-grass-wraps" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Arrow-Grass Wraps" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Pan Arrow-Grass" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Dung Cap Fry" {
+    rarity "common"
+    kind "food"
+    buy-price 11
+    sell-price 1
+}
+
+dish "Dung Cap Fry" {
+    savour "greens"
+}
+
+recipe "dung-cap-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dung Cap Fry" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Dung Cap" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}

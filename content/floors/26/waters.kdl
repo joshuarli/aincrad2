@@ -1,0 +1,306 @@
+pack "world"
+
+item "Leat Minnow" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 150
+    sell-price 150
+}
+
+fish "Leat Minnow" {
+}
+
+item "Pass Bullhead" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1160
+    sell-price 1160
+}
+
+fish "Pass Bullhead" {
+}
+
+item "Leat Gudgeon" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1210
+    sell-price 1210
+}
+
+fish "Leat Gudgeon" {
+}
+
+item "Tarn Char" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1340
+    sell-price 1340
+}
+
+fish "Tarn Char" {
+}
+
+item "Pass Trout" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 5000
+    sell-price 5000
+}
+
+fish "Pass Trout" {
+}
+
+item "Tarn Burbot" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 5700
+    sell-price 5700
+}
+
+fish "Tarn Burbot" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "The Kettle Fish" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 142800
+    sell-price 142800
+}
+
+fish "The Kettle Fish" {
+    named #true
+    strength 950
+    lore "The Cairnfoot net-men say it is longer than a boy and lies over the iron kettle on the south lip of Kettle Tarn, turning at dusk so that the dark rim of the kettle shows and is covered again; it is not a char, they say, and not a burbot."
+}
+
+item "The Stone Trout" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 142800
+    sell-price 142800
+}
+
+fish "The Stone Trout" {
+    named #true
+    strength 950
+    lore "The herdsmen say it lies in the pool the six stepping stones divide, under the stones, and that it lies there to keep the bridge; it has been seen as a long shadow between the first stone and the second, and it has never been landed."
+}
+
+water "Kettle Tarn" {
+    location "The Combe"
+    describe "Black-green, cold and deep and clear to the length of an arm, under the scree at the head of the Combe, with an iron cheese kettle on the bottom at its south lip that shows as a round dark rim on a still day. The springs of the scree's foot fill it, and the char come into its shallows in the week of the first frost."
+    stock-per-day 90
+    named-fish "The Kettle Fish"
+    catch "Tarn Char" weight=600 min-proficiency=0
+    catch "Tarn Burbot" weight=399 min-proficiency=520 from-hour=21 to-hour=23
+    catch "The Kettle Fish" weight=1 min-proficiency=950 from-hour=18 to-hour=21 weather="clear" bait="Cheese Rind Bait"
+}
+
+water "The Pass Stream" {
+    location "Whistle Pass"
+    describe "The outlet of the tarn, crossing the notch over six stepping stones in a pool that is deepest at the near bank and shallow at the last, and going down the larch belt in pools and glides; the gravel of the pool is where every herdsman's sling stones come from."
+    stock-per-day 100
+    named-fish "The Stone Trout"
+    catch "Pass Bullhead" weight=560 min-proficiency=0
+    catch "Pass Trout" weight=439 min-proficiency=480 from-hour=5 to-hour=10
+    catch "The Stone Trout" weight=1 min-proficiency=950 from-hour=6 to-hour=9 weather="overcast" bait="Mayfly Bait"
+}
+
+water "The Leat" {
+    location "Turnback"
+    describe "A channel cut from the stream above the Narrows and led along the meadow slope, shallow and slow, with a sluice at its head and a board across its foot; the fish in it came down from the stream and cannot go back. Turnback mends it each spring before it does anything else."
+    stock-per-day 70
+    catch "Leat Minnow" weight=600 min-proficiency=0
+    catch "Leat Gudgeon" weight=400 min-proficiency=300 bait="Dung Grub Bait"
+}
+
+battle {
+    cue "kettle-fish-turns-over-the-kettle"
+
+    status "work-the-kettle-fish-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-kettle-fish-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="kettle-fish-turns-over-the-kettle" specificity=1
+        telegraph at=12 cue="kettle-fish-turns-over-the-kettle" specificity=2
+        telegraph at=24 cue="kettle-fish-turns-over-the-kettle" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-kettle-fish-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "kettle-fish-goes-down-the-shelf"
+
+    status "work-the-kettle-fish-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-kettle-fish-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="kettle-fish-goes-down-the-shelf" specificity=1
+        telegraph at=12 cue="kettle-fish-goes-down-the-shelf" specificity=2
+        telegraph at=24 cue="kettle-fish-goes-down-the-shelf" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-kettle-fish-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "kettle-fish-rolls-at-the-lip"
+
+    status "work-the-kettle-fish-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-kettle-fish-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="kettle-fish-rolls-at-the-lip" specificity=1
+        telegraph at=12 cue="kettle-fish-rolls-at-the-lip" specificity=2
+        telegraph at=24 cue="kettle-fish-rolls-at-the-lip" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-kettle-fish-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-kettle-fish" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-kettle-fish-phase-1"
+        ability "work-the-kettle-fish-phase-2"
+        ability "work-the-kettle-fish-phase-3"
+    }
+
+    work-bout "work-the-kettle-fish" kind="line" title="The Kettle Fish" worker="work-worker" challenge="work-the-kettle-fish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Kettle Fish" {
+        grades 30 50 70 90
+
+        phase "the fish turning over the kettle" ability="work-the-kettle-fish-phase-1" response="work-give-line" cue="kettle-fish-turns-over-the-kettle" mishap="work-the-kettle-fish-line-fouled"
+
+        phase "the fish into the black water" ability="work-the-kettle-fish-phase-2" response="work-turn-the-fish" cue="kettle-fish-goes-down-the-shelf" mishap="work-the-kettle-fish-line-snagged"
+
+        phase "the fish at the lip" ability="work-the-kettle-fish-phase-3" response="work-strike" cue="kettle-fish-rolls-at-the-lip" mishap="work-the-kettle-fish-hook-slipped"
+
+    }
+
+    cue "stone-trout-leaves-the-stones"
+
+    status "work-the-stone-trout-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-stone-trout-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="stone-trout-leaves-the-stones" specificity=1
+        telegraph at=12 cue="stone-trout-leaves-the-stones" specificity=2
+        telegraph at=24 cue="stone-trout-leaves-the-stones" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-stone-trout-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "stone-trout-goes-under-the-bank"
+
+    status "work-the-stone-trout-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-stone-trout-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="stone-trout-goes-under-the-bank" specificity=1
+        telegraph at=12 cue="stone-trout-goes-under-the-bank" specificity=2
+        telegraph at=24 cue="stone-trout-goes-under-the-bank" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-stone-trout-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "stone-trout-turns-on-the-gravel"
+
+    status "work-the-stone-trout-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-stone-trout-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="stone-trout-turns-on-the-gravel" specificity=1
+        telegraph at=12 cue="stone-trout-turns-on-the-gravel" specificity=2
+        telegraph at=24 cue="stone-trout-turns-on-the-gravel" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-stone-trout-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-stone-trout" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-stone-trout-phase-1"
+        ability "work-the-stone-trout-phase-2"
+        ability "work-the-stone-trout-phase-3"
+    }
+
+    work-bout "work-the-stone-trout" kind="line" title="The Stone Trout" worker="work-worker" challenge="work-the-stone-trout" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Stone Trout" {
+        grades 30 50 70 90
+
+        phase "the trout leaving the stones" ability="work-the-stone-trout-phase-1" response="work-give-line" cue="stone-trout-leaves-the-stones" mishap="work-the-stone-trout-line-fouled"
+
+        phase "the trout under the bank" ability="work-the-stone-trout-phase-2" response="work-turn-the-fish" cue="stone-trout-goes-under-the-bank" mishap="work-the-stone-trout-line-snagged"
+
+        phase "the trout over the gravel" ability="work-the-stone-trout-phase-3" response="work-strike" cue="stone-trout-turns-on-the-gravel" mishap="work-the-stone-trout-hook-slipped"
+
+    }
+}

@@ -1,0 +1,118 @@
+pack "world"
+
+dwelling "The Cart Bay Loft" {
+    location "Sedley's Cross"
+    rung "let-room"
+    rent-weekly 12300
+    beds 1
+    comfort 2
+    feature "stable"
+    furnish-slots 3
+    describe "A loft over the end bay of the Cart Shed, reached by a ladder from the carts' side, with wheel hubs hung from the rafters to dry and one slit window cut through the wattle on the stair-house wall."
+    drawback "Carts are backed into the bay below from before light, and every shaft that knocks the post comes up through the boards."
+}
+
+dwelling "The Tally Gallery" {
+    location "Sedley's Cross"
+    rung "let-room"
+    rent-weekly 22600
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A gallery over the Mark Room with a rail along its edge, from which the whole room can be seen, and the bench with the tally irons hanging over it, and the bar scored with every gate's count."
+    drawback "A carter who has hung a gate burns its count on the bar at whatever hour he comes in, and the smell of scorched ash comes up through the rail with the noise."
+}
+
+dwelling "The Stair-House Garret" {
+    location "Sedley's Cross"
+    rung "let-room"
+    rent-weekly 28900
+    beds 2
+    comfort 4
+    feature "view"
+    feature "bench"
+    furnish-slots 4
+    describe "The garret under the slates of the stair-house the Sedleys built where the sandstone shows, with a bench under the one window and the rise standing red behind the Cross, the only rock in the town that is seen."
+    drawback "The stair-house is the way in from below, and every party that comes up it sets the stair ringing and the garret with it."
+}
+
+dwelling "The Wattle Back Room" {
+    location "Sedley's Cross"
+    rung "let-room"
+    rent-weekly 15400
+    beds 2
+    comfort 2
+    feature "larder"
+    furnish-slots 3
+    describe "A back room framed in hazel wattle and clay on a sandstone footing, with a hearth that burns brash and pomace cake and a larder shelf let into the clay beside it."
+    drawback "The pomace cake smokes sweet, and the smell of apples gets into the blankets and the bread alike."
+}
+
+dwelling "The Wheel Pit Room" {
+    location "Quarrie's Press"
+    rung "let-room"
+    rent-weekly 18900
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room built against the wall of the wheel pit, with a shutter that opens on the wheel itself, wet and green, turning in a pit as deep as the lane."
+    drawback "The wheel turns whenever the stone runner is wanted, and the whole wall hums with it, so the room is never still on a pressing day."
+}
+
+dwelling "The Hurdle Shed Room" {
+    location "Quarrie's Press"
+    rung "let-room"
+    rent-weekly 11800
+    beds 1
+    comfort 1
+    furnish-slots 2
+    describe "A low room at the end of the shed where the hazel hurdles are kept between pressings, with a plank bed and the smell of old pomace trodden into the floor."
+    drawback "The hurdles are carried out at first light for every pressing and carried back in wet, and the bed is the only dry place in the shed."
+}
+
+dwelling "The Cross Forge House" {
+    location "Sedley's Cross"
+    rung "lease"
+    rent-weekly 128400
+    beds 4
+    comfort 3
+    feature "forge"
+    feature "bench"
+    feature "shopfront"
+    furnish-slots 6
+    describe "The house at the back of the one forge on the floor, with a shopfront on the lane where billhooks, shears and menders' bars are sold and a bench under the window where every edge is tried on a hazel stem."
+    drawback "Kemble iron is dear and a billhook is ground to a sliver before it is thrown away, so the grindstone turns from first light and the whole house hears it."
+}
+
+dwelling "The Cooper's Yard" {
+    location "Quarrie's Press"
+    rung "lease"
+    rent-weekly 104600
+    beds 4
+    comfort 3
+    feature "bench"
+    feature "cellar"
+    feature "shopfront"
+    feature "garden"
+    furnish-slots 6
+    describe "A yard behind the pound-house where chestnut staves are stacked to season, with a bench for the hoops, a shopfront that sells casks to the carters, a cellar dug under the yard where the empty casks are kept sweet, and a strip of garden along the orchard side where orache and primroses come up among the cabbages."
+    drawback "The staves are bent over a fire in the open yard all day and the hoops are driven home after dark, and the ring of the hammer carries to every house in the Press."
+}
+
+dwelling "The Parting Pool House" {
+    location "Sedley's Cross"
+    rung "deed"
+    price 8940000
+    beds 5
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The house on the lip of the Parting Pool, built of slates split from the rise, with a kitchen over the sluice, a cellar cut down into the sandstone beside it, a bench along the window and a view of the Leat ending in the pool and the pool going out by three sluices into three lanes, and below the pool wall a garden where cabbage, broad beans and sage are grown and bank garlic is sown on the shaded side."
+    drawback "The sluices are drawn at first light and shut at dusk, and the roar of the pool and the cold off it come into every room of the house."
+}

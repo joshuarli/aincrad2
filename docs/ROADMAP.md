@@ -91,8 +91,8 @@ still eases some numbers.
 - **Relationship roles** recognised from history (what one person makes of another is built, as impressions,
   [STORY.md](STORY.md#2-three-kinds-of-recognition); roles and traits earned by counted acts are not);
   **incidents in writing** (a guide or a board carries none, so none is held as read or as posted); **local markets** whose prices move.
-- **Floor-specific turns** (floor 4's water fares, floor 7's second road, the katana
-  opening) and one col ladder for prices, rents and kill rewards.
+- **Floor-specific turns** (floor 4's water fares, floor 7's second road and the katana
+  opening).
 
 [CONTENT.md](CONTENT.md#4-open) lists what each asks of content.
 
@@ -120,9 +120,12 @@ Directions for after port cutover and qualification.
   KDL corpus strains ([content-cardinal.md](content-cardinal.md)); 2,000 to 10,000
   players; emergent culture; optional non-authoritative LLM dialogue realization with a
   template fallback. Gate: biographies on floor 20 read as well as on floor 1.
-- **The full castle.** 100 floors, content written ahead from [CASTLE.md](CASTLE.md) and
-  unbuilt until the floors below are calibrated; realm lifecycle and admission; chronicle
-  and snapshot compaction; a public benchmark mode where AI agents live in Aincrad.
+- **The full castle.** The ascent campaign has authored and reviewed floors 11 to 100
+  from [CASTLE.md](CASTLE.md). The runtime pack stays at floors 1 to 10 while the frontier
+  remains uncalibrated ([campaign](CAMPAIGN-ASCENT-CONTENT.md)). The levels and prices for
+  all floors are in [LADDER.md](LADDER.md). Realm lifecycle and admission, chronicle and
+  snapshot compaction, and a public benchmark mode where AI agents live in Aincrad also
+  remain unbuilt.
 
 ## Throughout
 

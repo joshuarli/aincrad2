@@ -1,0 +1,186 @@
+pack "world"
+
+item "The Rake and the Pick" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 10148
+    sell-price 2537
+}
+
+book "The Rake and the Pick" {
+    craft "smithing"
+    teaches "make-tamarisk-hatchet"
+    teaches "make-scute-hilted-knife"
+    teaches "make-sting-pointed-spear"
+    teaches "make-rim-headed-mace"
+    teaches "make-plastron-pane-lantern"
+    teaches "fit-pan-iron-fittings"
+    min-proficiency 0
+    from how="shop" id="garrards-wich-general"
+    price 10148
+}
+
+item "Salt Hide and Reed" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 7106
+    sell-price 1776
+}
+
+book "Salt Hide and Reed" {
+    craft "tailoring"
+    teaches "make-grey-hide-jerkin"
+    teaches "make-raker-s-reed-hat"
+    teaches "make-skink-hide-hood"
+    teaches "make-lizard-hide-gauntlets"
+    teaches "make-reed-mat-palliasse"
+    min-proficiency 0
+    from how="shop" id="garrards-wich-general"
+    price 7106
+}
+
+item "The Egg Room Table" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 6089
+    sell-price 1522
+}
+
+book "The Egg Room Table" {
+    craft "cooking"
+    teaches "wich-crust-bake"
+    teaches "dyke-eel-jelly"
+    teaches "shrimp-paste-on-hard-bread"
+    teaches "pickled-glasswort"
+    teaches "fried-small-fish"
+    teaches "hard-bread"
+    teaches "beet-and-egg-pottage"
+    teaches "shelduck-with-glasswort"
+    teaches "flamingo-in-the-crust"
+    teaches "perch-in-a-salt-shell"
+    teaches "skin-eel-crust-bake"
+    teaches "the-tryer-s-table"
+    min-proficiency 0
+    from how="shop" id="garrards-wich-general"
+    price 6089
+}
+
+item "Cistern and Cup" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 7105
+    sell-price 1776
+}
+
+book "Cistern and Cup" {
+    craft "mixing"
+    teaches "wich-cistern-cup"
+    teaches "tailboard-red"
+    teaches "line-eel-salve"
+    min-proficiency 0
+    from how="shop" id="garrards-wich-general"
+    price 7105
+}
+
+item "The Hardening Pit" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Hardening Pit" {
+    craft "smithing"
+    teaches "make-claw-edged-knife"
+    teaches "make-great-claw-maul"
+    teaches "make-sealed-brine-crock"
+    min-proficiency 760
+    from how="chest" id="brine-cellars-tank-lid-box"
+    copies 2
+}
+
+item "The Grey Hide" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Grey Hide" {
+    craft "tailoring"
+    teaches "make-grey-salted-hide-coat"
+    min-proficiency 760
+    from how="chest" id="long-racks-hook-chest"
+    copies 1
+}
+
+item "Tamarisk and Trestle" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Tamarisk and Trestle" {
+    craft "carpentry"
+    teaches "make-tamarisk-trestle-table"
+    teaches "make-tamarisk-rod"
+    teaches "make-reed-hurdle-shelf"
+    teaches "make-long-reed-rod"
+    teaches "shape-tamarisk-haft"
+    min-proficiency 760
+    from how="chest" id="sun-lofts-frame-crate"
+    copies 1
+}
+
+item "The Bell and the Beam" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Bell and the Beam" {
+    craft "smithing"
+    teaches "make-tryer-s-beam"
+    min-proficiency 760
+    from how="quest" id="iron-for-the-bell"
+}
+
+item "The Foreclaw Rake" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Foreclaw Rake" {
+    craft "carpentry"
+    teaches "make-foreclaw-rake"
+    min-proficiency 890
+    from how="find" id="The Drying Floor"
+    copies 1
+}
+
+item "The Pipe and the Pool" {
+    rarity "common"
+    kind "book"
+    buy-price 4060
+    sell-price 1015
+}
+
+book "The Pipe and the Pool" {
+    fact "The Fallpool is at Ingram's Dyke and begins a fresh day with one hundred and ten catches."
+    fact "Notch trout bites between hours 5 and 10."
+    fact "The Screen Trout takes runner kernel bait in overcast weather between hours 6 and 8."
+    fact "The Skin is in Plumley's Reed and begins a fresh day with ninety catches."
+    fact "Skin eel takes reed snail bait between hours 19 and 23."
+    fact "The Line Eel takes reed snail bait in clear weather between hours 21 and 3."
+    fact "Neither the Screen Trout nor the Line Eel can be held on any rod but the Long Reed Rod."
+    fact "The Lead is in Lawton's Pans and begins a fresh day with seventy catches."
+    fact "Flamingo stands in Anderton's Pans all year, and White Horse grazes in Plumley's Reed all year."
+    fact "Shelduck comes to Plumley's Reed in autumn and winter only."
+    min-proficiency 0
+    from how="shop" id="garrards-wich-general"
+    price 4060
+}

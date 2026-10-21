@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Comb Thief. A honey buzzard of the cliffs, pale-faced and scaled about the head against stings, living badly out of its country on a sill of the Wax Landings. It strips a comb and drops the wax down the landings, and the bees do not touch it.
+
+world {
+    monster "Comb Thief" {
+        level 50
+        col-min 90300
+        col-max 92700
+        drop "Comb Thief Feather" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "comb-thief-pale-face-turning-from-the-comb"
+    cue "comb-thief-wings-half-folded-for-the-stoop"
+    cue "comb-thief-wing-sweeping-the-sill"
+    cue "comb-thief-lumps-of-wax-dropping-from-the-sill"
+
+    // The pale scaled face turns from the comb, the wings half close, and the bird drops off the sill onto the fighter at the window, talons first.
+    ability "comb-thief-sill-stoop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="comb-thief-pale-face-turning-from-the-comb" specificity=2
+        telegraph at=11 cue="comb-thief-wings-half-folded-for-the-stoop" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A wing sweeps the sill clean and sends lumps of wax and comb down the landing, onto everyone standing under the window.
+    ability "comb-thief-wax-sweep" tags="melee area blunt natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1100 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="comb-thief-wing-sweeping-the-sill" specificity=2
+        telegraph at=8 cue="comb-thief-lumps-of-wax-dropping-from-the-sill" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "comb-thief-talons" slot="jaws" natural=#true {
+        weapon family="raptor-talon" power=4 channel="pierce" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "comb-thief-sill-stoop"
+        grants "comb-thief-wax-sweep"
+    }
+
+    equipment "comb-thief-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // Wax on the landing below a window, still soft, is a thief at work above it. It keeps to its window and fights as a plain hawk once the window is approached, a stoop from the sill and a wing swept across the landing, and its scaled face turns a sting.
+    species "comb-thief" body="bird" doctrine="warden" bulk=300 tags="bird skirmisher" mirrors-monster="Comb Thief" {
+        attribute "might" 11
+        attribute "agility" 15
+        attribute "endurance" 10
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "comb-thief-talons"
+        natural "comb-thief-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "comb-thief-pale-face-turning-from-the-comb" "the pale face turning from the comb"
+    term "cue" "comb-thief-wings-half-folded-for-the-stoop" "the wings half folded for the stoop"
+    term "cue" "comb-thief-wing-sweeping-the-sill" "a wing sweeping the sill clean"
+    term "cue" "comb-thief-lumps-of-wax-dropping-from-the-sill" "lumps of wax dropping from the sill"
+    term "ability" "comb-thief-sill-stoop" "sill stoop"
+    term "ability" "comb-thief-wax-sweep" "wax sweep"
+    term "equipment" "comb-thief-talons" "talons"
+    term "species" "comb-thief" "comb thief" plural="comb thieves"
+}

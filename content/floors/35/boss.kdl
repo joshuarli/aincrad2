@@ -1,0 +1,305 @@
+// Imported from content cards.
+// Ouran The Answerer, lord of floor 35. A pale hanging thing in the top hall of the tower, a tall carrion bird grown beyond a Crier, with a neck like a rope. It has answered every sound it has heard in the forest, the calls of apes, the howl of wolves, the barks of lookouts and the cries of the lost.
+
+world {
+    pattern "The First Answer" {
+    }
+
+    pattern "The Second Answer" {
+    }
+
+    pattern "The Last Answer" {
+    }
+
+    pattern "The Wolf Crouch" {
+    }
+
+    boss "Ouran The Answerer" {
+        location "Hanging Hall"
+        sentinel "Crier"
+        reward "Roof-Trunk Hanging Hook"
+        recommended-power 16400
+        xp 77450
+        col 390050
+        raid-min-level 41
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The First Answer" hp=3099
+        phase 2 below-hp=650 pattern="The Second Answer" hp=3099
+        phase 3 below-hp=300 pattern="The Last Answer" hp=2656
+    }
+}
+
+battle {
+    cue "ouran-lookout-call-cut-off-after-its-half"
+    cue "ouran-throat-swelling"
+    cue "ouran-order-called-again-from-above"
+    cue "ouran-baying-all-round-a-glade"
+    cue "ouran-pale-trunk-standing-a-pace-nearer"
+    cue "ouran-seedlings-trembling-along-a-trailing-wing"
+    cue "ouran-bare-neck-stretching-up-a-trunk"
+    cue "ouran-voice-beginning-over-here"
+
+    // Behind a lookout's half-call that brings no troop, the bird lets go of the roof trunk and stoops on the fighter who looked toward the door.
+    ability "ouran-half-call-stoop" tags="melee heavy pointed natural the-first-answer" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=17
+        selector "enemy"
+        effect "damage" scale=3100 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=48
+            }
+        }
+        telegraph at=0 cue="ouran-lookout-call-cut-off-after-its-half" specificity=1
+        telegraph at=22 cue="ouran-throat-swelling" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The last order the raid called comes back from the roof trunk a breath late, and the beak comes down behind it on the fighter who obeyed it twice.
+    ability "ouran-echoed-order" tags="melee skill pointed natural the-first-answer" {
+        intent "damage" "single"
+        phases startup=12 resolve=1 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "shaken" ticks=45
+            }
+        }
+        telegraph at=0 cue="ouran-order-called-again-from-above" specificity=2
+        telegraph at=8 cue="ouran-throat-swelling" specificity=3
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The bird circles on the flags as a ring of wolves does, and when the noise stops it lunges the length of the hall at the fighter who turned his back.
+    ability "ouran-ring-lunge" tags="melee heavy pointed natural the-second-answer" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=56
+            }
+        }
+        telegraph at=0 cue="ouran-baying-all-round-a-glade" specificity=1
+        telegraph at=22 cue="ouran-throat-swelling" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // The bird stands as still as a cedar while it is watched; the moment the raid looks away from it, it has moved, and the beak is in the one who turned.
+    ability "ouran-still-blow" tags="melee heavy pointed natural the-second-answer" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=60
+            }
+        }
+        telegraph at=0 cue="ouran-baying-all-round-a-glade" specificity=1
+        telegraph at=12 cue="ouran-pale-trunk-standing-a-pace-nearer" specificity=2
+        telegraph at=22 cue="ouran-throat-swelling" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // One wing trails on the flags as a nurse log trails its roots, and comes round across the feet of the nearest fighters.
+    ability "ouran-dragged-wing" tags="melee skill blunt natural the-second-answer" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=48
+            }
+        }
+        telegraph at=0 cue="ouran-seedlings-trembling-along-a-trailing-wing" specificity=1
+        telegraph at=8 cue="ouran-throat-swelling" specificity=3
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // Every voice the forest has lost comes out of its throat at once, and every fighter who turns toward one is struck by the beak behind it.
+    ability "ouran-lost-voices" tags="melee area pointed natural the-last-answer" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "shaken" ticks=54
+                effect "drain" gauge="morale" amount=40
+            }
+        }
+        telegraph at=0 cue="ouran-bare-neck-stretching-up-a-trunk" specificity=1
+        telegraph at=10 cue="ouran-throat-swelling" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The bird gives back the one phrase it has, Over here, help me, in the voice of the fighter who is nearest, and strikes at whoever turns to it.
+    ability "ouran-one-phrase" tags="melee heavy pointed natural the-last-answer" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=56
+            }
+        }
+        telegraph at=0 cue="ouran-voice-beginning-over-here" specificity=2
+        telegraph at=22 cue="ouran-throat-swelling" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // Hurt and hanging by one foot, the bird rakes with the other at the nearest fighter, the claw coming out of the middle of the cry.
+    ability "ouran-last-rake" tags="melee skill edged natural the-last-answer" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=30
+            }
+        }
+        telegraph at=0 cue="ouran-throat-swelling" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The wolf's crouch as the old story has it, and the rush that is said to follow it into the rear rank; the bird never makes it.
+    ability "ouran-wolf-crouch-rush" tags="melee heavy pointed natural the-wolf-crouch" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=56
+            }
+        }
+        telegraph at=0 cue="ouran-baying-all-round-a-glade" specificity=1
+        telegraph at=22 cue="ouran-throat-swelling" specificity=3
+        cooldown 400
+    }
+
+    equipment "ouran-the-answerer-beak" slot="jaws" natural=#true {
+        weapon family="pecking-beak" power=6 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "ouran-half-call-stoop"
+        grants "ouran-echoed-order"
+        grants "ouran-ring-lunge"
+        grants "ouran-still-blow"
+        grants "ouran-dragged-wing"
+        grants "ouran-lost-voices"
+        grants "ouran-one-phrase"
+        grants "ouran-last-rake"
+        grants "ouran-wolf-crouch-rush"
+    }
+
+    equipment "ouran-the-answerer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 5
+            protection "blunt" 3
+        }
+    }
+
+    // Each blow opens with the tell of one of the floor's creatures and ends with the same swelling of the throat, so a raid that has learned the ordinary creatures is wrong about it in the way it expects; wait for the throat and not for the first sign. Break the head and the voices stop with it, and the throat bone comes away whole, pale and hollow, and rings when it is struck.
+    species "ouran-the-answerer" body="bird" doctrine="bold" bulk=9500 tags="bird boss fieldboss" {
+        attribute "might" 17
+        attribute "agility" 17
+        attribute "endurance" 17
+        attribute "perception" 19
+        attribute "experience" 20
+        attribute "will" 20
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "ouran-the-answerer-beak"
+        natural "ouran-the-answerer-hide"
+        ability "advance"
+    }
+
+    // Hangs by its claws from the roof trunk above the stair and gives back every sound the raid makes a breath late and from above, so that an order called in the hall is called twice; it stoops behind a lookout's half-call, which the raid takes for a troop on its way in, and no troop comes.
+    doctrine "ouran-the-answerer-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="ouran-half-call-stoop" target="highest(threat)"
+        rule do="ouran-echoed-order" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Drops to the floor and circles as a glade wolf rings, stands still as a standing cedar does while it is watched, and drags a wing as a nurse log drags; each opens with a different blow behind it, so that a raid that waits for the wolf's close gets the stillness's blow.
+    doctrine "ouran-the-answerer-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="ouran-ring-lunge" target="highest(threat)"
+        rule do="ouran-still-blow" target="highest(threat)"
+        rule do="ouran-dragged-wing" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Hurt, it gives back what it has heard before, the voices of the lost and the one phrase, and Criers answer it from the feet of the roof trunks; every fighter who turns toward a voice is struck.
+    doctrine "ouran-the-answerer-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="ouran-one-phrase" target="highest(threat)"
+        rule do="ouran-last-rake" target="highest(threat)"
+        rule do="ouran-lost-voices"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Ouran The Answerer" species="ouran-the-answerer" sentinel="crier" {
+        phase below=1000 doctrine="ouran-the-answerer-phase-1" {
+        }
+        phase below=650 doctrine="ouran-the-answerer-phase-2" {
+        }
+        phase below=300 doctrine="ouran-the-answerer-phase-3" {
+            reinforcement species="crier" count=2
+        }
+        pattern "The First Answer" tag="the-first-answer"
+        pattern "The Second Answer" tag="the-second-answer"
+        pattern "The Last Answer" tag="the-last-answer"
+        pattern "The Wolf Crouch" tag="the-wolf-crouch"
+        drop part="head" item="Ouran's Throat Bone"
+    }
+}
+
+text {
+    term "cue" "ouran-lookout-call-cut-off-after-its-half" "a lookout's call cut off after its first half"
+    term "cue" "ouran-throat-swelling" "the throat swelling before a borrowed voice"
+    term "cue" "ouran-order-called-again-from-above" "an order called again from above, a breath late"
+    term "cue" "ouran-baying-all-round-a-glade" "baying going up all round a glade rim"
+    term "cue" "ouran-pale-trunk-standing-a-pace-nearer" "a pale trunk standing a pace nearer than it did"
+    term "cue" "ouran-seedlings-trembling-along-a-trailing-wing" "a row of seedlings trembling along a trailing wing"
+    term "cue" "ouran-bare-neck-stretching-up-a-trunk" "a bare neck stretching up a trunk"
+    term "cue" "ouran-voice-beginning-over-here" "a man's voice beginning Over here"
+    term "ability" "ouran-half-call-stoop" "half-call stoop"
+    term "ability" "ouran-echoed-order" "echoed order"
+    term "ability" "ouran-ring-lunge" "ring lunge"
+    term "ability" "ouran-still-blow" "still blow"
+    term "ability" "ouran-dragged-wing" "dragged wing"
+    term "ability" "ouran-lost-voices" "lost voices"
+    term "ability" "ouran-one-phrase" "one phrase"
+    term "ability" "ouran-last-rake" "last rake"
+    term "ability" "ouran-wolf-crouch-rush" "wolf-crouch rush"
+    term "equipment" "ouran-the-answerer-beak" "beak"
+    term "species" "ouran-the-answerer" "ouran the answerer" plural="ouran answerers"
+}

@@ -1,0 +1,85 @@
+// Imported from content cards.
+// Bog Light. A pale jelly that lies in the gas holes under the moss and drinks what rises, and at night, where it has drunk, burns: a flame a hand high, the colour of a candle at the end of its wick. It slides ahead of a walker at a walker's pace and at the height a lantern is carried, and does not know what it is passing for.
+
+world {
+    monster "Bog Light" {
+        level 15
+        col-min 22000
+        col-max 23100
+        drop "Wick Jelly" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "bog-light-flame-leaning"
+    cue "bog-light-flame-lantern-height"
+    cue "bog-light-flame-brightening"
+
+    // The flame slides out ahead of a fighter at his own pace, at the height of a hand-lantern, and the one who follows it puts his foot into one of the holes under the moss, to the knee.
+    ability "bog-light-lead-on" tags="melee skill fire natural" {
+        intent "control" "single"
+        phases startup=14 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "apply-status" "bogged" ticks=144
+        telegraph at=0 cue="bog-light-flame-leaning" specificity=1
+        telegraph at=8 cue="bog-light-flame-lantern-height" specificity=2
+        interrupt by="stagger"
+        cooldown 150
+    }
+
+    // Touched, it burns: the jelly leans against the hand that touches it and the flame goes into the sleeve, pale as a candle end and as hot.
+    ability "bog-light-flame-touch" tags="melee skill fire natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="fire" {
+            on-hit {
+                effect "apply-status" "burning" ticks=54
+            }
+        }
+        telegraph at=0 cue="bog-light-flame-brightening" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "bog-light-body" slot="natural" natural=#true {
+        weapon family="pseudopod" power=3 channel="fire" hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "bog-light-lead-on"
+        grants "bog-light-flame-touch"
+    }
+
+    equipment "bog-light-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "blunt" 1
+            protection "fire" 9
+        }
+    }
+
+    // It is no lantern and there is no house behind it; do not follow it a step, for the ground beside it is holes and a fighter who goes after it is in one to the knee before he is within reach.
+    species "bog-light" body="ooze" doctrine="skilled" bulk=90 tags="ooze skirmisher" mirrors-monster="Bog Light" {
+        attribute "might" 4
+        attribute "agility" 10
+        attribute "endurance" 8
+        attribute "perception" 12
+        attribute "experience" 15
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bog-light-body"
+        natural "bog-light-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "bog-light-flame-leaning" "the flame leaning away along the path ahead"
+    term "cue" "bog-light-flame-lantern-height" "the flame settling at lantern height a few paces on"
+    term "cue" "bog-light-flame-brightening" "the flame brightening and drawing in to a point"
+    term "ability" "bog-light-lead-on" "lead on"
+    term "ability" "bog-light-flame-touch" "flame touch"
+    term "equipment" "bog-light-body" "body"
+    term "species" "bog-light" "bog light" plural="bog lights"
+}

@@ -1,0 +1,104 @@
+pack "world"
+
+// Imported from content cards.
+
+// White gravel runs behind the Court Balustrade. Three dozen hollow statues face the cloud with their open backs to the court, where plaster hair catches in the wind and the murmur changes with each gust.
+location "Statuary Walk" {
+    kind "field"
+    safe #false
+    level-min 98
+    level-max 98
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Statuary Walk"
+}
+
+// The Plinth Walk, Fountain Court and Sculptors' Yard lie within one bright ring. Polished flags flank the lawn; brown water settles through the Mask and steps into the Round Basin, while the saw-lined Yard stands under the dusty Stack.
+location "The Middle Court" {
+    kind "field"
+    safe #false
+    level-min 98
+    level-max 99
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Middle Court"
+}
+
+// The Mausoleum rises above the royal vault. Its stair passes the Hall of Reigns, the Sleepers' Gallery and the smoke-dark Lantern Stair; below the Tomb Gate, the drain descends beside the banks of royal niches to the Sump.
+location "The Mausoleum and Vault" {
+    kind "field"
+    safe #false
+    level-min 98
+    level-max 99
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Mausoleum and Vault"
+}
+
+// A round room under the Mausoleum lantern, ringed by small bronze niche-doors with names cut below them. The Warden stands in the Last Door with his back to the stair on.
+location "Warden's Chamber" {
+    kind "boss"
+    safe #false
+    level-min 99
+    level-max 99
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-97-route-0" {
+    from "The Middle Court"
+    to "Statuary Walk"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-97-route-1" {
+    from "The Mausoleum and Vault"
+    to "The Middle Court"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-97-route-2" {
+    from "The Middle Court"
+    to "Sculptors' Lodge"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-97-labyrinth-door" {
+    from "The Mausoleum and Vault"
+    to "Hall of Reigns"
+    minutes 5
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "Statuary Walk" {
+    group "Murmur Bat" count=1 weight=66
+    group "Murmur Bat" count=2 weight=33
+}
+
+encounter-table "The Middle Court" {
+    group "Roughed Keeper" count=1 weight=66
+    group "Roughed Keeper" count=2 weight=33
+}
+
+encounter-table "The Mausoleum and Vault" {
+    group "Heir Dead" count=1 weight=40
+    group "Heir Dead" count=2 weight=30
+    group "Heir Dead" count=3 weight=20
+    group "Heir Dead" count=4 weight=10
+}
+

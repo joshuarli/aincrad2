@@ -1,0 +1,277 @@
+world {
+    item "Stag Neck Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 8492
+    }
+
+    item "Hind Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 8788
+    }
+
+    item "Hound Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 9084
+    }
+
+    item "Herd Wolf Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 9380
+    }
+
+    item "Bracken Bristle" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 9676
+    }
+
+    item "Pannage Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 9972
+    }
+
+    item "Pollard Bark" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 10268
+    }
+
+    item "Oak Withy" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 10564
+    }
+
+    item "Rook Quill" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 10860
+    }
+
+    item "Tawny Down" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 11156
+    }
+
+    item "Stair Goat Hair" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 11452
+    }
+
+    item "Crow Pinion" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 11748
+    }
+
+    item "Stag Rack Tine" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 13445
+    }
+
+    item "Hound Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 13938
+    }
+
+    item "Herd Wolf Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 14431
+    }
+
+    item "Bracken Tusk" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 14924
+    }
+
+    item "Hollow Heartwood" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 15417
+    }
+
+    item "Tawny Talon" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 15910
+    }
+
+    item "Goat Horn Boss" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 16403
+    }
+
+    item "Old Hart's Brow Tine" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 56850
+    }
+
+    item "Hollin's Cut Pole" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 106070
+    }
+
+    item "Kennel Hound's Collar Iron" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tawny Owl's Quill" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Park Stag's Thrashed Rack" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Knuckle Oak's Knuckle" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hollow Pollard's Lip Wood" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Gate Pike's Grid-Tooth" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Stew Mother's Gold Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Yew Stinting Stave" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pegged Cull Tally" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Reader's Mark" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Oakgall Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 21214
+        sell-price 7071
+    }
+    remedy "Oakgall Draught" {
+        kind "quick-draught"
+        heals 1455
+    }
+
+    item "Bell Table Hind" {
+        rarity "common"
+        kind "food"
+        buy-price 9620
+        sell-price 2405
+    }
+    dish "Bell Table Hind" {
+        savour "red-meat"
+        price 9620
+    }
+
+    item "Wallless Ham" {
+        rarity "common"
+        kind "food"
+        buy-price 9400
+        sell-price 2350
+    }
+    dish "Wallless Ham" {
+        savour "red-meat"
+        price 9400
+    }
+
+    item "Sloe Cordial" {
+        rarity "common"
+        kind "drink"
+        buy-price 1780
+        sell-price 445
+    }
+    drink "Sloe Cordial" {
+        kind "wine"
+        strength 240
+    }
+
+    item "Acorn Roast" {
+        rarity "common"
+        kind "drink"
+        buy-price 990
+        sell-price 247
+    }
+    drink "Acorn Roast" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "oakgall-draught" ability="drink-draught" mirrors-item="Oakgall Draught"
+}

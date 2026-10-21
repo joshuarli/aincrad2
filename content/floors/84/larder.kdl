@@ -1,0 +1,166 @@
+pack "world"
+
+item "Haulout Seal Oil" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 760
+    sell-price 190
+}
+
+ingredient "Haulout Seal Oil" {
+    group "spice"
+    from how="shop" id="fog-netline-grocer"
+}
+
+item "Tank Dough Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5800
+    sell-price 1450
+}
+
+ingredient "Tank Dough Bait" {
+    group "bait"
+    from how="shop" id="fog-netline-general"
+}
+
+item "Trough Film Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5800
+    sell-price 1450
+}
+
+ingredient "Trough Film Bait" {
+    group "bait"
+    from how="shop" id="fog-netline-general"
+}
+
+item "Grey Leaf Porridge" {
+    rarity "common"
+    kind "food"
+    buy-price 62000
+    sell-price 15500
+}
+
+dish "Grey Leaf Porridge" {
+    savour "greens"
+    price 62000
+}
+
+item "Dune-Stone Flatbread" {
+    rarity "common"
+    kind "food"
+    buy-price 63500
+    sell-price 15875
+}
+
+dish "Dune-Stone Flatbread" {
+    savour "grain"
+    price 63500
+}
+
+item "Spitted Fog Lark" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 201000
+    sell-price 50250
+}
+
+dish "Spitted Fog Lark" {
+    savour "red-meat"
+    price 201000
+}
+
+item "Seal-Oil Fried Minnows" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 196500
+    sell-price 49125
+}
+
+dish "Seal-Oil Fried Minnows" {
+    savour "fish"
+    price 196500
+}
+
+recipe "hare-stewed-with-gravel-leaf" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Hare Stewed with Gravel Leaf" qty=1
+    difficulty 470
+    minutes 90
+    ingredient "Field Hare" 2
+    ingredient "Gravel Leaf" 2
+    ingredient "Salt" 1
+    step "soak"
+    servings 3
+    in-book "The Board in Cups"
+}
+
+recipe "grey-leaf-porridge" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Grey Leaf Porridge" qty=1
+    difficulty 462
+    minutes 60
+    ingredient "Flour" 2
+    ingredient "Gravel Leaf" 2
+    ingredient "Salt" 1
+    step "soak"
+    servings 4
+    in-book "The Board in Cups"
+}
+
+recipe "dune-stone-flatbread" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Dune-Stone Flatbread" qty=1
+    difficulty 466
+    minutes 40
+    ingredient "Flour" 3
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Board in Cups"
+}
+
+recipe "spitted-fog-lark" {
+    craft "cooking"
+    station "campfire"
+    tier "uncommon"
+    makes "Spitted Fog Lark" qty=1
+    difficulty 655
+    minutes 100
+    ingredient "Game Bird" 2
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Board in Cups"
+}
+
+recipe "seal-oil-fried-minnows" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Seal-Oil Fried Minnows" qty=1
+    difficulty 650
+    minutes 70
+    ingredient "Tank Minnow" 3
+    ingredient "Haulout Seal Oil" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Board in Cups"
+}
+
+recipe "hatch-shed-tea" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Hatch Shed Tea" qty=1
+    difficulty 440
+    minutes 20
+    ingredient "Line Blossom" 2
+    in-book "Tea at the Hatch"
+}

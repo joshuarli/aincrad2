@@ -1,0 +1,720 @@
+{
+  "part": "floor-51-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "cast-house",
+      "name": "The Cast House",
+      "floor": 51,
+      "labyrinth": "cast-house",
+      "order": 1,
+      "level_min": 59,
+      "level_max": 60,
+      "stair_difficulty": 540,
+      "barred_by": "heap-mother",
+      "describe": "The foot of the Cold Stack, a hall of sand floor ruled into channels, one long channel down the middle and short troughs either side where the iron once ran from the tap and filled them. In two of the three arches off the yard the sand along the long channel is soft and pale, raked smooth; in the third it is fused to a black glaze.",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "tether-hound",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "prill-picker",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "clinker-kobold",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "slag-wool-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "the-cast-house-swivel-box"
+      ],
+      "holds": "The way on is the hall where the sand along the long channel is fused to a black glaze; the soft pale sand has been raked by kobolds and leads to a wall."
+    },
+    {
+      "card": "level",
+      "id": "the-bosh",
+      "name": "The Bosh",
+      "floor": 51,
+      "labyrinth": "cast-house",
+      "order": 2,
+      "level_min": 59,
+      "level_max": 60,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "The belly of the stack, a tapering shaft ringed with galleries and with the eyes of the tuyeres, the nozzles the blast went in at, set round the wall at the height of a man. All but one are clayed shut; red dust lies in the galleries, and ochre has run down the brick in long stains.",
+      "ground": [
+        "dark",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "bellows-kobold",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "slag-wool-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "prill-picker",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "clinker-kobold",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "the-bosh-splint-box"
+      ],
+      "holds": "The way on is the one eye that is not clayed shut: a flame held to the ring leans into it, for the stack still draws like a chimney."
+    },
+    {
+      "card": "level",
+      "id": "the-charging-floor",
+      "name": "The Charging Floor",
+      "floor": 51,
+      "labyrinth": "cast-house",
+      "order": 3,
+      "level_min": 59,
+      "level_max": 60,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "The open top of the stack, planked and rutted, where ore, charcoal and lime were barrowed in. Three lanes of ruts cross the planking toward the throat; in the top flights the treads are slabs banded grey and red, and the dust rubs off on the hand as red as brick.",
+      "ground": [
+        "heights",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "clinker-kobold",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 40
+        },
+        {
+          "monster": "bellows-kobold",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "prill-picker",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the lane with paired ruts, worn by a barrow's two wheels; a kobold's handcart leaves one rut, and a single rut leads nowhere."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-feed-shingle",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The shingle is flat stones that shift and chink, with the wind along the whole rim and no cover on it but the bank of the pond; whatever comes down the old tip sees the party from a long way off."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-long-gill",
+      "ground": [
+        "narrow",
+        "wooded"
+      ],
+      "note": "The gill is a steep cleft with a bay across it, the banks close on both hands and the heaps standing at the back; a party in the bottom has a bank on each side and the clinker above."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-mine-round",
+      "ground": [
+        "wooded",
+        "narrow"
+      ],
+      "note": "The hollow ways are lanes the carts have worn between banks as high as a man, and the stools between them are low stumps with bracken over; the lane is the only level ground and there is nowhere to step out of it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-gill-round",
+      "ground": [
+        "wooded",
+        "dark"
+      ],
+      "note": "The thicket nobody can see through, poles as thick as an arm under a low green roof, with the standard oaks standing up out of it and their lowest boughs overhead."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-cold-tip",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "A hill of fused glass with a black bare flank and a wooded old one, plates of clinker that ring and shift underfoot; whoever stands at the foot is under the heap and whoever stands at the head is above it."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 51,
+      "of": [
+        {
+          "creature": "slag-limpet",
+          "kinds": [
+            "valved"
+          ]
+        },
+        {
+          "creature": "clinker-roller",
+          "kinds": [
+            "valved"
+          ]
+        },
+        {
+          "creature": "prill-picker",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "clinker-kobold",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "bellows-kobold",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "clamp-boar",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "coppice-boar",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "warm-heap-hound",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "tether-hound",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "slag-wool-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "standard-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "heap-mother",
+          "kinds": [
+            "valved"
+          ]
+        },
+        {
+          "creature": "the-tapper",
+          "kinds": [
+            "humanoid"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "waste-wool-lint-dressing",
+      "name": "Waste-Wool Lint Dressing",
+      "floor": 51,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Lint teased from waste wool, boiled in clay water and pressed flat with charcoal dust between two boards, bound over a cut by the nailers when a head slips on the anvil. It closes a cut and stops its bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 26700,
+      "sold_by": [
+        "hammerpond-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 440,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 8
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "eel-liquor-broth",
+      "name": "Eel Liquor Broth",
+      "floor": 51,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "The liquor of a pot of eel and sorrel strained off the bones and simmered down with a little salt, drunk hot from an iron cup by a hammerman who has been caught by a flying scale. It mends a body slowly after a mauling or a burn, and leaves poison and open cuts to other remedies.",
+      "heals": 3750,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 30600,
+      "sold_by": [
+        "hammerpond-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 460,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fish",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "charcoal-slurry-antidote",
+      "name": "Charcoal Slurry Antidote",
+      "floor": 51,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Charcoal ground fine from a cooling clamp and stirred into cold gill water with a clove of crushed garlic, swallowed by anyone who has taken the wrong leaf or fungus. It draws a poison out of the blood, and no wound is helped by it.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 45100,
+      "sold_by": [
+        "hammerpond-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 480,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 3
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "cinder-wash-tonic",
+      "name": "Cinder Wash Tonic",
+      "floor": 51,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Sour sloe juice and sorrel steeped in cold water, strained through waste wool and used to wash the eyes of a hand who has stood in a cloud of cinder. It clears the eyes and steadies the feet for the length of a long shift.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "smoke-blind",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 38100,
+      "sold_by": [
+        "hammerpond-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "withy-throw-net",
+      "name": "Withy Throw Net",
+      "floor": 51,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "Coppice withies plaited into a mesh with tarred twine and weighted at the edge with clinker cobbles, the deer fence of a young round reduced to a throw. Flung over a boar or a hound it wraps the legs and holds them fast.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 31500,
+      "sold_by": [
+        "hammerpond-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          },
+          {
+            "stock": "wood",
+            "amount": 3
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "clinker-fire-flask",
+      "name": "Clinker Fire Flask",
+      "floor": 51,
+      "rarity": "common",
+      "kind": "fire-flask",
+      "describe": "A flask of baked clay packed with charcoal dust and crushed live clinker and stopped with a plug of turf, of the kind a burner carries to start a clamp. Thrown, it bursts and sets what it lands on burning.",
+      "puts": "burning",
+      "lasts_ticks": 120,
+      "price": 28900,
+      "sold_by": [
+        "hammerpond-apothecary"
+      ],
+      "making": {
+        "craft": "smithing",
+        "station": "forge",
+        "difficulty": 440,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "metal",
+            "amount": 4
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "hammerpond-flue-bench-room",
+      "name": "Flue Bench Room",
+      "floor": 51,
+      "zone": "hammerpond",
+      "rung": "let-room",
+      "rent_weekly": 80000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A shelf room in the wall of the Blowing House over the flue, with a mattress of waste wool and a hook for the coat, warm all year, rented by the week to a guest who has stopped being one.",
+      "drawback": "The bellows' long breath comes through the party wall and puts the lodger to sleep at the same hours as the house."
+    },
+    {
+      "card": "dwelling",
+      "id": "hammerpond-tile-hung-back-room",
+      "name": "Tile-Hung Back Room",
+      "floor": 51,
+      "zone": "hammerpond",
+      "rung": "let-room",
+      "rent_weekly": 95000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A back room in a timber house on the Forge Road, hung outside with red clay tiles against the damp and looking, as every founder's house looks, away from the pond.",
+      "drawback": "The house keeps its pond-side shutters closed, and the lodger who opens them is told that nobody looks at the water who does not work it."
+    },
+    {
+      "card": "dwelling",
+      "id": "hammerpond-casting-house-loft",
+      "name": "Casting House Loft",
+      "floor": 51,
+      "zone": "hammerpond",
+      "rung": "let-room",
+      "rent_weekly": 130000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A loft at the foot of the Old Furnace with a window on the casting house, from which the glow of the evening tap can be watched coming up under the roof of the floor.",
+      "drawback": "The tap is at dusk, and the lodger who is not at the window by then sees only a red wall."
+    },
+    {
+      "card": "dwelling",
+      "id": "hammerpond-slitting-mill-room",
+      "name": "Slitting Mill Room",
+      "floor": 51,
+      "zone": "hammerpond",
+      "rung": "let-room",
+      "rent_weekly": 160000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room above the slitting mill by the Forge Pond, with a bench worn by the bar iron that is cut into nail rods below and the shriek of the rollers coming through the boards.",
+      "drawback": "The mill runs from the first cast to the last, and the bench shakes the whole time."
+    },
+    {
+      "card": "dwelling",
+      "id": "hammerpond-founders-clerks-house",
+      "name": "Founder's Clerk's House",
+      "floor": 51,
+      "zone": "hammerpond",
+      "rung": "lease",
+      "rent_weekly": 480000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house on the bay held by the clerk of a founder, with a kitchen under a charcoal hood, a cellar dug in the puddled clay for the grain and the small beer, and a bench where the tally of the carts is kept.",
+      "drawback": "The carts come in at all hours with their bar iron, and the house is woken by each of them."
+    },
+    {
+      "card": "dwelling",
+      "id": "hammerpond-nail-shop-house",
+      "name": "Nail Shop House",
+      "floor": 51,
+      "zone": "hammerpond",
+      "rung": "lease",
+      "rent_weekly": 520000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of a nailer, with a shopfront on the Forge Road where nails are sold by the hundred, a rack under the beams for eel smoked over hornbeam chips, and a larder cut into the clay behind.",
+      "drawback": "The nailers' boys gather at the shopfront for the sweepings, and the hatch is never left open."
+    },
+    {
+      "card": "dwelling",
+      "id": "burners-green-turf-corner-room",
+      "name": "Turf Corner Room",
+      "floor": 51,
+      "zone": "burners-green",
+      "rung": "let-room",
+      "rent_weekly": 78000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A corner of a timber cottage on the Green with a tile-hung gable, a pallet on the boards and the smell of the black earth, rented to a guest who has come to watch the vents.",
+      "drawback": "The cottage is the last on the Green to go dark in clamp week, and the lodger sleeps behind a burner's boots."
+    },
+    {
+      "card": "dwelling",
+      "id": "burners-green-measure-yard-room",
+      "name": "Measure Yard Room",
+      "floor": 51,
+      "zone": "burners-green",
+      "rung": "let-room",
+      "rent_weekly": 92000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room off the yard of the Measure, the hopper of ash planks hooped with iron, with the tally sticks of the year hung on pegs along the wall.",
+      "drawback": "The hopper is struck with a hoop at every tally, and the lodger learns the hours of the burners by the strokes."
+    },
+    {
+      "card": "dwelling",
+      "id": "burners-green-bark-roofed-barn-loft",
+      "name": "Bark-Roofed Barn Loft",
+      "floor": 51,
+      "zone": "burners-green",
+      "rung": "let-room",
+      "rent_weekly": 125000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A loft in a barn roofed with bark at the edge of the Green, with a window on the rides and the nearest pitstead, the charcoal sacked on the floor below.",
+      "drawback": "The barn is filled in the weeks after a burning, and the loft is black with the dust of it."
+    },
+    {
+      "card": "dwelling",
+      "id": "burners-green-tally-cutters-room",
+      "name": "Tally Cutter's Room",
+      "floor": 51,
+      "zone": "burners-green",
+      "rung": "let-room",
+      "rent_weekly": 155000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room at the end of a row of cottages with a bench for cutting tally sticks, notched for the sacks of every burner, and a shelf of the splints that are nailed above doors.",
+      "drawback": "The burners come in to settle their tallies at any hour, and the bench is a table for them."
+    },
+    {
+      "card": "dwelling",
+      "id": "burners-green-pitstead-reeves-house",
+      "name": "Pitstead Reeve's House",
+      "floor": 51,
+      "zone": "burners-green",
+      "rung": "lease",
+      "rent_weekly": 470000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house at the ford where the rides of all the rounds meet the Cold Gill, held by a household of the reeve's, with a kitchen over charcoal, a cellar dug in the black earth for the grain and a bench in the yard where the rides are marked on boards.",
+      "drawback": "The ford is crossed at all hours by the carts of the rounds, and the house hears every one."
+    },
+    {
+      "card": "dwelling",
+      "id": "burners-green-grain-cottage",
+      "name": "Grain Cottage",
+      "floor": 51,
+      "zone": "burners-green",
+      "rung": "lease",
+      "rent_weekly": 515000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A low cottage of the Green with a larder cut deep for the year's grain, which is bought with the tally and carried up from the town, and a rack in the roof for dried honeycap.",
+      "drawback": "The grain is sacked at the end of every week, and the cottage smells of the mice."
+    }
+  ]
+}

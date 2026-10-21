@@ -1,0 +1,20 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 94 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "potting-shed-general" {
+    stock "Woodward's Apron" price=2100000
+    stock "Woodward's Gaiters" price=2045039
+    stock "Woodward's Hat" price=2400000
+    stock "Seed-Sieve Shield" price=2500000
+}
+
+shelf "potting-shed-smith" {
+    stock "Pole Pruner" price=620976
+    stock "Billhook" price=645000
+    stock "Grafting Knife" price=640000
+    stock "Ash Stake Mallet" price=630000
+    stock "Mattock" price=690000
+}
+

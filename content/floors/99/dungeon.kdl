@@ -1,0 +1,40 @@
+pack "world"
+trap "slick-shaded-lead" {
+    location "The Shaded Bay"
+    kind "snare"
+    difficulty 720
+    describe "A sheet of lead bloom in the shade, white to a coin's thickness and soft underfoot. A boot pushes the bloom into the wet roll and slides across the bay, with nothing to take hold of before the edge."
+}
+trap "ridge-gust-turn" {
+    location "The Ridge"
+    kind "pit"
+    difficulty 760
+    describe "A gap in the old lead roll on the Ridge, hidden under a feather drift. The sheet flexes under a step; a gust catches a person who turns and drives them toward the lip."
+}
+trap "cadge-spring-bell" {
+    location "The Cadge Room"
+    kind "alarm"
+    difficulty 800
+    describe "A servant's bell on a spring above the wrong flight. A hand that brushes the cord sends four bright strokes down the empty Mews."
+}
+trap "lead-stair-hatch" {
+    location "The Leads Stair"
+    kind "snare"
+    difficulty 850
+    describe "A hatch on the narrow stair, shut flat with the dark polished stone. It opens away from the hand and catches a climber's weight if pushed from the wrong side."
+}
+
+chest "weather-wall-feather-box" {
+    location "The Weather Wall"
+    describe "An oak feather box rests on a shelf cut into the wall's lee. Each moult leaves it full of flight feathers sorted by bird and wing."
+    searching-min 990
+    item "Roof Pheasant Feather" 2
+    col 133128
+}
+chest "cadge-room-bell-chest" {
+    location "The Cadge Room"
+    describe "A leather cadge case lies under the flight whose spring bell gives four bright strokes. It holds brass bells and a new length of jess."
+    searching-min 1040
+    key "Lure Falcon's Leg-Bell"
+    col 146929
+}

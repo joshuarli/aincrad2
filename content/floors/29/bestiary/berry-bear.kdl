@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Berry Bear. A fat sleek bear that lies in the cane of a cloudberry flat in the late weeks of summer with its back below the berries. It rises at the first hand that reaches for them, and it does not follow once the picker is off the flat.
+
+world {
+    monster "Berry Bear" {
+        level 33
+        col-min 45600
+        col-max 47600
+        drop "Berry Bear Pelt" chance=600 quantity=1
+        drop "Muskeg Bear Claw" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "berry-bear-cane-shivering-against-the-wind"
+    cue "berry-bear-purple-paws-parting-the-cane"
+    cue "berry-bear-back-rising-over-the-berries"
+    cue "berry-bear-head-swinging-low-in-the-cane"
+
+    // It stands up out of the cane under the hand that reached and brings both paws down through the berries.
+    ability "berry-bear-cane-rise" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=1 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="berry-bear-cane-shivering-against-the-wind" specificity=1
+        telegraph at=16 cue="berry-bear-purple-paws-parting-the-cane" specificity=2
+        telegraph at=24 cue="berry-bear-back-rising-over-the-berries" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A clout from a paw purple to the wrist, swung up from the ground with the juice flying.
+    ability "berry-bear-stained-clout" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="berry-bear-head-swinging-low-in-the-cane" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "berry-bear-paws" slot="jaws" natural=#true {
+        weapon family="berry-bear-paws" power=6 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "berry-bear-cane-rise"
+        grants "berry-bear-stained-clout"
+    }
+
+    equipment "berry-bear-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+
+    // It is not seen until the cane moves, and what it guards is the berries and the ground they stand on: a party that is off the flat is let go. The cane moving against the wind is the only warning, and a hand reaching in is what it waits for.
+    species "berry-bear" body="quadruped" doctrine="lurk" bulk=2800 tags="beast quadruped ambusher" mirrors-monster="Berry Bear" {
+        attribute "might" 18
+        attribute "agility" 7
+        attribute "endurance" 17
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "berry-bear-paws"
+        natural "berry-bear-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "berry-bear-cane-shivering-against-the-wind" "the cane shivering against the wind"
+    term "cue" "berry-bear-purple-paws-parting-the-cane" "purple-stained paws parting the cane"
+    term "cue" "berry-bear-back-rising-over-the-berries" "the broad back rising over the berries"
+    term "cue" "berry-bear-head-swinging-low-in-the-cane" "the head swinging low in the cane"
+    term "ability" "berry-bear-cane-rise" "cane rise"
+    term "ability" "berry-bear-stained-clout" "stained clout"
+    term "equipment" "berry-bear-paws" "paws"
+    term "species" "berry-bear" "berry bear" plural="berry bears"
+}

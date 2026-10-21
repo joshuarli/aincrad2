@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Rootcutter Crab. A freshwater crab the width of a shield, with claws like pruning shears, that lives on the underside of every reed floor on the lake and eats the old straw from beneath. It cuts up through the floor to what walks on it.
+
+world {
+    monster "Rootcutter Crab" {
+        level 27
+        col-min 34900
+        col-max 36300
+        drop "Crab Carapace" chance=600 quantity=1
+        drop "Shear Claw" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "rootcutter-crab-floor-sagging-a-finger"
+    cue "rootcutter-crab-reed-ends-lifting"
+    cue "rootcutter-crab-claws-through-the-floor"
+    cue "rootcutter-crab-one-claw-each-side"
+
+    // It cuts up through the floor between two fighters with a sound of shears in straw and takes the nearer by the leg.
+    ability "rootcutter-crab-floor-breach" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=64
+            }
+        }
+        telegraph at=0 cue="rootcutter-crab-floor-sagging-a-finger" specificity=1
+        telegraph at=12 cue="rootcutter-crab-reed-ends-lifting" specificity=2
+        telegraph at=22 cue="rootcutter-crab-claws-through-the-floor" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // Both claws come up through the floor between two fighters and shut, one on each.
+    ability "rootcutter-crab-twin-shear" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=3 channel="slash" {
+            on-hit {
+                effect "drain" gauge="poise" amount=100
+            }
+        }
+        telegraph at=0 cue="rootcutter-crab-floor-sagging-a-finger" specificity=1
+        telegraph at=12 cue="rootcutter-crab-one-claw-each-side" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "rootcutter-crab-pruning-claws" slot="jaws" natural=#true {
+        weapon family="crab-pincer" power=5 channel="slash" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "rootcutter-crab-floor-breach"
+        grants "rootcutter-crab-twin-shear"
+    }
+
+    equipment "rootcutter-crab-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+
+    // A patch of floor that sags a finger and springs back is a crab below it, so move off the patch before the reed ends lift.
+    species "rootcutter-crab" body="turtle" doctrine="lurk" bulk=1200 tags="turtle ambusher" mirrors-monster="Rootcutter Crab" {
+        attribute "might" 14
+        attribute "agility" 11
+        attribute "endurance" 15
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rootcutter-crab-pruning-claws"
+        natural "rootcutter-crab-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "rootcutter-crab-floor-sagging-a-finger" "the floor sagging a finger's depth and springing back"
+    term "cue" "rootcutter-crab-reed-ends-lifting" "the cut ends of the reed lifting in a ring"
+    term "cue" "rootcutter-crab-claws-through-the-floor" "two claws coming up through the floor"
+    term "cue" "rootcutter-crab-one-claw-each-side" "a claw rising on either side of the lane"
+    term "ability" "rootcutter-crab-floor-breach" "floor breach"
+    term "ability" "rootcutter-crab-twin-shear" "twin shear"
+    term "equipment" "rootcutter-crab-pruning-claws" "pruning claws"
+    term "species" "rootcutter-crab" "rootcutter crab" plural="rootcutter crabs"
+}

@@ -1,0 +1,399 @@
+{
+  "part": "floor-75-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-white-rim",
+      "name": "The White Rim",
+      "floor": 75,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 88,
+      "level_max": 88,
+      "description": "The ring of bare limestone round the edge of the plateau, bright and windy, split by cracks a hand wide and a forearm deep, with grey esparto in rings that never touch and juniper crooked in the clefts. On the north it is the Fall Rim, wet with spray and green with moss, where the Rim Trough runs forty paces to the Swallow and the torn pitchers lie along the wall in the wet weeks.",
+      "connects": [
+        {
+          "to": "barkam",
+          "minutes": 40
+        },
+        {
+          "to": "the-outer-wall",
+          "minutes": 60
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "pit-hound",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 55
+        },
+        {
+          "monster": "sand-scorpion",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-outer-wall",
+      "name": "The Outer Wall",
+      "floor": 75,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 88,
+      "level_max": 89,
+      "description": "The drum of the arena seen from outside: three storeys of white arches, figs rooted in the joints of the wall and pigeons in the holes of the upper arches, and at the south foot the Great Gate, a tall arch with a long vaulted passage behind it and nine niches along its walls, each with a carved fighter in it, a stone sword at its side and a stone shield on its arm.",
+      "connects": [
+        {
+          "to": "collinia",
+          "minutes": 20
+        },
+        {
+          "to": "the-white-rim",
+          "minutes": 60
+        },
+        {
+          "to": "the-sand",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "niche-champion",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "sand-scorpion",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "pit-hound",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-sand",
+      "name": "The Sand",
+      "floor": 75,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 88,
+      "level_max": 89,
+      "description": "The oval inside the Ledger Wall, laid with a hand's depth of yellow-white grit over the vault of the cell ring and raked into rings from the wall inward to the seven well lids. The Margin runs under the lowest tier two strides wide, where the rake never reaches; the Marshal's Podium stands at the north head with the Beast Gate under it, and the cistern steps go down at the rim.",
+      "connects": [
+        {
+          "to": "the-outer-wall",
+          "minutes": 30
+        },
+        {
+          "to": "cistern-steps",
+          "minutes": 15
+        },
+        {
+          "to": "cell-ring",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "arena-lion",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        },
+        {
+          "monster": "sand-raker",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "sand-scorpion",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "pit-hound",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "cistern-steps",
+      "name": "The Cistern Steps",
+      "floor": 75,
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 88,
+      "level_max": 88,
+      "description": "The first cistern, cut in steps at the rim of the sand and lidded over its green still water, with the stair going down to it black with wet and a seep running from it to the Margin. The walls are white scale to the height of a hand, and the sound of the wind in the tiers stops at the top step.",
+      "connects": [
+        {
+          "to": "the-sand",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "water-bearer",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 45
+        },
+        {
+          "monster": "husk-centipede",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "pit-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "hypogeum-crown",
+      "name": "Hypogeum Crown",
+      "floor": 75,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 89,
+      "level_max": 89,
+      "description": "A domed chamber cut into the roof stone above the north wall, where the roof weeps through a ring of cracks into a round pool in the floor and the drifts of cast skins lie against the walls to the height of a man. Past the dome the stair climbs on, through the roof stone, beside the drip.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "blunted-games-sword",
+      "name": "Blunted Games-Sword",
+      "type": "sword",
+      "floor": 75,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 2,
+      "penetration": 100,
+      "durability": 352,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 252000,
+      "sell_price": 84000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "collinia-smith"
+        }
+      ],
+      "flavor": "The sword of the seven sets in the Armoury, ground flat along the edge and capped in lead at the point so that it can be fought to three touches and counted back at night, with a juniper grip worn dark by the champions' palms."
+    },
+    {
+      "card": "weapon",
+      "id": "quarry-pick",
+      "name": "Quarry Pick",
+      "type": "war-pick",
+      "floor": 75,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 260,
+      "durability": 364,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 258000,
+      "sell_price": 86000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "collinia-smith"
+        }
+      ],
+      "flavor": "The quarrymen's pick of black-sand steel on a juniper haft, with a single point drawn out long and a flat poll for driving the wedges, that goes into limestone as it goes into anything else and comes out again."
+    },
+    {
+      "card": "weapon",
+      "id": "pit-fork",
+      "name": "Pit Fork",
+      "type": "spear",
+      "floor": 75,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 140,
+      "durability": 358,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 264000,
+      "sell_price": 88000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "collinia-smith"
+        }
+      ],
+      "flavor": "A long juniper pole with a forked iron head, the length of two men, made to hold a hound off the body by the neck and the chest at once, and shod at the butt with a lead cap against the stone of the kennel floor."
+    },
+    {
+      "card": "weapon",
+      "id": "kennel-sling",
+      "name": "Kennel Sling",
+      "type": "sling",
+      "floor": 75,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 3,
+      "penetration": 70,
+      "durability": 346,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 270000,
+      "sell_price": 90000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "collinia-smith"
+        }
+      ],
+      "flavor": "A sling plaited of esparto cord with a pouch of sheepskin, of the kind the boys of the Brown Ward carry on the tiers to send a pebble down at a hound, whose cord is whitened with lime against the damp of the cisterns."
+    },
+    {
+      "card": "weapon",
+      "id": "wedge-drivers-maul",
+      "name": "Wedge-Driver's Maul",
+      "type": "maul",
+      "floor": 75,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -1,
+      "penetration": 160,
+      "durability": 372,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 276000,
+      "sell_price": 92000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "collinia-smith"
+        }
+      ],
+      "flavor": "The short-hafted maul of the quarry that drives the iron wedges along a line of drilled holes until the stone parts, a head of black-sand steel on a juniper haft bound at the neck with wet esparto that dries and holds."
+    },
+    {
+      "card": "weapon",
+      "id": "reapers-cast-scythe",
+      "name": "Reaper's Cast Scythe",
+      "type": "billhook",
+      "floor": 75,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 280,
+      "durability": 380,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 520000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-skull-reaper"
+        }
+      ],
+      "flavor": "A pale hooked blade, which is a scythe-leg shed by the Skull Reaper with an old skin and lashed to a juniper pole, so light for its length that it seems hollow and so hard that it will not take a nick."
+    },
+    {
+      "card": "armor",
+      "id": "sheepskin-faced-sleeves",
+      "name": "Sheepskin-Faced Sleeves",
+      "floor": 75,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 849000,
+      "sell_price": 283000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "collinia-armorer"
+        }
+      ],
+      "flavor": "Sleeves of quilted esparto with the skin of the cliff sheep, tanned in fig bark, sewn over the outer arm and laced at the wrist with esparto cord, stiff and grey, worn by the champions of the wards under their blunted arms."
+    },
+    {
+      "card": "armor",
+      "id": "esparto-quilted-gaiters",
+      "name": "Esparto-Quilted Gaiters",
+      "floor": 75,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 903000,
+      "sell_price": 301000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "collinia-armorer"
+        }
+      ],
+      "flavor": "Gaiters of esparto quilted in rows over hare skin and strapped under the knee, grey as the pavement they are worn on and thick enough to take the edge of a crack in the stone as a boot goes in."
+    }
+  ]
+}

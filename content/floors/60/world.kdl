@@ -1,0 +1,193 @@
+pack "world"
+
+// Imported from content cards.
+
+// The lower stair of the Sinter Hill below the town, shallow pools no deeper than a hand, each held by a smooth white lip and each cooler than the one above, the film of water running over every lip in a sheet. The edges of the pools are yellow, orange, green and brown by the heat, and a stone on a terrace that is warm and wet and was somewhere else yesterday is not a stone.
+location "The Sinter Terraces" {
+    kind "field"
+    safe #false
+    level-min 70
+    level-max 71
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Sinter Terraces"
+}
+
+// The highest bath anyone has walled, a round pool in the last lip of the hill with its far side open to the sky and the cloud at the feet of whoever sits on the top step. Above it the water breaks from the ground too hot to bear, white-crusted at the edge, and the steam of it stands over the lip.
+location "The Rim Basin" {
+    kind "field"
+    safe #false
+    level-min 70
+    level-max 71
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Rim Basin"
+}
+
+// The outer belt the heat does not reach, short turf and stands of rim pine with snow lying from the first frost to the thaw, where the Ways run out as far as the roe. The elk graze the ring grass in summer, and the cones of the pines lie split on the turf where the grouse have worked them.
+location "The Cold Ring" {
+    kind "field"
+    safe #false
+    level-min 70
+    level-max 71
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Cold Ring"
+}
+
+// The used water of the Sinter Hill running on across the core in warm channels between green banks of coarse sedge that stays green under snow. The elk winter here, the newts sit at the edge of every run, and a hand put into the water to feel its heat is a hand put into the run of an adder.
+location "The Green Runs" {
+    kind "field"
+    safe #false
+    level-min 70
+    level-max 71
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Green Runs"
+}
+
+// A basin of boiling mud a mile across in grey, pink and cream, bubbling in a hundred places and stinking of eggs, with a dry rim and a wet middle and the clay at its edge that the dyers cut to line their vats. The bull elk wallows here in autumn until he is the colour of the ground.
+location "The Pot Flat" {
+    kind "field"
+    safe #false
+    level-min 70
+    level-max 71
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Pot Flat"
+}
+
+// The round hall at the top of the Boiler Stair, white to the roof with the lime the steam lays on the walls, the throat of the geyser a well in the middle of the floor and the stair coiling round it and out through the roof. Lime blossom lies in drifts on the steps, and a basin of the clean warm drip stands in every wall niche.
+location "Throat Court" {
+    kind "boss"
+    safe #false
+    level-min 71
+    level-max 71
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-60-route-0" {
+    from "Bathers' Basin"
+    to "The Sinter Terraces"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-60-route-1" {
+    from "The Rim Basin"
+    to "The Sinter Terraces"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-60-route-2" {
+    from "The Cold Ring"
+    to "The Rim Basin"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-60-route-3" {
+    from "Bathers' Basin"
+    to "The Cold Ring"
+    minutes 60
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-60-route-4" {
+    from "Dyers' Steps"
+    to "The Green Runs"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-60-route-5" {
+    from "The Green Runs"
+    to "The Pot Flat"
+    minutes 60
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-60-labyrinth-door" {
+    from "The Green Runs"
+    to "The Lower Flue"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-60-route-6" {
+    from "Bathers' Basin"
+    to "The Pot Flat"
+    minutes 90
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Sinter Terraces" {
+    group "Steam Bear" count=1 weight=20
+    group "Basin Snapper" count=1 weight=25
+    group "Sinter Crab" count=1 weight=15
+    group "Sinter Crab" count=2 weight=10
+    group "Sinter Crab" count=3 weight=5
+    group "Spring Newt" count=1 weight=16
+    group "Spring Newt" count=2 weight=8
+}
+
+encounter-table "The Rim Basin" {
+    group "Steam Bear" count=1 weight=25
+    group "Pool Coil" count=1 weight=25
+    group "Sinter Crab" count=1 weight=12
+    group "Sinter Crab" count=2 weight=8
+    group "Sinter Crab" count=3 weight=4
+    group "Mat Frog" count=1 weight=16
+    group "Mat Frog" count=2 weight=8
+}
+
+encounter-table "The Cold Ring" {
+    group "Lean Bear" count=1 weight=30
+    group "Rut Bull" count=1 weight=30
+    group "Basin Hind" count=2 weight=20
+    group "Basin Hind" count=3 weight=13
+    group "Basin Hind" count=4 weight=6
+}
+
+encounter-table "The Green Runs" {
+    group "Lean Bear" count=1 weight=20
+    group "Basin Hind" count=2 weight=15
+    group "Basin Hind" count=3 weight=10
+    group "Basin Hind" count=4 weight=5
+    group "Steam Adder" count=1 weight=16
+    group "Steam Adder" count=2 weight=8
+    group "Spring Newt" count=1 weight=16
+    group "Spring Newt" count=2 weight=8
+}
+
+encounter-table "The Pot Flat" {
+    group "Rut Bull" count=1 weight=35
+    group "Basin Hind" count=2 weight=17
+    group "Basin Hind" count=3 weight=11
+    group "Basin Hind" count=4 weight=5
+    group "Mud Pot" count=1 weight=20
+    group "Mud Pot" count=2 weight=10
+}
+

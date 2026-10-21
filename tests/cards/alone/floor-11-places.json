@@ -1,0 +1,27 @@
+{
+  "part": "floor-11-places",
+  "cards": [
+    {
+      "card": "level", "id": "elk-king-labyrinth", "name": "Labyrinth of the Elk King", "floor": 11, "labyrinth": "elk-king-labyrinth", "order": 1, "level_min": 11, "level_max": 12,
+      "stair_difficulty": 500, "barred_by": "elk-warden", "describe": "A tower of stalls and ramps, built for things with hooves.",
+      "ground": ["narrow"], "encounters": [{ "monster": "trembling-elk", "count_min": 2, "count_max": 3, "weight": 100 }], "encounters_per_hour": 4, "chests": [],
+      "holds": "The stalls at the foot of the ramp, strewn with old bedding."
+    },
+    {
+      "card": "level", "id": "elk-king-stalls", "name": "Stalls of the Elk King", "floor": 11, "labyrinth": "elk-king-labyrinth", "order": 2, "level_min": 11, "level_max": 12,
+      "stair_difficulty": 540, "barred_by": null, "describe": "Rows of stone stalls with a trough worn through every floor.",
+      "ground": ["dark"], "encounters": [{ "monster": "trembling-elk", "count_min": 2, "count_max": 3, "weight": 100 }], "encounters_per_hour": 4, "chests": [],
+      "holds": "A hayloft nobody has pitched in years."
+    },
+    {
+      "card": "level", "id": "elk-king-ramps", "name": "Ramps of the Elk King", "floor": 11, "labyrinth": "elk-king-labyrinth", "order": 3, "level_min": 12, "level_max": 12,
+      "stair_difficulty": 580, "barred_by": null, "describe": "Ramps with no rail that wind up round the empty middle of the tower.",
+      "ground": ["narrow", "heights"], "encounters": [{ "monster": "trembling-elk", "count_min": 2, "count_max": 3, "weight": 100 }], "encounters_per_hour": 4, "chests": [],
+      "holds": "A landing wide enough to turn a rush on."
+    },
+    { "card": "zone-ground", "zone": "tallow-heath", "ground": ["open"], "note": "Nothing to put a back to." },
+    { "card": "creature-kinds", "floor": 11, "of": [
+      { "creature": "trembling-elk", "kinds": ["beast"] }, { "creature": "asterius-the-elk-king", "kinds": ["beast"] }, { "creature": "elk-warden", "kinds": ["beast"] }
+    ] }
+  ]
+}

@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Gaunt Strider. A running bird as tall as a man, with a head like a hatchet and a track that is one line of prints, two toes forward and one back. It hunts the Boom Bird by its booming and the Fern Runner by its flock, and nothing on the floor hunts it.
+
+world {
+    monster "Gaunt Strider" {
+        level 90
+        col-min 509000
+        col-max 517000
+        drop "Strider Foot-Leather" chance=560 quantity=1
+        drop "Strider Beak-Horn" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "gaunt-strider-head-level-above-the-ferns"
+    cue "gaunt-strider-run-up-along-one-line-of-prints"
+    cue "gaunt-strider-foot-lifted-high"
+
+    // The low bird runs at a fighter's legs and kicks through them at the full stretch of its stride, and he is on the ground.
+    ability "gaunt-strider-running-kick" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=30
+            }
+        }
+        telegraph at=0 cue="gaunt-strider-head-level-above-the-ferns" specificity=1
+        telegraph at=10 cue="gaunt-strider-run-up-along-one-line-of-prints" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The high bird lifts a foot over a fighter in front of it and brings it down on his chest.
+    ability "gaunt-strider-stamp" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=42
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "winded" ticks=80
+            }
+        }
+        telegraph at=0 cue="gaunt-strider-head-level-above-the-ferns" specificity=1
+        telegraph at=12 cue="gaunt-strider-foot-lifted-high" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "gaunt-strider-feet" slot="jaws" natural=#true {
+        weapon family="runner-feet" power=6 channel="blunt" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "gaunt-strider-running-kick"
+        grants "gaunt-strider-stamp"
+    }
+
+    equipment "gaunt-strider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // A head above the ferns, level and not bobbing, and a track that is one line of prints. The running kick takes a fighter off his feet; the stamp that follows winds him. A pair comes to a Boom Bird's call. A broken leg gives up a claw whole.
+    species "gaunt-strider" body="runner" doctrine="mob" bulk=900 tags="bird runner packhunter" mirrors-monster="Gaunt Strider" {
+        attribute "might" 17
+        attribute "agility" 16
+        attribute "endurance" 14
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "gaunt-strider-feet"
+        natural "gaunt-strider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "gaunt-strider-head-level-above-the-ferns" "the head level above the ferns"
+    term "cue" "gaunt-strider-run-up-along-one-line-of-prints" "the run up along one line of prints"
+    term "cue" "gaunt-strider-foot-lifted-high" "the foot lifted high"
+    term "ability" "gaunt-strider-running-kick" "running kick"
+    term "ability" "gaunt-strider-stamp" "stamp"
+    term "equipment" "gaunt-strider-feet" "feet"
+    term "species" "gaunt-strider" "gaunt strider" plural="gaunt striders"
+}

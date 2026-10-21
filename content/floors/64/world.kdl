@@ -1,0 +1,169 @@
+pack "world"
+
+// Imported from content cards.
+
+// A double row of limes with a ride of white gravel between, running straight from the gate of the Lodge to the Fountainier's Tower, lit on one wall and black on the other. At its head the Guard stands in a file on the lawn where the paths to the Walks leave the ride, and past it the ride is paved for the length of a long bowshot, flags set with the nozzles of the Jet Walk, and ends in the Gate Court, a round of white gravel walled in box with the Pleached Gate across the far side of it.
+location "The Great Avenue" {
+    kind "field"
+    safe #false
+    level-min 74
+    level-max 75
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Great Avenue"
+}
+
+// A rectangle of box scrolls the size of a threshing floor, grown to a thicket the height of a man but still readable from the terrace above, since the box kept to its beds while the paths between them closed. The Briar Rose stands in the middle of it, the rills cross the beds in stone channels, and the peacocks scream at whatever crosses.
+location "Knot-Gardener's Parterre" {
+    kind "field"
+    safe #false
+    level-min 74
+    level-max 75
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Knot-Gardener's Parterre"
+}
+
+// The paved court under the Upper Head, the greatest of the five, with flags of pale limestone black and slick where a jet has been and dry as paper where it has not. The Nymph stands in the basin at its middle, and the Dialist's Court, a round of paving cut with the hour lines of a dial and green with moss in the cuts, opens off its far side.
+location "Head Court" {
+    kind "field"
+    safe #false
+    level-min 74
+    level-max 75
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Head Court"
+}
+
+// Three terraces of marble figures between walls of yew, with the Walk of the Months along the foot of them, twelve gardeners at the twelve works of the year, each with one hand worn bright where children shake it. The terraces step up to the rim, and the last of them is the Belvedere, a gravel walk a cart wide along the lip with a long stone seat against the hedge and no rail where the Cascade's channel goes over.
+location "The Statuary" {
+    kind "field"
+    safe #false
+    level-min 74
+    level-max 75
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Statuary"
+}
+
+// Hedges twice a man's height with a strip of roof for a sky, closing round the Fountainier's Tower for a long bowshot in every direction, the oldest box stems as thick as an arm and pale as butter. The paths are two paces wide at the shaping and one by the next year, nobody has a plan of them, and the smell of box stands in the air as in a shut room.
+location "The Maze" {
+    kind "field"
+    safe #false
+    level-min 74
+    level-max 75
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Maze"
+}
+
+// The roof garden at the top of the Fountainier's Tower: the lead-lined reservoir, planted over, a lawn of moss laid on the lead between urns of box along the parapet gone to shaggy balls. A great yew stump stands in the middle of the tank and the Green Peacock grows from it, and the stair up to the floor above begins at the far end of the lawn.
+location "Roof Garden" {
+    kind "boss"
+    safe #false
+    level-min 75
+    level-max 75
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-64-route-0" {
+    from "The Great Avenue"
+    to "Under-Gardener's Lodge"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-64-route-1" {
+    from "Fountainier's Yard"
+    to "The Great Avenue"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-64-route-2" {
+    from "Knot-Gardener's Parterre"
+    to "The Great Avenue"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-64-route-3" {
+    from "The Great Avenue"
+    to "The Maze"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-64-labyrinth-door" {
+    from "The Great Avenue"
+    to "Valve Hall"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-64-route-4" {
+    from "Head Court"
+    to "Knot-Gardener's Parterre"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-64-route-5" {
+    from "Head Court"
+    to "The Statuary"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Great Avenue" {
+    group "Yew Guard" count=1 weight=30
+    group "Parterre Peacock" count=1 weight=26
+    group "Parterre Peacock" count=2 weight=13
+    group "Garden Shearman" count=1 weight=30
+}
+
+encounter-table "Knot-Gardener's Parterre" {
+    group "Briar Rose" count=1 weight=45
+    group "Parterre Peacock" count=1 weight=27
+    group "Parterre Peacock" count=2 weight=18
+    group "Parterre Peacock" count=3 weight=9
+}
+
+encounter-table "Head Court" {
+    group "Fountain Nymph" count=1 weight=50
+    group "Dial Keeper" count=1 weight=50
+}
+
+encounter-table "The Statuary" {
+    group "Statue Ivy" count=1 weight=35
+    group "Garden Shearman" count=1 weight=30
+    group "Parterre Peacock" count=1 weight=23
+    group "Parterre Peacock" count=2 weight=11
+}
+
+encounter-table "The Maze" {
+    group "Dead-End Weaver" count=1 weight=60
+    group "Parterre Peacock" count=1 weight=26
+    group "Parterre Peacock" count=2 weight=13
+}
+

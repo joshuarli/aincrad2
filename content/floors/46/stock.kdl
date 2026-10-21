@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 46 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "redwalk-apothecary" {
+    stock "Palm Frond Dressing" price=23500
+    stock "Heap Gourd Broth" price=24000
+    stock "Palm Fruit Antidote" price=35300
+    stock "Gritty Road Tonic" price=29900
+    stock "Elbowwood Smoke Jar" price=22600
+    stock "Frond Throw Net" price=24700
+}
+
+shelf "redwalk-armorer" {
+    stock "Dun Milkbark Bracers" price=205000
+    stock "Chitin Plate Gaiters" price=218500
+}
+
+shelf "redwalk-smith" {
+    stock "Iron-Shod Guide's Pole" price=59700
+    stock "Road Gate Stave" price=61900
+    stock "Short Road Spear" price=64400
+    stock "Peg-Driving Hammer" price=66900
+    stock "Peg Knife" price=69300
+    stock "Heap Digger's Pick" price=71800
+    stock "Elbowwood Hand-Axe" price=74600
+}
+

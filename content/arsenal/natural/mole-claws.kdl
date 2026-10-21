@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The mole claws, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Spade-shaped foreclaws, made for moving earth: they move a fighter's feet as easily.
+    family "mole-claws" {
+        ability "mound-claw"
+    }
+
+    // The great shovel foreclaws thrown up through the turf under the front rank.
+    ability "mound-claw" tags="melee basic edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=18
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="slash"
+    }
+}
+
+text {
+    term "family" "mole-claws" "mole claws"
+    term "ability" "mound-claw" "claw from the mound"
+    verbs "mole-claws" family="mole-claws" {
+        tier 0 "nicked" "grazed" "scored"
+        tier 1 "clawed" "dug into" "raked up"
+        tier 2 "clawed" "dug into" "raked up"
+        tier 3 "clawed" "dug into" "raked up"
+        finisher "cut down" "felled"
+    }
+}

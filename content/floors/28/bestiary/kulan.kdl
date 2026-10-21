@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Kulan. The wild ass of the plain, sand-coloured with a dark line down its back, that stands at a long distance with its ears forward and does nothing. It is the first animal the plain shows a stranger and the easiest to beat.
+
+world {
+    monster "Kulan" {
+        level 31
+        col-min 41664
+        col-max 43000
+        drop "Kulan Hide" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "kulan-ears-flat-rump-turning"
+    cue "kulan-hind-feet-drawing-up"
+    cue "kulan-head-flung-up"
+
+    // Both hind feet at once into whoever has come too close, hard enough to throw him back a pace.
+    ability "kulan-both-hind-feet-kick" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "staggered" ticks=40
+            }
+        }
+        telegraph at=0 cue="kulan-ears-flat-rump-turning" specificity=1
+        telegraph at=8 cue="kulan-hind-feet-drawing-up" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // A single kicked-out foot from an animal that has been cornered and has not decided to bolt yet.
+    ability "kulan-startled-kick" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=32
+            }
+        }
+        telegraph at=0 cue="kulan-ears-flat-rump-turning" specificity=1
+        telegraph at=6 cue="kulan-head-flung-up" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "kulan-hooves" slot="jaws" natural=#true {
+        weapon family="kulan-hooves" power=4 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "kulan-both-hind-feet-kick"
+        grants "kulan-startled-kick"
+    }
+
+    equipment "kulan-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // It is the first fight the plain offers and the easiest: take the kick on the shield and keep hitting, and it bolts when it is hurt.
+    species "kulan" body="quadruped" doctrine="bold" bulk=800 tags="beast quadruped fodder" mirrors-monster="Kulan" {
+        attribute "might" 13
+        attribute "agility" 14
+        attribute "endurance" 13
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "kulan-hooves"
+        natural "kulan-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "kulan-ears-flat-rump-turning" "the ears laid flat and the rump swinging round"
+    term "cue" "kulan-hind-feet-drawing-up" "both hind feet drawing up under the belly"
+    term "cue" "kulan-head-flung-up" "the head flung up and the eye showing white"
+    term "ability" "kulan-both-hind-feet-kick" "both-hind-feet kick"
+    term "ability" "kulan-startled-kick" "startled kick"
+    term "equipment" "kulan-hooves" "hooves"
+    term "species" "kulan" "kulan" plural="kulan"
+}

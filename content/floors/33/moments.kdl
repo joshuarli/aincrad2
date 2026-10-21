@@ -1,0 +1,339 @@
+pack "world"
+
+moment "Gold along the lip" {
+    title "Gold along the lip"
+    describe "The sun comes level along the rim and lights the spray as it leaves the fall, and the mist that climbs past the rail carries the light up with it. A person holding the worn stump stands wet through and gold at once, over a floor of cloud with nothing standing in it."
+    location "The Fern Lip"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 7
+    days 0 65535
+    notice 450
+    weather "clear"
+    keepsake "Torn lip frond"
+}
+
+item "Torn lip frond" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Fronds going over" {
+    title "Fronds going over"
+    describe "A gale tears fronds from the lip trees, whole and green and six feet long, and they go over the brink turning and ride the updraught a long way out before they sink into the white. Nobody at the rail has heard where they land."
+    location "The Fern Lip"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 17
+    days 14 65535
+    notice 450
+    weather "wind"
+}
+
+moment "Coins on the fronds" {
+    title "Coins on the fronds"
+    describe "At noon the light that gets down into the gully is the colour of the underside of a leaf, and it falls through the crowns in a few coins on the fronds of the opposite wall. Below the coins the fern goes on down into a dusk with no hour in it."
+    location "The Long Gully"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 28 65535
+    notice 450
+}
+
+moment "The smoke comes down" {
+    title "The smoke comes down"
+    describe "A brown cloud the size of a house comes down past the rim, slow and round, with a sound like a long breath, and sinks into the lip woods and drifts in along the gullies. Every leaf it touches is left with a brown dust that stains the fingers."
+    location "The Groves"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 17
+    days 42 65535
+    notice 450
+    weather "clear"
+    keepsake "Smoke-brown leaf"
+}
+
+item "Smoke-brown leaf" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The brushing stops" {
+    title "The brushing stops"
+    describe "For a few breaths the air in the stand goes dead still and the brushing of the crowns, which has gone on without a gap since anyone last listened, stops. The water below is the only sound, and a frond let fall is heard to land."
+    location "The Groves"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 0 23
+    days 0 65535
+    notice 350
+}
+
+moment "Drips in the heads" {
+    title "Drips in the heads"
+    describe "In the dim by the Pool the drips from the roof fall into the six heads one at a time, each pool answering in a note of its own depth, and the skin of litter on the Pool turns slowly with the seep."
+    location "The Stump"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 19 23
+    days 14 65535
+    notice 350
+}
+
+moment "Grey shafts" {
+    title "Grey shafts"
+    describe "In the morning the light comes down between the boles in long grey shafts with the dust of the bark turning in them. By the middle of the day they are gone and the ridge is one dim colour all the way to the cutting front."
+    location "The Long Ridge"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 10
+    days 28 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Where no gully shows" {
+    title "Where no gully shows"
+    describe "On the high flat beyond the cutting front a person turning slowly sees only boles, with no fern and no edge in any direction, and for the length of the turn nothing in sight has a gully beside it. A hen scratches somewhere out of sight and the sound lies flat under the trees."
+    location "The Long Ridge"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 16
+    days 42 65535
+    notice 350
+}
+
+moment "A boot on the bolt" {
+    title "A boot on the bolt"
+    describe "In the wet the cedar bolts of the track are slick as soap, and a walker sets his boot down on a bolt or a root and never on a leaf, and tests the placing with his weight before the other foot comes off the last. A pale splinter lifts off the edge of a bolt that has rotted through."
+    location "The Long Ridge"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 0 23
+    days 0 65535
+    notice 400
+    weather "rain"
+    keepsake "Bolt splinter"
+}
+
+item "Bolt splinter" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Knots under the hand" {
+    title "Knots under the hand"
+    describe "A bark-cloth rope is pegged along the gully lip at the height of a hand, with a knot at every landing where a ladder goes down, and a walker keeps one hand on it the whole length of the track and counts the knots by touch."
+    location "The Long Ridge"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 0 23
+    days 14 65535
+    notice 400
+}
+
+moment "Down the ladder" {
+    title "Down the ladder"
+    describe "At a knot of the rope a ladder of cedar rungs goes over the lip into the fern, and the climber goes down hand under hand into a light that grows greener at every tier of crowns, until the rungs end in litter that may or may not be ground."
+    location "The Long Gully"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 28 65535
+    notice 400
+}
+
+moment "Six wedges in a row" {
+    title "Six wedges in a row"
+    describe "A fallen buttress log lies across the gully from the last platform of Floorless, with six iron wedges driven to their heads in a line along its upper edge where it meets the bank. A stripe of rust has run down the cedar from each, and moss and a fern seedling have grown over the lowest; every head is grooved on its downhill side."
+    location "The Long Gully"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 0 23
+    days 56 65535
+    notice 400
+}
+
+moment "Hens in the litter" {
+    title "Hens in the litter"
+    describe "In the morning the hens of the ridge scratch the cedar litter in rows beside the track, and each backs off a step with one foot raised when a boot comes near and goes on scratching after it has passed."
+    location "The Long Ridge"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 11
+    days 0 65535
+    notice 400
+}
+
+moment "Pigs in the offcuts" {
+    title "Pigs in the offcuts"
+    describe "At dusk the pigs come up out of the gullies to root in the offcut heaps, snorting in the dark, and a sow stops with a scrap of bark in her mouth to look at whoever has halted on the track, and then goes on."
+    location "The Long Ridge"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 21
+    days 14 65535
+    notice 400
+}
+
+moment "Small frogs in the spray" {
+    title "Small frogs in the spray"
+    describe "In the wet moss beside a fall a patch of the moss moves, and a dozen frogs the size of a thumbnail are sitting in the spray on it, each with its pale round suckers spread flat on a leaf."
+    location "The Long Gully"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 15
+    days 28 65535
+    notice 400
+    weather "fog"
+}
+
+moment "Dogs called in" {
+    title "Dogs called in"
+    describe "At the end of the afternoon a whistle goes down the street of the Landing and every yard dog comes at a run up the ridge track to the sheds, with the last of the light behind it and a rope of wet fern trailing from one collar."
+    location "The Long Ridge"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 16 18
+    days 42 65535
+    notice 400
+}
+
+moment "Reading a log by its ring" {
+    title "Reading a log by its ring"
+    describe "A splitter strikes a felled bolt with a sounding wedge and lays his ear to the grain beside the blow. A clear ring means grain straight through, and a dull one a shake or rot; he marks the sound end with a notch and rolls the dull one aside."
+    location "The Long Ridge"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 0 65535
+    notice 400
+}
+
+moment "A shake off the froe" {
+    title "A shake off the froe"
+    describe "A froe is set in the end of a bolt and struck down the grain with a maul, and a shake the length of an arm peels off in one piece, thin at one edge and thick at the other and so straight that it rings when it is dropped on the others."
+    location "The Long Ridge"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 14 65535
+    notice 400
+}
+
+moment "A wedge lost in a butt" {
+    title "A wedge lost in a butt"
+    describe "In the crack of an old butt at the cutting front a wedge has been left to rust, and the cedar round it has stained red to the depth of a thumb. It cannot be drawn without splitting the log, so it stays where a splitter's arm gave out."
+    location "Old Cuttings"
+    occasion "forage"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 42 65535
+    notice 400
+    weather "overcast"
+    keepsake "Rusted wedge flake"
+}
+
+item "Rusted wedge flake" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A bell in the rust" {
+    title "A bell in the rust"
+    describe "A rosette of dark leaves no bigger than a thumb has taken root in the red stain round a lost wedge, with one red-brown bell on a thread above it, open in the damp. It grows nowhere else on the floor, and nobody has a name for it."
+    location "Old Cuttings"
+    occasion "forage"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 16
+    days 56 65535
+    notice 400
+    weather "rain"
+    keepsake "Pressed rust bell"
+}
+
+item "Pressed rust bell" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Currants on the wet shelf" {
+    title "Currants on the wet shelf"
+    describe "On the wet shelves between the trunks the gully currant hangs in strings, dark and glossy and cold from the shade, and a handful eaten where it was picked is sharp enough to close the eyes."
+    location "The Groves"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 18
+    days 0 65535
+    notice 400
+    weather "overcast"
+}
+
+moment "Pith cake off the stone" {
+    title "Pith cake off the stone"
+    describe "A cake of pith is turned on the hot stone in its wrap of bark until the bark browns, and the smell of it comes down the track; it is broken by hand and eaten too hot, with the wrap peeled back like a husk."
+    location "The Long Ridge"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 16 20
+    days 14 65535
+    notice 400
+}
+
+moment "Eel over the cedar" {
+    title "Eel over the cedar"
+    describe "The night's eels hang split on cedar rods over a fire of chips beside the Pool, and the smoke is blue and tastes of resin from ten paces off."
+    location "The Stump"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 19 22
+    days 28 65535
+    notice 400
+}
+
+moment "Pepper leaf between the fingers" {
+    title "Pepper leaf between the fingers"
+    describe "A leaf of gully pepper rubbed between two fingers gives off a hot green smell like a cut stalk, and a corner of it bitten bites back at the tongue for a count of twenty."
+    location "The Groves"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 17
+    days 42 65535
+    notice 400
+    weather "clear"
+}

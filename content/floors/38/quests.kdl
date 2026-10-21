@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Fang Gig" {
+    location "Bottomless"
+    needs "Whitemouth's Fang"
+    quantity 1
+    reward "Fang-Barbed Gig"
+}

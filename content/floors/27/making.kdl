@@ -1,0 +1,73 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 27 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "terebinth-bandage" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Terebinth Bandage" qty=2
+    difficulty 380
+    minutes 50
+    ingredient-of "spice" 1
+    fuel "fibre" 4
+    fuel "bone" 2
+}
+
+recipe "squab-broth" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Squab Broth" qty=2
+    difficulty 420
+    minutes 90
+    ingredient-of "fowl" 1
+    ingredient-of "greens" 1
+    fuel "bone" 2
+}
+
+recipe "resin-sting-salve" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Resin Sting Salve" qty=2
+    difficulty 450
+    minutes 65
+    ingredient "Vinegar" 1
+    ingredient-of "spice" 2
+    fuel "bone" 2
+}
+
+recipe "cistern-cold-cloth" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Cistern Cold Cloth" qty=2
+    difficulty 470
+    minutes 30
+    fuel "fibre" 6
+}
+
+recipe "grub-oil-flask" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Grub Oil Flask" qty=2
+    difficulty 390
+    minutes 40
+    fuel "bone" 5
+    part "pot" 1
+}
+
+recipe "weighted-hair-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Weighted Hair Net" qty=1
+    difficulty 410
+    minutes 60
+    fuel "fibre" 10
+}
+

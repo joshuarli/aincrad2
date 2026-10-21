@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Giant Puffball. A puffball the size of a cart wheel sitting in a gap in the canopy where the windthrow let the light in, white and firm while it is young and the colour of old paper when it is ripe. Flies will not settle on a ripe one, and it does nothing for as long as nothing touches it.
+
+world {
+    monster "Giant Puffball" {
+        level 38
+        col-min 56600
+        col-max 58200
+        drop "Puffball Skin" chance=550 quantity=1
+        drop "Puffball Spore Sac" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "giant-puffball-crown-dimple"
+    cue "giant-puffball-hair-crack"
+
+    // One cloud let go all round at once by the ball that has been touched or trodden: everyone within the reach of it is choked, and the ball is a sack of dust after.
+    ability "giant-puffball-burst-cloud" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=12 resolve=3 recovery=30
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=240
+            }
+        }
+        telegraph at=0 cue="giant-puffball-crown-dimple" specificity=1
+        telegraph at=7 cue="giant-puffball-hair-crack" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // A puff squeezed out of the cracked crown of a ripe ball by a boot or a haft, thick enough to choke one fighter and not enough to empty the ball.
+    ability "giant-puffball-ripe-puff" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1350 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=98
+            }
+        }
+        telegraph at=0 cue="giant-puffball-crown-dimple" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "giant-puffball-skin" slot="jaws" natural=#true {
+        weapon family="fungus-puff" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "giant-puffball-burst-cloud"
+        grants "giant-puffball-ripe-puff"
+    }
+
+    equipment "giant-puffball-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "blunt" 3
+        }
+    }
+
+    // Keep out of its reach: it waits for someone to come within it and then lets go one cloud that fogs everyone there. A ripe one is the colour of old paper with a dimple in the crown and a hair crack across it.
+    species "giant-puffball" body="fungus" doctrine="lurk" bulk=1500 tags="fungus ambusher" mirrors-monster="Giant Puffball" {
+        attribute "might" 6
+        attribute "agility" 2
+        attribute "endurance" 14
+        attribute "perception" 4
+        attribute "experience" 20
+        attribute "will" 4
+        gauges "blood" "stamina" "shock" "poise"
+        natural "giant-puffball-skin"
+        natural "giant-puffball-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "giant-puffball-crown-dimple" "the crown dimpling where the paper has gone thin"
+    term "cue" "giant-puffball-hair-crack" "a hair crack opening across the crown"
+    term "ability" "giant-puffball-burst-cloud" "burst cloud"
+    term "ability" "giant-puffball-ripe-puff" "ripe puff"
+    term "equipment" "giant-puffball-skin" "skin"
+    term "species" "giant-puffball" "giant puffball" plural="giant puffballs"
+}

@@ -1,0 +1,300 @@
+// Imported from content cards.
+// The Green Peacock, lord of floor 64. A hedge of yew and box clipped as a peacock the size of a house, on a plinth in the roof garden at the top of the Fountainier's Tower: the lead-lined reservoir, planted over, the Gardener-Royal's last and finest work. The plinth is a great yew stump in the middle of the tank, and the peacock grows from it.
+
+world {
+    pattern "The Shut Fan" {
+    }
+
+    pattern "The Half-Open Fan" {
+    }
+
+    pattern "The Full Fan" {
+    }
+
+    pattern "The Close Cut" {
+    }
+
+    boss "The Green Peacock" {
+        location "Roof Garden"
+        sentinel "Parterre Peacock"
+        reward "Green Peacock's Beak Shears"
+        recommended-power 30000
+        xp 8970100
+        col 1605690
+        raid-min-level 75
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Shut Fan" hp=5670
+        phase 2 below-hp=650 pattern="The Half-Open Fan" hp=5670
+        phase 3 below-hp=300 pattern="The Full Fan" hp=4860
+    }
+}
+
+battle {
+    cue "green-peacock-tail-folded-shut-behind-the-head"
+    cue "green-peacock-shears-blades-opening"
+    cue "green-peacock-pale-undersides-showing-at-the-outer-edges"
+    cue "green-peacock-eyes-of-the-tail-facing-the-raid"
+    cue "green-peacock-shears-blades-opening-wide"
+    cue "green-peacock-pale-undersides-opening-from-the-outer-edges-in"
+    cue "green-peacock-fan-swinging-round-the-room"
+    cue "green-peacock-fan-sweeping-the-parapet-urns"
+    cue "green-peacock-cut-limb-growing-back-as-two"
+
+    // The beak is a pair of shears' blades grown into the hedge, and with the tail shut it closes them on the nearest of the raid.
+    ability "green-peacock-shears-strike" tags="melee heavy pointed natural the-shut-fan" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=120
+            }
+        }
+        telegraph at=0 cue="green-peacock-tail-folded-shut-behind-the-head" specificity=2
+        telegraph at=14 cue="green-peacock-shears-blades-opening" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A short snap of the shears between the strikes.
+    ability "green-peacock-snip" tags="melee skill edged natural the-shut-fan" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="slash"
+        telegraph at=0 cue="green-peacock-tail-folded-shut-behind-the-head" specificity=1
+        interrupt by="stagger"
+    }
+
+    // The tail half open, the eyes of the fan face the raid and dazzle it as the parterre bird's do.
+    ability "green-peacock-eye-flash" tags="melee area blunt natural the-half-open-fan" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=126
+            }
+        }
+        telegraph at=0 cue="green-peacock-pale-undersides-showing-at-the-outer-edges" specificity=2
+        telegraph at=11 cue="green-peacock-eyes-of-the-tail-facing-the-raid" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A beat of the half-open fan at the nearest fighter, between the flashes.
+    ability "green-peacock-half-fan-beat" tags="melee skill blunt natural the-half-open-fan" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=32
+            }
+        }
+        telegraph at=0 cue="green-peacock-pale-undersides-showing-at-the-outer-edges" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The shears opened wide and closed, with the half-open tail held behind them.
+    ability "green-peacock-shears-snap" tags="melee heavy pointed natural the-half-open-fan" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=120
+            }
+        }
+        telegraph at=0 cue="green-peacock-pale-undersides-showing-at-the-outer-edges" specificity=2
+        telegraph at=15 cue="green-peacock-shears-blades-opening-wide" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The full fan opens and sweeps the room.
+    ability "green-peacock-full-fan-sweep" tags="melee heavy blunt natural the-full-fan" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "stunned" ticks=60
+            }
+        }
+        telegraph at=0 cue="green-peacock-pale-undersides-opening-from-the-outer-edges-in" specificity=2
+        telegraph at=15 cue="green-peacock-fan-swinging-round-the-room" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The leaf-blades of the open fan rake across the nearest of the raid.
+    ability "green-peacock-leaf-blade-rake" tags="melee skill edged natural the-full-fan" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="green-peacock-pale-undersides-opening-from-the-outer-edges-in" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The edge of the open fan sweeps the width of the roof garden, over the moss and the urns on the parapet.
+    ability "green-peacock-hedge-sweep" tags="melee area edged natural the-full-fan" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 channel="slash" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=50
+            }
+        }
+        telegraph at=0 cue="green-peacock-pale-undersides-opening-from-the-outer-edges-in" specificity=2
+        telegraph at=11 cue="green-peacock-fan-sweeping-the-parapet-urns" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The cut that grows back as two within a count, the fan the raid believes it has mastered coming back doubled.
+    ability "green-peacock-limb-regrowth" tags="melee heavy blunt natural the-close-cut" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "stunned" ticks=60
+            }
+        }
+        telegraph at=0 cue="green-peacock-pale-undersides-opening-from-the-outer-edges-in" specificity=2
+        telegraph at=15 cue="green-peacock-cut-limb-growing-back-as-two" specificity=3
+        cooldown 340
+    }
+
+    equipment "green-peacock-shears" slot="natural" natural=#true {
+        weapon family="beak" power=7 channel="pierce" penetration=230 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "green-peacock-shears-strike"
+        grants "green-peacock-snip"
+        grants "green-peacock-eye-flash"
+        grants "green-peacock-half-fan-beat"
+        grants "green-peacock-shears-snap"
+        grants "green-peacock-full-fan-sweep"
+        grants "green-peacock-leaf-blade-rake"
+        grants "green-peacock-hedge-sweep"
+        grants "green-peacock-limb-regrowth"
+    }
+
+    equipment "green-peacock-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 5
+        }
+    }
+
+    // A raid sees the stage of the tail by its undersides, which are pale, and the fan opens from the outer edges in: shut, it strikes with the beak; half open, the eyes dazzle; full, the fan sweeps the room. A hedge is not mastered by cutting it back: each limb cut grows back as two within a count, and the raid that cuts is fighting more peacock. The stump is what to cut, and the stump, if it is broken, comes away whole.
+    species "green-peacock" body="effigy" doctrine="bold" bulk=14000 tags="plant effigy boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 12
+        attribute "endurance" 20
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 17
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "green-peacock-shears"
+        natural "green-peacock-hide"
+        ability "advance"
+    }
+
+    // Holds the tail shut behind the head and strikes with the shears' beak at whoever is nearest on the moss.
+    doctrine "green-peacock-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="green-peacock-shears-strike" target="highest(threat)"
+        rule do="green-peacock-snip" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Opens the tail half way from the outer edges in, so that the eyes of the fan face the raid and dazzle it, and strikes between the flashes.
+    doctrine "green-peacock-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="green-peacock-shears-snap" target="highest(threat)"
+        rule do="green-peacock-half-fan-beat" target="highest(threat)"
+        rule do="green-peacock-eye-flash" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Opens the fan full and sweeps the room with it, over the moss and the urns, while every limb that is cut grows back as two and more peacock come out of the hedge.
+    doctrine "green-peacock-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="green-peacock-full-fan-sweep" target="highest(threat)"
+        rule do="green-peacock-leaf-blade-rake" target="highest(threat)"
+        rule do="green-peacock-hedge-sweep" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Green Peacock" species="green-peacock" sentinel="parterre-peacock" {
+        phase below=1000 doctrine="green-peacock-phase-1" {
+        }
+        phase below=650 doctrine="green-peacock-phase-2" {
+        }
+        phase below=300 doctrine="green-peacock-phase-3" {
+            reinforcement species="parterre-peacock" count=2
+        }
+        pattern "The Shut Fan" tag="the-shut-fan"
+        pattern "The Half-Open Fan" tag="the-half-open-fan"
+        pattern "The Full Fan" tag="the-full-fan"
+        pattern "The Close Cut" tag="the-close-cut"
+        drop part="post" item="Green Peacock's Stump"
+    }
+}
+
+text {
+    term "cue" "green-peacock-tail-folded-shut-behind-the-head" "the tail folded shut behind the head"
+    term "cue" "green-peacock-shears-blades-opening" "the blades of the beak opening"
+    term "cue" "green-peacock-pale-undersides-showing-at-the-outer-edges" "the pale undersides of the tail showing at the outer edges"
+    term "cue" "green-peacock-eyes-of-the-tail-facing-the-raid" "the eyes of the half-open tail facing the raid"
+    term "cue" "green-peacock-shears-blades-opening-wide" "the blades of the beak opening wide"
+    term "cue" "green-peacock-pale-undersides-opening-from-the-outer-edges-in" "the pale undersides opening from the outer edges in"
+    term "cue" "green-peacock-fan-swinging-round-the-room" "the full fan swinging round the room"
+    term "cue" "green-peacock-fan-sweeping-the-parapet-urns" "the fan sweeping the urns along the parapet"
+    term "cue" "green-peacock-cut-limb-growing-back-as-two" "the cut limb growing back as two"
+    term "ability" "green-peacock-shears-strike" "shears strike"
+    term "ability" "green-peacock-snip" "snip"
+    term "ability" "green-peacock-eye-flash" "eye flash"
+    term "ability" "green-peacock-half-fan-beat" "half-fan beat"
+    term "ability" "green-peacock-shears-snap" "shears snap"
+    term "ability" "green-peacock-full-fan-sweep" "full fan sweep"
+    term "ability" "green-peacock-leaf-blade-rake" "leaf-blade rake"
+    term "ability" "green-peacock-hedge-sweep" "hedge sweep"
+    term "ability" "green-peacock-limb-regrowth" "limb regrowth"
+    term "equipment" "green-peacock-shears" "shears"
+    term "species" "green-peacock" "the green peacock" plural="green peacocks"
+}

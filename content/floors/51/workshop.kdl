@@ -1,0 +1,836 @@
+world {
+    material "Limpet Shell Flake" {
+        stock "metal"
+        worth 96
+    }
+
+    material "Roller Shell Chip" {
+        stock "metal"
+        worth 98
+    }
+
+    material "Sieve Cloth Scrap" {
+        stock "fibre"
+        worth 100
+    }
+
+    material "Charcoal Creel Withy" {
+        stock "wood"
+        worth 102
+    }
+
+    material "Bellows Leather" {
+        stock "hide"
+        worth 104
+    }
+
+    material "Clamp Boar Bristle" {
+        stock "fibre"
+        worth 106
+    }
+
+    material "Coppice Boar Hide" {
+        stock "hide"
+        worth 108
+    }
+
+    material "Heap Hound Pelt" {
+        stock "hide"
+        worth 110
+    }
+
+    material "Tether Hound Collar Hide" {
+        stock "hide"
+        worth 112
+    }
+
+    material "Glass Wool Hank" {
+        stock "fibre"
+        worth 114
+    }
+
+    material "Standard Spider Silk" {
+        stock "fibre"
+        worth 116
+    }
+
+    material "Limpet Rasp-Tooth" {
+        stock "bone"
+        worth 170
+    }
+
+    material "Roller Horn Tip" {
+        stock "bone"
+        worth 186
+    }
+
+    material "Kobold Tong Jaw" {
+        stock "metal"
+        worth 202
+    }
+
+    material "Clamp Boar Tusk" {
+        stock "bone"
+        worth 218
+    }
+
+    material "Heap Hound Fang" {
+        stock "bone"
+        worth 234
+    }
+
+    material "Tether Hound Fang" {
+        stock "bone"
+        worth 250
+    }
+
+    material "Slag-Wool Spider Fang" {
+        stock "bone"
+        worth 266
+    }
+
+    material "Standard Spider Fang" {
+        stock "bone"
+        worth 282
+    }
+
+    item "Ash Helve Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Nailer's Punch" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pond Beetle" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Coppice Hook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Charcoal Sledge" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "maul"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Black Deerskin Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Waste-Wool Quilt Hood" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Iron-Liquor Mitts" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Nail-Head Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Sow Pike Tooth" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Founder's Mirror Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Casting Swivel" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Lintel Splint Bundle" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Reeve's Round Stake" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Heap Mother's Glass Lens" {
+        from how="boss-part" id="Heap Mother"
+        harvest part="front-plate" state="broken"
+        chance 1000
+    }
+
+    key "The Tapper's Bar" {
+        from how="boss-part" id="The Tapper"
+        harvest part="right-arm" state="broken"
+        chance 1000
+    }
+
+    key "Prill Picker's Rake" {
+        from how="drop" id="Prill Picker"
+        harvest part="right-hand" state="broken"
+        chance 300
+    }
+
+    key "Tether Hound's Chain" {
+        from how="drop" id="Tether Hound"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Slag-Wool Spider's Wool" {
+        from how="drop" id="Slag-Wool Spider"
+        harvest part="spinnerets" state="broken"
+        chance 300
+    }
+
+    key "Sow Pike Tooth" {
+        from how="fish" id="The Hammer Pond"
+        chance 1000
+    }
+
+    key "Founder's Mirror Scale" {
+        from how="fish" id="The Spill Pond"
+        chance 1000
+    }
+
+    key "Casting Swivel" {
+        from how="chest" id="the-cast-house-swivel-box"
+        chance 1000
+    }
+
+    key "Lintel Splint Bundle" {
+        from how="chest" id="the-bosh-splint-box"
+        chance 1000
+    }
+
+    key "Reeve's Round Stake" {
+        from how="quest" id="bristle-for-the-charcoal-brushes"
+        chance 1000
+    }
+
+    recipe "shape-hornbeam-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Ash and Hornbeam"
+    }
+
+    recipe "fit-nail-iron-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Forge and Quench"
+    }
+
+    recipe "make-ash-helve-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Ash Helve Pole" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Ash and Hornbeam"
+    }
+
+    recipe "make-nailers-punch" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Nailer's Punch" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 560
+        fuel "bone" 160
+        part "grip" 1
+        in-book "Forge and Quench"
+    }
+
+    recipe "make-pond-beetle" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Pond Beetle" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Forge and Quench"
+    }
+
+    recipe "make-coppice-hook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Coppice Hook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Forge and Quench"
+    }
+
+    recipe "make-charcoal-sledge" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Charcoal Sledge" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Forge and Quench"
+    }
+
+    recipe "make-black-deerskin-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Black Deerskin Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Quilt and Nail-Head"
+    }
+
+    recipe "make-waste-wool-quilt-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Waste-Wool Quilt Hood" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Quilt and Nail-Head"
+    }
+
+    recipe "make-iron-liquor-mitts" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Iron-Liquor Mitts" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Quilt and Nail-Head"
+    }
+
+    recipe "make-nail-head-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Nail-Head Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "metal" 260
+        part "fittings" 1
+        in-book "Quilt and Nail-Head"
+    }
+
+    item "Trestle Board Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Trestle Board Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-trestle-board-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Trestle Board Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Ash and Hornbeam"
+    }
+
+    item "Burner's Pole Lantern" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Burner's Pole Lantern" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-burners-pole-lantern" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Burner's Pole Lantern" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Forge and Quench"
+    }
+
+    item "Hazel Pole Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Hazel Pole Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-hazel-pole-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Hazel Pole Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Ash and Hornbeam"
+    }
+
+    item "Glass-Lensed Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "maul"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-glass-lensed-maul" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Glass-Lensed Maul" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Heap Mother's Glass Lens" 1
+        in-book "Under the Glaze"
+    }
+
+    item "Rake-Tine Billhook" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-rake-tine-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Rake-Tine Billhook" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Prill Picker's Rake" 1
+        in-book "Under the Glaze"
+    }
+
+    item "Pig-Chain Mace" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "mace"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pig-chain-mace" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Pig-Chain Mace" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Tether Hound's Chain" 1
+        in-book "Under the Glaze"
+    }
+
+    item "Glass-Wool Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-glass-wool-mantle" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Glass-Wool Mantle" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Slag-Wool Spider's Wool" 1
+        in-book "Wool and Glass"
+    }
+
+    item "Long Bay Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Long Bay Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Sow"
+        opens "The Founder's Carp"
+    }
+
+    recipe "make-long-bay-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Long Bay Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Casting Swivel" 1
+        in-book "The Bay Rod"
+    }
+
+    item "Splint Lintel Board" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Splint Lintel Board" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-splint-lintel-board" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Splint Lintel Board" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Lintel Splint Bundle" 1
+        in-book "The Bay Rod"
+    }
+
+    item "Round Stake Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Round Stake Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-round-stake-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Round Stake Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Reeve's Round Stake" 1
+        in-book "The Bay Rod"
+    }
+
+    item "Scale-Glue Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Scale-Glue Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-scale-glue-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Scale-Glue Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Founder's Mirror Scale" 1
+        ingredient "Pitstead Sorrel" 2
+        ingredient-of "greens" 3
+        in-book "Hop and Gill"
+    }
+
+    item "Throat Bar Halberd" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-throat-bar-halberd" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Throat Bar Halberd" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "The Tapper's Bar" 1
+        key "Sow Pike Tooth" 1
+        in-book "The Last Tapping"
+    }
+}
+
+battle {
+    equipment "ash-helve-pole" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Ash Helve Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "nailers-punch" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Nailer's Punch" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "pond-beetle" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Pond Beetle" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "coppice-hook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Coppice Hook" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "charcoal-sledge" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Charcoal Sledge" {
+        weapon family="maul" power=33 channel="blunt" penetration=130 reach=0 hands=2 block=4
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "black-deerskin-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Black Deerskin Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "waste-wool-quilt-hood" slot="head" integrity=380 encumbrance=3 mirrors-item="Waste-Wool Quilt Hood" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "iron-liquor-mitts" slot="arms" integrity=410 encumbrance=4 mirrors-item="Iron-Liquor Mitts" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "nail-head-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Nail-Head Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+    equipment "glass-lensed-maul" slot="main-hand" integrity=360 encumbrance=8 tags="able-to-parry" mirrors-item="Glass-Lensed Maul" {
+        weapon family="maul" power=35 channel="blunt" penetration=190 reach=0 hands=2 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "rake-tine-billhook" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Rake-Tine Billhook" {
+        weapon family="billhook" power=34 channel="slash" penetration=190 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "pig-chain-mace" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Pig-Chain Mace" {
+        weapon family="mace" power=34 channel="blunt" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "glass-wool-mantle" slot="torso" integrity=440 encumbrance=8 mirrors-item="Glass-Wool Mantle" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+    equipment "throat-bar-halberd" slot="main-hand" integrity=380 encumbrance=9 tags="able-to-parry" mirrors-item="Throat Bar Halberd" {
+        weapon family="halberd" power=37 channel="slash" penetration=280 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+}
+
+text {
+    term "equipment" "ash-helve-pole" "Ash Helve Pole"
+    term "equipment" "nailers-punch" "Nailer's Punch"
+    term "equipment" "pond-beetle" "Pond Beetle"
+    term "equipment" "coppice-hook" "Coppice Hook"
+    term "equipment" "charcoal-sledge" "Charcoal Sledge"
+    term "equipment" "black-deerskin-jerkin" "Black Deerskin Jerkin"
+    term "equipment" "waste-wool-quilt-hood" "Waste-Wool Quilt Hood"
+    term "equipment" "iron-liquor-mitts" "Iron-Liquor Mitts"
+    term "equipment" "nail-head-cap" "Nail-Head Cap"
+    term "equipment" "glass-lensed-maul" "Glass-Lensed Maul"
+    term "equipment" "rake-tine-billhook" "Rake-Tine Billhook"
+    term "equipment" "pig-chain-mace" "Pig-Chain Mace"
+    term "equipment" "glass-wool-mantle" "Glass-Wool Mantle"
+    term "equipment" "throat-bar-halberd" "Throat Bar Halberd"
+}

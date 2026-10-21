@@ -1,0 +1,185 @@
+pack "world"
+
+// Imported from content cards.
+
+// The Shelf from the Head to the Dark Arm, a fathom above the water and fifteen paces wide, with the racks on the landward side and the cold water on the other, two men abreast on slick rock furred with salt where the Draw has dried it. The cod hang in pairs from every beam, turning in the wind with a sound like dry leaves, the heads are hung apart on the top bars for the gulls, and the shingle beneath is strewn with bones.
+location "Rack Shore" {
+    kind "field"
+    safe #false
+    level-min 67
+    level-max 68
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Rack Shore"
+}
+
+// The middle reaches of the sound, where the black humps of wall that broke off and stayed stand in the water from the middle of the sound to the Mouth, weeded below and white with gull above. The Line lies a fathom and a half under the keel, the seals haul out on the nearest humps, and the stones of the shallows are slick with weed and strewn with logs that the sound has no trees to explain.
+location "The Skerries" {
+    kind "field"
+    safe #false
+    level-min 67
+    level-max 68
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Skerries"
+}
+
+// A belt of open ground half a mile deep on top of the north cliff, reached from Salters' Strand by the Heath Stair, with dwarf birch in its hollows, cowberry on the dry rises and wick cotton in the wet. It is the only green ground on the floor; the hare and the ptarmigan live on it, the gulls come up from the Mouth over the edge, and the wind off the open side of the sound lies flat in the heather.
+location "Cliff Heath" {
+    kind "field"
+    safe #false
+    level-min 67
+    level-max 68
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Cliff Heath"
+}
+
+// The shelves of the south cliff across the Mouth, white to the water with gulls, a crowd of Black-Backs to a shelf and the nests packed edge to edge, so that the stone is slick with guano and strewn with eggshell and the small bones of pups. The seals haul out on the skerries below and the red crabs come up the foot of the cliff; the highest ledge has only ever been stood on by the gulls.
+location "Gull Ledges" {
+    kind "field"
+    safe #false
+    level-min 67
+    level-max 68
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Gull Ledges"
+}
+
+// A cleft in the north wall two miles from the Head, half a mile long and roofed by the walls leaning together, with a quiet black water in it and a shelf of its own along one side. The echo in it is close and loud, so that a footfall comes back as a second footfall behind the first, and the only light is a grey thread at its inner end where a crack in the roof lets a thread of water through. At that end is a beach of grey stones the size of a fist and a loaf, the Bull Shingle, and above it on a wide stone shelf the Four Racks, with a door cut square in the rock beside them: the Stair Foot.
+location "The Dark Arm" {
+    kind "field"
+    safe #false
+    level-min 67
+    level-max 68
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Dark Arm"
+}
+
+// A long vault at the level of the Line, half-flooded, floored on one side with stone slips and on the other with black water that comes in by the fish-men's gate. On the slips lies the hulk, built of the strakes of every boat the sound has taken, a plank at a time, each nailed with a different nail, on the stem of the first; the flight to the floor above begins at her stern, a long stair inside the wall for the whole height of the sound.
+location "The Ways" {
+    kind "boss"
+    safe #false
+    level-min 68
+    level-max 68
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-58-route-0" {
+    from "Rack Shore"
+    to "Stockfish"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-58-route-1" {
+    from "Rack Shore"
+    to "The Skerries"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-58-route-2" {
+    from "Rack Shore"
+    to "The Dark Arm"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-58-route-3" {
+    from "Salters' Strand"
+    to "The Skerries"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-58-route-4" {
+    from "Cliff Heath"
+    to "Salters' Strand"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-58-route-5" {
+    from "Gull Ledges"
+    to "Salters' Strand"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-58-labyrinth-door" {
+    from "The Dark Arm"
+    to "Vat Cellars"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "Rack Shore" {
+    group "Rack Crab" count=3 weight=20
+    group "Rack Crab" count=4 weight=10
+    group "Rack Climber" count=1 weight=16
+    group "Rack Climber" count=2 weight=8
+    group "Sound Gull" count=2 weight=16
+    group "Sound Gull" count=3 weight=8
+    group "Gut Knife" count=1 weight=20
+}
+
+encounter-table "The Skerries" {
+    group "Skerry Seal" count=2 weight=20
+    group "Skerry Seal" count=3 weight=10
+    group "Spider Crab" count=1 weight=16
+    group "Spider Crab" count=2 weight=8
+    group "Haul-Out Bull" count=1 weight=25
+    group "Drift Log" count=1 weight=20
+}
+
+encounter-table "Cliff Heath" {
+    group "Sound Gull" count=2 weight=27
+    group "Sound Gull" count=3 weight=18
+    group "Sound Gull" count=4 weight=9
+    group "Black-Back Gull" count=1 weight=30
+    group "Black-Back Gull" count=2 weight=15
+}
+
+encounter-table "Gull Ledges" {
+    group "Black-Back Gull" count=1 weight=23
+    group "Black-Back Gull" count=2 weight=11
+    group "Sound Gull" count=2 weight=15
+    group "Sound Gull" count=3 weight=10
+    group "Sound Gull" count=4 weight=5
+    group "Skerry Seal" count=2 weight=13
+    group "Skerry Seal" count=3 weight=6
+    group "Redshell Crab" count=1 weight=15
+}
+
+encounter-table "The Dark Arm" {
+    group "Lamp Fishman" count=1 weight=20
+    group "Lamp Fishman" count=2 weight=10
+    group "Gut Knife" count=1 weight=16
+    group "Gut Knife" count=2 weight=8
+    group "Haul-Out Bull" count=1 weight=25
+    group "Redshell Crab" count=1 weight=13
+    group "Redshell Crab" count=2 weight=6
+}
+

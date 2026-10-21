@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Lead Plaster Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 52000
+        sell-price 13000
+    }
+
+    remedy "Lead Plaster Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Sinter Lime-Water" {
+        rarity "common"
+        kind "consumable"
+        buy-price 68000
+        sell-price 17000
+    }
+
+    remedy "Sinter Lime-Water" {
+        kind "antidote"
+    }
+
+    item "Pellitory Tea" {
+        rarity "common"
+        kind "consumable"
+        buy-price 74000
+        sell-price 18500
+    }
+
+    remedy "Pellitory Tea" {
+        kind "slow-draught"
+        heals 4520
+    }
+
+    item "Arcade Walk Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 61000
+        sell-price 15250
+    }
+
+    remedy "Arcade Walk Tonic" {
+        kind "tonic"
+    }
+
+    item "Lentisk Smoke Jar" {
+        rarity "common"
+        kind "consumable"
+        buy-price 49000
+        sell-price 12250
+    }
+
+    remedy "Lentisk Smoke Jar" {
+        kind "smoke-pot"
+    }
+
+    item "Basin Sieve Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 57000
+        sell-price 14250
+    }
+
+    remedy "Basin Sieve Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "lead-plaster-dressing" ability="bind-wound" mirrors-item="Lead Plaster Dressing"
+    item "sinter-lime-water" ability="drink-antidote" mirrors-item="Sinter Lime-Water"
+    item "pellitory-tea" ability="drink-slow-draught" mirrors-item="Pellitory Tea"
+    item "arcade-walk-tonic" ability="drink-tonic" mirrors-item="Arcade Walk Tonic"
+    item "lentisk-smoke-jar" ability="throw-smoke" mirrors-item="Lentisk Smoke Jar"
+    item "basin-sieve-net" ability="throw-net" mirrors-item="Basin Sieve Net"
+}

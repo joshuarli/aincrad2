@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Chalk Ram. The old ram of a ridge, heavy and crooked in the horn, who beat every ram that came up after him and now stands among the standing stones with nothing left to beat. Taft's children are taught to step aside beside a stone, where a ram's horns go in and jam.
+
+world {
+    monster "Chalk Ram" {
+        level 12
+        col-min 27000
+        col-max 29600
+        drop "Chalk Ram Horn" chance=280 quantity=1
+        drop "Whited Hide" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "chalk-ram-forefoot-scraping"
+    cue "chalk-ram-head-dropping"
+    cue "chalk-ram-eyes-on-one"
+    cue "chalk-ram-head-cocking"
+    cue "chalk-ram-shoulder-turning"
+
+    // He scrapes once and runs straight at one fighter, as a ram runs at a gate, and does not turn for anything in the way; if nothing stops him he has to stand and get his breath afterwards.
+    ability "chalk-ram-straight-run" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2900 accuracy=-6 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="chalk-ram-forefoot-scraping" specificity=1
+        telegraph at=14 cue="chalk-ram-head-dropping" specificity=2
+        telegraph at=22 cue="chalk-ram-eyes-on-one" specificity=3
+        cooldown 260
+    }
+
+    // At a standstill he cocks his head and cracks the thick of his skull against whoever is nearest, a short blow with a whole ram's weight behind it.
+    ability "chalk-ram-poll-crack" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="chalk-ram-head-cocking" specificity=1
+        telegraph at=9 cue="chalk-ram-shoulder-turning" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "chalk-ram-horns" slot="jaws" natural=#true {
+        weapon family="butting-horn" power=6 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-54
+        grants "chalk-ram-straight-run"
+        grants "chalk-ram-poll-crack"
+    }
+
+    equipment "chalk-ram-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "blunt" 5
+        }
+    }
+
+    // One dry scrape of the forefoot and he runs straight at one fighter and cannot turn: step aside and he stands getting his breath, and with the horns broken he has no run at all.
+    species "chalk-ram" body="ox" doctrine="mob" bulk=1100 tags="beast ox elite" mirrors-monster="Chalk Ram" {
+        attribute "might" 14
+        attribute "agility" 8
+        attribute "endurance" 13
+        attribute "perception" 8
+        attribute "experience" 12
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "chalk-ram-horns"
+        natural "chalk-ram-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "chalk-ram-forefoot-scraping" "the forefoot scraping the turf"
+    term "cue" "chalk-ram-head-dropping" "the head dropping between the forelegs"
+    term "cue" "chalk-ram-eyes-on-one" "both eyes fixed on one fighter"
+    term "cue" "chalk-ram-head-cocking" "the head cocked sideways at a fighter's chest"
+    term "cue" "chalk-ram-shoulder-turning" "the shoulder turning in behind the head"
+    term "ability" "chalk-ram-straight-run" "straight run"
+    term "ability" "chalk-ram-poll-crack" "poll crack"
+    term "equipment" "chalk-ram-horns" "horns"
+    term "species" "chalk-ram" "chalk ram" plural="chalk rams"
+}

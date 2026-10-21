@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Pellet Beetle. A beetle a hand across that rolls a ball of ridge clay as large as itself and wets it at the Weep. Its pellet can set around a fighter's legs, but the beetle must return to the pools after a miss.
+
+world {
+    monster "Pellet Beetle" {
+        level 95
+        col-min 860000
+        col-max 900000
+        drop "Pellet Beetle Hind Spur" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "pellet-beetle-dark-ball"
+    cue "pellet-beetle-ball-at-legs"
+    cue "pellet-beetle-pale-ball"
+
+    // The wet ball breaks against a fighter's legs and the clay sets around them, holding the fighter until it is chipped free.
+    ability "pellet-beetle-wet-pellet" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=55
+            }
+        }
+        telegraph at=0 cue="pellet-beetle-dark-ball" specificity=1
+        telegraph at=12 cue="pellet-beetle-ball-at-legs" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // This ball has dried pale and breaks on impact without setting around the target.
+    ability "pellet-beetle-dry-pellet" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=1 channel="blunt"
+        telegraph at=0 cue="pellet-beetle-pale-ball" specificity=2
+        telegraph at=9 cue="pellet-beetle-ball-at-legs" specificity=3
+        interrupt by="stagger"
+        cooldown 150
+    }
+
+    equipment "pellet-beetle-horn" slot="jaws" natural=#true {
+        weapon family="beetle-shell" power=4 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "pellet-beetle-wet-pellet"
+        grants "pellet-beetle-dry-pellet"
+    }
+
+    equipment "pellet-beetle-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // The beetle's ball is dark while wet and pale after drying. A wet pellet bursts and sets around a fighter's legs; a dry one bursts without setting, and chipping a set ball free costs a round.
+    species "pellet-beetle" body="insect" doctrine="thrower" bulk=80 tags="beetle insect skirmisher" mirrors-monster="Pellet Beetle" {
+        attribute "might" 9
+        attribute "agility" 17
+        attribute "endurance" 11
+        attribute "perception" 17
+        attribute "experience" 19
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pellet-beetle-horn"
+        natural "pellet-beetle-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "pellet-beetle-dark-ball" "a dark wet ball of clay rolling over the crust"
+    term "cue" "pellet-beetle-ball-at-legs" "the pellet skipping at ankle height"
+    term "cue" "pellet-beetle-pale-ball" "a pale dry pellet rolling ahead of the beetle"
+    term "ability" "pellet-beetle-wet-pellet" "wet pellet"
+    term "ability" "pellet-beetle-dry-pellet" "dry pellet"
+    term "equipment" "pellet-beetle-horn" "horned shell"
+    term "species" "pellet-beetle" "pellet beetle" plural="pellet beetles"
+}

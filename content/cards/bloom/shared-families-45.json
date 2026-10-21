@@ -1,0 +1,8 @@
+{
+  "part": "shared",
+  "cards": [
+    {"card": "weapon-type", "id": "grub-bodies", "name": "grub bodies", "plural": "grub bodies", "hands": 1, "reach": "short", "channels": ["blunt"], "identity": "A soft body thrown against what is in its way: it is heavy for its size and slow, and drops from a thread to be somewhere else.", "basic_move": "grub-thrash", "moves": ["grub-thrash", "grub-bodies-break-off"], "first_floor": 45},
+    {"card": "move", "id": "grub-thrash", "name": "thrash of the soft body", "known_as": null, "user": "grub-bodies", "kind": "basic", "channel": "blunt", "damage": 850, "accuracy": 0, "startup": 9, "active": 2, "recovery": 16, "stamina": 5, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false, "effects": [], "tells": [], "lookalike_of": null, "verbs": ["thrashed against", "heaved at", "rolled over"], "description": "The whole length of the body flung sideways and back, which is all a creature with no limbs has."},
+    {"card": "move", "id": "grub-bodies-break-off", "name": "drop on a thread", "known_as": null, "user": "grub-bodies", "kind": "utility", "channel": null, "damage": 0, "accuracy": 0, "startup": 3, "active": 1, "recovery": 12, "stamina": 4, "cooldown": 90, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false, "effects": [{"effect": "apply-status", "status": "dodging", "ticks": 60, "on_self": true, "chance": 1000}], "tells": [], "lookalike_of": null, "verbs": [], "description": "The grub lets go of its hold and hangs from a single thread, out of the way, until it chooses to climb back."}
+  ]
+}

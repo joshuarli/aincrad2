@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Lean Bear. A bear starved to the shape of its ribs that comes down to the Green Runs and the Cold Ring when the snow lies, its hide hanging loose over its frame. It eats what a pack holds and, failing a pack, whatever the elk have calved.
+
+world {
+    monster "Lean Bear" {
+        level 71
+        col-min 200200
+        col-max 202600
+        drop "Lean Bear Pelt" chance=600 quantity=1
+        drop "Lean Bear Fang" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "lean-bear-ribs-heaving"
+    cue "lean-bear-forearm-hooking-in"
+    cue "lean-bear-head-dropping"
+
+    // The starved bear hooks a forearm into a fighter's straps and drags, tearing at whatever he carries and leaving his harness cracked and his breath short.
+    ability "lean-bear-pack-tear" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=38
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2800 channel="slash" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=84
+                effect "drain" gauge="stamina" amount=200
+            }
+        }
+        telegraph at=0 cue="lean-bear-ribs-heaving" specificity=1
+        telegraph at=14 cue="lean-bear-forearm-hooking-in" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // With its head down and nothing behind it but hunger, the bear runs at the nearest fighter and drives him back a band.
+    ability "lean-bear-hunger-charge" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=40
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="lean-bear-ribs-heaving" specificity=1
+        telegraph at=16 cue="lean-bear-head-dropping" specificity=2
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    equipment "lean-bear-paws" slot="jaws" natural=#true {
+        weapon family="starved-bear-paws" power=6 channel="slash" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "lean-bear-pack-tear"
+        grants "lean-bear-hunger-charge"
+    }
+
+    equipment "lean-bear-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // The ribs heave before each of its heavy blows. The tear cracks a fighter's armor and takes the wind from him, and the charge after it knocks him back a band, so the fighter who stands in front of it should be the best armored in the party.
+    species "lean-bear" body="quadruped" doctrine="mob" bulk=1500 tags="beast quadruped bruiser" mirrors-monster="Lean Bear" {
+        attribute "might" 16
+        attribute "agility" 12
+        attribute "endurance" 12
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lean-bear-paws"
+        natural "lean-bear-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lean-bear-ribs-heaving" "the ribs heaving under the loose hide"
+    term "cue" "lean-bear-forearm-hooking-in" "the forearm hooking in at the straps"
+    term "cue" "lean-bear-head-dropping" "the gaunt head dropping to the ground"
+    term "ability" "lean-bear-pack-tear" "pack tear"
+    term "ability" "lean-bear-hunger-charge" "hunger charge"
+    term "equipment" "lean-bear-paws" "paws"
+    term "species" "lean-bear" "lean bear" plural="lean bears"
+}

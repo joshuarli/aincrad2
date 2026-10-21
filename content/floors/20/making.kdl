@@ -1,0 +1,75 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 20 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "tanbark-bandage" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Tanbark Bandage" qty=2
+    difficulty 372
+    minutes 50
+    ingredient-of "greens" 1
+    fuel "wood" 3
+    fuel "fibre" 4
+}
+
+recipe "acorn-pork-broth" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Acorn Pork Broth" qty=2
+    difficulty 410
+    minutes 90
+    ingredient-of "red-meat" 1
+    ingredient-of "greens" 1
+    fuel "wood" 1
+}
+
+recipe "glade-leek-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Glade Leek Antidote" qty=2
+    difficulty 440
+    minutes 65
+    ingredient "Vinegar" 1
+    ingredient-of "greens" 2
+    fuel "wood" 1
+}
+
+recipe "rockrose-gum-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Rockrose Gum Tonic" qty=2
+    difficulty 480
+    minutes 70
+    ingredient-of "greens" 1
+    ingredient-of "spice" 2
+    fuel "wood" 1
+}
+
+recipe "smouldering-cork-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Smouldering Cork Pot" qty=2
+    difficulty 380
+    minutes 40
+    fuel "wood" 5
+    part "pot" 1
+}
+
+recipe "drove-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Drove Net" qty=1
+    difficulty 400
+    minutes 60
+    fuel "fibre" 10
+}
+

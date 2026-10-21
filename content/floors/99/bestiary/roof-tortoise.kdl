@@ -1,0 +1,84 @@
+// Imported from content cards.
+// Roof Tortoise. A barrow-sized grazer that warms its domed shell on the lead. After rain, steam shows whether the shell is still hot.
+
+world {
+    monster "Roof Tortoise" {
+        level 100
+        col-min 1331279
+        col-max 1469289
+        drop "Bath Shrimp Shell" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "roof-tortoise-shell-steams"
+    cue "roof-tortoise-neck-uncoils"
+
+    // The tortoise walks into the party with its hot shell and pushes..
+    ability "roof-tortoise-steam-push" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=27 resolve=3 recovery=38
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=65
+            }
+        }
+        telegraph at=0 cue="roof-tortoise-shell-steams" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // Its neck uncoils beneath the shell and snaps at the nearest fighter..
+    ability "roof-tortoise-crown-snap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="pierce"
+        telegraph at=0 cue="roof-tortoise-neck-uncoils" specificity=2
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    equipment "roof-tortoise-weapon" slot="jaws" natural=#true {
+        weapon family="turtle-neck" power=6 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "roof-tortoise-steam-push"
+        grants "roof-tortoise-crown-snap"
+    }
+
+    equipment "roof-tortoise-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 10
+            protection "pierce" 8
+            protection "blunt" 2
+        }
+    }
+
+    // Its claws scrape the lead as it swings the shell toward the front rank.
+    species "roof-tortoise" body="turtle" doctrine="mob" bulk=3600 tags="reptile turtle bruiser" mirrors-monster="Roof Tortoise" {
+        attribute "might" 20
+        attribute "agility" 3
+        attribute "endurance" 20
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        natural "roof-tortoise-weapon"
+        natural "roof-tortoise-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "roof-tortoise-shell-steams" "The tortoise walks into the party with its hot shell and pushes."
+    term "cue" "roof-tortoise-neck-uncoils" "Its neck uncoils beneath the shell and snaps at the nearest fighter."
+    term "ability" "roof-tortoise-steam-push" "steam push"
+    term "ability" "roof-tortoise-crown-snap" "crown snap"
+    term "equipment" "roof-tortoise-weapon" "turtle neck"
+    term "species" "roof-tortoise" "roof tortoise" plural="roof tortoises"
+}

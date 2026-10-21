@@ -1,0 +1,300 @@
+pack "world"
+
+item "Step Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 8100
+    sell-price 8100
+}
+
+fish "Step Roach" {
+}
+
+item "Pile Perch" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 8600
+    sell-price 8600
+}
+
+fish "Pile Perch" {
+}
+
+item "Door Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 23400
+    sell-price 23400
+}
+
+fish "Door Eel" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Pan Mullet" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 8300
+    sell-price 8300
+}
+
+fish "Pan Mullet" {
+}
+
+item "Silt Flounder" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 9000
+    sell-price 9000
+}
+
+fish "Silt Flounder" {
+}
+
+item "Pan Bass" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 24800
+    sell-price 24800
+}
+
+fish "Pan Bass" {
+}
+
+item "Gilt Carp" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 22600
+    sell-price 22600
+}
+
+fish "Gilt Carp" {
+}
+
+item "Fall Dace" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7800
+    sell-price 7800
+}
+
+fish "Fall Dace" {
+}
+
+item "The Tallyscale" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 880400
+    sell-price 880400
+}
+
+fish "The Tallyscale" {
+    named #true
+    strength 950
+    lore "Said at the Roost to lie in the deepest pan of the brine, a mullet whose scales are scored in parallel strokes like a tally, one for every net that has held it and failed."
+}
+
+item "The Gilt Dowager" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 880400
+    sell-price 880400
+}
+
+fish "The Gilt Dowager" {
+    named #true
+    strength 950
+    lore "Said on the Reed Flats to be a carp the size of a boat's thwart that went over the Fall from a garden pond and lived, and has been gilt in the Pool ever since."
+}
+
+water "The Drowned Lanes" {
+    location "Tidewaiter's Stair"
+    describe "The sweet water over the drowned streets, cold and clear above silt the colour of ash, fished with a pot, a hand-net or a baited line from a window or the dry step of a door. The Step Roach shoal at the water-stairs and graze the green film on the steps, the Pile Perch hang round the piles, and the Door Eel lies up in the doorways and the drains."
+    stock-per-day 100
+    catch "Step Roach" weight=520 min-proficiency=0
+    catch "Pile Perch" weight=290 min-proficiency=350
+    catch "Door Eel" weight=190 min-proficiency=500
+}
+
+water "The Pans" {
+    location "Pilot's Roost"
+    describe "The brine channels and basins under the streets, fished from a boat over black water that is too salt to drink and holds a man up without effort. The Pan Mullet graze the pink bloom, the Silt Flounder lie on the clay, and the Pan Bass hunt both; and in the deepest pan, it is said, lies the mullet with the tally on its scales."
+    stock-per-day 80
+    named-fish "The Tallyscale"
+    catch "Pan Mullet" weight=480 min-proficiency=0
+    catch "Silt Flounder" weight=300 min-proficiency=420
+    catch "Pan Bass" weight=219 min-proficiency=600
+    catch "The Tallyscale" weight=1 min-proficiency=950 from-hour=19 to-hour=23 weather="overcast" bait="Mussel Bait"
+}
+
+water "The Conservator's Fall" {
+    location "Pilot's Roost"
+    describe "The Fall Pool under the east rim and the Reed Flats below it, always shaking, cold and full of air, fished from a reed boat with a short line. The Fall Dace feed on the drift the Fall carries down and the Gilt Carp on its seed and petal, and under the spray, by the account of the cutters, lies the carp that came over with the garden water."
+    stock-per-day 90
+    named-fish "The Gilt Dowager"
+    catch "Fall Dace" weight=560 min-proficiency=0
+    catch "Gilt Carp" weight=439 min-proficiency=480
+    catch "The Gilt Dowager" weight=1 min-proficiency=950 from-hour=5 to-hour=9 weather="fog" bait="Reed Grub Bait"
+}
+
+battle {
+    cue "tallyscale-mouths-the-mussel-above-the-clay"
+    status "work-the-tallyscale-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-tallyscale-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="tallyscale-mouths-the-mussel-above-the-clay" specificity=1
+        telegraph at=12 cue="tallyscale-mouths-the-mussel-above-the-clay" specificity=2
+        telegraph at=24 cue="tallyscale-mouths-the-mussel-above-the-clay" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-tallyscale-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "tallyscale-lays-its-scored-flank-to-the-pan-floor"
+    status "work-the-tallyscale-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-tallyscale-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="tallyscale-lays-its-scored-flank-to-the-pan-floor" specificity=1
+        telegraph at=12 cue="tallyscale-lays-its-scored-flank-to-the-pan-floor" specificity=2
+        telegraph at=24 cue="tallyscale-lays-its-scored-flank-to-the-pan-floor" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-tallyscale-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "tallyscale-rolls-at-the-mouth-of-the-deep-pan"
+    status "work-the-tallyscale-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-tallyscale-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="tallyscale-rolls-at-the-mouth-of-the-deep-pan" specificity=1
+        telegraph at=12 cue="tallyscale-rolls-at-the-mouth-of-the-deep-pan" specificity=2
+        telegraph at=24 cue="tallyscale-rolls-at-the-mouth-of-the-deep-pan" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-tallyscale-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-tallyscale" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-tallyscale-phase-1"
+        ability "work-the-tallyscale-phase-2"
+        ability "work-the-tallyscale-phase-3"
+    }
+    work-bout "work-the-tallyscale" kind="line" title="The Tallyscale" worker="work-worker" challenge="work-the-tallyscale" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Tallyscale" {
+        grades 30 50 70 90
+        phase "the Tallyscale mouthing the mussel above the clay" ability="work-the-tallyscale-phase-1" response="work-give-line" cue="tallyscale-mouths-the-mussel-above-the-clay" mishap="work-the-tallyscale-line-fouled"
+        phase "the Tallyscale laying its scored flank to the pan floor" ability="work-the-tallyscale-phase-2" response="work-turn-the-fish" cue="tallyscale-lays-its-scored-flank-to-the-pan-floor" mishap="work-the-tallyscale-line-snagged"
+        phase "the Tallyscale rolling at the mouth of the deep pan" ability="work-the-tallyscale-phase-3" response="work-strike" cue="tallyscale-rolls-at-the-mouth-of-the-deep-pan" mishap="work-the-tallyscale-hook-slipped"
+    }
+
+    cue "gilt-dowager-sips-the-grub-under-the-spray"
+    status "work-the-gilt-dowager-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-gilt-dowager-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="gilt-dowager-sips-the-grub-under-the-spray" specificity=1
+        telegraph at=12 cue="gilt-dowager-sips-the-grub-under-the-spray" specificity=2
+        telegraph at=24 cue="gilt-dowager-sips-the-grub-under-the-spray" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-gilt-dowager-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "gilt-dowager-turns-broadside-to-the-reed-boat"
+    status "work-the-gilt-dowager-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-gilt-dowager-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="gilt-dowager-turns-broadside-to-the-reed-boat" specificity=1
+        telegraph at=12 cue="gilt-dowager-turns-broadside-to-the-reed-boat" specificity=2
+        telegraph at=24 cue="gilt-dowager-turns-broadside-to-the-reed-boat" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-gilt-dowager-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "gilt-dowager-rolls-gold-at-the-lip-of-the-pool"
+    status "work-the-gilt-dowager-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-gilt-dowager-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="gilt-dowager-rolls-gold-at-the-lip-of-the-pool" specificity=1
+        telegraph at=12 cue="gilt-dowager-rolls-gold-at-the-lip-of-the-pool" specificity=2
+        telegraph at=24 cue="gilt-dowager-rolls-gold-at-the-lip-of-the-pool" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-gilt-dowager-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-gilt-dowager" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-gilt-dowager-phase-1"
+        ability "work-the-gilt-dowager-phase-2"
+        ability "work-the-gilt-dowager-phase-3"
+    }
+    work-bout "work-the-gilt-dowager" kind="line" title="The Gilt Dowager" worker="work-worker" challenge="work-the-gilt-dowager" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Gilt Dowager" {
+        grades 30 50 70 90
+        phase "the Dowager sipping the grub under the spray" ability="work-the-gilt-dowager-phase-1" response="work-give-line" cue="gilt-dowager-sips-the-grub-under-the-spray" mishap="work-the-gilt-dowager-line-fouled"
+        phase "the Dowager turning broadside to the reed boat" ability="work-the-gilt-dowager-phase-2" response="work-turn-the-fish" cue="gilt-dowager-turns-broadside-to-the-reed-boat" mishap="work-the-gilt-dowager-line-snagged"
+        phase "the Dowager rolling gold at the lip of the pool" ability="work-the-gilt-dowager-phase-3" response="work-strike" cue="gilt-dowager-rolls-gold-at-the-lip-of-the-pool" mishap="work-the-gilt-dowager-hook-slipped"
+    }
+}

@@ -1,0 +1,208 @@
+pack "world"
+
+// Imported from content cards.
+
+// The open ground between the Row and the first valley, pale tufa grit and thistle, with a pier standing alone every few hundred paces where the floor has taken the arcade down for its stone. The grit lies in a drift on the lee side of every stone, the Leveller's cord is laid out to the pace beside the first pier, and the lizards sit on the sunward face of each as it turns with the day.
+location "Pier Fields" {
+    kind "field"
+    safe #false
+    level-min 72
+    level-max 73
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Pier Fields"
+}
+
+// The widest of the four dry valleys, a ravine thirty paces deep with a flat floor of pebble, thistle and fallen stone, where seven live lead pipes lie side by side in a lane cut in the floor with the green pipes of dead lines beside them. Every weeping joint has grown a terrace of white sinter a hand high with a skin of water on each, and Pier Thistle and Pier Pea stand in a green band along them.
+location "Plumber's Valley" {
+    kind "field"
+    safe #false
+    level-min 72
+    level-max 73
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Plumber's Valley"
+}
+
+// A line of seven tanks on the plateau north of Plumber's Valley, each a dry rectangular pool lined with sinter. The first three keep their gates and are ringed with hand-watered pea fields; the other four have cracked and silted and stand open to the sky a man deep in fine pale silt, and the Arch Doves nest on the walls above them.
+location "Tank Range" {
+    kind "field"
+    safe #false
+    level-min 72
+    level-max 73
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Tank Range"
+}
+
+// The ramp of arches that climbs to the door of the Castellum from the south, a drum of tufa and brick forty paces across and five storeys high, with the Gate Arch spanning the road where the ramp begins. A keystone the size of a hay-cart has fallen from the arch beside it, and a trail of silt and sinter is rolled across the road in the arch's shade.
+location "The Approach" {
+    kind "field"
+    safe #false
+    level-min 72
+    level-max 73
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Approach"
+}
+
+// The northern end of the line, where the arcade has come down in a night across the Fallen Reach, each voussoir lying as it dropped, the size of a cask, and where the Gulf along the rim is crossed by the one arch standing, the widest on the floor, with a channel of sinter along its top as white as a loaf. The wind is loudest in the mouth of the span, and the ledge beyond it is cut in short strokes up the face of the north pier.
+location "The Last Arch" {
+    kind "field"
+    safe #false
+    level-min 72
+    level-max 73
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Last Arch"
+}
+
+// A round chamber at the head of the Brine Stair with three channel-mouths in its floor, dry, two stopped with lead and the third crusted white, where the line was divided; the stair to the floor above begins behind the place the Curator stands, and the fine pale dust of the floor holds the print of every step.
+location "Dividing Room" {
+    kind "boss"
+    safe #false
+    level-min 73
+    level-max 73
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-62-route-0" {
+    from "Leveller's Row"
+    to "Pier Fields"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-62-route-1" {
+    from "Pier Fields"
+    to "Plumber's Valley"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-62-route-2" {
+    from "Overseer's Cistern"
+    to "Pier Fields"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-62-route-3" {
+    from "Overseer's Cistern"
+    to "Plumber's Valley"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-62-route-4" {
+    from "Plumber's Valley"
+    to "Tank Range"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-62-route-5" {
+    from "Overseer's Cistern"
+    to "Tank Range"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-62-route-6" {
+    from "Tank Range"
+    to "The Approach"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-62-route-7" {
+    from "The Approach"
+    to "The Last Arch"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-62-labyrinth-door" {
+    from "Sluice Gallery"
+    to "The Approach"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "Pier Fields" {
+    group "Leveller" count=1 weight=30
+    group "Sunward Lizard" count=1 weight=20
+    group "Sunward Lizard" count=2 weight=10
+    group "Pier Beetle" count=2 weight=12
+    group "Pier Beetle" count=3 weight=8
+    group "Pier Beetle" count=4 weight=4
+    group "Spandrel Bat" count=2 weight=10
+    group "Spandrel Bat" count=3 weight=5
+}
+
+encounter-table "Plumber's Valley" {
+    group "Pipe Layer" count=1 weight=23
+    group "Pipe Layer" count=2 weight=11
+    group "Spandrel Bat" count=2 weight=10
+    group "Spandrel Bat" count=3 weight=6
+    group "Spandrel Bat" count=4 weight=3
+    group "Sunward Lizard" count=1 weight=16
+    group "Sunward Lizard" count=2 weight=8
+    group "Pier Beetle" count=2 weight=13
+    group "Pier Beetle" count=3 weight=6
+}
+
+encounter-table "Tank Range" {
+    group "Silt Centipede" count=1 weight=23
+    group "Silt Centipede" count=2 weight=11
+    group "Line Walker" count=1 weight=25
+    group "Pier Beetle" count=2 weight=10
+    group "Pier Beetle" count=3 weight=6
+    group "Pier Beetle" count=4 weight=3
+    group "Sunward Lizard" count=1 weight=13
+    group "Sunward Lizard" count=2 weight=6
+}
+
+encounter-table "The Approach" {
+    group "Line Walker" count=1 weight=25
+    group "Pipe Layer" count=1 weight=16
+    group "Pipe Layer" count=2 weight=8
+    group "Spandrel Bat" count=2 weight=15
+    group "Spandrel Bat" count=3 weight=10
+    group "Spandrel Bat" count=4 weight=5
+    group "Pier Beetle" count=2 weight=13
+    group "Pier Beetle" count=3 weight=6
+}
+
+encounter-table "The Last Arch" {
+    group "Voussoir Scorpion" count=1 weight=23
+    group "Voussoir Scorpion" count=2 weight=11
+    group "Line Walker" count=1 weight=25
+    group "Spandrel Bat" count=2 weight=13
+    group "Spandrel Bat" count=3 weight=6
+    group "Sunward Lizard" count=1 weight=13
+    group "Sunward Lizard" count=2 weight=6
+}
+

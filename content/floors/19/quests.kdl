@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Sexton's Spade" {
+    location "Thorne's Clamp"
+    needs "Digger's Spade"
+    quantity 1
+    reward "Sexton Lip-Spade"
+}

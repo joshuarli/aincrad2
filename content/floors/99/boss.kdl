@@ -1,0 +1,174 @@
+// Imported from content cards.
+// The Roof Albatross, lord of floor 99. A great white bird kept for opening its wings in a gust, nesting on the Mews roof above the Leads Stair. It needs the wind to rise.
+
+world {
+    pattern "The Wind" {
+    }
+
+    pattern "The Calm" {
+    }
+
+    pattern "The Grounded Calm" {
+    }
+
+    boss "The Roof Albatross" {
+        location "The Nest Leads"
+        sentinel "Lure Falcon"
+        reward "Wing-Quill Hood"
+        recommended-power 36000
+        xp 295286200
+        col 8857250
+        raid-min-level 100
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Wind" hp=10800
+        phase 2 below-hp=500 pattern="The Calm" hp=10800
+    }
+}
+
+battle {
+    cue "roof-albatross-head-high"
+    cue "roof-albatross-wings-mantled"
+
+    // It rides the gust across the Nest Leads and sweeps the front rank..
+    ability "roof-albatross-gust-sweep" tags="melee area blunt natural the-wind" {
+        intent "damage" "area"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "disarmed" ticks=65
+            }
+        }
+        telegraph at=0 cue="roof-albatross-head-high" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A beak jab follows the opened wings..
+    ability "roof-albatross-beak-buffet" tags="melee skill pointed natural the-wind" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=25
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=1600 channel="pierce" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=65
+            }
+        }
+        telegraph at=0 cue="roof-albatross-head-high" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // It walks and buffets with mantled wings..
+    ability "roof-albatross-calm-buffet" tags="melee heavy blunt natural the-calm" {
+        intent "damage" "single"
+        phases startup=23 resolve=2 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=65
+            }
+        }
+        telegraph at=0 cue="roof-albatross-wings-mantled" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Its mantle opens, and the bird seems to lift from the lead in a still breath.
+    ability "roof-albatross-false-calm-rise" tags="melee heavy blunt natural the-grounded-calm" {
+        intent "damage" "single"
+        phases startup=23 resolve=2 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 channel="blunt" {
+            on-hit {
+                effect "apply-status" "disarmed" ticks=65
+            }
+        }
+        telegraph at=0 cue="roof-albatross-head-high" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "the-roof-albatross-weapon" slot="jaws" natural=#true {
+        weapon family="wing-buffet" power=7 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "roof-albatross-gust-sweep"
+        grants "roof-albatross-beak-buffet"
+        grants "roof-albatross-calm-buffet"
+        grants "roof-albatross-false-calm-rise"
+    }
+
+    equipment "the-roof-albatross-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    // The head held high signals the turn to wind. The wing carries the rise and sweep; broken, the bird cannot rise on a gust.
+    species "the-roof-albatross" body="bird" doctrine="opportunist" bulk=12000 tags="bird boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 16
+        attribute "endurance" 20
+        attribute "perception" 19
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "the-roof-albatross-weapon"
+        natural "the-roof-albatross-hide"
+        ability "advance"
+    }
+
+    // It opens its wings, rises on each gust, sweeps the front rank and lands when the gust drops.
+    doctrine "the-roof-albatross-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="roof-albatross-beak-buffet" target="highest(threat)"
+        rule do="roof-albatross-gust-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // It walks with mantled wings and closes the front rank in.
+    doctrine "the-roof-albatross-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="roof-albatross-calm-buffet" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Roof Albatross" species="the-roof-albatross" sentinel="lure-falcon" {
+        phase below=1000 doctrine="the-roof-albatross-phase-1" {
+        }
+        phase below=500 doctrine="the-roof-albatross-phase-2" {
+        }
+        pattern "The Wind" tag="the-wind"
+        pattern "The Calm" tag="the-calm"
+        pattern "The Grounded Calm" tag="the-grounded-calm"
+        drop part="left-wing" item="Roof Albatross's Wing-Quill"
+    }
+}
+
+text {
+    term "cue" "roof-albatross-head-high" "It rides the gust across the Nest Leads and sweeps the front rank."
+    term "cue" "roof-albatross-wings-mantled" "It walks and buffets with mantled wings."
+    term "ability" "roof-albatross-gust-sweep" "gust sweep"
+    term "ability" "roof-albatross-beak-buffet" "beak buffet"
+    term "ability" "roof-albatross-calm-buffet" "calm buffet"
+    term "ability" "roof-albatross-false-calm-rise" "false calm rise"
+    term "equipment" "the-roof-albatross-weapon" "wing buffet"
+    term "species" "the-roof-albatross" "the roof albatross" plural="the roof albatross"
+}

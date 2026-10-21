@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Gaunt Cur. A farm dog that killed the flock it was set to keep and went thin on it: ribs like a hurdle, grey at the muzzle by its second winter. It hunts in fours and hunts anything that bunts, a ewe, a lamb, a hare, a fighter slow to rejoin the line.
+
+world {
+    monster "Gaunt Cur" {
+        level 11
+        col-min 18300
+        col-max 19500
+        drop "Cur Fang" chance=600 quantity=1
+        drop "Cur Gut" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "gaunt-cur-ribs-bunching"
+    cue "gaunt-cur-eyes-on-the-hurt"
+    cue "gaunt-cur-ring-tightening"
+
+    // It goes in low at the side of the fighter who is already hurt, takes a mouthful and rips it free, then trots backwards three paces with its eyes on the man it bit.
+    ability "gaunt-cur-weak-flank-tear" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=22
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=72
+            }
+        }
+        effect "apply-status" "dodging" ticks=80 who="actor"
+        telegraph at=0 cue="gaunt-cur-ribs-bunching" specificity=1
+        telegraph at=6 cue="gaunt-cur-eyes-on-the-hurt" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    // The next dog in the ring comes in on a fighter another has just bitten, snaps once at whatever is open, and is out again before he can swing.
+    ability "gaunt-cur-ring-snap" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=16
+        cost stamina=5
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=36
+            }
+        }
+        telegraph at=0 cue="gaunt-cur-ring-tightening" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "gaunt-cur-jaws" slot="jaws" natural=#true {
+        weapon family="wolf-jaws" power=4 channel="slash" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "gaunt-cur-weak-flank-tear"
+        grants "gaunt-cur-ring-snap"
+    }
+
+    equipment "gaunt-cur-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // They go for whoever is weakest wherever he stands and trot back in turn, so the wounded belong in the middle of the party, and a blunt blow finds the ribs.
+    species "gaunt-cur" body="quadruped" doctrine="opportunist" bulk=650 tags="beast quadruped packhunter" mirrors-monster="Gaunt Cur" {
+        attribute "might" 10
+        attribute "agility" 12
+        attribute "endurance" 7
+        attribute "perception" 12
+        attribute "experience" 11
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "gaunt-cur-jaws"
+        natural "gaunt-cur-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "gaunt-cur-ribs-bunching" "the cur's ribs bunching as it gathers to spring"
+    term "cue" "gaunt-cur-eyes-on-the-hurt" "its eyes on the fighter who is bleeding or limping"
+    term "cue" "gaunt-cur-ring-tightening" "the ring of dogs tightening round one fighter"
+    term "ability" "gaunt-cur-weak-flank-tear" "weak flank tear"
+    term "ability" "gaunt-cur-ring-snap" "ring snap"
+    term "equipment" "gaunt-cur-jaws" "jaws"
+    term "species" "gaunt-cur" "gaunt cur" plural="gaunt curs"
+}

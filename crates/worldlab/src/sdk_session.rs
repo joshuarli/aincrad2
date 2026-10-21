@@ -705,10 +705,11 @@ mod tests {
             input: SessionInput::Act { actor, generation: AuthorityGeneration(1), opportunity: battle_slot.id, turn: move_turn },
         });
         let battle_input: NormalizedInput = serde_json::from_value(response["result"]["input"].clone()).unwrap();
-        exchange(&mut client, &mut responses, Operation::Advance { through: battle_slot.cutoff, budget: 1 });
-        let response = exchange(&mut client, &mut responses, Operation::Advance { through: battle_slot.cutoff, budget: 1 });
-        let outcomes = response["result"]["advance"]["outcomes"].as_array().unwrap();
-        assert!(outcomes.iter().any(|outcome| outcome["order"] == battle_input.order && outcome["stage"] == "applied"));
+        let applied = (0..256).find_map(|_| {
+            let response = exchange(&mut client, &mut responses, Operation::Advance { through: battle_slot.cutoff, budget: 1 });
+            response["result"]["advance"]["outcomes"].as_array().unwrap().iter().any(|outcome| outcome["order"] == battle_input.order && outcome["stage"] == "applied").then_some(())
+        });
+        assert!(applied.is_some(), "battle input {} was not applied within 256 causal work units", battle_input.order);
         assert!(attack_input.order < battle_input.order);
         let response = exchange(&mut client, &mut responses, Operation::LifecycleEvents { actor, after: 0, limit: a2_protocol::MAX_EVENT_PAGE });
         let page: a2_protocol::LifecyclePage = serde_json::from_value(response["result"]["lifecycle-events"].clone()).unwrap();

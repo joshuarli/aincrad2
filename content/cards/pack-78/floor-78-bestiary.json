@@ -1,0 +1,2438 @@
+{
+  "part": "floor-78-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "gum-goat",
+      "name": "Gum Goat",
+      "plural": "Gum Goats",
+      "floor": 78,
+      "zones": [
+        "the-old-groves",
+        "the-goat-slopes",
+        "the-door-grove"
+      ],
+      "level": 89,
+      "role": "bruiser",
+      "body": "ox",
+      "bulk": 900,
+      "attributes": {
+        "might": 17,
+        "agility": 10,
+        "endurance": 17,
+        "perception": 11,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "gum-goat-horns",
+          "name": "horns",
+          "type": "butting-horn",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "gum-goat-lock-and-walk",
+        "gum-goat-gummed-shoulder"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 550,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Comes at the front of the party with its head down and its horns locked in the guard, and walks the fighter back a step at a time; between locks it shoulders."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "horns",
+          "drop": "gum-goat-s-horn-gum",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "gum-caked-goat-hide",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "gummed-horn-tip",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 482000,
+      "col_max": 490000,
+      "world": {
+        "hp": 4272,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A billy past his second year that has taken to rubbing on bleeding trunks, until his coat is a red crust and his horns are two lumps of gum with the points through. A blade that bites him sticks, and the horns catch the guard of the front fighter and push him back.",
+      "tell": "Listen for the horns ticking on the rock like a hard tear on a plate: the head comes down on the front fighter's guard and the gum holds it, and the blade that bites him is held in the crust until it is struck free. The horns carry both the lock and the shove; break them and the billy has the one blow left.",
+      "verbs": [
+        "locked horns with",
+        "shouldered",
+        "walked back"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "crown-goat",
+      "name": "Crown Goat",
+      "plural": "Crown Goats",
+      "floor": 78,
+      "zones": [
+        "the-rim-groves",
+        "the-old-groves"
+      ],
+      "level": 89,
+      "role": "skirmisher",
+      "body": "ox",
+      "bulk": 650,
+      "attributes": {
+        "might": 13,
+        "agility": 15,
+        "endurance": 13,
+        "perception": 14,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "crown-goat-horns",
+          "name": "horns",
+          "type": "butting-horn",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 1,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "crown-goat-crown-shake",
+        "crown-goat-resin-drip"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 450,
+        "retreat_below": 250,
+        "focus": "threat",
+        "notes": "Stands over the party and shakes the crown for the cold sheet when it is ready, drips between shakes, and butts only when both are cooling."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "body",
+          "drop": "crown-goat-s-rib",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "crown-goat-fleece",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "crown-goat-shin-bone",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 486000,
+      "col_max": 494000,
+      "world": {
+        "hp": 4272,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A lighter nanny that climbed into the crown of an umbrella tree for the leaf and stayed, because nothing that hunts kids can climb a trunk smeared with resin. She stands in the crown over the party and shakes it.",
+      "tell": "A crown that moves in still air, with a patter on the leaves like rain from a sky with none, is the nanny shaking it: the cold sheet that follows soaks and leaves the footing slick under it. She throws the heavy shake first and the drip between; she goes when she is hurt. The rib that is taken from her is from the body.",
+      "verbs": [
+        "shook the crown over",
+        "dripped on",
+        "butted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "fog-gecko",
+      "name": "Fog Gecko",
+      "plural": "Fog Geckos",
+      "floor": 78,
+      "zones": [
+        "the-rim-groves",
+        "the-goat-slopes",
+        "foot-basin"
+      ],
+      "level": 89,
+      "role": "skirmisher",
+      "body": "lizard",
+      "bulk": 450,
+      "attributes": {
+        "might": 13,
+        "agility": 20,
+        "endurance": 12,
+        "perception": 16,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "fog-gecko-jaws",
+          "name": "jaws",
+          "type": "lizard-snap",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 110
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "fog-gecko-leg-take",
+        "fog-gecko-wet-clack"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 700,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "Takes the weakest fighter by the leg when the heavy is ready and breaks off after a hit; between takes it runs and clacks, quickening itself, and snaps only after a quiet spell."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "forelegs",
+          "drop": "fog-gecko-s-pad",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "fog-gecko-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "gecko-pad-tendon",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 490000,
+      "col_max": 498000,
+      "world": {
+        "hp": 4272,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A gecko as long as a hound, with a skin that has no scale to turn water: it drinks through it, breathes through it and runs like a dog on the sheerest rock. It has the flock's kids and nothing hunts it, which is why it is the size it is.",
+      "tell": "A flat wet clack from one side and then the other, with the mist along the rock face moving a breath before it comes, is the gecko arriving: it takes the weakest fighter by the leg and is gone, and the run between takes quickens it. The toe-pad comes from a broken forefoot.",
+      "verbs": [
+        "took by the leg",
+        "clacked at",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "litter-skink",
+      "name": "Litter Skink",
+      "plural": "Litter Skinks",
+      "floor": 78,
+      "zones": [
+        "the-old-groves",
+        "the-door-grove",
+        "foot-basin"
+      ],
+      "level": 89,
+      "role": "swarm",
+      "body": "lizard",
+      "bulk": 6,
+      "attributes": {
+        "might": 3,
+        "agility": 18,
+        "endurance": 5,
+        "perception": 12,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "litter-skink-body",
+          "name": "body",
+          "type": "toad-bodies",
+          "power": 3,
+          "channel": "blunt",
+          "accuracy": 3,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "litter-skink-carpet-roll",
+        "litter-skink-tail-drop"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 900,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Runs at the nearest fighter and rolls under his feet in a carpet when the roll is ready, and drops a few more on a boot between; it does not bite anything worth the name."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": "litter-skink-s-tail",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "litter-skink-scale-sheet",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "skink-rib-bone",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 494000,
+      "col_max": 502000,
+      "world": {
+        "hp": 4272,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A russet skink no longer than a finger with a pale throat, in thousands to a tree, because the litter under the groves feeds nothing larger. It scatters underfoot at every step as one carpet.",
+      "tell": "The litter under a crown shivering like a pot about to boil is the carpet gathering: it rolls under the feet of the nearest fighter and leaves him off-balance, and the bite is nothing. The fight is the footing. The tail comes off a broken one.",
+      "verbs": [
+        "rolled under",
+        "dropped on",
+        "ran across"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "cut-scorpion",
+      "name": "Cut Scorpion",
+      "plural": "Cut Scorpions",
+      "floor": 78,
+      "zones": [
+        "the-old-groves",
+        "the-door-grove",
+        "foot-basin"
+      ],
+      "level": 89,
+      "role": "ambusher",
+      "body": "scorpion",
+      "bulk": 15,
+      "attributes": {
+        "might": 12,
+        "agility": 12,
+        "endurance": 14,
+        "perception": 16,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "cut-scorpion-sting",
+          "name": "sting",
+          "type": "scorpion-sting",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "cut-scorpion-cut-sting",
+        "cut-scorpion-lip-jab"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 450,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies where it is and strikes the nearest with the heavy sting when it is ready, then the jab, and the plain sting last; it follows no one."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": "cut-scorpion-s-sting",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "cut-scorpion-husk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "scorpion-pincer-tip",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 482000,
+      "col_max": 490000,
+      "world": {
+        "hp": 4272,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A bark-coloured scorpion the length of a hand that lies at the lip of a fresh cut with its tail curled flat to the trunk and its claws stuck in the gum, drinking the weeping resin. The tappers wear leather sleeves to the shoulder for it.",
+      "tell": "A dark curl on the lip of a cut that is not resin is the tail, red-tipped with it. The heavy sting poisons and comes first, the jab is the same curl with a lighter hand, and the plain sting comes last. The sting is taken from a broken tail.",
+      "verbs": [
+        "stung the hand of",
+        "jabbed at",
+        "struck from the cut at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "tear-beetle",
+      "name": "Tear Beetle",
+      "plural": "Tear Beetles",
+      "floor": 78,
+      "zones": [
+        "the-rim-groves",
+        "the-door-grove",
+        "foot-basin"
+      ],
+      "level": 89,
+      "role": "guardian",
+      "body": "insect",
+      "bulk": 25,
+      "attributes": {
+        "might": 9,
+        "agility": 8,
+        "endurance": 16,
+        "perception": 12,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "tear-beetle-shell",
+          "name": "shell",
+          "type": "beetle-shell",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "tear-beetle-drop-in-the-shell",
+        "tear-beetle-set-the-resin"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 450,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Drops from its tear in the shell with the heavy when it is ready, braced afterwards, and sets the resin harder between drops; it guards against nothing and follows no one."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "abdomen",
+          "drop": "tear-beetle-s-red-shell",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "tear-beetle-wing-case",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "beetle-resin-seed",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 486000,
+      "col_max": 494000,
+      "world": {
+        "hp": 4272,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A beetle the size of a fist that bores into a tear hanging from a twig, lives in it and eats its way round the inside, so that the resin hardens round it into a shell that walks. A beetle in a set tear is worth more than the tear.",
+      "tell": "A tear that hangs with a dark seed in the middle against the light and a pinhole at the top, and that ticks, has a beetle in it. Each drop and each set leaves it braced, so the shell turns more blows the longer the fight runs: break it early or leave it. The red shell comes from the broken abdomen.",
+      "verbs": [
+        "dropped on",
+        "rammed in its shell",
+        "bumped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "gap-hawk",
+      "name": "Gap Hawk",
+      "plural": "Gap Hawks",
+      "floor": 78,
+      "zones": [
+        "the-rim-groves",
+        "the-goat-slopes",
+        "foot-basin"
+      ],
+      "level": 89,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 40,
+      "attributes": {
+        "might": 11,
+        "agility": 19,
+        "endurance": 10,
+        "perception": 20,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "gap-hawk-talons",
+          "name": "talons",
+          "type": "goshawk-talons",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 130
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "gap-hawk-stoop-through-the-gap",
+        "gap-hawk-second-stoop"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 650,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Stoops at the weakest fighter with the heavy when it is ready, breaks off above after a hit, and stoops shallowly between; it strikes plainly only after a quiet spell."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": "gap-hawk-s-pinion",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "gap-hawk-down",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "gap-hawk-quill",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 490000,
+      "col_max": 498000,
+      "world": {
+        "hp": 4272,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A brown hawk with a pale rump that hunts the groves only when the mist thins: it sits above the bank and watches for a hole, and a thinning is its door. It stoops through the gap onto a fighter standing in the clear and is back above the bank before the gap shuts.",
+      "tell": "A brightness opening in the bank above a man's head, with a shadow in it, is the stoop: it stuns, and the hawk breaks off above the mist after it has struck. The pinion is taken from a broken wing.",
+      "verbs": [
+        "stooped through the gap at",
+        "raked from above",
+        "struck from above"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stair-boomer",
+      "name": "Stair Boomer",
+      "plural": "Stair Boomers",
+      "floor": 78,
+      "zones": [
+        "foot-basin"
+      ],
+      "level": 90,
+      "role": "guardian",
+      "body": "runner",
+      "bulk": 40,
+      "attributes": {
+        "might": 16,
+        "agility": 9,
+        "endurance": 16,
+        "perception": 12,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "stair-boomer-feet",
+          "name": "feet",
+          "type": "runner-feet",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "stair-boomer-hollow-boom",
+        "stair-boomer-standing-kick"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 450,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Booms when the boom is ready, then kicks from where it stands; it keeps to its landing and follows no one."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "neck",
+          "drop": "stair-boomer-s-feather",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "stair-boomer-down",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "boomer-shin-scale",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 498000,
+      "col_max": 506000,
+      "world": {
+        "hp": 4320,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A boom bird of the floor above, moss-green and heavy as a goose, strayed down the stair and ill at ease in stone. It roosts on the landing above the Middle Basin, and the feather at the foot of that flight is its.",
+      "tell": "Dust sifts from the vault a breath before the boom, and the water of the basin below shivers in rings: the boom shakes the whole level, and a slow standing kick follows it. It does not leave its landing. A feather as long as a forearm comes from the neck.",
+      "verbs": [
+        "boomed over",
+        "kicked",
+        "stamped on"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "gum-goat-lock-and-walk",
+      "name": "lock and walk",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gum-goat-horns-ticking-on-the-rock",
+          "looks_like": "the horns ticking on the rock as the head comes down",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "gum-goat-red-brow-lowered-to-the-guard",
+          "looks_like": "the red brow lowered to the front fighter's guard",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "locked horns with",
+        "walked back",
+        "drove into the guard of"
+      ],
+      "description": "The head comes down and the two gummed horns close on the front fighter's guard and hold it, and the billy walks him back a pace into whatever stands behind."
+    },
+    {
+      "card": "move",
+      "id": "gum-goat-gummed-shoulder",
+      "name": "gummed shoulder",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 8,
+      "cooldown": 130,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gum-goat-horns-ticking-on-the-rock",
+          "looks_like": "the horns ticking on the rock as the head comes down",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "gum-goat-lock-and-walk",
+      "verbs": [
+        "shouldered",
+        "rubbed against",
+        "shoved"
+      ],
+      "description": "A shove with the red-crusted shoulder that comes from the same ticking approach as the lock, without the horns lowered."
+    },
+    {
+      "card": "move",
+      "id": "crown-goat-crown-shake",
+      "name": "crown rocking",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "soaked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "crown-goat-crown-moving-in-still-air",
+          "looks_like": "a crown moving in still air",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "crown-goat-patter-on-the-leaves-with-no-rain",
+          "looks_like": "a patter on the leaves like rain on cloth, from a sky with none",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shook the crown over",
+        "drenched",
+        "dropped the cold sheet on"
+      ],
+      "description": "The nanny rocks the rib of the crown under her and the mist it has combed comes down in a cold sheet with resin in it, and the ground under it goes slick."
+    },
+    {
+      "card": "move",
+      "id": "crown-goat-resin-drip",
+      "name": "tuft drip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "crown-goat-crown-moving-in-still-air",
+          "looks_like": "a crown moving in still air",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "crown-goat-crown-shake",
+      "verbs": [
+        "dripped on",
+        "let a bough fall on",
+        "spattered"
+      ],
+      "description": "A single bough let go over the party, with a few heavy drops of resin from the tuft, from the same trembling of the crown."
+    },
+    {
+      "card": "move",
+      "id": "fog-gecko-leg-take",
+      "name": "heel catch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 4,
+      "startup": 12,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 14,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fog-gecko-flat-wet-clack",
+          "looks_like": "a flat wet clack, like a tongue let go from a palate, from one side",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "fog-gecko-mist-moving-on-the-rock-face",
+          "looks_like": "the mist along a rock face moving a breath before it comes",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "took by the leg",
+        "snapped at the heel of",
+        "bit the leg of"
+      ],
+      "description": "The gecko comes off the rock at the last fighter in the file and takes him by the leg, and is back in the bank before the rest have turned."
+    },
+    {
+      "card": "move",
+      "id": "fog-gecko-wet-clack",
+      "name": "wet clack",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 3,
+      "startup": 8,
+      "active": 2,
+      "recovery": 14,
+      "stamina": 7,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hasted",
+          "ticks": 80,
+          "on_self": true,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fog-gecko-flat-wet-clack",
+          "looks_like": "a flat wet clack, like a tongue let go from a palate, from one side",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "fog-gecko-leg-take",
+      "verbs": [
+        "clacked at",
+        "ran at",
+        "nipped"
+      ],
+      "description": "A quick run across the wall and a clack of the wet tongue, the pads taking a new hold before the last has let go."
+    },
+    {
+      "card": "move",
+      "id": "litter-skink-carpet-roll",
+      "name": "carpet roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "litter-skink-litter-shivering-like-a-pot",
+          "looks_like": "the litter under the crown shivering like a pot about to boil",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rolled under",
+        "scattered under the feet of",
+        "carpeted"
+      ],
+      "description": "A hundred russet bodies roll under the fighter's boots at once, and the footing goes from under him like dried peas."
+    },
+    {
+      "card": "move",
+      "id": "litter-skink-tail-drop",
+      "name": "skink drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 8,
+      "active": 2,
+      "recovery": 14,
+      "stamina": 5,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "litter-skink-litter-shivering-like-a-pot",
+          "looks_like": "the litter under the crown shivering like a pot about to boil",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "litter-skink-carpet-roll",
+      "verbs": [
+        "dropped on",
+        "scattered over",
+        "ran across"
+      ],
+      "description": "A few of the carpet drop from the leaf onto a boot and scatter with their tails shed, and the fighter's foot finds them."
+    },
+    {
+      "card": "move",
+      "id": "cut-scorpion-cut-sting",
+      "name": "cut sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 3,
+      "startup": 24,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cut-scorpion-dark-curl-on-the-lip-of-the-cut",
+          "looks_like": "a dark curl on the lip of a cut that is not resin",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "cut-scorpion-red-tipped-tail-lifting",
+          "looks_like": "the red-tipped tail lifting from the trunk",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung the hand of",
+        "struck from the cut at",
+        "drove the sting into"
+      ],
+      "description": "The tail uncurls from the lip of the cut and strikes the hand that is reaching, and the venom goes in with it."
+    },
+    {
+      "card": "move",
+      "id": "cut-scorpion-lip-jab",
+      "name": "lip jab",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cut-scorpion-dark-curl-on-the-lip-of-the-cut",
+          "looks_like": "a dark curl on the lip of a cut that is not resin",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "cut-scorpion-cut-sting",
+      "verbs": [
+        "jabbed at",
+        "pinched",
+        "clawed at"
+      ],
+      "description": "A short jab with the claws stuck in the gum, from the same dark curl on the lip of the cut."
+    },
+    {
+      "card": "move",
+      "id": "tear-beetle-drop-in-the-shell",
+      "name": "drop in the shell",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 15,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        },
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 200,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tear-beetle-dark-seed-in-the-hanging-tear",
+          "looks_like": "a dark seed in the middle of a hanging tear, against the light",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "tear-beetle-pinhole-at-the-top-of-the-tear",
+          "looks_like": "a pinhole at the top of the tear, and a tick",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "rammed in its shell",
+        "rolled over"
+      ],
+      "description": "The tear drops from the twig with the beetle in it and comes on in its shell, a rolling bead of red glass the size of a fist."
+    },
+    {
+      "card": "move",
+      "id": "tear-beetle-set-the-resin",
+      "name": "set the resin",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 6,
+      "cooldown": 150,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 240,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tear-beetle-dark-seed-in-the-hanging-tear",
+          "looks_like": "a dark seed in the middle of a hanging tear, against the light",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "tear-beetle-drop-in-the-shell",
+      "verbs": [
+        "bumped",
+        "set its shell against",
+        "shouldered"
+      ],
+      "description": "The beetle hunches in the tear and the resin round it tightens another shade, with a small tick, as it sets."
+    },
+    {
+      "card": "move",
+      "id": "gap-hawk-stoop-through-the-gap",
+      "name": "stoop through the gap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 4,
+      "startup": 20,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 15,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 40,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gap-hawk-brightness-opening-in-the-bank",
+          "looks_like": "a brightness opening in the bank above a man's head",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "gap-hawk-shadow-in-the-gap",
+          "looks_like": "a shadow in the brightness, growing",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped through the gap at",
+        "struck from above",
+        "dropped on"
+      ],
+      "description": "The hawk drops through the opening in the mist onto the fighter standing in the clear, and the talons strike before the gap shuts."
+    },
+    {
+      "card": "move",
+      "id": "gap-hawk-second-stoop",
+      "name": "shallow stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gap-hawk-brightness-opening-in-the-bank",
+          "looks_like": "a brightness opening in the bank above a man's head",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "gap-hawk-stoop-through-the-gap",
+      "verbs": [
+        "raked from above",
+        "swept at",
+        "clawed"
+      ],
+      "description": "A shallower pass at the same fighter, with the same brightness over him, that rakes and rises."
+    },
+    {
+      "card": "move",
+      "id": "stair-boomer-hollow-boom",
+      "name": "hollow boom",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 14,
+      "cooldown": 380,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-boomer-dust-sifting-from-the-vault",
+          "looks_like": "dust sifting from the vault",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "stair-boomer-rings-on-the-water-below",
+          "looks_like": "the water of the basin below shivering in rings",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "boomed over",
+        "shook the hall with a boom at",
+        "rang the hollow on"
+      ],
+      "description": "The bird booms in the hollow of the tower and the hollow gives the boom back as a wall that shakes everyone on the level."
+    },
+    {
+      "card": "move",
+      "id": "stair-boomer-standing-kick",
+      "name": "roost kick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1800,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 10,
+      "cooldown": 150,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-boomer-dust-sifting-from-the-vault",
+          "looks_like": "dust sifting from the vault",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "stair-boomer-hollow-boom",
+      "verbs": [
+        "kicked",
+        "drove a heel into",
+        "stamped on"
+      ],
+      "description": "A long leg thrown forward from a standing start, slow to come and heavy where it lands."
+    },
+    {
+      "card": "move",
+      "id": "red-billy-gummed-lock",
+      "name": "gummed lock",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "red-billy-head-turning-slowly-to-the-wall",
+          "looks_like": "the head turning slowly to the wall",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "red-billy-gummed-horns-lowered-to-the-guard",
+          "looks_like": "the gummed horns lowered to the guard",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "locked horns with",
+        "walked back",
+        "drove into the guard of"
+      ],
+      "description": "The long gummed horns lock in the front fighter's guard, and the billy walks him back a pace with his whole weight behind them."
+    },
+    {
+      "card": "move",
+      "id": "red-billy-gum-rub",
+      "name": "gum rub",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "red-billy-head-turning-slowly-to-the-wall",
+          "looks_like": "the head turning slowly to the wall",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rubbed against",
+        "shouldered",
+        "swung into"
+      ],
+      "description": "A rubbing shove with the red flank, from the same slow turn of the head."
+    },
+    {
+      "card": "move",
+      "id": "red-billy-bare-charge",
+      "name": "bare charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 3,
+      "startup": 18,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "red-billy-flank-red-bare-against-the-tower-wall",
+          "looks_like": "the flank rubbed bare against the stained wall of the tower",
+          "specificity": 2
+        },
+        {
+          "at": 9,
+          "cue": "red-billy-horns-points-bare-and-low",
+          "looks_like": "the horn points bare and low",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "charged",
+        "gored"
+      ],
+      "description": "With the gum rubbed off, the points of the long horns are bare, and the billy comes in quick and low to rake."
+    },
+    {
+      "card": "move",
+      "id": "red-billy-horn-flick",
+      "name": "horn flick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 9,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "red-billy-flank-red-bare-against-the-tower-wall",
+          "looks_like": "the flank rubbed bare against the stained wall of the tower",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flicked",
+        "grazed",
+        "raked across"
+      ],
+      "description": "A flick of the bare horn in passing, from the same bare red flank."
+    },
+    {
+      "card": "move",
+      "id": "red-billy-grove-browse",
+      "name": "grove browse",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "red-billy-head-turning-slowly-to-the-wall",
+          "looks_like": "the head turning slowly to the wall",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "red-billy-gummed-horns-lowered-to-the-guard",
+          "looks_like": "the gummed horns lowered to the guard",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "red-billy-gummed-lock",
+      "verbs": [
+        "browsed against",
+        "locked horns with",
+        "walked back"
+      ],
+      "description": "The billy dips his head to the bleeding bark of a cut tree as if to browse, and the gummed horns come round on the same lowered brow."
+    },
+    {
+      "card": "move",
+      "id": "basin-gecko-wall-take",
+      "name": "slat take",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3400,
+      "accuracy": 4,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "basin-gecko-blue-white-of-the-wall",
+          "looks_like": "the wet blue-white of the gecko against the wall",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "basin-gecko-mist-lifting-off-the-slats",
+          "looks_like": "the mist lifting off the slats along her side",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "took by the leg",
+        "dropped from the wall onto",
+        "snapped the heel of"
+      ],
+      "description": "She drops off the slats onto whoever walks last, closes the jaws on his shin and has gone up the wall again while the file is still turning round."
+    },
+    {
+      "card": "move",
+      "id": "basin-gecko-roof-clack",
+      "name": "roof clack",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 3,
+      "startup": 8,
+      "active": 2,
+      "recovery": 14,
+      "stamina": 9,
+      "cooldown": 70,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hasted",
+          "ticks": 100,
+          "on_self": true,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "basin-gecko-blue-white-of-the-wall",
+          "looks_like": "the wet blue-white of the gecko against the wall",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clacked at",
+        "ran at",
+        "nipped"
+      ],
+      "description": "A flat wet clack from the roof, and a run across the stone before the last pad has let go."
+    },
+    {
+      "card": "move",
+      "id": "basin-gecko-wall-run",
+      "name": "slat run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1800,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 2,
+      "recovery": 18,
+      "stamina": 10,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "basin-gecko-blue-white-of-the-wall",
+          "looks_like": "the wet blue-white of the gecko against the wall",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran along the wall at",
+        "snapped down at",
+        "clipped"
+      ],
+      "description": "A quick run along the slats of the wall and a sideways snap at whoever stands under it."
+    },
+    {
+      "card": "move",
+      "id": "basin-gecko-dull-lunge",
+      "name": "dull lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 17,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "basin-gecko-grey-of-the-drained-basin",
+          "looks_like": "the grey of the drained basin on her skin",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "basin-gecko-pads-spread-on-the-floor",
+          "looks_like": "the broad pads spread on the floor",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lunged at",
+        "snapped at",
+        "ran into"
+      ],
+      "description": "The basin is dry and the wind has dropped, and the gecko lunges from the stone floor, low and slowly, with nothing wet about her."
+    },
+    {
+      "card": "move",
+      "id": "basin-gecko-slow-snap",
+      "name": "floor snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 1,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "basin-gecko-grey-of-the-drained-basin",
+          "looks_like": "the grey of the drained basin on her skin",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "bit",
+        "nipped"
+      ],
+      "description": "A snap of the long jaws from a crouch, from the same grey skin."
+    },
+    {
+      "card": "move",
+      "id": "basin-gecko-drawn-sweep",
+      "name": "drawn sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 15,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "basin-gecko-basin-filling-black-and-thick",
+          "looks_like": "the basin filling again, black and thick",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "basin-gecko-tail-swinging-through-the-mist",
+          "looks_like": "her tail swinging through the thickened mist",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "lashed the whole ring",
+        "swung through"
+      ],
+      "description": "The wind turns, the basin fills again and the gecko sweeps the whole ring of the raid with her tail through the thickened mist."
+    },
+    {
+      "card": "move",
+      "id": "basin-gecko-double-take",
+      "name": "double take",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3600,
+      "accuracy": 4,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "basin-gecko-blue-white-of-the-wall",
+          "looks_like": "the wet blue-white of the gecko against the wall",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "basin-gecko-mist-lifting-off-the-slats",
+          "looks_like": "the mist lifting off the slats along her side",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "took by the leg twice",
+        "bit from both sides",
+        "dropped from the roof onto"
+      ],
+      "description": "The wall and the roof both, in one breath: the gecko takes a fighter by the leg and is on him again from the other side before the mist has closed."
+    },
+    {
+      "card": "move",
+      "id": "basin-gecko-pad-slap",
+      "name": "pad press",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1800,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 10,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "basin-gecko-basin-filling-black-and-thick",
+          "looks_like": "the basin filling again, black and thick",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slapped",
+        "trod on",
+        "pressed down"
+      ],
+      "description": "A broad wet pad slapped down on a fighter in passing, from the same filling of the basin."
+    },
+    {
+      "card": "move",
+      "id": "basin-gecko-shutter-sun",
+      "name": "shutter sun",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 17,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "basin-gecko-grey-of-the-drained-basin",
+          "looks_like": "the grey of the drained basin on her skin",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "basin-gecko-pads-spread-on-the-floor",
+          "looks_like": "the broad pads spread on the floor",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "basin-gecko-dull-lunge",
+      "verbs": [
+        "lunged at",
+        "snapped at",
+        "ran into"
+      ],
+      "description": "A lunge from a crouch on the floor of the basin, as if the gecko had gone dull in the light of open shutters."
+    },
+    {
+      "card": "boss",
+      "id": "red-billy",
+      "title": "Red Billy",
+      "floor": 78,
+      "room": "the-door-grove",
+      "creature": {
+        "id": "red-billy",
+        "name": "Red Billy",
+        "plural": "Red Billies",
+        "floor": 78,
+        "zones": [
+          "the-door-grove"
+        ],
+        "level": 89,
+        "role": "field-boss",
+        "body": "ox",
+        "bulk": 2400,
+        "attributes": {
+          "might": 19,
+          "agility": 11,
+          "endurance": 18,
+          "perception": 13,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "red-billy-horns",
+            "name": "long horns",
+            "type": "butting-horn",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 220
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 5,
+          "blunt": 3,
+          "fire": 0
+        },
+        "moves": [
+          "red-billy-gummed-lock",
+          "red-billy-gum-rub",
+          "red-billy-bare-charge",
+          "red-billy-horn-flick",
+          "red-billy-grove-browse"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 750,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Holds the Door Grove against the raid with his gummed coat and locks the front fighter's guard; hurt, he has rubbed himself bare and comes in quick, the litter of the grove rolling up round him."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "horns",
+            "drop": "red-billy-s-horn",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 14952,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The oldest billy of the flock, red to the shoulder from a life of rubbing on bleeding trunks, with horns as long as a man's arm, who browses every seedling that comes up in the spill round the Basin Tower's door and so holds it. The Door Grove's trunks are scarred to the height of his shoulder and gummed to it.",
+        "tell": "The slow turn of his head to the tower wall comes before every lock: the gummed horns come down on the front fighter's guard, hold it and walk him back, and the blades that bite the coat are held in it. When the coat has been rubbed bare he is quick and rakes, and the litter of the grove rolls up round him. A raid that has heard the tappers say a cut tree is a bleeding tree has half the story: the cut tree changes nothing for him. The horns carry every blow he has; break them and he fights as a plain billy.",
+        "verbs": [
+          "locked horns with",
+          "raked",
+          "walked back"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Gummed",
+          "moves": [
+            "red-billy-gummed-lock",
+            "red-billy-gum-rub"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Stands in the Door Grove with his coat whole and locks the front fighter's guard with the gummed horns when the lock is ready, rubbing his flank against the party between locks."
+        },
+        {
+          "below": 450,
+          "pattern": "Scraped",
+          "moves": [
+            "red-billy-bare-charge",
+            "red-billy-horn-flick"
+          ],
+          "adds": {
+            "monster": "litter-skink",
+            "count": 3,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Has rubbed the gum off against the stained wall of the tower and comes in quick and bare, raking low with the points, while the litter of the grove rolls up round his feet."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Cut Grove",
+        "moves": [
+          "red-billy-grove-browse"
+        ]
+      },
+      "reward": "gum-crusted-brow-cap",
+      "recommended_party": 8,
+      "recommended_level": 90
+    },
+    {
+      "card": "armor",
+      "id": "gum-crusted-brow-cap",
+      "name": "Gum-Crusted Brow Cap",
+      "floor": 78,
+      "rarity": "rare",
+      "slot": "head",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 10,
+        "blunt": 8,
+        "fire": 0
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 410,
+      "buy_price": null,
+      "sell_price": 381000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "red-billy"
+        }
+      ],
+      "flavor": "A cap of goat hide boiled in red resin until it rings, with a crust of Red Billy's own gum laid over the brow in a ridge and left to set, so that a blow glances off the forehead the way the long horns glanced off the trunks of the Door Grove."
+    },
+    {
+      "card": "boss",
+      "id": "the-basin-gecko",
+      "title": "The Basin Gecko",
+      "floor": 78,
+      "room": "the-crown-basin",
+      "creature": {
+        "id": "the-basin-gecko",
+        "name": "The Basin Gecko",
+        "plural": "Basin Geckos",
+        "floor": 78,
+        "zones": [
+          "the-crown-basin"
+        ],
+        "level": 90,
+        "role": "field-boss",
+        "body": "lizard",
+        "bulk": 9000,
+        "attributes": {
+          "might": 20,
+          "agility": 16,
+          "endurance": 19,
+          "perception": 17,
+          "will": 18,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-basin-gecko-jaws",
+            "name": "long jaws",
+            "type": "lizard-snap",
+            "power": 9,
+            "channel": "pierce",
+            "accuracy": 2,
+            "penetration": 240
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 3,
+          "pierce": 3,
+          "blunt": 2,
+          "fire": 0
+        },
+        "moves": [
+          "basin-gecko-wall-take",
+          "basin-gecko-roof-clack",
+          "basin-gecko-wall-run",
+          "basin-gecko-dull-lunge",
+          "basin-gecko-slow-snap",
+          "basin-gecko-drawn-sweep",
+          "basin-gecko-double-take",
+          "basin-gecko-pad-slap",
+          "basin-gecko-shutter-sun"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Holds the Crown Basin from the wall and the roof while it is full, goes plain and slow on the floor when it drains, and when it fills again sweeps the whole ring and takes fighters twice."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "forelegs",
+            "drop": "basin-gecko-s-pad",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 38880,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The oldest Fog Gecko of the floor, the length of a boat, in the Crown Basin of the Basin Tower, where the mist pools between the shutters. She is pale and wet and the colour of the basin water, and her toe-pads are broad as shields.",
+        "tell": "Her colour is the clock: she is blue-white when the basin is full, and greys a breath before the mist runs off. Full, she takes a fighter from the wall or the roof and is back before the raid has turned; drained, she is a plain gecko on the floor, slow to come; filled again she sweeps the whole ring and takes two fighters in a breath. The idea that a dull gecko is dull in the sun and that the shutters can be opened to let it in is only a story, and the lunge she makes on the floor is the same lunge with open shutters or without. The forelegs carry the pads; break them and she fights from the floor.",
+        "verbs": [
+          "took by the leg",
+          "clacked at",
+          "swept"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "In the Mist",
+          "moves": [
+            "basin-gecko-wall-take",
+            "basin-gecko-roof-clack",
+            "basin-gecko-wall-run"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Holds the wall and the roof of the full basin and takes the last fighter in the file by the leg, running and clacking between takes."
+        },
+        {
+          "below": 640,
+          "pattern": "Mist Running Off",
+          "moves": [
+            "basin-gecko-dull-lunge",
+            "basin-gecko-slow-snap"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The basin runs dry, the wind drops and she goes grey, down off the wall to the floor, where she lunges and snaps in plain sight."
+        },
+        {
+          "below": 300,
+          "pattern": "Mist Drawn",
+          "moves": [
+            "basin-gecko-drawn-sweep",
+            "basin-gecko-double-take",
+            "basin-gecko-pad-slap"
+          ],
+          "adds": {
+            "monster": "fog-gecko",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "The wind turns and the basin fills again, thicker: she sweeps the whole ring with her tail, takes fighters twice in a breath, and two Fog Geckos come down out of the mist."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Open Shutters",
+        "moves": [
+          "basin-gecko-shutter-sun"
+        ]
+      },
+      "reward": "shutter-pin-pick",
+      "recommended_party": 20,
+      "recommended_level": 90
+    }
+  ]
+}

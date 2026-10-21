@@ -1,0 +1,320 @@
+pack "world"
+
+item "Foot Bistort Bulbil" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Tip Cranberry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Tip Baneberry" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Adit Sorrel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Seep Marigold" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Shaft Cress" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Foot Bistort Bulbil" {
+    group "grain"
+    from how="forage" id="The Foot"
+}
+
+ingredient "Tip Cranberry" {
+    group "fruit"
+    from how="forage" id="Tip Ground"
+}
+
+ingredient "Tip Baneberry" {
+    group "fruit"
+    from how="forage" id="Tip Ground"
+}
+
+ingredient "Adit Sorrel" {
+    group "greens"
+    from how="forage" id="Black Measures"
+}
+
+ingredient "Seep Marigold" {
+    group "greens"
+    from how="forage" id="Black Measures"
+}
+
+ingredient "Shaft Cress" {
+    group "greens"
+    from how="forage" id="Tip Ground"
+}
+
+item "Salted Bulbils" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Salted Bulbils" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Salted Bulbils" {
+    rule "fills-more" amount=2
+}
+
+recipe "salted-bulbils" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Salted Bulbils" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Foot Bistort Bulbil" 3
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Snow Cranberries" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Snow Cranberries" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Snow Cranberries" {
+    rule "eases-homesick"
+}
+
+recipe "snow-cranberries" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Snow Cranberries" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Tip Cranberry" 3
+    servings 2
+}
+
+item "Sorrel and Cress Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Sorrel and Cress Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Sorrel and Cress Broth" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "sorrel-and-cress-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sorrel and Cress Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Adit Sorrel" 2
+    ingredient "Shaft Cress" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Cress Handful" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Cress Handful" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Cress Handful" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "cress-handful" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Cress Handful" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Shaft Cress" 3
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Baneberry Preserve" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Baneberry Preserve" {
+    savour "sweet"
+    price 18
+}
+
+recipe "baneberry-preserve" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Baneberry Preserve" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Tip Baneberry" 3
+    servings 2
+}
+
+item "Marigold Pot" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Marigold Pot" {
+    savour "greens"
+    price 18
+}
+
+recipe "marigold-pot" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Marigold Pot" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Seep Marigold" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+find "Foot Bistort Bulbil" {
+    location "The Foot"
+    hours 6 20
+    rule "fills-more" amount=2
+}
+
+find "Tip Cranberry" {
+    location "Tip Ground"
+    hours 0 23
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Tip Baneberry" cooked-as="Baneberry Preserve" difficulty=560 chance=350 harm="poisoning" trained="Tip Cranberry is a small round red berry that sits on a flat mat of leaves close to the granite, and gives a tart red juice when it is bitten; Tip Baneberry is a cluster of glossy red berries on a leafy stalk, growing in the seeps where a tip meets the slope, and its berries are soft and taste of nothing."
+}
+
+find "Adit Sorrel" {
+    location "Black Measures"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+    look-alike "Seep Marigold" cooked-as="Marigold Pot" difficulty=540 chance=350 harm="violent-sickness" trained="Adit Sorrel is a kidney-shaped leaf of the wet scree at the mouth of an adit that is sour when it is bitten; Seep Marigold is the same kidney leaf, a shade glossier, from a stem that bleeds a clear sap which blisters the lip and tastes bitter."
+}
+
+find "Shaft Cress" {
+    location "Tip Ground"
+    hours 0 23
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+creature-taste "Spar Wyvern" {
+    loves "Game Bird" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A wyvern drops out of its pass for a ptarmigan laid on a bare crest and eats it standing. Vinegar sprinkled on the stones turns it back up to the ledges."
+}
+
+creature-taste "Ledge Whelp" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A whelp will break off its run along the shelf for a hare thrown down at the end of it. Pepper blown along the ledge sends the pair back to the far end."
+}
+
+creature-taste "Geode Hermit" {
+    loves "Drift Stockfish" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A hermit puts out its smaller claw for a strip of stockfish laid at the mouth of its vug and draws it in under the shell. Vinegar on the quartz sends it back into the geode."
+}
+
+creature-taste "Seam Chewer" {
+    loves "Salt" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A chewer will stop at a crosscut for a handful of salt laid on the coal and grind it down with the plates. Pepper in the draught backs it deeper into the seam."
+}
+
+creature-taste "Adit Bear" {
+    loves "Intake Char" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A bear in its portal drops to all fours for a char laid on the sill and eats it with the lintel over its head. Vinegar splashed on the rubble sends it back into the adit."
+}
+
+creature-taste "Snow Bear" {
+    loves "Game Bird" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A bear in its hollow turns from the walker above it to a bird thrown on the crust and eats it where it lies. Pepper on the wind sends it back under the snow."
+}
+
+creature-taste "Vug Bear" {
+    loves "Cold Drift Cheese" does="leaves-fight"
+    hates "Vinegar" does="enraged"
+    note "A bear at a vug leaves the stone for a wedge of cheese set on the cutting floor and eats it in the open. Vinegar on the quartz sets it swiping at whatever stands nearest."
+}
+
+creature-taste "Spoil Wolf" {
+    loves "Venison" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A wolf on the crest stops for a joint thrown down the slope and eats it with its pack round it. Pepper blown up the tip sends the three down the far side."
+}
+
+creature-taste "Rail Hound" {
+    loves "Field Hare" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A hound stops short of the buffer for a hare thrown on the ballast and eats it between the rails. Vinegar on the sleepers turns it back along its run."
+}
+
+gift-rule "Shaft Cress" {
+    welcome "curiosity" 0
+}
+
+gift-rule "Tip Baneberry" {
+    slight "sociability" 0
+}

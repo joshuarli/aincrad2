@@ -1,0 +1,269 @@
+pack "world"
+
+item "Drumhead Dace" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2300
+    sell-price 2300
+}
+
+fish "Drumhead Dace" {
+    raw-risk "food-poisoned" chance=600
+}
+
+item "Drumhead Sucker" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2420
+    sell-price 2420
+}
+
+fish "Drumhead Sucker" {
+    raw-risk "food-poisoned" chance=600
+}
+
+item "Plumb Grayling" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2640
+    sell-price 2640
+}
+
+fish "Plumb Grayling" {
+}
+
+item "Plumb Bullhead" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2790
+    sell-price 2790
+}
+
+fish "Plumb Bullhead" {
+}
+
+item "Underrun Burbot" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 10083
+    sell-price 10083
+}
+
+fish "Underrun Burbot" {
+    raw-risk "food-poisoned" chance=400
+    prepare "dress"
+}
+
+item "The Bucket Trout" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 282800
+    sell-price 282800
+}
+
+fish "The Bucket Trout" {
+    named #true
+    strength 950
+    lore "Said at Stairless to have taken a household's line in the first year and to have hauled the walker's wheel backwards, and to be on the end of that line still, hauled up by nobody."
+}
+
+item "The White Burbot" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 282800
+    sell-price 282800
+}
+
+fish "The White Burbot" {
+    named #true
+    strength 950
+    lore "The Door Keep says it is as white as its own lime and as long as the Long Hoist's basket, and that it lies at the mouth of the rock where the stream goes under, and has not been seen to move."
+}
+
+water "The Drumhead" {
+    location "The Drumhead"
+    describe "The round black basin under the Fall, fished from the lip with a long net on a pole, for the Fall stuns what the creeks of the floor above carry over it. The dace come up silver and spent in the first hour and the suckers lie on the bottom among the stones the water has rounded."
+    stock-per-day 110
+    catch "Drumhead Dace" weight=520 min-proficiency=0
+    catch "Drumhead Sucker" weight=480 min-proficiency=350
+}
+
+water "Plumb Water" {
+    location "Stairless"
+    describe "The stream under the pillars, fished from the galleries of the keeps with a weighted line on a reel that is paid out seventy paces into the cloud before it finds the water. The grayling hold in the quick reaches and the bullheads lie under the grit-flecked stones, and the line comes up cold."
+    stock-per-day 90
+    named-fish "The Bucket Trout"
+    catch "Plumb Grayling" weight=560 min-proficiency=0
+    catch "Plumb Bullhead" weight=439 min-proficiency=450
+    catch "The Bucket Trout" weight=1 min-proficiency=950 from-hour=5 to-hour=10 weather="fog" bait="Fig Mash Bait"
+}
+
+water "The Underrun" {
+    location "Hoist Landing"
+    describe "The pool at the foot of the Great Pillar where the stream goes into the rock and is not seen again, fished by the Door Keep from the Landing with the longest line on the floor. The water is dark and cold, and a burbot lies at the mouth of the rock."
+    stock-per-day 70
+    named-fish "The White Burbot"
+    catch "Underrun Burbot" weight=999 min-proficiency=480
+    catch "The White Burbot" weight=1 min-proficiency=950 from-hour=8 to-hour=16 weather="overcast" bait="Cave Grub Bait"
+}
+
+battle {
+    cue "bucket-trout-takes-the-line-toward-the-pillar"
+    status "work-the-bucket-trout-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-bucket-trout-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bucket-trout-takes-the-line-toward-the-pillar" specificity=1
+        telegraph at=12 cue="bucket-trout-takes-the-line-toward-the-pillar" specificity=2
+        telegraph at=24 cue="bucket-trout-takes-the-line-toward-the-pillar" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-bucket-trout-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "bucket-trout-sounds-under-the-grit"
+    status "work-the-bucket-trout-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-bucket-trout-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bucket-trout-sounds-under-the-grit" specificity=1
+        telegraph at=12 cue="bucket-trout-sounds-under-the-grit" specificity=2
+        telegraph at=24 cue="bucket-trout-sounds-under-the-grit" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-bucket-trout-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "bucket-trout-rolls-in-the-cloud-water"
+    status "work-the-bucket-trout-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-bucket-trout-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bucket-trout-rolls-in-the-cloud-water" specificity=1
+        telegraph at=12 cue="bucket-trout-rolls-in-the-cloud-water" specificity=2
+        telegraph at=24 cue="bucket-trout-rolls-in-the-cloud-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-bucket-trout-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-bucket-trout" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-bucket-trout-phase-1"
+        ability "work-the-bucket-trout-phase-2"
+        ability "work-the-bucket-trout-phase-3"
+    }
+    work-bout "work-the-bucket-trout" kind="line" title="The Bucket Trout" worker="work-worker" challenge="work-the-bucket-trout" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Bucket Trout" {
+        grades 30 50 70 90
+        phase "the trout taking the line toward the pillar" ability="work-the-bucket-trout-phase-1" response="work-give-line" cue="bucket-trout-takes-the-line-toward-the-pillar" mishap="work-the-bucket-trout-line-fouled"
+        phase "the trout sounding under the grit" ability="work-the-bucket-trout-phase-2" response="work-turn-the-fish" cue="bucket-trout-sounds-under-the-grit" mishap="work-the-bucket-trout-line-snagged"
+        phase "the trout rolling in the cloud water" ability="work-the-bucket-trout-phase-3" response="work-strike" cue="bucket-trout-rolls-in-the-cloud-water" mishap="work-the-bucket-trout-hook-slipped"
+    }
+    cue "white-burbot-mouths-the-grub-at-the-rock"
+    status "work-the-white-burbot-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-white-burbot-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="white-burbot-mouths-the-grub-at-the-rock" specificity=1
+        telegraph at=12 cue="white-burbot-mouths-the-grub-at-the-rock" specificity=2
+        telegraph at=24 cue="white-burbot-mouths-the-grub-at-the-rock" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-white-burbot-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "white-burbot-hauls-for-the-rock"
+    status "work-the-white-burbot-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-white-burbot-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="white-burbot-hauls-for-the-rock" specificity=1
+        telegraph at=12 cue="white-burbot-hauls-for-the-rock" specificity=2
+        telegraph at=24 cue="white-burbot-hauls-for-the-rock" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-white-burbot-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "white-burbot-turns-white-in-the-dark"
+    status "work-the-white-burbot-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-white-burbot-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="white-burbot-turns-white-in-the-dark" specificity=1
+        telegraph at=12 cue="white-burbot-turns-white-in-the-dark" specificity=2
+        telegraph at=24 cue="white-burbot-turns-white-in-the-dark" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-white-burbot-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-white-burbot" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-white-burbot-phase-1"
+        ability "work-the-white-burbot-phase-2"
+        ability "work-the-white-burbot-phase-3"
+    }
+    work-bout "work-the-white-burbot" kind="line" title="The White Burbot" worker="work-worker" challenge="work-the-white-burbot" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The White Burbot" {
+        grades 30 50 70 90
+        phase "the burbot mouthing the grub at the rock" ability="work-the-white-burbot-phase-1" response="work-give-line" cue="white-burbot-mouths-the-grub-at-the-rock" mishap="work-the-white-burbot-line-fouled"
+        phase "the burbot hauling for the mouth of the rock" ability="work-the-white-burbot-phase-2" response="work-turn-the-fish" cue="white-burbot-hauls-for-the-rock" mishap="work-the-white-burbot-line-snagged"
+        phase "the white flank turning in the dark" ability="work-the-white-burbot-phase-3" response="work-strike" cue="white-burbot-turns-white-in-the-dark" mishap="work-the-white-burbot-hook-slipped"
+    }
+}

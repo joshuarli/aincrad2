@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Path Spider. A running spider the size of a hand that keeps one length of tunnel floor and hunts nothing outside it, after the Mould Beetles that eat the fungus there. The road runs through the length and there is no keeping off it.
+
+world {
+    monster "Path Spider" {
+        level 41
+        col-min 63700
+        col-max 64700
+        drop "Path Spider Leg" chance=600 quantity=1
+        drop "Path Spider Fang" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "path-spider-floor-swept-bare-and-shining"
+    cue "path-spider-legs-gathering-in-the-wall"
+
+    // From the leaf at the foot of the wall it is across the floor at whoever passes along its length, and bites.
+    ability "path-spider-length-run" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=60
+            }
+        }
+        telegraph at=0 cue="path-spider-floor-swept-bare-and-shining" specificity=1
+        telegraph at=8 cue="path-spider-legs-gathering-in-the-wall" specificity=2
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // It snaps once more, at the heel of the fighter it has just bitten.
+    ability "path-spider-run-back-snap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=48
+            }
+        }
+        telegraph at=0 cue="path-spider-floor-swept-bare-and-shining" specificity=1
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "path-spider-fangs" slot="jaws" natural=#true {
+        weapon family="spider-fangs" power=4 channel="pierce" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "path-spider-length-run"
+        grants "path-spider-run-back-snap"
+    }
+
+    equipment "path-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+        }
+    }
+
+    // A length of floor swept bare of leaf and shining with silk, with the Mould Beetles gone from it, is a Path Spider's. It does not follow a party that has crossed, so the answer is to cross the length together and fast.
+    species "path-spider" body="spider" doctrine="warden" bulk=60 tags="spider skirmisher" mirrors-monster="Path Spider" {
+        attribute "might" 8
+        attribute "agility" 19
+        attribute "endurance" 9
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "path-spider-fangs"
+        natural "path-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "path-spider-floor-swept-bare-and-shining" "a length of floor swept bare of leaf and shining with silk"
+    term "cue" "path-spider-legs-gathering-in-the-wall" "the long legs gathering in the foot of the wall"
+    term "ability" "path-spider-length-run" "length run"
+    term "ability" "path-spider-run-back-snap" "run-back snap"
+    term "equipment" "path-spider-fangs" "fangs"
+    term "species" "path-spider" "path spider" plural="path spiders"
+}

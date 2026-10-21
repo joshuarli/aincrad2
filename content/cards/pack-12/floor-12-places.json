@@ -1,0 +1,748 @@
+{
+  "part": "floor-12-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "the-undercroft",
+      "name": "The Undercroft",
+      "floor": 12,
+      "labyrinth": "the-undercroft",
+      "order": 1,
+      "level_min": 12,
+      "level_max": 13,
+      "stair_difficulty": 500,
+      "barred_by": "the-deepsett-badger",
+      "describe": "The vaulted cellar under Corbet Hall, entered from inside the gatehouse arch past the mouth of the badger's sett, with a drain down the middle of its floor to a hole in the end wall and every drip in the vault running to it.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "bank-badger",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "elm-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "hedge-weaver",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The stair up is at the dry end of the cellar, where the drain begins."
+    },
+    {
+      "card": "level",
+      "id": "the-screens",
+      "name": "The Screens",
+      "floor": 12,
+      "labyrinth": "the-undercroft",
+      "order": 2,
+      "level_min": 12,
+      "level_max": 13,
+      "stair_difficulty": 540,
+      "barred_by": null,
+      "describe": "The flagged passage between buttery, pantry and kitchen, where every flue is black but one, whose hearthstone is rubbed bright at the height of a ten-year-old's hand.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "carter-hob",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "lane-hornet",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "lamp-moth",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The back stair is behind the one flue whose hearthstone is rubbed bright."
+    },
+    {
+      "card": "level",
+      "id": "the-gallery-stair",
+      "name": "The Gallery Stair",
+      "floor": 12,
+      "labyrinth": "the-undercroft",
+      "order": 3,
+      "level_min": 12,
+      "level_max": 13,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "A turret stair that runs up past five barred windows to the gallery across the end of the hall, with grey-green paper nests hung in the bars and roots come down through the wall from the roof to split the plaster, fig and olive, where a boar has rooted a fig seedling into the mortar.",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "stair-wasp",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 50
+        },
+        {
+          "monster": "rubble-boar",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 50
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "Four latches on the gallery are dull and one is bright, and the bright door gives on the Great Hall."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "corbets-gap",
+      "ground": [
+        "heights",
+        "open"
+      ],
+      "note": "The slip ends at the lip with nothing behind a knocked-back foot but cloud, and the elm roots hang over the drop; a limb as thick as a man can come off a standing elm without warning."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "leat-lane",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "note": "The lane is one cart wide and sunk past a man's height, so a party goes in file with a hedge-bank on either hand; whatever is on the bank is above a fighter in the lane, and a lane has two ends and no side."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "haywards-closes",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The sows have rooted the closes to rubble, so a fighter who is pushed across one goes down on broken clay, and the banks are high enough that nothing in the next close can be seen."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "quarries-orchard",
+      "ground": [
+        "wooded",
+        "loose-footing"
+      ],
+      "note": "Windfall lies thick in the grass from the first gales to the first frost and the ground under it is slick with juice, so a fighter knocked down in it rolls on apples."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "corbets-garth",
+      "ground": [
+        "dark",
+        "overlooked"
+      ],
+      "note": "The garth bank is older and higher than any in the lanes and the yew over the moat shuts out what light there is; the gatehouse arch is the one way in, and whatever stands in it fills it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-blind-lane",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "note": "Banks grown across both ends shut out the daylight, and at the low end the clay by the black pool gives way under a fighter who stands on it."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 12,
+      "of": [
+        {
+          "creature": "hedge-sow",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "bank-badger",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "ditch-otter",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "elm-marten",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "lane-hornet",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "hedge-weaver",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "lamp-moth",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "elm-bat",
+          "kinds": [
+            "bat"
+          ]
+        },
+        {
+          "creature": "elm-cur",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "hedger-hob",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "carter-hob",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "stair-wasp",
+          "kinds": [
+            "insect",
+            "swarm"
+          ]
+        },
+        {
+          "creature": "rubble-boar",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "the-deepsett-badger",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "the-hall-hob",
+          "kinds": [
+            "humanoid"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "bramble-leaf-dressing",
+      "name": "Bramble Leaf Dressing",
+      "floor": 12,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Green bramble leaf scalded in a little water and laid in a pad of hemp tow, the astringent dressing the lane people lay on a cut and, for want of anything better, on a scald. It stops bleeding; it does nothing for a burn, whatever the Cross says, and nothing for poison or a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 4050,
+      "sold_by": [
+        "cross-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 378,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "windfall-vinegar-rag",
+      "name": "Windfall Vinegar Rag",
+      "floor": 12,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "A rag soaked in the vinegar of turned cider, bound over a sting and sucked at the cuff: the lane cure for a hornet or a windfall wasp, and it ends the venom. It will not close a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 7400,
+      "sold_by": [
+        "cross-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 396,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "vinegar",
+            "group": null,
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "pear-pulp-slow-draught",
+      "name": "Pear Pulp Slow Draught",
+      "floor": 12,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Perry pears stewed to a pulp with their skins on and a crust of old bread, eaten warm from the pot. It builds a worn fighter up over an hour or two, and leaves venom and an open wound as they were.",
+      "heals": 1020,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 4200,
+      "sold_by": [
+        "cross-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 412,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 2
+          },
+          {
+            "id": null,
+            "group": "grain",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "laying-posset",
+      "name": "Laying Posset",
+      "floor": 12,
+      "rarity": "common",
+      "kind": "nerve-draught",
+      "describe": "Hot cider with a spoon of honey and a crust broken into it, the bowl the Cross sets at the foot of every laid length, drunk by the hedgers before the dark. It steadies a fighter who has been shaken by the barking or the lane and does not heal him.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "shaken",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 8900,
+      "sold_by": [
+        "cross-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 436,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "grain",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "brash-smoke-pot",
+      "name": "Brash Smoke Pot",
+      "floor": 12,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "Damp brash and mouldy pomace cake packed round a live coal in a clay pot, as the lane people smoke a hornet out of a hollow ash. Thrown, it fills a stretch of lane with a sweet brown reek that blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 4000,
+      "sold_by": [
+        "cross-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 384,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          },
+          {
+            "stock": "fibre",
+            "amount": 3
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "hemp-lane-net",
+      "name": "Hemp Lane Net",
+      "floor": 12,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A net of twine laid from the hemp rotted in Coppin's Ditches, weighted with sandstone chips and folded so that it opens across a lane's width; thrown over a fighter, it holds him as a weaver's web holds a moth.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 5200,
+      "sold_by": [
+        "cross-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 402,
+        "minutes": 50,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 9
+          }
+        ],
+        "parts": [
+          {
+            "id": "fittings",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "cross-rise-slate-room",
+      "name": "Rise Slate Room",
+      "floor": 12,
+      "zone": "sedley-s-cross",
+      "rung": "let-room",
+      "rent_weekly": 14200,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room under a roof of slates split from the rise, the one rock the Cross has, with a hearth that burns brash and a window the width of a hand on the lane below.",
+      "drawback": "The slates are laid dry on the hazel laths and tick as they cool, so the roof talks all night after a hot day."
+    },
+    {
+      "card": "dwelling",
+      "id": "cross-sluice-keeper-room",
+      "name": "Sluice Keeper's Room",
+      "floor": 12,
+      "zone": "sedley-s-cross",
+      "rung": "let-room",
+      "rent_weekly": 19800,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room over the sluice house with a shutter on the Parting Pool, where the Leat ends and the three sluices let the water down into three lanes, and a bench of the keeper's tally-sticks along the sill.",
+      "drawback": "The sluices are drawn at first light and shut at dusk, and the water drops through the floor with a noise like a door being broken."
+    },
+    {
+      "card": "dwelling",
+      "id": "cross-gate-burner-room",
+      "name": "Gate Burner's Room",
+      "floor": 12,
+      "zone": "sedley-s-cross",
+      "rung": "let-room",
+      "rent_weekly": 24600,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "The room of the man who burns the tally on every new gate, with the irons hung on a bench under the window and a stack of unburnt gate-bars waiting along the wall.",
+      "drawback": "A carter who has hung a gate comes for the irons at any hour, and the bars are burnt at the bench with the window shut, so the room smells of scorched ash."
+    },
+    {
+      "card": "dwelling",
+      "id": "cross-hazel-wall-room",
+      "name": "Hazel Wall Room",
+      "floor": 12,
+      "zone": "sedley-s-cross",
+      "rung": "let-room",
+      "rent_weekly": 31000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 5,
+      "describe": "The best room of a wattle house, with the hazel showing through the clay at the bed's head, a larder cut into the clay wall and a hearth that burns dried pomace cake and smells of apples all winter.",
+      "drawback": "Wattle carries sound as a drum does, and the house next door keeps a baby and a bellows."
+    },
+    {
+      "card": "dwelling",
+      "id": "press-pomace-heap-room",
+      "name": "Pomace Heap Room",
+      "floor": 12,
+      "zone": "quarrie-s-press",
+      "rung": "let-room",
+      "rent_weekly": 11900,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A low room at the end of the pound-house row, floored in sandstone, with the heap of pressed pomace outside the door that is carried to the nearest of Hayward's Closes for the sows.",
+      "drawback": "The heap ferments in the warm weeks and the wasps of windfall time come to it and into the room."
+    },
+    {
+      "card": "dwelling",
+      "id": "press-perry-loft",
+      "name": "Perry Loft",
+      "floor": 12,
+      "zone": "quarrie-s-press",
+      "rung": "let-room",
+      "rent_weekly": 16400,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A loft in the oldest part of the orchard, up a ladder from a perry-pear trunk grey with lichen, with a window in the gable on the whole of the orchard and the wheel's pit beyond it.",
+      "drawback": "The perry pears drop on the roof from the first gale, and each one lands like a thrown stone."
+    },
+    {
+      "card": "dwelling",
+      "id": "press-presser-room",
+      "name": "Presser's Room",
+      "floor": 12,
+      "zone": "quarrie-s-press",
+      "rung": "let-room",
+      "rent_weekly": 21500,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room with a bench for the hurdles and a rack of the cloths the pomace is built in, kept for the man who builds the layers between hazel and carries them to the press.",
+      "drawback": "The screws of the two presses are wound at dawn and the whole wall of the room takes the strain."
+    },
+    {
+      "card": "dwelling",
+      "id": "press-pit-lane-room",
+      "name": "Pit Lane Room",
+      "floor": 12,
+      "zone": "quarrie-s-press",
+      "rung": "let-room",
+      "rent_weekly": 27800,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room on the lip of Press Lane where it drops a pace and a half over its ledge, with a window on the sandstone and the wheel hanging in its pit, and a bed set on the dry side.",
+      "drawback": "Water runs down the ledge in every rain and the room smells of wet stone, and the lane people leave their carts outside it for the drop."
+    },
+    {
+      "card": "dwelling",
+      "id": "cross-hedger-house",
+      "name": "Hedger's House",
+      "floor": 12,
+      "zone": "sedley-s-cross",
+      "rung": "lease",
+      "rent_weekly": 76200,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house on the lane below the Cross with a kitchen and a cellar dug into the clay, and room for a company of six to lie in a row, and a bench along the back wall where billhooks are hung to be sharpened and counted.",
+      "drawback": "The Cross lays its lengths by its own doors, and the house stands at the end of one, so the laying morning is a day of billhooks at the window."
+    },
+    {
+      "card": "dwelling",
+      "id": "cross-carters-row-house",
+      "name": "Carters' Row House",
+      "floor": 12,
+      "zone": "sedley-s-cross",
+      "rung": "lease",
+      "rent_weekly": 132000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "bench",
+        "stable",
+        "shopfront",
+        "curing-rack"
+      ],
+      "furnish_slots": 7,
+      "describe": "The last house of the carters' row, with a bay for a cart and a pony at the back, a shopfront on the lane where hazel poles and elm board are sold and a rack under the eaves for the hams of sow and roe.",
+      "drawback": "The row's carts come home through the house's gateway in the dark, and a cart that cannot back is backed by the fence."
+    },
+    {
+      "card": "dwelling",
+      "id": "press-old-cider-house",
+      "name": "Old Cider House",
+      "floor": 12,
+      "zone": "quarrie-s-press",
+      "rung": "lease",
+      "rent_weekly": 71900,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "The first cider house of the Quarries, with a kitchen, a bench for the cloths and a cellar dug under the orchard where the casks are laid on their sides, and floor enough for six to lie in a row.",
+      "drawback": "The cellar keeps a cider turned to vinegar that no one has dared to pour away, and its smell comes up through every floor."
+    },
+    {
+      "card": "dwelling",
+      "id": "press-hemp-walk-house",
+      "name": "Hemp Walk House",
+      "floor": 12,
+      "zone": "quarrie-s-press",
+      "rung": "lease",
+      "rent_weekly": 118600,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "bench",
+        "loom",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house on the lane that runs down to Coppin's Ditches, with a long bench for twisting twine, a loom for sacking, a rack of hung hemp under the eaves and a shopfront for rope.",
+      "drawback": "The hemp is laid in the ditches to rot and the whole lane smells of it before the house is seen."
+    }
+  ]
+}

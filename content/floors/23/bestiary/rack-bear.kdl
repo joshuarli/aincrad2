@@ -1,0 +1,105 @@
+// Imported from content cards.
+// Rack Bear. A brown bear of the gorge, deep through the shoulder and humped, that comes to the drying racks of Holdweir and the Fourth Weir after dark for the split salmon and not for the people asleep under them. Meeting one is meeting a bear at its work, and the fish are the reason it is there.
+
+world {
+    monster "Rack Bear" {
+        level 26
+        col-min 33600
+        col-max 34800
+        drop "Rack Bear Hide" chance=600 quantity=1
+        drop "Rack Bear Claw" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "rack-bear-forepaws-on-the-rail"
+    cue "rack-bear-weight-over-the-near-paw"
+    cue "rack-bear-near-paw-drawn-wide"
+    cue "rack-bear-hump-rolling"
+    cue "rack-bear-rump-swinging-round"
+
+    // With its forepaws on the rail of the rack it swings the near one round wide, flat and heavy, as it would knock a fish out of a race, and whoever is at the rack goes with the swing.
+    ability "rack-bear-rail-swat" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="rack-bear-forepaws-on-the-rail" specificity=1
+        telegraph at=12 cue="rack-bear-weight-over-the-near-paw" specificity=2
+        telegraph at=20 cue="rack-bear-near-paw-drawn-wide" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // After the swat the whole weight of the bear comes round after it, a shoulder and a flank in no hurry, and the fighter who stood to strike the swat is in the way of the turn.
+    ability "rack-bear-slow-turn" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=140
+            }
+        }
+        telegraph at=0 cue="rack-bear-hump-rolling" specificity=1
+        telegraph at=16 cue="rack-bear-rump-swinging-round" specificity=2
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "rack-bear-forepaws" slot="jaws" natural=#true {
+        weapon family="rack-bear-paws" power=6 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "rack-bear-rail-swat"
+        grants "rack-bear-slow-turn"
+    }
+
+    equipment "rack-bear-jaws" slot="torso" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "rack-bear-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // It sets both forepaws on the rail of the rack before it takes anything, and that is the beat to watch: the swat follows, coming round wide. Take the slow turn after it on a raised shield and strike in the turn; a bear hurt breaks off with the fish in its mouth, and nobody need follow it.
+    species "rack-bear" body="quadruped" doctrine="mob" bulk=3200 tags="beast quadruped bruiser" mirrors-monster="Rack Bear" {
+        attribute "might" 18
+        attribute "agility" 9
+        attribute "endurance" 17
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rack-bear-forepaws"
+        natural "rack-bear-jaws"
+        natural "rack-bear-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "rack-bear-forepaws-on-the-rail" "both forepaws coming up onto the rail of the rack"
+    term "cue" "rack-bear-weight-over-the-near-paw" "the weight going over the near forepaw"
+    term "cue" "rack-bear-near-paw-drawn-wide" "the near paw drawn out wide to the side"
+    term "cue" "rack-bear-hump-rolling" "the hump rolling as the bear starts to come about"
+    term "cue" "rack-bear-rump-swinging-round" "the rump swinging round toward the party"
+    term "ability" "rack-bear-rail-swat" "rail swat"
+    term "ability" "rack-bear-slow-turn" "slow turn"
+    term "equipment" "rack-bear-forepaws" "forepaws"
+    term "equipment" "rack-bear-jaws" "jaws"
+    term "species" "rack-bear" "rack bear" plural="rack bears"
+}

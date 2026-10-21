@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Walnut-Leaf Wash" {
+        rarity "common"
+        kind "consumable"
+        buy-price 43500
+        sell-price 10875
+    }
+
+    remedy "Walnut-Leaf Wash" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "White Marl Poultice" {
+        rarity "common"
+        kind "consumable"
+        buy-price 49900
+        sell-price 12475
+    }
+
+    remedy "White Marl Poultice" {
+        kind "slow-draught"
+        heals 4450
+    }
+
+    item "Goat Milk Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 73500
+        sell-price 18375
+    }
+
+    remedy "Goat Milk Antidote" {
+        kind "antidote"
+    }
+
+    item "Lime-Flower Infusion" {
+        rarity "common"
+        kind "consumable"
+        buy-price 62100
+        sell-price 15525
+    }
+
+    remedy "Lime-Flower Infusion" {
+        kind "tonic"
+    }
+
+    item "Walnut-Oil Smoke Jar" {
+        rarity "common"
+        kind "consumable"
+        buy-price 47100
+        sell-price 11775
+    }
+
+    remedy "Walnut-Oil Smoke Jar" {
+        kind "smoke-pot"
+    }
+
+    item "Marl-Shelf Bag Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 51200
+        sell-price 12800
+    }
+
+    remedy "Marl-Shelf Bag Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "walnut-leaf-wash" ability="bind-wound" mirrors-item="Walnut-Leaf Wash"
+    item "white-marl-poultice" ability="drink-slow-draught" mirrors-item="White Marl Poultice"
+    item "goat-milk-antidote" ability="drink-antidote" mirrors-item="Goat Milk Antidote"
+    item "lime-flower-infusion" ability="drink-tonic" mirrors-item="Lime-Flower Infusion"
+    item "walnut-oil-smoke-jar" ability="throw-smoke" mirrors-item="Walnut-Oil Smoke Jar"
+    item "marl-shelf-bag-net" ability="throw-net" mirrors-item="Marl-Shelf Bag Net"
+}

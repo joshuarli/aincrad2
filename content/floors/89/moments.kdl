@@ -1,0 +1,39 @@
+pack "world"
+
+moment "The first thread" {
+    title "The first thread"
+    describe "At the foot of the Lee Bank, the first thread runs beside the hip-high Cairn of three-faced stones. Its top stone has a hollow worn in the flat. A child picks up a fallen pebble, and an elder sends it back to the stream; the first killifish flicks past the hollow before the water reaches the gravels."
+    location "The Net Valley"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 4 7
+    days 0 65535
+    notice 460
+    weather "clear"
+}
+
+moment "Three faces in the wind" {
+    title "Three faces in the wind"
+    describe "A thumb-sized pebble rolls across the pavement with each of its three faces striking the stone in turn, then catches against the Notch Wall. The grit lifts around it, but the pebble rests flat where the wall has held it."
+    location "The Last Valley"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 17
+    days 0 65535
+    notice 420
+    weather "wind"
+}
+
+moment "The dry ticking in the face" {
+    title "The dry ticking in the face"
+    describe "A hand on the sandstone feels a small dry ticking under the skin of the rock, steady as a clock heard through a wall. The green band shows through the face above it, and ends in pale stone where the trench has been eaten clean."
+    location "The Net Valley"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 18 23
+    days 0 65535
+    notice 440
+}

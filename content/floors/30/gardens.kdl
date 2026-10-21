@@ -1,0 +1,95 @@
+pack "world"
+
+plot "The Antler House" {
+    dwelling "The Antler House"
+    area 4
+    soil "stony"
+}
+
+plot "The Cull Yard House" {
+    dwelling "The Cull Yard House"
+    area 3
+    soil "stony"
+}
+
+plot "Sledgemark allotment 1" {
+    location "Sledgemark"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Sledgemark allotment 2" {
+    location "Sledgemark"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Sledgemark allotment 3" {
+    location "Sledgemark"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Holefast allotment 1" {
+    location "Holefast"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Holefast allotment 2" {
+    location "Holefast"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Holefast allotment 3" {
+    location "Holefast"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Rill Chive Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Fell Bulbil Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+crop "Rill Chive" {
+    seed "Rill Chive Sets"
+    days 45
+    yield 3
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=400
+    hardy #true
+    thirst 4
+    blight 5
+    stray "Rill Lily" chance=120
+}
+
+crop "Fell Bulbil" {
+    seed "Fell Bulbil Sets"
+    days 70
+    yield 3
+    season "spring" yield=700
+    season "summer" yield=1000
+    season "autumn" yield=900
+    hardy #true
+    thirst 3
+    blight 5
+}

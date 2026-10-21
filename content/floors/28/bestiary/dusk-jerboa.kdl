@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Dusk Jerboa. A long-legged desert mouse that comes out at dusk, dozens at a time, and hops between the tent pegs and the party's feet on a tail like a cord. The herders' children chase them for a game, and the herders do not kill them.
+
+world {
+    monster "Dusk Jerboa" {
+        level 31
+        col-min 41700
+        col-max 43500
+        drop "Jerboa Tail Cord" chance=620 quantity=1
+    }
+}
+
+battle {
+    cue "dusk-jerboa-long-hind-legs-gathering"
+    cue "dusk-jerboa-hop-aimed-between-the-boots"
+    cue "dusk-jerboa-tail-cord-whipping-round"
+
+    // A dozen hops through the party's feet at once, each one the length of a pace, until one fighter is down among them.
+    ability "dusk-jerboa-underfoot-tangle" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=32
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=108
+            }
+        }
+        telegraph at=0 cue="dusk-jerboa-long-hind-legs-gathering" specificity=1
+        telegraph at=12 cue="dusk-jerboa-hop-aimed-between-the-boots" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // The tail like a cord whipped round the ankle of the fighter nearest to it as the jerboa goes past.
+    ability "dusk-jerboa-cord-tail-lash" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=18
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=40
+            }
+        }
+        telegraph at=0 cue="dusk-jerboa-long-hind-legs-gathering" specificity=1
+        telegraph at=6 cue="dusk-jerboa-tail-cord-whipping-round" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "dusk-jerboa-feet" slot="natural" natural=#true {
+        weapon family="jerboa-feet" power=3 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-45
+        grants "dusk-jerboa-underfoot-tangle"
+        grants "dusk-jerboa-cord-tail-lash"
+    }
+
+    equipment "dusk-jerboa-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "blunt" 1
+        }
+    }
+
+    // They trip more than they bite: a hop through the gap between two boots throws a fighter down. Strike the one that lands, not the many that gather.
+    species "dusk-jerboa" body="swarm" doctrine="harry" bulk=300 tags="beast swarm swarm" mirrors-monster="Dusk Jerboa" {
+        attribute "might" 8
+        attribute "agility" 18
+        attribute "endurance" 8
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "dusk-jerboa-feet"
+        natural "dusk-jerboa-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "dusk-jerboa-long-hind-legs-gathering" "the long hind legs gathering under a small body"
+    term "cue" "dusk-jerboa-hop-aimed-between-the-boots" "a hop aimed at the gap between two boots"
+    term "cue" "dusk-jerboa-tail-cord-whipping-round" "the tail like a cord whipping round the ankle"
+    term "ability" "dusk-jerboa-underfoot-tangle" "underfoot tangle"
+    term "ability" "dusk-jerboa-cord-tail-lash" "cord-tail lash"
+    term "equipment" "dusk-jerboa-feet" "feet"
+    term "species" "dusk-jerboa" "dusk jerboa" plural="dusk jerboas"
+}

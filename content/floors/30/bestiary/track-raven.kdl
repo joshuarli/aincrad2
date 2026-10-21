@@ -1,0 +1,78 @@
+// Imported from content cards.
+// Track Raven. A raven that does not fight, black as a burnt stick, that rides above a party and croaks at each turn of the trail. The wolves that follow its voice come an hour behind, and a party that kills the raven loses them.
+
+world {
+    monster "Track Raven" {
+        level 34
+        col-min 46100
+        col-max 47200
+        drop "Track Raven Quill" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "track-raven-wings-lifting-over-the-cairn"
+    cue "track-raven-bill-opening-at-the-turn"
+    cue "track-raven-wings-folding"
+    cue "track-raven-bill-levelling"
+
+    // At a turn of the trail the raven rises and croaks, a long hoarse call that carries to the folds, and a wolf that has kept half a day behind gets up.
+    ability "track-raven-turn-croak" tags="melee skill pointed natural" {
+        intent "defense"
+        phases startup=14 resolve=1 recovery=24
+        cost stamina=6
+        effect "summon" species="sledge-wolf" count=1
+        telegraph at=0 cue="track-raven-wings-lifting-over-the-cairn" specificity=1
+        telegraph at=8 cue="track-raven-bill-opening-at-the-turn" specificity=3
+        interrupt by="stagger"
+        cooldown 480
+    }
+
+    // It folds its wings and stoops at a fighter's eyes with the heavy bill, dazing the face it strikes, and climbs away on the cold air.
+    ability "track-raven-eye-stoop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=48
+            }
+        }
+        telegraph at=0 cue="track-raven-wings-folding" specificity=1
+        telegraph at=12 cue="track-raven-bill-levelling" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "track-raven-bill" slot="jaws" natural=#true {
+        weapon family="track-raven-bill" power=2 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "track-raven-turn-croak"
+        grants "track-raven-eye-stoop"
+    }
+
+    // Its croak at a turn of the trail calls the wolves, and the wolf comes about an hour after the raven, so kill the raven and the wolves lose the party. It stoops at the eyes and climbs again; do not chase it up, wait for the stoop and cut it as it comes.
+    species "track-raven" body="bird" doctrine="harry" bulk=60 tags="bird skirmisher" mirrors-monster="Track Raven" {
+        attribute "might" 6
+        attribute "agility" 15
+        attribute "endurance" 7
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "track-raven-bill"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "track-raven-wings-lifting-over-the-cairn" "the raven lifting from a cairn on the cold air"
+    term "cue" "track-raven-bill-opening-at-the-turn" "the bill opening at a turn of the trail"
+    term "cue" "track-raven-wings-folding" "the wings folding against the body high over the party"
+    term "cue" "track-raven-bill-levelling" "the heavy bill levelling at a fighter's eyes"
+    term "ability" "track-raven-turn-croak" "turn croak"
+    term "ability" "track-raven-eye-stoop" "eye stoop"
+    term "equipment" "track-raven-bill" "bill"
+    term "species" "track-raven" "track raven" plural="track ravens"
+}

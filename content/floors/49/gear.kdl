@@ -1,0 +1,227 @@
+// Imported from content cards.
+// The weapons and armor of floor 49: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A stave of pole bamboo as tall as the picker who carries it, bound at the foot with a ring of rolled copper from the mills of Lindarth, that a picker plants on a wet step to take the weight and swings at what drops into the lane.
+    item "Lindarth Bamboo Stave" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 354
+        buy-price 70500
+        sell-price 23500
+    }
+
+    // A short knife with a curved edge ground thin on the Lindarth wheels, kept on a thong at the belt for the nail-flick and the cut, that takes a bud and two leaves from a stem and has been taken to worse than leaves.
+    item "Lindarth Picking Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 72300
+        sell-price 24100
+    }
+
+    // A hooked blade on a pole-bamboo haft, the winter cut-back tool of the shade trees, whose throat is sharpened on the inside curve so that it pulls a branch down as it cuts and has been known to pull other things.
+    item "Lindarth Pruning Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 362
+        buy-price 75000
+        sell-price 25000
+    }
+
+    // A spear on a shaft of pole bamboo as thick as a wrist, tipped with a leaf of cast brass that the smiths of the street fit and fill in with lead, light enough to be swung one-handed along a lane a foot wide.
+    item "Brass-Head Pole Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 77700
+        sell-price 25900
+    }
+
+    // The broad-faced hammer of the pan-menders of Fireleaf, with which a pan is flattened and re-tinned until it will not take another stroke, on a haft of bamboo packed with copper filings to take the shock.
+    item "Re-Tinning Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 81000
+        sell-price 27000
+    }
+
+    // The short axe that cuts the shade trees back to their knuckled stumps each winter for the boards of the tea chests, its head ground thin and its haft pole bamboo bound in waxed hemp; it is the only edge on the floor that goes to wood, and the stumps are counted when it is put away.
+    item "Winter-Cut Hand Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 79800
+        sell-price 26600
+    }
+
+    // A paddle of leather and wire on a short pole, made at Ashgreen eight stairs below for clearing a fire line and bought here for the swarm on the leaf, that takes a crowd of small bodies with a sweep and a single one hardly at all.
+    item "Ashgreen Beater" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "beater"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 84600
+        sell-price 28200
+    }
+
+    // A pruning hook whose blade is set in the cast hood-rib of the Cinder Cobra, a curved bar of pale bone as long as a forearm, hafted on pole bamboo and bound in waxed hemp, that stays warm to the hand in the cold and takes a branch down in a single pull.
+    item "Cobra-Hood Pruning Hook" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 140000
+    }
+
+    // A cape of waxed hemp lined with the Terrace Mother's silk drawn from her glands and worked through the weave in rows, grey and fine, that holds the wet out where the wax has worn and does not part to a thorn or a blade of slate. It hangs from the shoulders as a pelt would, and the pickers say it is warmer on the Mother Wall than the wall is.
+    item "Mother-Silk Cape" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 27
+        durability 420
+        buy-price 0
+        sell-price 92000
+    }
+
+    // Bracers of hemp cloth from Kemble thirty-three stairs down, waxed with the wax of Brightwax and laced over slats of split basket bamboo along the forearm, that shed the drip of the bushes and take a bite on the slat.
+    item "Waxed Hemp Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 234000
+        sell-price 78000
+    }
+
+    // Gaiters of waxed hemp laid over bamboo slats from knee to ankle and sewn to a sole of shade-tree wood, since nothing on the floor is skinned, that keep a picker's feet out of the sucking loam of the lanes and turn the first bite of a viper.
+    item "Hemp Gaiters on Wooden Soles" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 247500
+        sell-price 82500
+    }
+
+}
+
+battle {
+    equipment "lindarth-bamboo-stave" slot="main-hand" integrity=354 encumbrance=6 tags="able-to-parry" mirrors-item="Lindarth Bamboo Stave" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "lindarth-picking-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Lindarth Picking Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "lindarth-pruning-hook" slot="main-hand" integrity=362 encumbrance=5 mirrors-item="Lindarth Pruning Hook" {
+        weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "brass-head-pole-spear" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Brass-Head Pole Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "re-tinning-hammer" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Re-Tinning Hammer" {
+        weapon family="hammer" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=7
+    }
+
+    equipment "winter-cut-hand-axe" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Winter-Cut Hand Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "ashgreen-beater" slot="main-hand" integrity=352 encumbrance=4 mirrors-item="Ashgreen Beater" {
+        weapon family="beater" power=30 channel="blunt" penetration=40 reach=0 hands=1 block=4
+    }
+
+    equipment "cobra-hood-pruning-hook" slot="main-hand" integrity=372 encumbrance=5 mirrors-item="Cobra-Hood Pruning Hook" {
+        weapon family="billhook" power=32 channel="slash" penetration=260 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "mother-silk-cape" slot="torso" integrity=420 encumbrance=4 mirrors-item="Mother-Silk Cape" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "waxed-hemp-bracers" slot="arms" integrity=400 encumbrance=4 mirrors-item="Waxed Hemp Bracers" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "hemp-gaiters-on-wooden-soles" slot="legs" integrity=396 encumbrance=5 mirrors-item="Hemp Gaiters on Wooden Soles" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "lindarth-bamboo-stave" "Lindarth Bamboo Stave"
+    term "equipment" "lindarth-picking-knife" "Lindarth Picking Knife"
+    term "equipment" "lindarth-pruning-hook" "Lindarth Pruning Hook"
+    term "equipment" "brass-head-pole-spear" "Brass-Head Pole Spear"
+    term "equipment" "re-tinning-hammer" "Re-Tinning Hammer"
+    term "equipment" "winter-cut-hand-axe" "Winter-Cut Hand Axe"
+    term "equipment" "ashgreen-beater" "Ashgreen Beater"
+    term "equipment" "cobra-hood-pruning-hook" "Cobra-Hood Pruning Hook"
+    term "equipment" "mother-silk-cape" "Mother-Silk Cape"
+    term "equipment" "waxed-hemp-bracers" "Waxed Hemp Bracers"
+    term "equipment" "hemp-gaiters-on-wooden-soles" "Hemp Gaiters on Wooden Soles"
+}

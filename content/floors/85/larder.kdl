@@ -1,0 +1,231 @@
+pack "world"
+
+item "Pit Weed Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 6000
+    sell-price 1500
+}
+
+ingredient "Pit Weed Bait" {
+    group "bait"
+    from how="shop" id="limeburn-general"
+}
+
+item "Flat Shrimp Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 6000
+    sell-price 1500
+}
+
+ingredient "Flat Shrimp Bait" {
+    group "bait"
+    from how="shop" id="limeburn-general"
+}
+
+item "Coconut Crab Meat" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3400
+    sell-price 850
+}
+
+ingredient "Coconut Crab Meat" {
+    group "fish"
+    from how="drop" id="Coconut Crab"
+    raw-risk "food-poisoned"
+}
+
+item "Kiln-Stone Flatbread" {
+    rarity "common"
+    kind "food"
+    buy-price 79900
+    sell-price 19975
+}
+
+dish "Kiln-Stone Flatbread" {
+    savour "grain"
+    price 79900
+}
+
+item "Wall-Baked Milkfish" {
+    rarity "common"
+    kind "food"
+    buy-price 83700
+    sell-price 20925
+}
+
+dish "Wall-Baked Milkfish" {
+    savour "fish"
+    price 83700
+}
+
+item "Dried Pit Molly" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 265000
+    sell-price 66250
+}
+
+dish "Dried Pit Molly" {
+    savour "fish"
+    price 265000
+    keeps #true
+}
+
+item "Slaking-Bed Eggs" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 262000
+    sell-price 65500
+}
+
+dish "Slaking-Bed Eggs" {
+    savour "dairy"
+    price 262000
+}
+
+item "Pot-Boiled Claw" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 268000
+    sell-price 67000
+}
+
+dish "Pot-Boiled Claw" {
+    savour "fish"
+    price 268000
+}
+
+item "Roast Turf Nuts" {
+    rarity "common"
+    kind "food"
+    buy-price 81800
+    sell-price 20450
+}
+
+dish "Roast Turf Nuts" {
+    savour "grain"
+    price 81800
+}
+
+item "Sweet Pit Water" {
+    rarity "common"
+    kind "drink"
+    buy-price 2600
+    sell-price 650
+}
+drink "Sweet Pit Water" {
+    kind "soft"
+    strength 0
+}
+
+recipe "kiln-stone-flatbread" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Kiln-Stone Flatbread" qty=1
+    difficulty 466
+    minutes 40
+    ingredient "Flour" 2
+    ingredient "Turf Nut" 2
+    servings 3
+    in-book "The Slaking Yard Slate"
+}
+
+recipe "wall-baked-milkfish" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wall-Baked Milkfish" qty=1
+    difficulty 470
+    minutes 80
+    ingredient "Pit Milkfish" 2
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Slaking Yard Slate"
+}
+
+recipe "kiln-stone-rail" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Kiln-Stone Rail" qty=1
+    difficulty 470
+    minutes 60
+    ingredient "Game Bird" 2
+    ingredient "Lee Plum" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Slaking Yard Slate"
+}
+
+recipe "roast-turf-nuts" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Roast Turf Nuts" qty=1
+    difficulty 462
+    minutes 50
+    ingredient "Turf Nut" 3
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Slaking Yard Slate"
+}
+
+recipe "dried-pit-molly" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Dried Pit Molly" qty=1
+    difficulty 650
+    minutes 100
+    ingredient "Pit Molly" 3
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Slaking Yard Slate"
+}
+
+recipe "slaking-bed-eggs" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Slaking-Bed Eggs" qty=1
+    difficulty 655
+    minutes 70
+    ingredient "Eggs" 3
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Slaking Yard Slate"
+}
+
+recipe "pot-boiled-claw" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Pot-Boiled Claw" qty=1
+    difficulty 655
+    minutes 90
+    ingredient "Coconut Crab Meat" 2
+    ingredient "Salt" 1
+    ingredient "Lee Plum" 1
+    servings 3
+    in-book "The Slaking Yard Slate"
+}
+
+recipe "plum-beer" {
+    craft "mixing"
+    station "cellar"
+    tier "uncommon"
+    makes "Plum Beer" qty=1
+    difficulty 650
+    minutes 60
+    ingredient "Lee Plum" 5
+    ingredient "Leaven" 1
+    batch-days 8
+    ages #true
+    needs-cask #true
+    in-book "Plum and Sweet Water"
+}
+

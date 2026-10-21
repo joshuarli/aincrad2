@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Rubble Boar. A young boar of the terraces above that has come down a stair and into a fallen flight of Corbet Hall, where it roots for the roots the wall has grown. It throws what it loosens, with its tusks, at whatever stands in its way.
+
+world {
+    monster "Rubble Boar" {
+        level 13
+        col-min 20300
+        col-max 21060
+        drop "Rubble Tusk" chance=220 quantity=1
+        drop "Olive Root" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "rubble-boar-head-rooting-low"
+    cue "rubble-boar-tusks-under-stone"
+    cue "rubble-boar-forefeet-scraping"
+
+    // It puts its tusks under a block of fallen plaster and flings it, head up, at the front rank, and the block takes the first fighter in the chest.
+    ability "rubble-boar-tusk-throw" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1550 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=16
+            }
+        }
+        telegraph at=0 cue="rubble-boar-head-rooting-low" specificity=1
+        telegraph at=8 cue="rubble-boar-tusks-under-stone" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // Between throws it comes in with its head down and gores at the knee, as it would at a root in a wall.
+    ability "rubble-boar-root-gore" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="rubble-boar-forefeet-scraping" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "rubble-boar-tusks" slot="tusks" natural=#true {
+        weapon family="tusk" power=5 channel="pierce" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "rubble-boar-tusk-throw"
+        grants "rubble-boar-root-gore"
+    }
+
+    equipment "rubble-boar-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // It roots a block loose and throws it at the front rank: watch the head go down under the rubble. It breaks off at half its strength and does not return, and the stair is a place where a thrown stone has nowhere to go but through someone.
+    species "rubble-boar" body="tusker" doctrine="skilled" bulk=800 tags="beast tusker bruiser" mirrors-monster="Rubble Boar" {
+        attribute "might" 13
+        attribute "agility" 9
+        attribute "endurance" 12
+        attribute "perception" 9
+        attribute "experience" 13
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rubble-boar-tusks"
+        natural "rubble-boar-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "rubble-boar-head-rooting-low" "the head rooting low under a block of fallen plaster"
+    term "cue" "rubble-boar-tusks-under-stone" "the tusks set under the stone and the neck bunching"
+    term "cue" "rubble-boar-forefeet-scraping" "forefeet scraping at the flags"
+    term "ability" "rubble-boar-tusk-throw" "tusk throw"
+    term "ability" "rubble-boar-root-gore" "root gore"
+    term "equipment" "rubble-boar-tusks" "tusks"
+    term "species" "rubble-boar" "rubble boar" plural="rubble boars"
+}

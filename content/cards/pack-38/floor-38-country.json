@@ -1,0 +1,571 @@
+{
+  "part": "floor-38-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-slipwater",
+      "name": "The Slipwater",
+      "floor": 38,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 43,
+      "level_max": 44,
+      "description": "The one stretch of lane water with a boom across it, a broad black reach below the stilt houses of Bottomless where the six yards put their hulls in and the unfinished ones lie moored in rows, with the bare stone of the shelf running out along its landward side. The logs of the boom are drawn across its far end at dusk, and what lives in the reach has learned that a hull holds people.",
+      "connects": [
+        {
+          "to": "bottomless",
+          "minutes": 25
+        },
+        {
+          "to": "the-two-tine",
+          "minutes": 60
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "hull-gator",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "hull-leech",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "black-bullfrog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "stump-turtle",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-two-tine",
+      "name": "The Two-Tine",
+      "floor": 38,
+      "kind": "swamp",
+      "safe": false,
+      "hidden": false,
+      "level_min": 43,
+      "level_max": 44,
+      "description": "A lane of stakes capped with a forked rack of cast antler, running out of the Slipwater through lily and a reed edge under cypress boughs that hang over the water at the height of a seated man's face. The stakes lean one way in a run and stand straight in a rest, and the grey moss from the boughs trails in the black water behind every boat.",
+      "connects": [
+        {
+          "to": "the-slipwater",
+          "minutes": 60
+        },
+        {
+          "to": "moss-islands",
+          "minutes": 70
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "whitemouth",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "black-bullfrog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "mallet-reed",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "marsh-fly",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "moss-islands",
+      "name": "Moss Islands",
+      "floor": 38,
+      "kind": "swamp",
+      "safe": false,
+      "hidden": false,
+      "level_min": 43,
+      "level_max": 44,
+      "description": "The wooded mats round Landless, rafts of peat laid on black water that look like land and are not, green with moss to the waterline under cypress and dome gum. Some bear a pole's weight and some a boat's, and in the lee of the biggest the floating moss lies in a skin that no wind has torn.",
+      "connects": [
+        {
+          "to": "the-two-tine",
+          "minutes": 70
+        },
+        {
+          "to": "landless",
+          "minutes": 45
+        },
+        {
+          "to": "drownwood",
+          "minutes": 55
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "quake-mat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "moss-gator",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "drowner-python",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "marsh-fly",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "drownwood",
+      "name": "Drownwood",
+      "floor": 38,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 43,
+      "level_max": 44,
+      "description": "A hole the width of a village in the bed of the swamp where a stand of cypress went down together, its trunks seasoned black as ink under the water and raised one by one with a windlass from moored stages. The water over the sinkers is deep and still, and nothing that lies in it can be taken for granted as a log.",
+      "connects": [
+        {
+          "to": "moss-islands",
+          "minutes": 55
+        },
+        {
+          "to": "the-five-tine",
+          "minutes": 120
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "hull-gator",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "moss-gator",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "stump-turtle",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "hull-leech",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-five-tine",
+      "name": "The Five-Tine",
+      "floor": 38,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 43,
+      "level_max": 44,
+      "description": "The lane that runs to the Stump, its caps carrying five tines each in a line of pale points that dwindle toward the moss, over open black water that holds the whole sky. At dawn a boat goes through cloud there, and a pole-man looking over the side cannot say whether the water has a floor.",
+      "connects": [
+        {
+          "to": "drownwood",
+          "minutes": 120
+        },
+        {
+          "to": "the-domes",
+          "minutes": 150
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "hull-gator",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "marsh-fly",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "mallet-reed",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "black-bullfrog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-domes",
+      "name": "The Domes",
+      "floor": 38,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 43,
+      "level_max": 44,
+      "description": "The core of the floor, where the oldest cypress stand in a ring round the throats, with the Throat Stair among them and the Stump lying at the foot of its first plank. It is dim and still under a roof of crowns and hung moss, the knees stand so thick that a boat is moved between them by hand, and the water slides between the piles of the stair in a run and stands in a rest.",
+      "connects": [
+        {
+          "to": "the-five-tine",
+          "minutes": 150
+        },
+        {
+          "to": "pile-rooms",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "drowner-python",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "whitemouth",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "stump-turtle",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "quake-mat",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "low-hall",
+      "name": "Low Hall",
+      "floor": 38,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 44,
+      "level_max": 44,
+      "description": "The lowest room of the Throat Stair and the last, a long hall with a stone floor laid as a ramp, high at the end where the stair to the floor above begins and low at the end where the Long Ramp comes in, with the grates of the throats in the floor at the low end. The builders called the ramp the keel; the hall fills when the throats rest and drains when they run.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "steel-headed-gig",
+      "name": "Steel-Headed Gig",
+      "type": "harpoon",
+      "floor": 38,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 150,
+      "durability": 358,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 41100,
+      "sell_price": 13700,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bottomless-smith"
+        }
+      ],
+      "flavor": "A long gig of Throat Cypress with a head of bought hard steel and a pair of antler barbs lashed below it, carried at the bow of a lane boat to take what comes up beside the hull and to fend the hull off a stake."
+    },
+    {
+      "card": "weapon",
+      "id": "throat-cypress-pole",
+      "name": "Throat Cypress Pole",
+      "type": "staff",
+      "floor": 38,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 42600,
+      "sell_price": 14200,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bottomless-smith"
+        }
+      ],
+      "flavor": "The pole itself, a straight sapling of Throat Cypress cut under the Knocker's stint and shod in hard steel at the foot, so that the same stick that sounds the bottom and the stakes is swung at whatever is on the board."
+    },
+    {
+      "card": "weapon",
+      "id": "shell-cracking-mallet",
+      "name": "Shell-Cracking Mallet",
+      "type": "hammer",
+      "floor": 38,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -1,
+      "penetration": 130,
+      "durability": 366,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 44100,
+      "sell_price": 14700,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bottomless-smith"
+        }
+      ],
+      "flavor": "A caulker's mallet with the head turned from a block of sinker and banded with steel, heavy enough to set a hull plank and to open the shell of a Plank Turtle in one blow, kept at the belt of every yard's master."
+    },
+    {
+      "card": "weapon",
+      "id": "slip-hand-axe",
+      "name": "Slip Hand-Axe",
+      "type": "hand-axe",
+      "floor": 38,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 45600,
+      "sell_price": 15200,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bottomless-smith"
+        }
+      ],
+      "flavor": "A short axe with a steel bit on a haft of cypress knee, for trimming a plank to the pitch of the slip and for what swims in under the boards at night; the bit is ground on the Fire Row and edged on a piece of hull."
+    },
+    {
+      "card": "weapon",
+      "id": "yard-adze",
+      "name": "Yard Adze",
+      "type": "billhook",
+      "floor": 38,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 3,
+      "penetration": 150,
+      "durability": 362,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 47100,
+      "sell_price": 15700,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bottomless-smith"
+        }
+      ],
+      "flavor": "The yard's curved adze with its blade turned toward the haft, the tool that dubs a keel plank hollow and takes the bark off a log; a hooked cut off a stump of Black Cypress, and the same cut in anything that stands in its way."
+    },
+    {
+      "card": "weapon",
+      "id": "cap-stake-spear",
+      "name": "Cap-Stake Spear",
+      "type": "spear",
+      "floor": 38,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 346,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 48600,
+      "sell_price": 16200,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bottomless-smith"
+        }
+      ],
+      "flavor": "A spear on a shaft the length of a stake, the head of it a leaf of finished steel socketed on and pinned with a clench nail, carried by the pole-man who walks a lane to knock the stakes and used on what he finds between them."
+    },
+    {
+      "card": "weapon",
+      "id": "mooring-loop-pole",
+      "name": "Mooring Loop-Pole",
+      "type": "loop-pole",
+      "floor": 38,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 3,
+      "penetration": 70,
+      "durability": 370,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 50100,
+      "sell_price": 16700,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bottomless-smith"
+        }
+      ],
+      "flavor": "A pole as long as two men with a loop of tarred bast at the head, to drop over a mooring post from a boat's length off or over the neck of a thing that has come aboard; it is a mooring tool before it is a weapon."
+    },
+    {
+      "card": "weapon",
+      "id": "scute-headed-cypress-mace",
+      "name": "Scute-Headed Cypress Mace",
+      "type": "mace",
+      "floor": 38,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 250,
+      "durability": 372,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 74200,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "orrigan-the-blackwater-gator"
+        }
+      ],
+      "flavor": "A haft of Throat Cypress with a black back-scute of the Blackwater Gator bound to the head with wet bast, shrunk on as it dried until nothing short of the haft breaking will move it; it falls with the weight of the hall's keel behind it."
+    },
+    {
+      "card": "armor",
+      "id": "cypress-knee-shin-guards",
+      "name": "Cypress-Knee Shin-Guards",
+      "floor": 38,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 6,
+        "fire": 0
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 398,
+      "buy_price": 156000,
+      "sell_price": 52000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bottomless-armorer"
+        }
+      ],
+      "flavor": "Slats split from the knobbed cones of cypress knee and bound in rows to a backing of tarred bast, laced at the calf and again at the ankle, which a pole-man wears for the days when his leg is as often in the water as in the boat."
+    },
+    {
+      "card": "armor",
+      "id": "moss-quilted-bark-cloth-sleeves",
+      "name": "Moss-Quilted Bark-Cloth Sleeves",
+      "floor": 38,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "cloth",
+      "protection": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 3,
+      "durability": 396,
+      "buy_price": 141000,
+      "sell_price": 47000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bottomless-armorer"
+        }
+      ],
+      "flavor": "Sleeves of bark cloth from Skyless stuffed with cured black moss and quilted in rings, tied above the elbow and at the wrist; they are warm wet and dry, and the moss turns a bite as a thick cloth would not."
+    }
+  ]
+}

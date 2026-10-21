@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Hind-Claw Pick" {
+    location "Overseer's Cistern"
+    needs "Keystone Roller's Hind-Leg Claw"
+    quantity 1
+    reward "Hind-Claw Pick"
+}

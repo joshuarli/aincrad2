@@ -1,0 +1,324 @@
+{
+  "part": "floor-98-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "feed-tower",
+      "name": "Hook Hall",
+      "floor": 98,
+      "labyrinth": "feed-tower",
+      "order": 1,
+      "level_min": 99,
+      "level_max": 100,
+      "stair_difficulty": 620,
+      "barred_by": "the-coated-ape",
+      "describe": "The lowest round hall has iron rails running from a central drum to six doors. Five rails end at dull carcass hooks; the sixth reaches the stair, whose bottom tread is worn hollow by sacks.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "chests": [],
+      "holds": "The way up is the rail whose door stands by the worn stair tread."
+    },
+    {
+      "card": "level",
+      "id": "feed-tower-level-2",
+      "name": "Bin Floor",
+      "floor": 98,
+      "labyrinth": "feed-tower",
+      "order": 2,
+      "level_min": 99,
+      "level_max": 100,
+      "stair_difficulty": 660,
+      "barred_by": null,
+      "describe": "Grain bins ring the hoist well. Bran Rats have gnawed every lid and run everywhere but the stair, whose treads are rubbed with tallow and clean up the middle.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "chests": [],
+      "holds": "The clean strip up the tallow-dark stair is the only way onward."
+    },
+    {
+      "card": "level",
+      "id": "feed-tower-level-3",
+      "name": "Winch Loft",
+      "floor": 98,
+      "labyrinth": "feed-tower",
+      "order": 3,
+      "level_min": 99,
+      "level_max": 100,
+      "stair_difficulty": 700,
+      "barred_by": null,
+      "describe": "The great four-hand windlass stands under the roof. Six scored hatches send meat lines to the courts, and the boots have worn a separate path to the door of the Winch Walk.",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "stray-lure-falcon",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The boot-worn door leads onto the Winch Walk, which meets the Keeper's Gallery inside the Tiger Gate."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "outer-way",
+      "ground": [
+        "loose-footing",
+        "open"
+      ],
+      "note": "The setts are slick under a skin of trodden straw after rain, and the bridge-head posts show when water has risen in the moats."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "key-yard",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "note": "The low roof keeps the Key Yard dim; the Feed Tower and Pipe Pier throw long shadows across the cobbles and the Receiving Yard."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "keeper-gallery",
+      "ground": [
+        "heights",
+        "narrow"
+      ],
+      "note": "The Gallery is a raised walk over the cloud, with dens on one side, thatch overhead and an iron rail on the other."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "basking-court",
+      "ground": [
+        "open"
+      ],
+      "note": "Slabs over the Lamp Store's flues stay warm to the hand. A spill onto the moat cools the patch carried by a pole lamp."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "goat-lawn",
+      "ground": [
+        "open"
+      ],
+      "note": "Rye and clover make a close turf, cropped short by the herd. The Warren's burrows open into the moat's brick backing."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "snake-house",
+      "ground": [
+        "open"
+      ],
+      "note": "The brick floor is bare between rows of wicker baskets. The lids lie open beside them, and the reed pipe hangs by the door."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 98,
+      "of": [
+        {
+          "creature": "cage-leopard",
+          "kinds": [
+            "beast",
+            "quadruped"
+          ]
+        },
+        {
+          "creature": "lamp-handler",
+          "kinds": [
+            "humanoid",
+            "lizard"
+          ]
+        },
+        {
+          "creature": "basket-cobra",
+          "kinds": [
+            "beast",
+            "serpent"
+          ]
+        },
+        {
+          "creature": "stray-lure-falcon",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "the-coated-ape",
+          "kinds": [
+            "beast",
+            "ape"
+          ]
+        },
+        {
+          "creature": "the-gallery-tiger",
+          "kinds": [
+            "beast",
+            "quadruped"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "keeper-claw-rake-salve",
+      "name": "Keeper's Claw-Rake Salve",
+      "floor": 98,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Honey and tallow worked together on the claw-rake of a keeper hurt at the cage. The Feeding House keeps the salve by the hatch.",
+      "heals": 7040,
+      "over_ticks": 2200,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 320000,
+      "sold_by": [
+        "feeding-house-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 450,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "lemon-pane-honey",
+            "group": null,
+            "qty": 1
+          },
+          {
+            "id": "feed-goat-tallow",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "sacking-bandage",
+      "name": "Sacking Bandage",
+      "floor": 98,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A clean strip torn from the feed sacks, folded into a pad and tied across a bleeding cut. The House keeps a roll by the hatch for a keeper hurt at a cage latch.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 290000,
+      "sold_by": [
+        "feeding-house-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 450,
+        "minutes": 40,
+        "makes_qty": 4,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "dung-yard-flower-leaf",
+      "name": "Dung Yard Flower Leaf",
+      "floor": 98,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "The dungman rubs a leaf from the grey flower on his hands after forking the heaps; it takes the yard smell away for a day.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 380000,
+      "sold_by": [
+        "feeding-house-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 450,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "zone-ground",
+      "zone": "receiving-yard",
+      "ground": [
+        "loose-footing",
+        "open"
+      ],
+      "note": "The stair opens onto paved cart ground, where the straw behind the empty cage stays brown underfoot."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "drop-vault",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "note": "The service stair descends beside the Ring Drain to three iron grates, with warm water and animal breath rising from below."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "dung-yard",
+      "ground": [
+        "loose-footing"
+      ],
+      "note": "The walled yard holds seven heaps of manure and bedding. Their crusts are hollow underfoot and steam in the cold half of the year."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "key-room",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "note": "The swinging rack hides a narrow stone cell with a ledger chest; the hooks bear names, and one carries the Beastmaster’s mark."
+    }
+  ]
+}

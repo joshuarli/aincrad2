@@ -1,0 +1,157 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 43 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// A ring of the lowest galls round the hall of the roots, each the size of a room, with one door-hole in its wall and a dry papery floor that rustles underfoot. In some the wasps hiss behind the wall and the paper is warm to the palm; in others the room is empty and the wind sings in the hole.
+location "Gall Rooms" {
+    kind "labyrinth"
+    safe #false
+    level-min 49
+    level-max 50
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Gall Rooms"
+}
+
+// The castle's own flight of steps, glazed by the tree in amber gum like a stair under ice, clear and brown where the gum lies thick against the stone and cloudy white where it is thin. The risers ring when struck and the air smells of resin, and the old wall shows through the glaze in a dim gold.
+location "Gum Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 49
+    level-max 50
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Gum Stair"
+}
+
+// The upper flights, with windows cut through the old wall onto the scrub, where the corners hold scraps of pale comb and lumps of wax and the whole stair smells faintly of honey. A comb the size of a basket hangs from one sill with a handful of small brown bees fanning at its face, and the draught comes down the flight above.
+location "Wax Landings" {
+    kind "labyrinth"
+    safe #false
+    level-min 49
+    level-max 50
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Wax Landings"
+}
+
+edge "floor-43-level-1-stair" {
+    from "Gall Rooms"
+    to "Gum Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-43-level-2-stair" {
+    from "Gum Stair"
+    to "Wax Landings"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-43-level-3-stair" {
+    from "Wax Landings"
+    to "Crown Hollow"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Gall Rooms" {
+    group "Whistle Wasp" count=1 weight=40
+    group "Bush Serval" count=1 weight=20
+    group "Bush Serval" count=2 weight=10
+    group "Path Adder" count=1 weight=30
+}
+
+encounter-table "Gum Stair" {
+    group "Tree Leopard" count=1 weight=30
+    group "Spit Cobra" count=1 weight=23
+    group "Spit Cobra" count=2 weight=11
+    group "Whistle Wasp" count=1 weight=35
+}
+
+encounter-table "Wax Landings" {
+    group "Window Bee" count=1 weight=30
+    group "Window Bee" count=2 weight=15
+    group "Comb Thief" count=1 weight=35
+    group "Whistle Wasp" count=1 weight=20
+}
+
+labyrinth "Gall Rooms" {
+    entrance "floor-43-labyrinth-door"
+    level "Gall Rooms" stair="floor-43-level-1-stair" difficulty=540 barred-by="Thorn Tusker" {
+        describe "A ring of the lowest galls round the hall of the roots, each the size of a room, with one door-hole in its wall and a dry papery floor that rustles underfoot. In some the wasps hiss behind the wall and the paper is warm to the palm; in others the room is empty and the wind sings in the hole."
+        holds "The way on is through the rooms that whistle, which are empty; a knock on a room that hisses brings the cluster."
+    }
+    level "Gum Stair" stair="floor-43-level-2-stair" difficulty=580 {
+        describe "The castle's own flight of steps, glazed by the tree in amber gum like a stair under ice, clear and brown where the gum lies thick against the stone and cloudy white where it is thin. The risers ring when struck and the air smells of resin, and the old wall shows through the glaze in a dim gold."
+        holds "The way on is behind the one stretch of the glaze that has gone cloudy-white, where the gum is thin over a hollow and the hollow is a door."
+    }
+    level "Wax Landings" stair="floor-43-level-3-stair" difficulty=620 {
+        describe "The upper flights, with windows cut through the old wall onto the scrub, where the corners hold scraps of pale comb and lumps of wax and the whole stair smells faintly of honey. A comb the size of a basket hangs from one sill with a handful of small brown bees fanning at its face, and the draught comes down the flight above."
+        holds "The way on is the flight where the smell of honey is strongest, because the draught comes down it from the Crown."
+    }
+}
+
+ground "The Lawns" {
+    is "open"
+    is "wooded"
+    note "Tall green grass in rings over old pen ground hides a cat to the shoulder, and the herd tracks between are knee-deep trenches of fine dust with no footing worth the name; whatever lies in the grass sees the party before it is seen."
+}
+
+ground "The Last Boma" {
+    is "open"
+    is "heights"
+    note "The shelf of pale lime at the lip is bare and rings under the boot, with the rim of the east edge a few paces behind the thorn ring and the drop of the Foot below it; a fighter driven back from the boma goes toward the lip."
+}
+
+ground "The Browse Line" {
+    is "open"
+    is "loose-footing"
+    note "Cropped scrub on a thin skin of grey-red loam over lime, open enough that a Longneck's back shows across a mile of it, strewn in the dry months with white thorns that sole a boot in two hides and prick a hand that goes down."
+}
+
+ground "The Hush" {
+    is "narrow"
+    is "dark"
+    note "A trench of fine dust between walls of thorn, wide enough for one file, with the forks of the thorn trees close overhead and the grey clay of the wallow soft and cold at its end; the track gives no room to go round what is on it."
+}
+
+ground "The Hookthorn Belt" {
+    is "wooded"
+    is "overlooked"
+    note "Hookthorn shrubs close together, their paired hooks holding a sleeve until it tears, with the amber-stained pool of the well in the open at the south and the Singing Stand a rise over the rest to the east."
+}
+
+ground "The Stripping Ground" {
+    is "open"
+    is "dark"
+    note "Packed dust and dead thorns three hands deep round the foot of the great tree, bare of every living thing under the crown and dim as a cow-house, with the trodden white limbs lying about like spars."
+}
+
+ground "Gall Rooms" {
+    is "narrow"
+    is "dark"
+}
+
+ground "Gum Stair" {
+    is "narrow"
+    is "overlooked"
+}
+
+ground "Wax Landings" {
+    is "narrow"
+    is "heights"
+}
+

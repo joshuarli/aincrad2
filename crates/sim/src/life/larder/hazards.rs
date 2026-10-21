@@ -133,26 +133,71 @@ fn a_thing_that_has_to_be_prepared_is_left_out_of_a_dish_that_does_not_prepare_i
     assert!(content.sound_in(boiling.id, crozier));
 }
 
+#[test]
+fn a_poisonous_lookalike_is_left_out_of_every_swallowed_group_recipe() {
+    let mut world = world();
+    let content = std::sync::Arc::make_mut(&mut world.content);
+    let poisonous = kind(content, "Wet Cap");
+    let find = content.countryside.finds.iter_mut().find(|find|find.lookalike.as_ref().is_some_and(|double|double.item==poisonous)).unwrap();
+    find.lookalike.as_mut().unwrap().outcome = a2_content::LookAlikeOutcome::Poisonous;
+    let group = content.food_group(poisonous).unwrap();
+    let recipe = content.recipes.iter().find(|recipe| content.made_to_swallow(recipe.id)).expect("a swallowed recipe");
+    assert!(!content.sound_in(recipe.id, poisonous));
+    let mut asked = recipe.clone();
+    asked.ingredients = vec![(a2_content::IngredientNeed::AnyOf(group), 1)];
+    let held = a2_protocol::Graded {kind:poisonous,grade:2,qty:1};
+    assert_eq!(a2_model::reckon::ingredients_from(content,&[held],&|_|0,&asked),Err(a2_protocol::Failure::MissingItems));
+}
+
 /// The judgement of every ingredient and fish of the pack, kept beside the docs: whether it is
 /// safe raw, poisonous, or dangerous unless prepared, and why.
 const JUDGEMENT: &str = include_str!("../../../../../docs/ingredient-judgement.tsv");
+
+fn rows_of_built_floors<'a>(judgement: &'a str, built: &[u8]) -> Vec<Vec<&'a str>> {
+    judgement.lines().skip(1).map(|line| line.split('\t').collect::<Vec<_>>()).filter(|row| {
+        let floors = row.get(2).copied().unwrap_or_else(|| panic!("a row names its floors: {row:?}"));
+        floors == "all" || floors.split(',').map(|floor| floor.parse::<u8>().unwrap_or_else(|_| panic!("{}: {floors:?} is not a floor number, a list of them, or all", row[0]))).any(|floor| built.contains(&floor))
+    }).collect()
+}
+
+fn assert_judged_exactly(rows: &[Vec<&str>], mut held: Vec<&str>) {
+    let mut judged: Vec<&str> = rows.iter().map(|row| row[0]).collect();
+    judged.sort_unstable();
+    assert!(judged.windows(2).all(|pair| pair[0] != pair[1]), "each is judged once");
+    held.sort_unstable();
+    assert_eq!(judged, held, "every ingredient and every fish of the pack, and nothing else");
+}
+
+const FIXTURE: &str = "name\tgroup\tfloors\tverdict\tcondition\tchance\tpreparation\treason\nOak\tnut\t1\ts\t\t\t\tr\nFir\tnut\t11\ts\t\t\t\tr\nYew\tnut\t1,11\ts\t\t\t\tr\nSalt\tspice\tall\ts\t\t\t\tr\n";
+
+#[test]
+fn a_row_of_an_unbuilt_floor_is_ignored_and_a_row_of_a_built_floor_the_pack_lacks_still_fails() {
+    let rows = rows_of_built_floors(FIXTURE, &[1, 2]);
+    assert_eq!(rows.iter().map(|row| row[0]).collect::<Vec<_>>(), ["Oak", "Yew", "Salt"]);
+    assert_judged_exactly(&rows, vec!["Salt", "Oak", "Yew"]);
+    let missing = std::panic::catch_unwind(|| assert_judged_exactly(&rows, vec!["Salt", "Oak"]));
+    assert!(missing.is_err(), "a built-floor row the pack lacks is no excuse");
+}
+
+#[test]
+#[should_panic(expected = "is not a floor number")]
+fn a_row_whose_floors_are_no_floor_number_fails_loudly() {
+    rows_of_built_floors("name\tgroup\tfloors\nOak\tnut\teight\n", &[1]);
+}
 
 #[test]
 fn every_ingredient_and_fish_is_judged_and_the_content_agrees_with_the_judgement() {
     let world = world();
     let content = &world.content;
-    let rows: Vec<Vec<&str>> = JUDGEMENT.lines().skip(1).map(|line| line.split('\t').collect()).collect();
+    let built: Vec<u8> = content.floors.iter().map(|floor| floor.number).collect();
+    let rows = rows_of_built_floors(JUDGEMENT, &built);
     assert!(rows.iter().all(|row| row.len() == 8 && !row[7].trim().is_empty()), "each row says its verdict and gives a reason");
-    let mut judged: Vec<&str> = rows.iter().map(|row| row[0]).collect();
-    judged.sort_unstable();
-    assert!(judged.windows(2).all(|pair| pair[0] != pair[1]), "each is judged once");
-    let mut held: Vec<&str> = content.ingredients.iter().map(|raw| raw.item).chain(content.fish.iter().map(|fish| fish.item)).map(|item| content.items[item.index()].name.as_str()).collect();
-    held.sort_unstable();
-    assert_eq!(judged, held, "every ingredient and every fish of the pack, and nothing else");
+    let held: Vec<&str> = content.ingredients.iter().map(|raw| raw.item).chain(content.fish.iter().map(|fish| fish.item)).map(|item| content.items[item.index()].name.as_str()).collect();
+    assert_judged_exactly(&rows, held);
     // The words the codex says each non-safe one in: the reason is there.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     let mut said = String::new();
-    for entry in ["larder/codex.kdl", "garden/codex.kdl"].iter().map(|path| root.join(path)).chain((1..=10).flat_map(|floor| ["codex.kdl", "whimsy-codex.kdl"].map(|file| root.join(format!("floors/{floor}/{file}"))))) {
+    for entry in ["larder/codex.kdl", "garden/codex.kdl"].iter().map(|path| root.join(path)).chain(built.iter().flat_map(|floor| ["codex.kdl", "whimsy-codex.kdl"].map(|file| root.join(format!("floors/{floor}/{file}"))))) {
         said.push_str(&std::fs::read_to_string(entry).unwrap_or_default());
     }
     let doubles: Vec<_> = content.countryside.finds.iter().filter_map(|find| find.lookalike.as_ref()).collect();
@@ -164,7 +209,7 @@ fn every_ingredient_and_fish_is_judged_and_the_content_agrees_with_the_judgement
         match row[3] {
             "safe-raw" => assert!(hazard.is_none(), "{} is judged safe raw and carries a hazard", row[0]),
             "poisonous-raw" if row[6] == "none" => {
-                let harm = double.and_then(|double| double.harm).unwrap_or_else(|| panic!("{} is judged poisonous even cooked, and is no double that harms", row[0]));
+                let harm = double.map(|double| double.harm).unwrap_or_else(|| panic!("{} is judged poisonous even cooked, and is no double that harms", row[0]));
                 assert_eq!(name(harm), row[4], "{}", row[0]);
                 assert!(hazard.is_none(), "{} harms as a double, not as a raw hazard", row[0]);
             }

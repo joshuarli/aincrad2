@@ -1,0 +1,167 @@
+pack "world"
+
+trap "wash-slick-quay-lip" {
+    location "Lake Gate Quay"
+    kind "pit"
+    difficulty 500
+    describe "A dished step at the quay's edge where the lake wash has filled the hollow worn by a century of feet, glazed green and no deeper than a hand, that takes a boot out from under a walker and drops him to the water between the plinths."
+}
+
+trap "race-grating-gap" {
+    location "Cut Quay"
+    kind "pit"
+    difficulty 550
+    describe "A flag beside the channel's wall that sits loose on its bed over the gap of an old overflow, so that it tips under a boot and lets a leg down to the knee into the fast cold water running below the quay."
+}
+
+trap "lamp-post-wick-cord" {
+    location "Provost's Walk"
+    kind "snare"
+    difficulty 600
+    describe "A cord of oiled wick stretched ankle-high between a lime and its lamp-post across the paving, dark with walnut oil and invisible in the shade of the leaves, that takes the foot and throws the walker onto the marble."
+}
+
+trap "spoil-heap-slide" {
+    location "Landing Shore"
+    kind "pit"
+    difficulty 650
+    describe "A slope of loose offcuts below the quarry road, white with dust and heaped steeply, that gives under a boot and carries the climber down on its own weight with the whole face of the heap after him."
+}
+
+trap "petitioners-stair-loose-flag" {
+    location "Castle Hill"
+    kind "pit"
+    difficulty 700
+    describe "A white step on the Petitioners' Stair that has lifted at its inner edge and rocks on the one below, with a hollow under it where the pigeons nest, so that a foot set on it goes through to the knee and the tread comes down on the shin."
+}
+
+trap "pigeonhole-tape-snare" {
+    location "The Petitions"
+    kind "snare"
+    difficulty 750
+    describe "The brown tapes of a rolled petition hanging loose from a pigeonhole across a ladder rail, knotted into a loop by the weight of the dust, that closes on a wrist reaching for the next rung and hauls the arm up into the hole."
+}
+
+trap "ledger-tower-lean" {
+    location "The Ledgers"
+    kind "alarm"
+    difficulty 800
+    describe "A tower of ledgers leaning across a lane too narrow for two, stacked on a single spine, that comes down with a roar of boards and dust at the touch of a shoulder and carries the noise into every lane of the room."
+}
+
+trap "wax-step-dust-channel" {
+    location "The Writs"
+    kind "gas"
+    difficulty 850
+    describe "The dry channel cut along the wall at hip height, full of white dust as fine as flour, that rises in a choking cloud whenever a hand or a sleeve brushes its lip and hangs in the stair for a long count."
+}
+
+hidden-room "the-marks" {
+    location "Lake Gate Quay"
+    difficulty 1250
+    describe "The foot of the Float Well, forty steps down from the Bell-House door, where the Full Mark and the Low Mark are cut in the wall with a line above the one and a line below the other and no word beside either; the water in the well stands still and cold, and the bowl can be heard ringing faintly in its jar."
+    quiet
+}
+
+hidden-room "spoil-heap-hollow" {
+    location "Landing Shore"
+    difficulty 1200
+    describe "A hollow under the lip of the quarry spoil, roofed with a fallen slab and floored with white dust, where the dressers' children crawl in out of the wind; there is room for six to lie in it, and the cut stone holds the day's warmth."
+    rest
+}
+
+hidden-room "sunk-mole-steps" {
+    location "Landing Shore"
+    difficulty 1300
+    describe "The end of the mole of dressed blocks that lies a fathom and a half under the lake off the Landing, seen from a boat on a windless morning as a pale bar, where a flight of steps goes down into the deep; on the lowest dry block somebody left a pouch, tied to a ring in the stone."
+    cache col=19100
+}
+
+hidden-room "otter-holt" {
+    location "Lake Gate Quay"
+    difficulty 1400
+    describe "The deepest of the nine holts in the quay wall at the water line, a round mouth lined with dry fur and fish bones, with a smell of char and a dog otter lying up in it that does not give the place up."
+    lair "Quay Otter" count=1
+}
+
+chance-at "Lake Gate Quay" {
+    happens "spring" odds=25
+    happens "met-in-the-dark" odds=40
+}
+
+chance-at "Cut Quay" {
+    happens "cache" odds=30
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "Provost's Walk" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Landing Shore" {
+    happens "spring" odds=30
+    happens "cache" odds=25
+}
+
+chance-at "Castle Hill" {
+    happens "cache" odds=30
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Petitions" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Ledgers" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Writs" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=30
+}
+
+chest "cut-quay-rail-box" {
+    location "Cut Quay"
+    describe "A box of dark alder lashed under the lowest rail by the lip with a chain of brass links, painted over in the limewash of the wall so that it looks like a stone of the quay."
+    searching-min 700
+    book "Under the Hour"
+    col 38700
+}
+
+chest "landing-shore-spoil-box" {
+    location "Landing Shore"
+    describe "A flat box of marble offcut, set into the spoil of the quarry and closed with a slab of its own stone, with a gilder's mark scratched on the lid and white dust drifted over it."
+    searching-min 820
+    book "Pelt and Plume"
+    col 73800
+}
+
+chest "the-ledgers-float-chain-box" {
+    location "The Ledgers"
+    describe "At the foot of a leaning tower of ledgers, under a drift of fallen pages, a lead-lined box with a length of rusty chain wound round it, the links as long as a thumb."
+    searching-min 900
+    key "Float Chain Link"
+    col 108500
+}
+
+chest "the-writs-sluice-pin-box" {
+    location "The Writs"
+    describe "On a landing between two arches, behind a dripping of red wax on the wall, a box of bronze sheet with the sealed head of a long pin tied to its hasp by a cord of tape."
+    searching-min 1000
+    key "Sluice Board Pin"
+    col 139300
+}
+
+chest "provosts-walk-lamp-post-box" {
+    location "Provost's Walk"
+    describe "A tin box in the hollow of the oldest lime on the Walk, a little way below the castle gate, stopped with a wick of oiled cord and wrapped in a rag of brocade."
+    searching-min 1100
+    gear "Gilded Alder Shield"
+    col 169000
+}

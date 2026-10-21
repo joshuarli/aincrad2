@@ -1,0 +1,73 @@
+// Imported from content cards.
+// Cage Leopard. A lean leopard kept in one stone den, whose open door leads only to the eleven paces it has always walked. Its shoulder passes the polished corner bar at the same step on every circuit, and it rakes whoever waits there.
+
+world {
+    monster "Cage Leopard" {
+        level 99
+        col-min 1267885
+        col-max 1321000
+        drop "Cage Leopard Fur" chance=580 quantity=1
+    }
+}
+
+battle {
+    cue "cage-leopard-pace-nears-corner"
+    cue "cage-leopard-turns-at-corner"
+
+    // At the eleventh step the leopard turns against the corner bar and rakes the fighter waiting there.
+    ability "cage-leopard-corner-rake" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=45
+            }
+        }
+        telegraph at=0 cue="cage-leopard-pace-nears-corner" specificity=1
+        telegraph at=9 cue="cage-leopard-turns-at-corner" specificity=3
+        interrupt by="stagger"
+        cooldown 66
+        aimable
+    }
+
+    equipment "cage-leopard-claws" slot="jaws" natural=#true {
+        weapon family="trap-lynx-claws" power=5 channel="slash" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "cage-leopard-corner-rake"
+    }
+
+    equipment "cage-leopard-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 2
+            protection "fire" 1
+        }
+    }
+
+    // Count the hollows in a den's worn loop and watch the corner bar; a leopard strikes only when its pace brings it there. Breaking its foreclaws takes the rake away.
+    species "cage-leopard" body="floor-98-cat" doctrine="harry" bulk=820 tags="beast quadruped floor-98-cat skirmisher" mirrors-monster="Cage Leopard" {
+        attribute "might" 14
+        attribute "agility" 18
+        attribute "endurance" 13
+        attribute "perception" 17
+        attribute "experience" 19
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cage-leopard-claws"
+        natural "cage-leopard-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cage-leopard-pace-nears-corner" "the leopard's shoulders nearing the polished bar"
+    term "cue" "cage-leopard-turns-at-corner" "the leopard turning into the cage corner"
+    term "ability" "cage-leopard-corner-rake" "rake at the cage corner"
+    term "equipment" "cage-leopard-claws" "claws"
+    term "species" "cage-leopard" "cage leopard" plural="cage leopards"
+}

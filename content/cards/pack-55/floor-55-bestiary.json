@@ -1,0 +1,3014 @@
+{
+  "part": "floor-55-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "spar-wyvern",
+      "name": "Spar Wyvern",
+      "plural": "Spar Wyverns",
+      "floor": 55,
+      "zones": [
+        "tip-ground",
+        "whelp-ledges",
+        "pump-level"
+      ],
+      "level": 65,
+      "role": "skirmisher",
+      "body": "dragon",
+      "bulk": 2300,
+      "attributes": {
+        "might": 15,
+        "agility": 17,
+        "endurance": 14,
+        "perception": 15,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "spar-wyvern-claws",
+          "name": "claws",
+          "type": "wyvern-claws",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 190
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 7,
+        "pierce": 8,
+        "blunt": 2,
+        "fire": 1
+      },
+      "moves": [
+        "spar-wyvern-crest-rake",
+        "spar-wyvern-coat-shake"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 700,
+        "retreat_below": 400,
+        "focus": "weakest",
+        "notes": "Comes in along the crest of a spoil tip, rakes the front rank once and wheels wide for a count; it turns on the weakest fighter and leaves the fight when it is hurt."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": "spar-wyvern-s-wing-shard",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "spar-wyvern-scale",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "spar-wyvern-claw",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 158400,
+      "col_max": 164200,
+      "world": {
+        "hp": 3120,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A wyvern of the line that began on the ninth floor, grown a coat of clear crystal from the quartz it swallows as a fowl swallows grit. The coat warms it in any light, so it is quick where the sun lands on the tips and slow in the shadow of the dome.",
+      "tell": "A rattle in its chest, the quartz in its crop, comes a little before the shadow, and a flash on the crest where the sun is behind it means the claw is already out. The coat turns an edge or a point and gives to a blunt blow; a wing broken grounds it, and a hurt one leaves the fight.",
+      "verbs": [
+        "raked",
+        "struck in passing",
+        "showered with shards"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ledge-whelp",
+      "name": "Ledge Whelp",
+      "plural": "Ledge Whelps",
+      "floor": 55,
+      "zones": [
+        "the-foot",
+        "whelp-ledges"
+      ],
+      "level": 64,
+      "role": "pack-hunter",
+      "body": "lizard",
+      "bulk": 700,
+      "attributes": {
+        "might": 13,
+        "agility": 18,
+        "endurance": 12,
+        "perception": 13,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ledge-whelp-claws",
+          "name": "claws",
+          "type": "wyvern-claws",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 140
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "ledge-whelp-leg-snap",
+        "ledge-whelp-ledge-run"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 650,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Runs along a shelf at the weakest fighter's legs, bites and runs back to the end of its shelf; a pair comes at the same fighter in turn, one biting as the other returns."
+      },
+      "group_min": 2,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "hindlegs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "ledge-whelp-hide",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 156800,
+      "col_max": 160600,
+      "world": {
+        "hp": 3072,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The young of the crystal wyverns before it can fly, a lean long-clawed runner that keeps to a shelf of the Whelp Ledges two carts wide, with a fall on one side and granite on the other. It bites low and runs back, and two on one ledge run it as a relay.",
+      "tell": "Guard the shin when the head drops, and take the pair one at a time: the whelp that has just bitten is running back while the other comes in. A hurt whelp runs for the end of its shelf, and what falls from the ledges is eaten by the hounds below.",
+      "verbs": [
+        "snapped at",
+        "bowled over",
+        "ran down"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "geode-hermit",
+      "name": "Geode Hermit",
+      "plural": "Geode Hermits",
+      "floor": 55,
+      "zones": [
+        "lode-cuttings",
+        "pump-level"
+      ],
+      "level": 65,
+      "role": "guardian",
+      "body": "turtle",
+      "bulk": 1400,
+      "attributes": {
+        "might": 14,
+        "agility": 8,
+        "endurance": 19,
+        "perception": 12,
+        "will": 15,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "geode-hermit-pincers",
+          "name": "pincers",
+          "type": "crab-pincer",
+          "power": 7,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 8,
+        "pierce": 8,
+        "blunt": 3,
+        "fire": 1
+      },
+      "moves": [
+        "geode-hermit-lining-flash",
+        "geode-hermit-claw-cut"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits in its geode with the shell lifted a hand's breadth and turns the lining on whoever comes near; it cuts with the larger claw at the one who strikes and does not leave its place."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "shell",
+          "drop": "geode-hermit-s-geode",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "geode-hermit-chitin",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "geode-hermit-pincer",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 157200,
+      "col_max": 162800,
+      "world": {
+        "hp": 3120,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A crab-bodied stone-eater that has hollowed a geode and carries it as a shell, with the crystal of the lining turned outward. A lamp, a torch or the sun on the Cuttings is thrown back off that lining into the eyes of anyone who comes close.",
+      "tell": "Shutter the lamp or strike from the side the light is not on, since the lining sends a lamp back at whoever faces it, and take the shell with a maul rather than an edge. The geode is the part worth cracking, and the hermit's own claw cuts the strap of whoever stands in front.",
+      "verbs": [
+        "flashed light at",
+        "cut at",
+        "snapped shut on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "seam-chewer",
+      "name": "Seam Chewer",
+      "plural": "Seam Chewers",
+      "floor": 55,
+      "zones": [
+        "black-measures",
+        "pump-level"
+      ],
+      "level": 64,
+      "role": "bruiser",
+      "body": "grub",
+      "bulk": 2000,
+      "attributes": {
+        "might": 15,
+        "agility": 7,
+        "endurance": 18,
+        "perception": 8,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "seam-chewer-plates",
+          "name": "plates",
+          "type": "grit-mouth",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "seam-chewer-damp-flash",
+        "seam-chewer-millstone-grind"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 450,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Backs into a crosscut of the coal and chews; it is slow and holds its place, and the damp it leaves in the roof is what flashes when a flame comes near."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "seam-chewer-hide",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "seam-chewer-mill-plate",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 155800,
+      "col_max": 159600,
+      "world": {
+        "hp": 3072,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A long grey animal with a mouth of flat plates like a millstone, which backs into a crosscut of the Coal Seam and chews, and leaves the damp behind it to lie in the roof of the gallery. It is harmless alone and slow.",
+      "tell": "Leave the lamp at the portal or fight it where the gallery's door is open to the air, because the flash that takes the front rank is its damp lit by a flame. Its hide has nothing against fire, and its plates grind slowly enough to be seen coming.",
+      "verbs": [
+        "ground at",
+        "flashed over",
+        "crushed under the plates"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "rust-louse",
+      "name": "Rust Louse",
+      "plural": "Rust Lice",
+      "floor": 55,
+      "zones": [
+        "tip-ground",
+        "black-measures",
+        "pump-level"
+      ],
+      "level": 65,
+      "role": "ambusher",
+      "body": "crawler",
+      "bulk": 650,
+      "attributes": {
+        "might": 12,
+        "agility": 15,
+        "endurance": 13,
+        "perception": 14,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "rust-louse-mandibles",
+          "name": "mandibles",
+          "type": "mandible-grind",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 5,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "rust-louse-blade-grip",
+        "rust-louse-iron-chew"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Waits on a rail or a grating and goes for the iron on the nearest fighter, the blade first; it does not leave the iron it has found."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": "rust-louse-s-jaw",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "rust-louse-chitin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "rust-louse-mandible",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 157600,
+      "col_max": 161800,
+      "world": {
+        "hp": 3120,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A stone-eater as big as a hound and grey as an old nail, which eats the iron-stained quartz of the Lode and goes after iron wherever it is worked: rails, tools and carts. It grips the blade that strikes it and chews at it.",
+      "tell": "Pull the blade away the moment it is gripped and the edge keeps what it has, or let the louse have a cast nail on a cord while the party strikes it with stone or wood. It goes for buckles and plate as readily as for a blade.",
+      "verbs": [
+        "gripped the blade of",
+        "chewed at",
+        "gnawed the buckle of"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "adit-bear",
+      "name": "Adit Bear",
+      "plural": "Adit Bears",
+      "floor": 55,
+      "zones": [
+        "black-measures"
+      ],
+      "level": 64,
+      "role": "guardian",
+      "body": "quadruped",
+      "bulk": 3200,
+      "attributes": {
+        "might": 18,
+        "agility": 8,
+        "endurance": 18,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "adit-bear-paws",
+          "name": "paws",
+          "type": "sow-paws",
+          "power": 8,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "adit-bear-lintel-fall",
+        "adit-bear-double-bite"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands in the portal of the adit it winters in and fights from under the lintel; it does not follow anyone out of the arch into the light."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-foreleg",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "adit-bear-fur",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "adit-bear-claw",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 158600,
+      "col_max": 164400,
+      "world": {
+        "hp": 3072,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A bear that winters in a worked-out adit of the Black Measures and stands in its portal, an arch of rubble held by iron straps, as in a doorway. It does not charge; it rears, holds for a count and brings both fists down on the sill.",
+      "tell": "The long hold at the lintel is the tell, and the dust that follows it lands on the front rank, so keep the front rank wide and step back on the count. A party that steps out of the arch into the light has ended the fight; one that goes in past the bear has not.",
+      "verbs": [
+        "hammered the sill under",
+        "bit twice at",
+        "shook the arch down on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "snow-bear",
+      "name": "Snow Bear",
+      "plural": "Snow Bears",
+      "floor": 55,
+      "zones": [
+        "the-foot",
+        "lode-cuttings"
+      ],
+      "level": 65,
+      "role": "ambusher",
+      "body": "quadruped",
+      "bulk": 3000,
+      "attributes": {
+        "might": 18,
+        "agility": 9,
+        "endurance": 17,
+        "perception": 8,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "snow-bear-paws",
+          "name": "paws",
+          "type": "bear-paws",
+          "power": 8,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "snow-bear-drift-rise",
+        "snow-bear-slow-swat"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies in a scoured hollow of the crust with its nose tucked and rises under the first walker to pass; after its first blow it fights as a slow ordinary bear."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-foreleg",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "snow-bear-fur",
+          "chance": 550,
+          "quantity": 1
+        }
+      ],
+      "col_min": 159000,
+      "col_max": 165200,
+      "world": {
+        "hp": 3120,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A white bear with a black foot, the coal of the Measures on its paws, that lies in a scoured hollow of wind-packed snow on the Snowfield or, in winter, in the drifts of the Foot. It rises under the first walker to pass.",
+      "tell": "A pair of breath holes a hand apart, melted through the crust and rimed white, is the tell, and a pole probed into the crust makes a bear rise early and waste its blow on air. The first blow throws one fighter a band from the party; after it the bear is slow.",
+      "verbs": [
+        "rose under",
+        "threw aside",
+        "swatted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "vug-bear",
+      "name": "Vug Bear",
+      "plural": "Vug Bears",
+      "floor": 55,
+      "zones": [
+        "lode-cuttings",
+        "pump-level"
+      ],
+      "level": 65,
+      "role": "bruiser",
+      "body": "quadruped",
+      "bulk": 3100,
+      "attributes": {
+        "might": 19,
+        "agility": 9,
+        "endurance": 16,
+        "perception": 11,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "vug-bear-claws",
+          "name": "claws",
+          "type": "bear-paws",
+          "power": 8,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 280
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "vug-bear-plate-hook",
+        "vug-bear-pick-swipe"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Closes on the best-armoured fighter and hooks a piece of plate off him; the claw sticks in what it took for a count and it fights on with the other paw."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-foreleg",
+          "drop": "vug-bear-s-claw",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "vug-bear-pelt",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "vug-bear-fang",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 159800,
+      "col_max": 166400,
+      "world": {
+        "hp": 3120,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A brown bear with claws like picks, that digs the hermits and the anglers out of their vugs with them and strips plate and mail the same way. It leaves clean-cut chips of quartz round every vug it has dug.",
+      "tell": "Each heavy swipe hooks a piece of armour off, so the plate is worth taking off before the bear is met and the best-armoured fighter is the one it chooses. The hooked claw is stuck for a count, and the other paw is the one to watch.",
+      "verbs": [
+        "hooked a plate off",
+        "swiped at",
+        "dug at the armour of"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "spoil-wolf",
+      "name": "Spoil Wolf",
+      "plural": "Spoil Wolves",
+      "floor": 55,
+      "zones": [
+        "the-foot",
+        "tip-ground",
+        "black-measures"
+      ],
+      "level": 64,
+      "role": "pack-hunter",
+      "body": "quadruped",
+      "bulk": 800,
+      "attributes": {
+        "might": 13,
+        "agility": 15,
+        "endurance": 12,
+        "perception": 14,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "spoil-wolf-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "spoil-wolf-downhill-rush",
+        "spoil-wolf-slope-snap"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "Lies along the crest of a spoil tip in a three and strikes downhill; on the crest it is a plain wolf that fights ill and goes when it is hurt."
+      },
+      "group_min": 2,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-hindleg",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "spoil-wolf-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "spoil-wolf-fang",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 156400,
+      "col_max": 160200,
+      "world": {
+        "hp": 3072,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey wolf that goes in threes and lies along the crest of a spoil tip, where the carts tip, and strikes downhill. Loose spoil gives under a boot, a kicked stone comes down the slope, and the wolf above has the slope and the party below has none.",
+      "tell": "The party that takes the crest first takes the fight, and the way up is the cart ramp at the back of the tip, which the pack leaves unwatched because it smells of iron. Below the crest the rush is a heavy blow that sends boots sliding; on it the wolf is a plain wolf.",
+      "verbs": [
+        "rushed down on",
+        "snapped at",
+        "bore down on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "rail-hound",
+      "name": "Rail Hound",
+      "plural": "Rail Hounds",
+      "floor": 55,
+      "zones": [
+        "tip-ground",
+        "whelp-ledges"
+      ],
+      "level": 65,
+      "role": "skirmisher",
+      "body": "quadruped",
+      "bulk": 700,
+      "attributes": {
+        "might": 12,
+        "agility": 19,
+        "endurance": 11,
+        "perception": 13,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "rail-hound-teeth",
+          "name": "teeth",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 130
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "rail-hound-rail-run",
+        "rail-hound-buffer-turn"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Runs a rail from one stage to the next in a straight line, bites once at whoever stands in the cutting, runs on to the buffer, turns slowly and comes back."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-foreleg",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "rail-hound-coat",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 157000,
+      "col_max": 161400,
+      "world": {
+        "hp": 3120,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A lean black hound tuned to the clank of the ore carts, that runs the rails of the Rail Cuttings from one stage to the next and eats the hares that lie in the lee of the cuts. It runs nowhere that has no rail.",
+      "tell": "In a cutting the rock stands to either side of the rails and there is no side to step to, so the fight is at the buffer, where the hound turns slowly. A cart pushed onto the rail stops it in the middle of its run.",
+      "verbs": [
+        "ran through",
+        "bit in passing",
+        "snapped round at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "spar-angler",
+      "name": "Spar Angler",
+      "plural": "Spar Anglers",
+      "floor": 55,
+      "zones": [
+        "lode-cuttings",
+        "pump-level"
+      ],
+      "level": 64,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 900,
+      "attributes": {
+        "might": 14,
+        "agility": 8,
+        "endurance": 15,
+        "perception": 16,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "spar-angler-maw",
+          "name": "maw",
+          "type": "lure-maw",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 5,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "spar-angler-lure-snap",
+        "spar-angler-vug-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies sunk in the stone of a vug with only the stalk showing and takes whoever reaches for the crystal on its end; it does not come out of its hole."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "neck",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "spar-angler-skin",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 155800,
+      "col_max": 159800,
+      "world": {
+        "hp": 3072,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A flat grey animal, mostly mouth, that lies sunk in the stone of a vug the hermits have emptied, with a hair-fine stalk standing up and on its end a lump of clear crystal that is the angler's own flesh. It is the one thing in the mountain that eats what looks like what the dragon eats.",
+      "tell": "A crystal with no flaw in a vug is a mouth: real quartz carries a rime of frost on a cold morning, and flaws, and a bruise of iron, while the lure is warm and clean and takes no frost. Cut the stalk, which is the neck, and it is a mouth in a hole.",
+      "verbs": [
+        "snapped shut on",
+        "pinned",
+        "bit"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "old-vug",
+      "title": "The Old Vug",
+      "floor": 55,
+      "room": "lode-cuttings",
+      "creature": {
+        "id": "old-vug",
+        "name": "The Old Vug",
+        "plural": "Old Vugs",
+        "floor": 55,
+        "zones": [
+          "lode-cuttings"
+        ],
+        "level": 64,
+        "role": "field-boss",
+        "body": "turtle",
+        "bulk": 4200,
+        "attributes": {
+          "might": 18,
+          "agility": 6,
+          "endurance": 20,
+          "perception": 12,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "old-vug-claw",
+            "name": "claw",
+            "type": "crab-pincer",
+            "power": 9,
+            "channel": "slash",
+            "accuracy": 0,
+            "penetration": 260
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 9,
+          "pierce": 9,
+          "blunt": 3,
+          "fire": 1
+        },
+        "moves": [
+          "old-vug-claw-sweep",
+          "old-vug-reach-snap",
+          "old-vug-lining-flash",
+          "old-vug-claw-round",
+          "old-vug-shell-bolt"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 600,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Sits in its shell at the foot of the Incline with the claw out and takes whatever reaches; when the shell is lifted the lining flashes and the claw comes round on the nearest fighter. It does not bolt and is not driven off."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "shell",
+            "drop": "old-vug-s-amethyst-lining",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 10752,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A geode hermit the size of a cart that sits in the Great Vug at the foot of the Incline, in a shell of amethyst-lined stone as thick as a door. The first miners left it where it sat, since the shell is worth more standing than cut, and it bars the way to the Deep Level.",
+        "tell": "The flash is not the sign that the shell will crack and the hermit bolt: it is the claw opening, and the claw takes the one nearest. The lining is soft to a maul and hard to an edge, and breaking the shell is the fight; the lining is the best crystal in Granzam.",
+        "verbs": [
+          "swept",
+          "swung round on",
+          "flashed light at"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Shut",
+          "moves": [
+            "old-vug-claw-sweep",
+            "old-vug-reach-snap"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Sits in the shell with the claw held out from it and sweeps across the mouth of the vug at whatever reaches, snapping at a hand or a blade between sweeps."
+        },
+        {
+          "below": 450,
+          "pattern": "Open",
+          "moves": [
+            "old-vug-claw-round",
+            "old-vug-lining-flash"
+          ],
+          "adds": {
+            "monster": "geode-hermit",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Lifts the shell on its hinge, so that the lining throws the light of every lamp back at the party and the claw comes round on the nearest fighter in the flash; two hermits come out of the walls of the vug at the lift."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Cracked Shell",
+        "moves": [
+          "old-vug-shell-bolt"
+        ]
+      },
+      "reward": "vug-lining-cuirass",
+      "recommended_party": 8,
+      "recommended_level": 65
+    },
+    {
+      "card": "boss",
+      "id": "the-dragon",
+      "title": "The Dragon",
+      "floor": 55,
+      "room": "vein-mouth",
+      "creature": {
+        "id": "the-dragon",
+        "name": "The Dragon",
+        "plural": "Dragons",
+        "floor": 55,
+        "zones": [
+          "vein-mouth"
+        ],
+        "level": 65,
+        "role": "field-boss",
+        "body": "dragon",
+        "bulk": 12500,
+        "attributes": {
+          "might": 20,
+          "agility": 14,
+          "endurance": 19,
+          "perception": 14,
+          "will": 17,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-dragon-breath",
+            "name": "breath",
+            "type": "shard-breath",
+            "power": 9,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 8,
+          "pierce": 8,
+          "blunt": 4,
+          "fire": 1
+        },
+        "moves": [
+          "the-dragon-tail-break",
+          "the-dragon-perch-claw-snap",
+          "the-dragon-wing-sweep",
+          "the-dragon-throat-blast",
+          "the-dragon-grit-spit",
+          "the-dragon-cone-breath",
+          "the-dragon-ledge-stoop",
+          "the-dragon-stoop-rake",
+          "the-dragon-shard-rain"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Holds the Vein Mouth and breaks the stone of the ledge with its tail, spreads its wings to sweep the raid off the ledge, folds them to breathe, and when it is hurt launches from the ledge in a stoop; it is not driven off the Mouth."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-wing",
+            "drop": null,
+            "disables": []
+          },
+          {
+            "part": "right-wing",
+            "drop": null,
+            "disables": []
+          },
+          {
+            "part": "crest",
+            "drop": "dragon-s-crest",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 28080,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The old wyvern of the West Mountain that the city calls the dragon and nothing else, grown on one food until its crest, its scales and the long bones of its wings are crystal. It sleeps in the Upper Vein and hatches nothing; the Spar Wyverns of the tips are of its line and not its young.",
+        "tell": "The throat glitters a count before the breath, and the wings are folded when it comes: they spread for the sweep and not for the breath, so there is no shelter under them. A wing broken grounds it, and the crest, broken whole, is the key the smith wants.",
+        "verbs": [
+          "stooped on",
+          "breathed crystal over",
+          "swept the ledge clear of"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Perched",
+          "moves": [
+            "the-dragon-tail-break",
+            "the-dragon-perch-claw-snap",
+            "the-dragon-wing-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Holds the Mouth, breaks the stone of the ledge with its tail and strikes with a forefoot at whoever stands under its head, and now and again spreads its wings and sweeps the ledge clear of the raid."
+        },
+        {
+          "below": 650,
+          "pattern": "Shard Breath",
+          "moves": [
+            "the-dragon-throat-blast",
+            "the-dragon-grit-spit",
+            "the-dragon-cone-breath"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Folds its wings and lowers its neck along the ground; the throat glitters a count before every breath, a mouthful at one mark or a cone across the whole width of the raid."
+        },
+        {
+          "below": 300,
+          "pattern": "Stoop",
+          "moves": [
+            "the-dragon-ledge-stoop",
+            "the-dragon-stoop-rake"
+          ],
+          "adds": {
+            "monster": "spar-wyvern",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Launches from the lip of the ledge and comes back up the face onto the fighter it marked, while two Spar Wyverns of its line come out of the side chambers of the vein."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Wing Shelter",
+        "moves": [
+          "the-dragon-shard-rain"
+        ]
+      },
+      "reward": "crystal-wing-bone-spear",
+      "recommended_party": 20,
+      "recommended_level": 65
+    },
+    {
+      "card": "armor",
+      "id": "vug-lining-cuirass",
+      "name": "Vug-Lining Cuirass",
+      "floor": 55,
+      "rarity": "rare",
+      "slot": "torso",
+      "class": "scale",
+      "protection": {
+        "slash": 9,
+        "pierce": 9,
+        "blunt": 8,
+        "fire": 1
+      },
+      "coverage": 820,
+      "encumbrance": 7,
+      "durability": 420,
+      "buy_price": null,
+      "sell_price": 120000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "old-vug"
+        }
+      ],
+      "flavor": "A cuirass of steel scales sewn on hide, with the shell-lining of the Old Vug cut into plates and laid over the chest in overlapping rows, violet and clear by turns. It throws a lamp back as the shell did, and a claw that strikes it finds the lining harder than the iron beneath."
+    },
+    {
+      "card": "move",
+      "id": "spar-wyvern-crest-rake",
+      "name": "rake along the crest",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 15,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "spar-wyvern-chest-rattling-with-quartz",
+          "looks_like": "a rattle in the chest, the quartz in the crop",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "spar-wyvern-flash-on-the-crest",
+          "looks_like": "a flash on the crest where the sun is behind it",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "struck in passing",
+        "tore along the crest at"
+      ],
+      "description": "The wyvern comes in low along the crest at the height of a head and takes the front rank with the foreclaws as it passes, then wheels wide for a count before it returns."
+    },
+    {
+      "card": "move",
+      "id": "spar-wyvern-coat-shake",
+      "name": "shake of the coat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "splintered",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "spar-wyvern-chest-rattling-with-quartz",
+          "looks_like": "a rattle in the chest, the quartz in the crop",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "spar-wyvern-wings-snapped-half-shut",
+          "looks_like": "the wings snapped half shut over the back",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "showered with shards",
+        "shook crystal onto",
+        "scattered shards over"
+      ],
+      "description": "At the turn of its wheel the wyvern shakes its coat, and the chips of crystal that the shake frees fall on whoever is under it and stay in the cut."
+    },
+    {
+      "card": "move",
+      "id": "ledge-whelp-leg-snap",
+      "name": "snap at the legs",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ledge-whelp-head-dropping-to-the-shin",
+          "looks_like": "the head dropping to the height of a shin",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at the shin of",
+        "bit through the greave of",
+        "tore at the leg of"
+      ],
+      "description": "The whelp's jaws go for the leg of the nearest fighter and let go at once, and the leg that was bitten gives a little at the next step."
+    },
+    {
+      "card": "move",
+      "id": "ledge-whelp-ledge-run",
+      "name": "run along the shelf",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ledge-whelp-claws-skittering-on-the-shelf",
+          "looks_like": "claws skittering along the shelf",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "ledge-whelp-running-low-at-the-legs",
+          "looks_like": "the whelp running low with its jaws at shin height",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran down",
+        "bowled over",
+        "raced through the legs of"
+      ],
+      "description": "The whelp runs the whole width of its shelf on all fours and bites as it passes, and the fighter it passes goes off his feet on the narrow stone."
+    },
+    {
+      "card": "move",
+      "id": "geode-hermit-lining-flash",
+      "name": "flash off the lining",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "geode-hermit-lining-catching-the-light",
+          "looks_like": "the crystal lining catching the light of a lamp",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "geode-hermit-shell-lifted-a-hand-breadth",
+          "looks_like": "the shell lifted a hand's breadth off the ground",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flashed light at",
+        "threw the lamp back at",
+        "dazzled"
+      ],
+      "description": "The hermit tilts its geode so that the crystal of the lining throws a lamp or the sun back into the eyes of everyone near it, and what they see afterwards is a white blot."
+    },
+    {
+      "card": "move",
+      "id": "geode-hermit-claw-cut",
+      "name": "claw cut at the root",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 15,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "geode-hermit-claw-drawn-back-beside-the-shell",
+          "looks_like": "the claw drawn back beside the shell",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "geode-hermit-claw-opening-wide",
+          "looks_like": "the claw opening wide",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut at",
+        "snapped shut on",
+        "severed the strap of"
+      ],
+      "description": "The hermit draws its larger claw back beside the geode and brings it round at one fighter, and the pincer closes on the strap or the plate before it closes on the man."
+    },
+    {
+      "card": "move",
+      "id": "seam-chewer-damp-flash",
+      "name": "flash of the damp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "fire",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "seam-chewer-grey-vapour-in-the-roof",
+          "looks_like": "grey vapour gathering in the roof of the gallery",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "seam-chewer-flame-leaning-toward-the-seam",
+          "looks_like": "a lamp flame leaning toward the seam",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flashed over",
+        "seared the front rank with the damp",
+        "burnt"
+      ],
+      "description": "The damp the chewer leaves behind it lies in the roof of the gallery, and when a flame leans toward it the whole of it goes up in one flash across the front rank."
+    },
+    {
+      "card": "move",
+      "id": "seam-chewer-millstone-grind",
+      "name": "millstone grind",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 380,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 140
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "seam-chewer-plates-grinding-slow",
+          "looks_like": "the flat plates of the mouth grinding slowly together",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "seam-chewer-body-drawing-back-into-the-crosscut",
+          "looks_like": "the long body drawing back into the crosscut",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ground down",
+        "crushed under the plates",
+        "ground at"
+      ],
+      "description": "The chewer backs a little into its crosscut and brings the plates of its mouth down on whatever is in front of it, as a millstone comes down on grain."
+    },
+    {
+      "card": "move",
+      "id": "rust-louse-blade-grip",
+      "name": "grip on the blade",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rust-louse-mandibles-spread-wide",
+          "looks_like": "the mandibles spread wide",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "rust-louse-head-lunging-at-the-edge",
+          "looks_like": "the head lunging at the edge of the blade",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gripped the blade of",
+        "closed on the weapon of",
+        "wrenched at"
+      ],
+      "description": "The louse takes the blade that strikes it between its mandibles and holds, and and the fighter feels it chewing at the iron as he drags back, slowed by the hold."
+    },
+    {
+      "card": "move",
+      "id": "rust-louse-iron-chew",
+      "name": "chew at the iron",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 9,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rust-louse-mandibles-spread-wide",
+          "looks_like": "the mandibles spread wide",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "chewed at",
+        "gnawed the buckle of",
+        "nipped through the plate of"
+      ],
+      "description": "The louse goes for the iron it can reach on a man as it goes for the iron in a rail, at the buckle and the plate, and the armour is looser afterwards."
+    },
+    {
+      "card": "move",
+      "id": "adit-bear-lintel-fall",
+      "name": "fists on the sill",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 36,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "adit-bear-rearing-to-the-lintel",
+          "looks_like": "the bear rearing up with both fists at the lintel",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "adit-bear-fists-held-at-the-lintel",
+          "looks_like": "both fists held at the lintel for a count",
+          "specificity": 2
+        },
+        {
+          "at": 30,
+          "cue": "adit-bear-dust-trickling-from-the-arch",
+          "looks_like": "dust trickling from the arch",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "brought both fists down on",
+        "shook the arch down on",
+        "hammered the sill under"
+      ],
+      "description": "The bear rears in its portal, holds both fists at the lintel for a count, and brings them down on the sill, so that dust and stones come off the arch onto the front rank."
+    },
+    {
+      "card": "move",
+      "id": "adit-bear-double-bite",
+      "name": "two bites from all fours",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "adit-bear-dropping-to-all-fours",
+          "looks_like": "the bear dropping to all fours",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit twice at",
+        "snapped at",
+        "tore at"
+      ],
+      "description": "After the blow the bear drops to all fours and bites twice at the nearest fighter, and stands up again to the lintel."
+    },
+    {
+      "card": "move",
+      "id": "snow-bear-drift-rise",
+      "name": "rise under the walker",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "snow-bear-breath-holes-rimed-white",
+          "looks_like": "a pair of breath holes a hand apart in the crust, rimed white",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "snow-bear-crust-heaving-underfoot",
+          "looks_like": "the crust heaving underfoot",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rose under",
+        "threw aside",
+        "heaved out of the drift at"
+      ],
+      "description": "The bear rises out of its hollow under the first walker to pass, and its first blow throws one fighter a band away from the rest."
+    },
+    {
+      "card": "move",
+      "id": "snow-bear-slow-swat",
+      "name": "slow swat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "snow-bear-forepaw-lifting",
+          "looks_like": "the black-footed forepaw lifting",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swatted",
+        "slapped aside",
+        "cuffed"
+      ],
+      "description": "Once it is up the bear is a slow ordinary bear, and it swats at the nearest fighter with a black-footed paw."
+    },
+    {
+      "card": "move",
+      "id": "vug-bear-plate-hook",
+      "name": "hook at the plate",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 17,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "vug-bear-claw-raised-to-the-hook",
+          "looks_like": "one claw raised and crooked like a pick",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "vug-bear-claw-point-turning-in",
+          "looks_like": "the point of the claw turning in toward the plate",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hooked a plate off",
+        "tore at the mail of",
+        "dug at the armour of"
+      ],
+      "description": "The bear hooks a pick-claw into the plate or mail of one fighter and drags a piece of it off, and the claw sticks for a count in what it took."
+    },
+    {
+      "card": "move",
+      "id": "vug-bear-pick-swipe",
+      "name": "swipe with the other paw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 13,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "vug-bear-other-paw-swinging-low",
+          "looks_like": "the free paw swinging low",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "vug-bear-other-claw-crooking",
+          "looks_like": "the other claw crooking toward the belt",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swiped at",
+        "dug into the side of",
+        "raked the belt of"
+      ],
+      "description": "While one claw is caught in what it took, the bear has only the other paw, and it swings that low at the belt of the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "spoil-wolf-downhill-rush",
+      "name": "rush down the tip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 13,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "spoil-wolf-ears-pricked-over-the-crest",
+          "looks_like": "ears pricked over the crest of the tip",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "spoil-wolf-weight-settling-on-the-hind-legs",
+          "looks_like": "the weight settling on the hind legs",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rushed down on",
+        "ran down the tip at",
+        "bore down on"
+      ],
+      "description": "The wolf comes down the slope of the tip on the fighter it has marked, and the loose spoil that goes with it slides under the boots of the party."
+    },
+    {
+      "card": "move",
+      "id": "spoil-wolf-slope-snap",
+      "name": "snap from the slope",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 9,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "spoil-wolf-ears-pricked-over-the-crest",
+          "looks_like": "ears pricked over the crest of the tip",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "bit from above",
+        "tore the arm of"
+      ],
+      "description": "From its place on the crest the wolf snaps down at whoever is on the slope below, and goes back up the loose stone with its mouth shut on what it took."
+    },
+    {
+      "card": "move",
+      "id": "rail-hound-rail-run",
+      "name": "run down the rail",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 13,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rail-hound-ears-tuned-to-the-clank",
+          "looks_like": "the ears turning to the clank of a coupling",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "rail-hound-body-low-along-the-rail",
+          "looks_like": "the body low and flat along the rail",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran through",
+        "bit in passing",
+        "tore along the rail at"
+      ],
+      "description": "The hound runs the ore rail in a straight line and bites once at whoever stands in the cutting as it passes, and the rock on either side leaves no side to step to."
+    },
+    {
+      "card": "move",
+      "id": "rail-hound-buffer-turn",
+      "name": "slow turn at the buffer",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 2,
+      "recovery": 44,
+      "stamina": 12,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rail-hound-slowing-at-the-buffer",
+          "looks_like": "the hound slowing as it nears the iron stop",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "rail-hound-hind-legs-planted-for-the-turn",
+          "looks_like": "the hind legs planted for the turn",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped round at",
+        "bit at the turn",
+        "caught at the buffer"
+      ],
+      "description": "At the end of its run the hound comes to the iron stop and turns slowly on its hind legs, and the jaws come round with the turn on whoever is standing at the buffer."
+    },
+    {
+      "card": "move",
+      "id": "spar-angler-lure-snap",
+      "name": "mouth under the crystal",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "spar-angler-flawless-crystal-in-the-vug",
+          "looks_like": "a lump of clear crystal with no flaw in it, standing in a vug",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "spar-angler-stalk-shivering-toward-the-hand",
+          "looks_like": "the hair-fine stalk shivering toward a reaching hand",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped shut on",
+        "took from the vug",
+        "pinned"
+      ],
+      "description": "Whoever reaches for the crystal is taken by the mouth under it, and the angler holds what it has taken against the floor of the vug."
+    },
+    {
+      "card": "move",
+      "id": "spar-angler-vug-bite",
+      "name": "bite from the vug",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "spar-angler-flawless-crystal-in-the-vug",
+          "looks_like": "a lump of clear crystal with no flaw in it, standing in a vug",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "tore at",
+        "snapped at"
+      ],
+      "description": "The angler bites out of its hole at whoever stands over the vug, and draws back into the stone."
+    },
+    {
+      "card": "move",
+      "id": "old-vug-claw-sweep",
+      "name": "claw sweep across the mouth of the vug",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2900,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-vug-claw-held-out-from-the-shell",
+          "looks_like": "the claw held out from the shell",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "old-vug-claw-swinging-across-the-mouth-of-the-vug",
+          "looks_like": "the claw swinging across the mouth of the vug",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "cut across",
+        "caught in the claw"
+      ],
+      "description": "With the shell shut and the claw out, the hermit sweeps the claw across the mouth of the vug and takes whatever has come within its reach."
+    },
+    {
+      "card": "move",
+      "id": "old-vug-reach-snap",
+      "name": "snap at the nearest reach",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-vug-claw-held-out-from-the-shell",
+          "looks_like": "the claw held out from the shell",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "closed on",
+        "pinched"
+      ],
+      "description": "Between sweeps the claw closes on whatever has reached the shell, a hand or a blade, and lets go."
+    },
+    {
+      "card": "move",
+      "id": "old-vug-lining-flash",
+      "name": "flash off the lining",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-vug-lining-flashing-back-the-lamps",
+          "looks_like": "the amethyst lining flashing back every lamp in the cavern",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "old-vug-shell-lifted-on-its-hinge",
+          "looks_like": "the shell lifted on its hinge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flashed light at",
+        "threw the lamps back at",
+        "dazzled"
+      ],
+      "description": "The shell comes up on its hinge and the whole lining throws the light of every lamp in the Great Vug back at once into the eyes of the party."
+    },
+    {
+      "card": "move",
+      "id": "old-vug-claw-round",
+      "name": "claw coming round",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-vug-lining-flashing-back-the-lamps",
+          "looks_like": "the amethyst lining flashing back every lamp in the cavern",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "old-vug-claw-coming-round-on-the-nearest",
+          "looks_like": "the claw coming round on the nearest fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung round on",
+        "cut down",
+        "caught up"
+      ],
+      "description": "The flash is the claw opening: with the shell lifted the claw comes round on the fighter nearest the lip of it, and he is carried a band back by the blow."
+    },
+    {
+      "card": "move",
+      "id": "old-vug-shell-bolt",
+      "name": "bolt across the ground",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-vug-lining-flashing-back-the-lamps",
+          "looks_like": "the amethyst lining flashing back every lamp in the cavern",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "old-vug-shell-cracking-at-the-rim",
+          "looks_like": "the shell cracking at the rim",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "old-vug-claw-round",
+      "verbs": [
+        "bolted over",
+        "ran over",
+        "left the vug past"
+      ],
+      "description": "The bolt the old story promises, the hermit leaving its cracked shell and running across the ground for another; the Old Vug has never done it."
+    },
+    {
+      "card": "move",
+      "id": "the-dragon-tail-break",
+      "name": "tail breaking the stone",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-dragon-tail-lifting-off-the-stone",
+          "looks_like": "the tail lifting off the stone behind it",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "the-dragon-tail-curling-over-the-spine",
+          "looks_like": "the tail curling over the spine",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "broke the stone under",
+        "swung the tail through",
+        "threw down"
+      ],
+      "description": "Perched at the Mouth, the dragon lifts its tail and brings the tip down on the rock of the ledge, and the stone breaks up under the raid and throws the nearest of it back."
+    },
+    {
+      "card": "move",
+      "id": "the-dragon-perch-claw-snap",
+      "name": "claw from the perch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1600,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 12,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-dragon-forefoot-lifting-on-the-lip",
+          "looks_like": "the forefoot lifting on the lip of the ledge",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clawed",
+        "snapped a claw at",
+        "raked"
+      ],
+      "description": "Between the blows of the tail the dragon strikes with a forefoot at whoever stands under its head, without leaving the Mouth."
+    },
+    {
+      "card": "move",
+      "id": "the-dragon-wing-sweep",
+      "name": "sweep of the spread wings",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 100
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-dragon-wings-lifting-off-the-ledge",
+          "looks_like": "the wings lifting off the ledge",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-dragon-wings-spread-wide-and-level",
+          "looks_like": "the wings spread wide and level",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept the ledge clear of",
+        "beat down",
+        "drove back"
+      ],
+      "description": "The wings spread wide and level and sweep along the ledge, and the whole front of the raid is driven toward the rim by the beat."
+    },
+    {
+      "card": "move",
+      "id": "the-dragon-throat-blast",
+      "name": "mouthful of crystal shards",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "splintered",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "throat-glittering",
+          "looks_like": "the throat glittering",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "neck-drawn-back-and-throat-lit",
+          "looks_like": "the neck drawn back and the whole throat lit",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "blasted with shards",
+        "drove a mouthful of crystal into",
+        "shot through with crystal"
+      ],
+      "description": "The dragon draws its neck back and spits one mouthful of splinters at a single mark, and every one goes in."
+    },
+    {
+      "card": "move",
+      "id": "the-dragon-grit-spit",
+      "name": "spit of crystal grit",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "splintered",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "throat-glittering",
+          "looks_like": "the throat glittering",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "spat grit at",
+        "peppered",
+        "stung with crystal"
+      ],
+      "description": "Between the great breaths the dragon spits a mouthful of grit at the nearest of the raid, which stings and does not kill."
+    },
+    {
+      "card": "move",
+      "id": "the-dragon-cone-breath",
+      "name": "cone of crystal grit along the ledge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "splintered",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 80
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "throat-glittering",
+          "looks_like": "the throat glittering",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "wings-folded-and-neck-lowered",
+          "looks_like": "the wings folded and the neck lowered along the ground",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "the-dragon-grit-fanning-along-the-ledge",
+          "looks_like": "the grit fanning out along the ledge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "breathed crystal over",
+        "scoured the ledge with shards",
+        "filled the air with splinters"
+      ],
+      "description": "With the wings folded it breathes a cone of crystal grit low along the ledge, which fans over the whole width of the raid."
+    },
+    {
+      "card": "move",
+      "id": "the-dragon-ledge-stoop",
+      "name": "stoop from the ledge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3600,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-dragon-haunches-gathering-on-the-lip",
+          "looks_like": "the haunches gathering on the lip of the ledge",
+          "specificity": 1
+        },
+        {
+          "at": 20,
+          "cue": "the-dragon-wings-snapping-open-over-the-drop",
+          "looks_like": "the wings snapping open over the drop",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped on",
+        "dropped out of the sky onto",
+        "struck from the ledge"
+      ],
+      "description": "The dragon launches from the lip of the ledge, falls away over the drop, and comes back up the face onto the fighter it marked."
+    },
+    {
+      "card": "move",
+      "id": "the-dragon-stoop-rake",
+      "name": "rake after the stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1700,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-dragon-shadow-falling-across-the-ledge",
+          "looks_like": "the shadow of the wings falling across the ledge",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "tore at",
+        "clawed down"
+      ],
+      "description": "As it passes back over the ledge the dragon rakes at whoever is nearest with the claws of both forefeet."
+    },
+    {
+      "card": "move",
+      "id": "the-dragon-shard-rain",
+      "name": "shards shed off the spread wings",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "splintered",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-dragon-wings-lifting-off-the-ledge",
+          "looks_like": "the wings lifting off the ledge",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "the-dragon-coat-shedding-glitter-off-the-wings",
+          "looks_like": "the coat shedding glitter off the wings",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "the-dragon-wing-sweep",
+      "verbs": [
+        "rained shards on",
+        "showered with crystal",
+        "shed a storm on"
+      ],
+      "description": "The rain of shards the old story gives to the spread wings, falling over the raid standing under them; the dragon has never shed it."
+    }
+  ]
+}

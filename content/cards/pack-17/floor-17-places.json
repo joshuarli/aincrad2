@@ -1,0 +1,760 @@
+{
+  "part": "floor-17-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "vinegar-cellars",
+      "name": "Vinegar Cellars",
+      "floor": 17,
+      "labyrinth": "vinegar-cellars",
+      "order": 1,
+      "level_min": 18,
+      "level_max": 19,
+      "stair_difficulty": 500,
+      "barred_by": "the-great-olm",
+      "describe": "The wet tier of Brandt's cellars is row on row of open-headed casks, each with a grey skin on the wine and a grey bloom on the staves, the arches sweating and the air as sharp as a cut lemon in the nose.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "cellar-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "cellar-centipede",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 35
+        },
+        {
+          "monster": "cellar-hob",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is behind the one rack that is empty and daubed grey to pass for the rest, which rings hollow under a knuckle."
+    },
+    {
+      "card": "level",
+      "id": "the-long-vault",
+      "name": "The Long Vault",
+      "floor": 17,
+      "labyrinth": "vinegar-cellars",
+      "order": 2,
+      "level_min": 18,
+      "level_max": 19,
+      "stair_difficulty": 535,
+      "barred_by": null,
+      "describe": "Brandt's own wine cellar is an arcade of vaults that opens from one to the next, a drip count painted in white on every arch and the numbers rising one by one as the vaults go in, with casks racked along both walls to the keystones.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "cellar-hob",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "cave-scorpion",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "cave-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        },
+        {
+          "monster": "cellar-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "long-vault-keepers-chest"
+      ],
+      "holds": "The way on is the arch whose count is lower than the one before it, because the drip stops where that vault opens on a dry stair."
+    },
+    {
+      "card": "level",
+      "id": "the-bloom-stair",
+      "name": "The Bloom Stair",
+      "floor": 17,
+      "labyrinth": "vinegar-cellars",
+      "order": 3,
+      "level_min": 18,
+      "level_max": 19,
+      "stair_difficulty": 570,
+      "barred_by": null,
+      "describe": "The top tier is a stair climbing between landings white to the width of a hand with salt bloom, on the steps, the walls and the rims of the empty casks, and nothing grows on any of it.",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "salt-beetle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        },
+        {
+          "monster": "crust-lizard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "cave-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "bloom-stair-landing-chest"
+      ],
+      "holds": "The way on is a patch of bare stone swept clean at the foot of one wall, where a draught has not let the hoar settle."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "brandts-parapet",
+      "ground": [
+        "heights",
+        "open"
+      ],
+      "note": "The wall is shoulder-high and the drop lies a long step beyond the last row of vines, so a fighter knocked back through the leaves goes toward the lip."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "treadwells-rows",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The red earth is brick when dry and a paste that keeps the shoe when wet, and the humps between the rows are footing that gives under a heel."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "ottleys-press",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "note": "The lanes between the press-houses are a wall's width and the pressing floors stand a man's height above them, so whoever stands on a floor has the lane below him."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "swales-pavement",
+      "ground": [
+        "loose-footing",
+        "open"
+      ],
+      "note": "Slabs rock where the ground under them is hollow, and a heel goes into the cracks before the eye sees them; the lichen is thickest on the slabs that hold."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "carricks-hollow",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "note": "No light reaches past the first gallery, and the cave breathes cold out of the dark, so a flame leans toward the mouth and a voice comes back from all sides."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-great-sink",
+      "ground": [
+        "deep-water",
+        "overlooked"
+      ],
+      "note": "The pools lie at the foot of cliffs on every side, the lowest pool is deep and black, and the stone lip above it is wet with spray."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 17,
+      "of": [
+        {
+          "creature": "cave-bat",
+          "kinds": [
+            "bat"
+          ]
+        },
+        {
+          "creature": "pale-olm",
+          "kinds": [
+            "amphibian"
+          ]
+        },
+        {
+          "creature": "sink-toad",
+          "kinds": [
+            "amphibian"
+          ]
+        },
+        {
+          "creature": "karst-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "cellar-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "vine-beetle",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "cellar-centipede",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "cave-scorpion",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "row-burrower",
+          "kinds": [
+            "beast",
+            "burrower"
+          ]
+        },
+        {
+          "creature": "sink-worm",
+          "kinds": [
+            "burrower"
+          ]
+        },
+        {
+          "creature": "cellar-hob",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "salt-beetle",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "crust-lizard",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "the-great-olm",
+          "kinds": [
+            "amphibian"
+          ]
+        },
+        {
+          "creature": "the-flowstone-beetle",
+          "kinds": [
+            "insect"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "vinegar-pad",
+      "name": "Vinegar Pad",
+      "floor": 17,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A pad of sacking soaked in the sharp second-pressing vinegar and bound over a wound the way Stannard's cellar hands dress a stave-cut. It stops bleeding and does nothing for poison or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 6100,
+      "sold_by": [
+        "stannards-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 390,
+        "minutes": 40,
+        "makes_qty": 3,
+        "ingredients": [
+          {
+            "id": "vinegar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "dark-wine-caudle",
+      "name": "Dark Wine Caudle",
+      "floor": 17,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "The iron-sharp dark wine warmed with salt and a handful of crushed red fruit and sipped through an evening. It comes back slowly into a body that has been beaten about and does nothing for venom or for an open wound.",
+      "heals": 1370,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 7300,
+      "sold_by": [
+        "stannards-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 430,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 2
+          },
+          {
+            "id": "salt",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 4
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "sink-garlic-draught",
+      "name": "Sink Garlic Draught",
+      "floor": 17,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Sink garlic bruised in vinegar and strained, drunk cold for the sting of a scorpion or the bite of a cellar centipede. It lifts poison and does nothing for a wound or for the pain of one.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 6800,
+      "sold_by": [
+        "stannards-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 405,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          },
+          {
+            "id": "vinegar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 4
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "hush-draught",
+      "name": "Hush Draught",
+      "floor": 17,
+      "rarity": "uncommon",
+      "kind": "nerve-draught",
+      "describe": "Cornel fruit boiled down with a pinch of bought spice into a thick red syrup and drunk by the spoonful, a remedy of Voss's for the shaking that comes of a flock coming down in the dark. It calms a fighter who has been shaken and does nothing else.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "shaken",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 8200,
+      "sold_by": [
+        "stannards-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 590,
+        "minutes": 75,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 4
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "pine-resin-flask",
+      "name": "Pine Resin Flask",
+      "floor": 17,
+      "rarity": "common",
+      "kind": "fire-flask",
+      "describe": "A clay flask of the black pine's resin, the resin the town burns in its lamps, stopped with a twist of rag, lit and thrown. It breaks on stone and burns where it lands, a smoky yellow fire that clings to a wet wall.",
+      "puts": "burning",
+      "lasts_ticks": 140,
+      "price": 5400,
+      "sold_by": [
+        "stannards-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 395,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "cooking-oil",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 3
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "prunings-smoke-pot",
+      "name": "Prunings Smoke Pot",
+      "floor": 17,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A pot of damp vine prunings lit and sealed with a clay lid pierced twice, which throws a thick white smoke for as long as the clay holds and blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 420,
+      "price": 6300,
+      "sold_by": [
+        "stannards-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 410,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "stannards-quennells-dry-loft",
+      "name": "Quennell's Dry Loft",
+      "floor": 17,
+      "zone": "stannard-s-cellars",
+      "rung": "let-room",
+      "rent_weekly": 31900,
+      "price": null,
+      "beds": 2,
+      "comfort": 4,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 4,
+      "describe": "The upper floor of a dry vault, where the drip over the arch below counts the fewest in Stannard's and the rent is chalked at the top of the price board; the boards are warm to the hand and the chimney draws.",
+      "drawback": "The cellar below loses a hand of wine from every cask a year, and the loft smells of thin wine left too long to breathe."
+    },
+    {
+      "card": "dwelling",
+      "id": "stannards-marsdens-wet-room",
+      "name": "Marsden's Wet Room",
+      "floor": 17,
+      "zone": "stannard-s-cellars",
+      "rung": "let-room",
+      "rent_weekly": 15400,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room over the wettest vault in the street, whose drip counts the most on the board and whose rent is the lowest; the walls shine and the bedding is aired on the roof of the street every morning.",
+      "drawback": "The cellar below keeps its casks full but the wine takes the mould and the mud, and the damp comes up through the boards into every blanket."
+    },
+    {
+      "card": "dwelling",
+      "id": "stannards-pettifers-middle-room",
+      "name": "Pettifer's Middle Room",
+      "floor": 17,
+      "zone": "stannard-s-cellars",
+      "rung": "let-room",
+      "rent_weekly": 24200,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench",
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room on the street over a cellar whose drip stands in the middle of the board, between the dry and the wet, which is where the best of the town's wine is laid; a bench runs under the window onto the roof of the street.",
+      "drawback": "The keeper below checks the drip with a minute glass at every hour of the night and the tenant sleeps to the small chime of it."
+    },
+    {
+      "card": "dwelling",
+      "id": "stannards-wickhams-counting-loft",
+      "name": "Wickham's Counting Loft",
+      "floor": 17,
+      "zone": "stannard-s-cellars",
+      "rung": "let-room",
+      "rent_weekly": 19600,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "curing-rack"
+      ],
+      "furnish_slots": 4,
+      "describe": "The loft over a clerk's counting-room, with a curing rack across the beams where the tenant may hang what the cave draught is wanted for, and the price board of the street visible through the floor-hatch.",
+      "drawback": "The board is rechalked after every round and the chalk dust comes up through the hatch with each stroke."
+    },
+    {
+      "card": "dwelling",
+      "id": "stannards-darnells-long-cellar-house",
+      "name": "Darnell's Long Cellar House",
+      "floor": 17,
+      "zone": "stannard-s-cellars",
+      "rung": "lease",
+      "rent_weekly": 118500,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "larder",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house built on the upper floors of a long vault with a cellar of its own cut into the hill below, a kitchen at the stair foot and a bench in the front window that looks along the street roof to the first cellar.",
+      "drawback": "The cellar breathes in and out like the cave it was cut from, and a candle in the stairwell leans toward the cut all night."
+    },
+    {
+      "card": "dwelling",
+      "id": "stannards-farrants-cooperage",
+      "name": "Farrant's Cooperage",
+      "floor": 17,
+      "zone": "stannard-s-cellars",
+      "rung": "lease",
+      "rent_weekly": 171300,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench",
+        "curing-rack"
+      ],
+      "furnish_slots": 7,
+      "describe": "A cooperage yard behind the first cellar, with a long shed for the staves, a bench the length of the yard wall and a cellar for finished casks, and the kitchen of the old cooper's household in the corner.",
+      "drawback": "The yard rings with hammers from first light, and the hoops stacked against the wall fall down whenever anyone leans on them."
+    },
+    {
+      "card": "dwelling",
+      "id": "voss-goatherds-loft",
+      "name": "The Goatherd's Loft",
+      "floor": 17,
+      "zone": "voss-s-sink",
+      "rung": "let-room",
+      "rent_weekly": 15700,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 3,
+      "describe": "A loft over a goat pen at the edge of the lip, with a cool shelf cut in the rock for the cheeses and a window onto the gardens of the sink floor.",
+      "drawback": "The goats are milked before light and the loft wakes with the first pail."
+    },
+    {
+      "card": "dwelling",
+      "id": "voss-skin-chute-room",
+      "name": "The Skin-Chute Room",
+      "floor": 17,
+      "zone": "voss-s-sink",
+      "rung": "let-room",
+      "rent_weekly": 20700,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room by the stone chute where a press's skins go over the lip, with a window that looks down the cliff to the black soil and the pools, and the sound of the Great Sink drinking lowest of all.",
+      "drawback": "The skins are thrown over at dawn after every pressing, and the smell comes up the chute and through the shutters."
+    },
+    {
+      "card": "dwelling",
+      "id": "voss-stair-foot-room",
+      "name": "The Stair-Head Room",
+      "floor": 17,
+      "zone": "voss-s-sink",
+      "rung": "let-room",
+      "rent_weekly": 25900,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room in the wall at the head of the two hundred steps, with a bench under the window where the old people of Voss's sit to watch who comes up, and a shelf for the lamps.",
+      "drawback": "Everyone who climbs the stair stops to breathe at the top, outside the shutters, and says so."
+    },
+    {
+      "card": "dwelling",
+      "id": "voss-sink-garden-cot",
+      "name": "The Sink Garden Cot",
+      "floor": 17,
+      "zone": "voss-s-sink",
+      "rung": "let-room",
+      "rent_weekly": 31300,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 5,
+      "describe": "A stone cot at the foot of the ledge path on the sink floor, walled in among the garden plots and goat pens, with the only deep damp soil in the core running up to its door and a larder sunk in the floor.",
+      "drawback": "The cold of the sink lies in the cot like water in a bowl, and the walls sweat in every season."
+    },
+    {
+      "card": "dwelling",
+      "id": "voss-lip-house",
+      "name": "The Lip House",
+      "floor": 17,
+      "zone": "voss-s-sink",
+      "rung": "lease",
+      "rent_weekly": 126400,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "larder",
+        "view"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house on the thickest side of the lip, where the Beck comes in, with a cellar cut into the cliff for the cheeses and a kitchen whose window looks down the whole drop to the lowest pool.",
+      "drawback": "The house stands over the sink and hears it drink all night, and a visitor from the road wakes the first night asking what is being poured."
+    },
+    {
+      "card": "dwelling",
+      "id": "voss-shelf-stair-house",
+      "name": "The Shelf Stair House",
+      "floor": 17,
+      "zone": "voss-s-sink",
+      "rung": "lease",
+      "rent_weekly": 164800,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench",
+        "curing-rack"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house half-way down the cliff stair where the ledge path leaves it, with a kitchen on the landing, a cellar cut back into the cliff and a bench along the ledge above the Shelf Pool.",
+      "drawback": "Every journey to the road is two hundred steps, and the house is wet with spray in the weeks the Beck runs high."
+    }
+  ]
+}

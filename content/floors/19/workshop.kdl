@@ -1,0 +1,816 @@
+world {
+    material "Cross Beech" {
+        stock "wood"
+        worth 60
+    }
+
+    material "Sexton Rag" {
+        stock "fibre"
+        worth 62
+    }
+
+    material "Soot Cloth" {
+        stock "fibre"
+        worth 64
+    }
+
+    material "Mourning Hood" {
+        stock "fibre"
+        worth 66
+    }
+
+    material "Beech Wolf Pelt" {
+        stock "hide"
+        worth 68
+    }
+
+    material "Singed Cur Hide" {
+        stock "hide"
+        worth 70
+    }
+
+    material "Mould Bristle" {
+        stock "fibre"
+        worth 72
+    }
+
+    material "Bat Down" {
+        stock "fibre"
+        worth 74
+    }
+
+    material "Moth Scale" {
+        stock "fibre"
+        worth 76
+    }
+
+    material "Grave Silk" {
+        stock "fibre"
+        worth 78
+    }
+
+    material "Banded Wing-Case" {
+        stock "bone"
+        worth 80
+    }
+
+    material "Sill Husk" {
+        stock "bone"
+        worth 82
+    }
+
+    material "Cork Paper" {
+        stock "fibre"
+        worth 84
+    }
+
+    material "Crossing Peg" {
+        stock "wood"
+        worth 110
+    }
+
+    material "Spade Iron" {
+        stock "metal"
+        worth 158
+    }
+
+    material "Apron Buckle" {
+        stock "metal"
+        worth 166
+    }
+
+    material "Keening Comb" {
+        stock "bone"
+        worth 128
+    }
+
+    material "Wolf Carnassial" {
+        stock "bone"
+        worth 134
+    }
+
+    material "Grave Tusk" {
+        stock "bone"
+        worth 140
+    }
+
+    material "Pit Fang" {
+        stock "bone"
+        worth 146
+    }
+
+    material "Burial Mandible" {
+        stock "bone"
+        worth 152
+    }
+
+    material "Forelimb Hook" {
+        stock "bone"
+        worth 158
+    }
+
+    material "Cork Sting" {
+        stock "bone"
+        worth 164
+    }
+
+    key "Dusk Wolf's Right Canine" {
+        from how="boss-part" id="The Dusk Wolf"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "Collier's Rake Head" {
+        from how="boss-part" id="The Collier"
+        harvest part="right-hand" state="broken"
+        chance 1000
+    }
+
+    key "Digger's Spade" {
+        from how="drop" id="Grave Digger"
+        harvest part="right-hand" state="broken"
+        chance 250
+    }
+
+    key "Bearer's Cross-Arm" {
+        from how="drop" id="Cross Bearer"
+        harvest part="right-arm" state="broken"
+        chance 250
+    }
+
+    item "Lip Trout's Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Lip Trout's Scale" {
+        from how="fish" id="The Brook"
+        chance 1000
+    }
+
+    item "Bier Pike's Tooth" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Bier Pike's Tooth" {
+        from how="fish" id="Lumley's Hall"
+        chance 1000
+    }
+
+    item "Pettifer's Wand" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Pettifer's Wand" {
+        from how="chest" id="pettifer-niche-wand"
+        chance 1000
+    }
+
+    item "Clamp Hatchet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 364
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-clamp-hatchet" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Clamp Hatchet" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "bone" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Iron Up Three Stairs"
+    }
+
+    item "Turf Sabre" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-turf-sabre" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Turf Sabre" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "bone" 107
+        part "grip" 1
+        in-book "Iron Up Three Stairs"
+    }
+
+    item "Smoked Hide Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-smoked-hide-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Smoked Hide Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Smoke and Hemp"
+    }
+
+    item "Hoof-Fungus Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hoof-fungus-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Hoof-Fungus Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Smoke and Hemp"
+    }
+
+    item "Peg-Driver" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-peg-driver" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Peg-Driver" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 649
+        fuel "bone" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Iron Up Three Stairs"
+    }
+
+    item "Pitch-Shod Pole" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "staff"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pitch-shod-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Pitch-Shod Pole" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "bone" 107
+        part "fittings" 1
+        in-book "A Handle of Beech"
+    }
+
+    item "Pitch-Stiff Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pitch-stiff-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Pitch-Stiff Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Smoke and Hemp"
+    }
+
+    item "Burner's Mitts" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-burner-s-mitts" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Burner's Mitts" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 823
+        fuel "fibre" 353
+        part "fittings" 1
+        in-book "Smoke and Hemp"
+    }
+
+    item "Mast-Oil Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Mast-Oil Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-mast-oil-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Mast-Oil Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 823
+        fuel "metal" 118
+        part "fittings" 1
+        in-book "Iron Up Three Stairs"
+    }
+
+    item "Charcoal-Sack Pallet" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Charcoal-Sack Pallet" {
+        kind "bedding"
+        comfort 2
+    }
+
+    recipe "make-charcoal-sack-pallet" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Charcoal-Sack Pallet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 823
+        fuel "hide" 118
+        part "fittings" 1
+        in-book "Smoke and Hemp"
+    }
+
+    item "Split-Beech Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Split-Beech Table" {
+        kind "table"
+        comfort 1
+    }
+
+    recipe "make-split-beech-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Split-Beech Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Beech and the Tub"
+    }
+
+    item "Ride Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Ride Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-ride-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Ride Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Beech and the Tub"
+    }
+
+    item "Dusk Fang Rapier" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "rapier"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-dusk-fang-rapier" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Dusk Fang Rapier" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Dusk Wolf's Right Canine" 1
+        in-book "What the Sextons Left"
+    }
+
+    item "Tined Rake Hook" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tined-rake-hook" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Tined Rake Hook" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Collier's Rake Head" 1
+        in-book "What the Sextons Left"
+    }
+
+    item "Sexton Lip-Spade" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-sexton-lip-spade" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Sexton Lip-Spade" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Digger's Spade" 1
+        in-book "What the Sextons Left"
+    }
+
+    item "Cross-Arm Halberd" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-cross-arm-halberd" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Cross-Arm Halberd" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Bearer's Cross-Arm" 1
+        in-book "What the Sextons Left"
+    }
+
+    item "Wake Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Wake Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Lip Trout"
+        opens "The Bier Pike"
+    }
+
+    recipe "make-wake-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Wake Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Pettifer's Wand" 1
+        in-book "Beech and the Tub"
+    }
+
+    item "Clamp-Hide Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-clamp-hide-mantle" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Clamp-Hide Mantle" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        in-book "Hides Cured in Smoke"
+    }
+
+    item "Beech Board Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Beech Board Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-beech-board-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Beech Board Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        in-book "Beech and the Tub"
+    }
+
+    item "Bier-Scale Coat" {
+        rarity "epic"
+        kind "armor"
+        armor-slot "torso"
+        defense 40
+        durability 460
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-bier-scale-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "epic"
+        makes "Bier-Scale Coat" qty=1
+        difficulty 950
+        minutes 480
+        fuel "hide" 1500
+        fuel "fibre" 400
+        part "fittings" 1
+        key "Lip Trout's Scale" 1
+        key "Bier Pike's Tooth" 1
+        in-book "A Coat of Grey Scales"
+    }
+
+    recipe "shape-beech-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "A Handle of Beech"
+    }
+
+    recipe "fit-ralberg-iron-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Iron Up Three Stairs"
+    }
+}
+
+battle {    equipment "clamp-hatchet" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Clamp Hatchet" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+    }
+
+    equipment "turf-sabre" slot="main-hand" integrity=352 encumbrance=4 tags="able-to-parry" mirrors-item="Turf Sabre" {
+        weapon family="curved-sword" power=30 channel="slash" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "smoked-hide-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Smoked Hide Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    equipment "hoof-fungus-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Hoof-Fungus Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+
+    equipment "peg-driver" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Peg-Driver" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "pitch-shod-pole" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Pitch-Shod Pole" {
+        weapon family="staff" power=32 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "pitch-stiff-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Pitch-Stiff Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    equipment "burner-s-mitts" slot="arms" integrity=410 encumbrance=4 mirrors-item="Burner's Mitts" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "dusk-fang-rapier" slot="main-hand" integrity=360 encumbrance=3 tags="able-to-parry" mirrors-item="Dusk Fang Rapier" {
+        weapon family="rapier" power=33 channel="pierce" penetration=390 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=5
+    }
+
+    equipment "tined-rake-hook" slot="main-hand" integrity=360 encumbrance=5 mirrors-item="Tined Rake Hook" {
+        weapon family="billhook" power=33 channel="slash" penetration=230 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "sexton-lip-spade" slot="main-hand" integrity=360 encumbrance=8 tags="able-to-parry" mirrors-item="Sexton Lip-Spade" {
+        weapon family="war-pick" power=34 channel="pierce" penetration=340 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "cross-arm-halberd" slot="main-hand" integrity=360 encumbrance=9 tags="able-to-parry" mirrors-item="Cross-Arm Halberd" {
+        weapon family="halberd" power=35 channel="slash" penetration=200 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+
+    equipment "clamp-hide-mantle" slot="torso" integrity=440 encumbrance=8 mirrors-item="Clamp-Hide Mantle" {
+        armor layer=2 {
+            covers "torso" 760
+            covers "arm" 380
+            protection "slash" 10
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "bier-scale-coat" slot="torso" integrity=460 encumbrance=9 mirrors-item="Bier-Scale Coat" {
+        armor layer=2 {
+            covers "torso" 780
+            covers "arm" 400
+            protection "slash" 12
+            protection "pierce" 9
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "clamp-hatchet" "Clamp Hatchet"
+    term "equipment" "turf-sabre" "Turf Sabre"
+    term "equipment" "smoked-hide-jerkin" "Smoked Hide Jerkin"
+    term "equipment" "hoof-fungus-cap" "Hoof-Fungus Cap"
+    term "equipment" "peg-driver" "Peg-Driver"
+    term "equipment" "pitch-shod-pole" "Pitch-Shod Pole"
+    term "equipment" "pitch-stiff-cap" "Pitch-Stiff Cap"
+    term "equipment" "burner-s-mitts" "Burner's Mitts"
+    term "equipment" "dusk-fang-rapier" "Dusk Fang Rapier"
+    term "equipment" "tined-rake-hook" "Tined Rake Hook"
+    term "equipment" "sexton-lip-spade" "Sexton Lip-Spade"
+    term "equipment" "cross-arm-halberd" "Cross-Arm Halberd"
+    term "equipment" "clamp-hide-mantle" "Clamp-Hide Mantle"
+    term "equipment" "bier-scale-coat" "Bier-Scale Coat"
+}

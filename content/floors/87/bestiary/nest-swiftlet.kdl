@@ -1,0 +1,55 @@
+// Imported from content cards.
+// Nest Swiftlet. A hand-sized brown swift nests by thousands on the Nest Wall, each half-cup of white horn fixed to the stone with spit. It closes around a hand reaching for a nest, then stops as soon as the hand is withdrawn.
+
+world {
+    monster "Nest Swiftlet" {
+        level 93
+        col-min 741299
+        col-max 818148
+    }
+}
+
+battle {
+    cue "nest-swiftlet-wall-goes-quiet"
+    cue "nest-swiftlet-twenty-rise"
+
+    // Twenty swiftlets close around the fighter reaching for a nest; they do not bite.
+    ability "nest-swiftlet-rise-around-the-hand" tags="melee area blunt natural" {
+        intent "control" "area"
+        phases startup=8 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy" shape="row(front)"
+        effect "apply-status" "dazed" ticks=60
+        telegraph at=0 cue="nest-swiftlet-wall-goes-quiet" specificity=2
+        telegraph at=4 cue="nest-swiftlet-twenty-rise" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "nest-swiftlet-wings" slot="jaws" natural=#true {
+        weapon family="wing-buffet" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "nest-swiftlet-rise-around-the-hand"
+    }
+
+    // A patch of the ticking wall goes quiet a breath before twenty birds rise around the hand; a pole and nest-iron draw nothing.
+    species "nest-swiftlet" body="bird" doctrine="warden" bulk=40 tags="bird guardian" mirrors-monster="Nest Swiftlet" {
+        attribute "might" 4
+        attribute "agility" 19
+        attribute "endurance" 5
+        attribute "perception" 18
+        attribute "experience" 19
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "nest-swiftlet-wings"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "nest-swiftlet-wall-goes-quiet" "a patch of the nest wall falling silent"
+    term "cue" "nest-swiftlet-twenty-rise" "twenty dark wings closing around a hand"
+    term "ability" "nest-swiftlet-rise-around-the-hand" "rise around the hand"
+    term "equipment" "nest-swiftlet-wings" "wings"
+    term "species" "nest-swiftlet" "nest swiftlet" plural="nest swiftlets"
+}

@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Black Kite. A dark forked-tailed kite of the ridge-ends, that has lived beside the stalls so long that it knows a hand with a thing in it from a hand without. It does not bite; it goes for the thing in the hand, and the first a fighter knows of it is the shock in his grip.
+
+world {
+    monster "Black Kite" {
+        level 58
+        col-min 122800
+        col-max 126500
+        drop "Black Kite Feather" chance=600 quantity=1
+        drop "Black Kite Talon" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "black-kite-wheel-over-a-raised-hand"
+    cue "black-kite-wings-folding-for-the-dive"
+    cue "black-kite-tail-twisting-over-a-shoulder"
+
+    // The kite folds and drops on the hand that holds a weapon or a phial, and the stroke spoils the grip of the fighter it lands on.
+    ability "black-kite-hand-dive" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "shaken" ticks=112
+            }
+        }
+        telegraph at=0 cue="black-kite-wheel-over-a-raised-hand" specificity=2
+        telegraph at=10 cue="black-kite-wings-folding-for-the-dive" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A rake of the claws across the back of a hand on the pull-out of the dive.
+    ability "black-kite-flight-feather-rake" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=64
+            }
+        }
+        telegraph at=0 cue="black-kite-tail-twisting-over-a-shoulder" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "black-kite-talons" slot="jaws" natural=#true {
+        weapon family="goshawk-talons" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-44
+        grants "black-kite-hand-dive"
+        grants "black-kite-flight-feather-rake"
+    }
+
+    equipment "black-kite-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // It dives at the fighter who holds a weapon or a phial and leaves him shaken, and wheels away before the next fighter has turned.
+    species "black-kite" body="bird" doctrine="harry" bulk=90 tags="bird skirmisher" mirrors-monster="Black Kite" {
+        attribute "might" 8
+        attribute "agility" 19
+        attribute "endurance" 9
+        attribute "perception" 19
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "black-kite-talons"
+        natural "black-kite-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "black-kite-wheel-over-a-raised-hand" "the kite wheeling over a raised hand"
+    term "cue" "black-kite-wings-folding-for-the-dive" "the wings folding for the dive"
+    term "cue" "black-kite-tail-twisting-over-a-shoulder" "the tail twisting over a shoulder"
+    term "ability" "black-kite-hand-dive" "hand dive"
+    term "ability" "black-kite-flight-feather-rake" "flight-feather rake"
+    term "equipment" "black-kite-talons" "talons"
+    term "species" "black-kite" "black kite" plural="black kites"
+}

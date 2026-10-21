@@ -1,0 +1,309 @@
+// Imported from content cards.
+// Armund The Underroot, lord of floor 34. One honey fungus whose black cords run under every log of the floor and whose fruit is the groves and the honey-coloured stalks along the road; in the Mat at the top of the Hollow Bole he is the floor of the room, and the pale stalks that stand up out of him are his hands. His oldest stalk stands in the middle of the room, black as a post.
+
+world {
+    pattern "The Mat" {
+    }
+
+    pattern "The Cords" {
+    }
+
+    pattern "The Fruiting" {
+    }
+
+    pattern "The Cut Cord" {
+    }
+
+    boss "Armund The Underroot" {
+        location "The Mat"
+        sentinel "Shelf Conk"
+        reward "Black Cord Flail"
+        recommended-power 15600
+        xp 58550
+        col 371480
+        raid-min-level 39
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Mat" hp=2948
+        phase 2 below-hp=650 pattern="The Cords" hp=2948
+        phase 3 below-hp=300 pattern="The Fruiting" hp=2527
+    }
+}
+
+battle {
+    cue "armund-pale-ring"
+    cue "armund-ring-cracking"
+    cue "armund-cord-swelling"
+    cue "armund-stalk-bending"
+    cue "armund-corners-rustling"
+    cue "armund-corner-cord-slack"
+    cue "armund-caps-budding"
+    cue "armund-caps-opening"
+    cue "armund-heart-stalk-shaking"
+    cue "armund-jet-gathering"
+
+    // A stalk comes up through the mat under whoever stood still, hard as a post and white as a candle, and closes on him where it stands.
+    ability "armund-rising-stalk" tags="melee heavy pointed natural the-mat" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=48
+            }
+        }
+        telegraph at=0 cue="armund-pale-ring" specificity=1
+        telegraph at=14 cue="armund-ring-cracking" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // Several small stalks close on the ankles of a fighter at once and draw him down into the mat.
+    ability "armund-mat-hold" tags="melee skill blunt natural the-mat" {
+        intent "damage" "control" "single"
+        phases startup=14 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=36
+            }
+        }
+        telegraph at=0 cue="armund-pale-ring" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // A corner cord pushes its sap into the stalks of the middle, and the oldest of them is thrust at the raid like a pike.
+    ability "armund-feeding-stalk" tags="melee heavy pointed natural the-cords" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="armund-cord-swelling" specificity=2
+        telegraph at=16 cue="armund-stalk-bending" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The cord a fighter has cut wakes the next along the wall, which closes on him where he stands.
+    ability "armund-cord-close" tags="melee skill blunt natural the-cords" {
+        intent "damage" "control" "single"
+        phases startup=14 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=64
+            }
+        }
+        telegraph at=0 cue="armund-cord-swelling" specificity=2
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    // The cords in the corners wake together and sweep the floor of the room toward the middle.
+    ability "armund-corner-cord-wake" tags="melee area blunt natural the-cords" {
+        intent "damage" "control" "area"
+        phases startup=18 resolve=3 recovery=32
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=42
+            }
+        }
+        telegraph at=0 cue="armund-cord-swelling" specificity=2
+        telegraph at=12 cue="armund-corners-rustling" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // What the old story says follows the cutting of a corner cord: the cord goes slack, the stalks of the middle wither, and the raid has only the hall to fight.
+    ability "armund-cut-cord-starve" tags="melee area blunt natural the-cut-cord" {
+        intent "damage" "area"
+        phases startup=18 resolve=3 recovery=32
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=900 channel="blunt"
+        telegraph at=0 cue="armund-cord-swelling" specificity=2
+        telegraph at=12 cue="armund-corner-cord-slack" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Caps stand up across the whole floor in a breath and let go together, so that the room is a cloud and nowhere in it is clear.
+    ability "armund-cap-flush" tags="melee area blunt natural the-fruiting" {
+        intent "damage" "area"
+        phases startup=26 resolve=3 recovery=36
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=240
+            }
+        }
+        telegraph at=0 cue="armund-caps-budding" specificity=2
+        telegraph at=16 cue="armund-caps-opening" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A cap pressed up under a fighter's feet from below, lifting him off the mat and breaking over him.
+    ability "armund-fruiting-press" tags="melee skill blunt natural the-fruiting" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=70
+            }
+        }
+        telegraph at=0 cue="armund-caps-budding" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // One huge cap over the heart stalk squeezes its rot into a single jet down the raid's front rank, and armour it strikes goes soft.
+    ability "armund-spore-jet" tags="melee heavy blunt natural the-fruiting" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=240
+            }
+        }
+        telegraph at=0 cue="armund-heart-stalk-shaking" specificity=2
+        telegraph at=20 cue="armund-jet-gathering" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    equipment "armund-the-underroot-stalks" slot="claws" natural=#true {
+        weapon family="claw" power=6 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "armund-rising-stalk"
+        grants "armund-mat-hold"
+        grants "armund-feeding-stalk"
+        grants "armund-cord-close"
+        grants "armund-corner-cord-wake"
+        grants "armund-cut-cord-starve"
+        grants "armund-cap-flush"
+        grants "armund-fruiting-press"
+        grants "armund-spore-jet"
+    }
+
+    equipment "armund-the-underroot-spore" slot="jaws" natural=#true {
+        weapon family="spore" power=5 channel="blunt" penetration=50 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "armund-the-underroot-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 6
+        }
+    }
+
+    // A pale ring lifts on the mat a breath before a stalk comes up under whoever is standing still, so keep moving. Nothing in the room is separate from the rest: cut a corner cord and the next wakes and closes on the cutter. Break the heart stalk in the middle, the oldest, and a cord comes away whole.
+    species "armund-the-underroot" body="fungus" doctrine="bold" bulk=11000 tags="fungus boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 6
+        attribute "endurance" 19
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "armund-the-underroot-stalks"
+        natural "armund-the-underroot-spore"
+        natural "armund-the-underroot-hide"
+        ability "advance"
+    }
+
+    // The mat is the floor: pale stalks rise under whoever stands still and hold him, and the raid fights a whole hall that has no front and no back.
+    doctrine "armund-the-underroot-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="armund-rising-stalk" target="highest(threat)"
+        rule do="armund-mat-hold" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The black cords at the room's corners wake and feed the stalks of the middle; each cut wakes the next along the wall, which closes on whoever cut it.
+    doctrine "armund-the-underroot-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="armund-feeding-stalk" target="highest(threat)"
+        rule do="armund-cord-close" target="highest(threat)"
+        rule do="armund-corner-cord-wake"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Hurt past a third, he puts up caps across the whole floor at once and the room fills with spore, while the brackets stand up out of the mat to spit at the nearest of the raid.
+    doctrine "armund-the-underroot-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="armund-spore-jet" target="highest(threat)"
+        rule do="armund-fruiting-press" target="highest(threat)"
+        rule do="armund-cap-flush"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Armund The Underroot" species="armund-the-underroot" sentinel="shelf-conk" {
+        phase below=1000 doctrine="armund-the-underroot-phase-1" {
+        }
+        phase below=650 doctrine="armund-the-underroot-phase-2" {
+        }
+        phase below=300 doctrine="armund-the-underroot-phase-3" {
+            reinforcement species="shelf-conk" count=1 per=6
+        }
+        pattern "The Mat" tag="the-mat"
+        pattern "The Cords" tag="the-cords"
+        pattern "The Fruiting" tag="the-fruiting"
+        pattern "The Cut Cord" tag="the-cut-cord"
+        drop part="left-cord" item="Armund's Cord"
+    }
+}
+
+text {
+    term "cue" "armund-pale-ring" "a pale ring lifting on the mat"
+    term "cue" "armund-ring-cracking" "the ring cracking along its length"
+    term "cue" "armund-cord-swelling" "a corner cord swelling and running with white"
+    term "cue" "armund-stalk-bending" "the middle stalk bending toward the raid"
+    term "cue" "armund-corners-rustling" "all four corners of the room rustling at once"
+    term "cue" "armund-corner-cord-slack" "a corner cord going slack and grey"
+    term "cue" "armund-caps-budding" "pale buds pushing up through the mat"
+    term "cue" "armund-caps-opening" "every bud opening at once"
+    term "cue" "armund-heart-stalk-shaking" "the black stalk in the middle shaking"
+    term "cue" "armund-jet-gathering" "one cap swelling over the heart stalk"
+    term "ability" "armund-rising-stalk" "rising stalk"
+    term "ability" "armund-mat-hold" "mat hold"
+    term "ability" "armund-feeding-stalk" "feeding stalk"
+    term "ability" "armund-cord-close" "cord close"
+    term "ability" "armund-corner-cord-wake" "corner cord wake"
+    term "ability" "armund-cut-cord-starve" "cut cord starve"
+    term "ability" "armund-cap-flush" "cap flush"
+    term "ability" "armund-fruiting-press" "fruiting press"
+    term "ability" "armund-spore-jet" "spore jet"
+    term "equipment" "armund-the-underroot-stalks" "stalks"
+    term "equipment" "armund-the-underroot-spore" "spore"
+    term "species" "armund-the-underroot" "armund the underroot" plural="armund the underroots"
+}

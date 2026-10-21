@@ -1,0 +1,140 @@
+world {
+    item "Sidewinder Shed-Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 76220
+    }
+
+    item "Net Gecko Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 78880
+    }
+
+    item "Dune Scorpion Husk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 81550
+    }
+
+    item "Fog Beetle Husk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 84210
+    }
+
+    item "Needle-Shell Scute" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 86880
+    }
+
+    item "Sidewinder Coil-Bone" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 120790
+    }
+
+    item "Webbed Foot-Fold" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 125220
+    }
+
+    item "Thin-Claw Tip" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 129660
+    }
+
+    item "Dimpled Back-Plate" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 134100
+    }
+
+    item "Yearling Shell-Plate" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 138530
+    }
+
+    item "Sidewinder's Horn-Scale" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Dune Scorpion's Sting" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Buried Adder's Horn" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 510400
+    }
+
+    item "Standing Beetle's Belly Plate" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 952700
+    }
+
+    item "Gravel Leaf Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 189200
+        sell-price 63067
+    }
+
+    remedy "Gravel Leaf Broth" {
+        kind "quick-draught"
+        heals 3030
+    }
+
+    item "Hare Stewed with Gravel Leaf" {
+        rarity "common"
+        kind "food"
+        buy-price 84600
+        sell-price 21150
+    }
+
+    dish "Hare Stewed with Gravel Leaf" {
+        savour "red-meat"
+        price 84600
+    }
+
+    item "Hatch Shed Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 2700
+        sell-price 675
+    }
+
+    drink "Hatch Shed Tea" {
+        kind "soft"
+        strength 0
+    }
+
+}
+
+battle {
+    item "gravel-leaf-broth" ability="drink-draught" mirrors-item="Gravel Leaf Broth"
+}

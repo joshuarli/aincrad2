@@ -1,0 +1,228 @@
+pack "world"
+
+// Imported from content cards.
+
+// The two bright ends of the plain under one name: at the head the apron where the melt of the floor above comes over the rim at a score of notches and lands on the gravel with the drift of a cloud forest, and at the foot the fans where the channels spread and find the ten notches of the sill. The stones move under the feet while a person stands, and the roll of the bedload is loudest here.
+location "Gravel Fans" {
+    kind "field"
+    safe #false
+    level-min 35
+    level-max 36
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Gravel Fans"
+}
+
+// The main channels of the plain, a dozen on a still morning and thirty after rain, parting and joining round bars of every size, grey with stone dust and cold enough to ache, and deep only where they are narrow. Every crossing is a willow-bast rope hung at the height of a wader's hand from stake to stake, with a knot at every arm's length to count the way over.
+location "The Braids" {
+    kind "field"
+    safe #false
+    level-min 35
+    level-max 36
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Braids"
+}
+
+// The broad grey felt willow of the bars that have stood a few years, growing in stands that close over a man's head, with alder behind it and mist lying on the water between until mid-morning. A person on a bar sees the next bar and the water between and nothing past it, and the wind that sets down the plain combs the whole stand one way.
+location "The Thicket" {
+    kind "field"
+    safe #false
+    level-min 35
+    level-max 36
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Thicket"
+}
+
+// The silt below the thicket where a channel has left its bed, grey in the first season and green with sedge by the next, with the pools a shift leaves standing warm in the hollows of the bars and sinking into the gravel in a week. A dull step on the flats is silt, which takes a boot for a stride and lets go only as the wet reaches it.
+location "The Flats" {
+    kind "field"
+    safe #false
+    level-min 35
+    level-max 36
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Flats"
+}
+
+// A grove of twenty willows on the Old Bar in the lee of the shelf, with trunks as thick as a cart and crowns that hold the mist, whose roots hold the bar. Six drift redpeel stakes stand across the cemented gravel in a line six paces apart, with a groove worn round each at the height of a hand, and at dusk the ravens go up into the branches and are loud until the cold comes.
+location "Old Willows" {
+    kind "field"
+    safe #false
+    level-min 35
+    level-max 36
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Old Willows"
+}
+
+// The channel behind the shelf, which runs against the rock and has not left its bed since the shelf was a shelf. The door of the tower is in the back wall above it, and the afternoon rise fills the cave mouth of the stair from the floor below to the lintel.
+location "Back Channel" {
+    kind "field"
+    safe #false
+    level-min 35
+    level-max 36
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Back Channel"
+}
+
+// The long top room of the Wrack Stair, where the river comes down over a weir of steps, with a heap of drift timber piled at its far end and the tide-mark of every wet that has gone up and down the stair lodged in it. The gravel shifts under whoever stands in the hall, and the stair to the floor above goes up through the water.
+location "Spill Hall" {
+    kind "boss"
+    safe #false
+    level-min 36
+    level-max 36
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-31-route-0" {
+    from "Gravel Fans"
+    to "Overbar"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-31-route-1" {
+    from "Gravel Fans"
+    to "The Braids"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-31-route-2" {
+    from "Gravel Fans"
+    to "The Flats"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-31-route-3" {
+    from "Old Willows"
+    to "The Braids"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-31-route-4" {
+    from "The Braids"
+    to "The Thicket"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-31-route-5" {
+    from "Back Channel"
+    to "The Braids"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-31-route-6" {
+    from "The Flats"
+    to "The Thicket"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-31-route-7" {
+    from "Farbank"
+    to "Old Willows"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-31-route-8" {
+    from "Back Channel"
+    to "Farbank"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-31-labyrinth-door" {
+    from "Back Channel"
+    to "Drift Flights"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "Gravel Fans" {
+    group "Fan Eagle" count=1 weight=30
+    group "Channel Wolf" count=3 weight=16
+    group "Channel Wolf" count=4 weight=8
+    group "Wrack Raven" count=1 weight=16
+    group "Wrack Raven" count=2 weight=8
+    group "Stake Hound" count=1 weight=13
+    group "Stake Hound" count=2 weight=6
+}
+
+encounter-table "The Braids" {
+    group "Braid Moose" count=1 weight=30
+    group "Bar Otter" count=1 weight=16
+    group "Bar Otter" count=2 weight=8
+    group "Stake Hound" count=1 weight=16
+    group "Stake Hound" count=2 weight=8
+    group "Channel Wolf" count=3 weight=13
+    group "Channel Wolf" count=4 weight=6
+}
+
+encounter-table "The Thicket" {
+    group "Willow Bear" count=1 weight=35
+    group "Moose Dam" count=1 weight=30
+    group "Glutton" count=1 weight=20
+    group "Wrack Raven" count=1 weight=10
+    group "Wrack Raven" count=2 weight=5
+}
+
+encounter-table "The Flats" {
+    group "Pool Bear" count=1 weight=30
+    group "Fan Eagle" count=1 weight=25
+    group "Bar Otter" count=1 weight=16
+    group "Bar Otter" count=2 weight=8
+    group "Glutton" count=1 weight=20
+}
+
+encounter-table "Old Willows" {
+    group "Wrack Raven" count=1 weight=26
+    group "Wrack Raven" count=2 weight=13
+    group "Bar Otter" count=1 weight=20
+    group "Bar Otter" count=2 weight=10
+    group "Glutton" count=1 weight=30
+}
+
+encounter-table "Back Channel" {
+    group "Braid Moose" count=1 weight=30
+    group "Bar Otter" count=1 weight=20
+    group "Bar Otter" count=2 weight=10
+    group "Stake Hound" count=1 weight=13
+    group "Stake Hound" count=2 weight=6
+    group "Wrack Raven" count=1 weight=13
+    group "Wrack Raven" count=2 weight=6
+}
+

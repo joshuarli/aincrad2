@@ -9,7 +9,7 @@ use crate::expr::{Predicate, Quantity, Selector};
 use crate::ids::*;
 
 /// Version of the battle pack binary layout. Bump on any layout change.
-pub const BATTLE_PACK_FORMAT: u32 = 17;
+pub const BATTLE_PACK_FORMAT: u32 = 18;
 pub const BATTLE_PACK_MAGIC: [u8; 4] = *b"A2BP";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -130,13 +130,41 @@ pub struct BossPhase {
     /// first phase is the one the fight opens in.
     pub below: i32,
     pub doctrine: DoctrineId,
-    /// How many of the world boss's sentinels arrive when the phase begins.
-    pub adds: u16,
-    /// If not zero, that many arrive for every this many who came against the boss, and
-    /// a company smaller than this meets the boss alone.
-    pub adds_per: u16,
+    /// The distinct species that enter when this phase begins.
+    pub reinforcements: Vec<BossReinforcement>,
     /// A lasting status the phase puts on the boss (an enrage).
     pub status: Option<StatusId>,
+    pub ground: Option<crate::tempo::Ground>,
+}
+
+/// One species and the number that arrives with a boss phase.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct BossReinforcement {
+    pub species: SpeciesId,
+    pub count: u16,
+    pub per_raiders: u16,
+}
+
+impl BossPhase {
+    /// Build this phase's arriving combatants, advancing `next` for each actor.
+    pub fn arrivals(&self, pack: &BattlePack, side: SideId, next: &mut u16, against: usize) -> Vec<crate::setup::CombatantSetup> {
+        use crate::setup::{CombatantSetup, Equipped};
+        let mut arrivals = Vec::new();
+        for reinforcement in &self.reinforcements {
+            let species_id = reinforcement.species;
+            let species = &pack.species[species_id.index()];
+            let count = if reinforcement.per_raiders == 0 { usize::from(reinforcement.count) } else { usize::from(reinforcement.count) * (against / usize::from(reinforcement.per_raiders)) };
+            for _ in 0..count {
+                let equipment = species.loadout.iter().map(|&equipment| { let def = &pack.equipment[equipment.index()]; Equipped {visor_open:false,part:None, slot: def.slot, equipment, integrity: def.integrity, quality: 1000, provenance: 0 } }).collect();
+                arrivals.push(CombatantSetup {initial_life:None,stabilized_ticks:0,damage_origin:None,origins:Vec::new(),next_injury:0,
+                    id: ActorId(*next), side, species: species_id, body: species.body, attributes: Vec::new(), build: Default::default(), equipment, consumables: Vec::new(), qualities: Vec::new(), injuries: Vec::new(),
+                    start_shares: Vec::new(), start_gauges: Vec::new(), start_statuses: Vec::new(), order_scope:crate::setup::OrderScope::Side, orders: Vec::new(), company: None, bonds: Vec::new(), nerve: None, knowledge: Vec::new(), doctrine: species.doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
+                });
+                *next += 1;
+            }
+        }
+        arrivals
+    }
 }
 
 impl SpeciesDef {
@@ -150,27 +178,65 @@ impl BossBridge {
     /// the script, so the log records it as authored and not as anyone's doing.
     pub fn script(&self, pack: &BattlePack, boss: ActorId, side: SideId, next: u16, against: usize) -> Vec<crate::setup::ScriptStep> {
         use crate::expr::{Op, Predicate, Quantity};
-        use crate::setup::{CombatantSetup, Equipped, ScriptAction, ScriptStep, ScriptWhen};
+        use crate::setup::{ScriptAction, ScriptStep, ScriptWhen};
         let mut steps = Vec::new();
         let mut arriving = next;
-        for phase in self.phases.iter().skip(1) {
+        for (index, phase) in self.phases.iter().enumerate().skip(1) {
             let when = || ScriptWhen::Once(boss, Predicate::And(vec![Predicate::Cmp(Quantity::GaugeShare(pack.core.vitality),Op::Gt,Quantity::Const(0)),Predicate::Cmp(Quantity::GaugeShare(pack.core.vitality), Op::Lt, Quantity::Const(phase.below))]));
             steps.push(ScriptStep { when: when(), action: ScriptAction::Doctrine(boss, phase.doctrine) });
             if let Some(equipment)=phase.draw {steps.push(ScriptStep {when:when(),action:ScriptAction::Effect(boss,Effect::Draw {equipment})});}
             if let Some(status) = phase.status { steps.push(ScriptStep { when: when(), action: ScriptAction::Effect(boss, Effect::ApplyStatus { status, ticks: 0, stacks: 1, who: Who::Target, scope:StatusScope::Body }) }); }
-            let Some(sentinel) = self.sentinel else { continue; };
-            let species = &pack.species[sentinel.index()];
-            let arrive = if phase.adds_per == 0 { usize::from(phase.adds) } else { usize::from(phase.adds) * (against / usize::from(phase.adds_per)) };
-            for _ in 0..arrive {
-                let equipment = species.loadout.iter().map(|&equipment| { let def = &pack.equipment[equipment.index()]; Equipped {visor_open:false,part:None, slot: def.slot, equipment, integrity: def.integrity, quality: 1000, provenance: 0 } }).collect();
-                steps.push(ScriptStep { when: when(), action: ScriptAction::Spawn(Box::new(CombatantSetup {initial_life:None,stabilized_ticks:0,damage_origin:None,origins:Vec::new(),next_injury:0,
-                    id: ActorId(arriving), side, species: sentinel, body: species.body, attributes: Vec::new(), build: Default::default(), equipment, consumables: Vec::new(), qualities: Vec::new(), injuries: Vec::new(),
-                    start_shares: Vec::new(), start_gauges: Vec::new(), start_statuses: Vec::new(), order_scope:crate::setup::OrderScope::Side, orders: Vec::new(), company: None, bonds: Vec::new(), nerve: None, knowledge: Vec::new(), doctrine: species.doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
-                })) });
-                arriving += 1;
+            let previous = self.phases[index - 1].ground;
+            if previous != phase.ground {
+                if let Some(ground) = previous { steps.push(ScriptStep { when: when(), action: ScriptAction::Effect(boss, Effect::Zone { state: pack.core.ground[ground.index()].expect("boss phase ground has a core binding"), present: false }) }); }
+                if let Some(ground) = phase.ground { steps.push(ScriptStep { when: when(), action: ScriptAction::Effect(boss, Effect::Zone { state: pack.core.ground[ground.index()].expect("boss phase ground has a core binding"), present: true }) }); }
+            }
+            for actor in phase.arrivals(pack, side, &mut arriving, against) {
+                steps.push(ScriptStep { when: when(), action: ScriptAction::Spawn(Box::new(actor)) });
             }
         }
         steps
+    }
+}
+
+#[cfg(test)]
+mod boss_bridge_tests {
+    use super::*;
+
+    #[test]
+    fn later_phase_spawns_each_authored_species() {
+        let mut pack=BattlePack::default();
+        pack.species=vec![SpeciesDef::default(),SpeciesDef::default()];
+        let bridge=BossBridge {phases:vec![
+            BossPhase {below:1000,doctrine:DoctrineId(0),..Default::default()},
+            BossPhase {below:500,doctrine:DoctrineId(0),reinforcements:vec![
+                BossReinforcement {species:SpeciesId(0),count:2,per_raiders:0},
+                BossReinforcement {species:SpeciesId(1),count:1,per_raiders:0},
+            ],..Default::default()},
+        ],..Default::default()};
+        let script=bridge.script(&pack,ActorId(1),SideId(0),2,1);
+        let arrivals:Vec<_>=script.iter().filter_map(|step|match &step.action {
+            crate::setup::ScriptAction::Spawn(actor)=>Some((actor.species,actor.id)),
+            _=>None,
+        }).collect();
+        assert_eq!(arrivals,[(SpeciesId(0),ActorId(2)),(SpeciesId(0),ActorId(3)),(SpeciesId(1),ActorId(4))]);
+    }
+
+    #[test]
+    fn phase_ground_changes_are_scripted_in_battle_state() {
+        let mut pack=BattlePack::default();
+        pack.core.ground[crate::tempo::Ground::Soft.index()]=Some(7);
+        let bridge=BossBridge {phases:vec![
+            BossPhase {below:1000,doctrine:DoctrineId(0),..Default::default()},
+            BossPhase {below:500,doctrine:DoctrineId(0),ground:Some(crate::tempo::Ground::Soft),..Default::default()},
+            BossPhase {below:250,doctrine:DoctrineId(0),..Default::default()},
+        ],..Default::default()};
+        let script=bridge.script(&pack,ActorId(1),SideId(0),2,1);
+        let terrain:Vec<_>=script.iter().filter_map(|step|match &step.action {
+            crate::setup::ScriptAction::Effect(_,Effect::Zone {state,present})=>Some((*state,*present)),
+            _=>None,
+        }).collect();
+        assert_eq!(terrain,[(7,true),(7,false)]);
     }
 }
 
@@ -1250,6 +1316,54 @@ mod strict_decode_tests {
     use super::*;
     fn small_budget() -> a2_base::decode::DecodeBudget {
         a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits { max_container_items: 4, max_total_items: 32, max_string_bytes: 32, max_depth: 8 })
+    }
+
+    #[test]
+    fn boss_phase_layout_rejects_format_17_and_roundtrips_format_18() {
+        let mut old = Vec::from(BATTLE_PACK_MAGIC);
+        old.extend_from_slice(&17u32.to_le_bytes());
+        old.push(0xff);
+        assert!(matches!(BattlePack::from_bytes(&old), Err(LoadError::Format { found: 17, expected: 18 })));
+
+        let mut pack = BattlePack::default();
+        pack.bridge = Some(BridgeDef {
+            player_species: SpeciesId(0),
+            player_doctrine: DoctrineId(0),
+            attributes: Vec::new(),
+            proficiency: 0,
+            searching: None,
+            use_gain: 0,
+            flee_share: 0,
+            fatigue_stamina: 0,
+            wear: 0,
+            stress_fade: 0,
+            untreated_heal: 0,
+            convalesce: 0,
+            convalesce_stress: 0,
+            stress_shaken: 0,
+            shaken_retreat: 0,
+            repair_base: 0,
+            repair_skill: 0,
+            repair_npc: 0,
+            loot_claim: 0,
+            retained_fights: 0,
+            retain: RetainWeights::default(),
+            bosses: vec![BossBridge {
+                phases: vec![BossPhase {
+                    below: 500,
+                    reinforcements: vec![BossReinforcement {
+                        species: SpeciesId(0),
+                        count: 2,
+                        per_raiders: 3,
+                    }],
+                    ground: Some(crate::tempo::Ground::Soft),
+                    ..Default::default()
+                }],
+                ..Default::default()
+            }],
+        });
+        let bytes = pack.to_bytes();
+        assert_eq!(BattlePack::from_bytes(&bytes).unwrap(), pack);
     }
 
     #[test]

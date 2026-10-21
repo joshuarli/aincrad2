@@ -1,0 +1,100 @@
+pack "world"
+
+// Imported from content cards.
+
+// Rasp Grass runs from the Dry Rim to the red Tor, knee-high through the dry months and hip-high when the wet weeks seed it. The Thread is the green line above the hidden water, and the Near and Long Stands are the only clumps of fan palms worth crossing to.
+location "The Brown" {
+    kind "field"
+    safe #false
+    level-min 91
+    level-max 92
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Brown"
+}
+
+// A dry sink at the Red Bank's end, bowl-shaped in the cracked clay and white with drifts of monitor bone. The old lizards come here to die and are eaten by their own; the lanes into it are wider than a body and show no footprints.
+location "The Bone Hollow" {
+    kind "field"
+    safe #false
+    level-min 91
+    level-max 92
+    hidden #true
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Bone Hollow"
+}
+
+// The south-opening dell inside the Tor, where the Nests stand a house-wall apart and the bare ring around each mound is trodden smooth. The Roof Stair comes down at the foot of the great mound of the Tor Dam.
+location "The Nests" {
+    kind "boss"
+    safe #false
+    level-min 92
+    level-max 92
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A crack behind the Loft stores gourds of Cup water, stopped with skin and sealed with monitor fat. The houses have opened the reserve twice and keep its place quiet.
+location "The Reserve" {
+    kind "field"
+    safe #false
+    level-min 91
+    level-max 92
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-82-route-0" {
+    from "Drinkwater"
+    to "The Brown"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-82-route-1" {
+    from "The Bone Hollow"
+    to "The Brown"
+    minutes 25
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-82-labyrinth-door" {
+    from "The Brown"
+    to "The Chine Foot"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-82-route-2" {
+    from "The Brown"
+    to "The Reserve"
+    minutes 20
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Brown" {
+    group "Brown Monitor" count=1 weight=40
+    group "Nest Mother" count=1 weight=30
+    group "Palm Hatchling" count=1 weight=20
+    group "Palm Hatchling" count=2 weight=10
+}
+
+encounter-table "The Bone Hollow" {
+    group "Brown Monitor" count=1 weight=60
+    group "Brown Monitor" count=2 weight=40
+}
+

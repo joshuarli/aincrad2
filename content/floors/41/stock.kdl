@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 41 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "ashgreen-apothecary" {
+    stock "Honey-Silk Burn Dressing" price=25800
+    stock "Tallow and Plum Broth" price=24400
+    stock "Coneflower Antidote" price=29900
+    stock "Sumac Eye Tonic" price=31800
+    stock "Wet-Chip Smoke Pot" price=18600
+    stock "Tallow Brand Flask" price=22400
+}
+
+shelf "ashgreen-armorer" {
+    stock "Brain-Tanned Bracers" price=168000
+    stock "Smoke-Brown Leggings" price=182400
+}
+
+shelf "ashgreen-smith" {
+    stock "Brass-Wired Beater" price=46800
+    stock "Flint-Headed Lance" price=48300
+    stock "Bull-Horn Maul" price=49800
+    stock "Flint-Edged Hand-Axe" price=51300
+    stock "Scraper's Knife" price=52800
+    stock "Hackberry Pole Staff" price=54300
+    stock "Flint-Whetted Sword" price=57900
+}
+

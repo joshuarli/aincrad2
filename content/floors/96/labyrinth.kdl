@@ -1,0 +1,122 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 96 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// A lobby in the Armoury with three doors copied from the ice-house passage. Two leather draught-flaps hang still over blind store-rooms; the third stands flat in the cold air rising up the true stair.
+location "The Doors" {
+    kind "labyrinth"
+    safe #false
+    level-min 98
+    level-max 99
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A hall of pole-arm racks in long aisles. The kobolds keep their rounds along the true way, where every pike sits in its slot and each butt rests on its mat.
+location "The Pike Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 98
+    level-max 99
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Pike Hall"
+}
+
+// A high gallery of sword wheels and fans. Four stairs rise from it; frost furrows the blades on the one that reaches the Quench Gallery.
+location "The Sword Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 98
+    level-max 99
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-96-level-1-stair" {
+    from "The Doors"
+    to "The Pike Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-96-level-2-stair" {
+    from "The Pike Hall"
+    to "The Sword Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-96-level-3-stair" {
+    from "The Sword Gallery"
+    to "The Quench Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Pike Hall" {
+    group "Rack Kobold" count=1 weight=50
+    group "Rack Kobold" count=2 weight=33
+    group "Rack Kobold" count=3 weight=16
+}
+
+labyrinth "The Doors" {
+    entrance "floor-96-labyrinth-door"
+    level "The Doors" stair="floor-96-level-1-stair" difficulty=620 barred-by="The Straw Bear" {
+        describe "A lobby in the Armoury with three doors copied from the ice-house passage. Two leather draught-flaps hang still over blind store-rooms; the third stands flat in the cold air rising up the true stair."
+        holds "The true door is the one whose leather flap stands out flat from its sill in the draught."
+    }
+    level "The Pike Hall" stair="floor-96-level-2-stair" difficulty=660 {
+        describe "A hall of pole-arm racks in long aisles. The kobolds keep their rounds along the true way, where every pike sits in its slot and each butt rests on its mat."
+        holds "Take the aisle where the pole-arms are all returned to their slots and their butts line up on the mats."
+    }
+    level "The Sword Gallery" stair="floor-96-level-3-stair" difficulty=700 {
+        describe "A high gallery of sword wheels and fans. Four stairs rise from it; frost furrows the blades on the one that reaches the Quench Gallery."
+        holds "Climb the stair whose blades are furred white with frost; the others are bare."
+    }
+}
+
+ground "The Butts" {
+    is "open"
+    is "loose-footing"
+    note "Short turf and earth banks take a boot unevenly; marble chips roll underfoot along the mound."
+}
+
+ground "The Rack Walk" {
+    is "narrow"
+    is "overlooked"
+    note "Racks crowd the covered arcade, and thousands of blades hang over the path; weapons left on the floor are in reach of the kobolds."
+}
+
+ground "The Ice Yard" {
+    is "loose-footing"
+    is "narrow"
+    note "Loose straw hides the paving by the Yard Door and gives under a step; the pond quay is slick with ice in the cold half of the year."
+}
+
+ground "The Doors" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Pike Hall" {
+    is "narrow"
+    is "overlooked"
+}
+
+ground "The Sword Gallery" {
+    is "narrow"
+    is "overlooked"
+}
+

@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Coppice Boar. Three small boars, grey with ash to the shoulder, that run the stools of a round cut the winter before. Alone each of them is nothing; together, with a field of low stumps to circle in, they are the reason a fighter does not go into a cut round with his back open.
+
+world {
+    monster "Coppice Boar" {
+        level 59
+        col-min 129500
+        col-max 132000
+        drop "Coppice Boar Hide" chance=560 quantity=1
+    }
+}
+
+battle {
+    cue "coppice-boar-shoulder-dropping-behind-a-stool"
+    cue "coppice-boar-tusk-turning-to-the-back-of-the-leg"
+    cue "coppice-boar-haunches-pressed-to-a-stump"
+
+    // It comes out from behind one stump at a run, cuts at the back of a leg, and breaks away behind the next stump before the leg has buckled.
+    ability "coppice-boar-stool-hamstring" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=104
+            }
+        }
+        telegraph at=0 cue="coppice-boar-shoulder-dropping-behind-a-stool" specificity=2
+        telegraph at=8 cue="coppice-boar-tusk-turning-to-the-back-of-the-leg" specificity=3
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // A boar left alone, or hemmed in by the stumps, stops circling and charges whoever is in front of it.
+    ability "coppice-boar-cornered-rush" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=32
+            }
+        }
+        telegraph at=0 cue="coppice-boar-haunches-pressed-to-a-stump" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "coppice-boar-small-tusks" slot="jaws" natural=#true {
+        weapon family="boar-tusk" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "coppice-boar-stool-hamstring"
+        grants "coppice-boar-cornered-rush"
+    }
+
+    equipment "coppice-boar-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // A fighter with his back to a stool has halved them, and two on one leg hamstring it. Take the legs of the first and the other two scatter; do not follow them into the stools. In the open, away from the stumps, they have nothing to circle and they charge.
+    species "coppice-boar" body="boar" doctrine="herd" bulk=500 tags="beast boar packhunter" mirrors-monster="Coppice Boar" {
+        attribute "might" 11
+        attribute "agility" 15
+        attribute "endurance" 11
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "coppice-boar-small-tusks"
+        natural "coppice-boar-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "coppice-boar-shoulder-dropping-behind-a-stool" "a shoulder dropping behind a stump"
+    term "cue" "coppice-boar-tusk-turning-to-the-back-of-the-leg" "the tusk turning toward the back of the leg"
+    term "cue" "coppice-boar-haunches-pressed-to-a-stump" "its haunches pressed against a stump with nowhere to go"
+    term "ability" "coppice-boar-stool-hamstring" "stool hamstring"
+    term "ability" "coppice-boar-cornered-rush" "cornered rush"
+    term "equipment" "coppice-boar-small-tusks" "small tusks"
+    term "species" "coppice-boar" "coppice boar" plural="coppice boars"
+}

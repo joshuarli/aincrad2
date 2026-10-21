@@ -1,0 +1,178 @@
+// Imported from content cards.
+// The Pen Boar, the field boss of floor 91, whose fall opens the way into its labyrinth. The farm's breeding boar, grown to the size of a cart in the one pen whose gate no one has opened. Each tusk is capped with iron riveted through its root because the household was too afraid to hold his head for the saw.
+
+world {
+    pattern "The Capped Drive" {
+    }
+
+    pattern "Bare Tusks" {
+    }
+
+    pattern "The Iron Caps" {
+    }
+
+    boss "The Pen Boar" {
+        location "The Stack Plinth"
+        sentinel "Sluice Crocodile"
+        reward "The Pen Boar's Capped Tusk"
+        recommended-power 15360
+        xp 168830850
+        col 2397960
+        raid-min-level 95
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Capped Drive" hp=3135
+        phase 2 below-hp=450 pattern="Bare Tusks" hp=2565
+    }
+}
+
+battle {
+    cue "pen-boar-dust-lifts"
+    cue "pen-boar-head-drops"
+    cue "pen-boar-bare-tusk-lifts"
+    cue "pen-boar-head-turns"
+
+    // The boar drives straight down the pen and knocks the line aside without wounding it.
+    ability "the-pen-boar-capped-drive" tags="melee area blunt natural the-capped-drive" {
+        intent "control" "area"
+        phases startup=24 resolve=2 recovery=34
+        cost stamina=19
+        selector "enemy" shape="row(front)"
+        effect "push" bands=1
+        effect "apply-status" "off-balance" ticks=80
+        effect "apply-status" "armor-cracked" ticks=65
+        telegraph at=0 cue="pen-boar-dust-lifts" specificity=1
+        telegraph at=16 cue="pen-boar-head-drops" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // A snort sends dust across the pen before the charge.
+    ability "the-pen-boar-dust-snort" tags="melee utility pointed natural the-capped-drive" {
+        intent "defense"
+        phases startup=12 resolve=1 recovery=16
+        cost stamina=4
+        telegraph at=0 cue="pen-boar-dust-lifts" specificity=1
+        cooldown 120
+    }
+
+    // The uncapped tusk hooks upward from low beneath the shield line.
+    ability "the-pen-boar-tusk-hook" tags="melee skill pointed natural bare-tusks" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=1 channel="pierce"
+        telegraph at=0 cue="pen-boar-bare-tusk-lifts" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+        aimable
+    }
+
+    // The boar sweeps its long tusks across the fighters in the pen.
+    ability "the-pen-boar-head-sweep" tags="melee area pointed natural bare-tusks" {
+        intent "damage" "area"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="pierce"
+        telegraph at=0 cue="pen-boar-head-turns" specificity=2
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // The dust and capped tusks suggest the iron takes the harm from the drive, but the caps are the household's mercy.
+    ability "the-pen-boar-cap-charge-ruse" tags="melee area blunt natural the-iron-caps" {
+        intent "control" "area"
+        phases startup=24 resolve=2 recovery=34
+        cost stamina=19
+        selector "enemy" shape="row(front)"
+        effect "push" bands=1
+        telegraph at=0 cue="pen-boar-dust-lifts" specificity=1
+        telegraph at=16 cue="pen-boar-head-drops" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    equipment "the-pen-boar-tusks" slot="tusks" natural=#true {
+        weapon family="tusk" power=7 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-pen-boar-capped-drive"
+        grants "the-pen-boar-dust-snort"
+        grants "the-pen-boar-tusk-hook"
+        grants "the-pen-boar-head-sweep"
+        grants "the-pen-boar-cap-charge-ruse"
+    }
+
+    equipment "the-pen-boar-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 5
+        }
+    }
+
+    // Dust lifts across the dry pen floor after he snorts, a breath before the straight drive. One hard blow to either tusk takes its cap; the bare tusks are long, curled and uncut.
+    species "the-pen-boar" body="tusker" doctrine="mob" bulk=5200 tags="beast tusker boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 8
+        attribute "endurance" 20
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1250
+        scale "blood" 937
+        scale "shock" 625
+        scale "poise" 625
+        natural "the-pen-boar-tusks"
+        natural "the-pen-boar-hide"
+        ability "advance"
+    }
+
+    // Snorts dust across the dry pen and drives through the line. The iron-capped tusks knock fighters aside without wounding them.
+    doctrine "the-pen-boar-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-pen-boar-dust-snort" target="highest(threat)"
+        rule do="the-pen-boar-capped-drive"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Once a hard blow has taken a cap, the boar hooks upward with the long tusks and sweeps his head across the pen.
+    doctrine "the-pen-boar-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-pen-boar-tusk-hook" target="highest(threat)"
+        rule do="the-pen-boar-head-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Pen Boar" species="the-pen-boar" sentinel="sluice-crocodile" {
+        phase below=1000 doctrine="the-pen-boar-phase-1" {
+        }
+        phase below=450 doctrine="the-pen-boar-phase-2" {
+        }
+        pattern "The Capped Drive" tag="the-capped-drive"
+        pattern "Bare Tusks" tag="bare-tusks"
+        pattern "The Iron Caps" tag="the-iron-caps"
+        drop part="head" item="The Pen Boar's Capped Tusk"
+    }
+}
+
+text {
+    term "cue" "pen-boar-dust-lifts" "dust lifting across the dry pen floor"
+    term "cue" "pen-boar-head-drops" "the boar lowering its head for the straight drive"
+    term "cue" "pen-boar-bare-tusk-lifts" "a bare tusk hooking up from low"
+    term "cue" "pen-boar-head-turns" "the boar's head turning across the pen"
+    term "ability" "the-pen-boar-capped-drive" "capped drive"
+    term "ability" "the-pen-boar-dust-snort" "dust snort"
+    term "ability" "the-pen-boar-tusk-hook" "bare tusk hook"
+    term "ability" "the-pen-boar-head-sweep" "head sweep"
+    term "ability" "the-pen-boar-cap-charge-ruse" "cap charge"
+    term "equipment" "the-pen-boar-tusks" "iron-capped tusks"
+    term "species" "the-pen-boar" "the pen boar" plural="pen boars"
+}

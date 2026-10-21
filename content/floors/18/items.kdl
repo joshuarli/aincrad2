@@ -1,0 +1,248 @@
+world {
+    item "Pan Crab Shell" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 3054
+    }
+
+    item "Fiddler Shell" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 3180
+    }
+
+    item "Terrapin Scute" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 3306
+    }
+
+    item "Salt-Pot Sherd" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 3432
+    }
+
+    item "Beetle Wing-Case" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 3558
+    }
+
+    item "Scorpion Husk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 3684
+    }
+
+    item "Centipede Plate" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 3810
+    }
+
+    item "Glare Lizard Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 3936
+    }
+
+    item "Skink Scale-Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4062
+    }
+
+    item "Gull Feather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4188
+    }
+
+    item "Raven Quill" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4314
+    }
+
+    item "Pallid Wing-Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4440
+    }
+
+    item "Litter Spider Silk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4566
+    }
+
+    item "Salt Pincer" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 4829
+    }
+
+    item "Fiddler's Pick" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 4983
+    }
+
+    item "Terrapin Plastron" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 5137
+    }
+
+    item "Red Pot Rim" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 5291
+    }
+
+    item "Brine Gland" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 5445
+    }
+
+    item "Dyke Sting" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 5599
+    }
+
+    item "Centipede Forcipule" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 5753
+    }
+
+    item "Gull Bill" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 5907
+    }
+
+    item "Raven's Iron Scrap" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 6061
+    }
+
+    item "Pan Scorpion's Left Claw" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 20320
+    }
+
+    item "Noon Monitor's Right Foreclaw" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 38070
+    }
+
+    item "Fiddler's Great Claw" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Sound Salt-Pot" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Cistern Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 7614
+        sell-price 2538
+    }
+
+    remedy "Cistern Draught" {
+        kind "quick-draught"
+        heals 720
+    }
+
+    item "Wich Crust-Bake" {
+        rarity "common"
+        kind "food"
+        buy-price 4180
+        sell-price 1045
+    }
+
+    dish "Wich Crust-Bake" {
+        savour "fish"
+        price 4180
+    }
+
+    item "Dyke Eel Jelly" {
+        rarity "common"
+        kind "food"
+        buy-price 4390
+        sell-price 1097
+    }
+
+    dish "Dyke Eel Jelly" {
+        savour "fish"
+        price 4390
+        keeps #true
+    }
+
+    item "Wich Cistern Cup" {
+        rarity "common"
+        kind "drink"
+        buy-price 420
+        sell-price 105
+    }
+
+    drink "Wich Cistern Cup" {
+        kind "soft"
+        strength 0
+    }
+
+    item "Tailboard Red" {
+        rarity "common"
+        kind "drink"
+        buy-price 780
+        sell-price 195
+    }
+
+    drink "Tailboard Red" {
+        kind "wine"
+        strength 300
+    }
+}
+
+battle {
+    item "cistern-draught" ability="drink-draught" mirrors-item="Cistern Draught"
+}

@@ -1,0 +1,307 @@
+pack "world"
+
+// Imported from content cards.
+
+// The stair from the Warden's Chamber ends in this paved cart yard beside the Feeding House. Tea is sold through the night; the cutter opens the hatch for the day's joint when the Feed Tower's shadow reaches the cage door.
+location "Receiving Yard" {
+    kind "village"
+    safe #true
+    level-min 99
+    level-max 100
+    inn-price 3150000
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+// Granite setts circle the six courts beyond their moats. Straw trodden into a mat turns slick in the wet, and each bridge-head post shows how high the moats have risen since rain above.
+location "Outer Way" {
+    kind "field"
+    safe #false
+    level-min 99
+    level-max 100
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Outer Way"
+}
+
+// A cobbled court at the core, with six small cages and a lawn beneath old walnut and medlar trees. The Feed Tower stands on the west; on the east the Pipe Pier carries the roof's water down to the Basin.
+location "Key Yard" {
+    kind "field"
+    safe #false
+    level-min 99
+    level-max 100
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Key Yard"
+}
+
+// A raised walk on the backs of the courts, roofed in rye thatch and open to the cloud beyond its iron rail. The dens open to its inner side; the Long Hundred and Tiger Gate lie along its far reach.
+location "Keeper's Gallery" {
+    kind "field"
+    safe #false
+    level-min 99
+    level-max 100
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Keeper's Gallery"
+}
+
+// Warm slabs lie over the Lamp Store's flues. The Reptile House stands beyond the shed, and the lamps of its keepers throw moving patches of warmth across the paving.
+location "Basking Court" {
+    kind "field"
+    safe #false
+    level-min 99
+    level-max 100
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Basking Court"
+}
+
+// Close rye and clover cover the lawn between the courts. The Warren opens into the moat's brick bank, and a ramp climbs to the hay racks on the Gallery.
+location "Goat Lawn" {
+    kind "field"
+    safe #false
+    level-min 99
+    level-max 100
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Goat Lawn"
+}
+
+// A walled yard of seven heaps, the manure and bedding of every beast the court held. The dungman forks the heaps each week, then carries the trade out by the Outer Way.
+location "Dung Yard" {
+    kind "field"
+    safe #false
+    level-min 99
+    level-max 100
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// Forty wicker baskets stand in rows beneath high east windows. Their lids lie rim-up on the floor, and the keeper's reed pipe hangs by the door.
+location "Snake House" {
+    kind "field"
+    safe #false
+    level-min 99
+    level-max 100
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Snake House"
+}
+
+// A service stair from the Basking Court descends beside the Ring Drain to three grates where warm water falls toward the court below. The air rises smelling of wet straw and animal.
+location "Drop Vault" {
+    kind "field"
+    safe #false
+    level-min 99
+    level-max 100
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The last hundred paces of the thatched Gallery run between the dens and a broad stone coping over the cloud. The Gallery Tiger walks the length of it and turns at both ends.
+location "The Long Hundred" {
+    kind "boss"
+    safe #false
+    level-min 100
+    level-max 100
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// Behind the swinging rack of iron hooks, a narrow stone cell holds the household ledgers in a chest. Most hooks are empty, and one bears the Beastmaster’s mark.
+location "Key Room" {
+    kind "field"
+    safe #false
+    level-min 99
+    level-max 100
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-98-route-0" {
+    from "Outer Way"
+    to "Receiving Yard"
+    minutes 8
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-98-route-1" {
+    from "Key Yard"
+    to "Receiving Yard"
+    minutes 12
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-98-route-2" {
+    from "Key Yard"
+    to "Outer Way"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-98-route-3" {
+    from "Keeper's Gallery"
+    to "Outer Way"
+    minutes 18
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-98-route-4" {
+    from "Basking Court"
+    to "Outer Way"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-98-route-5" {
+    from "Goat Lawn"
+    to "Outer Way"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-98-route-6" {
+    from "Outer Way"
+    to "Snake House"
+    minutes 11
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-98-route-7" {
+    from "Dung Yard"
+    to "Outer Way"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-98-labyrinth-door" {
+    from "Hook Hall"
+    to "Key Yard"
+    minutes 3
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-98-route-8" {
+    from "Basking Court"
+    to "Key Yard"
+    minutes 12
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-98-route-9" {
+    from "Key Room"
+    to "Key Yard"
+    minutes 3
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-98-route-10" {
+    from "Winch Loft"
+    to "Keeper's Gallery"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+    barred-by "The Gallery Tiger"
+}
+
+edge "floor-98-route-11" {
+    from "Basking Court"
+    to "Goat Lawn"
+    minutes 12
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-98-route-12" {
+    from "Basking Court"
+    to "Snake House"
+    minutes 9
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-98-route-13" {
+    from "Basking Court"
+    to "Drop Vault"
+    minutes 16
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Outer Way" {
+    group "Cage Leopard" count=1 weight=33
+    group "Cage Leopard" count=2 weight=22
+    group "Cage Leopard" count=3 weight=11
+    group "Basket Cobra" count=1 weight=22
+    group "Basket Cobra" count=2 weight=11
+}
+
+encounter-table "Key Yard" {
+    group "Lamp Handler" count=1 weight=40
+    group "Lamp Handler" count=2 weight=20
+    group "Cage Leopard" count=1 weight=26
+    group "Cage Leopard" count=2 weight=13
+}
+
+encounter-table "Keeper's Gallery" {
+    group "Cage Leopard" count=1 weight=66
+    group "Cage Leopard" count=2 weight=33
+}
+
+encounter-table "Basking Court" {
+    group "Lamp Handler" count=1 weight=53
+    group "Lamp Handler" count=2 weight=26
+    group "Basket Cobra" count=1 weight=20
+}
+
+encounter-table "Goat Lawn" {
+    group "Cage Leopard" count=1 weight=44
+    group "Cage Leopard" count=2 weight=22
+    group "Basket Cobra" count=1 weight=33
+}
+
+encounter-table "Snake House" {
+    group "Basket Cobra" count=1 weight=40
+    group "Basket Cobra" count=2 weight=26
+    group "Basket Cobra" count=3 weight=13
+    group "Lamp Handler" count=1 weight=20
+}
+

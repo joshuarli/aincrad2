@@ -1,0 +1,200 @@
+// Imported from content cards.
+// Hatch Caller, the field boss of floor 48, whose fall opens the way into its labyrinth. The piper of the weir people, tallest of his people and silver along the back, who calls the mayfly hatch from the sill of the Head Weir in a coat of living weed. He fights from the sill where the town does not come, and his fall opens the sill and the Great Mill with it.
+
+world {
+    pattern "Duns" {
+    }
+
+    pattern "Spinners" {
+    }
+
+    pattern "The Dry Fly" {
+    }
+
+    boss "Hatch Caller" {
+        location "The Head Weir"
+        sentinel "Great Mayfly"
+        reward "Piper's Weed Coat"
+        recommended-power 8960
+        xp 630300
+        col 294240
+        raid-min-level 55
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Duns" hp=1587
+        phase 2 below-hp=450 pattern="Spinners" hp=1299
+    }
+}
+
+battle {
+    cue "hatch-caller-reed-pipe-raised-to-the-lips"
+    cue "hatch-caller-water-dimpling-in-rings"
+    cue "hatch-caller-pipe-lowered-and-trident-taken-up"
+    cue "hatch-caller-spent-flies-dropping-onto-the-pond"
+    cue "hatch-caller-water-gone-slick-and-grey"
+    cue "hatch-caller-caller-stepping-down-from-the-sill"
+    cue "hatch-caller-trident-drawn-back-to-the-hip"
+
+    // A note on the reed pipe brings a wave of mayflies off the water, a cloud that settles on whoever is in front of the sill.
+    ability "hatch-caller-dun-note" tags="melee area blunt natural duns" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "beset" ticks=128
+            }
+        }
+        telegraph at=0 cue="hatch-caller-reed-pipe-raised-to-the-lips" specificity=2
+        telegraph at=11 cue="hatch-caller-water-dimpling-in-rings" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A jab of the trident from the sill into the cloud at whoever has come nearest to it.
+    ability "hatch-caller-sill-jab" tags="melee skill pointed natural duns" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="pierce"
+        telegraph at=0 cue="hatch-caller-pipe-lowered-and-trident-taken-up" specificity=2
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    // The spent flies fall onto the water and the stones about it, and the footing goes slick under everyone who is wading.
+    ability "hatch-caller-spinner-fall" tags="melee area blunt natural spinners" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="hatch-caller-spent-flies-dropping-onto-the-pond" specificity=2
+        telegraph at=11 cue="hatch-caller-water-gone-slick-and-grey" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // Come down off the sill, he drives the trident in with his whole weight behind it.
+    ability "hatch-caller-trident-drive" tags="melee heavy pointed natural spinners" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=108
+            }
+        }
+        telegraph at=0 cue="hatch-caller-caller-stepping-down-from-the-sill" specificity=2
+        telegraph at=14 cue="hatch-caller-trident-drawn-back-to-the-hip" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The note the raid believes it knows, with no cloud behind it, taken at dusk when the raid has waited for the flies to go.
+    ability "hatch-caller-bare-note" tags="melee area blunt natural the-dry-fly" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt"
+        telegraph at=0 cue="hatch-caller-reed-pipe-raised-to-the-lips" specificity=2
+        telegraph at=11 cue="hatch-caller-water-dimpling-in-rings" specificity=3
+        cooldown 280
+    }
+
+    equipment "hatch-caller-trident" slot="jaws" natural=#true {
+        weapon family="bone-spear" power=6 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "hatch-caller-dun-note"
+        grants "hatch-caller-sill-jab"
+        grants "hatch-caller-spinner-fall"
+        grants "hatch-caller-trident-drive"
+        grants "hatch-caller-bare-note"
+    }
+
+    equipment "hatch-caller-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // The pipe raised to the lips and the water dimpling in rings tell the cloud before it rises, and the cloud leaves whoever it settles on beset; when the flies are spent and the pond is slick he comes down with the trident, and the pipe, broken, comes away whole.
+    species "hatch-caller" body="humanoid" doctrine="bold" bulk=1900 tags="humanoid boss fieldboss" {
+        attribute "might" 14
+        attribute "agility" 16
+        attribute "endurance" 13
+        attribute "perception" 18
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "hatch-caller-trident"
+        natural "hatch-caller-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+
+    // Stands on the sill of the Head Weir and pipes, and each note brings a wave of mayflies off the pond that settles on the front of the raid and leaves it beset, while he jabs from the sill at whoever is nearest.
+    doctrine "hatch-caller-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="hatch-caller-sill-jab" target="highest(threat)"
+        rule do="hatch-caller-dun-note" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The flies fall spent and the water is slick with them, and he comes down off the sill with the trident and drives it in at whoever is on the slick stones.
+    doctrine "hatch-caller-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="hatch-caller-trident-drive" target="highest(threat)"
+        rule do="hatch-caller-spinner-fall" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Hatch Caller" species="hatch-caller" sentinel="great-mayfly" {
+        phase below=1000 doctrine="hatch-caller-phase-1" {
+            reinforcement species="great-mayfly" count=2
+        }
+        phase below=450 doctrine="hatch-caller-phase-2" {
+        }
+        pattern "Duns" tag="duns"
+        pattern "Spinners" tag="spinners"
+        pattern "The Dry Fly" tag="the-dry-fly"
+        drop part="left-hand" item="Hatch Caller's Pipe"
+    }
+}
+
+text {
+    term "cue" "hatch-caller-reed-pipe-raised-to-the-lips" "the reed pipe raised to the lips on the sill"
+    term "cue" "hatch-caller-water-dimpling-in-rings" "the water of the pond dimpling in rings"
+    term "cue" "hatch-caller-pipe-lowered-and-trident-taken-up" "the pipe lowered and the trident taken up in the other hand"
+    term "cue" "hatch-caller-spent-flies-dropping-onto-the-pond" "spent flies dropping onto the pond in a grey sheet"
+    term "cue" "hatch-caller-water-gone-slick-and-grey" "the water gone slick and grey with them"
+    term "cue" "hatch-caller-caller-stepping-down-from-the-sill" "the caller stepping down from the sill with the trident low"
+    term "cue" "hatch-caller-trident-drawn-back-to-the-hip" "the trident drawn back to the hip"
+    term "ability" "hatch-caller-dun-note" "dun note"
+    term "ability" "hatch-caller-sill-jab" "sill-edge jab"
+    term "ability" "hatch-caller-spinner-fall" "spinner fall"
+    term "ability" "hatch-caller-trident-drive" "trident drive"
+    term "ability" "hatch-caller-bare-note" "bare note"
+    term "equipment" "hatch-caller-trident" "trident"
+    term "species" "hatch-caller" "hatch caller" plural="hatch callers"
+}

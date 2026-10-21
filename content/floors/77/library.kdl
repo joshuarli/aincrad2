@@ -1,0 +1,187 @@
+pack "world"
+
+item "Pillar and Pole" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 126500
+    sell-price 31625
+}
+
+book "Pillar and Pole" {
+    craft "carpentry"
+    teaches "shape-pillar-haft"
+    teaches "make-pillar-pole-staff"
+    teaches "make-bast-pouch-sling"
+    teaches "make-thorn-wood-trestle-table"
+    teaches "make-flask-line-rod"
+    min-proficiency 0
+    from how="shop" id="umivo-general"
+    price 126500
+}
+
+item "Hook and Head" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 180500
+    sell-price 45125
+}
+
+book "Hook and Head" {
+    craft "smithing"
+    teaches "fit-sweep-fittings"
+    teaches "make-hedge-layers-billhook"
+    teaches "make-pillar-shaft-spear"
+    teaches "make-boa-skinners-knife"
+    teaches "make-baobab-oil-lamp"
+    min-proficiency 0
+    from how="shop" id="umivo-general"
+    price 180500
+}
+
+item "Sacking and Skin" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 126500
+    sell-price 31625
+}
+
+book "Sacking and Skin" {
+    craft "tailoring"
+    teaches "make-boa-faced-sacking-coat"
+    teaches "make-quilted-brow-hood"
+    teaches "make-slatted-forearm-wraps"
+    teaches "make-thorn-slat-cap"
+    min-proficiency 0
+    from how="shop" id="umivo-general"
+    price 126500
+}
+
+item "The Buttress Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 108300
+    sell-price 27075
+}
+
+book "The Buttress Board" {
+    craft "cooking"
+    teaches "snails-in-the-shell"
+    teaches "roast-locust"
+    teaches "tenrec-with-yam"
+    teaches "hen-braised-in-tamarind"
+    teaches "well-bean-cakes"
+    teaches "millet-porridge-with-pulp"
+    teaches "yam-in-the-ashes"
+    teaches "dried-fish-strips"
+    min-proficiency 0
+    from how="shop" id="umivo-general"
+    price 108300
+}
+
+item "Pulp and Beer" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 126500
+    sell-price 31625
+}
+
+book "Pulp and Beer" {
+    craft "mixing"
+    teaches "tamarind-beer"
+    teaches "pulp-water"
+    teaches "make-well-water-salve"
+    min-proficiency 0
+    from how="shop" id="umivo-general"
+    price 126500
+}
+
+item "Sting and Spine" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Sting and Spine" {
+    craft "smithing"
+    teaches "make-ledge-sting-spear"
+    teaches "make-tongue-club-mace"
+    teaches "make-hawk-knee-billhook"
+    teaches "make-billy-horn-hammer"
+    teaches "make-cord-hung-lamp-stand"
+    min-proficiency 760
+    from how="chest" id="tenrec-pile-thorn-box"
+    copies 2
+}
+
+item "Plate and Scale" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Plate and Scale" {
+    craft "tailoring"
+    teaches "make-spine-plate-targe"
+    teaches "make-coil-plate-cap"
+    teaches "make-keeled-scale-leg-wraps"
+    teaches "make-jaw-plate-bracers"
+    teaches "make-joint-plated-cuirass"
+    min-proficiency 760
+    from how="chest" id="laying-ground-bark-bundle-cache"
+    copies 1
+}
+
+item "Rod and Plug" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Rod and Plug" {
+    craft "carpentry"
+    teaches "make-seed-jar-shelf"
+    teaches "make-carriers-counter"
+    teaches "make-well-mouth-line-rod"
+    min-proficiency 760
+    from how="quest" id="bones-for-the-sweep-pegs"
+}
+
+item "The Hollow Knee" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Hollow Knee" {
+    craft "carpentry"
+    teaches "make-knee-bone-staff"
+    min-proficiency 890
+    from how="find" id="Crown Rim"
+    copies 1
+}
+
+item "Well, Nine and Tank" {
+    rarity "common"
+    kind "book"
+    buy-price 72500
+    sell-price 18125
+}
+
+book "Well, Nine and Tank" {
+    fact "The Great Well is in Umivo and begins a fresh day with eighty catches."
+    fact "Well rainbowfish shoals at the surface of the flask, and The Drawn Goby takes flask midge bait in the grey light of the early morning between hours 4 and 6."
+    fact "The Nine is in The Nine and begins a fresh day with sixty catches."
+    fact "Shaft goby lies white and blind in the dark of the shafts, fished from a pace back from the lip."
+    fact "The Tank Trees is in The Bed and begins a fresh day with ninety catches."
+    fact "Bark gudgeon feeds on the larvae of the brown water, and The Tank Elder takes tank larva bait under an overcast sky between hours 14 and 18."
+    fact "Neither The Drawn Goby nor The Tank Elder can be held on any rod but the Well-Mouth Line Rod."
+    fact "Thorn tenrec sleeps in the thorn piles of The Stands all day and all year."
+    fact "Pillar hen runs the dry cobbles of The Bed and is taken only between hours 4 and 8."
+    min-proficiency 0
+    from how="shop" id="umivo-general"
+    price 72500
+}

@@ -1,0 +1,156 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 19 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Pony Loft" {
+    location "Ralberg"
+    rung "let-room"
+    rent-weekly 17000
+    beds 2
+    comfort 2
+    feature "stable"
+    furnish-slots 3
+    describe "A loft over the pony stalls under the silver shingle of the top street, warm from the beasts below and smelling of hay carried up three stairs from Kemble, with a ladder at one end down to the stalls."
+    drawback "The ponies are brought in before sunset and the hay is forked down at first light, and the stamping starts when the town shuts its shutters."
+}
+
+dwelling "Quarry Face Room" {
+    location "Ralberg"
+    rung "let-room"
+    rent-weekly 22600
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room cut square into the face of Gresley's Cut, where the quarrymen left rooms across the rock and went on, with its walls still ruled by the chisels and a bench along one of them that the last mason left."
+    drawback "The face shows its rooms to the wind, the room keeps the cold of the stone in every week of the year, and the yellow dust of the sandstone lies on the bench within an hour of its being swept."
+}
+
+dwelling "Shuttered Loom Room" {
+    location "Ralberg"
+    rung "let-room"
+    rent-weekly 28200
+    beds 3
+    comfort 3
+    feature "loom"
+    furnish-slots 4
+    describe "A room on the shadowed side of the street with beech shutters as thick as a door that close over the whole of the window, and a loom in the corner at which the hemp sacking of Kemble is picked and woven again into the town's clothes."
+    drawback "The street closes its shutters at sunset all at once and the thump of them goes through every wall, and a tenant who is late with his own is the street's business."
+}
+
+dwelling "Stairhouse Back Room" {
+    location "Ralberg"
+    rung "let-room"
+    rent-weekly 33500
+    beds 3
+    comfort 4
+    feature "larder"
+    furnish-slots 5
+    describe "A room behind the Stairhouse where the stair from the floor below comes up, kept dry and warm by the traffic of the carters' feet, with a shelf cut into the wall for the salt and the roots that the carters leave for the keeper."
+    drawback "The carters come up at all hours and the stair door booms behind them, and the Stairhouse does not shut."
+}
+
+dwelling "Cut Stone Long House" {
+    location "Ralberg"
+    rung "lease"
+    rent-weekly 128000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "A long house of cut yellow block on the lower side of the street, with a kitchen on charcoal, a cellar dug deep behind the sacks and floor enough for a company of six to lie in a row; the shingle over it is silver, and the hearth has never smoked."
+    drawback "The company of six sleeps over six graves, since the cellar's household is laid in its niches behind the sacks, and whoever is sent for roots fetches them past the dead."
+}
+
+dwelling "Counting Loft House" {
+    location "Ralberg"
+    rung "lease"
+    rent-weekly 176000
+    beds 5
+    comfort 3
+    feature "shopfront"
+    feature "larder"
+    feature "bench"
+    furnish-slots 6
+    describe "A tall house by the Stairhouse at the street's inner end with a counter at the door where the carters' charcoal and pitch are weighed and sold, a larder cut into the hill behind it and a bench in the loft where the weights are checked."
+    drawback "It stands by the stair, so every carter who comes up knocks on it, at any hour of the dusk."
+}
+
+dwelling "Flue Side Room" {
+    location "Thorne's Clamp"
+    rung "let-room"
+    rent-weekly 17600
+    beds 2
+    comfort 3
+    furnish-slots 3
+    describe "A turf-and-pole room built against the flue of a clamp so that its wall is warm to the hand, with a bunk laid along it that is never cold."
+    drawback "The clamp burns for days together and its fume, blue by the end of the burn, can put a sleeper to sleep for good unless the watcher at the door wakes him."
+}
+
+dwelling "Ash Tub Room" {
+    location "Thorne's Clamp"
+    rung "let-room"
+    rent-weekly 19200
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A lean-to beside the rows of tubs in which ash from the clamps is leached for potash, with a bench along the tub wall and the lye running below it in a gutter to a pit."
+    drawback "The lye gets into every crack and eats the skin of the hands and the thread of the bedding."
+}
+
+dwelling "Billet Stack Room" {
+    location "Thorne's Clamp"
+    rung "let-room"
+    rent-weekly 24800
+    beds 3
+    comfort 3
+    feature "curing-rack"
+    furnish-slots 4
+    describe "A room in the lee of a stack of seasoning beech billets, with a pole rack across the roof in the smoke of the nearest clamp on which hides are hung to cure brown."
+    drawback "A rack of curing hide hangs over the bunks, and the smoke and the tar of it are in the bedding."
+}
+
+dwelling "Sieve Hut Room" {
+    location "Thorne's Clamp"
+    rung "let-room"
+    rent-weekly 31500
+    beds 3
+    comfort 4
+    feature "larder"
+    furnish-slots 5
+    describe "A room beside the sieving floor, where the black dust is shaken from the charcoal before it is sacked, with a larder shelf and the best-built bed in the hamlet, since the sievers keep it dry."
+    drawback "The sieves are shaken from first light and the dust rises through the boards."
+}
+
+dwelling "Long Stead Hut" {
+    location "Thorne's Clamp"
+    rung "lease"
+    rent-weekly 112000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "The longest hut of the ring, banked with turf to the eaves, with a kitchen fire on its own flue, a bank cellar dug into the fell for roots and a rack in the roof where hide is smoked; it is built again on the same ground every season for as long as the hamlet has moved."
+    drawback "It is taken down and built again at the end of the season, and a tenant's things go with the walls."
+}
+
+dwelling "Potash Pan Hut" {
+    location "Thorne's Clamp"
+    rung "lease"
+    rent-weekly 150000
+    beds 5
+    comfort 3
+    feature "still"
+    feature "bench"
+    furnish-slots 6
+    describe "A hut raised beside the leaching tubs, with an iron pan under a hood in which the lye is boiled down to potash and a bench along the wall where the barrels are headed up for the stair."
+    drawback "The pan wants a hand on it night and day, and the hut is wet with the steam of the boiling to the roof."
+}
+

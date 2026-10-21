@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The turtle neck, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A horn beak on a neck that is longer than it looks; it is slow to come, and in no hurry to leave.
+    family "turtle-neck" {
+        ability "neck-snap"
+    }
+
+    // The head shot out on its full neck, the horn beak closing on the nearest fighter.
+    ability "neck-snap" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=8
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1100 accuracy=-2 channel="pierce"
+    }
+}
+
+text {
+    term "family" "turtle-neck" "turtle neck"
+    term "ability" "neck-snap" "snap of the long neck"
+    verbs "turtle-neck" family="turtle-neck" {
+        tier 0 "pricked" "grazed"
+        tier 1 "snapped at" "bit" "struck"
+        tier 2 "snapped at" "bit" "struck"
+        tier 3 "snapped at" "bit" "struck"
+        finisher "ran through" "felled"
+    }
+}

@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Tarn Skin. A thin black skin laid flat on a hollow of the benches with the grey of the cloud in it, that passes for a pool. A fighter who steps onto it is held to the knee and the skin begins to digest him.
+
+world {
+    monster "Tarn Skin" {
+        level 89
+        col-min 455000
+        col-max 466000
+        drop "Black Film Scrap" chance=600 quantity=1
+        drop "Skin Rim Gum" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "tarn-skin-grey-of-the-cloud-lying-still-in-the-hollow"
+    cue "tarn-skin-rim-drawing-in-round-the-leg"
+
+    // The skin closes up the leg of the fighter who has stepped onto it and holds him to the knee.
+    ability "tarn-skin-knee-close" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=198
+            }
+        }
+        telegraph at=0 cue="tarn-skin-grey-of-the-cloud-lying-still-in-the-hollow" specificity=2
+        telegraph at=15 cue="tarn-skin-rim-drawing-in-round-the-leg" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // The skin takes another fold over the leg it holds and begins to digest it.
+    ability "tarn-skin-digesting-fold" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=128
+            }
+        }
+        telegraph at=0 cue="tarn-skin-grey-of-the-cloud-lying-still-in-the-hollow" specificity=1
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    equipment "tarn-skin-fold" slot="natural" natural=#true {
+        weapon family="pseudopod" power=5 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "tarn-skin-knee-close"
+        grants "tarn-skin-digesting-fold"
+    }
+
+    equipment "tarn-skin-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // A real pool takes a dropped stone as a ring that spreads; the Tarn Skin takes it with no ring and dimples like cloth, and the frogs round it are silent. The fold that closes on a fighter's leg is one heavy blow that pins him, and the poison follows between folds. It has no hide against a blade.
+    species "tarn-skin" body="ooze" doctrine="lurk" bulk=600 tags="ooze ambusher" mirrors-monster="Tarn Skin" {
+        attribute "might" 14
+        attribute "agility" 3
+        attribute "endurance" 17
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "tarn-skin-fold"
+        natural "tarn-skin-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "tarn-skin-grey-of-the-cloud-lying-still-in-the-hollow" "the grey of the cloud lying still in a hollow that takes no ring"
+    term "cue" "tarn-skin-rim-drawing-in-round-the-leg" "the rim of the skin drawing in round the leg"
+    term "ability" "tarn-skin-knee-close" "knee close"
+    term "ability" "tarn-skin-digesting-fold" "digesting fold"
+    term "equipment" "tarn-skin-fold" "fold"
+    term "species" "tarn-skin" "tarn skin" plural="tarn skins"
+}

@@ -1,0 +1,39 @@
+pack "battle"
+
+// Imported from content cards.
+
+// The keeper ape carries a severable key ring on its cord.
+body-plan "floor-98-coated-ape" engage=4 {
+    part "torso" weight=34 integrity=110 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "head" source=0 parent="torso" weight=8 integrity=50 tags="vital head sense" severable=#true vital-share=1500 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "left-arm" parent="torso" weight=9 integrity=45 tags="limb arm" severable=#true vital-share=500 side="left" {
+        capacity "grip" 250
+    }
+    part "left-hand" parent="left-arm" weight=4 integrity=25 tags="limb arm hand" severable=#true vital-share=300 side="left" {
+        capacity "grip" 250
+    }
+    part "right-arm" parent="torso" weight=9 integrity=45 tags="limb arm" severable=#true vital-share=500 side="right" {
+        capacity "grip" 250
+    }
+    part "right-hand" parent="right-arm" weight=4 integrity=25 tags="limb arm hand" severable=#true vital-share=300 side="right" {
+        capacity "grip" 250
+    }
+    part "key-ring" parent="torso" weight=2 integrity=18 tags="" severable=#true vital-share=0 {
+    }
+    part "left-leg" parent="torso" weight=14 integrity=60 tags="limb leg" severable=#true vital-share=600 side="left" {
+        capacity "mobility" 500
+        capacity "balance" 500
+        slot "claws"
+    }
+    part "right-leg" parent="torso" weight=14 integrity=60 tags="limb leg" severable=#true vital-share=600 side="right" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+}

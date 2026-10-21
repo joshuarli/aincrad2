@@ -1,0 +1,30 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 22 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "coral-apothecary" {
+    stock "Smokehouse Broth" price=8900
+    stock "Dill Antidote" price=11800
+    stock "Cranberry Tonic" price=13200
+    stock "Kept Lamp Cordial" price=14400
+    stock "Lostnet Cast Net" price=7400
+    stock "Smokehouse Smudge Pot" price=6600
+}
+
+shelf "coral-armorer" {
+    stock "Felt-Lined Bracers" price=63000
+    stock "Birch-Bark Gaiters" price=69600
+}
+
+shelf "coral-smith" {
+    stock "Jetty Fish Spear" price=18900
+    stock "Carter's Boat-Hook" price=19300
+    stock "Hauler's Hand-Axe" price=19700
+    stock "Smokehouse Bark Knife" price=20100
+    stock "Rope-Team Maul" price=20500
+    stock "Juniper Quarterstaff" price=20900
+    stock "Lostnet Twine-Needle" price=21300
+    stock "Raft-Pole Cudgel" price=21700
+}
+

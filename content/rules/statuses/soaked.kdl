@@ -1,0 +1,15 @@
+// Imported from content cards.
+// A state a pack of cards brought: soaked to the skin.
+
+battle {
+    status "soaked" tags="wet cold" {
+        duration 120
+        modifier stat="evasion" kind="permille" amount=-150 category="wet"
+        modifier stat="footing" kind="permille" amount=-300 category="wet"
+        modifier stat="wind" kind="permille" amount=-100 category="wet"
+    }
+}
+
+text {
+    term "status" "soaked" "soaked to the skin"
+}

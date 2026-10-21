@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Quay Raider. A lean grey-green man of the lake people, pale below, with the gill-slits of his neck folded shut in air and a spear whose point is a splinter of bone. He raids the quay because the reed was cut over the beds where his young lie, and he is rough and loud and does not feint.
+
+world {
+    monster "Quay Raider" {
+        level 26
+        col-min 34400
+        col-max 35800
+        drop "Dry Raider Skin" chance=600 quantity=1
+        drop "Bone Spear Tip" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "quay-raider-spear-arm-drawn-back"
+    cue "quay-raider-chin-dropping-to-the-nearest"
+    cue "quay-raider-skin-cracking-white-at-the-shoulder"
+
+    // He throws the bone-tipped spear from the shoulder at the nearest fighter's middle, and when the shaft is in his hand again he thrusts with it.
+    ability "quay-raider-spear-cast" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=40
+            }
+        }
+        telegraph at=0 cue="quay-raider-spear-arm-drawn-back" specificity=1
+        telegraph at=8 cue="quay-raider-chin-dropping-to-the-nearest" specificity=2
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // With his back dried out and the lake behind the party, he drops the spear line and goes shoulder first through whoever stands between him and the water.
+    ability "quay-raider-water-rush" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="quay-raider-skin-cracking-white-at-the-shoulder" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "quay-raider-bone-spear" slot="jaws" natural=#true {
+        weapon family="bone-spear" power=5 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "quay-raider-spear-cast"
+        grants "quay-raider-water-rush"
+    }
+
+    equipment "quay-raider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // He throws the spear and then thrusts with the same shaft, so step off the line of the throw and close on the hand that has thrown.
+    species "quay-raider" body="humanoid" doctrine="bold" bulk=850 tags="humanoid skirmisher" mirrors-monster="Quay Raider" {
+        attribute "might" 14
+        attribute "agility" 13
+        attribute "endurance" 12
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "quay-raider-bone-spear"
+        natural "quay-raider-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "quay-raider-spear-arm-drawn-back" "the spear arm drawn back behind the ear"
+    term "cue" "quay-raider-chin-dropping-to-the-nearest" "the chin dropping to the nearest fighter"
+    term "cue" "quay-raider-skin-cracking-white-at-the-shoulder" "the grey skin cracking white at the shoulder"
+    term "ability" "quay-raider-spear-cast" "spear cast"
+    term "ability" "quay-raider-water-rush" "water rush"
+    term "equipment" "quay-raider-bone-spear" "bone-tipped spear"
+    term "species" "quay-raider" "quay raider" plural="quay raiders"
+}

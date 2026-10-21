@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Scree Wolf. A lone grey wolf, the one beast of the floor that runs the scree at speed, since it spreads its weight on the plates. It strikes the nearest fighter and goes, and the plates it leaves behind slide after it into the party's feet.
+
+world {
+    monster "Scree Wolf" {
+        level 30
+        col-min 39100
+        col-max 41100
+        drop "Scree Wolf Pelt" chance=600 quantity=1
+        drop "Scree Wolf Fang" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "scree-wolf-head-low-and-level-over-the-scree"
+    cue "scree-wolf-forepaws-spreading-on-the-plates"
+    cue "scree-wolf-plates-starting-behind-it"
+    cue "scree-wolf-hind-feet-driving-the-plates"
+
+    // A rush across the scree on spread paws that strikes the nearest fighter and goes by, and the plates it kicked up slide after it into the party's feet.
+    ability "scree-wolf-plate-rush" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=80
+            }
+        }
+        telegraph at=0 cue="scree-wolf-head-low-and-level-over-the-scree" specificity=1
+        telegraph at=10 cue="scree-wolf-forepaws-spreading-on-the-plates" specificity=2
+        telegraph at=14 cue="scree-wolf-plates-starting-behind-it" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // The wolf's hind feet kick a sheet of plates down the slope onto the shins of the nearest fighters as it turns.
+    ability "scree-wolf-sliding-plates" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=70
+            }
+        }
+        telegraph at=0 cue="scree-wolf-hind-feet-driving-the-plates" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "scree-wolf-teeth" slot="jaws" natural=#true {
+        weapon family="scree-wolf-teeth" power=5 channel="pierce" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "scree-wolf-plate-rush"
+        grants "scree-wolf-sliding-plates"
+    }
+
+    equipment "scree-wolf-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // The wolf is not the danger; the slide is. The rush knocks a fighter off balance and breaks off to a dodging stance, then the plates catch the party's feet, so keep your footing and strike it as it comes in.
+    species "scree-wolf" body="quadruped" doctrine="harry" bulk=800 tags="beast quadruped skirmisher" mirrors-monster="Scree Wolf" {
+        attribute "might" 13
+        attribute "agility" 17
+        attribute "endurance" 12
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "scree-wolf-teeth"
+        natural "scree-wolf-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "scree-wolf-head-low-and-level-over-the-scree" "the head low and level over the scree"
+    term "cue" "scree-wolf-forepaws-spreading-on-the-plates" "the forepaws spreading on the plates"
+    term "cue" "scree-wolf-plates-starting-behind-it" "plates starting to slide behind it"
+    term "cue" "scree-wolf-hind-feet-driving-the-plates" "the hind feet driving plates down the slope"
+    term "ability" "scree-wolf-plate-rush" "plate rush"
+    term "ability" "scree-wolf-sliding-plates" "sliding plates"
+    term "equipment" "scree-wolf-teeth" "teeth"
+    term "species" "scree-wolf" "scree wolf" plural="scree wolves"
+}

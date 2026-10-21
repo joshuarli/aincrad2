@@ -1,0 +1,3274 @@
+{
+  "part": "floor-32-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "moss-frog",
+      "name": "Moss Frog",
+      "plural": "Moss Frogs",
+      "floor": 32,
+      "zones": [
+        "the-long-line",
+        "the-rills",
+        "redpeel-stair"
+      ],
+      "level": 36,
+      "role": "ambusher",
+      "body": "amphibian",
+      "bulk": 40,
+      "attributes": {
+        "might": 8,
+        "agility": 12,
+        "endurance": 10,
+        "perception": 12,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "moss-frog-tongue",
+          "name": "tongue",
+          "type": "frog-strike",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 4,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "moss-frog-arm-pin",
+        "moss-frog-hind-kick"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 450,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits as a cushion at the edge of the root path until a fighter is within a pace, pins one arm to the body with its tongue and trades plain kicks after; it does not follow a party that walks on."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "mossed-frog-skin",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 51200,
+      "col_max": 52300,
+      "world": {
+        "hp": 1728,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A frog the size of a hand that sits at the edge of a path as a cushion of moss, with a moss of its own growing from its skin. It lets a party come within a pace before it moves, and it does not hunt after.",
+      "tell": "A cushion of moss at the very edge of the root, where boots have killed every other moss, is the frog. Walk past on the root and it lets you go; come within a pace and the tongue goes round an arm, and after that it kicks and nothing more, and it will not follow a party that moves on.",
+      "verbs": [
+        "pinned",
+        "snared",
+        "kicked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "cup-frog",
+      "name": "Cup Frog",
+      "plural": "Cup Frogs",
+      "floor": 32,
+      "zones": [
+        "the-rills",
+        "the-three-limbs",
+        "redpeel-stair"
+      ],
+      "level": 37,
+      "role": "guardian",
+      "body": "amphibian",
+      "bulk": 15,
+      "attributes": {
+        "might": 5,
+        "agility": 13,
+        "endurance": 8,
+        "perception": 11,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "cup-frog-toe-pads",
+          "name": "toe pads",
+          "type": "frog-strike",
+          "power": 2,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "cup-frog-rim-smear",
+        "cup-frog-limb-brush"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Keeps to the rim of its cup, strikes seldom and lets its venom do the fighting, content to sit out a long fight on the limb above the party."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "cup-frog-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "cup-frog-gland",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 52100,
+      "col_max": 53200,
+      "world": {
+        "hp": 1776,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small red and black frog that breeds and sings in the rain cups of the redpeel limbs, its trill the one sound the floor has. It is not a fighter, and what it is dangerous for is being touched.",
+      "tell": "The rim of a rain cup stained black marks where the frogs sit thick. A fighter who takes hold of the limb above it, or brushes the cup, is poisoned, and each further smear stacks on the last, to three; keep the hands on the hand-line, which hangs below the limbs, and fight from the root.",
+      "verbs": [
+        "smeared",
+        "brushed",
+        "poisoned"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "glass-frog",
+      "name": "Glass Frog",
+      "plural": "Glass Frogs",
+      "floor": 32,
+      "zones": [
+        "ridgeless",
+        "the-rills",
+        "redpeel-stair"
+      ],
+      "level": 36,
+      "role": "ambusher",
+      "body": "amphibian",
+      "bulk": 20,
+      "attributes": {
+        "might": 7,
+        "agility": 16,
+        "endurance": 8,
+        "perception": 14,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "glass-frog-feet",
+          "name": "feet",
+          "type": "frog-strike",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 5,
+          "penetration": 30
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "glass-frog-leaf-strike",
+        "glass-frog-hand-flick"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 400,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Hangs under a leaf, strikes once at the hand or the face and dodges away; it comes again when the strike is ready."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "glass-frog-skin",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 51000,
+      "col_max": 52100,
+      "world": {
+        "hp": 1728,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A frog as clear as water that lives on the undersides of leaves and is seen only as the shadow of a leaf. When a leaf is looked at from below, its heart shows red through the skin.",
+      "tell": "A red pinprick beating under a leaf that hangs a little low is the heart of a glass frog, and it is the only warning there is. The strike goes at the hand or the face and the frog is away at once, so put the answer on the frog in the moment after the strike and not on the leaf.",
+      "verbs": [
+        "flicked",
+        "struck",
+        "slapped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "cloud-bat",
+      "name": "Cloud Bat",
+      "plural": "Cloud Bats",
+      "floor": 32,
+      "zones": [
+        "ridgeless",
+        "the-noon-racks",
+        "the-long-line",
+        "the-three-limbs",
+        "redpeel-stair"
+      ],
+      "level": 36,
+      "role": "skirmisher",
+      "body": "bat",
+      "bulk": 25,
+      "attributes": {
+        "might": 6,
+        "agility": 15,
+        "endurance": 7,
+        "perception": 13,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "cloud-bat-fangs",
+          "name": "fangs",
+          "type": "bat-fangs",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 0,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "cloud-bat-roost-drop",
+        "cloud-bat-wheeling-nip"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 450,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Hangs in a clump of felt moss over the path and drops on the nearest fighter when the clump is struck or the limb shaken, each bat biting once and wheeling away along the roof."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": "cloud-bat-s-roost-wing",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "cloud-bat-wing",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "roost-bat-fang",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 50644,
+      "col_max": 51700,
+      "world": {
+        "hp": 1728,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small brown bat that hangs in the beards of felt moss over the path by the dozen, in a roost that is only a shaggy clump. Struck, or shaken from the limb, the clump sends its bats down on one fighter at once.",
+      "tell": "A bare patch under a beard of felt moss, with a warm smell about it, is a roost, and the whole beard lets go on whoever is nearest. Fight the roost and not the bat, and keep out from under it; porters duck beneath every beard and shake no limb.",
+      "verbs": [
+        "bit",
+        "dropped on",
+        "nipped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "veil-moth",
+      "name": "Veil Moth",
+      "plural": "Veil Moths",
+      "floor": 32,
+      "zones": [
+        "ridgeless",
+        "the-noon-racks",
+        "the-bridge",
+        "redpeel-stair"
+      ],
+      "level": 36,
+      "role": "swarm",
+      "body": "insect",
+      "bulk": 15,
+      "attributes": {
+        "might": 3,
+        "agility": 12,
+        "endurance": 6,
+        "perception": 10,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "veil-moth-wings",
+          "name": "wings",
+          "type": "moth-wing-dust",
+          "power": 2,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "veil-moth-eye-settling",
+        "veil-moth-strap-cluster"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hangs before a fighter's face beating its wings and settles at the lashes to drink; weak in itself, it fights only to put its dust in the eyes, and it is not put off by a put-out lamp."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "veil-moth-scale",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 50900,
+      "col_max": 52000,
+      "world": {
+        "hp": 1728,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A moth with a wingspan of a hand, pale as the cloud, whose scale comes off at a touch. It wants salt, and the nearest salt on the floor is the wet of a person's eyes.",
+      "tell": "A pale flicker at the edge of a hood, or moths clustered on the sweat of a strap, comes before the moth reaches a face. It is weak in itself and the dust in the eyes is the whole attack, so a veil of cloth is the answer, and a lamp put out is none.",
+      "verbs": [
+        "dusted",
+        "settled on",
+        "beat at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "dew-spider",
+      "name": "Dew Spider",
+      "plural": "Dew Spiders",
+      "floor": 32,
+      "zones": [
+        "the-rills",
+        "the-bridge",
+        "the-three-limbs",
+        "redpeel-stair"
+      ],
+      "level": 37,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 60,
+      "attributes": {
+        "might": 8,
+        "agility": 14,
+        "endurance": 9,
+        "perception": 15,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "dew-spider-fangs",
+          "name": "fangs",
+          "type": "spider-fangs",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "dew-spider-sheet-bite",
+        "dew-spider-sheet-skip"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 400,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Strings its web before the fighters' faces and hides behind the sheet, bites from the sheet's place and slips aside after each bite."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "spinnerets",
+          "drop": "dew-spider-s-beaded-strand",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "dew-spider-thread",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "dew-spider-fang",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 53000,
+      "col_max": 54100,
+      "world": {
+        "hp": 1776,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A spider that strings orb webs between the redpeels at the height of a face, hung with dew, so that they show only when the cloud thins. The web does not hold a fighter; it is a screen, and the spider sits behind it.",
+      "tell": "A line of beads on nothing at the height of a face is a web, and the spider is behind the sheet. Carry the cane crosswise before the brow as the porters do, which wipes the web, and expect the bite from where the sheet was; the spider is elsewhere the next moment.",
+      "verbs": [
+        "bit",
+        "struck through the web",
+        "speared"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "cushion-spider",
+      "name": "Cushion Spider",
+      "plural": "Cushion Spiders",
+      "floor": 32,
+      "zones": [
+        "ridgeless",
+        "the-bridge"
+      ],
+      "level": 36,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 30,
+      "attributes": {
+        "might": 8,
+        "agility": 16,
+        "endurance": 8,
+        "perception": 13,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "cushion-spider-fangs",
+          "name": "fangs",
+          "type": "spider-fangs",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 5,
+          "penetration": 70
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "cushion-spider-short-leap",
+        "cushion-spider-turned-side-bite"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 400,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Bites from the flank the fighter turned to and slips aside, and between bites leaps short to draw him round; it leaves when hurt below three tenths of its life."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "cushion-spider-silk",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 51800,
+      "col_max": 52900,
+      "world": {
+        "hp": 1728,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey-green jumping spider as broad as a palm that hunts from the moss cushions and is the colour of the moss it sits on. Between leaps it is as still as the cushion.",
+      "tell": "Two green points of light on a cushion, where a lamp swings across it, are its eyes. Its short leaps land a pace in front of the fighter and are feints; the bite comes from the side he turned to, so do not turn toward a short leap.",
+      "verbs": [
+        "pounced on",
+        "bit",
+        "leapt at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "mossback-cat",
+      "name": "Mossback Cat",
+      "plural": "Mossback Cats",
+      "floor": 32,
+      "zones": [
+        "the-long-line",
+        "the-three-limbs"
+      ],
+      "level": 37,
+      "role": "ambusher",
+      "body": "quadruped",
+      "bulk": 700,
+      "attributes": {
+        "might": 13,
+        "agility": 16,
+        "endurance": 12,
+        "perception": 15,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "mossback-cat-claws",
+          "name": "claws",
+          "type": "cat-claws",
+          "power": 6,
+          "channel": "slash",
+          "accuracy": 3,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "mossback-cat-limb-drop",
+        "mossback-cat-back-rake"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 400,
+        "focus": "weakest",
+        "notes": "Lies along a limb over the path and drops on the last of the file with its heaviest blow first and its rakes after; it does not leave the limb to hunt a party that walks on."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "mossback-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "mossback-claw",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 54200,
+      "col_max": 55300,
+      "world": {
+        "hp": 1776,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey-green cat with moss growing in its fur that lies along a limb over the path, where the limbs touch for half a day's walk. It follows a file along them and drops once on the last of it.",
+      "tell": "The Cup Frogs hush in the limbs overhead as the cat passes beneath, a gap in the trill the length of a house that keeps pace with the file. The drop comes on the last man; close the file and keep one man's face to the limbs.",
+      "verbs": [
+        "dropped on",
+        "clawed",
+        "raked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ridge-cat",
+      "name": "Ridge Cat",
+      "plural": "Ridge Cats",
+      "floor": 32,
+      "zones": [
+        "the-noon-racks"
+      ],
+      "level": 37,
+      "role": "ambusher",
+      "body": "quadruped",
+      "bulk": 600,
+      "attributes": {
+        "might": 14,
+        "agility": 15,
+        "endurance": 13,
+        "perception": 15,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ridge-cat-claws",
+          "name": "claws",
+          "type": "cat-claws",
+          "power": 7,
+          "channel": "slash",
+          "accuracy": 3,
+          "penetration": 110
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 2,
+        "fire": 1
+      },
+      "moves": [
+        "ridge-cat-snow-rush",
+        "ridge-cat-held-down-rake"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 900,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Lies white on white in a hollow of old snow through a long wait, then comes straight at the nearest fighter and stays on him with plain claw blows, never giving ground and never fleeing; hurt below four tenths of its life it adds a pinning rush and a held-down rake, and goes on until it is dead."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "ridge-cat-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "ridge-cat-fang",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 54800,
+      "col_max": 55895,
+      "world": {
+        "hp": 1776,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale cat of the rim that never goes below the moss line, and lies in a hollow of old snow as white as the snow through a long wait. Once it is out it comes straight on, and it does not climb away.",
+      "tell": "When the Hill Cavies on the gravel stop feeding and stand on their hind legs, all facing one way, there is a cat in that hollow. It does not break off after a blow and does not flee; hurt to under four tenths of its life it pins a fighter under it and rakes him with its hind feet, so finish it or do not start.",
+      "verbs": [
+        "rushed",
+        "raked",
+        "bore down on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "pack-walker",
+      "name": "Pack Walker",
+      "plural": "Pack Walkers",
+      "floor": 32,
+      "zones": [
+        "the-noon-racks",
+        "the-long-line",
+        "the-bridge"
+      ],
+      "level": 37,
+      "role": "ambusher",
+      "body": "giant",
+      "bulk": 1200,
+      "attributes": {
+        "might": 16,
+        "agility": 9,
+        "endurance": 15,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "pack-walker-fists",
+          "name": "fists",
+          "type": "ape-fists",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": -1,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "pack-walker-turn-on-the-file",
+        "pack-walker-hump-shove"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Holds the ground it has stopped on, shoving the nearest fighter back with the hump and, when two are in reach, sweeping both with its arms; the hump on its back is armour and the shape that fools the file."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "torso",
+          "drop": "pack-walker-s-turned-hump",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "walker-hump-moss",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "walker-knuckle",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 54500,
+      "col_max": 55600,
+      "world": {
+        "hp": 1776,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A slow long-armed climber that goes on all fours in the limbs and on two along the path, with a hump of moss on its back the shape of a porter's load. At the edge of a lamp it is a figure on the line ahead, walking the way the file walks.",
+      "tell": "A porter's load shifts as he steps and the hump never does, and the walker never answers a knock: a porter who gets no answer from the line ahead stops where he is and knocks again. It stops at the first turn and turns, and the two fighters nearest behind it are in reach of both arms; in the fight it shoves with the hump and sweeps two with its arms in turn.",
+      "verbs": [
+        "cuffed",
+        "grabbed",
+        "shoved"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "step-leech",
+      "name": "Step Leech",
+      "plural": "Step Leeches",
+      "floor": 32,
+      "zones": [
+        "redpeel-stair"
+      ],
+      "level": 36,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 20,
+      "attributes": {
+        "might": 5,
+        "agility": 7,
+        "endurance": 9,
+        "perception": 8,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "step-leech-sucker",
+          "name": "sucker",
+          "type": "leech-sucker",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 0,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "step-leech-leg-latch",
+        "step-leech-blood-draw"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 400,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits on a wet step and latches on a leg as the party climbs, bleeding it slowly; slow to move and easy to peel off."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "step-leech-skin",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 50700,
+      "col_max": 51800,
+      "world": {
+        "hp": 1728,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A thin drop leech from the floor above that sits on every third step of the wet stair at the foot of the tower, no longer than a finger. It latches on a leg as a fighter climbs, and it can be peeled off by hand.",
+      "tell": "A dark bead on every third step of the wet stair is a leech, and it latches on a leg as a fighter goes up and bleeds him slowly. It is thin and slow, so peel it off with the fingers and do not stand on a wet step to do it.",
+      "verbs": [
+        "latched on",
+        "drank",
+        "clung to"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "clay-centipede",
+      "name": "Clay Centipede",
+      "plural": "Clay Centipedes",
+      "floor": 32,
+      "zones": [
+        "redpeel-stair"
+      ],
+      "level": 37,
+      "role": "ambusher",
+      "body": "insect",
+      "bulk": 40,
+      "attributes": {
+        "might": 8,
+        "agility": 15,
+        "endurance": 8,
+        "perception": 11,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "clay-centipede-jaws",
+          "name": "jaws",
+          "type": "centipede-jaws",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "clay-centipede-wall-side-bites",
+        "clay-centipede-back-into-the-clay"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 400,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Waits in a clay seam of the tower wall, bites from the wall's side and slips back into the clay after each bite."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "clay-centipede-shell",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "clay-centipede-jaw",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 52500,
+      "col_max": 53600,
+      "world": {
+        "hp": 1776,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A splinter centipede from the floor above that has come down the stair into the clay the roots push through the tower wall. It bites twice from the wall's side and is gone into the clay.",
+      "tell": "Crumbs of clay running down a seam in the wall mean it is behind the seam. The bites come from the wall's side, so keep the back to the stone you can see; it goes into the clay again after the second.",
+      "verbs": [
+        "bit",
+        "snapped at",
+        "ripped"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "old-mossback",
+      "title": "Old Mossback",
+      "floor": 32,
+      "room": "the-three-limbs",
+      "creature": {
+        "id": "old-mossback",
+        "name": "Old Mossback",
+        "plural": "Old Mossbacks",
+        "floor": 32,
+        "zones": [
+          "the-three-limbs"
+        ],
+        "level": 36,
+        "role": "field-boss",
+        "body": "tailed-quadruped",
+        "bulk": 3600,
+        "attributes": {
+          "might": 17,
+          "agility": 15,
+          "endurance": 17,
+          "perception": 15,
+          "will": 14,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "old-mossback-claws",
+            "name": "claws",
+            "type": "claw",
+            "power": 8,
+            "channel": "slash",
+            "accuracy": 2,
+            "penetration": 180
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 5,
+          "blunt": 4,
+          "fire": 0
+        },
+        "moves": [
+          "old-mossback-limb-drop",
+          "old-mossback-moss-swat",
+          "old-mossback-bare-rush",
+          "old-mossback-flank-sweep",
+          "old-mossback-limb-return"
+        ],
+        "behavior": {
+          "doctrine": "lurk",
+          "boldness": 700,
+          "retreat_below": 0,
+          "focus": "weakest",
+          "notes": "Lies along one of the three great limbs over the clearing and comes down on the last of the file, then swats and goes back up; once the moss is cut from her shoulders she stays on the ground, thin and quick, and takes the rank and not only the last man."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "right-foreleg",
+            "drop": "old-mossback-s-cut-pelt",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 6048,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A cat as big as a pony, grown over with a moss a hand deep, who holds the foot of the Redpeel Stair and the three limbs of the great tree that overhang the clearing. She does not leap at a party; she drops on the last of it and goes back to a limb.",
+        "tell": "A pinch of moss falling from a limb a moment before she comes is all the warning there is, and the drop is on the last of the file, so close the file. While the moss is on her a blade lands in it as in a cushion; cut the right shoulder and the pelt comes away whole, and the cut takes no move from her.",
+        "verbs": [
+          "dropped on",
+          "clawed",
+          "raked"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "On the Limb",
+          "moves": [
+            "old-mossback-limb-drop",
+            "old-mossback-moss-swat"
+          ],
+          "adds": {
+            "monster": "cloud-bat",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Lies along a limb and comes down on the last of the file, swats once through the thick moss on her shoulders and goes back up the limb, while the beards of the great limbs let two roosting bats go on the party below."
+        },
+        {
+          "below": 450,
+          "pattern": "On the Ground",
+          "moves": [
+            "old-mossback-bare-rush",
+            "old-mossback-flank-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Below half her strength the moss has come off her shoulders and she stays on the clearing, thin, bare and quick, going through the lead fighter and across the rank behind him in two strokes; a pinch of moss falls from the limb above a moment before she comes."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Limb Return",
+        "moves": [
+          "old-mossback-limb-return"
+        ]
+      },
+      "reward": "mossback-pelt-mantle",
+      "recommended_party": 8,
+      "recommended_level": 37
+    },
+    {
+      "card": "boss",
+      "id": "ulmeth-the-veil-moth",
+      "title": "Ulmeth The Veil Moth",
+      "floor": 32,
+      "room": "top-hall",
+      "creature": {
+        "id": "ulmeth-the-veil-moth",
+        "name": "Ulmeth The Veil Moth",
+        "plural": "Ulmeth Moths",
+        "floor": 32,
+        "zones": [
+          "top-hall"
+        ],
+        "level": 37,
+        "role": "field-boss",
+        "body": "insect",
+        "bulk": 11000,
+        "attributes": {
+          "might": 13,
+          "agility": 17,
+          "endurance": 18,
+          "perception": 16,
+          "will": 17,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "ulmeth-the-veil-moth-wings",
+            "name": "wings",
+            "type": "wing",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 100
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 3,
+          "pierce": 3,
+          "blunt": 4,
+          "fire": 0
+        },
+        "moves": [
+          "ulmeth-front-rank-stoop",
+          "ulmeth-slow-beat",
+          "ulmeth-sheet-shed",
+          "ulmeth-roof-fall",
+          "ulmeth-thin-beat",
+          "ulmeth-salt-drink",
+          "ulmeth-veil-fall",
+          "ulmeth-down-among",
+          "ulmeth-still-settle"
+        ],
+        "behavior": {
+          "doctrine": "lurk",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Hangs from the roof of the hall beating one beat to a breath, sheds her scale in sheets until the hall is full of it, and at the last comes down among the raid for the wet of its eyes."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-wing",
+            "drop": "ulmeth-s-forewing-plate",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 15984,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A moth with a wingspan like a bedsheet, hanging from the roof of the Top Hall of the Redpeel Stair, whose scale makes a cloud that fills the hall by degrees. The cloud is the fight.",
+        "tell": "The beat of her wing is a slow soft knock like a hand on a hollow log, and the front rank asks with a stave on the stone and the rear rank answers; a rank that does not answer has been taken. Break the forewing, the beating one, and the plate of scale comes off whole; the break takes no move from her and the fight goes on as it was.",
+        "verbs": [
+          "dusted",
+          "stooped on",
+          "smothered"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Beat",
+          "moves": [
+            "ulmeth-front-rank-stoop",
+            "ulmeth-slow-beat"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Hangs at the roof and beats slowly, one beat to a breath, with the scale falling thin; she stoops at the front rank to drink and goes back up."
+        },
+        {
+          "below": 650,
+          "pattern": "The Shed",
+          "moves": [
+            "ulmeth-roof-fall",
+            "ulmeth-sheet-shed",
+            "ulmeth-thin-beat"
+          ],
+          "adds": {
+            "monster": "veil-moth",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Stops beating and sheds, the scale coming off her in sheets until the hall fills so that a raid cannot see across it, and the moths of the floor come in on the dust."
+        },
+        {
+          "below": 300,
+          "pattern": "The Veil",
+          "moves": [
+            "ulmeth-salt-drink",
+            "ulmeth-veil-fall",
+            "ulmeth-down-among"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Comes down among the raid for the salt in the wet of its eyes, in a hall so full of scale that a raid cannot see its own rear rank."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Still Wing",
+        "moves": [
+          "ulmeth-still-settle"
+        ]
+      },
+      "reward": "answering-stave",
+      "recommended_party": 20,
+      "recommended_level": 37
+    },
+    {
+      "card": "move",
+      "id": "moss-frog-arm-pin",
+      "name": "arm pin",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 4,
+      "startup": 24,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "moss-frog-cushion-edge-swelling",
+          "looks_like": "the cushion at the edge of the path swelling a little",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "moss-frog-wet-eyes-in-the-moss",
+          "looks_like": "two wet eyes opening in the moss",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "moss-frog-pale-tongue-uncoiling",
+          "looks_like": "a pale tongue lying out along the moss toward an arm",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pinned",
+        "snared",
+        "bound"
+      ],
+      "description": "The tongue goes out the length of a forearm and wraps one arm of the nearest fighter to his body, and the frog sits tight on it."
+    },
+    {
+      "card": "move",
+      "id": "moss-frog-hind-kick",
+      "name": "cushion kick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1350,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 7,
+      "cooldown": 60,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "moss-frog-cushion-edge-swelling",
+          "looks_like": "the cushion at the edge of the path swelling a little",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "kicked",
+        "thumped",
+        "shoved"
+      ],
+      "description": "With the arm held, the frog kicks out with both hind feet from the moss and sits back as it was."
+    },
+    {
+      "card": "move",
+      "id": "cup-frog-rim-smear",
+      "name": "rim smear",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 3,
+      "startup": 26,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cup-frog-black-stained-rim",
+          "looks_like": "the rim of the cup stained black",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "cup-frog-red-throat-swelling",
+          "looks_like": "a red throat swelling in the cup",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "cup-frog-bead-on-the-limb",
+          "looks_like": "a bead of pale venom on the limb where the frog sits",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "smeared",
+        "daubed",
+        "poisoned"
+      ],
+      "description": "The frog wipes the wet of its back along the limb a fighter has a hand on, and the venom is on the skin before the hand is lifted."
+    },
+    {
+      "card": "move",
+      "id": "cup-frog-limb-brush",
+      "name": "limb brush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1350,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cup-frog-black-stained-rim",
+          "looks_like": "the rim of the cup stained black",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "brushed",
+        "grazed",
+        "stung"
+      ],
+      "description": "A foot drawn once along the limb or the wrist beside it, leaving a thin smear that works slowly."
+    },
+    {
+      "card": "move",
+      "id": "glass-frog-leaf-strike",
+      "name": "leaf strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 8,
+      "startup": 18,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "glass-frog-leaf-hanging-low",
+          "looks_like": "a leaf hanging a little lower than the rest",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "glass-frog-red-pinprick-beating",
+          "looks_like": "a red pinprick beating under the leaf",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "slapped",
+        "caught"
+      ],
+      "description": "From under the leaf the frog throws itself at a face and is away before the head has turned."
+    },
+    {
+      "card": "move",
+      "id": "glass-frog-hand-flick",
+      "name": "hand flick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 6,
+      "startup": 8,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 70,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 40
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "glass-frog-leaf-hanging-low",
+          "looks_like": "a leaf hanging a little lower than the rest",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flicked",
+        "snapped at",
+        "slapped"
+      ],
+      "description": "A flick at the back of the hand that is already gone, taking the strength out of the grip."
+    },
+    {
+      "card": "move",
+      "id": "cloud-bat-roost-drop",
+      "name": "roost drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 4,
+      "startup": 20,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cloud-bat-bare-patch-under-the-beard",
+          "looks_like": "a bare patch beneath a beard of felt moss",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "cloud-bat-warm-smell-off-the-beard",
+          "looks_like": "a warm smell and a shiver in the beard",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "cloud-bat-beard-letting-go",
+          "looks_like": "the whole beard letting go of the limb",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "bit",
+        "fell on"
+      ],
+      "description": "The clump comes away from the limb all at once, and the bats in it fasten on the nearest fighter's neck and hands."
+    },
+    {
+      "card": "move",
+      "id": "cloud-bat-wheeling-nip",
+      "name": "wheeling nip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1350,
+      "accuracy": 4,
+      "startup": 9,
+      "active": 2,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 70,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cloud-bat-bare-patch-under-the-beard",
+          "looks_like": "a bare patch beneath a beard of felt moss",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "nipped",
+        "bit at",
+        "snapped at"
+      ],
+      "description": "A bat that has bitten once turns on the wing under the roof and comes back along it for a second nip."
+    },
+    {
+      "card": "move",
+      "id": "veil-moth-eye-settling",
+      "name": "eye settling",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 3,
+      "startup": 22,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 10,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "veil-moth-pale-flicker-at-the-hood",
+          "looks_like": "a pale flicker at the edge of the hood",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "veil-moth-wings-beating-before-the-face",
+          "looks_like": "wings beating before the face",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "veil-moth-settling-on-the-lashes",
+          "looks_like": "a moth settling on the lashes",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dusted",
+        "settled on",
+        "blinded"
+      ],
+      "description": "The moth settles on the corner of an eye to drink and the scale of its wings comes off in the lashes."
+    },
+    {
+      "card": "move",
+      "id": "veil-moth-strap-cluster",
+      "name": "strap cluster",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 10,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "winded",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "veil-moth-moths-clustered-on-the-strap",
+          "looks_like": "moths clustered on the sweat of a strap",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "veil-moth-cluster-lifting-as-one",
+          "looks_like": "the cluster lifting off the strap as one",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "smothered",
+        "dusted",
+        "beat about"
+      ],
+      "description": "The moths that have gathered on a strap lift together and go up the arm to the face in a pale cloud that takes the breath."
+    },
+    {
+      "card": "move",
+      "id": "dew-spider-sheet-bite",
+      "name": "sheet bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 6,
+      "startup": 22,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dew-spider-beads-on-nothing",
+          "looks_like": "a line of dew beads on nothing, at the height of a face",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "dew-spider-sheet-trembling",
+          "looks_like": "the beaded sheet trembling in still air",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "dew-spider-sheet-bellying-out",
+          "looks_like": "the sheet bellying out toward the face",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "speared",
+        "struck through the web"
+      ],
+      "description": "The fangs come through the place where the sheet hung, at the face, and the spider is no longer behind it when the answer lands."
+    },
+    {
+      "card": "move",
+      "id": "dew-spider-sheet-skip",
+      "name": "sheet skip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 4,
+      "startup": 9,
+      "active": 2,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 70,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dew-spider-beads-on-nothing",
+          "looks_like": "a line of dew beads on nothing, at the height of a face",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pricked",
+        "jabbed",
+        "caught"
+      ],
+      "description": "A short bite from the far side of the cut web that finds the fighter leaning in to follow the last one."
+    },
+    {
+      "card": "move",
+      "id": "cushion-spider-short-leap",
+      "name": "short leap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": -2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cushion-spider-green-points-on-the-cushion",
+          "looks_like": "two green points of light on a moss cushion",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "cushion-spider-hind-legs-gathering",
+          "looks_like": "the hind legs gathering under the grey-green body",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "leapt at",
+        "pounced short of",
+        "landed beside"
+      ],
+      "description": "A leap that lands a pace in front of the fighter, with the bite held back, and the spider is on its feet and turning."
+    },
+    {
+      "card": "move",
+      "id": "cushion-spider-turned-side-bite",
+      "name": "turned-side bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 8,
+      "startup": 20,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cushion-spider-green-points-on-the-cushion",
+          "looks_like": "two green points of light on a moss cushion",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "cushion-spider-body-swinging-to-the-flank",
+          "looks_like": "the grey-green body swinging toward the fighter's turned side",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "cushion-spider-fangs-opening-at-the-flank",
+          "looks_like": "the fangs opening at the flank",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "cushion-spider-short-leap",
+      "verbs": [
+        "bit",
+        "pounced on",
+        "caught at the flank"
+      ],
+      "description": "The leap that looks like the feint comes the whole way, and the fangs go in at the side the fighter turned to."
+    },
+    {
+      "card": "move",
+      "id": "mossback-cat-limb-drop",
+      "name": "file-end drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2800,
+      "accuracy": 5,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "mossback-cat-hush-in-the-trill",
+          "looks_like": "the frogs hushing in the limbs overhead",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "mossback-cat-moss-falling-from-the-limb",
+          "looks_like": "a pinch of moss falling from the limb",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "mossback-cat-grey-green-shape-letting-go",
+          "looks_like": "a grey-green shape letting go of the limb",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "bore down on",
+        "clawed"
+      ],
+      "description": "The cat lets go of the limb and lands on the last fighter of the file with every claw sunk in at the shoulders."
+    },
+    {
+      "card": "move",
+      "id": "mossback-cat-back-rake",
+      "name": "back rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 70,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "mossback-cat-hush-in-the-trill",
+          "looks_like": "the frogs hushing in the limbs overhead",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "scored",
+        "tore at"
+      ],
+      "description": "With its claws already in, the cat rakes once down the back and leaps for the limb it came from."
+    },
+    {
+      "card": "move",
+      "id": "ridge-cat-snow-rush",
+      "name": "snow rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1700,
+      "accuracy": 6,
+      "startup": 16,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ridge-cat-ears-laid-flat",
+          "looks_like": "the ears laid flat to the skull",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "ridge-cat-white-flank-gathering",
+          "looks_like": "a white flank gathering low",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "ridge-cat-hind-feet-bunching",
+          "looks_like": "the hind feet bunching under the body",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rushed",
+        "bore down on",
+        "raked"
+      ],
+      "description": "Hurt, the cat throws itself at the nearest fighter in one bound and takes him to the gravel under its weight."
+    },
+    {
+      "card": "move",
+      "id": "ridge-cat-held-down-rake",
+      "name": "held-down rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 60,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ridge-cat-forepaws-pressing-down",
+          "looks_like": "the forepaws pressing down on a fighter",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "tore at",
+        "worried"
+      ],
+      "description": "Pinning the fighter with its forepaws, the cat rakes with both hind feet and does not look up."
+    },
+    {
+      "card": "move",
+      "id": "pack-walker-turn-on-the-file",
+      "name": "turn on the file",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 18,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pack-walker-hump-not-shifting",
+          "looks_like": "the hump on its back not shifting with its step",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "pack-walker-figure-stopping-and-turning",
+          "looks_like": "the figure ahead stopping and turning round",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "pack-walker-both-long-arms-spreading",
+          "looks_like": "both long arms spreading wide",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cuffed",
+        "swept",
+        "grabbed"
+      ],
+      "description": "The figure ahead stops, turns and takes the two fighters nearest it in one sweep of both arms."
+    },
+    {
+      "card": "move",
+      "id": "pack-walker-hump-shove",
+      "name": "hump shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2700,
+      "accuracy": 3,
+      "startup": 26,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pack-walker-hump-not-shifting",
+          "looks_like": "the hump on its back not shifting with its step",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "pack-walker-hump-lowering-toward-the-nearest",
+          "looks_like": "the hump lowering toward the nearest fighter",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "pack-walker-long-arm-drawing-back",
+          "looks_like": "one long arm drawing back",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shoved",
+        "drove back",
+        "bore down on"
+      ],
+      "description": "It lowers the hump and drives the whole armoured back at the nearest fighter, who goes back a pace and loses his feet."
+    },
+    {
+      "card": "move",
+      "id": "step-leech-leg-latch",
+      "name": "calf latch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 3,
+      "startup": 26,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 10,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "step-leech-dark-bead-on-the-third-step",
+          "looks_like": "a dark bead on every third step",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "step-leech-body-drawing-up-thin",
+          "looks_like": "the thin body drawing up off the wet tread",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "step-leech-sucker-reaching-for-the-boot",
+          "looks_like": "the sucker reaching for the boot",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "latched on",
+        "clung to",
+        "fastened on"
+      ],
+      "description": "The leech throws itself off the step onto the calf of the climbing fighter and fastens its sucker over the skin."
+    },
+    {
+      "card": "move",
+      "id": "step-leech-blood-draw",
+      "name": "blood draw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 6,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "step-leech-dark-bead-on-the-third-step",
+          "looks_like": "a dark bead on every third step",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drank",
+        "drew",
+        "sucked at"
+      ],
+      "description": "With the sucker already fast, the leech draws, swelling, and the bite weeps after it is peeled."
+    },
+    {
+      "card": "move",
+      "id": "clay-centipede-wall-side-bites",
+      "name": "wall-side bites",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 6,
+      "startup": 18,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "clay-centipede-crumbs-down-the-seam",
+          "looks_like": "crumbs of clay running down a seam in the wall",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "clay-centipede-long-body-bowing-out",
+          "looks_like": "a long jointed body bowing out of the seam",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped at",
+        "ripped"
+      ],
+      "description": "Two bites, the second on the heels of the first, from the wall's side at the fighter climbing nearest the stone."
+    },
+    {
+      "card": "move",
+      "id": "clay-centipede-back-into-the-clay",
+      "name": "snap and seam",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1350,
+      "accuracy": 4,
+      "startup": 8,
+      "active": 2,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 70,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "clay-centipede-crumbs-down-the-seam",
+          "looks_like": "crumbs of clay running down a seam in the wall",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "nipped",
+        "snipped",
+        "tore"
+      ],
+      "description": "A last snap as it goes, and the seam is closed over with clay as if it had never been open."
+    },
+    {
+      "card": "move",
+      "id": "old-mossback-limb-drop",
+      "name": "great-limb drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3000,
+      "accuracy": 5,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-mossback-hush-over-the-clearing",
+          "looks_like": "the frogs of the clearing hushing along one limb",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "old-mossback-moss-falling-from-the-limb",
+          "looks_like": "a pinch of moss falling from the limb",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "old-mossback-green-bulk-letting-go",
+          "looks_like": "a green bulk the size of a pony letting go of the limb",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "bore down on",
+        "clawed"
+      ],
+      "description": "She lets go of the limb and comes down on the last of the file with the whole weight of the moss behind her claws."
+    },
+    {
+      "card": "move",
+      "id": "old-mossback-moss-swat",
+      "name": "moss swat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-mossback-hush-over-the-clearing",
+          "looks_like": "the frogs of the clearing hushing along one limb",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swatted",
+        "raked",
+        "clawed"
+      ],
+      "description": "A single swat from the shoulder, taken through the moss, before she is on the limb again."
+    },
+    {
+      "card": "move",
+      "id": "old-mossback-bare-rush",
+      "name": "bare rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3300,
+      "accuracy": 6,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-mossback-hush-over-the-clearing",
+          "looks_like": "the frogs of the clearing hushing along one limb",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "old-mossback-thin-flanks-gathering",
+          "looks_like": "thin bare flanks gathering at the clearing's edge",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "old-mossback-all-four-feet-leaving-the-ground",
+          "looks_like": "all four feet leaving the ground",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rushed",
+        "bore down on",
+        "clawed"
+      ],
+      "description": "With the moss gone from her shoulders she crosses the clearing at a run and goes through the lead fighter."
+    },
+    {
+      "card": "move",
+      "id": "old-mossback-flank-sweep",
+      "name": "flank sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 20,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-mossback-thin-flanks-gathering",
+          "looks_like": "thin bare flanks gathering at the clearing's edge",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "old-mossback-forepaws-swinging-wide",
+          "looks_like": "both forepaws swinging wide",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "raked",
+        "clawed across"
+      ],
+      "description": "Having gone through the lead, she turns on her haunches and rakes the rank behind him from side to side."
+    },
+    {
+      "card": "move",
+      "id": "old-mossback-limb-return",
+      "name": "limb return",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3100,
+      "accuracy": 5,
+      "startup": 30,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-mossback-hush-over-the-clearing",
+          "looks_like": "the frogs of the clearing hushing along one limb",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "old-mossback-moss-falling-from-the-next-limb",
+          "looks_like": "a pinch of moss falling from the neighbouring limb",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "old-mossback-green-bulk-dropping-again",
+          "looks_like": "the green bulk dropping a second time",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "old-mossback-limb-drop",
+      "verbs": [
+        "dropped on",
+        "came down on",
+        "clawed"
+      ],
+      "description": "Having gone up, she does not return by the limb she came down from: she drops a second time from the next, onto whoever went to the first."
+    },
+    {
+      "card": "move",
+      "id": "ulmeth-front-rank-stoop",
+      "name": "front-rank stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 4,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ulmeth-soft-knock-of-the-wing",
+          "looks_like": "a slow soft knock like a hand on a hollow log",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "ulmeth-pale-body-tilting-forward",
+          "looks_like": "the pale body tilting toward the front rank",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "ulmeth-wings-folding-for-the-fall",
+          "looks_like": "the wings folding back for the fall",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped on",
+        "bore down on",
+        "dusted"
+      ],
+      "description": "She folds her wings and falls on the front rank from the roof, her mouthparts down for the wet of the nearest eyes."
+    },
+    {
+      "card": "move",
+      "id": "ulmeth-slow-beat",
+      "name": "slow beat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ulmeth-soft-knock-of-the-wing",
+          "looks_like": "a slow soft knock like a hand on a hollow log",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "ulmeth-pale-dust-falling-thin",
+          "looks_like": "pale dust falling thin from the roof",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "beat down on",
+        "dusted",
+        "buffeted"
+      ],
+      "description": "A single deep beat, one to a breath, that sends the scale down over the whole front of the hall in a thin fall."
+    },
+    {
+      "card": "move",
+      "id": "ulmeth-sheet-shed",
+      "name": "sheet shed",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ulmeth-wings-stopping-mid-beat",
+          "looks_like": "the wings stopping at the top of the beat",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "ulmeth-scale-peeling-off-in-sheets",
+          "looks_like": "scale peeling off her in sheets",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "ulmeth-hall-going-white",
+          "looks_like": "the far wall of the hall going white",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "smothered",
+        "dusted",
+        "buried"
+      ],
+      "description": "Her wings stop and the scale comes off in sheets, falling over everyone in the hall until the far wall cannot be seen."
+    },
+    {
+      "card": "move",
+      "id": "ulmeth-roof-fall",
+      "name": "fall from the crown",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 3,
+      "startup": 30,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ulmeth-wings-stopping-mid-beat",
+          "looks_like": "the wings stopping at the top of the beat",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "ulmeth-body-sagging-from-the-roof",
+          "looks_like": "the heavy body sagging from the roof",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "ulmeth-feet-leaving-the-roof",
+          "looks_like": "the feet leaving the roof",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "fell on",
+        "drove back",
+        "smothered"
+      ],
+      "description": "In the thick of the dust she lets go of the roof and drops the length of the hall onto whoever has come in at the front."
+    },
+    {
+      "card": "move",
+      "id": "ulmeth-thin-beat",
+      "name": "thin beat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ulmeth-wings-stopping-mid-beat",
+          "looks_like": "the wings stopping at the top of the beat",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "buffeted",
+        "dusted",
+        "beat across"
+      ],
+      "description": "A short beat of one wing across the nearest rank, the scale coming off it like flour."
+    },
+    {
+      "card": "move",
+      "id": "ulmeth-salt-drink",
+      "name": "salt drink",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 5,
+      "startup": 30,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 120
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ulmeth-pale-flicker-in-the-full-hall",
+          "looks_like": "a pale flicker in the full hall",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "ulmeth-mouthparts-uncoiling",
+          "looks_like": "long mouthparts uncoiling toward the face",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "ulmeth-body-settling-on-a-face",
+          "looks_like": "the great body settling on a face",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "settled on",
+        "drank",
+        "smothered"
+      ],
+      "description": "She comes down on one fighter's face and drinks the wet of his eyes, and what she leaves in them is dust."
+    },
+    {
+      "card": "move",
+      "id": "ulmeth-veil-fall",
+      "name": "veil fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ulmeth-pale-flicker-in-the-full-hall",
+          "looks_like": "a pale flicker in the full hall",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "ulmeth-whole-roof-letting-go-of-dust",
+          "looks_like": "the whole roof letting go of its dust at once",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "buried",
+        "dusted",
+        "smothered"
+      ],
+      "description": "The whole of the roof's dust comes down together, and every rank of the raid is in it at once."
+    },
+    {
+      "card": "move",
+      "id": "ulmeth-down-among",
+      "name": "wading beat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ulmeth-pale-flicker-in-the-full-hall",
+          "looks_like": "a pale flicker in the full hall",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "buffeted",
+        "shouldered aside",
+        "beat across"
+      ],
+      "description": "Down on the floor of the hall, she wades through the raid beating both wings and puts the rank she passes on its heels."
+    },
+    {
+      "card": "move",
+      "id": "ulmeth-still-settle",
+      "name": "still settle",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 4,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ulmeth-wings-stopping-mid-beat",
+          "looks_like": "the wings stopping at the top of the beat",
+          "specificity": 1
+        },
+        {
+          "at": 20,
+          "cue": "ulmeth-body-lowering-over-the-front",
+          "looks_like": "the body lowering level over the front rank",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "ulmeth-dust-closing-over-the-front",
+          "looks_like": "the dust closing over the front rank",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "ulmeth-sheet-shed",
+      "verbs": [
+        "settled on",
+        "smothered",
+        "buried"
+      ],
+      "description": "She stops her wings as if to rest and sinks onto the front rank that has come in to strike her, and the dust of the stop closes the hall behind them."
+    },
+    {
+      "card": "armor",
+      "id": "mossback-pelt-mantle",
+      "name": "Mossback Pelt Mantle",
+      "floor": 32,
+      "rarity": "rare",
+      "slot": "cloak",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 10,
+        "fire": 1
+      },
+      "coverage": 840,
+      "encumbrance": 7,
+      "durability": 440,
+      "buy_price": null,
+      "sell_price": 41500,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "old-mossback"
+        }
+      ],
+      "flavor": "The pelt cut whole from the shoulder of the cat that held the foot of the stair, grey-green with the moss still living in it, laid over the shoulders and breathing out damp; a blade lands in it as in a cushion, and it is heavy when it is wet."
+    }
+  ]
+}

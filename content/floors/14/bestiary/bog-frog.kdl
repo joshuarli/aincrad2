@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Bog Frog. A frog as big as a dog and the red of a sphagnum hummock, which is what it sits like, at the lip of a pool with only its eyes clear of the water. It has never been seen to leave the water's edge and never to jump; the tongue does all of it.
+
+world {
+    monster "Bog Frog" {
+        level 14
+        col-min 21500
+        col-max 22600
+        drop "Red Frog Skin" chance=540 quantity=1
+        drop "Tongue Sinew" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "bog-frog-throat-swelling"
+    cue "bog-frog-jaws-parting"
+    cue "bog-frog-tongue-unrolling"
+
+    // The tongue goes out past a sword's length, lands on a fighter's chest or leg and holds, and every throw leaves him a pace nearer the lip with the pool at his back.
+    ability "bog-frog-bank-haul" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=85
+                effect "drain" gauge="poise" amount=140
+            }
+        }
+        telegraph at=0 cue="bog-frog-throat-swelling" specificity=1
+        telegraph at=10 cue="bog-frog-jaws-parting" specificity=2
+        telegraph at=18 cue="bog-frog-tongue-unrolling" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A short flick of the tongue across the shins of whoever stands nearest the lip, a smack that rocks more than it cuts and leaves the fighter's weight on the wrong foot.
+    ability "bog-frog-tongue-lash" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=35
+            }
+        }
+        telegraph at=0 cue="bog-frog-throat-swelling" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "bog-frog-tongue" slot="jaws" natural=#true {
+        weapon family="pseudopod" power=5 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "bog-frog-bank-haul"
+        grants "bog-frog-tongue-lash"
+    }
+
+    equipment "bog-frog-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 3
+        }
+    }
+
+    // Stay out of the tongue's reach or break the frog's head, for a fighter it catches is hauled a pace nearer the pool at every throw, and it does not let go until the head is broken or the frog badly hurt.
+    species "bog-frog" body="amphibian" doctrine="lurk" bulk=450 tags="amphibian ambusher" mirrors-monster="Bog Frog" {
+        attribute "might" 11
+        attribute "agility" 8
+        attribute "endurance" 10
+        attribute "perception" 12
+        attribute "experience" 14
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bog-frog-tongue"
+        natural "bog-frog-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "bog-frog-throat-swelling" "the throat swelling like a bellows"
+    term "cue" "bog-frog-jaws-parting" "the jaws parting on a pink tip"
+    term "cue" "bog-frog-tongue-unrolling" "the tongue unrolling across the water toward a fighter's chest"
+    term "ability" "bog-frog-bank-haul" "bank haul"
+    term "ability" "bog-frog-tongue-lash" "shin flick"
+    term "equipment" "bog-frog-tongue" "tongue"
+    term "species" "bog-frog" "bog frog" plural="bog frogs"
+}

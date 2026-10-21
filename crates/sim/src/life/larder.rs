@@ -436,7 +436,7 @@ pub(crate) mod fixture {
         pub loin:ItemKindId, pub cress:ItemKindId,
         pub tavern:VendorId,
     }
-    pub(crate) const PRICES:[(u16,u16);7]=[(0,4),(1,20),(2,90),(3,10),(4,12),(5,14),(7,3)];
+    pub(crate) const PRICES:[(u16,u32);7]=[(0,4),(1,20),(2,90),(3,10),(4,12),(5,14),(7,3)];
 
     /// What a tavern laid in `at` sells, and two ingredients it does not.
     pub(crate) struct Served { pub bread:ItemKindId, pub chowder:ItemKindId, pub feast:ItemKindId, pub coffee:ItemKindId, pub ale:ItemKindId, pub cider:ItemKindId, pub loin:ItemKindId, pub cress:ItemKindId, pub tavern:VendorId }
@@ -452,7 +452,7 @@ pub(crate) mod fixture {
         if content.comfort_foods.is_empty() {content.comfort_foods.push("rice".into());}
         content.dishes.extend([(bread,FoodGroup::Grain,None),(chowder,FoodGroup::Fish,Some(ComfortFoodId(0))),(feast,FoodGroup::RedMeat,None)].map(|(item,savour,home_food)|DishDef {item,savour,price:None,home_food,genuine:false,keeps:false}));
         content.drinks.extend([(coffee,DrinkKind::Stimulant,0),(ale,DrinkKind::Ale,250),(cider,DrinkKind::Cider,300)].map(|(item,kind,strength)|DrinkDef {item,kind,strength,heals:None}));
-        content.ingredients.extend([(loin,FoodGroup::RedMeat),(cress,FoodGroup::Greens)].map(|(item,group)|IngredientDef {item,group,from:Origin::Shop(None)}));
+        content.ingredients.extend([(loin,FoodGroup::RedMeat),(cress,FoodGroup::Greens)].map(|(item,group)|IngredientDef {item,group:Some(group),from:Origin::Shop(None)}));
         content.hazards.extend(risk.map(|condition|a2_content::HazardDef {item:loin,condition,chance:None,prepare:None}));
         let tavern=VendorId(u16::try_from(content.vendors.len()).unwrap());
         content.vendors.push(VendorDef {id:tavern,name:"Tavern".into(),location:at,smith:false,stock:PRICES.iter().map(|&(index,price)|VendorStockDef {item:item(index),price}).collect()});
@@ -941,14 +941,14 @@ mod table_tests {
         let neutral=world.players.iter().find(|player|player.body.location==town&&world.stat(player.id,a2_content::stats::Stat::Haggle,0)==0).unwrap().id;
         let observed=world.observe(neutral);
         // No shop sells a cooked dish: what can be eaten for the least is the plainest thing a grocer sells to be cooked.
-        let cheapest=observed.here.vendors.iter().flat_map(|vendor|&vendor.stock).filter(|quote|content.ingredient(quote.kind).is_some_and(|raw|!matches!(raw.group,a2_content::FoodGroup::Bait|a2_content::FoodGroup::Spice))&&quote.buy_price>0).map(|quote|quote.buy_price).min().unwrap();
+        let cheapest=observed.here.vendors.iter().flat_map(|vendor|&vendor.stock).filter(|quote|content.ingredient(quote.kind).is_some_and(|raw|raw.group.is_some_and(|group|!matches!(group,a2_content::FoodGroup::Bait|a2_content::FoodGroup::Spice)))&&quote.buy_price>0).map(|quote|quote.buy_price).min().unwrap();
         assert_eq!(cheapest,3,"basic food remains at its actual public price");
         assert_eq!(cheapest*2+observed.here.inn.as_ref().unwrap().fee,16);
         for place in content.towns.iter().filter(|place|content.runtime.floor_of(place.location)==1) {
             world.players[neutral.index()].body.location=place.location;
             let observed=world.observe(neutral);
             assert!(observed.here.vendors.iter().flat_map(|vendor|&vendor.stock).all(|quote|!ordinary.contains(&quote.kind)),"no local quote manufactures a raw-fish shelf");
-            let cheapest=observed.here.vendors.iter().flat_map(|vendor|&vendor.stock).filter(|quote|content.ingredient(quote.kind).is_some_and(|raw|!matches!(raw.group,a2_content::FoodGroup::Bait|a2_content::FoodGroup::Spice))&&quote.buy_price>0).map(|quote|quote.buy_price).min().unwrap();
+            let cheapest=observed.here.vendors.iter().flat_map(|vendor|&vendor.stock).filter(|quote|content.ingredient(quote.kind).is_some_and(|raw|raw.group.is_some_and(|group|!matches!(group,a2_content::FoodGroup::Bait|a2_content::FoodGroup::Spice)))&&quote.buy_price>0).map(|quote|quote.buy_price).min().unwrap();
             assert_eq!(cheapest,3,"each first-floor town retains the basic public makings of a meal");
         }
         world.players[neutral.index()].body.location=town;

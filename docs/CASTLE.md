@@ -89,6 +89,10 @@ country is ours. Themes marked † are remembered from the source and are to be
 checked when the floor's sources are gathered. Floors 1 to 10 are in the tree and
 are described as they stand, including where they already depart from the source.
 
+[floors/SPINE.md](floors/SPINE.md) is the interface table of all hundred floors: water in and
+out, what falls over each rim, what each tower shows, the sound, the edge, the day of the
+year, the First Company trace and which floor of each stratum is quiet, feared or rich.
+
 ### 1 to 10: the Lowlands (in the tree)
 
 Old settled country. Other peoples (kobolds, bull-men, elves, fish-men, lizard-men,
@@ -273,40 +277,64 @@ stratum meets on its crown floor the end of everything they learned there.
 
 ## 5. Lineages
 
-These are the families already in the tree. Each new floor takes most of its
-creatures from them, changed by its country, and adds a few of its own. A book
+These are the families already in the tree, then the ones floors 11 to 100 add. Each new
+floor takes most of its creatures from them, changed by its country, and adds a few of its own. A book
 names which branch it holds and what the country did to it.
 
 | Lineage | Begins | What stays | What the country changes |
 |---|---|---|---|
-| Kobolds | 1 | small, tool-using, in bands | what they mine, steal and keep |
-| Wolves and hounds | 1, 3, 5, 9 | the pack and the flank | pack size, what they run down, who feeds them |
-| Boars | 1, 10 | the charge | hide, tusk, temper |
-| Wasps and hornets | 1, 2 | the sting from above | nest, venom, swarm size |
+| Kobolds | 1, 51, 91, 96 | small, tool-using, in bands | what they mine, steal and keep |
+| Wolves and hounds | 1, 3, 5, 9, 91, 93, 96 | the pack and the flank | pack size, what they run down, who feeds them |
+| Boars | 1, 10, 91 | the charge | hide, tusk, temper |
+| Wasps and hornets | 1, 2, 28, 92 | the sting from above | nest, venom, swarm size |
 | Burrowers and worms | 1, 2 | coming up from under | what ground they can cross |
-| Plants that hunt | 1, 3 | rooted, patient, baited | the bait |
-| Cattle and goats | 2, 9 | the horn and the herd | size, footing, whether anyone keeps them |
-| Bull-men | 2 | arms, rank and drill | — until the Crown |
+| Plants that hunt | 1, 3, 29, 92, 95 | rooted, patient, baited | the bait |
+| Cattle and goats | 2, 9, 91 | the horn and the herd | size, footing, whether anyone keeps them |
+| Bull-men | 2, 91 | arms, rank and drill | rank becomes one office, the drover's |
 | Elves | 3, 9 | skill at arms, and a quarrel | which side, and with whom |
-| Spiders | 3, 8, 9, 10 | the web as ground | what the web is strung on |
-| Treants | 3 | slow, armoured, rooted | the tree |
-| Bats and moths | 3, 5, 6 | dusk and the core | what they come to |
-| Fish-men | 4 | nets, spears, water | fresh or salt, still or running |
-| Crabs and turtles | 4, 7, 8 | the shell | what breaks it |
-| Serpents | 4, 8, 10 | the coil or the bite, never both | size, venom, water or tree |
-| The walking dead | 5 | arms kept from life | whose dead they are |
+| Spiders | 3, 8, 9, 10, 94 | the web as ground | what the web is strung on |
+| Treants | 3, 94 | slow, armoured, rooted | the tree |
+| Bats and moths | 3, 5, 6, 97 | dusk and the core | what they come to |
+| Fish-men | 4, 58, 61, 63 | nets, spears, water | fresh or salt, still or running |
+| Crabs and turtles | 4, 7, 8, 99 | the shell | what breaks it |
+| Serpents | 4, 8, 10, 98 | the coil or the bite, never both | size, venom, water or tree |
+| The walking dead | 5, 65, 66, 97 | arms kept from life | whose dead they are, and whether they keep arms or an office |
 | Scorpions, centipedes, beetles | 5, 6, 8 | armour and a sting or jaws | what they live under |
 | Golems | 6 | made of the floor's own rock | the rock |
-| Lizards and lizard-men | 6, 7 | cold-blooded: slow at dawn, fast at noon | sun |
-| Birds of prey and carrion | 6, 9 | the stoop | what they wait for |
-| Apes | 7, 8 | hands, noise, numbers | what they throw |
-| Crocodiles | 7 | the wait at the edge | the water |
+| Lizards and lizard-men | 6, 7, 98 | cold-blooded: slow at dawn, fast at noon | sun |
+| Birds of prey and carrion | 6, 9, 99 | the stoop | what they wait for |
+| Waterbirds | 4, 22 to 24, 29, 61 | the long wait at the water's edge, then the stab | what they stand in and what they take |
+| Biting fish | 4, 23, 24 | the school, the bite and the run | fresh water, cold water, how deep |
+| Ground birds | 21, 28, 30, 64, 79 | the burst from cover, the drum and the run | what cover they keep to |
+| Apes | 7, 8, 94, 98 | hands, noise, numbers | what they throw |
+| Crocodiles | 7, 91 | the wait at the edge | the water |
 | Wyverns | 9 | the only large flier | the dragons of floors 55 and above |
-| Snake-folk | 10 | a duelling culture | — until the Crown |
+| Snake-folk | 10, 91 | a duelling culture | one door kept, one bout, no yield |
+| Weasels and otters | 12, 21 to 23, 29 to 31, 48, 57, 61, 93 | long, low and quick; the den at the water's edge or the hedge foot | what the water or hedge holds, and how much fur is worth |
+| Frogs and newts | 14, 17, 22, 24, 29, 32, 33, 37, 38, 45, 60, 76, 87 | wet skin, the leap and the tongue | the pool, and what the skin carries |
+| Gnawers and swarms | 16, 21, 26, 28, 41, 48, 50, 57, 59, 63, 70, 88, 92 | numbers: a few are nothing and a year of them is a country | what they strip: grain, bark, rope, timber |
+| Mantises | 8, 20, 47, 95 | stillness, then the strike with both forelimbs | what they pass for: leaf, bark or flower |
+| Hobs | 12, 15, 16, 17, 92 | small house-folk, one office each, no rank | what the country asked them to keep: a hedge, a skep, a mill, a still |
+| Herd grazers | 21, 22, 28 to 31, 39, 41, 43, 53, 60, 82, 88, 93 | the herd, and the old one that stands apart | size, what they browse, whether anything follows them |
+| Bears | 23, 29, 31, 44, 55, 60, 74, 96 | weight, the stand on hind legs, the long memory of a place to feed | what they eat: fish, honey, carrion, grass |
+| Giants | 25, 93 | a people of great size, the thrown stone, rank by height | what they herd or keep, and whether they hold a wall |
+| Cats | 26, 29, 30, 32, 43, 49, 53, 71, 73, 75, 88, 98 | the ambush from above or behind, one and never a pack | coat, size, and what they sit over |
+| Leeches and biting flies | 29, 33, 38, 71 | they drink, and they are many | what they carry, and where they wait |
+| Fungus | 34, 94 | rooted and spreading, spores and rot | what it rots, and what it fruits on |
+| Ants and termites | 42, 46, 95 | castes, a nest that is a city, work done by thousands | what they build with and carry: clay, leaf, fungus |
+| Bees | 44, 47, 95 | the hive as one body, the sting and the swarm | where it hangs and what it is fed |
+| Stone-eaters | 51 to 56, 89 | slow and heavy; they eat the floor itself and leave grit | which rock or ore, and what colour or metal their bodies keep |
+| Seals and sea-lions | 58, 80, 83 | bulk on land, speed in water | cold or warm water, and what they guard |
+| Statues and keepers | 61 to 70, 75, 97, 100 | made for one post and still at it; they do not eat; kin of the carved keepers of floors 5 and 10 | what they guard, and what they are made of: marble, glass, hedge, wood, bronze |
+| Great birds | 79, 99 | the size of a deer, and a bird's habits: nest, call, run; flightless, so the dragon stays the only large flier | what they took the place of |
+| Seabirds | 81, 83, 85, 89, 99 | crowds on a ledge, the sky above and the sea below | what they nest on, and how small the ground is |
 
-New lineages enter where the country calls for them and are added here first:
-herd grazers and giants in the North, ants and bees in the Bloom, stone-eaters in
-Iron and Ice, statues and keepers in the Old Works, the great birds of the Islands.
+The rows from Weasels and otters to Seabirds are the lineages floors 11 to 100 add
+([floors/SPINE.md](floors/SPINE.md) lists the floors that hold each): herd grazers and
+giants in the North, ants and bees in the Bloom, stone-eaters in Iron and Ice, statues
+and keepers in the Old Works, the great birds and seabirds of the Islands, and the small
+ones a country asked for. Any further lineage enters where the country calls for it and
+is added here first.
 
 One more runs the whole height of the castle: **things that pass for something
 else**. A chest that is not a chest; a plant whose bait is a sound; something in the
@@ -347,7 +375,7 @@ People have climbed this castle before, in the world's own telling: a company of
 nine, long enough ago that what they planted is old. They went up floor by floor.
 They did not come back down, and they did not all go to the top.
 
-**One of them stopped in each stratum.** Not killed: stopped. The country suited
+**One of them stopped in each stratum below the Crown.** Not killed: stopped. The country suited
 them, or they were tired, or someone there needed a thing done, and they let the
 others go on. Each spent the rest of a life on one floor doing something ordinary,
 and what they did is still part of how that floor lives.
@@ -362,9 +390,15 @@ and what they did is still part of how that floor lives.
 | Iron and Ice | 60 | the old soldier, who went to the hot springs for bad knees and never left |
 | Old Works | 62 | the mason, who mended one arch; it is the only one still carrying water |
 | Last Charted | 72 | the healer, who stayed with a village under the smoking hill |
-| Islands | 86 | the eighth, who sat down under the oldest trees in the castle |
+| Islands | 86 | the last of them, who went on alone from floor 72 and sat down under the oldest trees in the castle |
 
-The ninth went on alone. Nobody below knows how far.
+The nine are counted as the fountain of floor 1 carves them, front to back, and the
+boatwright is the ninth because he walked last; a place in the line is not the order of
+stopping, and nobody else is numbered. Eight stop by floor 72, which leaves one walker, and
+that one went on alone and stopped on floor 86, where nobody below knows it. Nine stoppers in
+nine strata make a company of nine and no tenth person. From floor 87 the floors tell of a
+single walker who came through, each in the trade of its own household, and no book above
+floor 86 confirms it.
 
 **Every floor has one trace of their passing, and only one.** A statue of however
 many were left by then, with a face or two worn off. A waystone. A bridge they
@@ -391,7 +425,8 @@ castle remembers of a person is what they did after they stopped.
 The elves were here for it. Where a floor has elves, one of them may speak of the
 company as someone who met them, and thinks of it as recent.
 
-What the Crown holds of them is left to the books of the last stratum.
+What the Crown holds of them is those tellings and nothing more: nine places kept and never filled, and a worn step
+([floors/91-100-stratum.md](floors/91-100-stratum.md) section 5).
 
 ## 9. What makes it beautiful
 
@@ -481,13 +516,8 @@ have nothing in the source and are ours.
 
 ## 12. Open
 
-1. **The level ladder past floor 10.** Floors 1 to 10 hold creatures of about their
-   own number of levels (floor 10's are 10 and 11). Above floor 10 only the direction
-   is settled: a little over a level a floor, so that the front is near level 90 on
-   floor 75 as in the source and a person's level stays within eight bits. No band
-   above floor 10 is written.
-2. **"A day of the year"** (section 9). The world keeps one 365-day year with five
+1. **"A day of the year"** (section 9). The world keeps one 365-day year with five
    feast days (`calendar.kdl`) and four seasons (`garden.kdl`), shared by every floor. A
-   floor's own day of the year lives in its book and its moments, and nothing in the world
-   marks it.
-3. **Themes marked †** are from memory of the source and unchecked.
+   floor's own day of the year is recorded in its book and moments, including floors 11 to
+   100, but nothing in the world marks it.
+2. **Themes marked †** are from memory of the source and unchecked.

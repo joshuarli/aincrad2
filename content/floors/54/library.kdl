@@ -1,0 +1,175 @@
+pack "world"
+
+item "Fall Timber and Hazel" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 41190
+    sell-price 10297
+}
+book "Fall Timber and Hazel" {
+    craft "carpentry"
+    teaches "shape-fall-timber-haft"
+    teaches "make-fall-timber-pole-spear"
+    teaches "make-twisted-gut-bow"
+    teaches "make-saw-bench-table"
+    teaches "make-ledge-hazel-rod"
+    min-proficiency 0
+    from how="shop" id="cutters-fall-general"
+    price 41190
+}
+
+item "Ore Steel and Horn" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 58850
+    sell-price 14712
+}
+book "Ore Steel and Horn" {
+    craft "smithing"
+    teaches "fit-pipe-shed-fittings"
+    teaches "make-cutters-knife"
+    teaches "make-chip-adze"
+    teaches "make-gleaning-hook"
+    teaches "make-tallow-pan-lamp"
+    min-proficiency 0
+    from how="shop" id="cutters-fall-general"
+    price 58850
+}
+
+item "Quilt and Horn Plate" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 41190
+    sell-price 10297
+}
+book "Quilt and Horn Plate" {
+    craft "tailoring"
+    teaches "make-dressed-ibex-jerkin"
+    teaches "make-ibex-horn-cap"
+    teaches "make-quilted-fall-mitts"
+    teaches "make-horn-plate-cap"
+    min-proficiency 0
+    from how="shop" id="cutters-fall-general"
+    price 41190
+}
+
+item "The Pan-Lamp Ladle" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 35270
+    sell-price 8817
+}
+book "The Pan-Lamp Ladle" {
+    craft "cooking"
+    teaches "stockfish-and-rind-pan"
+    teaches "tallow-fried-hare"
+    teaches "duck-and-bistort-stew"
+    teaches "dried-ibex-strips"
+    teaches "rind-on-vent-bread"
+    teaches "rinse-fry"
+    teaches "loach-and-burbot-pot"
+    teaches "stickleback-fry"
+    teaches "poached-haul-char"
+    teaches "the-clear-block-pot"
+    min-proficiency 0
+    from how="shop" id="cutters-fall-general"
+    price 35270
+}
+
+item "Buckthorn and Melt" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 41190
+    sell-price 10297
+}
+book "Buckthorn and Melt" {
+    craft "mixing"
+    teaches "buckthorn-cordial"
+    teaches "clear-melt"
+    teaches "make-char-scale-salve"
+    min-proficiency 0
+    from how="shop" id="cutters-fall-general"
+    price 41190
+}
+
+item "Rinse, Window and Tarn" {
+    rarity "common"
+    kind "book"
+    buy-price 23590
+    sell-price 5897
+}
+book "Rinse, Window and Tarn" {
+    fact "The Rinse is in Cutters' Fall and begins a fresh day with one hundred and ten catches."
+    fact "Rinse bullhead lie over the grit bed, and rinse trout is taken only by an angler who knows the water."
+    fact "The Throat Pike takes grit larva bait under an overcast sky between hours 18 and 23."
+    fact "The Under Pool is in The Blue Wall and begins a fresh day with seventy catches."
+    fact "Blue loach feed under the guano shelf, and window burbot is taken only by an angler who knows the water."
+    fact "The Block Char takes moth wing bait in a fog between hours 5 and 9."
+    fact "Haul Tarn is in The Terrace Way and begins a fresh day with ninety catches."
+    fact "Haul stickleback hold in the sedge, and haul char is taken only by an angler who knows the water."
+    fact "Neither The Throat Pike nor The Block Char can be held on any rod but the Window Rod."
+    fact "Boulder hare lies out on The Gleanings all year, and tarn duck keeps to the sedge of The Terrace Way in the thaw weeks of summer."
+    fact "Buttress ibex stands on the ledges of The Terrace Way all year and is taken with the Hunting Bow."
+    min-proficiency 0
+    from how="shop" id="cutters-fall-general"
+    price 23590
+}
+
+item "Cut the Sucker" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Cut the Sucker" {
+    craft "smithing"
+    teaches "make-stake-cutters-knife"
+    teaches "make-glint-hooded-lamp"
+    min-proficiency 760
+    from how="chest" id="the-terrace-way-slot-cairn-cache"
+    copies 2
+}
+
+item "Sheet and Shell" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Sheet and Shell" {
+    craft "tailoring"
+    teaches "make-sheet-slit-goggles"
+    teaches "make-seat-shell-jerkin"
+    min-proficiency 760
+    from how="chest" id="the-bank-last-stake-bundle"
+    copies 1
+}
+
+item "The Window Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Window Rod" {
+    craft "carpentry"
+    teaches "make-window-rod"
+    teaches "make-quill-nocked-bow"
+    teaches "make-wand-rack-shelf"
+    min-proficiency 760
+    from how="quest" id="wicks-and-cords-for-the-lamp-house"
+}
+
+item "The Foot of the Fall" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Foot of the Fall" {
+    craft "smithing"
+    teaches "make-foot-headed-pole-spear"
+    min-proficiency 890
+    from how="find" id="Court of Towers"
+    copies 1
+}

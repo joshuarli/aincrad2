@@ -1,0 +1,72 @@
+// Imported from content cards.
+// Stray Lure Falcon. A roof falcon with a leather jess trailing from one leg, flown from the aviary above and now loose in the Feed Tower. It stoops at anyone running down the stair and ignores a party that keeps its feet.
+
+world {
+    monster "Stray Lure Falcon" {
+        level 100
+        col-min 1320000
+        col-max 1399323
+        drop "Lure Falcon Feather" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "lure-falcon-whistle-in-rafter"
+    cue "lure-falcon-shadow-crosses-stair"
+
+    // It drops from above at the back of a fighter running down the stair.
+    ability "lure-falcon-running-stoop" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=18
+            }
+        }
+        telegraph at=0 cue="lure-falcon-whistle-in-rafter" specificity=1
+        telegraph at=9 cue="lure-falcon-shadow-crosses-stair" specificity=3
+        interrupt by="stagger"
+        cooldown 70
+        aimable
+    }
+
+    equipment "stray-lure-falcon-talons" slot="jaws" natural=#true {
+        weapon family="saker-talons" power=5 channel="pierce" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-45
+        grants "lure-falcon-running-stoop"
+    }
+
+    equipment "stray-lure-falcon-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // A thin whistle runs along the rafters, and a high shadow crosses the stair. Stop running or swing a cloak or cord to give the falcon a lure; breaking its left wing takes away its stoop.
+    species "stray-lure-falcon" body="bird" doctrine="harry" bulk=930 tags="bird ambusher" mirrors-monster="Stray Lure Falcon" {
+        attribute "might" 14
+        attribute "agility" 20
+        attribute "endurance" 12
+        attribute "perception" 20
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stray-lure-falcon-talons"
+        natural "stray-lure-falcon-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lure-falcon-whistle-in-rafter" "a thin whistle above the stair"
+    term "cue" "lure-falcon-shadow-crosses-stair" "a shadow crossing the stair"
+    term "ability" "lure-falcon-running-stoop" "stoop at the runner"
+    term "equipment" "stray-lure-falcon-talons" "talons"
+    term "species" "stray-lure-falcon" "stray lure falcon" plural="stray lure falcons"
+}

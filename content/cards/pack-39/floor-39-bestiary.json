@@ -1,0 +1,3194 @@
+{
+  "part": "floor-39-bestiary",
+  "cards": [
+    {
+      "card": "move",
+      "id": "park-stag-rut-bellow",
+      "name": "rut bellow",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 1,
+      "recovery": 26,
+      "stamina": 8,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "park-stag-neck-stretching-out",
+          "looks_like": "the neck stretched out level with the back",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "park-stag-breath-smoking-in-the-cold",
+          "looks_like": "a cloud of breath smoking from the open mouth",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bellowed at",
+        "roared at",
+        "bore down on"
+      ],
+      "description": "The stag throws his head back and bellows, a note that goes through the chest of whoever stands nearest and sets him back a pace on his heels."
+    },
+    {
+      "card": "move",
+      "id": "park-stag-straight-rack-charge",
+      "name": "straight rack charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1800,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "park-stag-rack-coming-down",
+          "looks_like": "the rack coming down level with the belt",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "park-stag-forefeet-gathering",
+          "looks_like": "the forefeet gathered under the chest",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "charged",
+        "gored",
+        "drove into"
+      ],
+      "description": "With the rack lowered, the stag comes straight along the line of his bellow and does not turn aside for what stands in it."
+    },
+    {
+      "card": "move",
+      "id": "hind-herd-run-through",
+      "name": "herd run-through",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 3,
+      "recovery": 28,
+      "stamina": 8,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hind-white-rump-lifting",
+          "looks_like": "the white rump lifting as the lead hind raises her head",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "hind-hoofbeats-gathering",
+          "looks_like": "the hoofbeats of the whole herd gathering into one",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran through",
+        "shouldered",
+        "trampled"
+      ],
+      "description": "The herd bolts all together and the line of it goes through the party, hoof on shoulder, whoever is in the way knocked aside as it passes."
+    },
+    {
+      "card": "move",
+      "id": "hind-cornered-forekick",
+      "name": "cornered forekick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 8,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "winded",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hind-ears-flat-to-the-neck",
+          "looks_like": "the ears laid flat to the neck",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "kicked",
+        "struck out at",
+        "drove her hooves into"
+      ],
+      "description": "A hind with no way out rears and kicks forward with both forefeet, a blow that takes the wind from a body."
+    },
+    {
+      "card": "move",
+      "id": "kennel-hound-counting-bay",
+      "name": "counting bay",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 1,
+      "recovery": 30,
+      "stamina": 6,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "kennel-hound-bay-from-the-kennel-yard",
+          "looks_like": "one bay from far off at the kennel yard",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "kennel-hound-bay-answered-nearer",
+          "looks_like": "the next bay answering nearer, on the left",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bayed at",
+        "bayed over",
+        "gave tongue at"
+      ],
+      "description": "A long bay that every hound in hearing answers, each from a little nearer, until the party knows it has been counted."
+    },
+    {
+      "card": "move",
+      "id": "kennel-hound-stepped-over-bite",
+      "name": "stepped-over bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "kennel-hound-shoulders-dropping-over-a-mate",
+          "looks_like": "the shoulders dropping as it steps over a hurt mate",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "tore at",
+        "went for"
+      ],
+      "description": "The next hound in the file steps over the one that is hurt and takes the throat or the arm of the fighter it was on."
+    },
+    {
+      "card": "move",
+      "id": "herd-wolf-hurt-one-cut",
+      "name": "hurt-one cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "herd-wolf-head-turning-to-the-limp",
+          "looks_like": "the head turning toward the fighter who is limping",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slashed",
+        "tore at",
+        "ran down"
+      ],
+      "description": "A snap at the fighter who is lamest or lowest on his feet, the one the wolf has been watching since the herd moved."
+    },
+    {
+      "card": "move",
+      "id": "herd-wolf-edge-run-snap",
+      "name": "edge-run snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 8,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "herd-wolf-tight-bunch-with-a-gap",
+          "looks_like": "the herd in a tight bunch with a gap of ten paces round it",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "herd-wolf-every-head-the-same-way",
+          "looks_like": "every hind's head turned the same way",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "ran along",
+        "bit at the heel of"
+      ],
+      "description": "The wolf runs the edge of the herd and snaps at the back of a leg as it passes, and is gone along the edge again."
+    },
+    {
+      "card": "move",
+      "id": "bracken-boar-fat-charge",
+      "name": "fat charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bracken-boar-bracken-lifting-in-the-bed",
+          "looks_like": "the bracken lifting in the bed where it lies",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "bracken-boar-tusks-bright-on-the-bark",
+          "looks_like": "the bark of the next pollard rubbed bright at the height of a tusk",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "charged",
+        "gored",
+        "ploughed into"
+      ],
+      "description": "The boar comes up out of its bed and goes the length of the ride in one rush, a weight of autumn fat behind the tusks."
+    },
+    {
+      "card": "move",
+      "id": "bracken-boar-second-charge",
+      "name": "second charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bracken-boar-flank-heaving-where-it-stopped",
+          "looks_like": "the flank heaving at the spot where the first rush ended",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "charged again at",
+        "gored",
+        "drove into"
+      ],
+      "description": "From where the first rush ended and with no turn, the boar comes on again before the party has drawn breath."
+    },
+    {
+      "card": "move",
+      "id": "pannage-pig-line-charge",
+      "name": "line charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pannage-pig-three-snouts-in-a-line",
+          "looks_like": "three snouts in a line, each behind the haunch of the last",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "pannage-pig-notched-ear-turning",
+          "looks_like": "the notched ear turning toward one fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "charged",
+        "rushed",
+        "hit"
+      ],
+      "description": "Three pigs come at one fighter in file, each hitting in its turn so that the second finds the first's work half done."
+    },
+    {
+      "card": "move",
+      "id": "pannage-pig-stepped-over-rush",
+      "name": "stepped-over rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pannage-pig-shoulder-dropping-over-a-fallen-mate",
+          "looks_like": "the shoulder dropping as it goes over a fallen mate",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rushed",
+        "gored",
+        "went over its mate at"
+      ],
+      "description": "When the pig in front goes down the next goes over it and does not bolt, and takes the fighter who dropped it."
+    },
+    {
+      "card": "move",
+      "id": "hollow-pollard-hollow-close",
+      "name": "hollow close",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hollow-pollard-no-bird-on-the-bole",
+          "looks_like": "a bole with no hole on it from root to crown",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "hollow-pollard-lip-wood-opening",
+          "looks_like": "the dark lip of the hollow opening at the height of a chest",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "closed over",
+        "swallowed",
+        "took in"
+      ],
+      "description": "The hollow opens at the height of a man's chest over the fighter who stands close, closes on him and holds him in the wood."
+    },
+    {
+      "card": "move",
+      "id": "hollow-pollard-chew",
+      "name": "chew",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 8,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hollow-pollard-wood-creaking-round-the-lip",
+          "looks_like": "the wood creaking round the worn lip",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "chewed",
+        "ground down on",
+        "crushed"
+      ],
+      "description": "While it holds a fighter the pollard works its lip on him, grinding whatever armor he has on until it cracks."
+    },
+    {
+      "card": "move",
+      "id": "knuckle-oak-fist-drive",
+      "name": "fist drive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "heal",
+          "amount": 80
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "knuckle-oak-green-ring-rank-and-bare-of-grazing",
+          "looks_like": "a green ring under the crown, rank and knee deep, that nothing has grazed",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "knuckle-oak-arms-drawing-back",
+          "looks_like": "the knuckled arms drawing back together",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drove down on",
+        "hammered",
+        "struck"
+      ],
+      "description": "The arms draw back as one and come down on a single fighter; the wood that took the blow is a little sounder after it."
+    },
+    {
+      "card": "move",
+      "id": "knuckle-oak-arms-all-round",
+      "name": "arms all round",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 150
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "knuckle-oak-lime-band-on-the-bole",
+          "looks_like": "a band of lime round the bole",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "knuckle-oak-crown-knotting-up",
+          "looks_like": "the crown knotting into fists",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "lashed all round",
+        "beat down"
+      ],
+      "description": "Every arm of the crown strikes at once, and each fighter within reach of the trunk takes a fist of it."
+    },
+    {
+      "card": "move",
+      "id": "park-rook-wheeling-stoop",
+      "name": "wheeling stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 3,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "park-rook-whole-rookery-going-up",
+          "looks_like": "the whole rookery going up out of the pollard heads",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "park-rook-wheel-closing-silent",
+          "looks_like": "the wheel closing silent over the party",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped at",
+        "dived on",
+        "pecked at"
+      ],
+      "description": "A rook leaves the wheel and drops on the fighter the crowd has settled on, bill first."
+    },
+    {
+      "card": "move",
+      "id": "park-rook-crowd-cuff",
+      "name": "crowd cuff",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "park-rook-wings-beating-close",
+          "looks_like": "wings beating close about the head",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cuffed",
+        "beat at",
+        "mobbed"
+      ],
+      "description": "Wings and feet beat about one fighter's head until he staggers, the rook only one of a dozen that came at him."
+    },
+    {
+      "card": "move",
+      "id": "tawny-owl-silent-pass",
+      "name": "silent pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 4,
+      "startup": 22,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tawny-owl-pellets-at-the-pollard-foot",
+          "looks_like": "a ring of grey pellets and white droppings at the foot of a pollard",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "tawny-owl-shadow-with-no-sound",
+          "looks_like": "a shadow crossing the grass with no sound",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept at",
+        "struck at the eyes of",
+        "fell on"
+      ],
+      "description": "Off the dead wood of the hollow it slips into the dusk without a feather's sound, and its feet are at a fighter's eyes before the shadow has crossed the grass."
+    },
+    {
+      "card": "move",
+      "id": "tawny-owl-second-pass",
+      "name": "returning pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 4,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 8,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tawny-owl-head-turning-full-round",
+          "looks_like": "the head turning full round to the next fighter",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept past",
+        "raked",
+        "struck at"
+      ],
+      "description": "It circles back over the lawn and takes the next fighter the same way, and a fighter who listens for it hears nothing."
+    },
+    {
+      "card": "move",
+      "id": "stair-goat-braced-butt",
+      "name": "braced butt",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-goat-lime-licked-bare",
+          "looks_like": "the lime on the wall licked bare to the height of a goat's reach",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "stair-goat-hooves-set-on-the-step",
+          "looks_like": "the hooves set square on the step",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "butted",
+        "drove its horns into",
+        "knocked"
+      ],
+      "description": "The goat sets its hooves square on the landing and brings its head up under whoever is in front of it."
+    },
+    {
+      "card": "move",
+      "id": "stair-goat-landing-sweep",
+      "name": "landing sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 10,
+      "cooldown": 240,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 120
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-goat-salt-streak-below-the-lime",
+          "looks_like": "a salt streak on the wall below the bare lime",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "butted aside",
+        "cleared"
+      ],
+      "description": "Swinging its head from side to side across the width of the landing, the goat clears every fighter within its horns."
+    },
+    {
+      "card": "move",
+      "id": "basket-crow-laid-down-snatch",
+      "name": "laid-down snatch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 6,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 6,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 150
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "basket-crow-eye-on-the-dropped-weapon",
+          "looks_like": "the black eye on a weapon that has been laid down",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snatched at",
+        "pecked at",
+        "darted for"
+      ],
+      "description": "The crow drops on whatever a fighter has laid down or loosened his hold of, and tears at the hands that were holding it, so that the grip goes slack."
+    },
+    {
+      "card": "move",
+      "id": "basket-crow-rope-end-dive",
+      "name": "rope-end dive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 3,
+      "startup": 20,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "basket-crow-hank-end-unpicked-to-hair",
+          "looks_like": "a hank of rope with its end unpicked to hair",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "basket-crow-wings-folding",
+          "looks_like": "the wings folding for the drop",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dived at",
+        "struck",
+        "stabbed at"
+      ],
+      "description": "A crow leaves its rope end and drops on the nearest face with its bill, then goes up again at once."
+    },
+    {
+      "card": "monster",
+      "id": "park-stag",
+      "name": "Park Stag",
+      "plural": "Park Stags",
+      "floor": 39,
+      "zones": [
+        "treeless",
+        "swine-walks",
+        "the-ring"
+      ],
+      "level": 45,
+      "role": "bruiser",
+      "body": "ox",
+      "bulk": 2400,
+      "attributes": {
+        "might": 18,
+        "agility": 13,
+        "endurance": 16,
+        "perception": 12,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "park-stag-rack",
+          "name": "rack",
+          "type": "antler-rack",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 130
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "park-stag-rut-bellow",
+        "park-stag-straight-rack-charge"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Stands his ground when he is alone and goes for the nearest fighter, the bellow first and the rack lowered after it; with the rest of the herd about him he goes with them when they bolt."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "horns",
+          "drop": "park-stag-s-thrashed-rack",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "stag-neck-hide",
+          "chance": 560,
+          "quantity": 1
+        },
+        {
+          "item": "stag-rack-tine",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 74300,
+      "col_max": 76000,
+      "world": {
+        "hp": 2160,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The red stag of the lawns, deep-chested and grey about the neck, with a rack like the crown of an oak. For two weeks of the autumn the park is his, and he is bad company then for anything that is not a hind; out of the rut he is shy and keeps three bowshots from a party.",
+      "tell": "The stand gives him away: a bare ring of torn turf with a stinking wallow at its edge and the bark thrashed off the saplings round it at the height of a rack. A bellow comes first and sets the nearest fighter back on his heels, and the charge follows it along the same line before the fighter has found his feet, so stand wide of the line, not behind a comrade. Breaking the rack off the brow brings away the thrashed rack; it does not blunt the charge, which comes from the head.",
+      "verbs": [
+        "charged",
+        "gored",
+        "bellowed at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "hind",
+      "name": "Hind",
+      "plural": "Hinds",
+      "floor": 39,
+      "zones": [
+        "the-verge",
+        "treeless"
+      ],
+      "level": 44,
+      "role": "fodder",
+      "body": "ox",
+      "bulk": 1200,
+      "attributes": {
+        "might": 13,
+        "agility": 15,
+        "endurance": 13,
+        "perception": 15,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "hind-hooves",
+          "name": "hooves",
+          "type": "deer-hooves",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "hind-herd-run-through",
+        "hind-cornered-forekick"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 300,
+        "retreat_below": 400,
+        "focus": "nearest",
+        "notes": "Guards nothing and is not afraid of the town or the bow; the herd runs through the party together when one falls or is hurt, and a hind with nowhere to go kicks out in front of her."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "hind-hide",
+          "chance": 640,
+          "quantity": 1
+        }
+      ],
+      "col_min": 71800,
+      "col_max": 73000,
+      "world": {
+        "hp": 2112,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A hind of the park, grey-brown with a white rump, grazing in a herd of ten that has never been driven off by anything it has met. She guards nothing; the lawns are cropped to cloth by her kind.",
+      "tell": "Watch the lead hind: when she lifts her head the white rump goes up and the herd goes wherever she looks, through anything in the line. Keep out of that line and the party stays whole; stand in it and the herd's run knocks a fighter down as it passes. A hind that is cornered kicks forward with both feet and takes the wind out of whoever she hits.",
+      "verbs": [
+        "ran through",
+        "kicked",
+        "trampled"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "kennel-hound",
+      "name": "Kennel Hound",
+      "plural": "Kennel Hounds",
+      "floor": 39,
+      "zones": [
+        "old-kennels"
+      ],
+      "level": 45,
+      "role": "pack-hunter",
+      "body": "quadruped",
+      "bulk": 700,
+      "attributes": {
+        "might": 15,
+        "agility": 14,
+        "endurance": 13,
+        "perception": 17,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "kennel-hound-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "kennel-hound-counting-bay",
+        "kennel-hound-stepped-over-bite"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 600,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Comes down the ride in file with the rest of the pack, each hound closing on whichever fighter is lowest on his feet: the long bay that leaves him shaken and the bite over a hound's shoulder come as each is ready, a plain bite follows only after a quiet spell, and a hound that is badly hurt turns back."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": "kennel-hound-s-collar-iron",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "hound-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "hound-fang",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 73400,
+      "col_max": 75100,
+      "world": {
+        "hp": 2160,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A heavy hound of the park's old kennels, kept once to run the deer and loose since the kennels were left, some with an iron collar rusted into the neck. It bays before it runs, and every bay is answered from further off.",
+      "tell": "It does not run first, it bays: one bay from the kennel yard, and the next, nearer, on the left. A party that has been bayed at has been counted, so do not fight where the answers are still coming. The hounds come down a ride in a file of up to four, each going for the fighter lowest on his feet, and the bay shakes whoever it is thrown at; a collar of iron rusted into the neck comes off with a blow to the head, but the same blow takes away the bite.",
+      "verbs": [
+        "bit",
+        "bayed at",
+        "ran down"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "herd-wolf",
+      "name": "Herd Wolf",
+      "plural": "Herd Wolves",
+      "floor": 39,
+      "zones": [
+        "the-verge",
+        "treeless",
+        "old-kennels"
+      ],
+      "level": 44,
+      "role": "skirmisher",
+      "body": "quadruped",
+      "bulk": 650,
+      "attributes": {
+        "might": 14,
+        "agility": 16,
+        "endurance": 13,
+        "perception": 17,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "herd-wolf-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 6,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 140
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "herd-wolf-hurt-one-cut",
+        "herd-wolf-edge-run-snap"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 500,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Runs the edge of the herds and never tries a sound beast; in a party each wolf closes on the lowest fighter, the cut at the hurt one and the snap at the back of a leg coming as each is ready and a plain bite only after a quiet spell, so the fight tells the party who is hurt before the party knows; a wolf that is badly hurt turns back."
+      },
+      "group_min": 2,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "herd-wolf-pelt",
+          "chance": 580,
+          "quantity": 1
+        },
+        {
+          "item": "herd-wolf-fang",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 72000,
+      "col_max": 73800,
+      "world": {
+        "hp": 2112,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The grey wolf of the park, which follows the herds along their edge and takes the old, the slow and the young. It does not try a sound beast and does not come into the open for anything else.",
+      "tell": "The herd gives it away before the wolf does: a tight bunch with a gap of ten paces round it, and every hind's head turned the same way. In a party the wolf takes whichever fighter is lowest, so the order it bites in tells the party who is hurt; keep the hurt fighter in the middle of the party, not on the edge.",
+      "verbs": [
+        "snapped at",
+        "ran down",
+        "bit at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bracken-boar",
+      "name": "Bracken Boar",
+      "plural": "Bracken Boars",
+      "floor": 39,
+      "zones": [
+        "the-verge",
+        "swine-walks",
+        "old-kennels"
+      ],
+      "level": 45,
+      "role": "bruiser",
+      "body": "boar",
+      "bulk": 1500,
+      "attributes": {
+        "might": 18,
+        "agility": 10,
+        "endurance": 17,
+        "perception": 11,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "bracken-boar-tusks",
+          "name": "tusks",
+          "type": "boar-tusk",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "bracken-boar-fat-charge",
+        "bracken-boar-second-charge"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 900,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Lies up in the bracken under the pollards and comes out at whatever walks past its bed, charging twice before it needs a breath and fighting on after the second until it is dead."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-tusk",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "bracken-bristle",
+          "chance": 620,
+          "quantity": 1
+        },
+        {
+          "item": "bracken-tusk",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 74000,
+      "col_max": 75800,
+      "world": {
+        "hp": 2160,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A boar that lies up in the bracken under the pollards the year round and goes out to feed on the mast. In autumn it is as fat as it will be and takes blows that would stop another; in spring it is gaunt and dangerous only in the first rush.",
+      "tell": "Its lie is a bed of bracken pressed flat as a floor and steaming on a cold morning, with the bark of the next pollard rubbed bright at the height of a tusk. It charges twice before it tires, the second from where the first ended with no turn, so do not take the first charge for the last. Its hide is thick, so the blows that count are the ones that find the tusks.",
+      "verbs": [
+        "charged",
+        "gored",
+        "ploughed into"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "pannage-pig",
+      "name": "Pannage Pig",
+      "plural": "Pannage Pigs",
+      "floor": 39,
+      "zones": [
+        "swine-walks"
+      ],
+      "level": 44,
+      "role": "pack-hunter",
+      "body": "boar",
+      "bulk": 400,
+      "attributes": {
+        "might": 14,
+        "agility": 13,
+        "endurance": 14,
+        "perception": 12,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "pannage-pig-tusks",
+          "name": "tusks",
+          "type": "boar-tusk",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 110
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "pannage-pig-line-charge",
+        "pannage-pig-stepped-over-rush"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Charges at the fighter who has hurt it most, in file with the pigs behind it; when the pig in front falls the next goes over it and does not bolt."
+      },
+      "group_min": 3,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-tusk",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "pannage-hide",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 71900,
+      "col_max": 73100,
+      "world": {
+        "hp": 2112,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "One of the town's own pigs, turned out into the swine walks each autumn with a notch cut in the ear for its owner. The ones that are not driven in by the first frost stay, and grow lean and bold and breed.",
+      "tell": "A notched ear on a gaunt flank is a pig that has been out a winter. Three charge in a line at one fighter, each hitting in turn, and when the first falls the second steps over it and goes on; they do not bolt, so a party that counts on the herd breaking will be waiting a long time. Take the first pig quickly, for the others then have one fighter less to find.",
+      "verbs": [
+        "charged",
+        "rushed",
+        "gored"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "hollow-pollard",
+      "name": "Hollow Pollard",
+      "plural": "Hollow Pollards",
+      "floor": 39,
+      "zones": [
+        "ring-walks",
+        "the-ring"
+      ],
+      "level": 45,
+      "role": "ambusher",
+      "body": "plant",
+      "bulk": 5000,
+      "attributes": {
+        "might": 17,
+        "agility": 3,
+        "endurance": 20,
+        "perception": 9,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "hollow-pollard-limbs",
+          "name": "limbs",
+          "type": "treant-limbs",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "hollow-pollard-hollow-close",
+        "hollow-pollard-chew"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands where it was cut and does not leave its place; whatever comes within reach of the hollow is closed on and held, and with nothing in reach it waits."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "bulb",
+          "drop": "hollow-pollard-s-lip-wood",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "pollard-bark",
+          "chance": 640,
+          "quantity": 1
+        },
+        {
+          "item": "hollow-heartwood",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 73000,
+      "col_max": 74800,
+      "world": {
+        "hp": 2160,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "An old pollard of the Ring Walks, cut every winter for longer than anyone has counted, until it went wrong. The hollow in its bole opens at the height of a man's chest with the wood round the lip worn smooth and dark like a doorpost, and something nests in every hollow; this one is a mouth and a door.",
+      "tell": "The tell is the silence: every pollard in a row is drummed by woodpeckers, and this one has no hole on it from root to crown and no pellet, dropping or feather under its hollow. It opens over a fighter who stands close, closes on him and holds him in it while it chews, so do not stand under the lip to shelter from the rain. The lip is the bulb of the tree, and a blow that breaks it also takes away the limbs.",
+      "verbs": [
+        "closed over",
+        "chewed",
+        "swallowed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "knuckle-oak",
+      "name": "Knuckle Oak",
+      "plural": "Knuckle Oaks",
+      "floor": 39,
+      "zones": [
+        "ring-walks",
+        "the-ring"
+      ],
+      "level": 44,
+      "role": "guardian",
+      "body": "plant",
+      "bulk": 4800,
+      "attributes": {
+        "might": 18,
+        "agility": 4,
+        "endurance": 19,
+        "perception": 8,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "knuckle-oak-limbs",
+          "name": "arms",
+          "type": "treant-limbs",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "knuckle-oak-fist-drive",
+        "knuckle-oak-arms-all-round"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Holds the lopped crowns of the rows and strikes whatever comes within reach of the trunk, its heaviest fist first and an all-round blow once more than one fighter is in reach; it does not walk."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-vine",
+          "drop": "knuckle-oak-s-knuckle",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "oak-withy",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 72200,
+      "col_max": 73900,
+      "world": {
+        "hp": 2112,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pollard that has been lopped so often that each winter's cut left a stub, and the stubs have hardened to knuckles and gone on into arms, so that the crown is a knot of fists. The foresters paint a band of lime round the bole of a tree like this and do not cut it at the lopping.",
+      "tell": "Nothing grazes under a Knuckle Oak, and its green ring is rank and knee deep. It strikes with many arms at once, and the fists that land heal it a little: a fighter who goes on cutting arms fights for ever. Break the knuckle at the root of an arm instead; that takes the knuckle whole, and leaves the others as they were.",
+      "verbs": [
+        "hammered",
+        "beat down",
+        "struck"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "park-rook",
+      "name": "Park Rook",
+      "plural": "Park Rooks",
+      "floor": 39,
+      "zones": [
+        "the-verge",
+        "treeless",
+        "swine-walks",
+        "ring-walks"
+      ],
+      "level": 44,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 90,
+      "attributes": {
+        "might": 7,
+        "agility": 16,
+        "endurance": 8,
+        "perception": 15,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "park-rook-bill",
+          "name": "bill",
+          "type": "pecking-beak",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "park-rook-wheeling-stoop",
+        "park-rook-crowd-cuff"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Comes at the fighter who has done the crowd the most harm, all together and from every side; it does not turn on a fighter who has not struck, and it does not flee."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "rook-quill",
+          "chance": 620,
+          "quantity": 1
+        }
+      ],
+      "col_min": 71500,
+      "col_max": 72800,
+      "world": {
+        "hp": 2112,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A black rook of the pollard heads, nesting in colonies of a hundred, that eats the chafer grubs under the turf and what the herds leave. It mobs: the whole rookery goes up when anything is struck within a bowshot of it, and wheels once, silent, before it comes down.",
+      "tell": "Strike one and you are the fighter the crowd will fight. Every rook in hearing goes up and wheels once without a sound, and the blows that follow all fall on the one who struck first or hardest; none is heavy, but there is no end of them. A party that strikes first with its best-armored fighter, and not its worst, has chosen who is mobbed.",
+      "verbs": [
+        "stooped at",
+        "mobbed",
+        "pecked at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "tawny-owl",
+      "name": "Tawny Owl",
+      "plural": "Tawny Owls",
+      "floor": 39,
+      "zones": [
+        "old-kennels",
+        "ring-walks",
+        "the-ring",
+        "cull-hall"
+      ],
+      "level": 45,
+      "role": "ambusher",
+      "body": "bird",
+      "bulk": 110,
+      "attributes": {
+        "might": 9,
+        "agility": 17,
+        "endurance": 9,
+        "perception": 19,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "tawny-owl-talons",
+          "name": "talons",
+          "type": "owl-talons",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "tawny-owl-silent-pass",
+        "tawny-owl-second-pass"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Roosts in a hollow pollard by day and takes whatever comes within reach of the hollow at night, its heavy pass at the eyes first and a second pass at the next fighter; it does not chase across the open."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": "tawny-owl-s-quill",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "tawny-down",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "tawny-talon",
+          "chance": 210,
+          "quantity": 1
+        }
+      ],
+      "col_min": 73600,
+      "col_max": 75400,
+      "world": {
+        "hp": 2160,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A brown owl that sleeps in a hollow of a pollard by day and hunts the lawns at night, on wings that make no sound. It eats the Ride Mouse, the Lawn Vole, small birds and the young of hares, and it is woken by a party that passes its hollow near enough to be heard.",
+      "tell": "A ring of grey pellets and white droppings at the foot of a pollard says an owl sleeps in it, and the party goes by on the far side. Every pass it makes is silent, so a fighter who reads blows by ear has no warning the second time or the fifth, and every pass is for the eyes. Watch the shadow on the grass, not the sound.",
+      "verbs": [
+        "swept at",
+        "fell on",
+        "raked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stair-goat",
+      "name": "Stair Goat",
+      "plural": "Stair Goats",
+      "floor": 39,
+      "zones": [
+        "cull-hall"
+      ],
+      "level": 44,
+      "role": "guardian",
+      "body": "quadruped",
+      "bulk": 700,
+      "attributes": {
+        "might": 14,
+        "agility": 14,
+        "endurance": 15,
+        "perception": 12,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "stair-goat-horns",
+          "name": "horns",
+          "type": "butting-horn",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 70
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "stair-goat-braced-butt",
+        "stair-goat-landing-sweep"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Holds the landing a body wide and strikes whatever comes within its horns, the heaviest butt first and a sweep of the head once more than one fighter is in reach; it does not give up its footing."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "stair-goat-hair",
+          "chance": 560,
+          "quantity": 1
+        },
+        {
+          "item": "goat-horn-boss",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 72600,
+      "col_max": 74200,
+      "world": {
+        "hp": 2112,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A wild goat of the pillars of the floor above, living badly on a stair landing, where it licks the lime from the walls and the lichen from the sills. It is slow to learn that a landing is not a ledge.",
+      "tell": "The wall tells: the lime is licked bare to the height of a goat's reach, with a salt streak below it. It stands braced with its hooves set square, and falls only to a blow it cannot turn aside, so strike at the legs and the flank before the head. It is the lodge's, not the park's, and it does not do well here.",
+      "verbs": [
+        "butted",
+        "swept",
+        "knocked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "basket-crow",
+      "name": "Basket Crow",
+      "plural": "Basket Crows",
+      "floor": 39,
+      "zones": [
+        "cull-hall"
+      ],
+      "level": 44,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 80,
+      "attributes": {
+        "might": 7,
+        "agility": 18,
+        "endurance": 7,
+        "perception": 17,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "basket-crow-bill",
+          "name": "bill",
+          "type": "crow-bill",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "basket-crow-laid-down-snatch",
+        "basket-crow-rope-end-dive"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 450,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Goes in first for whatever hangs loose from a fighter's hands and drops back at once; the rope-end dive is its heavy blow and comes again when it is ready, and the crow quits the fight when it is hurt."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "crow-pinion",
+          "chance": 640,
+          "quantity": 1
+        }
+      ],
+      "col_min": 71800,
+      "col_max": 73200,
+      "world": {
+        "hp": 2112,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A rope crow of the floor above, black as tar, that picks at the ends of hoist rope on the landings for the grubs in the beams. It takes a thing a fighter has laid down and carries it down the stair, and does not do well on a floor of rope that holds nothing.",
+      "tell": "A hank of rope with its end unpicked to hair is a hank a crow has worked. It drops on what a fighter has laid down or loosened his grip on, so keep a hand on the weapon, and it dives at the face from the rope end and goes up again at once. Do not chase it up the stair; wait for the dive.",
+      "verbs": [
+        "snatched at",
+        "dived at",
+        "pecked at"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "old-hart-raised-head-charge",
+      "name": "raised-head charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 2,
+      "startup": 28,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-hart-head-coming-up",
+          "looks_like": "the head coming up with the rack laid back along the shoulders",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "old-hart-forefeet-digging-the-walk",
+          "looks_like": "the forefeet digging into the trodden walk",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "old-hart-neck-thrown-forward",
+          "looks_like": "the neck thrown forward along the line of the avenue",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "charged",
+        "drove down the walk at",
+        "gored"
+      ],
+      "description": "From the raised head he comes along the walk between the two pollards in a straight charge, hooking whoever is caught in the lane of trees."
+    },
+    {
+      "card": "move",
+      "id": "old-hart-lane-gore",
+      "name": "lane gore",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-hart-brow-tine-dropping",
+          "looks_like": "the brow tine dropping toward the nearest fighter",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gored",
+        "hooked",
+        "jabbed"
+      ],
+      "description": "A short stab of the brow tine at whoever stands nearest in the lane, with the weight of the neck behind it."
+    },
+    {
+      "card": "move",
+      "id": "old-hart-low-sweep",
+      "name": "low sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 160
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-hart-rack-swinging-low",
+          "looks_like": "the rack swung low and wide to the one side",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "old-hart-shoulders-turning-on-the-lawn",
+          "looks_like": "the shoulders turning on the trodden ring of the lawn",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "swung the rack across",
+        "caught"
+      ],
+      "description": "Out on the lawn he swings the rack low and wide, and the fighter who stepped aside from the charge is in reach of the tines."
+    },
+    {
+      "card": "move",
+      "id": "old-hart-lawn-run",
+      "name": "lawn run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 30,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-hart-hooves-tearing-the-ring",
+          "looks_like": "the hooves tearing the trodden ring bare",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "old-hart-rack-levelling-on-the-lawn",
+          "looks_like": "the rack levelled on the open lawn",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran down",
+        "charged",
+        "bore down on"
+      ],
+      "description": "Without the trees to funnel it, the charge goes across the whole open lawn with the rack lowered, and takes whoever it finds along the way."
+    },
+    {
+      "card": "move",
+      "id": "old-hart-counted-charge",
+      "name": "counted charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 2,
+      "startup": 28,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-hart-head-coming-up",
+          "looks_like": "the head coming up with the rack laid back along the shoulders",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "old-hart-rack-lowered-slow",
+          "looks_like": "the rack lowered slowly, as if to be counted",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "old-hart-raised-head-charge",
+      "verbs": [
+        "lowered the rack at",
+        "charged",
+        "gored"
+      ],
+      "description": "The charge the raid expects: a lowered rack, a long pause and three counted breaths. He has never made it."
+    },
+    {
+      "card": "move",
+      "id": "hollin-crown-sweep",
+      "name": "crown sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 12,
+      "cooldown": 200,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 150
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hollin-beams-groaning",
+          "looks_like": "the beams of the lodge groaning along their length",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "hollin-limbs-leaning-in",
+          "looks_like": "the limbs leaning in over the whole of the raid",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "beat down on",
+        "threshed"
+      ],
+      "description": "The great limbs, thick as a thigh at the bole, sweep through the beams across the whole raid."
+    },
+    {
+      "card": "move",
+      "id": "hollin-limb-drop",
+      "name": "fallen limb",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hollin-one-limb-creaking",
+          "looks_like": "a single limb creaking above the raid",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "hollin-limb-letting-go-of-the-beam",
+          "looks_like": "the limb letting go of the beam it was lifted off",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "hollin-shadow-falling-on-one",
+          "looks_like": "a shadow falling across one fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped a limb on",
+        "crushed",
+        "brought down"
+      ],
+      "description": "A limb that was lifted off its beam lets go and comes down on one fighter with the whole of its weight."
+    },
+    {
+      "card": "move",
+      "id": "hollin-beam-lash",
+      "name": "beam lash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hollin-twigs-whipping-the-beams",
+          "looks_like": "the poles at the limb's tip whipping among the beams",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lashed",
+        "whipped",
+        "struck"
+      ],
+      "description": "A pole at the end of a limb, thin as a wrist, whips across the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "hollin-hollow-opens",
+      "name": "hollow opens",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hollin-knock-answered-a-breath-late",
+          "looks_like": "a knock on the trunk answered from the hollow a breath late",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "hollin-hollow-turning-to-the-raid",
+          "looks_like": "the hollow turning at the height of a chest toward the raid",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "hollin-lip-widening",
+          "looks_like": "the dark lip widening",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swallowed",
+        "closed on",
+        "held in the hollow"
+      ],
+      "description": "It turns the hollow, at the height of a chest, toward the raid and opens it over one fighter, and holds him there."
+    },
+    {
+      "card": "move",
+      "id": "hollin-hollow-chews",
+      "name": "hollow chews",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1800,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hollin-wood-grinding-in-the-hollow",
+          "looks_like": "the wood grinding on itself in the hollow",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "chewed",
+        "ground",
+        "crushed"
+      ],
+      "description": "While it holds a fighter the hollow works on him, the old wood grinding on itself round his body."
+    },
+    {
+      "card": "move",
+      "id": "hollin-ridge-heave",
+      "name": "ridge heave",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 220,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 180
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hollin-floor-rising-in-ridges",
+          "looks_like": "the floor of the hall rising in ridges round the foot of the trunk",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "hollin-boards-splitting",
+          "looks_like": "the boards of the hall splitting along the ridges",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "heaved",
+        "threw down",
+        "overturned"
+      ],
+      "description": "Ridges of old boards and split root climb the hall about the trunk, and every fighter caught on them goes down."
+    },
+    {
+      "card": "move",
+      "id": "hollin-root-throw",
+      "name": "root throw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 30,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hollin-roots-straining-under-the-floor",
+          "looks_like": "the roots straining under the floor",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "hollin-floorboards-bulging-under-one",
+          "looks_like": "the floorboards bulging under one fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "threw",
+        "heaved up",
+        "hurled"
+      ],
+      "description": "A great root comes up through the floor under one fighter and throws him the length of the hall."
+    },
+    {
+      "card": "move",
+      "id": "hollin-root-whip",
+      "name": "root whip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hollin-small-roots-splitting-the-boards",
+          "looks_like": "small roots splitting the boards at a fighter's feet",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "whipped",
+        "tore at",
+        "lashed"
+      ],
+      "description": "Fine roots break up through the boards and lash at a fighter's legs."
+    },
+    {
+      "card": "move",
+      "id": "hollin-bare-crown-fall",
+      "name": "bare crown fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hollin-one-limb-creaking",
+          "looks_like": "a single limb creaking above the raid",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "hollin-crown-hanging-bare",
+          "looks_like": "the crown hanging bare and still as a cut tree's",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "hollin-limb-drop",
+      "verbs": [
+        "dropped a limb on",
+        "crushed",
+        "brought down"
+      ],
+      "description": "The crown that the raid believes is cut bare: a bare limb, it is said, and one to climb. It has never been bare."
+    },
+    {
+      "card": "boss",
+      "id": "old-hart",
+      "title": "Old Hart",
+      "floor": 39,
+      "room": "the-ring",
+      "creature": {
+        "id": "old-hart",
+        "name": "Old Hart",
+        "plural": "Old Harts",
+        "floor": 39,
+        "zones": [
+          "the-ring"
+        ],
+        "level": 44,
+        "role": "field-boss",
+        "body": "ox",
+        "bulk": 3600,
+        "attributes": {
+          "might": 19,
+          "agility": 12,
+          "endurance": 19,
+          "perception": 14,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "old-hart-rack",
+            "name": "rack",
+            "type": "horn",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 220
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 5,
+          "blunt": 5,
+          "fire": 1
+        },
+        "moves": [
+          "old-hart-raised-head-charge",
+          "old-hart-lane-gore",
+          "old-hart-low-sweep",
+          "old-hart-lawn-run",
+          "old-hart-counted-charge"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Stands at the foot of the lodge steps and lets no hind near, and fights whoever comes between him and the steps; he is not driven from the Ring."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "horns",
+            "drop": "old-hart-s-brow-tine",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 7392,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The old hart of the park, white about the muzzle and grey in the hide, with the rack of an oak. He stands apart at the foot of the wide steps of the Great Lodge and lets no hind near, and he has run the avenue and the lawn before it every dawn for as long as the foresters can remember.",
+        "tell": "The lawn tells: at the foot of the steps it is a trodden ring, and bare in a line along the walk where he has run it every dawn. He charges first from the raised head, with nothing counted and nothing slow about it; the lowered rack is the sweep that follows, so a fighter who stepped aside from the charge is in reach of it. Break the brow tine and it comes away whole.",
+        "verbs": [
+          "charged",
+          "gored",
+          "swept"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Walk",
+          "moves": [
+            "old-hart-raised-head-charge",
+            "old-hart-lane-gore"
+          ],
+          "adds": {
+            "monster": "park-rook",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Stands between the two pollards of the lodge's avenue and charges along it from the raised head, which funnels a party into a lane of trees, while the rooks of the pollard heads go up and wheel over the fight."
+        },
+        {
+          "below": 450,
+          "pattern": "The Lawn Sweep",
+          "moves": [
+            "old-hart-lawn-run",
+            "old-hart-low-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Leaves the avenue for the open turf, where the rack comes round low and wide and a fighter who sidestepped the charge is within the swing; when the party scatters he runs the lawn after them."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Counted Charge",
+        "moves": [
+          "old-hart-counted-charge"
+        ]
+      },
+      "reward": "old-harts-grey-mantle",
+      "recommended_party": 8,
+      "recommended_level": 45
+    },
+    {
+      "card": "boss",
+      "id": "hollin-the-great-pollard",
+      "title": "Hollin The Great Pollard",
+      "floor": 39,
+      "room": "crown-hall",
+      "creature": {
+        "id": "hollin-the-great-pollard",
+        "name": "Hollin The Great Pollard",
+        "plural": "Hollins",
+        "floor": 39,
+        "zones": [
+          "crown-hall"
+        ],
+        "level": 45,
+        "role": "field-boss",
+        "body": "plant",
+        "bulk": 12000,
+        "attributes": {
+          "might": 20,
+          "agility": 5,
+          "endurance": 20,
+          "perception": 14,
+          "will": 19,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "hollin-the-great-pollard-limbs",
+            "name": "limbs",
+            "type": "slam",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 60
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 7,
+          "pierce": 6,
+          "blunt": 5,
+          "fire": 0
+        },
+        "moves": [
+          "hollin-crown-sweep",
+          "hollin-limb-drop",
+          "hollin-beam-lash",
+          "hollin-hollow-opens",
+          "hollin-hollow-chews",
+          "hollin-ridge-heave",
+          "hollin-root-throw",
+          "hollin-root-whip",
+          "hollin-bare-crown-fall"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 900,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Stands where it grew, through the roof of the top hall, and strikes whatever is in reach of the limbs, the hollow or the roots; it does not leave the hall, and the lodge is its crown."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-vine",
+            "drop": "hollin-s-cut-pole",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 19440,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The oldest oak in the park, a hollow trunk a man could live in, grown up through the roof of the top hall so that its crown is the lodge's beams, lifted off their walls by the limbs. It stood on the knoll when the park was a wood and the lodge was built round it, and it was lopped for the roof timbers once, and not since.",
+        "tell": "A knock on the trunk that is answered from the hollow a breath late is the tell that the hollow is about to open. Its crown is not bare, whatever the town below believes of the winter's lopping: a pollard that is lopped puts out the most, and the crown comes in over the raid within the minute. Break the knuckle at the root of the great limb and a pole of its old cutting comes away whole.",
+        "verbs": [
+          "swept",
+          "dropped a limb on",
+          "swallowed"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Crown",
+          "moves": [
+            "hollin-limb-drop",
+            "hollin-beam-lash",
+            "hollin-crown-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Strikes with the limbs through the beams, a sweep across the whole raid and the drop of a limb on one fighter, the poles at the limbs' tips whipping between the two."
+        },
+        {
+          "below": 650,
+          "pattern": "The Hollow",
+          "moves": [
+            "hollin-hollow-opens",
+            "hollin-hollow-chews"
+          ],
+          "adds": {
+            "monster": "tawny-owl",
+            "count": 1,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Turns the hollow, at the height of a chest, toward the raid and opens it, taking one fighter at a time and holding him, while the owl that roosts in it wakes and comes out over the hall."
+        },
+        {
+          "below": 300,
+          "pattern": "The Roots",
+          "moves": [
+            "hollin-root-throw",
+            "hollin-root-whip",
+            "hollin-ridge-heave"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The floor of the hall heaves into ridges about the foot of the trunk and throws the raid from its feet, and roots break up through the boards beneath whoever is left standing."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Winter Cut",
+        "moves": [
+          "hollin-bare-crown-fall"
+        ]
+      },
+      "reward": "hollins-cut-staff",
+      "recommended_party": 20,
+      "recommended_level": 45
+    },
+    {
+      "card": "armor",
+      "id": "old-harts-grey-mantle",
+      "name": "Old Hart's Grey Mantle",
+      "floor": 39,
+      "rarity": "rare",
+      "slot": "cloak",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 10,
+        "fire": 1
+      },
+      "coverage": 840,
+      "encumbrance": 7,
+      "durability": 440,
+      "buy_price": null,
+      "sell_price": 61700,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "old-hart"
+        }
+      ],
+      "flavor": "The grey hide of the old hart's back and shoulders, cured in oak bark until it hangs stiff as a board and cut whole into a mantle that sheds the rain and turns a tusk; the winters of the white muzzle are in the hair, and it is warm to put on."
+    }
+  ]
+}

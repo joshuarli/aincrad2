@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Wash Worm. As thick as a man's leg, ringed and the dull red of the pans, it lies with a hand's breadth of head out of the mud and its mouth plates open. It feels a footfall through the water.
+
+world {
+    monster "Wash Worm" {
+        level 61
+        col-min 138800
+        col-max 140900
+        drop "Wash Worm Ring" chance=600 quantity=1
+        drop "Worm Mouth Plate" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "wash-worm-ripple-at-the-pan-edge"
+    cue "wash-worm-mouth-plates-opening-at-the-edge"
+
+    // The head comes up out of the red mud at the very edge of the pan, the plates close on the nearest ankle, and the strike is over before the foot has come clear.
+    ability "wash-worm-edge-take" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=140
+            }
+        }
+        telegraph at=0 cue="wash-worm-ripple-at-the-pan-edge" specificity=2
+        telegraph at=12 cue="wash-worm-mouth-plates-opening-at-the-edge" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The ringed body heaves a length of itself up out of the pan and pulls the leg it has taken down into the wet mud, so that the next step comes slowly.
+    ability "wash-worm-mud-drag" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=72
+            }
+        }
+        telegraph at=0 cue="wash-worm-ripple-at-the-pan-edge" specificity=2
+        interrupt by="stagger"
+        cooldown 150
+    }
+
+    equipment "wash-worm-maw" slot="jaws" natural=#true {
+        weapon family="worm-maw" power=5 channel="pierce" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "wash-worm-edge-take"
+        grants "wash-worm-mud-drag"
+    }
+
+    equipment "wash-worm-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // It never leaves its pan and does not come out to a party that keeps three steps from the edge. At the edge it takes an ankle and the take hamstrings, and the strike is over before the foot is out. Break the head and the mouth is gone.
+    species "wash-worm" body="grub" doctrine="warden" bulk=1000 tags="burrower grub ambusher" mirrors-monster="Wash Worm" {
+        attribute "might" 15
+        attribute "agility" 8
+        attribute "endurance" 14
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "wash-worm-maw"
+        natural "wash-worm-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "wash-worm-ripple-at-the-pan-edge" "a ripple running to the edge of the pan"
+    term "cue" "wash-worm-mouth-plates-opening-at-the-edge" "the mouth plates opening out of the mud at the edge"
+    term "ability" "wash-worm-edge-take" "edge take"
+    term "ability" "wash-worm-mud-drag" "mud drag"
+    term "equipment" "wash-worm-maw" "mouth plates"
+    term "species" "wash-worm" "wash worm" plural="wash worms"
+}

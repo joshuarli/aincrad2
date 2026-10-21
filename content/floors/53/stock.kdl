@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 53 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "iceharvest-apothecary" {
+    stock "Honeydew Dressing" price=30600
+    stock "Velvet Broth" price=36400
+    stock "Berry Syrup Antidote" price=41900
+    stock "Rim Wind Tonic" price=33500
+    stock "Damp Cake Smoke Pot" price=34200
+    stock "Horsehair Trace Net" price=37800
+}
+
+shelf "iceharvest-armorer" {
+    stock "Quilted Felt Sleeves" price=330000
+    stock "Hobnailed Felt Boots" price=351000
+}
+
+shelf "iceharvest-smith" {
+    stock "Cutters' Ice-Axe" price=84300
+    stock "Float Pole" price=86700
+    stock "Ice-Shaving Hand-Adze" price=89100
+    stock "Antler Club" price=91500
+    stock "Beech-Staved Hunting Bow" price=93900
+    stock "Cradle Pole" price=96300
+    stock "Block Tongs" price=98700
+}
+

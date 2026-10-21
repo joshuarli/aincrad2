@@ -1,0 +1,179 @@
+// Imported from content cards.
+// The Straw Bear, the field boss of floor 96, whose fall opens the way into its labyrinth. The bear slept among the ice-house straw until its coat was thick with stalks. It bars the Yard Door, then goes down to the pond and comes back in a coat of ice.
+
+world {
+    pattern "From the Straw" {
+    }
+
+    pattern "From the Pond" {
+    }
+
+    pattern "The Winter Sleep" {
+    }
+
+    boss "The Straw Bear" {
+        location "The Ice Yard"
+        sentinel "Mail Hound"
+        reward "Straw Bear's Ice Plate"
+        recommended-power 11880
+        xp 256770600
+        col 3060480
+        raid-min-level 98
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="From the Straw" hp=2835
+        phase 2 below-hp=450 pattern="From the Pond" hp=2320
+    }
+}
+
+battle {
+    cue "straw-bear-skirted-straw-falling"
+    cue "straw-bear-claw-through-straw"
+    cue "straw-bear-ice-coat-rising"
+    cue "straw-bear-paw-raised"
+    cue "straw-bear-foreleg-turning"
+
+    // The bear shakes loose straw into a thick cloud that blinds the fighters beside the heap.
+    ability "straw-bear-straw-cloud" tags="melee area blunt natural from-the-straw the-winter-sleep" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1100 channel="blunt"
+        telegraph at=0 cue="straw-bear-skirted-straw-falling" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A claw reaches through the straw cloud at the nearest fighter.
+    ability "straw-bear-rake" tags="melee skill edged natural from-the-straw the-winter-sleep" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 channel="slash"
+        telegraph at=0 cue="straw-bear-claw-through-straw" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The bear comes out of the pond behind a crust of ice and drives its shoulder into the nearest fighter.
+    ability "straw-bear-ice-coat" tags="melee heavy blunt natural from-the-pond" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt"
+        telegraph at=0 cue="straw-bear-ice-coat-rising" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The weight of the ice coat drops with the bear's forepaw and chills the ground around it.
+    ability "straw-bear-heavy-step" tags="melee heavy blunt natural from-the-pond" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt"
+        telegraph at=0 cue="straw-bear-paw-raised" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The ice-bound foreleg sweeps low across the pond's quay.
+    ability "straw-bear-pond-sweep" tags="melee skill blunt natural from-the-pond" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt"
+        telegraph at=0 cue="straw-bear-foreleg-turning" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "straw-bear-claws" slot="jaws" natural=#true {
+        weapon family="mastiff-jaws" power=6 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "straw-bear-straw-cloud"
+        grants "straw-bear-rake"
+        grants "straw-bear-ice-coat"
+        grants "straw-bear-heavy-step"
+        grants "straw-bear-pond-sweep"
+    }
+
+    equipment "straw-bear-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // A thin skein of straw drifts from the heap before the bear stands; after it goes to the pond, the ice coat makes its blows heavy and slow.
+    species "straw-bear" body="straw-bear" doctrine="warden" bulk=3800 tags="beast straw-bear boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 7
+        attribute "endurance" 19
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1096
+        scale "blood" 822
+        scale "shock" 548
+        scale "poise" 548
+        natural "straw-bear-claws"
+        natural "straw-bear-hide"
+        ability "advance"
+    }
+
+    // Shakes loose straw into a cloud and claws from its cover.
+    doctrine "straw-bear-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="straw-bear-rake" target="highest(threat)"
+        rule do="straw-bear-straw-cloud" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Returns in a thick coat of ice, heavier and slower; its blows chill.
+    doctrine "straw-bear-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="straw-bear-ice-coat" target="highest(threat)"
+        rule do="straw-bear-heavy-step" target="highest(threat)"
+        rule do="straw-bear-pond-sweep" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Straw Bear" species="straw-bear" sentinel="mail-hound" {
+        phase below=1000 doctrine="straw-bear-phase-1" {
+        }
+        phase below=450 doctrine="straw-bear-phase-2" {
+        }
+        pattern "From the Straw" tag="from-the-straw"
+        pattern "From the Pond" tag="from-the-pond"
+        pattern "The Winter Sleep" tag="the-winter-sleep"
+        drop part="ice-coat" item="Straw Bear's Ice Plate"
+    }
+}
+
+text {
+    term "cue" "straw-bear-skirted-straw-falling" "straw falling from the bear's coat"
+    term "cue" "straw-bear-claw-through-straw" "a claw coming through the straw"
+    term "cue" "straw-bear-ice-coat-rising" "the bear rising under a thick coat of ice"
+    term "cue" "straw-bear-paw-raised" "a forepaw lifted above the rimed paving"
+    term "cue" "straw-bear-foreleg-turning" "the ice-coated foreleg turning across the quay"
+    term "ability" "straw-bear-straw-cloud" "straw cloud"
+    term "ability" "straw-bear-rake" "rake from the straw"
+    term "ability" "straw-bear-ice-coat" "coat of ice"
+    term "ability" "straw-bear-heavy-step" "heavy step"
+    term "ability" "straw-bear-pond-sweep" "pond sweep"
+    term "equipment" "straw-bear-claws" "claws"
+    term "species" "straw-bear" "the straw bear" plural="straw bears"
+}

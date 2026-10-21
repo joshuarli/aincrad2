@@ -1,0 +1,86 @@
+// Imported from content cards.
+// Valley Skua. A brown skua the size of a goose, white-flashed in the wing and hook-billed, the only bird that comes up the valley. It sits on a stone downwind of the party and watches their breath.
+
+world {
+    monster "Valley Skua" {
+        level 94
+        col-min 817282
+        col-max 902007
+    }
+}
+
+battle {
+    cue "valley-skua-head-turned-from-stone"
+    cue "valley-skua-wing-low-over-gravel"
+
+    // The skua flies low from its stone and hooks at the back of the neck and shoulders of the fighter who has fallen behind.
+    ability "valley-skua-hook-from-behind" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "winded" ticks=40
+            }
+        }
+        telegraph at=0 cue="valley-skua-head-turned-from-stone" specificity=2
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    // The skua's wing sweeps low across the stones as it passes the fighter it has chosen.
+    ability "valley-skua-wing-check" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=34
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=35
+            }
+        }
+        telegraph at=0 cue="valley-skua-wing-low-over-gravel" specificity=2
+        interrupt by="stagger"
+        cooldown 290
+    }
+
+    equipment "valley-skua-wings" slot="jaws" natural=#true {
+        weapon family="skua-wings" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "valley-skua-hook-from-behind"
+        grants "valley-skua-wing-check"
+    }
+
+    equipment "valley-skua-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // A skua on a stone with its head turned toward a fighter is waiting for that fighter to tire. It strikes the back of the neck and shoulders from behind, then returns to the same stone; a rested party is left alone.
+    species "valley-skua" body="bird" doctrine="carrion" bulk=120 tags="bird skirmisher" mirrors-monster="Valley Skua" {
+        attribute "might" 10
+        attribute "agility" 16
+        attribute "endurance" 10
+        attribute "perception" 18
+        attribute "experience" 19
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "valley-skua-wings"
+        natural "valley-skua-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "valley-skua-head-turned-from-stone" "the skua's head turned toward the panting fighter"
+    term "cue" "valley-skua-wing-low-over-gravel" "a low wing skimming the gravel"
+    term "ability" "valley-skua-hook-from-behind" "hook from behind"
+    term "ability" "valley-skua-wing-check" "wing check"
+    term "equipment" "valley-skua-wings" "hooked bill and wings"
+    term "species" "valley-skua" "valley skua" plural="valley skuas"
+}

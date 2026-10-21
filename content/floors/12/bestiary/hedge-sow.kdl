@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Hedge Sow. A sow of the pomace pens gone wild, grey-bristled and as long as a hurdle, who lies up in the bank over a lane with her litter in the roots beneath her and comes out only when something walks below. A lane has no side to step to and no run to charge from, so she does not charge: she falls on the lane.
+
+world {
+    monster "Hedge Sow" {
+        level 12
+        col-min 19600
+        col-max 20800
+        drop "Sow Hide" chance=600 quantity=1
+        drop "Sow Tusk" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "hedge-sow-bank-stirring"
+    cue "hedge-sow-forefeet-gathering"
+    cue "hedge-sow-head-dropping"
+    cue "hedge-sow-young-streaming"
+
+    // She comes out of the bank over the lane across the whole width of it in one burst, shoulder and tusks, at whoever is nearest, and goes through him into the hedge on the other side.
+    ability "hedge-sow-bank-burst" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=30
+            }
+        }
+        telegraph at=0 cue="hedge-sow-bank-stirring" specificity=1
+        telegraph at=12 cue="hedge-sow-forefeet-gathering" specificity=2
+        telegraph at=20 cue="hedge-sow-head-dropping" specificity=3
+        cooldown 300
+    }
+
+    // The three young come out at her heels and run between the feet of the line, low and squealing, and a fighter who is stood on or struck at the shin finds the next one at the other leg.
+    ability "hedge-sow-litter-run" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=64
+            }
+        }
+        telegraph at=0 cue="hedge-sow-young-streaming" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "hedge-sow-tusks" slot="jaws" natural=#true {
+        weapon family="boar-tusk" power=5 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "hedge-sow-bank-burst"
+        grants "hedge-sow-litter-run"
+    }
+
+    equipment "hedge-sow-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // She does not run at you: when the bank over the lane stirs she crosses the lane in one burst at the nearest fighter, so keep off her side of it. The young come after her at the heels of the line and put the next fighter on the ground, and a broken head takes the burst from her.
+    species "hedge-sow" body="tusker" doctrine="lurk" bulk=1000 tags="beast tusker ambusher" mirrors-monster="Hedge Sow" {
+        attribute "might" 13
+        attribute "agility" 9
+        attribute "endurance" 12
+        attribute "perception" 9
+        attribute "experience" 12
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hedge-sow-tusks"
+        natural "hedge-sow-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hedge-sow-bank-stirring" "the hedge-foot over the lane stirring, a grey back showing in the roots"
+    term "cue" "hedge-sow-forefeet-gathering" "her forefeet gathering under her at the lip of the bank"
+    term "cue" "hedge-sow-head-dropping" "her head dropping to the tusks"
+    term "cue" "hedge-sow-young-streaming" "the young streaming out of the roots at the heels of the line"
+    term "ability" "hedge-sow-bank-burst" "bank burst"
+    term "ability" "hedge-sow-litter-run" "litter run"
+    term "equipment" "hedge-sow-tusks" "tusks"
+    term "species" "hedge-sow" "hedge sow" plural="hedge sows"
+}

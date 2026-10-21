@@ -1,0 +1,208 @@
+// Imported from content cards.
+// Ochre Chief, the field boss of floor 52, whose fall opens the way into its labyrinth. The headman of the gorge lizard-men, who holds the ford of the Red with a long spear and a coat of the Row's fired purple laid on as thick as plaster, a layer a year. A cut through it shows the years like the rings of a tree.
+
+world {
+    pattern "Cold Blood" {
+    }
+
+    pattern "Noon Rock" {
+    }
+
+    pattern "The Basking Chief" {
+    }
+
+    boss "Ochre Chief" {
+        location "The Ford"
+        sentinel "Ochre Smearer"
+        reward "Fired-Purple Coat"
+        recommended-power 9760
+        xp 1267750
+        col 357640
+        raid-min-level 60
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Cold Blood" hp=1732
+        phase 2 below-hp=450 pattern="Noon Rock" hp=1417
+    }
+}
+
+battle {
+    cue "ochre-chief-spear-laid-level-along-the-ford"
+    cue "ochre-chief-spear-butt-braced-on-the-stream-bed"
+    cue "ochre-chief-lowering-flat-on-the-ford-slabs"
+    cue "ochre-chief-spear-hand-drawn-to-the-hip"
+    cue "ochre-chief-coat-steaming-on-the-noon-rock"
+    cue "ochre-chief-spear-shortened-to-the-cutting-hold"
+    cue "ochre-chief-chest-rising-slow-in-the-sun"
+
+    // The spear comes down the line of the ford at the full length of his arm, the butt braced in the stream bed, and it takes the first fighter on the stepping-stones off his feet.
+    ability "ochre-chief-ford-thrust" tags="melee heavy pointed natural cold-blood" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=72
+            }
+        }
+        telegraph at=0 cue="ochre-chief-spear-laid-level-along-the-ford" specificity=2
+        telegraph at=16 cue="ochre-chief-spear-butt-braced-on-the-stream-bed" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // He drops flat onto the ford slabs with the spear drawn in to his hip, and the jab comes up out of the crouch at the speed of a man who has been waiting.
+    ability "ochre-chief-crouch-and-jab" tags="melee skill pointed natural cold-blood" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=1 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="ochre-chief-lowering-flat-on-the-ford-slabs" specificity=2
+        telegraph at=6 cue="ochre-chief-spear-hand-drawn-to-the-hip" specificity=3
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // The spear is held short for a cutting thrust from the warm rock, quick and low, and the coat of fired purple cracks along his flank as the arm goes out.
+    ability "ochre-chief-rock-thrust" tags="melee heavy pointed natural noon-rock" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=32
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=1 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=140
+                effect "apply-status" "armor-cracked" ticks=96
+            }
+        }
+        telegraph at=0 cue="ochre-chief-coat-steaming-on-the-noon-rock" specificity=2
+        telegraph at=8 cue="ochre-chief-spear-shortened-to-the-cutting-hold" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // A short cut with the head of the spear from the noon rock, the coat warm and loose on the shoulder and the arm quick.
+    ability "ochre-chief-noon-cut" tags="melee skill edged natural noon-rock" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=16
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=96
+            }
+        }
+        telegraph at=0 cue="ochre-chief-coat-steaming-on-the-noon-rock" specificity=2
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    // He lies out on the slabs of the ford in the sun, the spear beside him, and does not move for a long breath.
+    ability "ochre-chief-basking-lie" tags="melee skill pointed natural the-basking-chief" {
+        intent "damage" "single"
+        phases startup=36 resolve=2 recovery=30
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="pierce"
+        telegraph at=0 cue="ochre-chief-lowering-flat-on-the-ford-slabs" specificity=2
+        telegraph at=6 cue="ochre-chief-chest-rising-slow-in-the-sun" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "ochre-chief-spear" slot="jaws" natural=#true {
+        weapon family="bone-spear" power=7 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "ochre-chief-ford-thrust"
+        grants "ochre-chief-crouch-and-jab"
+        grants "ochre-chief-rock-thrust"
+        grants "ochre-chief-noon-cut"
+        grants "ochre-chief-basking-lie"
+    }
+
+    equipment "ochre-chief-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 4
+            protection "fire" 3
+        }
+    }
+
+    // In the water he is slow and heavy, and the long thrust takes the first fighter on the stepping-stones; he lies flat onto the slabs to crouch, and the jab out of that crouch is quick, so a rush on the ford is met by a spear at full speed. When he is hurt he steps back to the noon rock and is quick and low. Break the spear arm and the spearhead comes away whole.
+    species "ochre-chief" body="humanoid" doctrine="bold" bulk=1800 tags="humanoid boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 12
+        attribute "endurance" 17
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "ochre-chief-spear"
+        natural "ochre-chief-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+
+    // Stands in the stream with the water at his shins, slow and heavy, and brings the spear down the line of the ford in a long thrust at the first fighter on the stepping-stones; he lies flat onto the slabs between thrusts.
+    doctrine "ochre-chief-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="ochre-chief-ford-thrust" target="highest(threat)"
+        rule do="ochre-chief-crouch-and-jab" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Steps back onto the noon rock on the far bank, where the sun has been all day, and fights quick and low with the spear shortened to a cutting hold, the coat of purple warm and cracking where he is struck. A smearer of his people comes down off the gallery ledge with a bag of fresh paste to daub his flank.
+    doctrine "ochre-chief-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="ochre-chief-rock-thrust" target="highest(threat)"
+        rule do="ochre-chief-noon-cut" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Ochre Chief" species="ochre-chief" sentinel="ochre-smearer" {
+        phase below=1000 doctrine="ochre-chief-phase-1" {
+        }
+        phase below=450 doctrine="ochre-chief-phase-2" {
+            reinforcement species="ochre-smearer" count=1
+        }
+        pattern "Cold Blood" tag="cold-blood"
+        pattern "Noon Rock" tag="noon-rock"
+        pattern "The Basking Chief" tag="the-basking-chief"
+        drop part="right-arm" item="Ochre Chief's Spearhead"
+    }
+}
+
+text {
+    term "cue" "ochre-chief-spear-laid-level-along-the-ford" "the long spear laid level along the line of the ford"
+    term "cue" "ochre-chief-spear-butt-braced-on-the-stream-bed" "the butt of the spear braced against the stream bed"
+    term "cue" "ochre-chief-lowering-flat-on-the-ford-slabs" "the whole body lowering flat onto the slabs of the ford"
+    term "cue" "ochre-chief-spear-hand-drawn-to-the-hip" "the spear hand drawn back to the hip"
+    term "cue" "ochre-chief-coat-steaming-on-the-noon-rock" "the purple coat steaming on the noon rock"
+    term "cue" "ochre-chief-spear-shortened-to-the-cutting-hold" "the spear shortened to the cutting hold"
+    term "cue" "ochre-chief-chest-rising-slow-in-the-sun" "the chest rising slow in the sun"
+    term "ability" "ochre-chief-ford-thrust" "ford thrust"
+    term "ability" "ochre-chief-crouch-and-jab" "crouch and jab"
+    term "ability" "ochre-chief-rock-thrust" "rock thrust"
+    term "ability" "ochre-chief-noon-cut" "noon cut"
+    term "ability" "ochre-chief-basking-lie" "basking lie"
+    term "equipment" "ochre-chief-spear" "long spear"
+    term "species" "ochre-chief" "ochre chief" plural="ochre chiefs"
+}

@@ -1,0 +1,327 @@
+pack "world"
+
+moment "Hay-frost on the meadows" {
+    title "Hay-frost on the meadows"
+    describe "Thin white flakes come over the rim, curled and dry, a few at a time on the wind and then in drifts, thickest on the morning after the stillest night. They lie on the hay meadows like a frost that does not melt, and Turnback does not sweep them."
+    location "Turnback"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 10
+    days 0 65535
+    notice 450
+    keepsake "Hay-frost flake"
+}
+
+moment "Eagles level with the eye" {
+    title "Eagles level with the eye"
+    describe "At evening, when the sun comes level along the ridge, the eagles leave their dead larches at the top of the belt and ride the updraught of the castle's flank a wing's length off the rim, turning with their heads down. The people sitting on the trunk of the Last Larch keep still, and the birds come level with their eyes."
+    location "The Last Larch"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 20
+    days 14 65535
+    notice 450
+}
+
+moment "The whole slope sings" {
+    title "The whole slope sings"
+    describe "When the winter snow lies a morning on the scree and the first sun reaches it, the melt goes down under the plates all at once, and every stone of the slope has a voice in it: the thin running becomes a ringing from the springs to the foot of the Face, and the note rises and falls as the channels narrow and widen."
+    location "Cairnfoot"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 13
+    days 28 65535
+    notice 450
+    weather "snow"
+}
+
+moment "A flower on the marmot's rock" {
+    title "A flower on the marmot's rock"
+    describe "On the flat top of a boulder that an old marmot has held for years, in the pinch of dung and grit that gathers there, a small cushion of grey leaves has opened one green-white flower the size of a lentil. There is none on the boulders the marmots have left, and the herdsmen who sling carry a leaf of it dried in a pouch and will not say what for."
+    location "The Combe"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 16
+    days 49 65535
+    notice 450
+    keepsake "Grey cushion flower"
+}
+
+moment "The trickle changes its note" {
+    title "The trickle changes its note"
+    describe "On the scree there is no water to be seen, and under every stretch of the slope there is a thin continuous running in the dark. The note changes from one stretch to the next as a channel narrows or widens, and a stranger who stands still on the plates can hear where one has been blocked."
+    location "The Old Slide"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 19
+    days 7 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The Lawns go quiet" {
+    title "The Lawns go quiet"
+    describe "The marmots on the Lawns stop whistling one at a time up the slope, boulder after boulder, until the whole bowl is quiet and the only sound is the running under the turf. A pair of herdsmen lift their heads together and look up at the dead larch at the top of the belt."
+    location "The Combe"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 17
+    days 21 65535
+    notice 350
+}
+
+moment "Meadows with no cattle" {
+    title "Meadows with no cattle"
+    describe "Every gate of the hay meadows is shut and the leat turned onto the grass, and Turnback walks home between fields with no cattle in them. The bells that were in every lane are all up the pass, and the street keeps a long ring in it that nobody speaks above."
+    location "Turnback"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 12 18
+    days 35 65535
+    notice 350
+}
+
+moment "Cloud over the treeline" {
+    title "Cloud over the treeline"
+    describe "The cloud comes in over the last stone pines from the roof in one grey wall, and the thin side-light goes out of the Larch Belt at a stroke. Whoever is walking the track hears the water in the stones and nothing else, and the cold that lies above the treeline steps down into the trees by a pace."
+    location "The Larch Belt"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 16
+    days 42 65535
+    notice 350
+    weather "fog"
+}
+
+moment "Marmots whistling the news" {
+    title "Marmots whistling the news"
+    describe "From the first boulder at the foot of the Lawns to the last at the lip of the Combe, the marmots stand upright one after another and whistle, stone to stone, the news that a party has come onto the grass. Each answers from its own rock, and by midday the whole bowl has told itself."
+    location "The Combe"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 14
+    days 0 65535
+    notice 350
+}
+
+moment "Gold over the rim" {
+    title "Gold over the rim"
+    describe "In autumn the larches of the belt turn all at once and let go their needles, and the wind off the Last Larch takes them over the rim in a long gold drift that hangs a moment against the cloud before it falls. The ridge is gold under the sitters' feet and the trunk is thick with it."
+    location "The Last Larch"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 10 16
+    days 56 65535
+    notice 350
+    weather "wind"
+    keepsake "Gold larch needle"
+}
+
+moment "The Left turn as one" {
+    title "The Left turn as one"
+    describe "The brown cows of the Left stand in a line on the Shelf above the cairn with the Bell Cow at their head. She swings her head and the bell rings on its collar of braided goat-hair, and every cow turns to it and climbs together toward the highest turf under the Face."
+    location "The Left Shelf"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 12
+    days 14 65535
+    notice 350
+}
+
+moment "Choughs on the dairy roof" {
+    title "Choughs on the dairy roof"
+    describe "A flock of black birds with red bills drops onto the shingles of the Cheese Hall's byre roof in a body and walks the ridge in a line, picking at the moss and at the crumbs of the morning's curd. At the first clap of a door they go up together and settle on the next roof along."
+    location "Turnback"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 15
+    days 7 65535
+    notice 350
+}
+
+moment "Half a wheel to the fire" {
+    title "Half a wheel to the fire"
+    describe "In the Hook a half wheel of the hall's cheese is set on the hearthstone before the fire, and as its cut face softens and shines a woman with a long knife scrapes the melt onto a slab of bread and passes it down the bench. The kettle on the crane is never let go cold, and the ladle on its chain is wet."
+    location "Turnback"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 22
+    days 21 65535
+    notice 350
+}
+
+moment "Char on the poles" {
+    title "Char on the poles"
+    describe "In the week of the first frost the char come into the shallows of Kettle Tarn and Cairnfoot nets them, and they are hung on poles in the wind in rows, split and flat and silver, until they turn the colour of old brass. The whole hamlet smells of cold smoke and fish."
+    location "Cairnfoot"
+    occasion "fish"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 15
+    days 49 65535
+    notice 350
+}
+
+moment "Rowan and cowberry" {
+    title "Rowan and cowberry"
+    describe "At the treeline the rowan carries its berries in autumn, red in heavy bunches, and under it the cowberry lies in dark red beads in its low leaves. A woman picks the one into her apron and the other into her cap, and eats a cowberry for the sourness of it before the rowan goes into the pot."
+    location "The Larch Belt"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 16
+    days 56 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The slipper and the other" {
+    title "The slipper and the other"
+    describe "In the litter of the larch two brown mushrooms stand a few paces apart, one with a slimy cap and one with a dry one, and a picker turns each over and bruises the pores with a thumbnail before she cuts. The slime of the first is peeled off with the skin of the cap, and the second is left standing."
+    location "The Larch Belt"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 14
+    days 35 65535
+    notice 350
+    weather "rain"
+}
+
+moment "A wheel turned and rubbed" {
+    title "A wheel turned and rubbed"
+    describe "In the windowless dark of the Cheese Hall every wheel on every shelf is turned and rubbed with brine by a hand and a rag, one shelf after another from the floor to the roof, and the household's mark is pressed into the rind with a brand that is cold. The air is cold and salt and as heavy as a cellar's."
+    location "Turnback"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 13
+    days 14 65535
+    notice 350
+    keepsake "Branded rind paring"
+}
+
+moment "Three notes for a herd" {
+    title "Three notes for a herd"
+    describe "The bellsmith hangs a new bell from a beam and strikes it, files its rim and strikes it again, until it gives its note and the two bells already on the beam make a chord with it. A herdsman in cloud knows his own herd by those three notes, and the household's name is not on any of them."
+    location "Turnback"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 16
+    days 28 65535
+    notice 350
+}
+
+moment "A cairn laid at the corner" {
+    title "A cairn laid at the corner"
+    describe "At the corner where the track meets the slide a household lays the top stones of its cairn, each stone brought from its own doorstep, until the cairn stands a man high and no higher, since the slide takes the foot of it as fast as the top is laid. The old ones say it is the same cairn, a cairn being its stones' order and not its stones."
+    location "The Old Slide"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 42 65535
+    notice 350
+}
+
+moment "Hair twisted into rope" {
+    title "Hair twisted into rope"
+    describe "A ropemaker walks backwards down the rope walk behind the forge with a hank of goat-hair at his belt, feeding it into a hook that a boy turns at the other end, and the strands come together behind him into a cord that does not rot in water and tightens when it is wet. A coil goes down three stairs to the weirs."
+    location "Turnback"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 16
+    days 56 65535
+    notice 350
+}
+
+moment "Six stones in the pool" {
+    title "Six stones in the pool"
+    describe "Six river-rounded boulders stand across the Pass Stream in the notch of Whistle Pass, flat on top and a stride and a half apart in a straight line, the first on the near bank hip-high and the last at the ankle, and every top is worn into a shallow dish. Nobody has taken one of them, and only people cross on them."
+    location "Whistle Pass"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 19
+    days 0 65535
+    notice 450
+}
+
+moment "The count at the Narrows" {
+    title "The count at the Narrows"
+    describe "At first light a household's herd goes through the gap between the walls a cow wide, one beast at a time, and at the wall the household calls its count aloud; a boy runs ahead up the pass with the totals. The same counts are called when the herds come down, and the difference is read out in the Hook."
+    location "Turnback"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 9
+    days 35 65535
+    notice 350
+}
+
+moment "Nobody crosses after dark" {
+    title "Nobody crosses after dark"
+    describe "As the day's warmth leaves the plates they tick and slip a little all over the slope, and the people of Cairnfoot lock their doors against nothing in particular and listen at the sills for a patch of the melt that has gone quiet. Between dusk and dawn nobody crosses the Old Slide."
+    location "Cairnfoot"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 18 22
+    days 28 65535
+    notice 350
+}
+
+moment "The lamp in the window" {
+    title "The lamp in the window"
+    describe "Every night a lamp is set in the window of the Fire Hut for anyone coming down in cloud, and the keeper trims it and fills it from a pot of fat the pass takes from Cairnfoot and does not ask about. In cloud its yellow light is seen from the sixth stone."
+    location "Whistle Pass"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 18 23
+    days 7 65535
+    notice 350
+}
+
+item "Hay-frost flake" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Grey cushion flower" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Gold larch needle" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Branded rind paring" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}

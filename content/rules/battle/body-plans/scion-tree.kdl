@@ -1,0 +1,50 @@
+pack "battle"
+
+// Imported from content cards.
+
+// One stock carries the tarred raffia and iron collar from which nine named grafted limbs spring.
+body-plan "scion-tree" engage=4 {
+    part "stock" weight=40 integrity=180 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "collar" parent="stock" weight=10 integrity=100 tags="torso" vital-share=0 {
+    }
+    part "mist-limb" parent="collar" weight=6 integrity=80 tags="limb" severable=#true vital-share=0 {
+        capacity "mobility" 111
+        capacity "balance" 111
+    }
+    part "fern-limb" parent="collar" weight=6 integrity=80 tags="limb" severable=#true vital-share=0 {
+        capacity "mobility" 111
+        capacity "balance" 111
+    }
+    part "cedar-limb" parent="collar" weight=6 integrity=80 tags="limb" severable=#true vital-share=0 {
+        capacity "mobility" 111
+        capacity "balance" 111
+    }
+    part "thicket-limb" parent="collar" weight=6 integrity=80 tags="limb" severable=#true vital-share=0 {
+        capacity "mobility" 111
+        capacity "balance" 111
+    }
+    part "cypress-limb" parent="collar" weight=6 integrity=80 tags="limb" severable=#true vital-share=0 {
+        capacity "mobility" 111
+        capacity "balance" 111
+    }
+    part "pollard-limb" parent="collar" weight=6 integrity=80 tags="limb" severable=#true vital-share=0 {
+        capacity "mobility" 111
+        capacity "balance" 111
+    }
+    part "lopped-limb" parent="collar" weight=6 integrity=80 tags="limb" severable=#true vital-share=0 {
+        capacity "mobility" 111
+        capacity "balance" 111
+    }
+    part "fig-limb" parent="collar" weight=6 integrity=80 tags="limb" severable=#true vital-share=0 {
+        capacity "mobility" 111
+        capacity "balance" 111
+    }
+    part "bristle-limb" parent="collar" weight=6 integrity=80 tags="limb" severable=#true vital-share=0 {
+        capacity "mobility" 111
+        capacity "balance" 111
+    }
+}

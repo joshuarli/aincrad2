@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Pitcher Wash Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 90300
+        sell-price 22575
+    }
+
+    remedy "Pitcher Wash Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Rosette Heart Posset" {
+        rarity "common"
+        kind "consumable"
+        buy-price 103700
+        sell-price 25925
+    }
+
+    remedy "Rosette Heart Posset" {
+        kind "slow-draught"
+        heals 5500
+    }
+
+    item "Heath Leaf Decoction" {
+        rarity "common"
+        kind "consumable"
+        buy-price 152900
+        sell-price 38225
+    }
+
+    remedy "Heath Leaf Decoction" {
+        kind "antidote"
+    }
+
+    item "Honeyed Heath Cordial" {
+        rarity "common"
+        kind "consumable"
+        buy-price 129200
+        sell-price 32300
+    }
+
+    remedy "Honeyed Heath Cordial" {
+        kind "tonic"
+    }
+
+    item "Peat-Smoke Jar" {
+        rarity "common"
+        kind "consumable"
+        buy-price 97900
+        sell-price 24475
+    }
+
+    remedy "Peat-Smoke Jar" {
+        kind "smoke-pot"
+    }
+
+    item "Black-Cord Throw Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 106600
+        sell-price 26650
+    }
+
+    remedy "Black-Cord Throw Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "pitcher-wash-dressing" ability="bind-wound" mirrors-item="Pitcher Wash Dressing"
+    item "rosette-heart-posset" ability="drink-slow-draught" mirrors-item="Rosette Heart Posset"
+    item "heath-leaf-decoction" ability="drink-antidote" mirrors-item="Heath Leaf Decoction"
+    item "honeyed-heath-cordial" ability="drink-tonic" mirrors-item="Honeyed Heath Cordial"
+    item "peat-smoke-jar" ability="throw-smoke" mirrors-item="Peat-Smoke Jar"
+    item "black-cord-throw-net" ability="throw-net" mirrors-item="Black-Cord Throw Net"
+}

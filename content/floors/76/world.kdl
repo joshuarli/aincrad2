@@ -1,0 +1,137 @@
+pack "world"
+
+// Imported from content cards.
+
+// The first eight forks of the way across, passages wide enough for four to walk abreast between blocks of dark rock the size of barns, floored with packed white sand that keeps a print only a little while. Chive and slot-beetles live in the damp of the north walls and cavies in the sedge, a cairn waist-high stands at the mouth of the first slot, and every slot looks the same from both ends.
+location "The Gate Slots" {
+    kind "field"
+    safe #false
+    level-min 88
+    level-max 89
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Gate Slots"
+}
+
+// High benches of bare rock between the blocks, red-brown where dry and black where algae have taken the wet, with a pool in every hollow and heath in the cracks: the one open ground the table has, where the cloud lifts a head higher and a person sees thirty paces. A ledge of Roll Frogs hangs over the far side of the first pool, and a waist-high cairn stands at the upwind end of the bench where the guides sleep one rest.
+location "The Dry Shelves" {
+    kind "field"
+    safe #false
+    level-min 88
+    level-max 89
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Dry Shelves"
+}
+
+// Pool after pool in the hollows of the benches, from a pace across to forty, black and exact as a mirror, with a ledge over each and the sedge bog of the necks between them. The way across is a line of stepping stones set where no pool lies within three paces of it, and the peeping of the frogs on the ledges is the only sound.
+location "The Black Pools" {
+    kind "field"
+    safe #false
+    level-min 88
+    level-max 89
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Black Pools"
+}
+
+// The last seven forks, the narrowest slots on the floor, tall and dark, with the cloud lying on the walls like wool and a crack in the floor of nearly every one. The path ends at a waist-high guide's cairn eighty paces short of the Needle's foot, where a second heap, a good deal larger, stands against the rock beside the door of the stair.
+location "The Needle Slots" {
+    kind "field"
+    safe #false
+    level-min 88
+    level-max 89
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Needle Slots"
+}
+
+// The round chamber at the head of the Cloud Stair, open to the sky at its top, where the cloud pours in over the rim and a black pool fills the floor, with the dripping wall rising round it to a ceiling lost in the grey. A bell of silk hangs under the surface like a lamp, and the stair beyond climbs from the far side of the pool to the roof stone.
+location "The Round" {
+    kind "boss"
+    safe #false
+    level-min 89
+    level-max 89
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-76-route-0" {
+    from "The Gate Slots"
+    to "Kamarai"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-76-route-1" {
+    from "The Dry Shelves"
+    to "The Gate Slots"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-76-route-2" {
+    from "The Black Pools"
+    to "The Dry Shelves"
+    minutes 55
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-76-route-3" {
+    from "The Black Pools"
+    to "The Needle Slots"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-76-labyrinth-door" {
+    from "The Needle Slots"
+    to "Weeping Flight"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Gate Slots" {
+    group "Maze Spider" count=1 weight=40
+    group "Cairn Thing" count=1 weight=30
+    group "Lure Pitcher" count=1 weight=30
+}
+
+encounter-table "The Dry Shelves" {
+    group "Maze Spider" count=1 weight=25
+    group "Water Spider" count=1 weight=25
+    group "Roll Frog" count=1 weight=20
+    group "Roll Frog" count=2 weight=10
+    group "Tarn Skin" count=1 weight=20
+}
+
+encounter-table "The Black Pools" {
+    group "Water Spider" count=1 weight=30
+    group "Roll Frog" count=1 weight=16
+    group "Roll Frog" count=2 weight=8
+    group "Tarn Skin" count=1 weight=25
+    group "Cairn Thing" count=1 weight=20
+}
+
+encounter-table "The Needle Slots" {
+    group "Corkscrew Weed" count=1 weight=30
+    group "Lure Pitcher" count=1 weight=25
+    group "Maze Spider" count=1 weight=25
+    group "Cairn Thing" count=1 weight=20
+}
+

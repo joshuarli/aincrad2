@@ -1,0 +1,80 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 86 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Slab-End Back Room" {
+    location "Drywood"
+    rung "let-room"
+    rent-weekly 430000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room at the back of a frame house at the west end of the Slab, on four posts set in sockets in the stone, with a bed-shelf, a window the width of a hand and a floor that is the pavement itself, scrubbed bare."
+    drawback "The Cutters' Yard is on the other side of the wall, and the saws start at first light."
+}
+
+dwelling "Clamp-Side Loft" {
+    location "Drywood"
+    rung "let-room"
+    rent-weekly 470000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A loft over a Burners' store in the second row, under plates of bark, where the charcoal sacks are stacked below on the stone and the smell of the Clamps comes in with the wind from beyond the Slab."
+    drawback "The stacks are shifted every night at the same hour, and the sacks go past the foot of the bed."
+}
+
+dwelling "Tappers' Line Room" {
+    location "Drywood"
+    rung "let-room"
+    rent-weekly 620000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room at the Tappers' end of the Slab with its window turned to the west edge of the Silver Ground, where the posts of the Line stand in rows with a nest hung under each."
+    drawback "The Tappers go out with the nests before light, and the whole row rattles with the cups."
+}
+
+dwelling "Stair Hut Bunk Room" {
+    location "Drywood"
+    rung "let-room"
+    rent-weekly 780000
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A long room beside the Stair Hut with a bench along each wall, where the light of the seal-oil lamp kept burning in the hut next door comes through the chinks of the wall, so that the room is never quite dark."
+    drawback "Whoever comes up the stair, at whatever hour, passes the door on the way out of the hut."
+}
+
+dwelling "Carriers' Row House" {
+    location "Drywood"
+    rung "lease"
+    rent-weekly 2880000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "A long frame house at the end of the first row, on posts set in the stone, with a kitchen under a bark hood, a cellar cut down into the Slab for the winter's stock and a bench the length of the inland wall, built for a household of Carriers and the loads they leave overnight."
+    drawback "The cellar floor is the Slab's own rock and is always cold, and the whole house hears the stair take a Carrier's step."
+}
+
+dwelling "Nest-Store House" {
+    location "Drywood"
+    rung "lease"
+    rent-weekly 3720000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "shopfront"
+    furnish-slots 6
+    describe "A frame house with its front to the first row, where the Tappers' nests are counted in and sold as they come, a kitchen under a bark hood, a larder cut into the edge of the Slab and a counter in the front window."
+    drawback "Nests are stacked to the ridge-beam in the season, and the house smells of resin from the first stack to the last."
+}
+

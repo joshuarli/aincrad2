@@ -1,0 +1,28 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 64 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "lodge-apothecary" {
+    stock "Limed Bast Dressing" price=50310
+    stock "Hip Syrup Draught" price=57720
+    stock "Lime-Flower Antidote" price=85140
+    stock "Hyssop Tonic" price=71920
+    stock "Box Faggot Smoke Jar" price=54500
+    stock "Pleach Twine Net" price=59340
+}
+
+shelf "lodge-armorer" {
+    stock "Brocade-Faced Gauntlets" price=527300
+    stock "Limed Hare-Skin Gaiters" price=567000
+}
+
+shelf "lodge-smith" {
+    stock "Lodge Billhook" price=145100
+    stock "Long Hedge-Shears" price=149100
+    stock "Steel Pruning Knife" price=153800
+    stock "Hooked Lopping Pole" price=159100
+    stock "Rim-Hedge Yew Bow" price=163500
+    stock "Under-Gardener's Sword" price=169300
+}
+

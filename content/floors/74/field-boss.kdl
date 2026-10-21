@@ -1,0 +1,204 @@
+// Imported from content cards.
+// The Old Mast Bear, the field boss of floor 74, whose fall opens the way into its labyrinth. The oldest bear of the upland, grey to the shoulder and as long as a cart, who has fed under the Old Beech every autumn since the lords stopped driving her off. The bark of the tree is rubbed bare in a ring at the height of her back and the earth at its foot is trodden bare where she stands.
+
+world {
+    pattern "At the Tree" {
+    }
+
+    pattern "Off the Tree" {
+    }
+
+    pattern "The Long Memory" {
+    }
+
+    boss "The Old Mast Bear" {
+        location "The Mast Grove"
+        sentinel "Hearth Boar"
+        reward "Mast-Greased Bearhide Mantle"
+        recommended-power 13920
+        xp 47992250
+        col 1046210
+        raid-min-level 86
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="At the Tree" hp=2406
+        phase 2 below-hp=450 pattern="Off the Tree" hp=1968
+    }
+}
+
+battle {
+    cue "mast-bear-ring-of-rubbed-bark"
+    cue "mast-bear-rising-against-the-trunk"
+    cue "mast-bear-forepaws-over-the-beech"
+    cue "mast-bear-mast-crunching"
+    cue "mast-bear-hindquarters-dropping-to-a-run"
+    cue "mast-bear-all-fours-gathering"
+    cue "mast-bear-head-turning-for-the-beech"
+
+    // She stands to her height against the Old Beech and brings both forepaws down together on the front of the raid.
+    ability "the-old-mast-bear-tree-strike" tags="melee heavy edged natural at-the-tree" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 accuracy=1 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=112
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="mast-bear-ring-of-rubbed-bark" specificity=1
+        telegraph at=18 cue="mast-bear-rising-against-the-trunk" specificity=2
+        telegraph at=30 cue="mast-bear-forepaws-over-the-beech" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // She drops her head to the heap of mast at the foot of the tree and eats it by the mouthful, and the blood stops running.
+    ability "the-old-mast-bear-mast-meal" tags="melee utility edged natural at-the-tree" {
+        intent "defense"
+        phases startup=20 resolve=1 recovery=30
+        cost stamina=6
+        effect "heal" share=100 who="actor"
+        telegraph at=0 cue="mast-bear-mast-crunching" specificity=2
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // Off the tree she comes down the raid's line on all fours, and the shoulder takes whoever is in front.
+    ability "the-old-mast-bear-run-down" tags="melee heavy blunt natural off-the-tree" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="mast-bear-hindquarters-dropping-to-a-run" specificity=1
+        telegraph at=14 cue="mast-bear-all-fours-gathering" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A forepaw rakes sideways across the nearest fighter as she goes by, claws out.
+    ability "the-old-mast-bear-claw-rake" tags="melee skill edged natural off-the-tree" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=72
+            }
+        }
+        telegraph at=0 cue="mast-bear-mast-crunching" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    // She turns for her tree and runs for it through the raid's own line, and what stands in the way is thrown aside.
+    ability "the-old-mast-bear-line-run" tags="melee heavy blunt natural the-long-memory" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=70
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="mast-bear-hindquarters-dropping-to-a-run" specificity=1
+        telegraph at=16 cue="mast-bear-head-turning-for-the-beech" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "the-old-mast-bear-paws" slot="jaws" natural=#true {
+        weapon family="bear-paws" power=8 channel="slash" penetration=230 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-old-mast-bear-tree-strike"
+        grants "the-old-mast-bear-mast-meal"
+        grants "the-old-mast-bear-run-down"
+        grants "the-old-mast-bear-claw-rake"
+        grants "the-old-mast-bear-line-run"
+    }
+
+    equipment "the-old-mast-bear-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    // A ring of rubbed bark on the biggest beech is where she stands. At the tree she rises and strikes down, and eats the mast to mend; hurt past half she comes on all fours at a run, with two Hearth Boars beside her. A broken foreleg has the claw whole.
+    species "the-old-mast-bear" body="quadruped" doctrine="mob" bulk=4200 tags="beast quadruped boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 10
+        attribute "endurance" 20
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1059
+        scale "blood" 794
+        scale "shock" 529
+        scale "poise" 529
+        natural "the-old-mast-bear-paws"
+        natural "the-old-mast-bear-hide"
+        ability "advance"
+    }
+
+    // Stands to her height against the Old Beech and strikes down from it, and turns to eat the mast at its foot when she is hurt.
+    doctrine "the-old-mast-bear-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-old-mast-bear-tree-strike" target="highest(threat)"
+        rule do="the-old-mast-bear-mast-meal" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // On all fours and at a run, with two Hearth Boars that have wandered to the mast coming in beside her.
+    doctrine "the-old-mast-bear-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-old-mast-bear-run-down" target="highest(threat)"
+        rule do="the-old-mast-bear-claw-rake" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Old Mast Bear" species="the-old-mast-bear" sentinel="hearth-boar" {
+        phase below=1000 doctrine="the-old-mast-bear-phase-1" {
+        }
+        phase below=450 doctrine="the-old-mast-bear-phase-2" {
+            reinforcement species="hearth-boar" count=2
+        }
+        pattern "At the Tree" tag="at-the-tree"
+        pattern "Off the Tree" tag="off-the-tree"
+        pattern "The Long Memory" tag="the-long-memory"
+        drop part="left-foreleg" item="The Old Mast Bear's Claw"
+    }
+}
+
+text {
+    term "cue" "mast-bear-ring-of-rubbed-bark" "the ring of rubbed bark on the Old Beech at the height of her back"
+    term "cue" "mast-bear-rising-against-the-trunk" "the grey bear rising against the trunk of the biggest beech"
+    term "cue" "mast-bear-forepaws-over-the-beech" "both forepaws laid on the beech above the head of the front fighter"
+    term "cue" "mast-bear-mast-crunching" "mast crunching under heavy teeth at the foot of the beech"
+    term "cue" "mast-bear-hindquarters-dropping-to-a-run" "the grey hindquarters dropping to a run"
+    term "cue" "mast-bear-all-fours-gathering" "all four feet gathering on the turf"
+    term "cue" "mast-bear-head-turning-for-the-beech" "the head turning back toward the biggest beech"
+    term "ability" "the-old-mast-bear-tree-strike" "tree strike"
+    term "ability" "the-old-mast-bear-mast-meal" "mast meal"
+    term "ability" "the-old-mast-bear-run-down" "run down"
+    term "ability" "the-old-mast-bear-claw-rake" "claw rake"
+    term "ability" "the-old-mast-bear-line-run" "line run"
+    term "equipment" "the-old-mast-bear-paws" "forepaws"
+    term "species" "the-old-mast-bear" "the old mast bear" plural="old mast bears"
+}

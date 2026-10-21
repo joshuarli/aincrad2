@@ -1,0 +1,77 @@
+pack "world"
+
+floor-life "98" {
+    weather "clear" 520
+    weather "overcast" 240
+    weather "rain" 160
+    weather "wind" 80
+    weather-note "The floor is roofed by wet lead a hundred metres above the courts. Water drips through a few seams and runs down the Pipe Pier into the Basin; rain above raises the moats a hand a day or two later."
+    scarce "wood"
+    tempering-key "Cage Leopard's Claw"
+    tempering-key "Lamp Handler's Hood"
+    tempering-key "Basket Cobra's Hood Scale"
+    tempering-key "Coated Ape's Key Ring"
+    tempering-key "Gallery Tiger's Forepaw"
+}
+
+town "Receiving Yard" {
+    tavern "The Copper Room"
+    describe "The stair from the Mausoleum comes up into this paved yard beside the Feeding House. The Copper Room sells tea through the night; the cutter opens the hatch for the day's joint only when the Feed Tower's shadow reaches the Receiving Cage."
+    house-dish "Beastmaster's Mash"
+    house-drink "Copper Room Tea"
+    kitchen-fee 8
+    market-day 1
+}
+
+vendor "copper-room" {
+    location "Receiving Yard"
+    smith #false
+    stock "Copper Room Tea" price=4100
+}
+
+vendor "feeding-house-grocer" {
+    location "Receiving Yard"
+    smith #false
+    stock "Flour" price=189000
+    stock "Salt" price=14200
+    stock "Lemon Pane Honey" price=34800
+    stock "Ham Joint" price=340000
+    stock "Ham-Loft Salt Boar" price=164000
+    stock "Feed Goat Bone" price=16200
+    stock "Feed Goat Tallow" price=26800
+    stock "Milk" price=7200
+    stock "Tea Leaf" price=11800
+    stock "Straw Tick" price=211000
+}
+
+vendor "feeding-house-smith" {
+    location "Receiving Yard"
+    smith #true
+}
+
+vendor "feeding-house-armorer" {
+    location "Receiving Yard"
+    smith #false
+}
+
+vendor "feeding-house-general" {
+    location "Receiving Yard"
+    smith #false
+}
+
+vendor "feeding-house-apothecary" {
+    location "Receiving Yard"
+    smith #false
+}
+
+vista "The Keeper's Gallery at Morning" {
+    location "Keeper's Gallery"
+    describe "The iron rail follows the cloud-side edge, and the thatch hangs over it in a dark fringe. At the Morning Reach the rising sun catches the eaves from the outer edge inward; the moats below throw a net of light onto the wet lead roof. A shadow on the cloud side runs ahead of anything walking the Gallery."
+    best-at "morning"
+}
+
+vista "The Feed Tower's Clean Tread" {
+    location "Bin Floor"
+    describe "At the Bin Floor the Bran Rats' runs cross the grain dust everywhere but the stair. Tallow darkens each tread, and one hand-wide strip up its middle stays clean. Above, the windlass loft holds feathers, husks of seed and a thin whistle running along the rafters."
+    best-at "still"
+}

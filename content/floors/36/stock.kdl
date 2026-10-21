@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 36 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "blindpath-apothecary" {
+    stock "Cord and Resin Bandage" price=13495
+    stock "Cress and Bilberry Broth" price=12878
+    stock "Warmed Resin Antidote" price=24509
+    stock "Ravine Leek Tonic" price=30124
+    stock "Tunnel Cord Net" price=15062
+    stock "Thicket Black Phial" price=16380
+}
+
+shelf "blindpath-armorer" {
+    stock "Red-Wood Slat Bracers" price=133200
+    stock "Waxed Bark-Cloth Leggings" price=148600
+}
+
+shelf "blindpath-smith" {
+    stock "Stem-Cutting Billhook" price=36900
+    stock "Keeper's Hook-Pole" price=37744
+    stock "Tunnel Blade" price=38588
+    stock "Fir Sounding Pole" price=39432
+    stock "Tunnel Short Spear" price=40276
+    stock "Burl-Hilted Knife" price=41120
+    stock "Head-Fir Hand-Axe" price=41964
+}
+

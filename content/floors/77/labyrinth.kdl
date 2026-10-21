@@ -1,0 +1,147 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 77 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// A round pool of brown water filling the root-chamber of the Fat Tree, reached from the Ledge by the Root Passage, with a walk round it and five stairs rising from the walk. Four of them begin dry.
+location "Root Cistern" {
+    kind "labyrinth"
+    safe #false
+    level-min 88
+    level-max 89
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Root Cistern"
+}
+
+// A spiral wound up the inside of the trunk's wall in three strands that part and rejoin at every turn, with knotholes that let the light in in coins.
+location "Trunk Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 88
+    level-max 89
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Trunk Stair"
+}
+
+// The open top of the hollow: a bowl of living wood twelve paces across with five limbs going out of its rim into the air, and the roof stone close above.
+location "Nest Bowl" {
+    kind "labyrinth"
+    safe #false
+    level-min 88
+    level-max 89
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Nest Bowl"
+}
+
+edge "floor-77-level-1-stair" {
+    from "Root Cistern"
+    to "Trunk Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-77-level-2-stair" {
+    from "Trunk Stair"
+    to "Nest Bowl"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-77-level-3-stair" {
+    from "Nest Bowl"
+    to "Crown Rim"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Root Cistern" {
+    group "Well Scorpion" count=1 weight=35
+    group "Dry Coil" count=1 weight=23
+    group "Dry Coil" count=2 weight=11
+    group "Thorn Spider" count=1 weight=30
+}
+
+encounter-table "Trunk Stair" {
+    group "Stair Billy" count=1 weight=40
+    group "Thorn Boa" count=1 weight=30
+    group "Spiny Chameleon" count=1 weight=20
+    group "Spiny Chameleon" count=2 weight=10
+}
+
+encounter-table "Nest Bowl" {
+    group "Reaching Hawk" count=1 weight=30
+    group "Reaching Hawk" count=2 weight=15
+    group "Thorn Boa" count=1 weight=30
+    group "Stair Billy" count=1 weight=25
+}
+
+labyrinth "Root Cistern" {
+    entrance "floor-77-labyrinth-door"
+    level "Root Cistern" stair="floor-77-level-1-stair" difficulty=540 barred-by="The Well Mother" {
+        describe "A round pool of brown water filling the root-chamber of the Fat Tree, reached from the Ledge by the Root Passage, with a walk round it and five stairs rising from the walk. Four of them begin dry."
+        holds "The way on begins under the water: three treads drowned and slimed, the only ones scoured by the yearly rise of the pool. A dry stair here is one that nothing has needed."
+    }
+    level "Trunk Stair" stair="floor-77-level-2-stair" difficulty=580 {
+        describe "A spiral wound up the inside of the trunk's wall in three strands that part and rejoin at every turn, with knotholes that let the light in in coins."
+        holds "Two strands in three end at a knothole and a drop. The way on is the strand whose wall is smeared red at the height of a goat's shoulder and smells of gum, where something came down it rubbing."
+    }
+    level "Nest Bowl" stair="floor-77-level-3-stair" difficulty=620 {
+        describe "The open top of the hollow: a bowl of living wood twelve paces across with five limbs going out of its rim into the air, and the roof stone close above."
+        holds "Four limb-walks end in the air. The way on is the one that breathes cool down its length from the roof stone and smells of a shut chest that held a censer; the Trunk Stair comes out on the rim beside the nest."
+    }
+}
+
+ground "The Stands" {
+    is "wooded"
+    is "narrow"
+    is "overlooked"
+    note "The paths are a body wide between walls of pillar, the spines close enough to catch a sleeve, and the crowns branch overhead where the boas hang; the thin net of shadow the stand throws hides a line at head height until the late light finds it."
+}
+
+ground "The Bed" {
+    is "open"
+    is "loose-footing"
+    note "The cobbles roll underfoot and the baked plates of mud rock, twenty paces of it with a stand of pillar on each bank, and nothing on it is hidden from a careful party but the shadow of a hawk flying under the pillar tops."
+}
+
+ground "The Nine" {
+    is "open"
+    is "heights"
+    note "Each shaft is ringed with ankle-turning limestone and red dust, and its lip is a pace from a drop into the dark; a fighter driven back from the lip goes over it, and the edge scoured bare by the tail gives no hold."
+}
+
+ground "The Ledge" {
+    is "narrow"
+    is "dark"
+    is "deep-water"
+    note "The Ledge is as wide as a cart with black water on one side and the wet wall of the flask on the other, lit by a column of grey light from the hatch far above, and a fighter knocked off its edge goes into the well."
+}
+
+ground "Root Cistern" {
+    is "deep-water"
+    is "dark"
+}
+
+ground "Trunk Stair" {
+    is "narrow"
+    is "dark"
+}
+
+ground "Nest Bowl" {
+    is "open"
+    is "heights"
+}
+

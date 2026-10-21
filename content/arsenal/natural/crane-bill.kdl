@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The crane bill, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A straight bill on a long neck: it reaches farther than a spear from a standing bird and strikes as fast as a snake.
+    family "crane-bill" {
+        ability "crane-reach-stab"
+    }
+
+    // The long grey neck thrown out and the bill driven straight at the nearest face.
+    ability "crane-reach-stab" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1050 channel="pierce"
+    }
+}
+
+text {
+    term "family" "crane-bill" "crane bill"
+    term "ability" "crane-reach-stab" "long stab"
+    verbs "crane-bill" family="crane-bill" {
+        tier 0 "pricked" "grazed"
+        tier 1 "stabbed" "speared" "jabbed at"
+        tier 2 "stabbed" "speared" "jabbed at"
+        tier 3 "stabbed" "speared" "jabbed at"
+        finisher "ran through" "felled"
+    }
+}

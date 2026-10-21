@@ -1,0 +1,136 @@
+pack "world"
+
+plot "The Lee Wall House" {
+    dwelling "The Lee Wall House"
+    area 3
+    soil "loam"
+}
+
+plot "The Raikora Head House" {
+    dwelling "The Raikora Head House"
+    area 3
+    soil "loam"
+}
+
+plot "Kamarai allotment 1" {
+    location "Kamarai"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Kamarai allotment 2" {
+    location "Kamarai"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Kamarai allotment 3" {
+    location "Kamarai"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+plot "Cloud Cord allotment 1" {
+    location "Cloud Cord"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Cloud Cord allotment 2" {
+    location "Cloud Cord"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Cloud Cord allotment 3" {
+    location "Cloud Cord"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+item "Trough Kale Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+item "Trough Turnip Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+item "Slot Chive Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 7
+    sell-price 1
+}
+
+item "Trough Kale" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Trough Kale" {
+    group "greens"
+    from how="garden"
+}
+
+item "Trough Turnip" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Trough Turnip" {
+    group "greens"
+    from how="garden"
+}
+
+crop "Trough Kale" {
+    seed "Trough Kale Seed"
+    days 55
+    yield 3
+    season "spring" yield=900
+    season "autumn" yield=1000
+    season "winter" yield=800
+    hardy #true
+    thirst 3
+    blight 4
+}
+
+crop "Trough Turnip" {
+    seed "Trough Turnip Seed"
+    days 70
+    yield 3
+    season "spring" yield=800
+    season "autumn" yield=1000
+    season "winter" yield=900
+    hardy #true
+    thirst 3
+    blight 4
+}
+
+crop "Slot Chive" {
+    seed "Slot Chive Sets"
+    days 50
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=800
+    season "autumn" yield=900
+    thirst 5
+    blight 4
+    stray "Slot Camas" chance=120
+}

@@ -1,0 +1,227 @@
+// Imported from content cards.
+// The weapons and armor of floor 43: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A leaf of iron from Kemble socketed on a shaft of foot olive cut by a man let down the face of the Foot on a rope, light enough to throw at a cat on a fence and straight enough to be reheaded rather than thrown away.
+    item "Iron-Headed Herder's Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 54000
+        sell-price 18000
+    }
+
+    // A club of foot olive with the knob left on the root end and bound round with rawhide, carried on the belt of every herder at the gate and swung at whatever has put its head through the thorn.
+    item "Knobbed Boma Club" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 55500
+        sell-price 18500
+    }
+
+    // The short hooked blade that cuts the thorn for a hurdle, steel from Holdweir on a foot-olive handle, with a notch in the back to hold a lashing; it is used on whistling trees by ear and on nothing else.
+    item "Hurdle Hook-Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 57000
+        sell-price 19000
+    }
+
+    // A short bow of foot olive backed with the sinew of a Longneck's hock, strung with gut, for the dikdik at dawn and the guineafowl on the lawns; the sinew shrinks in the dry months and the string is let down at night.
+    item "Scrub Hunting Bow" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "bow"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 58500
+        sell-price 19500
+    }
+
+    // A stave of hookthorn with the hooks filed off and one left at the top to lift a gate-bar or pull a goat from a thorn, shod at the foot in an iron ferrule; it turns a spitting cobra's reach aside and rests the hand through a long day.
+    item "Hookthorn Herding Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 60000
+        sell-price 20000
+    }
+
+    // A hand-axe with a head ground thin for the one cut it makes, a limb from a whistling tree at its joint, and a handle of foot olive that has been oiled with lac until it shines; the herder listens to the gall before he swings it, and a hissing tree is never cut.
+    item "Boma Cutting Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 62100
+        sell-price 20700
+    }
+
+    // A narrow knife with a hooked point, drawn in long strokes down the bark of the hookthorn to open the cut and weep the gum, and whetted on a wet stone from the well; the cutters of Saffron Well carry it in the sleeve of the arm they cut with.
+    item "Gum-Cutter's Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 64200
+        sell-price 21400
+    }
+
+    // A pick of hard steel with its beak set into a curved socket of four hooked claws, each the length of a finger and as hard as horn, that bite into a trunk or a cliff and hold; it was a hauler's tool before it was a pick, and the hooks sit on the beak the way they sat on the paw.
+    item "Hauler's Hook-Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 112000
+    }
+
+    // A mantle cut from the folds of the Thorn Tusker's neck, grey under red dust, tanned in hookthorn bark and edged with a border of rawhide knotted in five patterns, that sheds a flung splinter and a swinging branch alike and smells of the Whistling Tree's resin.
+    item "Tusker Hide Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 96000
+    }
+
+    // Sleeves of goat hide tanned a month in hookthorn bark in the stained water of Saffron Well until they are the colour of a saddle, laced up the arm with rawhide and hardened at the cuff with gum, so that a hooked thorn slides on them and does not tear away.
+    item "Tanned Hook Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 213900
+        sell-price 71300
+    }
+
+    // Leggings of tanned red-sheep hide soled with a second hide laid over the first, as every boot on the floor is, so that a dry-season track of white thorns goes through the outer layer and stops short of the inner.
+    item "Two-Hide Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 189000
+        sell-price 63000
+    }
+
+}
+
+battle {
+    equipment "iron-headed-herders-spear" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Iron-Headed Herder's Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "knobbed-boma-club" slot="main-hand" integrity=366 encumbrance=7 tags="able-to-parry" mirrors-item="Knobbed Boma Club" {
+        weapon family="mace" power=31 channel="blunt" penetration=140 reach=0 hands=1 block=4
+    }
+
+    equipment "hurdle-hook-knife" slot="main-hand" integrity=372 encumbrance=5 mirrors-item="Hurdle Hook-Knife" {
+        weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "scrub-hunting-bow" slot="main-hand" integrity=352 encumbrance=4 mirrors-item="Scrub Hunting Bow" {
+        weapon family="bow" power=33 channel="pierce" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "hookthorn-herding-staff" slot="main-hand" integrity=346 encumbrance=6 tags="able-to-parry" mirrors-item="Hookthorn Herding Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=70 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "boma-cutting-axe" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Boma Cutting Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "gum-cutters-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Gum-Cutter's Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "haulers-hook-pick" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Hauler's Hook-Pick" {
+        weapon family="war-pick" power=33 channel="pierce" penetration=260 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "tusker-hide-mantle" slot="torso" integrity=420 encumbrance=6 mirrors-item="Tusker Hide Mantle" {
+        armor layer=1 {
+            covers "torso" 588
+            covers "arm" 336
+            protection "slash" 9
+            protection "pierce" 9
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "tanned-hook-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Tanned Hook Sleeves" {
+        armor layer=1 {
+            covers "arm" 800
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "two-hide-gaiters" slot="legs" integrity=396 encumbrance=5 mirrors-item="Two-Hide Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+}
+
+text {
+    term "equipment" "iron-headed-herders-spear" "Iron-Headed Herder's Spear"
+    term "equipment" "knobbed-boma-club" "Knobbed Boma Club"
+    term "equipment" "hurdle-hook-knife" "Hurdle Hook-Knife"
+    term "equipment" "scrub-hunting-bow" "Scrub Hunting Bow"
+    term "equipment" "hookthorn-herding-staff" "Hookthorn Herding Staff"
+    term "equipment" "boma-cutting-axe" "Boma Cutting Axe"
+    term "equipment" "gum-cutters-knife" "Gum-Cutter's Knife"
+    term "equipment" "haulers-hook-pick" "Hauler's Hook-Pick"
+    term "equipment" "tusker-hide-mantle" "Tusker Hide Mantle"
+    term "equipment" "tanned-hook-sleeves" "Tanned Hook Sleeves"
+    term "equipment" "two-hide-gaiters" "Two-Hide Gaiters"
+}

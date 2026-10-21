@@ -1,0 +1,228 @@
+// Imported from content cards.
+// The weapons and armor of floor 45: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A pole cut from the whips of a pollard, seasoned in the rafters of a drying loft and shod at the foot with a ring of iron, that a picker plants in the dyke clay to cross a sluice plank and swings at what comes along the bank toward him.
+    item "Pollard Stave" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 57000
+        sell-price 19000
+    }
+
+    // The hooked blade the dykers cut the crown of whips from a pollard head with, ground on the inside curve and hafted in yellow mulberry wood, that takes a stalk or a limb in the one stroke and is kept in the oil the whole year.
+    item "Pruning Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 58500
+        sell-price 19500
+    }
+
+    // The picker's leaf knife, short and straight with a hook at the end of the back, that cuts a stalk of leaf from the bough and parts a tangle of thread with the hooked end.
+    item "Hooked Leaf Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 60000
+        sell-price 20000
+    }
+
+    // A shaft of dried reed bound in a cord of waste silk with a leaf-shaped point of iron lashed on, light enough to be thrown into a reed bed from the dyke and to be swung one-handed along a dyke path one body wide.
+    item "Iron-Pointed Reed Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 354
+        buy-price 62100
+        sell-price 20700
+    }
+
+    // A paddle of leather and wire on a short pole, the kind that comes up the stairs from Ashgreen for beating out a fire; here it is bought for the sweep, which takes a crowd of small bodies in one swing and does little to each.
+    item "Palebank Beater" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "beater"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 64500
+        sell-price 21500
+    }
+
+    // A plain straight blade of iron that came up the stairs from below, because the floor makes none; it is dear for the plainness of it, set in a grip of mulberry wood and wound round with silk cord.
+    item "Upstair Short Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 368
+        buy-price 69000
+        sell-price 23000
+    }
+
+    // The short hatchet the dykers take the knuckled head of an old pollard down to a flat table with, its head thin and its poll flat, kept on a peg by the door of the drying loft.
+    item "Table-Cutting Hatchet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 66900
+        sell-price 22300
+    }
+
+    // A thin blade drawn from the pale-green quill of a Moon Moth's wing and mounted in white steel from the floor below, as long as the pins that fix a female moth to her card and as stiff, that goes in at a hair's breadth and is lighter in the hand than the grip it is bound to.
+    item "Card-Pin Rapier" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "rapier"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 127600
+    }
+
+    // A cloak of the Grove Eater's own thread, spun and felted in the cocoon it began and cut from the outside of it, a hand thick and close as felt, that a thrown blade slides off and a weight comes down on without going through.
+    item "Grove Eater Cocoon Cloak" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 410
+        buy-price 0
+        sell-price 76170
+    }
+
+    // Sleeves of waste silk quilted between two layers and stitched in diamonds from the wrist to the elbow, that turn a spit and a sting and a glancing thrust and not much more; the reelers wear them at the kettle against the spatter.
+    item "Quilted Silk Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 396
+        buy-price 205800
+        sell-price 68600
+    }
+
+    // Clogs cut from a block of yellow mulberry with a strap of leather over the instep and a gaiter of leather to the knee, that keep the foot out of the mud of a dyke edge and the water of a sluice plank, and ring on the flat stones of a path down to water.
+    item "Mulberry Wood Clogs" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 402
+        buy-price 219600
+        sell-price 73200
+    }
+
+}
+
+battle {
+    equipment "pollard-stave" slot="main-hand" integrity=346 encumbrance=6 tags="able-to-parry" mirrors-item="Pollard Stave" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "pruning-hook" slot="main-hand" integrity=358 encumbrance=5 mirrors-item="Pruning Hook" {
+        weapon family="billhook" power=30 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "hooked-leaf-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Hooked Leaf Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "iron-pointed-reed-spear" slot="main-hand" integrity=354 encumbrance=5 tags="able-to-parry" mirrors-item="Iron-Pointed Reed Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "palebank-beater" slot="main-hand" integrity=360 encumbrance=4 mirrors-item="Palebank Beater" {
+        weapon family="beater" power=30 channel="blunt" penetration=60 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "upstair-short-sword" slot="main-hand" integrity=368 encumbrance=4 tags="able-to-parry" mirrors-item="Upstair Short Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "table-cutting-hatchet" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Table-Cutting Hatchet" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "card-pin-rapier" slot="main-hand" integrity=372 encumbrance=3 tags="able-to-parry" mirrors-item="Card-Pin Rapier" {
+        weapon family="rapier" power=31 channel="pierce" penetration=280 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "grove-eater-cocoon-cloak" slot="torso" integrity=410 encumbrance=5 mirrors-item="Grove Eater Cocoon Cloak" {
+        armor layer=1 {
+            covers "torso" 560
+            covers "arm" 320
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 10
+        }
+    }
+
+    equipment "quilted-silk-sleeves" slot="arms" integrity=396 encumbrance=3 mirrors-item="Quilted Silk Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "mulberry-wood-clogs" slot="legs" integrity=402 encumbrance=5 mirrors-item="Mulberry Wood Clogs" {
+        armor layer=1 {
+            covers "leg" 760
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "pollard-stave" "Pollard Stave"
+    term "equipment" "pruning-hook" "Pruning Hook"
+    term "equipment" "hooked-leaf-knife" "Hooked Leaf Knife"
+    term "equipment" "iron-pointed-reed-spear" "Iron-Pointed Reed Spear"
+    term "equipment" "palebank-beater" "Palebank Beater"
+    term "equipment" "upstair-short-sword" "Upstair Short Sword"
+    term "equipment" "table-cutting-hatchet" "Table-Cutting Hatchet"
+    term "equipment" "card-pin-rapier" "Card-Pin Rapier"
+    term "equipment" "grove-eater-cocoon-cloak" "Grove Eater Cocoon Cloak"
+    term "equipment" "quilted-silk-sleeves" "Quilted Silk Sleeves"
+    term "equipment" "mulberry-wood-clogs" "Mulberry Wood Clogs"
+}

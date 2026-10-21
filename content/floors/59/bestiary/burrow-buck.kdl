@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Burrow Buck. A big old buck that keeps the watch of the warren from its mouth, grey at the muzzle, with a hind foot like a mallet. He does not fight; he stamps, and what comes up out of the ground answers.
+
+world {
+    monster "Burrow Buck" {
+        level 68
+        col-min 190200
+        col-max 193600
+        drop "Burrow Buck Pelt" chance=620 quantity=1
+    }
+}
+
+battle {
+    cue "burrow-buck-hind-foot-lifts"
+    cue "burrow-buck-sod-drums"
+    cue "burrow-buck-both-feet-rake"
+
+    // The buck brings the hind foot down on the sod in a thump felt through the soles, and the warren sends up a swarm in answer.
+    ability "burrow-buck-sod-thump" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt"
+        effect "summon" species="warren-swarm" count=1
+        telegraph at=0 cue="burrow-buck-hind-foot-lifts" specificity=2
+        telegraph at=6 cue="burrow-buck-sod-drums" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // Both hind feet rake at the mouth of the burrow and throw sod and clay across the whole front rank.
+    ability "burrow-buck-door-scatter" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=14 resolve=3 recovery=28
+        cost stamina=10
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=21
+            }
+        }
+        telegraph at=0 cue="burrow-buck-hind-foot-lifts" specificity=2
+        telegraph at=7 cue="burrow-buck-both-feet-rake" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    equipment "burrow-buck-feet" slot="jaws" natural=#true {
+        weapon family="jerboa-feet" power=3 channel="blunt" penetration=30 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "burrow-buck-sod-thump"
+        grants "burrow-buck-door-scatter"
+    }
+
+    equipment "burrow-buck-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // The hind foot lifting off the sod is the tell, and the thump that follows brings a swarm up out of the warren every time it lands. His own kicks are slight and his hide is thin; kill him in the first opening and the swarm is a crowd without a clock. The thumping hind foot is the part worth breaking.
+    species "burrow-buck" body="quadruped" doctrine="warden" bulk=450 tags="beast quadruped skirmisher" mirrors-monster="Burrow Buck" {
+        attribute "might" 9
+        attribute "agility" 15
+        attribute "endurance" 10
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "burrow-buck-feet"
+        natural "burrow-buck-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "burrow-buck-hind-foot-lifts" "the big hind foot lifting clear of the sod"
+    term "cue" "burrow-buck-sod-drums" "the sod drumming under the soles of the boots"
+    term "cue" "burrow-buck-both-feet-rake" "both hind feet raking back at the burrow mouth"
+    term "ability" "burrow-buck-sod-thump" "sod thump"
+    term "ability" "burrow-buck-door-scatter" "door scatter"
+    term "equipment" "burrow-buck-feet" "feet"
+    term "species" "burrow-buck" "burrow buck" plural="burrow bucks"
+}

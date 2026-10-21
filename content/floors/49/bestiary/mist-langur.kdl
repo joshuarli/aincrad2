@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Mist Langur. A grey leaf-eater with a black face and a tail longer than its body, that goes in a troop of four along the tops of the terrace walls and raids the first flush for the bud. It throws nothing, and its whole fight is where it stands. The pickers say it keeps four so that a wounded one can be rotated to the back, and it fears the shape of a hawk, which is why they tie the least torn of the fallen kites to poles at the terrace corners.
+
+world {
+    monster "Mist Langur" {
+        level 56
+        col-min 119200
+        col-max 121600
+        drop "Mist Langur Hair" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "mist-langur-shoulder-turning-from-the-party"
+    cue "mist-langur-black-face-hidden-behind-the-tail"
+    cue "mist-langur-troop-closing-across-the-lane"
+
+    // The langur turns its shoulder as if to leave, shows its back for a count, and swings the arm round behind it in an open backhand.
+    ability "mist-langur-turned-back-cuff" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=44
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=18
+            }
+        }
+        telegraph at=0 cue="mist-langur-shoulder-turning-from-the-party" specificity=2
+        telegraph at=8 cue="mist-langur-black-face-hidden-behind-the-tail" specificity=3
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // The troop leans its weight into the lane together, and whoever stands in the middle of it is shoved back a pace.
+    ability "mist-langur-troop-shove" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="mist-langur-troop-closing-across-the-lane" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "mist-langur-hands" slot="jaws" natural=#true {
+        weapon family="langur-hands" power=4 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "mist-langur-turned-back-cuff"
+        grants "mist-langur-troop-shove"
+    }
+
+    equipment "mist-langur-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // The troop holds its ground and fights as four, so the blows that matter are the ones that go into the turn: it shows its back for a long count when it cuffs backhand, and a blow into that count is the one that takes. The tail is the part to break.
+    species "mist-langur" body="tailed-quadruped" doctrine="warden" bulk=190 tags="beast tailed-quadruped guardian" mirrors-monster="Mist Langur" {
+        attribute "might" 12
+        attribute "agility" 15
+        attribute "endurance" 14
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "mist-langur-hands"
+        natural "mist-langur-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "mist-langur-shoulder-turning-from-the-party" "a shoulder turning away from the party"
+    term "cue" "mist-langur-black-face-hidden-behind-the-tail" "the black face hidden behind the long tail"
+    term "cue" "mist-langur-troop-closing-across-the-lane" "the troop closing shoulder to shoulder across the lane"
+    term "ability" "mist-langur-turned-back-cuff" "turned-back cuff"
+    term "ability" "mist-langur-troop-shove" "troop shove"
+    term "equipment" "mist-langur-hands" "hands"
+    term "species" "mist-langur" "mist langur" plural="mist langurs"
+}

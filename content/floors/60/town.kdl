@@ -1,0 +1,182 @@
+pack "world"
+
+floor-life "60" {
+    weather "fog" 330
+    weather "clear" 280
+    weather "overcast" 170
+    weather "snow" 130
+    weather "rain" 90
+    weather-note "The weather is the steam's: the Sinter Hill sends a white fog up off every pool at dusk and the Plain is lost in it before the light has gone, a bright dry day at noon is one in which the vents stand straight up, and a warm drip falls over the core out of the white underside of the roof, so that the Boiler has rain and nowhere else on the floor has any to speak of; snow lies on the Cold Ring from the first frost to the thaw and on nothing nearer the town."
+    scarce "wood"
+    tempering-key "Sinter Bear's Crust Plate"
+    tempering-key "Throat Serpent's Throat Scale"
+    tempering-key "Pool Coil's Scale"
+    tempering-key "Basin Snapper's Shell"
+    tempering-key "Sinter Crab's Claw"
+    tempering-key "Rut Bull's Tine"
+}
+
+location "Bathers' Basin" {
+    kind "town"
+    safe #true
+    level-min 70
+    level-max 70
+    inn-price 19700
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 810
+    tavern-session 1020 1140
+    tavern-session 1140 1320
+}
+
+location "Dyers' Steps" {
+    kind "village"
+    safe #true
+    level-min 70
+    level-max 70
+    inn-price 19700
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 780 840
+    tavern-session 1080 1260
+}
+
+edge "floor-60-stair" {
+    from "The Top Loft"
+    to "Dyers' Steps"
+    minutes 12
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-60-steps-way" {
+    from "Dyers' Steps"
+    to "Bathers' Basin"
+    minutes 220
+    hidden #false
+    encounter-rate 0
+}
+
+town "Bathers' Basin" {
+    tavern "The Cooling Room"
+    describe "A stone room cut into the course of the Tempering Cut, with a trough of cold water running down the middle of the floor and a bench along each wall, where bathers who have had their turn sit with their feet in the cold and the jars of bilberry wine standing in the trough to keep; the floor of the room is the one cold floor in the town, and the pudding of the day comes up from the Boiling Row in a cloth."
+    house-dish "Turn Pudding"
+    house-drink "Bilberry Wine"
+    kitchen-fee 9
+    market-day 2
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+}
+
+town "Dyers' Steps" {
+    tavern "The Wool House"
+    describe "The bale end of the long shed at the head of the Steps, where the carriers who came up the stair sleep on the bales they opened and eat what the dyers' children bring up from the pan walls in a basket, with the vat water running warm in a channel under the plank floor."
+    house-dish "Soaked Tench"
+    house-drink "Cut Water"
+    kitchen-fee 9
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+}
+
+vendor "bathers-basin-tavern" {
+    location "Bathers' Basin"
+    smith #false
+    stock "Bilberry Wine" price=4960
+}
+
+vendor "bathers-basin-grocer" {
+    location "Bathers' Basin"
+    smith #false
+    stock "Flour" price=130
+    stock "Salt" price=62
+    stock "Cut Duck Egg" price=1260
+}
+
+vendor "bathers-basin-smith" {
+    location "Bathers' Basin"
+    smith #true
+}
+
+vendor "bathers-basin-armorer" {
+    location "Bathers' Basin"
+    smith #false
+}
+
+vendor "bathers-basin-general" {
+    location "Bathers' Basin"
+    smith #false
+    stock "Lime Spring Draught" price=59100
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Mat Larva Bait" price=1800
+    stock "Scourings Bait" price=1800
+    stock "Rim Pine and Snag" price=55200
+    stock "Wedge and Hook" price=78800
+    stock "Felt and Alum" price=55200
+    stock "Pools and Turns" price=47200
+    stock "Bilberry and Cut" price=55200
+    stock "The Cut, the Lip and the Run" price=31600
+}
+
+vendor "bathers-basin-apothecary" {
+    location "Bathers' Basin"
+    smith #false
+}
+
+vendor "dyers-steps-tavern" {
+    location "Dyers' Steps"
+    smith #false
+    stock "Cut Water" price=240
+}
+
+vendor "dyers-steps-grocer" {
+    location "Dyers' Steps"
+    smith #false
+    stock "Flour" price=136
+    stock "Salt" price=66
+    stock "Bath Radish" price=690
+    stock "Bath Radish Seed" price=4
+}
+
+vista "The Cloud at the Last Step" {
+    location "The Rim Basin"
+    describe "From the top step of the Rim Basin the far side of the pool is open to the sky, and the cloud lies below the water's edge. At the end of the day the low sun comes in under the roof from the rim side and lights the pool's steam from behind, and the cloud goes the colour of the inside of a shell."
+    best-at "dusk"
+}
+
+vista "The Banded Hill from the Flat" {
+    location "The Pot Flat"
+    describe "From the dry rim of the Pot Flat the Sinter Hill stands white across the grey crust, stepping down from the rim in its pools, and each pool is edged in the colour of its heat: yellow at the vents, orange, green and brown. The steam of a hundred pots lies between, and the hill comes and goes in it."
+    best-at "noon"
+}
+
+errand "elk-hide-for-the-double-soles" {
+    title "Elk Hide for the Double Soles"
+    giver "Bathers' Basin"
+    summary "Boots on this floor are felted with a double sole of elk hide, and the wayleaders, who walk every Way each morning, go through soles faster than the town can supply them. The head wayleader wants the hide of the bulls and hinds of the Cold Ring and the Pot Flat by the bundle, and pays in coin and in a book of rods."
+    needs "Rut Bull Hide" 5
+    needs "Basin Hind Hide" 4
+    reward-book "The Sinter Rod"
+    reward-col 39300
+}
+
+errand "clay-for-the-vat-linings" {
+    title "Clay for the Vat Linings"
+    giver "Dyers' Steps"
+    summary "The diggers cut a clay from the dry edge of the Pot Flat that the dyers use to line their vats, and the dyers of the Steps are short of it. They pay in coin and in a pinch of the dried blossom of the Whitefall, tied in a twist of wool, such as the old keep in a box with their keys."
+    needs "Pot Clay Cake" 6
+    reward-key "Wool-Tied Pinch"
+    reward-col 34200
+}
+
+errand "coil-scales-for-the-shoulders" {
+    title "Coil Scales for the Shoulders"
+    giver "Bathers' Basin"
+    summary "The pool-felt armour of the town is lined with elk hide tawed in alum and finished with the scale of a Pool Coil sewn on the shoulders, and the armourer has run short of the scale. He pays by the piece, and in a cake of the tallow that comes down from Marten for the lamps."
+    needs "Pool Coil Hide" 5
+    reward-ingredient "Marten Tallow"
+    reward-col 35300
+}

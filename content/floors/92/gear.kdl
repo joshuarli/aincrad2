@@ -1,0 +1,171 @@
+// Imported from content cards.
+// The weapons and armor of floor 92: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A billhook fixed to a pear-wood pole, made for drawing a trained branch down from the wire. The Pruner Hob carries one of the same length.
+    item "Pruning Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 690000
+        sell-price 230000
+    }
+
+    // A short pear-wood dibber capped with iron, heavy enough to drive a planting hole and balanced for the hand.
+    item "Dibber" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 610000
+        sell-price 203333
+    }
+
+    // A narrow garden blade with an antler haft, kept for cutting a stem cleanly from its wire.
+    item "Garden Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 640000
+        sell-price 213333
+    }
+
+    // A long-handled hoe with an iron blade, drawn through worked crumb without breaking the bed edge.
+    item "Long Hoe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 370
+        buy-price 700000
+        sell-price 233333
+    }
+
+    // A crescent blade on an antler haft, for cutting the strawy prunings into short lengths.
+    item "Sickle" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 340
+        buy-price 575000
+        sell-price 191666
+    }
+
+    // Canvas quilted with goose down, cut as a coat for the cool flights between the garden and the farm.
+    item "Quilted Setting Coat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 15
+        durability 400
+        buy-price 2100000
+        sell-price 700000
+    }
+
+    // An apron waxed against cordial and pickle brines, worn over the down coat.
+    item "Waxed Still-Room Apron" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 12
+        durability 400
+        buy-price 1950000
+        sell-price 650000
+    }
+
+    // A basket lid stretched on an iron hoop and held over the forearm.
+    item "Basket-Lid Round" {
+        rarity "common"
+        kind "armor"
+        armor-slot "shield"
+        defense 18
+        durability 400
+        buy-price 2300000
+        sell-price 766666
+    }
+
+}
+
+battle {
+    equipment "pruning-pole" slot="main-hand" integrity=360 encumbrance=8 mirrors-item="Pruning Pole" {
+        weapon family="billhook" power=30 channel="slash" penetration=190 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "dibber" slot="main-hand" integrity=352 encumbrance=5 tags="able-to-parry" mirrors-item="Dibber" {
+        weapon family="mace" power=31 channel="blunt" penetration=80 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "garden-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Garden Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=210 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "long-hoe" slot="main-hand" integrity=370 encumbrance=9 tags="able-to-parry" mirrors-item="Long Hoe" {
+        weapon family="halberd" power=32 channel="slash" penetration=170 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "sickle" slot="main-hand" integrity=340 encumbrance=3 tags="able-to-parry" mirrors-item="Sickle" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "quilted-setting-coat" slot="torso" integrity=400 encumbrance=7 mirrors-item="Quilted Setting Coat" {
+        armor layer=1 {
+            covers "torso" 800
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+
+    equipment "waxed-still-room-apron" slot="torso" integrity=400 encumbrance=4 mirrors-item="Waxed Still-Room Apron" {
+        armor layer=2 {
+            covers "torso" 450
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    equipment "basket-lid-round" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Basket-Lid Round" {
+        armor layer=1 {
+            covers "arm" 350
+            covers "torso" 280
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+}
+
+text {
+    term "equipment" "pruning-pole" "Pruning Pole"
+    term "equipment" "dibber" "Dibber"
+    term "equipment" "garden-knife" "Garden Knife"
+    term "equipment" "long-hoe" "Long Hoe"
+    term "equipment" "sickle" "Sickle"
+    term "equipment" "quilted-setting-coat" "Quilted Setting Coat"
+    term "equipment" "waxed-still-room-apron" "Waxed Still-Room Apron"
+    term "equipment" "basket-lid-round" "Basket-Lid Round"
+}

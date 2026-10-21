@@ -1,0 +1,421 @@
+{
+  "part": "floor-74-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "lords-seat",
+      "name": "The Lords' Seat",
+      "floor": 74,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 86,
+      "level_max": 87,
+      "description": "The rim of the upland, where the ground heaves into a knuckle of rock higher than the wood behind it and a seat is cut in the living stone for something much larger than a man, with a stair up its flank. Fir stands run along the edge, combed flat by the wind and standing clear of each other, with a pale drift of torn cone scale under each and the turf rooted up for grubs; the sand that falls from above lies in raked ridges round every rim rock on the morning side.",
+      "connects": [
+        {
+          "to": "sun-clearings",
+          "minutes": 160
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "fir-bear",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 45
+        },
+        {
+          "monster": "patch-skirmisher",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "seat-hound",
+          "count_min": 2,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "sun-clearings",
+      "name": "The Sun Clearings",
+      "floor": 74,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 86,
+      "level_max": 87,
+      "description": "The round red-clay bowls the water has cut in the limestone, two hundred paces across, with the wood standing round each like a wall and the frost lying in it until the middle of the morning. The Retainers' Road runs along the lip of one bowl after another, paved with dark slab and worn in two grooves by the bearers' feet, with a village on the lip of every bowl, a lesser seat a short way up the road from each and a pit shed beside the paving.",
+      "connects": [
+        {
+          "to": "kamdet",
+          "minutes": 60
+        },
+        {
+          "to": "lords-seat",
+          "minutes": 160
+        },
+        {
+          "to": "beech-wood",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "patch-skirmisher",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "seat-hound",
+          "count_min": 2,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "stone-bearer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "seat-warden",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "beech-wood",
+      "name": "The Beech Wood",
+      "floor": 74,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 86,
+      "level_max": 87,
+      "description": "The high wood of tall beeches, where the light lies on the copper litter in coins that move and the husks of the mast crackle underfoot. The Noon Cut runs through it forty paces wide, felled of every sapling by the lords, and in the leaf pits off the Cut the Hearth Boars lie in heaps for the warmth.",
+      "connects": [
+        {
+          "to": "sun-clearings",
+          "minutes": 50
+        },
+        {
+          "to": "detmalt",
+          "minutes": 35
+        },
+        {
+          "to": "mast-grove",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "hearth-boar",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 40
+        },
+        {
+          "monster": "patch-skirmisher",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "stone-bearer",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "seat-hound",
+          "count_min": 2,
+          "count_max": 2,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "mast-grove",
+      "name": "The Mast Grove",
+      "floor": 74,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 86,
+      "level_max": 87,
+      "description": "The oldest wood on the floor, a belt of great beeches along the foot of the pale bluff with their roots in the gravel of the springs, the biggest of them, the Old Beech, eleven paces round with the bark rubbed bare in a ring at the height of a bear's back. The mast lies a hand deep in a good year, the light does not reach the ground except along the Noon Cut, and the Cold Mouths breathe a dry draught that smells of wet stone from the base of the cliff behind.",
+      "connects": [
+        {
+          "to": "beech-wood",
+          "minutes": 30
+        },
+        {
+          "to": "kamdet",
+          "minutes": 25
+        },
+        {
+          "to": "foot-flight",
+          "minutes": 10
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "seat-warden",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "stone-bearer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "seat-eagle",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "hearth-boar",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "hall-floor",
+      "name": "Hall Floor",
+      "floor": 74,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 87,
+      "level_max": 87,
+      "description": "The floor of the great seat's hall, laid with a square of hearthstone for every household of the upland, each of its own shape and worn to the size of the sitting of the people it belongs to. The great seat stands at the head of the floor in dark stone, cut for something much larger than a man, with a groove under its face where the bearers lay their stones and a slot in the rock above it, the high window, through which the noon sun falls on the seat cloth; behind the seat a narrow cut smelling of lime goes on up through the roof stone.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "retainers-slab-halberd",
+      "name": "Retainer's Slab Halberd",
+      "type": "halberd",
+      "floor": 74,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 200,
+      "durability": 372,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 273000,
+      "sell_price": 91000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kamdet-smith"
+        }
+      ],
+      "flavor": "A halberd with a head of black-sand steel drawn out by the smith at the lowest step of Detmalt and a hook on the back for the pull, on a haft of beech, the butt shod with a plate of the dark slab that rings on the road. The retainers of the seats carry it standing at the foot of the steps."
+    },
+    {
+      "card": "weapon",
+      "id": "bearers-sling-pole",
+      "name": "Bearer's Sling Pole",
+      "type": "flail",
+      "floor": 74,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -1,
+      "penetration": 180,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 255000,
+      "sell_price": 85000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kamdet-smith"
+        }
+      ],
+      "flavor": "A pole as long as the man who carries it, with a swingle of fir wood on a short chain at its head and a leather sling hung from it for a plate of the dark rock. The leather is fir-bark red and smells of old smoke, and the iron of the chain is the smith's nail iron."
+    },
+    {
+      "card": "weapon",
+      "id": "skirmishers-beech-spear",
+      "name": "Skirmisher's Beech Spear",
+      "type": "spear",
+      "floor": 74,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 160,
+      "durability": 366,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 249000,
+      "sell_price": 83000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kamdet-smith"
+        }
+      ],
+      "flavor": "A short spear for the villages' lizard-men, a leaf head of black-sand steel on a beech shaft no longer than a man's arm and a half, balanced to be thrown from a sun patch and drawn back at once. The grip is bound in boar leather."
+    },
+    {
+      "card": "weapon",
+      "id": "woodmans-felling-axe",
+      "name": "Woodman's Felling Axe",
+      "type": "hand-axe",
+      "floor": 74,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 140,
+      "durability": 360,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 243000,
+      "sell_price": 81000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kamdet-smith"
+        }
+      ],
+      "flavor": "The axe that keeps the Noon Cut clear of every sapling, a broad head on a beech haft with a nail hole worn smooth at the eye. The lords' woodmen sharpen it on the dark slab of the road and carry it hung from the belt by the head."
+    },
+    {
+      "card": "weapon",
+      "id": "fir-stave-shortbow",
+      "name": "Fir-Stave Shortbow",
+      "type": "bow",
+      "floor": 74,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 190,
+      "durability": 350,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 261000,
+      "sell_price": 87000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kamdet-smith"
+        }
+      ],
+      "flavor": "A short bow cut from a fir stave and backed with sinew, strung with gut, light enough to draw in the leaf pits of the wood. It is the hunters' bow of the retainers, for the hare of the bowls and the roe at the wood's edge."
+    },
+    {
+      "card": "weapon",
+      "id": "slab-edged-greatsword",
+      "name": "Slab-Edged Greatsword",
+      "type": "greatsword",
+      "floor": 74,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 300,
+      "durability": 372,
+      "encumbrance": 10,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 505000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-seat-lord"
+        }
+      ],
+      "flavor": "A long blade of black-sand steel edged with a plate of the dark rock that holds heat, forged to the lords' length and cut down to what a man can lift. A hand laid on the flat of it in the morning finds it warm, and it is the only edge on the floor that is."
+    },
+    {
+      "card": "armor",
+      "id": "boar-hide-retainers-sleeves",
+      "name": "Boar-Hide Retainer's Sleeves",
+      "floor": 74,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 850500,
+      "sell_price": 283500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kamdet-armorer"
+        }
+      ],
+      "flavor": "Sleeves of boar hide tanned in fir bark to a stiff red-brown, quilted with plain cloth inside and faced on the outer arm with plates of the dark slab stitched down with sinew. The slab turns a blow and warms in the sun, and the retainers wear them to the elbow."
+    },
+    {
+      "card": "armor",
+      "id": "fir-bark-tanned-leggings",
+      "name": "Fir-Bark-Tanned Leggings",
+      "floor": 74,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 790,
+      "encumbrance": 4,
+      "durability": 395,
+      "buy_price": 945000,
+      "sell_price": 315000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kamdet-armorer"
+        }
+      ],
+      "flavor": "Leggings of roe hide tanned in fir bark and laced up the outside of the leg, cut loose at the knee so that a bearer can run in them with a sling smoking at his side. The seams are waxed with the wax that comes up from the creeks of the floor below."
+    }
+  ]
+}

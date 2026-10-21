@@ -1,0 +1,99 @@
+// Imported from content cards.
+// Guano Beetle. A beetle as long as a forearm whose wing-cases are glazed by the oily dung it lives in, so that an edge skates off them and they shine wet in a lamp. It rams a fighter back against the tuff in a passage too narrow to step out of, and only a blunt weapon marks it, or the hinge at the neck.
+
+world {
+    monster "Guano Beetle" {
+        level 31
+        col-min 41000
+        col-max 43700
+        drop "Glazed Case" chance=600 quantity=1
+        drop "Beetle Horn" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "guano-beetle-head-lowering"
+    cue "guano-beetle-shell-shining"
+    cue "guano-beetle-feet-set-in-guano"
+    cue "guano-beetle-shell-turning-broadside"
+    cue "guano-beetle-legs-bunching"
+
+    // The head goes down and the whole length of the beetle comes behind the horn, and in a passage a shoulder wide the fighter has nowhere to step out of it but back against the tuff.
+    ability "guano-beetle-wall-ram" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "pinned" ticks=36
+            }
+        }
+        telegraph at=0 cue="guano-beetle-head-lowering" specificity=1
+        telegraph at=12 cue="guano-beetle-shell-shining" specificity=2
+        telegraph at=20 cue="guano-beetle-feet-set-in-guano" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // It turns broadside and leans its glazed shell into a fighter, which is slick enough that the fighter's own feet go from under him as much as it pushes.
+    ability "guano-beetle-greased-shove" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="guano-beetle-shell-turning-broadside" specificity=2
+        telegraph at=14 cue="guano-beetle-legs-bunching" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "guano-beetle-horned-shell" slot="jaws" natural=#true {
+        weapon family="beetle-shell" power=6 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "guano-beetle-wall-ram"
+        grants "guano-beetle-greased-shove"
+    }
+
+    equipment "guano-beetle-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 1
+        }
+    }
+
+    // The hinge at the neck shows when it lowers its head to ram, and that is the moment to strike it; on the shell, use a blunt weapon and expect an edge to slide. Fight it in a hall and not a passage, where there is a side to step to.
+    species "guano-beetle" body="insect" doctrine="mob" bulk=400 tags="insect bruiser" mirrors-monster="Guano Beetle" {
+        attribute "might" 15
+        attribute "agility" 8
+        attribute "endurance" 16
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "guano-beetle-horned-shell"
+        natural "guano-beetle-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "guano-beetle-head-lowering" "the horned head lowering until the hinge of the neck shows"
+    term "cue" "guano-beetle-shell-shining" "a wet shell shining in the lamp as it squares to the passage"
+    term "cue" "guano-beetle-feet-set-in-guano" "six feet set in the guano and the whole body gathered behind the horn"
+    term "cue" "guano-beetle-shell-turning-broadside" "the glazed shell turning broadside to the passage and shining"
+    term "cue" "guano-beetle-legs-bunching" "the six legs bunching under the shell"
+    term "ability" "guano-beetle-wall-ram" "wall ram"
+    term "ability" "guano-beetle-greased-shove" "greased shove"
+    term "equipment" "guano-beetle-horned-shell" "horned shell"
+    term "species" "guano-beetle" "guano beetle" plural="guano beetles"
+}

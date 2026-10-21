@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Ochre Smearer. A smaller, hunched lizard-man who hits badly, with a bag of fresh paste at his belt that he works with a flat bone. He stands behind the spears of his band and daubs ochre into a cut.
+
+world {
+    monster "Ochre Smearer" {
+        level 60
+        col-min 136800
+        col-max 138000
+        drop "Smearer's Paste Sack" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "ochre-smearer-hand-in-the-paste-bag"
+    cue "ochre-smearer-wet-red-fingers-flung-out"
+
+    // A fistful of fresh ochre paste worked into his own cut with the flat of a bone, until the bleeding stops and the sleeve stands stiff over the place.
+    ability "ochre-smearer-daub" tags="melee utility blunt natural" {
+        intent "defense"
+        phases startup=14 resolve=1 recovery=18
+        cost stamina=6
+        effect "heal" share=200 who="actor"
+        telegraph at=0 cue="ochre-smearer-hand-in-the-paste-bag" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A flick of wet paste off the fingers at the nearest face, which blinds a fighter for a breath while the staff comes round.
+    ability "ochre-smearer-paste-flick" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=60
+            }
+        }
+        telegraph at=0 cue="ochre-smearer-hand-in-the-paste-bag" specificity=2
+        telegraph at=8 cue="ochre-smearer-wet-red-fingers-flung-out" specificity=3
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "ochre-smearer-staff" slot="jaws" natural=#true {
+        weapon family="elder-staff" power=2 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "ochre-smearer-daub"
+        grants "ochre-smearer-paste-flick"
+    }
+
+    equipment "ochre-smearer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+            protection "fire" 1
+        }
+    }
+
+    // He keeps behind the front rank and raps with his staff at whoever is weakest; the rap is slow and light. The paste goes into his own cut, not into a neighbour's, so go past the spears and take him first.
+    species "ochre-smearer" body="humanoid" doctrine="support" bulk=700 tags="humanoid guardian" mirrors-monster="Ochre Smearer" {
+        attribute "might" 9
+        attribute "agility" 12
+        attribute "endurance" 11
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "ochre-smearer-staff"
+        natural "ochre-smearer-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "ochre-smearer-hand-in-the-paste-bag" "a hand going into the bag at the belt"
+    term "cue" "ochre-smearer-wet-red-fingers-flung-out" "wet red fingers flung out at the face"
+    term "ability" "ochre-smearer-daub" "daub"
+    term "ability" "ochre-smearer-paste-flick" "paste flick"
+    term "equipment" "ochre-smearer-staff" "staff"
+    term "species" "ochre-smearer" "ochre smearer" plural="ochre smearers"
+}

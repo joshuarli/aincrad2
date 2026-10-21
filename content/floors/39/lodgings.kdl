@@ -1,0 +1,158 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 39 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Pole Loft" {
+    location "Nolfret"
+    rung "let-room"
+    rent-weekly 55400
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A loft under the roof of one of the lane houses, framed in pollard poles with the oak shakes cleft from the same poles laid over them, where the lodger sleeps with the bark still on the rafters over his face."
+    drawback "The shakes are re-laid by the household every spring, and for the week of it the loft has a view of the sky and the rain."
+}
+
+dwelling "Acorn Store Room" {
+    location "Nolfret"
+    rung "let-room"
+    rent-weekly 63900
+    beds 2
+    comfort 3
+    feature "stable"
+    furnish-slots 3
+    describe "A room cut off the end of the Mast Barn's acorn store with a plank partition, the floor swept of mast and the beams still dark with the oil of it, and a hatch in the floor that opens onto a stall for a single beast."
+    drawback "The blankets and the walls smell of oak for as long as the lodger stays, and the pigs are driven through the barn at the end of every autumn."
+}
+
+dwelling "Tower Stair Room" {
+    location "Nolfret"
+    rung "let-room"
+    rent-weekly 74200
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room at the head of the south gate tower's stair, with a slit toward the arch from which the grid on its black rope can be seen hanging, and the tavern's chimney warm along one wall."
+    drawback "The grid comes down at the dusk bell with a long iron shriek, and the whole room hears it."
+}
+
+dwelling "Bark Pit Room" {
+    location "Nolfret"
+    rung "let-room"
+    rent-weekly 86600
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 4
+    describe "A long room over the bark store of the Tan-Yard, with a bench of cleft oak under the window where the lodger can mend gear by the light off the river, and a floor warm with the damp heat of the bark."
+    drawback "The bark mill below begins before first light, and the whole building shakes with the wheel."
+}
+
+dwelling "Hide Reeve's House" {
+    location "Nolfret"
+    rung "lease"
+    rent-weekly 394800
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of the man who weighs the town's hides at the Tan-Yard, a frame of pollard pole with a daubed and limed wall and a floor of cleft oak, a kitchen with a hearth of river stone, a cellar for the cured hams cut into the gravel and a bench under the window where the hides are inspected."
+    drawback "The hides are brought to the door at dawn on the day of the weighing, and the whole lane smells of lime until noon."
+}
+
+dwelling "Bell Rope House" {
+    location "Nolfret"
+    rung "lease"
+    rent-weekly 331100
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "The rope-splicer's house in the lane under the north tower, with a shutter on the street that lets down into a counter for the sale of spliced hank and yarn, a rack across the beams where the splices are hung to take their set, and a larder dug into the north wall."
+    drawback "The splicing begins before the dawn bell, and a hank is walked the length of the lane to be laid out straight."
+}
+
+dwelling "Stump Store Room" {
+    location "Wallless"
+    rung "let-room"
+    rent-weekly 53200
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room in a house of pole and clay with a hollow stump let into the yard wall for a store, thatched in bracken cut after the first frost, where the lodger sleeps on a pallet of dried fern with the sound of the woodpeckers coming down the wall."
+    drawback "The stump is the household's larder, and the shutter is open to it from first light."
+}
+
+dwelling "Horn Peg Room" {
+    location "Wallless"
+    rung "let-room"
+    rent-weekly 60800
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 3
+    describe "The loft of the house beside the Horn, with a window cut toward the lodge steps and a row of pegs on the inside wall where the antler horns that the eldest forester does not blow hang by length."
+    drawback "The first horn of the relay is blown from the step below, and the pegs hum with it."
+}
+
+dwelling "Ring Steps Room" {
+    location "Wallless"
+    rung "let-room"
+    rent-weekly 71700
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A low room at the end of the hamlet nearest the Ring, with its door toward the steps and a bench along the wall where the foresters' billhooks are ground, and the oldest tree of the Ring seen through the doorway."
+    drawback "The foresters pass the door at first grey with a hand on the cord, and the knock of the last tree comes in with them."
+}
+
+dwelling "Bracken Thatch Loft" {
+    location "Wallless"
+    rung "let-room"
+    rent-weekly 93500
+    beds 3
+    comfort 4
+    feature "stable"
+    furnish-slots 4
+    describe "A deep loft under a roof of bracken thatch, warm as a nest, over a stall where the forester's dun pony stands in the evening, with a ladder up the end wall and a heap of fern for a bed."
+    drawback "The thatch is cut after the first frost and is renewed in a single day by every household in the hamlet, with the loft open to the sky."
+}
+
+dwelling "Ham House" {
+    location "Wallless"
+    rung "lease"
+    rent-weekly 421600
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 8
+    describe "The house where Wallless's hams are cured, a long frame of pole and clay with a kitchen hearth under a smoke hood, a cellar dug into the dry red earth below the yard for the hams and a bench worn pale by the salting."
+    drawback "The salt comes up the stair in the sack of whoever brings it, and the house is never without a guest to be fed from it."
+}
+
+dwelling "Antler Racker's House" {
+    location "Wallless"
+    rung "lease"
+    rent-weekly 357900
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "The racker's house at the edge of the hamlet, where the cast antlers of the winter are sorted by length into racks for the lodge ridge, with a counter let down from the front wall for the sale of pegs and toggles, a drying rack across the beams and a larder in the north wall."
+    drawback "The antler arrives by the sled-load after the rut, and the yard is stacked with tines to the eaves until they are sorted."
+}
+

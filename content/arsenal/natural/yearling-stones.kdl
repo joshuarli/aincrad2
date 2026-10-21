@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The yearling stones, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Round stones picked from a stream and thrown: big for a man, and small for a giant.
+    family "yearling-stones" {
+        ability "yearling-throw"
+    }
+
+    // A stone as big as a head thrown with a lurch before he is fully on his feet.
+    ability "yearling-throw" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=18
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=900 channel="blunt"
+    }
+}
+
+text {
+    term "family" "yearling-stones" "yearling stones"
+    term "ability" "yearling-throw" "stone thrown before standing"
+    verbs "yearling-stones" family="yearling-stones" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "threw a stone at" "flung a stone at" "hit with a stone"
+        tier 2 "threw a stone at" "flung a stone at" "hit with a stone"
+        tier 3 "threw a stone at" "flung a stone at" "hit with a stone"
+        finisher "struck down" "felled"
+    }
+}

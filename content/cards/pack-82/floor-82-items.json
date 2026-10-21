@@ -1,0 +1,41 @@
+{
+  "part": "floor-82",
+  "cards": [
+    {
+      "card": "item",
+      "id": "brown-deer-hide",
+      "name": "Brown Deer Hide",
+      "floor": 82,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 47000,
+      "effect": null,
+      "sources": [
+        {
+          "how": "game",
+          "from": "brown-deer"
+        }
+      ],
+      "used_for": "The hamlet salts, scrapes and dries the hide after dressing the deer."
+    },
+    {
+      "card": "item",
+      "id": "palm-fibre",
+      "name": "Palm Fibre",
+      "floor": 82,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 45000,
+      "effect": null,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-brown"
+        }
+      ],
+      "used_for": "The hamlet combs fibre from fan-palm leaf bases for net cord and rope wrapping."
+    }
+  ]
+}

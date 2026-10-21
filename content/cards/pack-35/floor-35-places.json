@@ -1,0 +1,736 @@
+{
+  "part": "floor-35-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "tie-hall",
+      "name": "Tie Hall",
+      "floor": 35,
+      "labyrinth": "tie-hall",
+      "order": 1,
+      "level_min": 40,
+      "level_max": 41,
+      "stair_difficulty": 540,
+      "barred_by": "great-lookout",
+      "describe": "A long room with a floor of granite flags, an arcade of four arches at its far end and a stair in the corner, roofed on whole cedar trunks laid side by side from wall to wall. In the pier of each arch an iron staple stands at the height of a hand, put in for the first guides' cords, and a pale strip hangs from a thread below the cord that runs along the wall.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "tie-worm",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "crier",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "tail-wolf",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "tie-hall-cord-box"
+      ],
+      "holds": "The way on is the arch whose staple is worn bright on its inner face where cords were drawn through it; the other three are rusted dull."
+    },
+    {
+      "card": "level",
+      "id": "drip-hall",
+      "name": "Drip Hall",
+      "floor": 35,
+      "labyrinth": "tie-hall",
+      "order": 2,
+      "level_min": 40,
+      "level_max": 41,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "A hall like the first, its roof trunks weeping a drip that has come down through the moss of the floor above, with a cup cut in the flag under each arch to catch it and the cedar of the walls slick and dark. A fallen cedar log lies along the middle of the flags with a row of seedlings along its back, and nobody in Mishe remembers hauling it in.",
+      "ground": [
+        "loose-footing",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "glade-weaver",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "nurse-log",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "crier",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "drip-hall-cup-cache"
+      ],
+      "holds": "The way on is the arch whose cup is stone and rings at every drop; the others are grown over with moss and are dumb."
+    },
+    {
+      "card": "level",
+      "id": "leaf-stair",
+      "name": "Leaf Stair",
+      "floor": 35,
+      "labyrinth": "tie-hall",
+      "order": 3,
+      "level_min": 40,
+      "level_max": 41,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "The flights between the Drip Hall and the top hall, choked with rhododendron leaves drawn down by the draught from the stair above and banked to the stairwell's roof, so that a low tunnel runs through them with a single way through. A sheet has been strung across the turns of it, and a green adder lies flat on the leaf along the walls.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "lane-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "leaf-adder",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "tie-worm",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the tunnel that does not end in banked leaf, where the leaves lie flat and then stir in the draught from above."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "hall-roof",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "note": "The roof is a floor of cedar trunks laid side by side with nothing taller than the limb to put a back against, and the edge of it drops to the court below; a fighter knocked back along the stones goes over."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "first-glade",
+      "ground": [
+        "open",
+        "wooded"
+      ],
+      "note": "The lawn is moss forty paces across ringed by cedars as wide as houses, with the fallen cedar lying over part of it, and every trunk is a place to stand behind; the moss gives back no sound, so a party cannot hear its last man."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "uncounted-glades",
+      "ground": [
+        "wooded",
+        "loose-footing"
+      ],
+      "note": "The moss lies a hand thick over black acid soil and roots like hawsers, and hides cracks to the knee, so that a fighter driven backward goes down over a root or into a crack; the cedars of the ring stand a long throw apart."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "cone-stand",
+      "ground": [
+        "wooded",
+        "overlooked"
+      ],
+      "note": "The boles stand close and are pale with peeling bark, and the crowns close forty paces overhead; a lookout at the top of the tallest cedar sees every fighter on the moss under it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "roe-rims",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "note": "The lawns are open to the eye from every cedar of the rim, and a wolf lies at the foot of each; the crossing between the cedars is where a web is strung at head height as the light goes."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-last-glade",
+      "ground": [
+        "heights",
+        "loose-footing"
+      ],
+      "note": "The moss gives way to turf of slope bamboo and the turf to granite, and the lawn ends at a lip with the cloud below it; the leaf lies in drifts against the last cedar, and a fighter knocked back along the rock goes over the edge."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 35,
+      "of": [
+        {
+          "creature": "cedar-ape",
+          "kinds": [
+            "giant"
+          ]
+        },
+        {
+          "creature": "lookout-ape",
+          "kinds": [
+            "giant"
+          ]
+        },
+        {
+          "creature": "elder-ape",
+          "kinds": [
+            "giant"
+          ]
+        },
+        {
+          "creature": "glade-wolf",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "tail-wolf",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "glade-weaver",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "standing-cedar",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "nurse-log",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "crier",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "tie-worm",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "lane-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "leaf-adder",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "great-lookout",
+          "kinds": [
+            "giant"
+          ]
+        },
+        {
+          "creature": "ouran-the-answerer",
+          "kinds": [
+            "bird"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "cedar-beard-pad",
+      "name": "Cedar Beard Pad",
+      "floor": 35,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A pad of the grey-green lichen that hangs from the boughs in tresses an arm long, pulled apart, pressed flat and bound over a cut with a strip of bast. It stops bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 12900,
+      "sold_by": [
+        "mishe-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 380,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 4
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "warm-cedar-balm",
+      "name": "Warm Cedar Balm",
+      "floor": 35,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Cedar oil warmed with resin and a spoon of honeyed sorrel in a pot on the hearth, and sipped from a horn spoon until the pot is empty. It mends a body slowly after a mauling or a fall, and leaves poison and open cuts to other remedies.",
+      "heals": 2630,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 16800,
+      "sold_by": [
+        "mishe-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 420,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "bilberry-rim-antidote",
+      "name": "Bilberry Rim Antidote",
+      "floor": 35,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Shoulder bilberry and slope bamboo leaf steeped hot with a pinch of salt, drunk before the cramps begin, the cure a guide gives anyone who ate a berry from the wrong shrub. It draws out poison, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 22600,
+      "sold_by": [
+        "mishe-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 440,
+        "minutes": 65,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "count-off-cordial",
+      "name": "Count-Off Cordial",
+      "floor": 35,
+      "rarity": "common",
+      "kind": "nerve-draught",
+      "describe": "Sorrel juice sweetened with bilberry and drunk at the halt, a mouthful for each number of the count, so that a party that has lost its nerve in the silence calls its numbers over the cup. It settles a shaken fighter, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "shaken",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 27200,
+      "sold_by": [
+        "mishe-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 480,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "still-yard-chip-smudge",
+      "name": "Still Yard Chip Smudge",
+      "floor": 35,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "Windfall chips steamed in the Still Yard and packed in a clay pot with a plug of moss, a coal laid in at the top: the pot a guide leaves smoking in a glade to mark where a party slept. Thrown, it breaks and sends up a resinous cloud that hangs between the trunks for an hour and blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 12600,
+      "sold_by": [
+        "mishe-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 380,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "tie-cord-net",
+      "name": "Tie-Cord Net",
+      "floor": 35,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "Cord of the kind the guides hang their ties on, knotted into a square and weighted at the corners with camellia pegs, carried folded in a sleeve for the thing that comes down on a file from the boughs. Flung open it closes round the legs of whatever it lands on, and the more it pulls the tighter the knots draw.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 14900,
+      "sold_by": [
+        "mishe-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "mishe-well-lip-room",
+      "name": "Well-Lip Room",
+      "floor": 35,
+      "zone": "mishe",
+      "rung": "let-room",
+      "rent_weekly": 35800,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room of single slabs on four granite shoes against the round stone well where the stair from the floor below comes up, with a lip of cedar root at the well's mouth that the lodger steps over to reach the door.",
+      "drawback": "The red strings on the landings of the top flight are changed on the marking day, and the room is swept out of old ones for a week."
+    },
+    {
+      "card": "dwelling",
+      "id": "mishe-spring-run-room",
+      "name": "Spring Run Room",
+      "floor": 35,
+      "zone": "mishe",
+      "rung": "let-room",
+      "rent_weekly": 43700,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bath"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room at the foot of the Hall where the spring runs off, with a tub of cut granite let into the floor that the run fills, so that the lodger bathes in the first clean water in a day's walk.",
+      "drawback": "The water is cold as it comes from the rock, and the carvers' sheds on both sides of the run begin their work with the light."
+    },
+    {
+      "card": "dwelling",
+      "id": "mishe-gable-knock-room",
+      "name": "Gable Knock Room",
+      "floor": 35,
+      "zone": "mishe",
+      "rung": "let-room",
+      "rent_weekly": 56900,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A long room under the gable of the Hall where the hollow log hangs, with a bench of split slab along the wall under the lodger's window and a cord strung over the bed at the height of a pillow for the door-tie.",
+      "drawback": "Three blows are struck on the log at dusk, and the room rings with each of them like the inside of a drum."
+    },
+    {
+      "card": "dwelling",
+      "id": "mishe-cord-row-room",
+      "name": "Cord Row Room",
+      "floor": 35,
+      "zone": "mishe",
+      "rung": "let-room",
+      "rent_weekly": 69400,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room in the row of houses whose doors face the Hall, with a window cut toward the court and the household's bundles of old ties threaded on a cord under the eaves outside, a route's age being the length of its cord.",
+      "drawback": "The window looks on the court and the court is never empty, so there is nobody who crosses it unseen from this room."
+    },
+    {
+      "card": "dwelling",
+      "id": "mishe-still-yard-house",
+      "name": "Still Yard House",
+      "floor": 35,
+      "zone": "mishe",
+      "rung": "lease",
+      "rent_weekly": 311000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house beside the Still Yard at the Hall's back, framed in slab on granite shoes, with a kitchen that cooks on the same fire as the iron pots, a cellar cut into the rock where the jars of cedar oil stand and a bench along the wall that smells of resin.",
+      "drawback": "The pots in the Yard are steamed from first light to dusk, and the whole house smells of hot cedar."
+    },
+    {
+      "card": "dwelling",
+      "id": "mishe-dressers-house",
+      "name": "Dresser's House",
+      "floor": 35,
+      "zone": "mishe",
+      "rung": "lease",
+      "rent_weekly": 358000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "shopfront",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of the dresser who re-edges iron and never forges it, with a window opened onto the court for the trade, a bench worn by the whetstone and a larder dug into the granite under the floor.",
+      "drawback": "The whetstone is turned from the first light of the day, and every blade in Mishe is brought here in the end."
+    },
+    {
+      "card": "dwelling",
+      "id": "midway-pool-edge-room",
+      "name": "Pool Edge Room",
+      "floor": 35,
+      "zone": "midway",
+      "rung": "let-room",
+      "rent_weekly": 35100,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room at the edge of the flat pool, a lean-to of cedar slab on the long roof's north post, from which the lodger can hear the water neither bitter nor clean lap at the stones.",
+      "drawback": "The camp's hearth is never out, and a party that comes in at midnight calls its numbers all down the roof."
+    },
+    {
+      "card": "dwelling",
+      "id": "midway-call-post-room",
+      "name": "Call Post Room",
+      "floor": 35,
+      "zone": "midway",
+      "rung": "let-room",
+      "rent_weekly": 42300,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room built round one of the four standing butts that carry the roof, with the post cut with the names of the calls the guides sing, the Cough and the Two Falling and the Rattle, and a bench along the wall.",
+      "drawback": "Every guide that stops at the post puts a hand on the cut of his own call, and the post is always warm."
+    },
+    {
+      "card": "dwelling",
+      "id": "midway-route-song-room",
+      "name": "Route Song Room",
+      "floor": 35,
+      "zone": "midway",
+      "rung": "let-room",
+      "rent_weekly": 51600,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room with a slit of window cut toward the way back, from which nothing can be seen but moss and trunk, and a cord along the wall on which a guide hangs the list of calls he has walked.",
+      "drawback": "The guides sing the routes aloud over their first cup, and the wall between is a slab."
+    },
+    {
+      "card": "dwelling",
+      "id": "midway-hearth-bench-room",
+      "name": "Hearth Bench Room",
+      "floor": 35,
+      "zone": "midway",
+      "rung": "let-room",
+      "rent_weekly": 62300,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench",
+        "kitchen"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room against the hearth of stacked stone with a bench along the wall and a pot hook of green camellia over a hearth of its own, warm through the stone to the bed.",
+      "drawback": "The camp's fire is fed all night for the sake of any party still out, and the stone never cools enough to sleep cold."
+    },
+    {
+      "card": "dwelling",
+      "id": "midway-seed-hall-house",
+      "name": "Seed Hall House",
+      "floor": 35,
+      "zone": "midway",
+      "rung": "lease",
+      "rent_weekly": 295000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of the family who gather the cones of the Cone Stand, a long room of slab with a rack across the beams on which the cones are hung to open, a larder dug into the rock and a kitchen that cooks on the long roof's fire.",
+      "drawback": "In the autumn weeks the cones open on the rack all at once, and the whole house crackles through the night."
+    },
+    {
+      "card": "dwelling",
+      "id": "midway-camellia-lodge",
+      "name": "Camellia Lodge",
+      "floor": 35,
+      "zone": "midway",
+      "rung": "lease",
+      "rent_weekly": 331000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "The house of the guides who go out past the camp to cut the rim camellia, with a cellar for the green wood to season in, a bench along the wall under racks of hafts and staves and a kitchen where the seed is pressed.",
+      "drawback": "The hard wood is brought in green and cracks in the dry of the house, and the cracks go off in the night like a snapping twig."
+    }
+  ]
+}

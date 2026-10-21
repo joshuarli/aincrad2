@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 43 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "yellowbark-apothecary" {
+    stock "Gum and Ash Dressing" price=19200
+    stock "Honey Whey Posset" price=36400
+    stock "Bark Tan Antidote" price=27800
+    stock "Milk Eye-Wash" price=23200
+    stock "Gall Smoke Pot" price=22400
+    stock "Rawhide Thong Net" price=26600
+}
+
+shelf "yellowbark-armorer" {
+    stock "Tanned Hook Sleeves" price=213900
+    stock "Two-Hide Gaiters" price=189000
+}
+
+shelf "yellowbark-smith" {
+    stock "Iron-Headed Herder's Spear" price=54000
+    stock "Knobbed Boma Club" price=55500
+    stock "Hurdle Hook-Knife" price=57000
+    stock "Scrub Hunting Bow" price=58500
+    stock "Hookthorn Herding Staff" price=60000
+    stock "Boma Cutting Axe" price=62100
+    stock "Gum-Cutter's Knife" price=64200
+}
+

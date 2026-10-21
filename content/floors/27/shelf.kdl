@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Terebinth Bandage" {
+        rarity "common"
+        kind "consumable"
+        buy-price 8700
+        sell-price 2175
+    }
+
+    remedy "Terebinth Bandage" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Squab Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 8300
+        sell-price 2075
+    }
+
+    remedy "Squab Broth" {
+        kind "slow-draught"
+        heals 2070
+    }
+
+    item "Resin Sting Salve" {
+        rarity "common"
+        kind "consumable"
+        buy-price 15800
+        sell-price 3950
+    }
+
+    remedy "Resin Sting Salve" {
+        kind "antidote"
+    }
+
+    item "Cistern Cold Cloth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 19400
+        sell-price 4850
+    }
+
+    remedy "Cistern Cold Cloth" {
+        kind "tonic"
+    }
+
+    item "Grub Oil Flask" {
+        rarity "common"
+        kind "consumable"
+        buy-price 8500
+        sell-price 2125
+    }
+
+    remedy "Grub Oil Flask" {
+        kind "fire-flask"
+    }
+
+    item "Weighted Hair Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 9700
+        sell-price 2425
+    }
+
+    remedy "Weighted Hair Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "terebinth-bandage" ability="bind-wound" mirrors-item="Terebinth Bandage"
+    item "squab-broth" ability="drink-slow-draught" mirrors-item="Squab Broth"
+    item "resin-sting-salve" ability="drink-antidote" mirrors-item="Resin Sting Salve"
+    item "cistern-cold-cloth" ability="drink-tonic" mirrors-item="Cistern Cold Cloth"
+    item "grub-oil-flask" ability="throw-flask" mirrors-item="Grub Oil Flask"
+    item "weighted-hair-net" ability="throw-net" mirrors-item="Weighted Hair Net"
+}

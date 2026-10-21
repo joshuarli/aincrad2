@@ -1,0 +1,179 @@
+pack "world"
+
+trap "pit-lip-char" {
+    location "Seven Pits"
+    kind "pit"
+    difficulty 450
+    describe "The char round the lip of an old pit is a crust over ash that has not cooled; a boot goes through to the knee and the ash under it takes the leg to the thigh. The pit is a round dip as deep as a man, with a young birch growing out of its middle."
+}
+
+trap "sunk-corduroy" {
+    location "Flood Meadow"
+    kind "pit"
+    difficulty 500
+    describe "A length of the tar road's corduroy has sunk under the water at Bitten Ford with its poles still lying crosswise, and a wader who steps where a pole should be goes in to the waist beside the Cuts."
+}
+
+trap "peelers-drop-cord" {
+    location "Peeled Row"
+    kind "snare"
+    difficulty 500
+    describe "A cord of tarred bast is strung between two dead stems at the height of a knee, left by a peeler for a stray pony, and a trunk leaned against the first stem comes down on whoever trips it."
+}
+
+trap "bark-slick-lip" {
+    location "Kilnside"
+    kind "pit"
+    difficulty 550
+    describe "Curls of white bark lie in drifts along the last yard before the lip, as slick as ice when they are dry, and a fighter who steps on them goes over with them in the evening wind."
+}
+
+trap "carr-root-mat" {
+    location "The Held Water"
+    kind "pit"
+    difficulty 550
+    describe "A mat of alder roots lies over open water at the edge of the carr, green with moss and sound to the eye, and it holds a hare and not a fighter in mail."
+}
+
+trap "thaw-ice-skin" {
+    location "First Thaw"
+    kind "pit"
+    difficulty 600
+    describe "A skin of ice over the clear pool at the spring's head, thin as a leaf where the roof's water comes in and bright enough to pass for the bottom."
+}
+
+trap "plug-gas-pocket" {
+    location "The Char Floor"
+    kind "gas"
+    difficulty 650
+    describe "Behind one of the black clay plugs is a pocket of the kiln's last smoke, trapped since the fire went out, and a knock on the plug lets it into the room as a grey breath that takes the sight and the sense of up and down."
+}
+
+trap "rotten-post-heart" {
+    location "The Post Ring"
+    kind "pit"
+    difficulty 700
+    describe "One post of the ring is black and sound outside and rotten to a hollow within, and the boards that rest on it hold until a second boot is set on them."
+}
+
+trap "needle-step-slick" {
+    location "The Mouth"
+    kind "snare"
+    difficulty 750
+    describe "Long pine needles lie in pairs on the rough steps over a skin of black water, and a boot set on them goes out from under the fighter as a boot goes on wet straw."
+}
+
+hidden-room "the-unlit-kiln" {
+    location "Seven Pits"
+    difficulty 1250
+    describe "A kiln dug in the first year that would not draw and was never fired, in a fold of the granite south of the pits: its charge is full of bark under its turf, dry and white as paper, and six can lie on it out of the weather."
+    rest
+}
+
+hidden-room "axe-in-the-stump" {
+    location "Kilnside"
+    difficulty 1300
+    describe "A peeler's axe is still in the stump where he left it when the cock grouse ran at him, and in the hollow of the stump under the bark, wrapped in a strip of tarred hide, is the purse he came back for and did not find."
+    cache col=1900
+}
+
+hidden-room "post-ring-quiet-hollow" {
+    location "The Post Ring"
+    difficulty 1200
+    describe "The inside of a tarred post of the ring, hollowed by a bore and stopped with a plug, where neither the Kiln's draught nor the drip comes, and the only sound is one's own breathing."
+    quiet
+}
+
+hidden-room "vole-nest-under-the-litter" {
+    location "The Char Floor"
+    difficulty 1400
+    describe "Under the bark litter that fills the corner of the charge is a nest of shredded bast the size of a cart wheel, warm to the hand, with a dozen runs leading out of it into the dark."
+    lair "Girdle Vole" count=3
+}
+
+chance-at "Seven Pits" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Flood Meadow" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Peeled Row" {
+    happens "met-in-the-dark" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "Kilnside" {
+    happens "spring" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "The Held Water" {
+    happens "met-in-the-dark" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "First Thaw" {
+    happens "spring" odds=50
+    happens "cache" odds=30
+}
+
+chance-at "The Char Floor" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Post Ring" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Mouth" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "kilnside-hollow-birch" {
+    location "Kilnside"
+    describe "Behind a lip of bark that has grown a hand over its edge, in the hollow of an old black-footed birch above the kiln floor, sits a box of birch bark sewn with bast and sealed with tar, at head height."
+    searching-min 700
+    book "Birch and Tar"
+    col 9300
+}
+
+chest "first-thaw-moss-ledge" {
+    location "First Thaw"
+    describe "On a ledge of rock above the pool, under a cushion of green moss that stays green in the hardest snow, a box of oak is tied to an iron ring with a cord of hemp that has not rotted."
+    searching-min 860
+    book "Scute and Hood"
+    col 17600
+}
+
+chest "the-char-floor-ash-cache" {
+    location "The Char Floor"
+    describe "Under the char at the foot of a plugged door, in a wrap of tarred hide, lies a stave of alder as long as the door is high, peeled white and never cut into spiles."
+    searching-min 880
+    key "Alder Spile Stave"
+    col 25800
+}
+
+chest "the-post-ring-rowan-box" {
+    location "The Post Ring"
+    describe "A box of tarred plank, pegged shut with rowan wood, stands in a niche cut into the Kiln's wall behind the rowan post, with clay worked into the opening."
+    searching-min 940
+    book "Tine and Pick"
+    col 34000
+}
+
+chest "peeled-row-locked-racks" {
+    location "Peeled Row"
+    describe "The two racks hang locked together in the birch fork at the edge of Locked Racks, with the bulls long gone from them, and the fork has grown round one tine; a knot in the birch gives to a hand that knows where to press, and lets the pair slip free whole."
+    searching-min 1080
+    key "Locked Racks"
+    col 42200
+}

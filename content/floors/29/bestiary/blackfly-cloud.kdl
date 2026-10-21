@@ -1,0 +1,84 @@
+// Imported from content cards.
+// Blackfly Cloud. A cloud of black flies the size of a room that comes down on a party out of the still air at the two ends of the floor, where the water runs over stone. It does not fight as a creature does; each bite is an itch, and the whole of it shuts an eye and an ear.
+
+world {
+    monster "Blackfly Cloud" {
+        level 32
+        col-min 43900
+        col-max 45200
+        drop "Blackfly Wing" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "blackfly-cloud-whine-climbing"
+    cue "blackfly-cloud-dark-closing-on-the-face"
+    cue "blackfly-cloud-edge-lifting-off-the-water"
+    cue "blackfly-cloud-spiralling-down-on-one-head"
+
+    // The whole cloud comes down on one fighter at once, in the face and the ears and the gap between collar and neck.
+    ability "blackfly-cloud-room-settle" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "fly-bitten" ticks=160
+            }
+        }
+        telegraph at=0 cue="blackfly-cloud-whine-climbing" specificity=1
+        telegraph at=14 cue="blackfly-cloud-dark-closing-on-the-face" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The cloud pours into one fighter's eyes and ears and stays there, so that the world goes to a smear and a whine.
+    ability "blackfly-cloud-eye-and-ear" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=38
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=1 channel="pierce" {
+            on-hit {
+                effect "apply-status" "fly-bitten" ticks=200
+                effect "drain" gauge="focus" amount=15
+            }
+        }
+        telegraph at=0 cue="blackfly-cloud-edge-lifting-off-the-water" specificity=1
+        telegraph at=12 cue="blackfly-cloud-spiralling-down-on-one-head" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "blackfly-cloud-bites" slot="natural" natural=#true {
+        weapon family="fly-bites" power=2 channel="pierce" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "blackfly-cloud-room-settle"
+        grants "blackfly-cloud-eye-and-ear"
+    }
+
+    // A fighter inside it sees less, hears less and strikes wide, and a blow takes only a few flies of it. Smoke is what thins a cloud, and carriers light a smudge before they step off the knoll.
+    species "blackfly-cloud" body="swarm" doctrine="mob" bulk=80 tags="swarm swarm" mirrors-monster="Blackfly Cloud" {
+        attribute "might" 4
+        attribute "agility" 16
+        attribute "endurance" 6
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "blackfly-cloud-bites"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "blackfly-cloud-whine-climbing" "the whine climbing a note"
+    term "cue" "blackfly-cloud-dark-closing-on-the-face" "the dark closing on a fighter's face"
+    term "cue" "blackfly-cloud-edge-lifting-off-the-water" "the edge of the cloud lifting off the water"
+    term "cue" "blackfly-cloud-spiralling-down-on-one-head" "the cloud spiralling down on one head"
+    term "ability" "blackfly-cloud-room-settle" "room settle"
+    term "ability" "blackfly-cloud-eye-and-ear" "eye and ear"
+    term "equipment" "blackfly-cloud-bites" "bites"
+    term "species" "blackfly-cloud" "blackfly cloud" plural="blackfly clouds"
+}

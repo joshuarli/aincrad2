@@ -4,13 +4,14 @@
 //! An arsenal pack says how the floors are fought: floors, zones, weapon types,
 //! techniques, statuses, body plans, creatures, bosses, items, quests and vendors. A
 //! life pack says how they are lived on. The two share no kind of card, so the cards
-//! themselves say which a directory is; both name floor parts `floor-01` to `floor-10`,
-//! so the part names alone would not.
+//! themselves say which a directory is; both name floor parts `floor-01`, `floor-02` and
+//! so on, so the part names alone would not.
 //!
 //! A frontier pack rewrites floors of an arsenal pack and adds what they lack to be
 //! climbed. Its parts are told by their names (`floor-02-bestiary`), since half its
 //! kinds of card are the arsenal's own, and it is read beside the arsenal pack it
-//! rewrites: the two are one pack in two directories.
+//! rewrites: the two are one pack in two directories. A floor above the tenth is the one
+//! exception, since no arsenal pack describes it: its frontier parts are a pack alone.
 
 use std::path::Path;
 
@@ -65,7 +66,11 @@ pub fn parse(files: &[(String, String)]) -> Result<Pack, String> {
         part.lacking = frontier::missing_fields(text);
         frontier.push(part);
     }
-    if !frontier.is_empty() && files.is_empty() { return Err("a frontier pack rewrites floors of an arsenal pack and is read beside it: give that pack's directory as well".to_owned()); }
+    if !frontier.is_empty() && files.is_empty() {
+        let above_the_tenth = frontier.iter().all(|part| frontier::part_of(&part.part).is_some_and(|(floor, _)| crate::frontier_scale::LADDER_FLOORS.contains(&floor)));
+        if above_the_tenth { return Ok(Pack::Arsenal(Vec::new(), frontier)); }
+        return Err("a frontier pack rewrites floors of an arsenal pack and is read beside it: give that pack's directory as well; only floors above the tenth are written without one".to_owned());
+    }
     let mut told: Option<(Sort, &str)> = None;
     for (name, text) in files {
         let Some((sort, _)) = sort(name, text)? else { continue; };
@@ -114,6 +119,16 @@ mod tests {
         // A part with no cards goes with the rest.
         let empty = "{ \"part\": \"shared-cast\", \"cards\": [] }";
         assert!(matches!(parse(&[file("empty.json", empty), file("floor-02.json", LIFE_PART)]), Ok(Pack::Life(parts)) if parts.len() == 2));
+    }
+
+    #[test]
+    fn a_frontier_pack_stands_alone_only_for_floors_above_the_tenth() {
+        let frontier = |floor: &str| file(&format!("{floor}-bestiary.json"), &format!("{{ \"part\": \"{floor}-bestiary\", \"cards\": [] }}"));
+        assert!(matches!(parse(&[frontier("floor-11"), frontier("floor-100")]), Ok(Pack::Arsenal(parts, rewrites)) if parts.is_empty() && rewrites.len() == 2));
+        for refused in [vec![frontier("floor-05")], vec![frontier("floor-11"), frontier("floor-10")]] {
+            let Err(error) = parse(&refused) else { panic!("a frontier pack of the first ten floors read alone") };
+            assert!(error.contains("give that pack's directory as well"), "{error}");
+        }
     }
 
     #[test]

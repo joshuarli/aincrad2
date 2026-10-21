@@ -1,0 +1,168 @@
+// Imported from content cards.
+// The weapons and armor of floor 90: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A blunt head wrapped in the Ridge Worm's pale belt, left thick enough to drive a clay wedge without splitting the timber's grain.
+    item "Old Ridge Belt Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "maul"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 0
+        sell-price 716000
+    }
+
+    // A short iron edge set across a plank end, passed down through the households with its blade wrapped in felt. It prises a clean layer from the Clay Beds and bites at a buried seam when the spade is turned in the hand.
+    item "Claypit Cutter's Spade" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 574736
+        sell-price 191578
+    }
+
+    // A strip of iron wire held taut between two reed sticks, its edge meant for sawing a clay layer without cracking the crust above it. The iron is carried up and the reed is cut beside the Wash.
+    item "Weep Wire Saw" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 348
+        buy-price 574737
+        sell-price 191579
+    }
+
+    // A broad paddle of Weep Reed lashed flat to a straight handle, used to turn a pot and to keep a hard blow from the ribs. No household gives up a plank for its haft.
+    item "Reed-Bound Paddle Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 365
+        buy-price 574738
+        sell-price 191579
+    }
+
+    // A loop of felt with a reed grip, made to throw a fired pellet across a gully. Dip the shot in the Weep and it sets where it bursts against a leg.
+    item "Ridge-Clay Sling" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sling"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 340
+        buy-price 574739
+        sell-price 191579
+    }
+
+    // A felt cap edged with the Clay Wright's comb-spurs, set close together so a rolling slab catches on the points and skips over the crown.
+    item "Rolling Stair Spur Helm" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 27
+        durability 430
+        buy-price 0
+        sell-price 744000
+    }
+
+    // Felt quilted over layers of Weep Reed matting, cut long at the back to turn pink dust from the lungs. The reed gives under a blow without splintering.
+    item "Felt and Reed Coat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 12
+        durability 400
+        buy-price 2016608
+        sell-price 672202
+    }
+
+    // A hoop of reed bound in felt, light enough to carry through the Wash and wide enough to turn a scatter of fired clay.
+    item "Felt-Loop Shield" {
+        rarity "common"
+        kind "armor"
+        armor-slot "shield"
+        defense 12
+        durability 400
+        buy-price 2016608
+        sell-price 672202
+    }
+
+}
+
+battle {
+    equipment "old-ridge-belt-maul" slot="main-hand" integrity=360 encumbrance=10 mirrors-item="Old Ridge Belt Maul" {
+        weapon family="maul" power=35 channel="blunt" penetration=210 reach=0 hands=2 block=4
+    }
+
+    equipment "claypit-cutters-spade" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Claypit Cutter's Spade" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=230 reach=0 hands=1 block=7
+    }
+
+    equipment "weep-wire-saw" slot="main-hand" integrity=348 encumbrance=4 tags="able-to-parry" mirrors-item="Weep Wire Saw" {
+        weapon family="curved-sword" power=30 channel="slash" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "reed-bound-paddle-staff" slot="main-hand" integrity=365 encumbrance=5 tags="able-to-parry" mirrors-item="Reed-Bound Paddle Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=120 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "ridge-clay-sling" slot="main-hand" integrity=340 encumbrance=2 mirrors-item="Ridge-Clay Sling" {
+        weapon family="sling" power=30 channel="blunt" penetration=120 reach=1 hands=1 block=5
+    }
+
+    equipment "rolling-stair-spur-helm" slot="head" integrity=430 encumbrance=5 mirrors-item="Rolling Stair Spur Helm" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 8
+            protection "fire" 8
+        }
+    }
+
+    equipment "felt-and-reed-coat" slot="torso" integrity=400 encumbrance=4 mirrors-item="Felt and Reed Coat" {
+        armor layer=1 {
+            covers "torso" 780
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 4
+        }
+    }
+
+    equipment "felt-loop-shield" slot="off-hand" integrity=400 encumbrance=4 mirrors-item="Felt-Loop Shield" {
+        armor layer=1 {
+            covers "arm" 375
+            covers "torso" 300
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 4
+        }
+    }
+}
+
+text {
+    term "equipment" "old-ridge-belt-maul" "Old Ridge Belt Maul"
+    term "equipment" "claypit-cutters-spade" "Claypit Cutter's Spade"
+    term "equipment" "weep-wire-saw" "Weep Wire Saw"
+    term "equipment" "reed-bound-paddle-staff" "Reed-Bound Paddle Staff"
+    term "equipment" "ridge-clay-sling" "Ridge-Clay Sling"
+    term "equipment" "rolling-stair-spur-helm" "Rolling Stair Spur Helm"
+    term "equipment" "felt-and-reed-coat" "Felt and Reed Coat"
+    term "equipment" "felt-loop-shield" "Felt-Loop Shield"
+}

@@ -1,0 +1,21 @@
+pack "world"
+
+game "Brown Deer" {
+    location "The Brown"
+    meat "Venison"
+    stock 20
+    regrow 2
+    wariness 280
+    hide 3
+    bone 2
+}
+
+game "Rasp Quail" {
+    location "The Brown"
+    meat "Game Bird"
+    stock 12
+    regrow 2
+    wariness 320
+    season "summer"
+    season "autumn"
+}

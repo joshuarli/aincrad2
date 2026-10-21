@@ -1,0 +1,225 @@
+pack "world"
+
+floor-life "19" {
+    weather "overcast" 330
+    weather "fog" 230
+    weather "rain" 170
+    weather "clear" 150
+    weather "wind" 120
+    weather-note "The weather is what comes through the roof as drip and what rises off the cold mould as fog, and neither changes the light, which is the grey of the half hour after sunset in every week; in the fog the fallen rooms fill to the brim with white and a party finds the hollows by the ground giving, and only on the bare hill of the Cross does the wind get in to knock a gate."
+    scarce "metal"
+    tempering-key "Dusk Wolf's Right Canine"
+    tempering-key "Collier's Rake Head"
+    tempering-key "Digger's Spade"
+}
+
+location "Ralberg" {
+    kind "town"
+    safe #true
+    level-min 20
+    level-max 20
+    inn-price 2665
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 450 510
+    tavern-session 720 780
+    tavern-session 1140 1260
+}
+
+location "Thorne's Clamp" {
+    kind "village"
+    safe #true
+    level-min 20
+    level-max 20
+    inn-price 2665
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+edge "floor-19-stair" {
+    from "The Drying Floor"
+    to "Ralberg"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-19-ride-road" {
+    from "Ralberg"
+    to "Thorne's Clamp"
+    minutes 120
+    hidden #false
+    encounter-rate 0
+}
+
+town "Ralberg" {
+    tavern "The Wake Room"
+    describe "The long beech board the owners' dead lay on the night before their burying is the table of the room, scrubbed pale, with the mourners' bench along it, and at its head a lamp of mast oil that is topped up at every sitting because it has never been let out."
+    house-dish "Wake Room Rowan Stag"
+    house-drink "Wake Room Mast Brew"
+    kitchen-fee 7
+    market-day 1
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Thorne's Clamp" {
+    tavern "The Blue Smoke"
+    describe "A bench of split beech stands in the lee of the busiest clamp, and the day's burns are called there in low voices by the colour of the smoke at the flue, white for a clamp not done and blue for one finished, and nobody argues the colour."
+    house-dish "Thorne Beech-Leaf Trout"
+    house-drink "Thorne Leaf Cordial"
+    kitchen-fee 7
+    market-day 4
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vista "The Lych-Gate" {
+    location "Ralberg"
+    describe "At the lip of the hill a roof of beech shingle gone silver stands on four posts over a stone coffin-rest, with two gates of beech slats open beneath it and nothing on either side that needs shutting; in a wind they swing to, knock once on the post and the latch drops by its own weight, and a flat hand bell gone brown on the post gives one note. At sunset the sun comes in under the roof as a red coin at the end of a slot of sky as long as a road, and the shadows of seven crosses run down the slope to the trees."
+    best-at "sunset"
+}
+
+vista "The Fence" {
+    location "The Foot Graves"
+    describe "Where the turf stops and the litter starts thirty crosses stand in a row the town calls the Fence, most of them leaning, and at the plumb ones a dead man stands in the level gold of the last sun with the first beeches glowing like coals behind him. A dead man at his cross does not turn, and a party stood on the turf above can look along the whole row."
+    best-at "dusk"
+}
+
+vista "The Noon Ride" {
+    location "The Long Ride"
+    describe "The owners cut the Ride straight from the Cross to the Hills on the line the sun takes on one noon of the year, and on every other day it is a ribbon of turf between grey trunks with the dusk lying down it. On a clear noon the light at its mouth is the only white on the floor, and a party stood at the head of the Ride can see where the sun would run."
+    best-at "noon"
+}
+
+errand "limbs-for-the-fence" {
+    title "Limbs for the Fence"
+    giver "Ralberg"
+    summary "The seven crosses on the inland slope have never been fewer than seven, because whoever finds one rotted cuts a new one on the spot, and the Stairhouse has run out of beech limbs the height of a man and of the pegs that cross them. The town pays for four limbs of the beech the wood sheds and three crossing pegs, and gives a book of the beech to whoever carries them down the slope and sets them straight."
+    needs "Cross Beech" 4
+    needs "Crossing Peg" 3
+    reward-book "A Handle of Beech"
+    reward-col 4400
+}
+
+errand "cloth-for-the-watch" {
+    title "Cloth for the Watch"
+    giver "Thorne's Clamp"
+    summary "The watchers of the clamps sleep by turns in bunks that are never cold, and the blankets are gone black with the dust and stiff with tar. The burners pay for four lengths of soot-grey cloth and three of the rags of the sexton's trade, and give a lump of the grub cake they keep for bait to whoever brings them in."
+    needs "Soot Cloth" 4
+    needs "Sexton Rag" 3
+    reward-ingredient "Grub Cake Bait"
+    reward-col 3600
+}
+
+errand "hides-for-the-smoke" {
+    title "Hides for the Smoke"
+    giver "Thorne's Clamp"
+    summary "Hide is hung in the lee of a clamp and cured in smoke and tar, and the hanging poles at the Pitch-Boiler's Hut are bare. The burners pay for three pelts of the wolves that range the rides and two of the cur hides singed on the flank by the clamp's glow."
+    needs "Beech Wolf Pelt" 3
+    needs "Singed Cur Hide" 2
+    reward-col 4900
+}
+
+vendor "ralberg-tavern" {
+    location "Ralberg"
+    smith #false
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Wake Room Mast Brew" price=560
+}
+
+vendor "ralberg-grocer" {
+    location "Ralberg"
+    smith #false
+    stock "Flour" price=14
+    stock "Salt" price=9
+    stock "Cooking Oil" price=11
+    stock "Vinegar" price=7
+    stock "Barley" price=8
+    stock "Leaven" price=5
+    stock "Black Pepper" price=15
+    stock "Turnip Seed" price=3
+    stock "Cross Kale Seed" price=4
+    stock "Sorrel Seed" price=4
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "ralberg-smith" {
+    location "Ralberg"
+    smith #true
+}
+
+vendor "ralberg-armorer" {
+    location "Ralberg"
+    smith #false
+}
+
+vendor "ralberg-general" {
+    location "Ralberg"
+    smith #false
+    stock "Sillitoe Draught" price=7995
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Mast Oil" price=893
+    stock "Bilberry Cuttings" price=7
+    stock "Rowan Whips" price=7
+}
+
+vendor "ralberg-apothecary" {
+    location "Ralberg"
+    smith #false
+}
+
+vendor "thornes-clamp-tavern" {
+    location "Thorne's Clamp"
+    smith #false
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=13
+    stock "Thorne Leaf Cordial" price=920
+}
+
+vendor "thornes-clamp-grocer" {
+    location "Thorne's Clamp"
+    smith #false
+    stock "Flour" price=15
+    stock "Salt" price=10
+    stock "Cooking Oil" price=11
+    stock "Vinegar" price=7
+    stock "Leaven" price=5
+    stock "Black Pepper" price=16
+    stock "Turnip Seed" price=3
+    stock "Cross Kale Seed" price=4
+    stock "Sorrel Seed" price=4
+    stock "Bilberry Cuttings" price=7
+    stock "Rowan Whips" price=7
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+shelf "ralberg-general" {
+    stock "Mast Meal Bait" price=326
+    stock "Iron Up Three Stairs" price=10900
+    stock "Smoke and Hemp" price=7600
+    stock "The Larder Under the House" price=6500
+    stock "Pitch and Leaf" price=7600
+    stock "The Springs, the Brook and the Hall" price=4350
+}

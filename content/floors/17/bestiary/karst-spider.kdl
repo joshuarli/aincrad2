@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Karst Spider. A spider very long in the leg that hangs from the roof of a cave head by four legs, at the height of a raised lamp. It takes crickets and any moth that blunders to the wall.
+
+world {
+    monster "Karst Spider" {
+        level 19
+        col-min 24700
+        col-max 25700
+        drop "Cave Silk" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "karst-spider-four-legs-catching-the-lamp"
+    cue "karst-spider-four-more-legs-reaching-down"
+    cue "karst-spider-lower-legs-twitching"
+
+    // The spider hangs by four legs and reaches down with the other four from beyond sword reach, strikes once at the lamp-bearer and is back among the roof before the blades are up.
+    ability "karst-spider-roof-reach" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=34
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=70
+            }
+        }
+        telegraph at=0 cue="karst-spider-four-legs-catching-the-lamp" specificity=1
+        telegraph at=14 cue="karst-spider-four-more-legs-reaching-down" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A flick of the lower legs at whoever is nearest, and the spider swings up out of reach on the same stroke.
+    ability "karst-spider-leg-flick" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=6 channel="pierce"
+        effect "apply-status" "dodging" ticks=70 who="actor"
+        telegraph at=0 cue="karst-spider-lower-legs-twitching" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "karst-spider-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "karst-spider-roof-reach"
+        grants "karst-spider-leg-flick"
+    }
+
+    equipment "karst-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // It strikes from beyond sword reach, and the lamp shows its legs before its body: cut at a leg when it comes down.
+    species "karst-spider" body="spider" doctrine="lurk" bulk=300 tags="spider skirmisher" mirrors-monster="Karst Spider" {
+        attribute "might" 9
+        attribute "agility" 15
+        attribute "endurance" 8
+        attribute "perception" 15
+        attribute "experience" 19
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "karst-spider-fangs"
+        natural "karst-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "karst-spider-four-legs-catching-the-lamp" "four long legs catching the lamplight high up the dark"
+    term "cue" "karst-spider-four-more-legs-reaching-down" "four more legs unfolding down toward the lamp-bearer"
+    term "cue" "karst-spider-lower-legs-twitching" "the lower legs twitching once, together"
+    term "ability" "karst-spider-roof-reach" "roof reach"
+    term "ability" "karst-spider-leg-flick" "leg flick"
+    term "equipment" "karst-spider-fangs" "fangs"
+    term "species" "karst-spider" "karst spider" plural="karst spiders"
+}

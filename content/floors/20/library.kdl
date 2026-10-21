@@ -1,0 +1,185 @@
+pack "world"
+
+item "Iron to a Sliver" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 11190
+    sell-price 2797
+}
+
+book "Iron to a Sliver" {
+    craft "smithing"
+    teaches "make-drove-hook"
+    teaches "make-hatchet-iron-sword"
+    teaches "make-hook-butt-hatchet"
+    teaches "make-tusk-tipped-spear"
+    teaches "make-covered-fire-pot"
+    teaches "fit-wedge-iron-fittings"
+    min-proficiency 0
+    from how="shop" id="dunstans-glade-general"
+    price 11190
+}
+
+item "Oak-Bark Leather" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 7840
+    sell-price 1960
+}
+
+book "Oak-Bark Leather" {
+    craft "tailoring"
+    teaches "make-pigskin-jerkin"
+    teaches "make-cork-plank-cap"
+    teaches "make-stag-hide-gloves"
+    teaches "make-bristle-crested-cap"
+    min-proficiency 0
+    from how="shop" id="dunstans-glade-general"
+    price 7840
+}
+
+item "The Trough Room Supper" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 6715
+    sell-price 1678
+}
+
+book "The Trough Room Supper" {
+    craft "cooking"
+    teaches "trough-acorn-pork"
+    teaches "corkyard-cardoon-in-lard"
+    teaches "mast-ham-and-bread"
+    teaches "rockrose-hare-stew"
+    teaches "tench-in-leek-leaves"
+    teaches "bream-and-nase-pie"
+    teaches "cork-stag-haunch"
+    teaches "holm-thrush-roast"
+    teaches "spray-trout-with-truffle"
+    teaches "the-roll-table"
+    min-proficiency 0
+    from how="shop" id="dunstans-glade-general"
+    price 6715
+}
+
+item "Strawberry and Acorn" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 7835
+    sell-price 1958
+}
+
+book "Strawberry and Acorn" {
+    craft "mixing"
+    teaches "roast-acorn-brew"
+    teaches "corkyard-strawberry-wine"
+    teaches "make-nase-wake-salve"
+    min-proficiency 0
+    from how="shop" id="dunstans-glade-general"
+    price 7835
+}
+
+item "The Glade's Three Waters" {
+    rarity "common"
+    kind "book"
+    buy-price 4478
+    sell-price 1119
+}
+
+book "The Glade's Three Waters" {
+    fact "Dunstan's Pond is in Dunstan's Glade and begins a fresh day with one hundred catches."
+    fact "Wallow tench lies at the south margin of Dunstan's Pond, and glade nase grazes the ledges of the north end."
+    fact "The Acorn Nase takes acorn mash bait in a wind between hours 7 and 12."
+    fact "Yardley's Fall is in Yardley's Fall and begins a fresh day with eighty catches."
+    fact "Spray trout bites between hours 5 and 10, and fall sculpin takes any bait at any hour."
+    fact "The Roof Pike takes offal bait in rain between hours 17 and 20."
+    fact "Penhale's Pond is in Tunstall's Grove and begins a fresh day with ninety catches, and oak roach comes up to the line between hours 17 and 22."
+    fact "Dark pond bream takes pond snail bait and no other."
+    fact "Neither The Acorn Nase nor The Roof Pike can be held on any rod but Dunstan's Rod."
+    fact "Rockrose hare lies out in Pelham's Mast all year, and holm thrush keeps to the crowns there in winter."
+    fact "Cork stag grazes the margins of Escott's Stand at any hour of day, all year, and only a hunting bow takes it."
+    min-proficiency 0
+    from how="shop" id="dunstans-glade-general"
+    price 4478
+}
+
+item "A Wedge for the Butt" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "A Wedge for the Butt" {
+    craft "smithing"
+    teaches "make-wedge-butt-splitter"
+    min-proficiency 760
+    from how="quest" id="iron-for-the-wedge-butts"
+}
+
+item "Under the Cork" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Under the Cork" {
+    craft "carpentry"
+    teaches "shape-oak-haft"
+    teaches "make-oak-root-maul"
+    teaches "make-skirted-brazier-table"
+    teaches "make-glade-pole-rod"
+    teaches "make-dunstans-rod"
+    teaches "make-ear-notch-board"
+    teaches "make-count-house-ink-stand"
+    min-proficiency 760
+    from how="chest" id="escotts-stand-hollow-cork"
+    copies 1
+}
+
+item "The Pinion Cloak" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Pinion Cloak" {
+    craft "tailoring"
+    teaches "make-goshawk-pinion-cloak"
+    min-proficiency 760
+    from how="chest" id="ormes-throat-ledge-box"
+    copies 1
+}
+
+item "Beneath the Boar's Rub" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Beneath the Boar's Rub" {
+    craft "smithing"
+    teaches "make-tusk-set-spear"
+    teaches "make-elbow-hook-billhook"
+    min-proficiency 760
+    from how="chest" id="heartwood-stair-niche-box"
+    copies 2
+}
+
+item "The Mantis in the Crown" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Mantis in the Crown" {
+    craft "smithing"
+    teaches "make-spur-hook-halberd"
+    min-proficiency 890
+    from how="find" id="Dunstan's Crown"
+    copies 1
+}

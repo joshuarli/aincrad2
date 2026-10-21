@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Houseleek Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 57000
+        sell-price 14250
+    }
+
+    remedy "Houseleek Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Fig Syrup Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 63700
+        sell-price 15925
+    }
+
+    remedy "Fig Syrup Draught" {
+        kind "slow-draught"
+        heals 4800
+    }
+
+    item "Leek and Cress Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 93900
+        sell-price 23475
+    }
+
+    remedy "Leek and Cress Antidote" {
+        kind "antidote"
+    }
+
+    item "Rocket Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 79300
+        sell-price 19825
+    }
+
+    remedy "Rocket Tonic" {
+        kind "tonic"
+    }
+
+    item "Fig-Ash Smoke Jar" {
+        rarity "common"
+        kind "consumable"
+        buy-price 60100
+        sell-price 15025
+    }
+
+    remedy "Fig-Ash Smoke Jar" {
+        kind "smoke-pot"
+    }
+
+    item "Banner-Thread Throw Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 65500
+        sell-price 16375
+    }
+
+    remedy "Banner-Thread Throw Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "houseleek-dressing" ability="bind-wound" mirrors-item="Houseleek Dressing"
+    item "fig-syrup-draught" ability="drink-slow-draught" mirrors-item="Fig Syrup Draught"
+    item "leek-and-cress-antidote" ability="drink-antidote" mirrors-item="Leek and Cress Antidote"
+    item "rocket-tonic" ability="drink-tonic" mirrors-item="Rocket Tonic"
+    item "fig-ash-smoke-jar" ability="throw-smoke" mirrors-item="Fig-Ash Smoke Jar"
+    item "banner-thread-throw-net" ability="throw-net" mirrors-item="Banner-Thread Throw Net"
+}

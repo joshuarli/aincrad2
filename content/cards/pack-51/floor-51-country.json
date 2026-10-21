@@ -1,0 +1,537 @@
+{
+  "part": "floor-51-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-feed-shingle",
+      "name": "The Feed Shingle",
+      "floor": 51,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 59,
+      "level_max": 60,
+      "description": "The east rim of the floor, where the Feeder lands from the badlands as a rope of ochre water and the Feed Pond, the colour of brick and ruffled all day by the wind, lies against a shingle of flat grey stones striped with red that chink underfoot like coin. The sky comes in bright along the rim, an old tip grasses over at the shingle's end, and the first mile of the Long Gill runs out of the pond's west side between its ridges.",
+      "connects": [
+        {
+          "to": "hammerpond",
+          "minutes": 70
+        },
+        {
+          "to": "the-long-gill",
+          "minutes": 55
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "warm-heap-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "prill-picker",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "clinker-roller",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "coppice-boar",
+          "count_min": 3,
+          "count_max": 3,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-long-gill",
+      "name": "The Long Gill",
+      "floor": 51,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 59,
+      "level_max": 60,
+      "description": "The chain of held water west of the Feed Pond, a steep-sided cleft with a bay of puddled earth across it every mile or so: the Forge Pond the colour of strong tea below the second furnace, the washing floors where the diggers wash the clay off the ironstone, the quench troughs where the clinker drains, and at the west rim the Spill Pond, warm and red again. The tips of the old furnaces stand at its back and steam in the rain.",
+      "connects": [
+        {
+          "to": "hammerpond",
+          "minutes": 40
+        },
+        {
+          "to": "the-feed-shingle",
+          "minutes": 55
+        },
+        {
+          "to": "the-mine-round",
+          "minutes": 40
+        },
+        {
+          "to": "the-gill-round",
+          "minutes": 45
+        },
+        {
+          "to": "the-cold-tip",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "warm-heap-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "bellows-kobold",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "clinker-kobold",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "slag-limpet",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-mine-round",
+      "name": "The Mine Round",
+      "floor": 51,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 59,
+      "level_max": 60,
+      "description": "The round above the minepits behind the town, a field of stools and bracken fenced against deer while it is young, with an oak left standing every few paces and the hollow ways of the ore carts worn between banks as high as a man. Rings of hazel mark the pits, each with a black pool, the clay-ironstone shows in the banks as a brown band a spade wide, and the round runs north up the slope into the uncut beech of the Shaw, where the Last Clamp stands on the lip.",
+      "connects": [
+        {
+          "to": "hammerpond",
+          "minutes": 25
+        },
+        {
+          "to": "the-long-gill",
+          "minutes": 40
+        },
+        {
+          "to": "the-cold-tip",
+          "minutes": 55
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "coppice-boar",
+          "count_min": 3,
+          "count_max": 3,
+          "weight": 35
+        },
+        {
+          "monster": "prill-picker",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "clamp-boar",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "standard-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-gill-round",
+      "name": "The Gill Round",
+      "floor": 51,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 59,
+      "level_max": 60,
+      "description": "The round of the gill banks south of the Long Gill, where the ferny clefts run down to the Cold Gill and the tallest of the standard oaks stands over a thicket nobody can see through. By the fourteenth year the poles are as thick as an arm under a low green roof, and the rides through it are grass strips the width of a cart that the reeve mows.",
+      "connects": [
+        {
+          "to": "burners-green",
+          "minutes": 35
+        },
+        {
+          "to": "the-long-gill",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "standard-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "clamp-boar",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "coppice-boar",
+          "count_min": 3,
+          "count_max": 3,
+          "weight": 25
+        },
+        {
+          "monster": "slag-wool-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-cold-tip",
+      "name": "The Cold Tip",
+      "floor": 51,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 59,
+      "level_max": 60,
+      "description": "The biggest heap on the floor, the clinker the Cold Stack made in its one firing and the kobolds have kept growing since, a hill of fused glass wooded with birch on its old flank and bare and black on its new, with the stack standing on the flat at its foot and the yard gate beyond. The canopy is closed round it, the air does not move, and the reeve's stakes at its edge are buried in rows.",
+      "connects": [
+        {
+          "to": "the-long-gill",
+          "minutes": 50
+        },
+        {
+          "to": "the-mine-round",
+          "minutes": 55
+        },
+        {
+          "to": "cast-house",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "slag-limpet",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "clinker-roller",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "clinker-kobold",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "bellows-kobold",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-throat-room",
+      "floor": 51,
+      "name": "The Throat Room",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 60,
+      "level_max": 60,
+      "description": "The mouth of the Cold Stack, a round room at the top of the climb with a planked floor rutted by barrows and a lane of paired ruts across it to the stair-head. The clay plug that closed the throat hangs over the planks, a gallery runs round the wall above, and the draught of the stack stands steady on the cheek.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "founders-sledge",
+      "name": "Founder's Sledge",
+      "type": "maul",
+      "floor": 51,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -1,
+      "penetration": 110,
+      "durability": 366,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 78000,
+      "sell_price": 26000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "hammerpond-smith"
+        }
+      ],
+      "flavor": "The founder's sledge, an ash helve through a forged head, sold by the weight of the iron in it, and the weapon Hammerpond's smiths hand to whoever is going to the Heap Mother: slow to come round, and a plate gives under it that a blade would only scratch."
+    },
+    {
+      "card": "weapon",
+      "id": "woodmans-axe",
+      "name": "Woodman's Axe",
+      "type": "hand-axe",
+      "floor": 51,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 360,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 80100,
+      "sell_price": 26700,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "hammerpond-smith"
+        }
+      ],
+      "flavor": "The coppice cutter's axe, a thin bit of hard Hammerpond iron on a short ash haft, whetted every morning in the round that is being cut and good for a stool, a pole or a boar's neck in the same stroke."
+    },
+    {
+      "card": "weapon",
+      "id": "coppice-billhook",
+      "name": "Coppice Billhook",
+      "type": "billhook",
+      "floor": 51,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 362,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 82200,
+      "sell_price": 27400,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "hammerpond-smith"
+        }
+      ],
+      "flavor": "A billhook with a hooked bit forged at Hammerpond for trimming the stools of a cut round, the haft worn dark by the hand; the hook takes a hand from a bough, and in a fight takes a weapon hand from a guard."
+    },
+    {
+      "card": "weapon",
+      "id": "faced-forge-sword",
+      "name": "Faced Forge Sword",
+      "type": "sword",
+      "floor": 51,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 2,
+      "penetration": 150,
+      "durability": 352,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 84300,
+      "sell_price": 28100,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "hammerpond-smith"
+        }
+      ],
+      "flavor": "A sword whose blade is forged at the Second Furnace and faced along the edge with Holdweir steel, which is why it is dear; the iron behind the face is the hard Hammerpond sort, good for a tool and brittle for a hoop."
+    },
+    {
+      "card": "weapon",
+      "id": "iron-hooped-beetle",
+      "name": "Iron-Hooped Beetle",
+      "type": "mace",
+      "floor": 51,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 140,
+      "durability": 368,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 86400,
+      "sell_price": 28800,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "hammerpond-smith"
+        }
+      ],
+      "flavor": "The woodman's beetle that drives a cleaving wedge, a head of ash hooped at both ends with iron and a haft cut from the same bole, and heavy enough in a fight to break a bone through a quilt."
+    },
+    {
+      "card": "weapon",
+      "id": "cleaving-wedge-pick",
+      "name": "Cleaving Wedge Pick",
+      "type": "war-pick",
+      "floor": 51,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 220,
+      "durability": 356,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 88500,
+      "sell_price": 29500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "hammerpond-smith"
+        }
+      ],
+      "flavor": "A cleaving wedge of Hammerpond iron socketed on a long haft, the splitting tool of a cut round turned to a pick, that goes into a plate or a shell along the line a beetle would drive it."
+    },
+    {
+      "card": "weapon",
+      "id": "vent-pole",
+      "name": "Vent Pole",
+      "type": "staff",
+      "floor": 51,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 348,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 90600,
+      "sell_price": 30200,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "hammerpond-smith"
+        }
+      ],
+      "flavor": "The burners' ash pole, shod at the foot with an iron ferrule, that stops a vent in a clamp and prods the turf over it, and that a burner swings at a boar when the boar is in the clamp."
+    },
+    {
+      "card": "weapon",
+      "id": "taphole-spear",
+      "name": "Taphole Spear",
+      "type": "spear",
+      "floor": 51,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 270,
+      "durability": 380,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 150000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-tapper"
+        }
+      ],
+      "flavor": "The point of the Tapper's bar, broken off in the clay when the plug fell and forged out into a spear head, socketed on a long ash haft and hooped at the neck with iron that still smells of the stack; it goes through a plate where an ordinary spear skids, and rings once when it is struck on iron."
+    },
+    {
+      "card": "armor",
+      "id": "black-deerskin-bracers",
+      "name": "Black Deerskin Bracers",
+      "floor": 51,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 262800,
+      "sell_price": 87600,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "hammerpond-armorer"
+        }
+      ],
+      "flavor": "Bracers of deerskin tanned in coppice oak bark and finished in the iron liquor of the nailers' barrels until they are black, laced up the forearm with a thong and stiffened at the wrist with a strip of hoop iron."
+    },
+    {
+      "card": "armor",
+      "id": "waste-wool-leggings",
+      "name": "Waste-Wool Leggings",
+      "floor": 51,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "cloth",
+      "protection": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 285600,
+      "sell_price": 95200,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "hammerpond-armorer"
+        }
+      ],
+      "flavor": "Leggings quilted thick from waste wool, stitched in lozenges and tied at the knee, that turn a clinker burn and soften a blow where the cloth lies double."
+    }
+  ]
+}

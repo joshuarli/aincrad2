@@ -1,0 +1,203 @@
+pack "world"
+
+floor-life "42" {
+    weather "clear" 330
+    weather "heat" 170
+    weather "wind" 160
+    weather "overcast" 130
+    weather "rain" 190
+    weather "fog" 20
+    weather-note "The year is two weathers and the swales keep the change. In the dry the sky is clear for weeks, the wind lifts the fine clay off every mound until the air is red and the sun goes down as a coin, and the swales crack into plates that rock underfoot; with the first rain the cloud comes down low and white, the light goes flat, and the lanes between the mounds fill with brown water to the knee, so that a party goes by the Ridge or not at all."
+    scarce "wood"
+    tempering-key "Ochre Warden's Coat Slab"
+    tempering-key "Cathedral Python's Jaw"
+    tempering-key "Wedge Eagle's Flight Feather"
+}
+
+location "Redwash" {
+    kind "town"
+    safe #true
+    level-min 48
+    level-max 48
+    inn-price 8186
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Dunwatch" {
+    kind "village"
+    safe #true
+    level-min 48
+    level-max 48
+    inn-price 8186
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 810
+    tavern-session 1140 1320
+}
+
+edge "floor-42-stair" {
+    from "Hall of Roots"
+    to "Redwash"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-42-carters-road" {
+    from "Redwash"
+    to "Dunwatch"
+    minutes 100
+    hidden #false
+    encounter-rate 0
+}
+
+town "Redwash" {
+    tavern "The Wing Pan"
+    describe "The hall is built round the town's great clay griddle, a disc of fired mound clay as wide as a cartwheel laid on a brick hearth, which bakes damper on its warm face all year and fries the winged ones in their week; the benches along the walls are bitterbark worn black, and the blossom beer is drawn from a clay jar at the end of the counter."
+    house-dish "Griddle Damper"
+    house-drink "Blossom Beer"
+    kitchen-fee 7
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+town "Dunwatch" {
+    tavern "The Carters' End"
+    describe "A brick house at the last post of the carters' road with a bench along its front where the mules are tied, and a long room behind it kept warm for the readers who come down to the Beam; the fish are baked in shells of clay in the coals and brought to the table whole, and the reed water stands in a trough of wet clay by the door."
+    house-dish "Clay Shell Bream"
+    house-drink "Lemon Reed Water"
+    kitchen-fee 7
+    market-day 2
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+vendor "redwash-tavern" {
+    location "Redwash"
+    smith #false
+    stock "Small Beer" price=12
+    stock "Table Wine" price=140
+    stock "Blossom Beer" price=1200
+}
+
+vendor "redwash-grocer" {
+    location "Redwash"
+    smith #false
+    stock "Flour" price=50
+    stock "Salt" price=150
+    stock "Mound Fowl Egg" price=240
+    stock "Sowing Millet" price=4
+    stock "Swale Yam Sets" price=5
+    stock "Purslane Seed" price=4
+    stock "Reed Cuttings" price=5
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "redwash-smith" {
+    location "Redwash"
+    smith #true
+}
+
+vendor "redwash-armorer" {
+    location "Redwash"
+    smith #false
+}
+
+vendor "redwash-general" {
+    location "Redwash"
+    smith #false
+    stock "Lemon Reed Draught" price=24558
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Drowned Ant Bait" price=700
+    stock "Bitterbark and Adze" price=21840
+    stock "Iron and Kiln" price=31190
+    stock "Red Hide and Quill" price=21840
+    stock "The Wing Pan Board" price=18690
+    stock "Reed and Ochre" price=21840
+    stock "Spill, Pools and Tank" price=12500
+}
+
+vendor "redwash-apothecary" {
+    location "Redwash"
+    smith #false
+}
+
+vendor "dunwatch-tavern" {
+    location "Dunwatch"
+    smith #false
+    stock "Small Beer" price=13
+    stock "Table Wine" price=146
+    stock "Lemon Reed Water" price=700
+}
+
+vendor "dunwatch-grocer" {
+    location "Dunwatch"
+    smith #false
+    stock "Flour" price=52
+    stock "Salt" price=160
+    stock "Mound Fowl Egg" price=250
+    stock "Sowing Millet" price=4
+    stock "Swale Yam Sets" price=5
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "The Spire's Shadow on the Cloud" {
+    location "The Tallest Mound"
+    describe "From the flat crown at the head of the clay stair, with the sun gone down behind the whole width of the floor, the shadow of the mound runs out over the lip and lies on the cloud below, a spire a mile long with a bend at its tip, and the other towers of the rim stand beside it in a row like fence posts. Between the crown and the cloud there is no wall and no rail."
+    best-at "dusk"
+}
+
+vista "Islands in the Flood" {
+    location "The Ridge"
+    describe "Under the low white cloud of the wet the swales have filled, and from the crust of the Ridge the floor is a shallow brown lake with the mounds standing in it, the colour of liver, each one a small island with its own reflection and the grey wedges lined up on it in rows. The Ridge runs out between them as the one dry road, loud under the boot, and the water creeps at its edges a hand a day."
+    best-at "overcast"
+}
+
+errand "cord-for-the-beam" {
+    title "Cord for the Beam"
+    giver "Dunwatch"
+    summary "The Beam hangs its two pans on plaited cord, one for the salt and one for the clay, and a pan that sags is an argument. The wright who keeps it buys the sling cords of the pot throwers by the five and the shards of their pots by the three, and pays in coin and in a copy of the book of the ringed rod."
+    needs "Thrower Sling Cord" 5
+    needs "Termite Pot Shard" 3
+    reward-book "The Ringed Rod"
+    reward-col 14400
+}
+
+errand "skins-for-the-bitterbark-vats" {
+    title "Skins for the Bitterbark Vats"
+    giver "Redwash"
+    summary "Leather in Redwash is red because it is tanned in bitterbark water, and the tanners take any skin the fighters of the Ridge bring in. They pay for frill lizard skin by the four and death adder skin by the three, in coin and in a jar of the winged ones fried dry."
+    needs "Frill Lizard Skin" 4
+    needs "Death Adder Skin" 3
+    reward-ingredient "Jarred Winged Ones"
+    reward-col 13800
+}
+
+errand "quills-and-plates-for-the-carts" {
+    title "Quills and Plates for the Carts"
+    giver "Redwash"
+    summary "The carters who take brick down the stair to Bluestem come back up with room to spare and will carry what the Ridge gives up. A carter at the gate pays coin for roller quills by the four and chewer jaw plates by the four."
+    needs "Roller Quill" 4
+    needs "Chewer Jaw Plate" 4
+    reward-col 13300
+}

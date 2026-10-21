@@ -1,0 +1,156 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 39 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// The lowest hall of the Great Lodge, a long room of dressed stone hung with a hundred antler tines pegged into oak rails to carry carcasses, with a cold floor of worn flags and three doors in its end wall. Tarred fibre from the landings is snagged on a latch and the dust on the sills is scuffed, and the smell of old blood has soaked into the rails.
+location "Cull Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 44
+    level-max 45
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Cull Hall"
+}
+
+// Seven rooms in a ring in the heart of the slope, every wall hung with the racks cast and taken, one for each winter the park has been cut, grey and brown and white in tiers up to the beams. The tines catch at a sleeve, and the light from the slits falls in bars across the antler.
+location "Rack Rooms" {
+    kind "labyrinth"
+    safe #false
+    level-min 44
+    level-max 45
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Rack Rooms"
+}
+
+// Three flights of oak steps going up through the roof timbers to the crown of the knoll, each ending at a slit in the stone, with hanks of black tarred hoist rope hung from hooks on the beams by one end. A goat stands braced on a landing and a black crow works at a rope end.
+location "Beam Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 44
+    level-max 45
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Beam Stair"
+}
+
+edge "floor-39-level-1-stair" {
+    from "Cull Hall"
+    to "Rack Rooms"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-39-level-2-stair" {
+    from "Rack Rooms"
+    to "Beam Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-39-level-3-stair" {
+    from "Beam Stair"
+    to "Crown Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Cull Hall" {
+    group "Stair Goat" count=1 weight=50
+    group "Basket Crow" count=1 weight=33
+    group "Basket Crow" count=2 weight=16
+}
+
+encounter-table "Rack Rooms" {
+    group "Stair Goat" count=1 weight=26
+    group "Stair Goat" count=2 weight=13
+    group "Basket Crow" count=1 weight=35
+    group "Tawny Owl" count=1 weight=25
+}
+
+encounter-table "Beam Stair" {
+    group "Stair Goat" count=2 weight=30
+    group "Basket Crow" count=1 weight=23
+    group "Basket Crow" count=2 weight=11
+    group "Tawny Owl" count=1 weight=35
+}
+
+labyrinth "Cull Hall" {
+    entrance "floor-39-labyrinth-door"
+    level "Cull Hall" stair="floor-39-level-1-stair" difficulty=540 barred-by="Old Hart" {
+        describe "The lowest hall of the Great Lodge, a long room of dressed stone hung with a hundred antler tines pegged into oak rails to carry carcasses, with a cold floor of worn flags and three doors in its end wall. Tarred fibre from the landings is snagged on a latch and the dust on the sills is scuffed, and the smell of old blood has soaked into the rails."
+        holds "The way on is the third door: tarred fibre from the landings is caught on its latch and goat pellets lie across the sill, where the doors of the two larders have only dust, and both larders end in a wall."
+    }
+    level "Rack Rooms" stair="floor-39-level-2-stair" difficulty=580 {
+        describe "Seven rooms in a ring in the heart of the slope, every wall hung with the racks cast and taken, one for each winter the park has been cut, grey and brown and white in tiers up to the beams. The tines catch at a sleeve, and the light from the slits falls in bars across the antler."
+        holds "The way on is the fifth room: the foresters of Wallless hung one rack tines down at the foot of the stair there, the one mark they have ever left in the lodge for whoever comes next."
+    }
+    level "Beam Stair" stair="floor-39-level-3-stair" difficulty=620 {
+        describe "Three flights of oak steps going up through the roof timbers to the crown of the knoll, each ending at a slit in the stone, with hanks of black tarred hoist rope hung from hooks on the beams by one end. A goat stands braced on a landing and a black crow works at a rope end."
+        holds "The way on is the flight whose slit shows a pillar of grey rock going up and up in a light that comes from no slit; the other two show only the roof's own stone."
+    }
+}
+
+ground "The Verge" {
+    is "open"
+    is "heights"
+    note "The turf is wind-cut and open, with the thorn leaning inland and nothing to stand behind, and the lip beyond the one gap in the pale is tilted a little outward and worn smooth, so that a fighter driven back along the sill goes over it."
+}
+
+ground "Treeless" {
+    is "open"
+    is "loose-footing"
+    note "A bowshot of cropped turf in every direction gives the herds the whole of the sight and the party none of the cover, and where the river crosses the lawn the ground goes black and sucks at the boot, so that a fighter forced off a ford is held where he stands."
+}
+
+ground "Swine Walks" {
+    is "wooded"
+    is "loose-footing"
+    note "The acorn litter under the oldest oaks is ankle deep and cracks underfoot, so nothing moves quietly, and the bracken between the boles hides a bed until a boot is in it."
+}
+
+ground "Old Kennels" {
+    is "narrow"
+    is "overlooked"
+    note "The yards are walled in dry sandstone with the gate in one corner, so that a party is in a pen the hounds know and has one door to come out by, and the hound on the wall sees the whole of the yard."
+}
+
+ground "Ring Walks" {
+    is "wooded"
+    is "dark"
+    note "The crowns of the two avenues close overhead into a green dusk, with the sun in spots on the grass, and every pollard in the walks is the same tree to a fighter who has turned round."
+}
+
+ground "The Ring" {
+    is "open"
+    is "overlooked"
+    note "The knoll rises steeply in the middle of five trees, and a fighter on the green ground below is under the whole length of the wide steps of the lodge and the crowns bent in over the top of it."
+}
+
+ground "Cull Hall" {
+    is "narrow"
+    is "dark"
+}
+
+ground "Rack Rooms" {
+    is "dark"
+    is "overlooked"
+}
+
+ground "Beam Stair" {
+    is "narrow"
+    is "heights"
+}
+

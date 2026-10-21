@@ -1,0 +1,55 @@
+pack "world"
+
+dwelling "The Post-Socket Room" {
+    location "Drywood"
+    rung "let-room"
+    rent-weekly 458000
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A room in the back of a frame house on four posts, the posts set in sockets bored in the stone of the Slab and the floor the Slab itself, scrubbed bare. The roof is plates of bark, there is a bench along the wall under a window the width of a hand, and the ridge-beam carries the Reader's brand of the year the house went up."
+    drawback "The floor is bare stone and holds the cold of the night until noon, and the posts tick when the wind turns."
+}
+
+dwelling "The Swell-Wall Room" {
+    location "Drywood"
+    rung "let-room"
+    rent-weekly 612000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room built against the foot of the Swell, where the cliff holds the day's warmth into the small hours, with its one window cut on the Slab and the Cleft's dark mouth beyond the roofs of the second row."
+    drawback "At dusk the swiftlets of the Cleft stream out over the roof and the clicking comes down through the bark plates, and again when they go back in."
+}
+
+dwelling "The Trough-Row House" {
+    location "Drywood"
+    rung "lease"
+    rent-weekly 3330000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A frame house at the end of the second row, with a kitchen under a bark hood, a larder cut into the Slab's edge, a bench along the wall and a row of stone troughs of its own on the south side, filled with the needle mould of the clint hollows, where the houseleek and the grike fern are grown."
+    drawback "The troughs are filled from the hollows in the weeks after a gale, when the needle mould is raked out and carried across the planks, and the whole house smells of black mould for a week."
+}
+
+dwelling "The Slab-Corner House" {
+    location "Drywood"
+    rung "deed"
+    price 299500000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "The house at the corner of the Slab nearest the stair, a frame of old wood on four posts with a kitchen under a bark hood, a cellar cut down into the stone beside the Stair Hut, a bench along the wall and a window that looks the length of the first row to the Reading Bench. Its ridge carries the Reader's brand of the year it went up and one for each room added since."
+    drawback "It stands nearest the Stair Hut, and the draught that comes up the stair runs into the door all day and makes every lamp in the house lean away from it."
+}

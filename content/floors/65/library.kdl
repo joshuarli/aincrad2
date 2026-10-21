@@ -1,0 +1,176 @@
+pack "world"
+
+item "Yew Work" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 70400
+    sell-price 17600
+}
+book "Yew Work" {
+    craft "carpentry"
+    teaches "shape-yew-haft"
+    teaches "make-yew-pole"
+    teaches "make-chandlers-wick-knife"
+    teaches "make-yew-board-table"
+    teaches "make-stew-reed-rod"
+    min-proficiency 0
+    from how="shop" id="porters-lodge-general"
+    price 70400
+}
+
+item "Iron and Lead" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 100576
+    sell-price 25144
+}
+book "Iron and Lead" {
+    craft "smithing"
+    teaches "fit-ward-fittings"
+    teaches "make-row-lead-mace"
+    teaches "make-yew-wrights-billhook"
+    teaches "make-rushlight-stand"
+    min-proficiency 0
+    from how="shop" id="porters-lodge-general"
+    price 100576
+}
+
+item "Wool and Sheepskin" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 70400
+    sell-price 17600
+}
+book "Wool and Sheepskin" {
+    craft "tailoring"
+    teaches "make-vergers-sling"
+    teaches "make-three-fold-quilted-jerkin"
+    teaches "make-tawed-sheepskin-hood"
+    teaches "make-tawed-sheepskin-mitts"
+    teaches "make-nail-studded-gorget"
+    min-proficiency 0
+    from how="shop" id="porters-lodge-general"
+    price 70400
+}
+
+item "The Dole Hatch Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 60300
+    sell-price 15075
+}
+book "The Dole Hatch Board" {
+    craft "cooking"
+    teaches "rabbit-stew-with-sorrel"
+    teaches "cold-bean-pottage"
+    teaches "dove-in-a-crust"
+    teaches "roe-with-aril-glaze"
+    teaches "gate-gudgeon-fry"
+    teaches "roach-and-chub-pot"
+    teaches "cistern-tench-pot"
+    teaches "carp-in-ash"
+    teaches "pike-in-basin-clay"
+    teaches "eel-dressed-in-its-fat"
+    teaches "the-household-table"
+    min-proficiency 0
+    from how="shop" id="porters-lodge-general"
+    price 60300
+}
+
+item "Sorrel and Aril" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 70400
+    sell-price 17600
+}
+book "Sorrel and Aril" {
+    craft "mixing"
+    teaches "ward-sorrel-water"
+    teaches "aril-cordial"
+    teaches "make-eelskin-salve"
+    min-proficiency 0
+    from how="shop" id="porters-lodge-general"
+    price 70400
+}
+
+item "Stew, Basin and Cistern" {
+    rarity "common"
+    kind "book"
+    buy-price 40300
+    sell-price 10075
+}
+book "Stew, Basin and Cistern" {
+    fact "The Stews are in the Yew Walk and begin a fresh day with ninety catches."
+    fact "Yew carp and yew roach feed on the weed and snails of the Stews, yew pike hunt both, and The Vigil Carp is held by no rod but the Wedge-Forked Rod."
+    fact "The Vigil Carp takes tallow crumb bait under fog between hours 4 and 6."
+    fact "The Gate Basin is fished from the step at Verger's Row and begins a fresh day with seventy catches."
+    fact "Gate chub take what falls from the yews, and gate gudgeon work the gravel of the basin floor."
+    fact "The Vault Cistern is in the Lower Court and begins a fresh day with fifty catches."
+    fact "Cistern tench feed on the bottom and cistern eel take what falls in; The Lime Eel is held by no rod but the Wedge-Forked Rod, and takes eel strip bait under a clear sky between hours 22 and 23."
+    fact "Warren rabbit lie out on the Warren Bank of the Outer Ward all year, and cote dove keep to the Cote in spring."
+    fact "Yew roe graze the glades of the Yew Walk all year and are taken only with the Hunting Bow."
+    min-proficiency 0
+    from how="shop" id="porters-lodge-general"
+    price 40300
+}
+
+item "Pole, Hasp and Wedge" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Pole, Hasp and Wedge" {
+    craft "carpentry"
+    teaches "make-capped-bier-pole"
+    teaches "make-hasped-charnel-chest"
+    teaches "make-wedge-forked-rod"
+    min-proficiency 760
+    from how="chest" id="the-ossuary-trough-ledge-box"
+    copies 2
+}
+
+item "Lid and Collar" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Lid and Collar" {
+    craft "tailoring"
+    teaches "make-lid-plate-hood"
+    teaches "make-collar-banded-sleeves"
+    min-proficiency 760
+    from how="chest" id="the-lower-court-slab-ring-box"
+    copies 1
+}
+
+item "Shoe, Key and Pin" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Shoe, Key and Pin" {
+    craft "smithing"
+    teaches "make-bar-shoe-maul"
+    teaches "make-cell-key-dirk"
+    teaches "make-nape-pin-sword"
+    teaches "make-wick-stub-lantern"
+    min-proficiency 760
+    from how="quest" id="iron-for-the-yew-wrights"
+}
+
+item "The Steward's Ring" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Steward's Ring" {
+    craft "smithing"
+    teaches "make-stewards-ring-flail"
+    min-proficiency 890
+    from how="find" id="Seneschal's Landing"
+    copies 1
+}

@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Fountain Nymph. A marble nymph pouring from an urn on her shoulder into a basin that plays in a dry court, pinned together at the nape. Twelve nozzles in a ring of the paving at her feet answer only to her urn.
+
+world {
+    monster "Fountain Nymph" {
+        level 75
+        col-min 258000
+        col-max 262500
+        drop "Nymph Marble Chip" chance=600 quantity=1
+        drop "Urn Sherd" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "fountain-nymph-flags-darkening-under-the-front-rank"
+    cue "fountain-nymph-ring-of-dark-flags"
+    cue "fountain-nymph-urn-tilting-off-her-shoulder"
+    cue "fountain-nymph-urn-over-one-fighters-head"
+
+    // The twelve nozzles in the ring at her feet answer to her urn, and the jets stand up under the front rank so that it goes off its feet.
+    ability "fountain-nymph-jets-under-the-rank" tags="melee area blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "soaked" ticks=128
+                effect "apply-status" "off-balance" ticks=48
+            }
+        }
+        telegraph at=0 cue="fountain-nymph-flags-darkening-under-the-front-rank" specificity=2
+        telegraph at=11 cue="fountain-nymph-ring-of-dark-flags" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The urn is emptied over one fighter's head, and the cold water finds him wherever he stands in the court.
+    ability "fountain-nymph-urn-pour" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "soaked" ticks=180
+            }
+        }
+        telegraph at=0 cue="fountain-nymph-urn-tilting-off-her-shoulder" specificity=2
+        telegraph at=13 cue="fountain-nymph-urn-over-one-fighters-head" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "fountain-nymph-urn" slot="jaws" natural=#true {
+        weapon family="sluice-board" power=5 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "fountain-nymph-jets-under-the-rank"
+        grants "fountain-nymph-urn-pour"
+    }
+
+    equipment "fountain-nymph-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 6
+            protection "blunt" 4
+        }
+    }
+
+    // A flag darkens a breath before a jet, and the jets come up under the front rank so that it goes off its feet and is left soaked, which costs a fighter his footing and his evasion. A broken arm gives up the urn whole.
+    species "fountain-nymph" body="statue" doctrine="warden" bulk=1200 tags="effigy statue guardian" mirrors-monster="Fountain Nymph" {
+        attribute "might" 14
+        attribute "agility" 10
+        attribute "endurance" 18
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fountain-nymph-urn"
+        natural "fountain-nymph-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "fountain-nymph-flags-darkening-under-the-front-rank" "the paving darkening under the front rank"
+    term "cue" "fountain-nymph-ring-of-dark-flags" "the whole ring of flags dark at the nymph's feet"
+    term "cue" "fountain-nymph-urn-tilting-off-her-shoulder" "the urn tilting off her shoulder"
+    term "cue" "fountain-nymph-urn-over-one-fighters-head" "the urn held over one fighter's head"
+    term "ability" "fountain-nymph-jets-under-the-rank" "jets under the rank"
+    term "ability" "fountain-nymph-urn-pour" "urn pour"
+    term "equipment" "fountain-nymph-urn" "urn"
+    term "species" "fountain-nymph" "fountain nymph" plural="fountain nymphs"
+}

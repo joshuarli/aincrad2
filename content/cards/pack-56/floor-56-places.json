@@ -1,0 +1,729 @@
+{
+  "part": "floor-56-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "the-maw",
+      "name": "The Maw",
+      "floor": 56,
+      "labyrinth": "the-maw",
+      "order": 1,
+      "level_min": 65,
+      "level_max": 66,
+      "stair_difficulty": 540,
+      "barred_by": "tube-maker",
+      "describe": "The hall at the foot of the core where the lava tube opens and begins to climb, wide as a barn and floored with grit. The glaze of the walls is ground bright, the floor is cut with wide fresh scars where something has eaten as it lay, and past the middle the tube divides.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "glass-slug",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "tube-runner",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "roof-grub",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "the-maw-plumb-lead-box"
+      ],
+      "holds": "The way on is the passage where the glaze is scoured bright along both walls at the height of a shoulder."
+    },
+    {
+      "card": "level",
+      "id": "the-benches",
+      "name": "The Benches",
+      "floor": 56,
+      "labyrinth": "the-maw",
+      "order": 2,
+      "level_min": 65,
+      "level_max": 66,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "A gallery with a ledge along each wall, the marks of the levels the lava stood at as it drained, running back into the dark of the tube. Some of the ledges are solid and some are crust laid over a void, and the roof above them drips.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "roof-grub",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "root-weaver",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "tube-runner",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "lava-bat",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "the-benches-tally-box"
+      ],
+      "holds": "The way on is the ledge that rings solid when a prod is struck on it; the false ledges ring like a drum and drop a boot into the dead tube below."
+    },
+    {
+      "card": "level",
+      "id": "the-weeping-hall",
+      "name": "The Weeping Hall",
+      "floor": 56,
+      "labyrinth": "the-maw",
+      "order": 3,
+      "level_min": 65,
+      "level_max": 66,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "The top of the tube, where the roof comes down in wet glaze hung with the roots of the birch grove of the skylight above it. Bats roost in every side chamber and foul the floor with their dung, and the water that runs in comes thick with wisps of hay.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "lava-bat",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "root-weaver",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "roof-grub",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        },
+        {
+          "monster": "glass-slug",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "the-weeping-hall-clapper-cache"
+      ],
+      "holds": "The way on is the passage that is clean, since nothing roosts near what lives at its end."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-hayfall",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "note": "Thin moss over thick crust, with willow and bramble in the lee of the rises and nothing else to stand behind; whatever lies in the moss sees the party come the whole way across the open ground."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-wet-roof",
+      "ground": [
+        "loose-footing",
+        "deep-water"
+      ],
+      "note": "Moss to the ankle that swells under the foot like a sponge and holds the wet, with cold basins in the hollows between the hummocks; a fighter driven back across it goes toward the water."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-skylights",
+      "ground": [
+        "wooded",
+        "overlooked"
+      ],
+      "note": "A crooked grove of birch in each fallen roof, with the day falling in a pillar through the hole and the dusk of the middle all round it; the fight is lit from above and shadowed at its edges."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-hunters-table",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "Old thick moss on the cairn road, springy underfoot, with the knee-high cairns the only cover and the warm vent steaming at the roadside."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-core",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "note": "Nearly black moss and air that does not move, with the channel of the Run cutting across it, so that a fight here is fought in the dusk with the sound of water close at hand on one side."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 56,
+      "of": [
+        {
+          "creature": "glass-slug",
+          "kinds": [
+            "ooze"
+          ]
+        },
+        {
+          "creature": "roof-grub",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "rain-moss",
+          "kinds": [
+            "fungus"
+          ]
+        },
+        {
+          "creature": "warm-mouth",
+          "kinds": [
+            "ooze"
+          ]
+        },
+        {
+          "creature": "crust-burrower",
+          "kinds": [
+            "burrower"
+          ]
+        },
+        {
+          "creature": "vent-worm",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "lash-worm",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "root-weaver",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "tube-runner",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "lava-bat",
+          "kinds": [
+            "bat",
+            "swarm"
+          ]
+        },
+        {
+          "creature": "lichen-moth",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "tube-maker",
+          "kinds": [
+            "valved"
+          ]
+        },
+        {
+          "creature": "blind-weaver",
+          "kinds": [
+            "spider"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "tallow-wool-dressing",
+      "name": "Tallow-Wool Dressing",
+      "floor": 56,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Mutton tallow worked into a pad of felted grey wool and bound over a cut with a strip of the same, that the shepherds keep for the barbs of the bramble. It closes a cut and stops its bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 36900,
+      "sold_by": [
+        "pani-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "lichen-jelly-draught",
+      "name": "Lichen Jelly Draught",
+      "floor": 56,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "heals": 4100,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 47800,
+      "sold_by": [
+        "pani-apothecary"
+      ],
+      "describe": "A bowl of grey jelly boiled from soaked tube lichen, warmed with a little ewe's milk and sipped slowly. It knits a hurt body over the long hours after a fall or a mauling, and leaves venom and open cuts to other remedies.",
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "dairy",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "mint-and-sap-antidote",
+      "name": "Mint and Sap Antidote",
+      "floor": 56,
+      "rarity": "common",
+      "kind": "antidote",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 52400,
+      "sold_by": [
+        "pani-apothecary"
+      ],
+      "describe": "Run mint steeped in warm birch sap and strained into a cup, sour and faintly sweet. It draws a poison out of the blood, and does nothing for a wound.",
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "birch-sap-tonic",
+      "name": "Birch Sap Tonic",
+      "floor": 56,
+      "rarity": "common",
+      "kind": "tonic",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 58200,
+      "sold_by": [
+        "pani-apothecary"
+      ],
+      "describe": "Spring sap of the skylight birch boiled down with a spoon of beet and drunk cold before a long walk over the crust. It quiets the breath and braces the feet for the length of a crossing.",
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "damp-lichen-smoke-jar",
+      "name": "Damp Lichen Smoke Jar",
+      "floor": 56,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A turf-stoppered clay jar holding a coal wrapped in soaked tube lichen. When it breaks on the ground the grey reek rolls out thick and low, and no one standing in it can see.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 41200,
+      "sold_by": [
+        "pani-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "wool-cord-throw-net",
+      "name": "Wool-Cord Throw Net",
+      "floor": 56,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A net plaited of grey wool cord and weighted at its edge with chips of the black stone, the length of a throw. It wraps the legs of whatever it is thrown on and holds them for a good while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 44700,
+      "sold_by": [
+        "pani-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "pani-carriers-tube-cot-room",
+      "name": "Carriers' Tube Cot Room",
+      "floor": 56,
+      "zone": "pani",
+      "rung": "let-room",
+      "rent_weekly": 101400,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A cot room cut in the wall of the short tube behind the bakehouse where the stair comes up, with two planks for beds and a hook for the carrier's pack, warm and wet at the foot of the steps.",
+      "drawback": "The carriers unload at the tube's mouth from first light, and the lodger sleeps to the thump of sacks on slab."
+    },
+    {
+      "card": "dwelling",
+      "id": "pani-box-keepers-room",
+      "name": "Box-Keepers' Room",
+      "floor": 56,
+      "zone": "pani",
+      "rung": "let-room",
+      "rent_weekly": 118300,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room dug beside the house of a baker who holds a good hole, with a bed built into the warm wall and a tally of the holes scratched on the slab by the door.",
+      "drawback": "The lid of the neighbouring box is lifted at all hours of the night, and the lodger learns by the smell what is being drawn."
+    },
+    {
+      "card": "dwelling",
+      "id": "pani-seethe-side-room",
+      "name": "Seethe Side Room",
+      "floor": 56,
+      "zone": "pani",
+      "rung": "let-room",
+      "rent_weekly": 152700,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A turf-roofed room at the edge of the pool that boils, with a bench along the wall for the pots that are brought to it and a window slit over the steaming water.",
+      "drawback": "The Seethe is never still, and the room is damp to the beams in every weather."
+    },
+    {
+      "card": "dwelling",
+      "id": "pani-pickers-drying-room",
+      "name": "Pickers' Drying Room",
+      "floor": 56,
+      "zone": "pani",
+      "rung": "let-room",
+      "rent_weekly": 187900,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A long room under the poles of a picker's house where the lichen is laid to dry on a floor of slab, with a bench for the sorting and a bed at the warm end.",
+      "drawback": "The air is full of grey lichen dust, and the lodger is coughing by the second morning."
+    },
+    {
+      "card": "dwelling",
+      "id": "pani-box-masters-house",
+      "name": "Box-Master's House",
+      "floor": 56,
+      "zone": "pani",
+      "rung": "lease",
+      "rent_weekly": 612000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of a family that has held a run of the better holes, dug a body and a half into the ground with a cellar cut in the glaze of a tube and a bench in the yard where the iron pots are scoured.",
+      "drawback": "The holes are drawn again each autumn, and the household is cold in the weeks before it learns where it stands."
+    },
+    {
+      "card": "dwelling",
+      "id": "pani-wool-graders-house",
+      "name": "Wool-Graders' House",
+      "floor": 56,
+      "zone": "pani",
+      "rung": "lease",
+      "rent_weekly": 733000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house with a rack under the poles where the spring fleece is sorted into black, grey, brown and white, and a larder cut deep for the mutton laid by for the winter.",
+      "drawback": "The fleece comes in all at once in the spring and the house is full of it for a month."
+    },
+    {
+      "card": "dwelling",
+      "id": "ventbake-barrow-room",
+      "name": "Barrow Room",
+      "floor": 56,
+      "zone": "ventbake",
+      "rung": "let-room",
+      "rent_weekly": 98500,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room in the bank at the foot of the beet rows, with two beds on a floor of dark crumbling earth and the barrows stood on end along the wall.",
+      "drawback": "The barrows are wheeled out before light, and the lodger has no say in the hour."
+    },
+    {
+      "card": "dwelling",
+      "id": "ventbake-warm-bank-room",
+      "name": "Warm Bank Room",
+      "floor": 56,
+      "zone": "ventbake",
+      "rung": "let-room",
+      "rent_weekly": 112400,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room cut into the bank that the shallow tube heats from below, where the snow does not lie, with a bed on a shelf of the bank and a slit of window at the level of the rows.",
+      "drawback": "The tube under the bank breathes at night, and the bed is warm enough to make a sleeper restless."
+    },
+    {
+      "card": "dwelling",
+      "id": "ventbake-row-end-room",
+      "name": "Row-End Room",
+      "floor": 56,
+      "zone": "ventbake",
+      "rung": "let-room",
+      "rent_weekly": 140200,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room at the head of the twenty acres with a window over every row of the beet, and a shelf of the pegs on which the families hang their prods on coming in.",
+      "drawback": "The overseer of the rows walks past the window at first light and counts the lodgers."
+    },
+    {
+      "card": "dwelling",
+      "id": "ventbake-beet-store-room",
+      "name": "Beet Store Room",
+      "floor": 56,
+      "zone": "ventbake",
+      "rung": "let-room",
+      "rent_weekly": 176300,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A dry room over the clamp where the beet is stored, with a bench for the topping and a bed in the warm corner above the vent flue.",
+      "drawback": "The beet sweats in the clamp below, and the room smells of earth and sugar through the winter."
+    },
+    {
+      "card": "dwelling",
+      "id": "ventbake-clamp-house",
+      "name": "Clamp House",
+      "floor": 56,
+      "zone": "ventbake",
+      "rung": "lease",
+      "rent_weekly": 598500,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of one of the eleven families beside the beet clamp, with a kitchen that bakes in the smaller vent, a cellar cut in the earth for the roots and a bench by the door where the barrows are tipped.",
+      "drawback": "The clamp is opened at the first hard frost, and the house is up through the night to fill it."
+    },
+    {
+      "card": "dwelling",
+      "id": "ventbake-small-vent-house",
+      "name": "Small Vent House",
+      "floor": 56,
+      "zone": "ventbake",
+      "rung": "lease",
+      "rent_weekly": 705000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A low house beside the families' own vent, with a larder cut into the warm bank for the winter's mutton and a rack along the roof poles where the dried char hangs.",
+      "drawback": "The vent is shared by the eleven families, and the house waits its turn at the lid with the rest."
+    }
+  ]
+}

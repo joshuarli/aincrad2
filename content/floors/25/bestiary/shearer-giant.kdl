@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Shearer Giant. A giant of the shearing trade with shears the length of a boat's oar, set and ground on the Honing Floor, and a rag of fleece tied round the hand that works them. They cut the tendon behind a knee as they cut a fleece off a ewe.
+
+world {
+    monster "Shearer Giant" {
+        level 29
+        col-min 40000
+        col-max 43400
+        drop "Honing Rag" chance=600 quantity=1
+        drop "Shear Rivet" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "shearer-giant-shears-opening-to-a-knee"
+    cue "shearer-giant-blades-dropping-behind-the-knee"
+    cue "shearer-giant-blades-closing-across-the-flank"
+
+    // The shears close on the tendon behind a knee as they close on a fleece, and the fighter goes stiffly for a long while after.
+    ability "shearer-giant-hock-snip" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1750 accuracy=6 channel="slash" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=240
+            }
+        }
+        telegraph at=0 cue="shearer-giant-shears-opening-to-a-knee" specificity=2
+        telegraph at=14 cue="shearer-giant-blades-dropping-behind-the-knee" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // The shears open as for the knee and close across the flank instead, and take the cloth and a strip of what is under it.
+    ability "shearer-giant-flank-cut" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=30
+            }
+        }
+        telegraph at=0 cue="shearer-giant-shears-opening-to-a-knee" specificity=2
+        telegraph at=10 cue="shearer-giant-blades-closing-across-the-flank" specificity=3
+        interrupt by="stagger"
+    }
+
+    equipment "shearer-giant-shears" slot="jaws" natural=#true {
+        weapon family="giant-shears" power=6 channel="slash" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "shearer-giant-hock-snip"
+        grants "shearer-giant-flank-cut"
+    }
+
+    equipment "shearer-giant-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // The shears open to the width of a knee before every cut, and the cut behind the knee leaves a fighter hobbled for twelve seconds where the cut across the flank only bleeds; breaking the right arm brings a blade away whole about three times in ten.
+    species "shearer-giant" body="giant" doctrine="skilled" bulk=5600 tags="giant elite" mirrors-monster="Shearer Giant" {
+        attribute "might" 19
+        attribute "agility" 12
+        attribute "endurance" 17
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "shearer-giant-shears"
+        natural "shearer-giant-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "shearer-giant-shears-opening-to-a-knee" "the iron shears opening to the width of a knee"
+    term "cue" "shearer-giant-blades-dropping-behind-the-knee" "the blades dropping behind a fighter's knee"
+    term "cue" "shearer-giant-blades-closing-across-the-flank" "the blades closing across a fighter's flank"
+    term "ability" "shearer-giant-hock-snip" "hock snip"
+    term "ability" "shearer-giant-flank-cut" "flank clip"
+    term "equipment" "shearer-giant-shears" "shears"
+    term "species" "shearer-giant" "shearer giant" plural="shearer giants"
+}

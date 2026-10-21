@@ -1,0 +1,500 @@
+pack "world"
+
+item "Cliff Savory" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Ledge Caper" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Ledge Spurge" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Ledge Chive" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Ledge Crocus" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Goat Cap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Goat Stainer" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Ledge Fig" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Cobble Haw" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Crack Nut" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cliff Savory" {
+    group "spice"
+    from how="forage" id="Goat Ledges"
+}
+
+find "Cliff Savory" {
+    location "Goat Ledges"
+    hours 0 23
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+ingredient "Ledge Caper" {
+    group "greens"
+    from how="forage" id="Goat Ledges"
+    season "summer"
+}
+
+ingredient "Ledge Spurge" {
+    group "greens"
+    from how="forage" id="Goat Ledges"
+    season "summer"
+}
+
+find "Ledge Caper" {
+    location "Goat Ledges"
+    hours 6 20
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+    look-alike "Ledge Spurge" cooked-as="Ledge Spurge Pickle" difficulty=540 chance=350 harm="violent-sickness" trained="Ledge Caper trails along the rock with grey-green leaves and a round green bud that is hard and dry when it is pinched; Ledge Spurge stands up with green pods of the same size that bleed a white milk at the stem when they are broken."
+}
+
+ingredient "Ledge Chive" {
+    group "greens"
+    from how="forage" id="The Drumhead"
+}
+
+ingredient "Ledge Crocus" {
+    group "greens"
+    from how="forage" id="The Drumhead"
+}
+
+find "Ledge Chive" {
+    location "The Drumhead"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+    look-alike "Ledge Crocus" cooked-as="Ledge Crocus Broth" difficulty=580 chance=350 harm="poisoning" trained="Ledge Chive comes up in tufts with a bulb as white as a pearl onion that smells of onion when it is scratched; Ledge Crocus has the same grass-green leaf and a bulb in a brown skin that smells of nothing at all, and a blue-grey flower late in the cold."
+}
+
+ingredient "Goat Cap" {
+    group "mushroom"
+    from how="forage" id="The Cobbles"
+    raw-risk "food-poisoned"
+    season "autumn"
+}
+
+ingredient "Goat Stainer" {
+    group "mushroom"
+    from how="forage" id="The Cobbles"
+    season "autumn"
+}
+
+find "Goat Cap" {
+    location "The Cobbles"
+    hours 0 23
+    after "rain"
+    rule "steadies-nerve" condition="steadied"
+    look-alike "Goat Stainer" cooked-as="Goat Stainer Fry" difficulty=560 chance=350 harm="food-poisoned" trained="Goat Cap has white gills and a stem that stays white where a thumb has pressed it; Goat Stainer has the same pale cap and a stem that bruises yellow at the foot in a breath, and cooks to a stink."
+}
+
+ingredient "Ledge Fig" {
+    group "fruit"
+    from how="forage" id="Door Ledge"
+    season "autumn"
+}
+
+find "Ledge Fig" {
+    location "Door Ledge"
+    hours 7 19
+    rule "fills-more" amount=2
+}
+
+ingredient "Cobble Haw" {
+    group "fruit"
+    from how="forage" id="The Cobbles"
+    season "autumn"
+    season "winter"
+    season "spring"
+}
+
+find "Cobble Haw" {
+    location "The Cobbles"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+ingredient "Crack Nut" {
+    group "grain"
+    from how="forage" id="Door Ledge"
+}
+
+find "Crack Nut" {
+    location "Door Ledge"
+    hours 0 23
+    rule "no-kitchen"
+}
+
+item "Savory Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Savory Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Savory Broth" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "savory-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Savory Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cliff Savory" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Pickled Ledge Caper" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pickled Ledge Caper" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Pickled Ledge Caper" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "pickled-ledge-caper" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pickled Ledge Caper" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ledge Caper" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Chive and Curd" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Chive and Curd" {
+    savour "dairy"
+    price 18
+}
+
+fare-rule "Chive and Curd" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "chive-and-curd" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Chive and Curd" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ledge Chive" 2
+    ingredient "Goat Curd" 1
+    servings 2
+}
+
+item "Goat Cap Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Goat Cap Fry" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Goat Cap Fry" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "goat-cap-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Goat Cap Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Goat Cap" 1
+    ingredient "Goat Tallow" 1
+    servings 2
+}
+
+item "Roast Ledge Fig" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Roast Ledge Fig" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Roast Ledge Fig" {
+    rule "fills-more" amount=2
+}
+
+recipe "roast-ledge-fig" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Roast Ledge Fig" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ledge Fig" 3
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Haw Stew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Haw Stew" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Haw Stew" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "haw-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Haw Stew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cobble Haw" 3
+    ingredient "Goat Tallow" 1
+    servings 2
+}
+
+item "Crack Nut Paste" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Crack Nut Paste" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Crack Nut Paste" {
+    rule "no-kitchen"
+}
+
+recipe "crack-nut-paste" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Crack Nut Paste" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Crack Nut" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Ledge Spurge Pickle" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Ledge Spurge Pickle" {
+    savour "greens"
+    price 18
+}
+
+recipe "ledge-spurge-pickle" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Ledge Spurge Pickle" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ledge Spurge" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Ledge Crocus Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Ledge Crocus Broth" {
+    savour "greens"
+    price 18
+}
+
+recipe "ledge-crocus-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Ledge Crocus Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ledge Crocus" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Goat Stainer Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Goat Stainer Fry" {
+    savour "greens"
+    price 18
+}
+
+recipe "goat-stainer-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Goat Stainer Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Goat Stainer" 1
+    ingredient "Goat Tallow" 1
+    servings 2
+}
+
+creature-taste "Pillar Goat" {
+    loves "Ledge Fig" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A goat on its ledge will stop for a fig held out to it, though it has lichen under its forefeet and fig leaf in reach. Pepper in the air sends it back along the ledge with its head high."
+}
+
+creature-taste "Ledge Ram" {
+    loves "Cobble Haw" does="stops-to-eat"
+    hates "Vinegar" does="enraged"
+    note "A ram will come to a haw held out in the hand and eat it as it eats the fruit of the thorn. The sour of vinegar on a cloth turns its mood, and it butts at whatever stands nearest."
+}
+
+creature-taste "Salt Goat" {
+    loves "Salt" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A goat of the landings goes straight to the salt on the stone and licks it where it lies. Pepper dusted on the stone sends it off the landing."
+}
+
+creature-taste "Edge Eagle" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "An eagle on the updraught drops from its station for a hare laid on the lip and takes it away to a pillar-top. Pepper thrown into the wind makes it veer off along the face."
+}
+
+creature-taste "Rope Crow" {
+    loves "Rope Grub Bait" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A crow on a rope comes down for a grub shaken out of its pouch and eats it on the stone. Vinegar splashed on the rope turns it away."
+}
+
+creature-taste "Ravine Bat" {
+    loves "Cave Grub Bait" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A bat under the lip will leave the fight for cave grubs set on the ledge. Pepper blown into the cave mouth makes it roll back into the dark."
+}
+
+creature-taste "Smoke Hawk" {
+    loves "Game Bird" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A hawk circling the light drops for a bird laid down on the stair and eats on the step. Vinegar in the draught sends it up the flight."
+}
+
+creature-taste "Wall Gnawer" {
+    loves "Barley" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A gnawer in its hole will leave a fight for barley scattered in the mortar. Pepper in the hole sends it deeper into the wall."
+}
+
+gift-rule "Ledge Fig" {
+    welcome "longing" 0
+}
+
+gift-rule "Goat Cap" {
+    slight "sociability" 0
+}

@@ -1,0 +1,206 @@
+// Imported from content cards.
+// The Ant Bridge, the field boss of floor 46, whose fall opens the way into its labyrinth. The ants' living bridge over the Last Ditch at the end of the Tower Road: soldiers holding to one another by the jaws, two bodies deep and a cart wide, over a cut deeper than three men. The soldier at the near end holds the span to the lip, and the only way to the Hill is over it.
+
+world {
+    pattern "Span" {
+    }
+
+    pattern "Ball" {
+    }
+
+    pattern "The Cut Bridge" {
+    }
+
+    boss "The Ant Bridge" {
+        location "The Tower Road"
+        sentinel "Cutter Major"
+        reward "Anchor-Plate Helm"
+        recommended-power 8640
+        xp 476600
+        col 266880
+        raid-min-level 53
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Span" hp=1497
+        phase 2 below-hp=450 pattern="Ball" hp=1224
+    }
+}
+
+battle {
+    cue "ant-bridge-span-shivering-along-its-length"
+    cue "ant-bridge-bodies-heaving-up-together"
+    cue "ant-bridge-jaws-opening-all-along-the-span"
+    cue "ant-bridge-soldiers-hauling-up-into-a-heap"
+    cue "ant-bridge-ball-tipping-forward"
+    cue "ant-bridge-bodies-folding-in-on-themselves"
+
+    // The whole span heaves up and drops, soldier after soldier, and throws whoever stands on it off his feet and toward the ditch.
+    ability "ant-bridge-span-buck" tags="melee heavy blunt natural span" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3100 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="ant-bridge-span-shivering-along-its-length" specificity=2
+        telegraph at=14 cue="ant-bridge-bodies-heaving-up-together" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Every soldier under a fighter's feet bites the boot it stands on, a little each and all at once, until the fighter is beset.
+    ability "ant-bridge-many-bites" tags="melee area pointed natural span" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="pierce" {
+            on-hit {
+                effect "apply-status" "beset" ticks=108
+            }
+        }
+        telegraph at=0 cue="ant-bridge-jaws-opening-all-along-the-span" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The bivouac tips off the lip and rolls the length of the ditch's edge, taking everything in its line under the weight of the soldiers.
+    ability "ant-bridge-bivouac-roll" tags="melee heavy blunt natural ball" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "stunned" ticks=72
+            }
+        }
+        telegraph at=0 cue="ant-bridge-soldiers-hauling-up-into-a-heap" specificity=2
+        telegraph at=16 cue="ant-bridge-ball-tipping-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The span draws itself up into the ball and the soldiers at its edge are swept round with it, clearing the lip around them.
+    ability "ant-bridge-ball-haul-up" tags="melee area blunt natural ball" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="ant-bridge-bodies-folding-in-on-themselves" specificity=2
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The span heaves to the same cues as the bucking, and where the story says a cut bridge drops into the water, a half of it curls into a ball and rolls at the raid, over a ditch full of ants and not of water.
+    ability "ant-bridge-cut-half-curl" tags="melee heavy blunt natural the-cut-bridge" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "stunned" ticks=72
+            }
+        }
+        telegraph at=0 cue="ant-bridge-span-shivering-along-its-length" specificity=2
+        telegraph at=14 cue="ant-bridge-bodies-heaving-up-together" specificity=3
+        cooldown 340
+    }
+
+    equipment "ant-bridge-jaws" slot="jaws" natural=#true {
+        weapon family="mandible" power=6 channel="slash" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "ant-bridge-span-buck"
+        grants "ant-bridge-many-bites"
+        grants "ant-bridge-bivouac-roll"
+        grants "ant-bridge-ball-haul-up"
+        grants "ant-bridge-cut-half-curl"
+    }
+
+    equipment "ant-bridge-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+
+    // On the span every step is on a body and the span bucks under the party's feet, and everyone on it is bitten a little by many at once. When the span is hurt the soldiers haul themselves up into a ball as big as a haystack and roll along the ditch. The head of the anchor soldier at the near end is the part to break, and it comes away with its jaws whole; cut the span anywhere else and each half curls into a ball and rolls at the raid.
+    species "ant-bridge" body="crawler" doctrine="warden" bulk=5500 tags="insect swarm crawler boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 8
+        attribute "endurance" 20
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1069
+        scale "blood" 801
+        scale "shock" 534
+        scale "poise" 534
+        natural "ant-bridge-jaws"
+        natural "ant-bridge-hide"
+        ability "advance"
+    }
+
+    // Holds the span over the Last Ditch with the soldiers locked together, so that every step of the raid is on a body; the span bucks under their feet and a bite comes from every side.
+    doctrine "ant-bridge-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="ant-bridge-span-buck" target="highest(threat)"
+        rule do="ant-bridge-many-bites"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Hauls itself up into a round bivouac of soldiers as big as a haystack and rolls along the lip of the ditch, crushing whatever is in its path, while a Major comes up out of the ditch beside it.
+    doctrine "ant-bridge-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="ant-bridge-bivouac-roll" target="highest(threat)"
+        rule do="ant-bridge-ball-haul-up"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Ant Bridge" species="ant-bridge" sentinel="cutter-major" {
+        phase below=1000 doctrine="ant-bridge-phase-1" {
+        }
+        phase below=450 doctrine="ant-bridge-phase-2" {
+            reinforcement species="cutter-major" count=1
+        }
+        pattern "Span" tag="span"
+        pattern "Ball" tag="ball"
+        pattern "The Cut Bridge" tag="the-cut-bridge"
+        drop part="head" item="Anchor Soldier's Jaws"
+    }
+}
+
+text {
+    term "cue" "ant-bridge-span-shivering-along-its-length" "a shiver running along the length of the span"
+    term "cue" "ant-bridge-bodies-heaving-up-together" "the bodies of the span heaving up together under the party"
+    term "cue" "ant-bridge-jaws-opening-all-along-the-span" "the jaws of the span opening all along its length"
+    term "cue" "ant-bridge-soldiers-hauling-up-into-a-heap" "the soldiers hauling themselves up into a round heap"
+    term "cue" "ant-bridge-ball-tipping-forward" "the ball of soldiers tipping forward on the lip"
+    term "cue" "ant-bridge-bodies-folding-in-on-themselves" "the bodies of the span folding in on themselves"
+    term "ability" "ant-bridge-span-buck" "span buck"
+    term "ability" "ant-bridge-many-bites" "many bites"
+    term "ability" "ant-bridge-bivouac-roll" "bivouac roll"
+    term "ability" "ant-bridge-ball-haul-up" "ball haul up"
+    term "ability" "ant-bridge-cut-half-curl" "cut half curl"
+    term "equipment" "ant-bridge-jaws" "jaws"
+    term "species" "ant-bridge" "the ant bridge" plural="ant bridges"
+}

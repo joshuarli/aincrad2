@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Mat Frog. A frog green on green that sits on the mat at the rim of a pool and does not move until a party is past it. A mat a shade too bright for its pool has a frog on it.
+
+world {
+    monster "Mat Frog" {
+        level 70
+        col-min 199000
+        col-max 200900
+        drop "Mat Frog Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "mat-frog-haunches-tightening"
+    cue "mat-frog-green-clearing-the-heads"
+    cue "mat-frog-back-legs-folding"
+
+    // The frog goes over the heads of the front rank in one leap and comes down on a fighter at the back, knocking him off his feet.
+    ability "mat-frog-leap-over" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=48
+            }
+        }
+        telegraph at=0 cue="mat-frog-haunches-tightening" specificity=1
+        telegraph at=12 cue="mat-frog-green-clearing-the-heads" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // Landed behind a fighter, the frog kicks out with both back legs at his spine.
+    ability "mat-frog-landing-kick" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="blunt"
+        telegraph at=0 cue="mat-frog-back-legs-folding" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "mat-frog-legs" slot="jaws" natural=#true {
+        weapon family="frog-strike" power=4 channel="blunt" penetration=50 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "mat-frog-leap-over"
+        grants "mat-frog-landing-kick"
+    }
+
+    equipment "mat-frog-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // It leaps pool to pool over a party's heads and comes down on the rear rank, so the back of the line is its front: the haunches tighten a breath before the leap. After each blow it breaks off and comes again from another side, and a fighter it has knocked down should be got up before the second leap.
+    species "mat-frog" body="amphibian" doctrine="harry" bulk=200 tags="amphibian skirmisher" mirrors-monster="Mat Frog" {
+        attribute "might" 8
+        attribute "agility" 17
+        attribute "endurance" 8
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "mat-frog-legs"
+        natural "mat-frog-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "mat-frog-haunches-tightening" "the haunches tightening on the mat"
+    term "cue" "mat-frog-green-clearing-the-heads" "a green shape clearing the heads of the front rank"
+    term "cue" "mat-frog-back-legs-folding" "the back legs folding under it"
+    term "ability" "mat-frog-leap-over" "leap over"
+    term "ability" "mat-frog-landing-kick" "landing kick"
+    term "equipment" "mat-frog-legs" "legs"
+    term "species" "mat-frog" "mat frog" plural="mat frogs"
+}

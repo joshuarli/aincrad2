@@ -1,0 +1,339 @@
+pack "world"
+
+item "Bourne Minnow" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 72
+    sell-price 72
+}
+
+fish "Bourne Minnow" {
+}
+
+item "Stone Bullhead" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 72
+    sell-price 72
+}
+
+fish "Stone Bullhead" {
+}
+
+item "Bourne Gudgeon" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 578
+    sell-price 578
+}
+
+fish "Bourne Gudgeon" {
+}
+
+item "Pond Rudd" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 578
+    sell-price 578
+}
+
+fish "Pond Rudd" {
+}
+
+item "Washpool Chub" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 640
+    sell-price 640
+}
+
+fish "Washpool Chub" {
+}
+
+item "Pond Tench" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 722
+    sell-price 722
+}
+
+fish "Pond Tench" {
+}
+
+item "Bourne Grayling" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 2452
+    sell-price 2452
+}
+
+fish "Bourne Grayling" {
+}
+
+item "Bourne Trout" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 2886
+    sell-price 2886
+}
+
+fish "Bourne Trout" {
+}
+
+item "Silt Lamprey" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 11544
+    sell-price 11544
+}
+
+fish "Silt Lamprey" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Ferrar's Tench" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 68800
+    sell-price 68800
+}
+
+fish "Ferrar's Tench" {
+    named #true
+    strength 950
+    lore "Shearers say a ewe's cut rubbed with its slime closes by morning, and that the Ferrars put it there."
+}
+
+item "Dry-Year Trout" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 68800
+    sell-price 68800
+}
+
+fish "Dry-Year Trout" {
+    named #true
+    strength 950
+    lore "Taft says it lies in the one deep hole under the stepping-stones whether the bed runs or not."
+}
+
+water "The Bourne" {
+    location "Ledgard's Walk"
+    describe "The bed of the winterbourne below the last houses of Taft, a string of gravel runs and pools between banks of sedge, with one deep hole under the stepping-stones. It runs only in the wet months."
+    stock-per-day 130
+    named-fish "Dry-Year Trout"
+    catch "Bourne Minnow" weight=280 min-proficiency=0
+    catch "Stone Bullhead" weight=230 min-proficiency=300
+    catch "Bourne Gudgeon" weight=220 min-proficiency=330
+    catch "Bourne Trout" weight=80 min-proficiency=600 from-hour=5 to-hour=10
+    catch "Bourne Grayling" weight=150 min-proficiency=470 from-hour=6 to-hour=11
+    catch "Silt Lamprey" weight=39 min-proficiency=710 from-hour=19 to-hour=23
+    catch "Dry-Year Trout" weight=1 min-proficiency=950 from-hour=5 to-hour=8 weather="overcast" bait="Bourne Shrimp Bait"
+}
+
+water "The Washpool" {
+    location "Taft"
+    describe "The clay-lined pool below Taft's wall, dug to wash the flocks, which takes the first water of the bourne into its clay and keeps it through the dry months. The chub that came in with the first water have stayed."
+    stock-per-day 70
+    catch "Bourne Minnow" weight=220 min-proficiency=0
+    catch "Bourne Gudgeon" weight=220 min-proficiency=330
+    catch "Washpool Chub" weight=560 min-proficiency=0
+}
+
+water "Ferrar's Pond" {
+    location "Ferrar's Fold"
+    describe "The largest dew pond on the floor, dug and lined with puddled clay under a kerb of flints, and the one pond stocked to be fished as well as drunk from. It stays full under the dripping roof."
+    stock-per-day 100
+    named-fish "Ferrar's Tench"
+    catch "Pond Rudd" weight=500 min-proficiency=0
+    catch "Pond Tench" weight=499 min-proficiency=350
+    catch "Ferrar's Tench" weight=1 min-proficiency=950 from-hour=11 to-hour=16 weather="heat" bait="Flour Paste Bait"
+}
+
+battle {
+    cue "ferrars-tench-breaks-the-surface"
+
+    status "work-ferrars-tench-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-ferrars-tench-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="ferrars-tench-breaks-the-surface" specificity=1
+        telegraph at=12 cue="ferrars-tench-breaks-the-surface" specificity=2
+        telegraph at=24 cue="ferrars-tench-breaks-the-surface" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-ferrars-tench-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "ferrars-tench-rolls-deep"
+
+    status "work-ferrars-tench-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-ferrars-tench-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="ferrars-tench-rolls-deep" specificity=1
+        telegraph at=12 cue="ferrars-tench-rolls-deep" specificity=2
+        telegraph at=24 cue="ferrars-tench-rolls-deep" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-ferrars-tench-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "ferrars-tench-turns-its-flank"
+
+    status "work-ferrars-tench-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-ferrars-tench-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="ferrars-tench-turns-its-flank" specificity=1
+        telegraph at=12 cue="ferrars-tench-turns-its-flank" specificity=2
+        telegraph at=24 cue="ferrars-tench-turns-its-flank" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-ferrars-tench-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-ferrars-tench" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-ferrars-tench-phase-1"
+        ability "work-ferrars-tench-phase-2"
+        ability "work-ferrars-tench-phase-3"
+    }
+
+    work-bout "work-ferrars-tench" kind="line" title="Ferrar's Tench" worker="work-worker" challenge="work-ferrars-tench" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Ferrar's Tench" {
+        grades 30 50 70 90
+
+        phase "the tench turning over" ability="work-ferrars-tench-phase-1" response="work-give-line" cue="ferrars-tench-breaks-the-surface" mishap="work-ferrars-tench-line-fouled"
+
+        phase "the tench into the mud" ability="work-ferrars-tench-phase-2" response="work-turn-the-fish" cue="ferrars-tench-rolls-deep" mishap="work-ferrars-tench-line-snagged"
+
+        phase "the tench in the shallows" ability="work-ferrars-tench-phase-3" response="work-strike" cue="ferrars-tench-turns-its-flank" mishap="work-ferrars-tench-hook-slipped"
+    }
+
+    cue "dry-year-trout-breaks-the-surface"
+
+    status "work-dry-year-trout-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-dry-year-trout-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="dry-year-trout-breaks-the-surface" specificity=1
+        telegraph at=12 cue="dry-year-trout-breaks-the-surface" specificity=2
+        telegraph at=24 cue="dry-year-trout-breaks-the-surface" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-dry-year-trout-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "dry-year-trout-rolls-deep"
+
+    status "work-dry-year-trout-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-dry-year-trout-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="dry-year-trout-rolls-deep" specificity=1
+        telegraph at=12 cue="dry-year-trout-rolls-deep" specificity=2
+        telegraph at=24 cue="dry-year-trout-rolls-deep" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-dry-year-trout-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "dry-year-trout-turns-its-flank"
+
+    status "work-dry-year-trout-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-dry-year-trout-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="dry-year-trout-turns-its-flank" specificity=1
+        telegraph at=12 cue="dry-year-trout-turns-its-flank" specificity=2
+        telegraph at=24 cue="dry-year-trout-turns-its-flank" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-dry-year-trout-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-dry-year-trout" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-dry-year-trout-phase-1"
+        ability "work-dry-year-trout-phase-2"
+        ability "work-dry-year-trout-phase-3"
+    }
+
+    work-bout "work-dry-year-trout" kind="line" title="Dry-Year Trout" worker="work-worker" challenge="work-dry-year-trout" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Dry-Year Trout" {
+        grades 30 50 70 90
+
+        phase "the trout leaving its stone" ability="work-dry-year-trout-phase-1" response="work-give-line" cue="dry-year-trout-breaks-the-surface" mishap="work-dry-year-trout-line-fouled"
+
+        phase "the trout under the stepping-stones" ability="work-dry-year-trout-phase-2" response="work-turn-the-fish" cue="dry-year-trout-rolls-deep" mishap="work-dry-year-trout-line-snagged"
+
+        phase "the trout in the run" ability="work-dry-year-trout-phase-3" response="work-strike" cue="dry-year-trout-turns-its-flank" mishap="work-dry-year-trout-hook-slipped"
+    }
+}

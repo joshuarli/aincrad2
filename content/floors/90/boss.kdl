@@ -1,0 +1,286 @@
+// Imported from content cards.
+// The Clay Wright, lord of floor 90. A beetle the size of a hut on the Rolling Stair, pushing a ball of clay twice its height. The ball is both cover and weapon, and the wet clay hardens wherever the Wright chooses to leave it.
+
+world {
+    pattern "The Clay Wright Roll" {
+    }
+
+    pattern "The Clay Wright Wetting" {
+    }
+
+    pattern "The Rain Day" {
+    }
+
+    boss "The Clay Wright" {
+        location "The Rolling Stair"
+        sentinel "Crest Glider"
+        reward "Rolling Stair Spur Helm"
+        recommended-power 38400
+        xp 168830850
+        col 5709430
+        raid-min-level 96
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Clay Wright Roll" hp=10500
+        phase 2 below-hp=500 pattern="The Clay Wright Wetting" hp=10500
+    }
+}
+
+battle {
+    cue "clay-wright-ball-at-head"
+    cue "clay-wright-ball-starts"
+    cue "clay-wright-ball-niche"
+    cue "clay-wright-ball-turn"
+    cue "clay-wright-spur-scrape"
+    cue "clay-wright-spur-set"
+    cue "clay-wright-ball-darkening"
+    cue "clay-wright-ball-wet"
+    cue "clay-wright-ball-skin"
+    cue "clay-wright-ball-edge-crack"
+    cue "clay-wright-ball-piece"
+    cue "clay-wright-legs-cannot-turn"
+    cue "clay-wright-ball-stillness"
+
+    // The Wright rolls its great clay ball down the straight stair at the raid.
+    ability "clay-wright-roll-the-stair" tags="melee heavy blunt natural the-clay-wright-roll" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=38
+        cost stamina=28
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=42
+            }
+        }
+        telegraph at=0 cue="clay-wright-ball-at-head" specificity=1
+        telegraph at=14 cue="clay-wright-ball-starts" specificity=3
+        interrupt by="stagger"
+        cooldown 230
+    }
+
+    // The ball scrapes the stair at the niche mouth, but a fighter who steps fully into a passing niche is passed by.
+    ability "clay-wright-niche-roll" tags="melee skill blunt natural the-clay-wright-roll" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=1800 channel="blunt"
+        telegraph at=0 cue="clay-wright-ball-at-head" specificity=1
+        telegraph at=12 cue="clay-wright-ball-niche" specificity=3
+        interrupt by="stagger"
+        cooldown 180
+    }
+
+    // The ball rolls across the stair and catches the fighters who did not reach a niche in time.
+    ability "clay-wright-ball-wall" tags="melee area blunt natural the-clay-wright-roll" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=38
+        cost stamina=24
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=33
+            }
+        }
+        telegraph at=0 cue="clay-wright-ball-at-head" specificity=1
+        telegraph at=14 cue="clay-wright-ball-turn" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // The comb-spurred hind legs brace against the stair and turn the ball toward the fighters.
+    ability "clay-wright-turn-the-ball" tags="melee heavy blunt natural the-clay-wright-roll" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=34
+        cost stamina=22
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt"
+        telegraph at=0 cue="clay-wright-spur-scrape" specificity=2
+        telegraph at=11 cue="clay-wright-spur-set" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // The Wright wets the ball from behind; the dark patch spreads until the clay is ready to set.
+    ability "clay-wright-wetting-patch" tags="melee skill pointed natural the-clay-wright-wetting" {
+        intent "defense"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=16
+        telegraph at=0 cue="clay-wright-ball-darkening" specificity=1
+        telegraph at=13 cue="clay-wright-ball-wet" specificity=3
+        interrupt by="stagger"
+        cooldown 180
+    }
+
+    // Wet clay sets hard across the stair, making a wall the raid cannot climb, while the Wright remains behind it.
+    ability "clay-wright-set-wall" tags="melee area blunt natural the-clay-wright-wetting" {
+        intent "damage" "area"
+        phases startup=20 resolve=3 recovery=38
+        cost stamina=24
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=27
+            }
+        }
+        telegraph at=0 cue="clay-wright-ball-darkening" specificity=1
+        telegraph at=14 cue="clay-wright-ball-skin" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // The Wright breaks off a slab of the set ball and throws the hard clay at the party.
+    ability "clay-wright-ball-break" tags="melee heavy blunt natural the-clay-wright-wetting" {
+        intent "damage" "single"
+        phases startup=21 resolve=2 recovery=36
+        cost stamina=24
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=24
+            }
+        }
+        telegraph at=0 cue="clay-wright-ball-edge-crack" specificity=2
+        telegraph at=14 cue="clay-wright-ball-piece" specificity=3
+        interrupt by="stagger"
+        cooldown 230
+    }
+
+    // The injured hind legs cannot turn the ball, so the Wright pushes from behind it and fights where it stands.
+    ability "clay-wright-hind-leg-push" tags="melee heavy blunt natural the-clay-wright-wetting" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=34
+        cost stamina=22
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=22
+            }
+        }
+        telegraph at=0 cue="clay-wright-spur-scrape" specificity=1
+        telegraph at=12 cue="clay-wright-legs-cannot-turn" specificity=3
+        interrupt by="stagger"
+        cooldown 210
+    }
+
+    // The old story says the ball cannot set until the year's rain, so the raid waits; the ball remains still for a moment.
+    ability "clay-wright-rain-story" tags="melee skill pointed natural the-rain-day" {
+        intent "defense"
+        phases startup=18 resolve=1 recovery=28
+        cost stamina=12
+        telegraph at=0 cue="clay-wright-ball-darkening" specificity=1
+        telegraph at=13 cue="clay-wright-ball-stillness" specificity=3
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    equipment "the-clay-wright-mandibles" slot="jaws" natural=#true {
+        weapon family="mandible" power=6 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "clay-wright-roll-the-stair"
+        grants "clay-wright-niche-roll"
+        grants "clay-wright-ball-wall"
+        grants "clay-wright-turn-the-ball"
+        grants "clay-wright-wetting-patch"
+        grants "clay-wright-set-wall"
+        grants "clay-wright-ball-break"
+        grants "clay-wright-hind-leg-push"
+        grants "clay-wright-rain-story"
+    }
+
+    equipment "the-clay-wright-ball" slot="torso" natural=#true {
+        weapon family="slam" power=7 channel="blunt" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "the-clay-wright-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    // A dark patch spreads across the ball before it is wetted and set. A fighter inside a passing niche is missed by the roll; once the ball sets, the Wright comes round one side at a time, and its comb-spurred hind legs are the part that turns it.
+    species "the-clay-wright" body="insect" doctrine="bold" bulk=14000 tags="beetle insect boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 11
+        attribute "endurance" 20
+        attribute "perception" 18
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4557
+        scale "blood" 3417
+        scale "shock" 2278
+        scale "poise" 2278
+        natural "the-clay-wright-mandibles"
+        natural "the-clay-wright-ball"
+        natural "the-clay-wright-hide"
+        ability "advance"
+    }
+
+    // The Wright rolls its ball down the stair. A fighter in one of the passing niches is passed by it.
+    doctrine "the-clay-wright-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="clay-wright-roll-the-stair" target="highest(threat)"
+        rule do="clay-wright-turn-the-ball" target="highest(threat)"
+        rule do="clay-wright-niche-roll" target="highest(threat)"
+        rule do="clay-wright-ball-wall"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // It wets the ball until it sets into a wall, then comes around either side. With the hind legs broken it cannot turn the ball.
+    doctrine "the-clay-wright-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="clay-wright-ball-break" target="highest(threat)"
+        rule do="clay-wright-hind-leg-push" target="highest(threat)"
+        rule do="clay-wright-set-wall"
+        rule do="clay-wright-wetting-patch" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Clay Wright" species="the-clay-wright" sentinel="crest-glider" {
+        phase below=1000 doctrine="the-clay-wright-phase-1" {
+        }
+        phase below=500 doctrine="the-clay-wright-phase-2" {
+        }
+        pattern "The Clay Wright Roll" tag="the-clay-wright-roll"
+        pattern "The Clay Wright Wetting" tag="the-clay-wright-wetting"
+        pattern "The Rain Day" tag="the-rain-day"
+        drop part="abdomen" item="The Clay Wright's Comb-Spur"
+    }
+}
+
+text {
+    term "cue" "clay-wright-ball-at-head" "the round shadow of a ball covering the stair above"
+    term "cue" "clay-wright-ball-starts" "the wet ball beginning its straight roll down the stair"
+    term "cue" "clay-wright-ball-niche" "the ball clipping the edge of a passing niche"
+    term "cue" "clay-wright-ball-turn" "the ball turning across the stair as it reaches the raid"
+    term "cue" "clay-wright-spur-scrape" "comb-spurs scraping the stair behind the ball"
+    term "cue" "clay-wright-spur-set" "the hind legs setting their spurs against the stair"
+    term "cue" "clay-wright-ball-darkening" "a dark patch spreading over the dry ball"
+    term "cue" "clay-wright-ball-wet" "wet clay shining across one face of the ball"
+    term "cue" "clay-wright-ball-skin" "the wet surface going dull and hard"
+    term "cue" "clay-wright-ball-edge-crack" "a hairline crack running down the set ball"
+    term "cue" "clay-wright-ball-piece" "a slab of set clay breaking away toward the stair"
+    term "cue" "clay-wright-legs-cannot-turn" "the hind legs bracing without moving the ball"
+    term "cue" "clay-wright-ball-stillness" "the ball lying unchanged across the stair"
+    term "ability" "clay-wright-roll-the-stair" "roll the stair"
+    term "ability" "clay-wright-niche-roll" "niche roll"
+    term "ability" "clay-wright-ball-wall" "ball wall"
+    term "ability" "clay-wright-turn-the-ball" "turn the ball"
+    term "ability" "clay-wright-wetting-patch" "wetting patch"
+    term "ability" "clay-wright-set-wall" "set wall"
+    term "ability" "clay-wright-ball-break" "ball break"
+    term "ability" "clay-wright-hind-leg-push" "hind-leg push"
+    term "ability" "clay-wright-rain-story" "rain setting"
+    term "equipment" "the-clay-wright-mandibles" "mandibles"
+    term "equipment" "the-clay-wright-ball" "clay ball"
+    term "species" "the-clay-wright" "the clay wright" plural="clay wrights"
+}

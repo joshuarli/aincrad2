@@ -1,0 +1,512 @@
+pack "world"
+
+item "Bench Taro" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Bench Taro" {
+    group "grain"
+    from how="forage" id="Lipless"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+item "Spray Arum" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Spray Arum" {
+    group "grain"
+    from how="forage" id="Lipless"
+}
+
+find "Bench Taro" {
+    location "Lipless"
+    hours 0 23
+    rule "fills-more" amount=3
+    look-alike "Spray Arum" cooked-as="Spray Arum Mash" difficulty=560 chance=350 harm="violent-sickness" trained="Bench taro has a leaf that hangs its tip down and a corm whose skin is ringed like a bamboo joint; Spray arum holds its leaf up and has a smooth bare corm with a purple eye at the top, and it grows only where the spray reaches."
+}
+
+item "Pit Fig" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Pit Fig" {
+    group "fruit"
+    from how="forage" id="Lipless"
+}
+
+find "Pit Fig" {
+    location "Lipless"
+    hours 6 20
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+item "Floor Lotus" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Floor Lotus" {
+    group "greens"
+    from how="forage" id="Sump Mouth"
+    raw-risk "food-poisoned"
+}
+
+find "Floor Lotus" {
+    location "Sump Mouth"
+    hours 7 17
+    rule "settles-stomach"
+}
+
+item "Wall Star" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Wall Star" {
+    group "spice"
+    from how="forage" id="Roost Shelves"
+}
+
+item "Wall Bitterstar" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Wall Bitterstar" {
+    group "spice"
+    from how="forage" id="Roost Shelves"
+}
+
+find "Wall Star" {
+    location "Roost Shelves"
+    hours 0 23
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+    look-alike "Wall Bitterstar" cooked-as="Bitterstar Broth" difficulty=580 chance=350 harm="poisoning" trained="Wall star has eight even points to the pod and a smell of aniseed; Wall bitterstar has seven or nine, one longer than the rest, and smells of nothing or of tar."
+}
+
+item "Lip Heartleaf" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Lip Heartleaf" {
+    group "greens"
+    from how="forage" id="The Pit Lip"
+}
+
+item "Lip Birthwort" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Lip Birthwort" {
+    group "greens"
+    from how="forage" id="The Pit Lip"
+}
+
+find "Lip Heartleaf" {
+    location "The Pit Lip"
+    hours 0 23
+    rule "no-kitchen"
+    look-alike "Lip Birthwort" cooked-as="Birthwort Salad" difficulty=560 chance=350 harm="poisoning" trained="Lip heartleaf is a heart-shaped leaf that smells of fish when it is crushed; Lip birthwort has the heart but a crushed leaf smells of pepper or of damp rot, and its flower is a curved brown tube."
+}
+
+item "Pit Acorn" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Pit Acorn" {
+    group "grain"
+    from how="forage" id="Lipless"
+    raw-risk "food-poisoned"
+    prepare "soak"
+    season "autumn"
+}
+
+find "Pit Acorn" {
+    location "Lipless"
+    hours 6 18
+    rule "fills-more" amount=2
+}
+
+item "Crack Fern" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Crack Fern" {
+    group "greens"
+    from how="forage" id="Slab Road"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+find "Crack Fern" {
+    location "Slab Road"
+    hours 0 23
+    after "rain"
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+item "Shelf Roach Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Shelf Roach Bait" {
+    group "bait"
+    from how="forage" id="Roost Shelves"
+    raw-risk "food-poisoned"
+}
+
+item "Taro in Its Skin" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Taro in Its Skin" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Taro in Its Skin" {
+    rule "fills-more" amount=3
+}
+
+recipe "taro-in-its-skin" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Taro in Its Skin" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Bench Taro" 1
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+item "Fig Mash" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Fig Mash" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Fig Mash" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "fig-mash" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fig Mash" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pit Fig" 2
+    servings 2
+}
+
+item "Salted Lotus Slivers" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Salted Lotus Slivers" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Salted Lotus Slivers" {
+    rule "settles-stomach"
+}
+
+recipe "salted-lotus-slivers" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Salted Lotus Slivers" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Floor Lotus" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Star Pod Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Star Pod Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Star Pod Broth" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "star-pod-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Star Pod Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Wall Star" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Heartleaf Salad" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Heartleaf Salad" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Heartleaf Salad" {
+    rule "no-kitchen"
+}
+
+recipe "heartleaf-salad" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Heartleaf Salad" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Lip Heartleaf" 2
+    servings 2
+}
+
+item "Acorn Cakes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Acorn Cakes" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Acorn Cakes" {
+    rule "fills-more" amount=2
+}
+
+recipe "acorn-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Acorn Cakes" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pit Acorn" 2
+    ingredient "Salt" 1
+    step "soak"
+    servings 2
+}
+
+item "Fern Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Fern Fry" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Fern Fry" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "fern-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fern Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Crack Fern" 2
+    ingredient "Cooking Oil" 1
+    step "boil"
+    servings 2
+}
+
+item "Spray Arum Mash" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Spray Arum Mash" {
+    savour "grain"
+    price 18
+}
+
+recipe "spray-arum-mash" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Spray Arum Mash" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Spray Arum" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Bitterstar Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Bitterstar Broth" {
+    savour "greens"
+    price 18
+}
+
+recipe "bitterstar-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bitterstar Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Wall Bitterstar" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Birthwort Salad" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Birthwort Salad" {
+    savour "greens"
+    price 18
+}
+
+recipe "birthwort-salad" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Birthwort Salad" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Lip Birthwort" 2
+    servings 2
+}
+
+creature-taste "Pit Bat" {
+    loves "Shelf Roach Bait" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A cloud of the colony lets go of a fighter for a roach thrown wide of it, and the bats go after the roach in the dark. Vinegar on the air sends the column back up the wall."
+}
+
+creature-taste "Pit Ape" {
+    loves "Pit Fig" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A troop stops at the first fig held out, and the apes squat in a ring to eat it where it lies. Pepper in the air sends the whole troop back to its anvil."
+}
+
+creature-taste "Rope Ape" {
+    loves "Lip Snail Meat" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "The ape at the lip comes down a stone to a snail laid out and eats it where it sits. Vinegar poured on the lime sends it off along the sill."
+}
+
+creature-taste "Sump Crab" {
+    loves "Pit Fig" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A crab in the shallows opens its claws to a fig dropped in the silt and takes it to its table. Vinegar in the water sends it back under the arch."
+}
+
+creature-taste "Dart Snail" {
+    loves "Lip Snail Meat" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A snail in its crack comes out to meat of its own kind laid at the mouth and rasps it where it lies. Pepper at the crack closes it up."
+}
+
+creature-taste "Pavement Snail" {
+    loves "Crack Fern" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A snail across the road leaves off its place for a frond of fern laid on the slab, and eats it all the way down. Vinegar on the stone turns it off the road."
+}
+
+creature-taste "Pale Frog" {
+    loves "Floor Loach" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A frog in the black water goes after a loach dropped in the pool and leaves the fighter on the rim. Vinegar in the water sends it down into the sump."
+}
+
+creature-taste "Puddle Bullfrog" {
+    loves "Bed Slug Bait" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A frog in the puddle takes a slug thrown to the next step and goes for it. Pepper on the wet tread sends it into the dark water."
+}
+
+gift-rule "Wall Star" {
+    welcome "sociability" 0
+}
+
+gift-rule "Wall Bitterstar" {
+    slight "sociability" 0
+}

@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The larch eagle talons, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Talons the size of a hand, at the end of a stoop from a perch it has watched from since morning.
+    family "larch-eagle-talons" {
+        ability "dead-larch-stoop"
+    }
+
+    // One hard stoop from the dead larch, the talons closed on the head.
+    ability "dead-larch-stoop" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=18
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="pierce"
+    }
+}
+
+text {
+    term "family" "larch-eagle-talons" "larch eagle talons"
+    term "ability" "dead-larch-stoop" "stoop from the dead larch"
+    verbs "larch-eagle-talons" family="larch-eagle-talons" {
+        tier 0 "pricked" "grazed"
+        tier 1 "struck" "stooped onto" "tore"
+        tier 2 "struck" "stooped onto" "tore"
+        tier 3 "struck" "stooped onto" "tore"
+        finisher "ran through" "felled"
+    }
+}

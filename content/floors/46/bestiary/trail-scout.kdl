@@ -1,0 +1,81 @@
+// Imported from content cards.
+// Trail Scout. A thin, long-legged ant with no jaws to speak of that waits where a road leaves a plaza. It touches the nearest fighter once with its feelers and leaves a scent on him, then goes to cover.
+
+world {
+    monster "Trail Scout" {
+        level 53
+        col-min 100400
+        col-max 101800
+        drop "Scout Feeler" chance=620 quantity=1
+    }
+}
+
+battle {
+    cue "trail-scout-feelers-lifting-together"
+    cue "trail-scout-feelers-reaching-out"
+    cue "trail-scout-turning-from-the-column"
+
+    // A single light touch of the feelers on one fighter, leaving a scent on him that the whole column follows.
+    ability "trail-scout-scent-touch" tags="melee utility edged natural" {
+        intent "control" "single"
+        phases startup=14 resolve=1 recovery=22
+        cost stamina=4
+        selector "enemy"
+        effect "apply-status" "beset" ticks=120
+        telegraph at=0 cue="trail-scout-feelers-lifting-together" specificity=2
+        telegraph at=8 cue="trail-scout-feelers-reaching-out" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // The Scout turns and goes low and quick into the edge of the scrub, where nothing of the column reaches it.
+    ability "trail-scout-to-cover" tags="melee utility edged natural" {
+        intent "defense"
+        phases startup=8 resolve=1 recovery=16
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        telegraph at=0 cue="trail-scout-turning-from-the-column" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "trail-scout-feelers" slot="jaws" natural=#true {
+        weapon family="mandible-grind" power=2 channel="slash" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "trail-scout-scent-touch"
+        grants "trail-scout-to-cover"
+    }
+
+    equipment "trail-scout-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // The touch is a scent and the scent shows as beset, a stack of it that lowers the marked fighter's evasion and guard a little and fades in a few breaths, so the ants about him find him easier to hit. The Scout is not worth chasing, since it goes to cover as soon as it has touched.
+    species "trail-scout" body="crawler" doctrine="sentinel" bulk=20 tags="insect crawler skirmisher" mirrors-monster="Trail Scout" {
+        attribute "might" 5
+        attribute "agility" 17
+        attribute "endurance" 8
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "trail-scout-feelers"
+        natural "trail-scout-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "trail-scout-feelers-lifting-together" "both feelers lifting together toward a fighter"
+    term "cue" "trail-scout-feelers-reaching-out" "the feelers reaching out to a shoulder"
+    term "cue" "trail-scout-turning-from-the-column" "the Scout turning away from the column"
+    term "ability" "trail-scout-scent-touch" "scent touch"
+    term "ability" "trail-scout-to-cover" "to cover"
+    term "equipment" "trail-scout-feelers" "feelers"
+    term "species" "trail-scout" "trail scout" plural="trail scouts"
+}

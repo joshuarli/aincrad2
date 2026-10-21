@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Rain Moss. A mat of moss the width of a table that is not moss, eating its way down into the crust, and for most of the year as grey as the moss round it. After rain it takes up more water than the moss does and shows greener, and it closes on whatever comes down on it.
+
+world {
+    monster "Rain Moss" {
+        level 66
+        col-min 166000
+        col-max 171000
+        drop "Rain Moss Fringe" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "rain-moss-patch-greener-than-the-moss-round-it"
+    cue "rain-moss-fringe-lifting-along-its-edge"
+    cue "rain-moss-water-welling-up-under-a-foot"
+
+    // The fringe along one edge of the mat curls up and shut over the foot that has come down on it, and holds.
+    ability "rain-moss-fringe-grip" tags="melee skill blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=216
+            }
+        }
+        telegraph at=0 cue="rain-moss-patch-greener-than-the-moss-round-it" specificity=1
+        telegraph at=8 cue="rain-moss-fringe-lifting-along-its-edge" specificity=3
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // The whole mat draws up under a party that has stopped on it, and every foot on it is held at once.
+    ability "rain-moss-mat-close" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=160
+                effect "apply-status" "slowed" ticks=96
+            }
+        }
+        telegraph at=0 cue="rain-moss-patch-greener-than-the-moss-round-it" specificity=1
+        telegraph at=13 cue="rain-moss-water-welling-up-under-a-foot" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "rain-moss-fringe" slot="jaws" natural=#true {
+        weapon family="pitcher-leaves" power=3 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "rain-moss-fringe-grip"
+        grants "rain-moss-mat-close"
+    }
+
+    equipment "rain-moss-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // It pins a foot and does not bite; the fringe grips the whole way round and the rest of the mat can be stood on. Break the cords of the fringe at the foot, and mind who stands beside it while it is done.
+    species "rain-moss" body="fungus" doctrine="lurk" bulk=500 tags="fungus ambusher" mirrors-monster="Rain Moss" {
+        attribute "might" 12
+        attribute "agility" 5
+        attribute "endurance" 14
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rain-moss-fringe"
+        natural "rain-moss-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "rain-moss-patch-greener-than-the-moss-round-it" "a patch of moss greener than the moss round it"
+    term "cue" "rain-moss-fringe-lifting-along-its-edge" "the fringe lifting along the edge of the mat"
+    term "cue" "rain-moss-water-welling-up-under-a-foot" "water welling up under a foot on the mat"
+    term "ability" "rain-moss-fringe-grip" "fringe grip"
+    term "ability" "rain-moss-mat-close" "mat close"
+    term "equipment" "rain-moss-fringe" "fringe"
+    term "species" "rain-moss" "rain moss" plural="rain moss"
+}

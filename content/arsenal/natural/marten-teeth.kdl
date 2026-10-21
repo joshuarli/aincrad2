@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The marten teeth, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Sharp teeth on a long fast body that lives in the branches.
+    family "marten-teeth" {
+        ability "limb-leap-bite"
+        ability "marten-teeth-break-off"
+    }
+
+    // A leap from a spruce limb and one bite taken in the air.
+    ability "limb-leap-bite" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="pierce"
+    }
+
+    // The marten leaps for the next spruce, climbs the trunk in a spiral and is out on a limb over the planks again.
+    ability "marten-teeth-break-off" tags="melee utility pointed natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "marten-teeth" "marten teeth"
+    term "ability" "limb-leap-bite" "bite from the leap"
+    term "ability" "marten-teeth-break-off" "tree to tree"
+    verbs "marten-teeth" family="marten-teeth" {
+        tier 0 "pricked" "grazed"
+        tier 1 "bit" "dropped on and bit" "nipped"
+        tier 2 "bit" "dropped on and bit" "nipped"
+        tier 3 "bit" "dropped on and bit" "nipped"
+        finisher "ran through" "felled"
+    }
+}

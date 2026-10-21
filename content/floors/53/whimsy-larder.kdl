@@ -1,0 +1,529 @@
+pack "world"
+
+item "Moraine Berry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Lee Berry" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Scrub Pearl" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Midden Pearl" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Tussock Seed" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Spur Seed" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Outwash Tuber" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Silt Bulb" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Stream Rhubarb" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Scrub Honeydew" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Rim Goose Egg" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Moraine Berry" {
+    group "fruit"
+    from how="forage" id="The Flour Flats"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Lee Berry" {
+    group "fruit"
+    from how="forage" id="The Flour Flats"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Scrub Pearl" {
+    group "mushroom"
+    from how="forage" id="The Middens"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Midden Pearl" {
+    group "mushroom"
+    from how="forage" id="The Middens"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Tussock Seed" {
+    group "grain"
+    from how="forage" id="The Moraine Crest"
+    season "autumn"
+}
+
+ingredient "Spur Seed" {
+    group "grain"
+    from how="forage" id="The Moraine Crest"
+    season "autumn"
+}
+
+ingredient "Outwash Tuber" {
+    group "greens"
+    from how="forage" id="The Flour Flats"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+ingredient "Silt Bulb" {
+    group "greens"
+    from how="forage" id="The Flour Flats"
+}
+
+ingredient "Stream Rhubarb" {
+    group "greens"
+    from how="forage" id="The Outflow Fan"
+    season "spring"
+    season "summer"
+}
+
+ingredient "Scrub Honeydew" {
+    group "sweet"
+    from how="forage" id="The Middens"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Rim Goose Egg" {
+    group "fowl"
+    from how="forage" id="The Moraine Crest"
+    season "spring"
+}
+
+find "Moraine Berry" {
+    location "The Flour Flats"
+    hours 6 20
+    rule "wakes" amount=180 condition="alert"
+    look-alike "Lee Berry" cooked-as="Lee Berry Syrup" difficulty=560 chance=350 harm="poisoning" trained="Moraine Berry hangs purple and dull with a bloom on it from a thorny shrub of the ridges; Lee Berry is black and glossy and hangs from a bush with no thorns under the wind beech in the lee."
+}
+
+find "Scrub Pearl" {
+    location "The Middens"
+    hours 0 23
+    rule "eases-homesick"
+    look-alike "Midden Pearl" cooked-as="Midden Pearls in Honeydew" difficulty=580 chance=350 harm="violent-sickness" trained="Scrub Pearl is an orange globe, sweet and slick, that sits on the beech twig itself; Midden Pearl is the same orange globe grown on the dung at the foot of the tree."
+}
+
+find "Tussock Seed" {
+    location "The Moraine Crest"
+    hours 8 18
+    rule "fills-more" amount=2
+    look-alike "Spur Seed" cooked-as="Spur Meal" difficulty=540 chance=350 harm="violent-sickness" trained="Tussock Seed is pale and plump in the head of the rim tussock; Spur Seed is the same seed gone black and curved like a spur, and it fills the heads of a wet year."
+}
+
+find "Outwash Tuber" {
+    location "The Flour Flats"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Silt Bulb" cooked-as="Boiled Silt Bulb" difficulty=560 chance=350 harm="poisoning" trained="Outwash Tuber is a knotted brown root dug out of the gravel and bitter on the tongue; Silt Bulb comes up in the flour beside it, smooth and pale, with one green shoot."
+}
+
+find "Stream Rhubarb" {
+    location "The Outflow Fan"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+find "Scrub Honeydew" {
+    location "The Middens"
+    hours 6 20
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+find "Rim Goose Egg" {
+    location "The Moraine Crest"
+    hours 0 23
+    rule "steadies-nerve" condition="steadied"
+}
+
+item "Berry Syrup" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Berry Syrup" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Berry Syrup" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "berry-syrup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Berry Syrup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Moraine Berry" 3
+    servings 2
+}
+
+item "Pearls in Honeydew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pearls in Honeydew" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Pearls in Honeydew" {
+    rule "eases-homesick"
+}
+
+recipe "pearls-in-honeydew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pearls in Honeydew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Scrub Pearl" 2
+    ingredient "Scrub Honeydew" 1
+    servings 2
+}
+
+item "Tussock Meal" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Tussock Meal" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Tussock Meal" {
+    rule "fills-more" amount=2
+}
+
+recipe "tussock-meal" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Tussock Meal" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Tussock Seed" 3
+    servings 2
+}
+
+item "Boiled Outwash Tuber" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Boiled Outwash Tuber" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Boiled Outwash Tuber" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "boiled-outwash-tuber" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Outwash Tuber" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Outwash Tuber" 2
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+item "Peeled Rhubarb" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Peeled Rhubarb" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Peeled Rhubarb" {
+    rule "settles-stomach"
+}
+
+recipe "peeled-rhubarb" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Peeled Rhubarb" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Stream Rhubarb" 2
+    servings 2
+}
+
+item "Honeydew Scrape" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Honeydew Scrape" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Honeydew Scrape" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "honeydew-scrape" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Honeydew Scrape" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Scrub Honeydew" 2
+    servings 2
+}
+
+item "Lee Berry Syrup" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Lee Berry Syrup" {
+    savour "sweet"
+    price 18
+}
+
+recipe "lee-berry-syrup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Lee Berry Syrup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Lee Berry" 3
+    servings 2
+}
+
+item "Midden Pearls in Honeydew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Midden Pearls in Honeydew" {
+    savour "greens"
+    price 18
+}
+
+recipe "midden-pearls-in-honeydew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Midden Pearls in Honeydew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Midden Pearl" 2
+    ingredient "Scrub Honeydew" 1
+    servings 2
+}
+
+item "Spur Meal" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Spur Meal" {
+    savour "grain"
+    price 18
+}
+
+recipe "spur-meal" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Spur Meal" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Spur Seed" 3
+    servings 2
+}
+
+item "Boiled Silt Bulb" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Boiled Silt Bulb" {
+    savour "greens"
+    price 18
+}
+
+recipe "boiled-silt-bulb" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Silt Bulb" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Silt Bulb" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+creature-taste "Moraine Urchin" {
+    loves "Stream Rhubarb" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "An urchin will tip off the cobbles for a rhubarb stalk laid flat on the flour and leave the party standing. Vinegar splashed on the stones turns it over onto its spines and away."
+}
+
+creature-taste "Silt Slug" {
+    loves "Stream Rhubarb" does="stops-to-eat"
+    hates "Salt" does="driven-off"
+    note "A slug swings its head to a rhubarb leaf dropped on its slime and stays to eat it down to the stalk. A pinch of salt thrown on its skin sends it back across the flour in a long shudder."
+}
+
+creature-taste "Cobble Mussel" {
+    loves "Flour Smelt" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A mussel will open its seam to a smelt dropped in the ring of sand and feed on the juice of it. Vinegar poured into the shallow clamps the shell shut and keeps it shut."
+}
+
+creature-taste "Harness Hound" {
+    loves "Venison" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "The ring breaks for a haunch thrown into the middle and the dogs go in to it one at a time, claws clicking. Pepper blown across the cobble sends them off the flats with their muzzles down."
+}
+
+creature-taste "Gravel Fox" {
+    loves "Rim Goose Egg" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A fox will leave a fight for an egg rolled across the gravel and carry it off in its jaws to eat apart. Vinegar on the stones at its feet turns it back to the herd."
+}
+
+creature-taste "Moraine Cat" {
+    loves "Field Hare" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A cat on the slope comes down the slope for a hare and eats it where it falls, with her paws on it. Pepper blown up the slope sends her over the crest."
+}
+
+creature-taste "Cairn Cat" {
+    loves "Game Bird" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A cat behind her cairn will take a bird laid at the foot of it into the lee and stay there to pluck it. Vinegar wiped on the flat stones drives her out of the lee for the night."
+}
+
+creature-taste "Beech Deer" {
+    loves "Scrub Honeydew" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A hind will stop in the open for the honeydew scraped onto a stone and lick it down while her calf stands under her. Pepper in the wind sends the hinds off the midden with their calves inside."
+}
+
+creature-taste "Velvet Stag" {
+    loves "Tussock Seed" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A stag cornered on a ridge will lower his head to a handful of tussock seed and stop swinging it. Vinegar on a cloth held up turns him down the slope."
+}
+
+creature-taste "Lake Harrier" {
+    loves "Flour Smelt" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A harrier will break its line for a smelt tossed on the water and take it where it floats. Pepper thrown across the shallow turns the line away from the ford."
+}
+
+creature-taste "Carcass Hawk" {
+    loves "Venison" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A hawk will come down out of its circle for a strip of venison laid on the bare gravel and eat it standing. Vinegar sprinkled on the cobble keeps it hanging in the air."
+}
+
+gift-rule "Scrub Honeydew" {
+    welcome "sociability" 0
+}
+
+gift-rule "Stream Rhubarb" {
+    slight "sociability" 0
+}

@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Fold Goat. The black-and-white goat of the herds of the crags, belled at the neck with the same few notes as every other bell on the floor, that grazes kermes scrub and Step Grass by day and sleeps in the upper rows at dusk. It is not a fighter by choice, and it will butt a stranger who comes between it and the herd.
+
+world {
+    monster "Fold Goat" {
+        level 79
+        col-min 293500
+        col-max 297000
+        drop "Fold Goat Hair" chance=600 quantity=1
+        drop "Cast Goat Bell" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "fold-goat-head-tossing-to-ring-the-bell"
+    cue "fold-goat-forehead-dropping-to-the-ribs"
+    cue "fold-goat-hindquarters-set-against-a-wall"
+    cue "fold-goat-forelegs-lifting-off-the-ground"
+
+    // A short butt with the cast bell clanging at the neck, delivered at a run into the ribs of whoever stands between the goat and the herd.
+    ability "fold-goat-bell-butt" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=60
+            }
+        }
+        telegraph at=0 cue="fold-goat-head-tossing-to-ring-the-bell" specificity=1
+        telegraph at=6 cue="fold-goat-forehead-dropping-to-the-ribs" specificity=3
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // The goat stops running, sets its back to the rock and rears, and brings both horns down with all of its weight behind them.
+    ability "fold-goat-cornered-heave" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=55
+            }
+        }
+        telegraph at=0 cue="fold-goat-hindquarters-set-against-a-wall" specificity=2
+        telegraph at=12 cue="fold-goat-forelegs-lifting-off-the-ground" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "fold-goat-horns" slot="jaws" natural=#true {
+        weapon family="goat-horns" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "fold-goat-bell-butt"
+        grants "fold-goat-cornered-heave"
+    }
+
+    equipment "fold-goat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // A herd holds together and runs when one of its number falls, so the nanny with the loudest bell is the one to leave for last. A goat that is cornered, or left alone with nothing to run to, rears and heaves with its whole body, and the cast bell may be taken from a dead one.
+    species "fold-goat" body="ox" doctrine="herd" bulk=650 tags="beast ox packhunter" mirrors-monster="Fold Goat" {
+        attribute "might" 13
+        attribute "agility" 14
+        attribute "endurance" 14
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fold-goat-horns"
+        natural "fold-goat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "fold-goat-head-tossing-to-ring-the-bell" "the head tossed up and down to ring the bell at the neck"
+    term "cue" "fold-goat-forehead-dropping-to-the-ribs" "the forehead dropping to the height of a rib"
+    term "cue" "fold-goat-hindquarters-set-against-a-wall" "the hindquarters pressed against the rock"
+    term "cue" "fold-goat-forelegs-lifting-off-the-ground" "the forelegs lifting clear of the ground"
+    term "ability" "fold-goat-bell-butt" "bell butt"
+    term "ability" "fold-goat-cornered-heave" "cornered heave"
+    term "equipment" "fold-goat-horns" "horns"
+    term "species" "fold-goat" "fold goat" plural="fold goats"
+}

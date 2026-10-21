@@ -218,14 +218,14 @@ pub fn recipe_cost(content: &Content, recipe: &RecipeDef) -> i64 {
 /// fuel, its parts, its keys at what an order for one offers, and its ingredients at
 /// what a shop asks for them or else its packed fallback retail markup.
 pub(crate) fn makings_cost(content: &Content, recipe: &RecipeDef) -> i64 {
-    let priced = |kind: ItemKindId| { let item = &content.items[kind.index()]; if item.buy_price > 0 { i64::from(item.buy_price) } else { mul_div(i64::from(item.sell_price), i64::from(content.world_physics.fallback_retail_share), 1000).min(i64::from(u16::MAX)) } };
+    let priced = |kind: ItemKindId| { let item = &content.items[kind.index()]; if item.buy_price > 0 { i64::from(item.buy_price) } else { mul_div(i64::from(item.sell_price), i64::from(content.world_physics.fallback_retail_share), 1000).min(i64::from(u32::MAX)) } };
     recipe.fuel.iter().map(|&(stock, amount)| stock_price(content, stock) * i64::from(amount)).sum::<i64>()
         + recipe.parts.iter().map(|&(part, qty)| part_worth(content, part) * i64::from(qty)).sum::<i64>()
         + recipe.keys.iter().map(|&(key, qty)| key_worth(content, key) * i64::from(qty)).sum::<i64>()
         + recipe.ingredients.iter().map(|&(need, qty)| i64::from(qty) * match need {
             IngredientNeed::Item(kind) if content.items[kind.index()].kind == ItemKind::Key => key_worth(content, kind),
             IngredientNeed::Item(kind) => priced(kind),
-            IngredientNeed::AnyOf(group) => content.ingredients.iter().filter(|def| def.group == group).map(|def| priced(def.item)).filter(|price| *price > 0).min().unwrap_or(0),
+            IngredientNeed::AnyOf(group) => content.ingredients.iter().filter(|def| def.group == Some(group)).map(|def| priced(def.item)).filter(|price| *price > 0).min().unwrap_or(0),
         }).sum::<i64>()
 }
 
@@ -365,7 +365,7 @@ pub(crate) fn supply_run(view: &Deliberation, content: &Content) -> Option<(Loca
             match lack {
                 Lack::Fuel(stock, _) => content.material(kind).filter(|def| def.stock == stock && def.worth > 0).map(|def| u32::from(def.worth)),
                 Lack::Ingredient(IngredientNeed::Item(asked), _) => (kind == asked).then_some(1),
-                Lack::Ingredient(IngredientNeed::AnyOf(group), _) => (content.ingredients.iter().any(|def| def.item == kind && def.group == group)).then_some(1),
+                Lack::Ingredient(IngredientNeed::AnyOf(group), _) => (content.ingredients.iter().any(|def| def.item == kind && def.group == Some(group))).then_some(1),
             }
         };
         let units = match lack { Lack::Fuel(_, short) | Lack::Ingredient(_, short) => short };
@@ -484,7 +484,9 @@ mod tests {
         content.world_physics.fallback_retail_share=2000;
         content.items[GOOD.index()].sell_price=40_000;
         assert_eq!(shop_worth(&content,GOOD),80_000);
-        assert_eq!(makings_cost(&content,&content.recipes[id.index()]),i64::from(u16::MAX));
+        assert_eq!(makings_cost(&content,&content.recipes[id.index()]),80_000);
+        content.items[GOOD.index()].sell_price=3_000_000_000;
+        assert_eq!(makings_cost(&content,&content.recipes[id.index()]),i64::from(u32::MAX));
     }
 
     #[test]

@@ -1,0 +1,223 @@
+pack "world"
+
+floor-life "14" {
+    weather "overcast" 340
+    weather "fog" 240
+    weather "clear" 150
+    weather "wind" 130
+    weather "rain" 120
+    weather "heat" 20
+    weather-note "The roof weeps what the burnt heath above sheds, a black drip and never a rain, and the light that comes through the stained ceiling is the colour of weak tea; on a still hour the pools can be heard popping from the quay."
+    scarce "wood"
+    tempering-key "Great Snapper's Beak Hook"
+    tempering-key "Great Sundew's Rosette"
+    tempering-key "Unspilt Creel"
+}
+
+location "Wyke's Landing" {
+    kind "town"
+    safe #true
+    level-min 14
+    level-max 14
+    inn-price 2088
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Carew's Stack" {
+    kind "village"
+    safe #true
+    level-min 14
+    level-max 14
+    inn-price 2088
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+edge "floor-14-stair" {
+    from "The Roost"
+    to "Wyke's Landing"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-14-stack-road" {
+    from "Wyke's Landing"
+    to "Carew's Stack"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+town "Wyke's Landing" {
+    tavern "The Long Shelf"
+    describe "The old weighing hall, whose whole landward wall is one shelf: whatever the moss gives up is carried here and laid on it with a bog-deal chit that says what it is and how many spits down it lay."
+    house-dish "Landing Smoked Eel"
+    house-drink "Landing Bogbean Cup"
+    brewhouse #true
+    kitchen-fee 7
+    market-day 4
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Carew's Stack" {
+    tavern "The Lee"
+    describe "A house roofed across the gap between two peat stacks, so that two of its walls are black turf to the eaves, and the stackers who drink in it beat the benches for adders before they sit."
+    house-dish "Stack Bannock and Keg Butter"
+    house-drink "Stack Moss-Berry Wine"
+    kitchen-fee 7
+    market-day 1
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vista "The Plank Gate" {
+    location "Irlam's Carr"
+    describe "At the end of the turf road a plank gate hangs on the last two posts, open, with nothing either side that needs shutting but a stride of gravel and the drop; in a wind it swings to, knocks once on its post and the latch drops. From the cut face above it the sky is ahead and the whole moss behind, and the pools take the last colour of the cloud one after another from the rim inward until the floor is a field of small skies, while the drain goes over the lip beside the gate in one brown rope and nobody has heard it land."
+    best-at "dusk"
+}
+
+vista "The Two Skies" {
+    location "The Planks"
+    describe "On a still day every black pool beside the causeway holds a second roof, streaked brown and black like the first, so that a party on the planks walks between two skies, and behind it the pools open one after another along the road it has crossed, each in the pitch of its own depth."
+    best-at "clear"
+}
+
+errand "the-sluice-boards" {
+    title "The Sluice Boards"
+    giver "Wyke's Landing"
+    summary "A bog with one drain has one place to burst, and the Landing keeps the sluice boards at its quay as a town keeps a dam. The boards have shrunk in the dry weeks and need shims of dug oak and sacking to seat them again before the roof next weeps, and the quay pays for three splinters of bog oak and six lengths of sacking taken off the dead, and hands over the old chain that worked the boards before the new one was hung."
+    needs "Bog Oak Splinter" 3
+    needs "Sodden Sacking" 6
+    reward-key "Sluice Chain"
+    reward-col 4200
+}
+
+errand "wicks-for-the-high-lamps" {
+    title "Wicks for the High Lamps"
+    giver "Wyke's Landing"
+    summary "A light that moves with no window round it is no lamp, and the Landing hangs its own high and still on the quay posts. The lamp-keeper is out of wick, and pays for five lumps of the pale jelly the walking lights are made of and four hanks of sundew hair to twist it on, and lends the rule by which the quay posts were set to carry a lamp high and still."
+    needs "Wick Jelly" 5
+    needs "Sundew Hair" 4
+    reward-book "The Quay Post Rule"
+    reward-col 3100
+}
+
+errand "creels-for-the-stack" {
+    title "Creels for the Stack"
+    giver "Carew's Stack"
+    summary "The stackers lift what the Landing needs out of Carew's old stacks in creels, and the creels wear out faster than the withies to mend them come out of the Carr. The Stack pays for six withies taken from the dead who still carry theirs, and sacking to line them, with a side of the eel it has hung to smoke."
+    needs "Creel Withy" 6
+    needs "Sodden Sacking" 3
+    reward-ingredient "Stack Hung Eel"
+    reward-col 4500
+}
+
+vendor "wykes-landing-tavern" {
+    location "Wyke's Landing"
+    smith #false
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Landing Bogbean Cup" price=720
+}
+
+vendor "wykes-landing-grocer" {
+    location "Wyke's Landing"
+    smith #false
+    stock "Flour" price=10
+    stock "Salt" price=15
+    stock "Sugar" price=18
+    stock "Cooking Oil" price=11
+    stock "Vinegar" price=6
+    stock "Barley" price=7
+    stock "Leaven" price=5
+    stock "Black Pepper" price=14
+    stock "Cabbage Seed" price=4
+    stock "Turnip Seed" price=3
+    stock "Kale Seed" price=4
+    stock "Moss Berry Runners" price=7
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "wykes-landing-smith" {
+    location "Wyke's Landing"
+    smith #true
+}
+
+vendor "wykes-landing-armorer" {
+    location "Wyke's Landing"
+    smith #false
+}
+
+vendor "wykes-landing-general" {
+    location "Wyke's Landing"
+    smith #false
+    stock "Wyke's Well Draught" price=6264
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "wykes-landing-apothecary" {
+    location "Wyke's Landing"
+    smith #false
+}
+
+vendor "carews-stack-tavern" {
+    location "Carew's Stack"
+    smith #false
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Stack Moss-Berry Wine" price=520
+}
+
+vendor "carews-stack-grocer" {
+    location "Carew's Stack"
+    smith #false
+    stock "Flour" price=11
+    stock "Salt" price=16
+    stock "Sugar" price=19
+    stock "Cooking Oil" price=12
+    stock "Vinegar" price=6
+    stock "Leaven" price=5
+    stock "Black Pepper" price=15
+    stock "Cabbage Seed" price=4
+    stock "Turnip Seed" price=3
+    stock "Kale Seed" price=4
+    stock "Moss Berry Runners" price=7
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+shelf "wykes-landing-general" {
+    stock "Bar and Bog Oak" price=8350
+    stock "Wool and Eel Oil" price=5850
+    stock "The Long Hearth" price=5010
+    stock "Moss and Bogbean" price=5850
+    stock "The Drain, the Cuttings and the Hole" price=3340
+}

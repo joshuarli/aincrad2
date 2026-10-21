@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Salmon-Fat Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 7155
+        sell-price 1788
+    }
+
+    remedy "Salmon-Fat Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Nettle Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 6830
+        sell-price 1707
+    }
+
+    remedy "Nettle Broth" {
+        kind "slow-draught"
+        heals 1790
+    }
+
+    item "Cabbage Vinegar Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 13000
+        sell-price 3250
+    }
+
+    remedy "Cabbage Vinegar Antidote" {
+        kind "antidote"
+    }
+
+    item "Cedar-Tip Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 15975
+        sell-price 3993
+    }
+
+    remedy "Cedar-Tip Tonic" {
+        kind "tonic"
+    }
+
+    item "Lamp-Oil Flask" {
+        rarity "common"
+        kind "consumable"
+        buy-price 6970
+        sell-price 1742
+    }
+
+    remedy "Lamp-Oil Flask" {
+        kind "fire-flask"
+    }
+
+    item "Dip Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 7990
+        sell-price 1997
+    }
+
+    remedy "Dip Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "salmon-fat-dressing" ability="bind-wound" mirrors-item="Salmon-Fat Dressing"
+    item "nettle-broth" ability="drink-slow-draught" mirrors-item="Nettle Broth"
+    item "cabbage-vinegar-antidote" ability="drink-antidote" mirrors-item="Cabbage Vinegar Antidote"
+    item "cedar-tip-tonic" ability="drink-tonic" mirrors-item="Cedar-Tip Tonic"
+    item "lamp-oil-flask" ability="throw-flask" mirrors-item="Lamp-Oil Flask"
+    item "dip-net" ability="throw-net" mirrors-item="Dip Net"
+}

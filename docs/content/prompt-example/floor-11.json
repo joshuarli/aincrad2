@@ -1,0 +1,91 @@
+{
+  "part": "floor-11",
+  "cards": [
+    {
+      "card": "floor", "id": "floor-11", "floor": 11, "name": "The Table Mountains",
+      "theme": { "environment": "flat-topped highland pasture", "climate": "dry, windy, warm by day", "mood": "wide and exposed", "hazards": ["steep edges that leave nowhere to give ground", "wind that carries sound and scent a long way"] },
+      "summary": "Mesas of grass and bare rock joined by switchback roads. Herds graze the tops, and what hunts them hunts whoever climbs up.",
+      "level_min": 11, "level_max": 12, "towns": ["quillmere"], "labyrinth": "elk-king-labyrinth", "boss": "asterius-the-elk-king", "field_bosses": []
+    },
+    {
+      "card": "zone", "id": "quillmere", "floor": 11, "name": "Quillmere", "kind": "town", "safe": true, "hidden": false, "level_min": 11, "level_max": 11,
+      "description": "A town cut into the hollowed top of a mesa.", "connects": [{ "to": "tallow-heath", "minutes": 30 }],
+      "encounters": [], "encounters_per_hour": 0, "inn_price": 1803
+    },
+    {
+      "card": "zone", "id": "tallow-heath", "floor": 11, "name": "Tallow Heath", "kind": "field", "safe": false, "hidden": false, "level_min": 11, "level_max": 12,
+      "description": "Grass to the knee and nothing to stand behind.", "connects": [{ "to": "quillmere", "minutes": 30 }, { "to": "elk-king-labyrinth", "minutes": 60 }],
+      "encounters": [{ "monster": "trembling-elk", "count_min": 1, "count_max": 2, "weight": 3 }], "encounters_per_hour": 3, "inn_price": null
+    },
+    {
+      "card": "zone", "id": "elk-king-labyrinth", "floor": 11, "name": "Labyrinth of the Elk King", "kind": "labyrinth", "safe": false, "hidden": false, "level_min": 11, "level_max": 12,
+      "description": "A tower of stalls and ramps, built for things with hooves.", "connects": [{ "to": "tallow-heath", "minutes": 60 }, { "to": "elk-king-hall", "minutes": 40 }],
+      "encounters": [{ "monster": "trembling-elk", "count_min": 2, "count_max": 3, "weight": 1 }], "encounters_per_hour": 4, "inn_price": null
+    },
+    {
+      "card": "zone", "id": "elk-king-hall", "floor": 11, "name": "Hall of the Elk King", "kind": "boss-room", "safe": false, "hidden": false, "level_min": 12, "level_max": 12,
+      "description": "A round hall with a floor worn into ruts.", "connects": [{ "to": "elk-king-labyrinth", "minutes": 40 }],
+      "encounters": [], "encounters_per_hour": 0, "inn_price": null
+    },
+    {
+      "card": "item", "id": "elk-antler", "name": "Elk Antler", "floor": 11, "kind": "material", "rarity": "common", "buy_price": null, "sell_price": 900,
+      "effect": null, "sources": [{ "how": "drop", "from": "trembling-elk" }], "used_for": "Hafts and grips; smiths on the second floor ask for it."
+    },
+    {
+      "card": "weapon", "id": "wind-fleuret", "name": "Wind Fleuret", "type": "estoc", "floor": 11, "rarity": "common", "power": 11, "channel": "pierce",
+      "accuracy": 6, "penetration": 150, "durability": 110, "encumbrance": 3, "upgrade_cap": 6, "buy_price": 11001, "sell_price": 3667,
+      "sources": [{ "how": "shop", "from": "quillmere-smith" }], "flavor": "Light enough that the wind on the mesa tops moves it."
+    },
+    {
+      "card": "armor", "id": "oxhide-jerkin", "name": "Oxhide Jerkin", "floor": 11, "rarity": "common", "slot": "torso", "class": "hide",
+      "protection": { "slash": 3, "pierce": 2, "blunt": 3, "fire": 1 }, "coverage": 800, "encumbrance": 6, "durability": 120,
+      "buy_price": 38001, "sell_price": 12667, "sources": [{ "how": "shop", "from": "quillmere-smith" }], "flavor": "Stiff, heavy, and it turns a antler."
+    },
+    {
+      "card": "vendor", "id": "quillmere-smith", "name": "Quillmere Smithy", "floor": 11, "zone": "quillmere", "kind": "smith",
+      "stock": [{ "sells": "wind-fleuret", "price": 11001 }, { "sells": "oxhide-jerkin", "price": 38001 }]
+    },
+    {
+      "card": "quest", "id": "antlers-for-the-smith", "name": "Antlers for the Smith", "floor": 11, "giver": "quillmere", "summary": "The smith wants antler for hafts and pays in col.",
+      "min_level": 11, "needs": [{ "item": "elk-antler", "quantity": 5 }], "reward_col": 20000, "reward_xp": 3000, "reward_item": "wind-fleuret"
+    },
+    {
+      "card": "monster", "id": "trembling-elk", "name": "Trembling Elk", "plural": "Trembling Elk", "floor": 11, "zones": ["tallow-heath", "elk-king-labyrinth"],
+      "level": 11, "role": "bruiser", "body": "elk", "bulk": 2600,
+      "attributes": { "might": 14, "agility": 7, "endurance": 12, "perception": 7, "will": 9, "experience": 11 },
+      "natural_weapons": [{ "id": "elk-antlers", "name": "antlers", "type": "antler", "power": 5, "channel": "pierce", "accuracy": -10, "penetration": 100 }],
+      "wears": [], "hide": { "slash": 3, "pierce": 2, "blunt": 4, "fire": 0 }, "moves": ["antler-toss", "elk-rush"],
+      "behavior": { "doctrine": "mob", "boldness": 800, "retreat_below": 0, "focus": "nearest", "notes": "Rushes whoever stands farthest out, then turns slowly." },
+      "group_min": 1, "group_max": 3, "resists": [], "weak_to": [],
+      "breakable": [{ "part": "antlers", "drop": "elk-antler", "disables": ["antler-toss"] }],
+      "drops": [{ "item": "elk-antler", "chance": 500, "quantity": 1 }], "col_min": 18200, "col_max": 20000,
+      "world": { "hp": 528, "attack": 52, "defense": 22 },
+      "lore": "Big as a cart and nervous with it. One alone will stand and stare; three will not.",
+      "tell": "The rush is slow to start and cannot turn: step off its line when the head goes down.",
+      "verbs": ["gored", "hooked", "trampled"]
+    },
+    {
+      "card": "boss", "id": "asterius-the-elk-king", "title": "Asterius the Elk King", "floor": 11, "room": "elk-king-hall",
+      "creature": {
+        "id": "asterius-the-elk-king", "name": "Asterius the Elk King", "plural": "Elk Kings", "floor": 11, "zones": ["elk-king-hall"],
+        "level": 12, "role": "field-boss", "body": "elk", "bulk": 9000,
+        "attributes": { "might": 18, "agility": 8, "endurance": 16, "perception": 10, "will": 16, "experience": 12 },
+        "natural_weapons": [{ "id": "elk-king-antlers", "name": "great antlers", "type": "antler", "power": 7, "channel": "pierce", "accuracy": -12, "penetration": 200 }],
+        "wears": [], "hide": { "slash": 4, "pierce": 3, "blunt": 5, "fire": 1 }, "moves": ["antler-toss", "elk-rush"],
+        "behavior": { "doctrine": "bold", "boldness": 1000, "retreat_below": 0, "focus": "threat", "notes": "Keeps to the middle of the hall where a rush has room." },
+        "group_min": 1, "group_max": 1, "resists": [], "weak_to": [],
+        "breakable": [{ "part": "antlers", "drop": "elk-antler", "disables": ["antler-toss"] }],
+        "drops": [], "col_min": 0, "col_max": 0, "world": { "hp": 5000, "attack": 90, "defense": 40 },
+        "lore": "Half again the height of the hall's doors. It has never had to hurry.",
+        "tell": "Past half its strength it stops waiting and rushes without pawing first.",
+        "verbs": ["gored", "flung", "crushed"]
+      },
+      "phases": [
+        { "below": 1000, "pattern": "Antlers", "moves": ["antler-toss"], "adds": null, "status": null, "behavior": "Stands its ground and hooks at whoever is nearest." },
+        { "below": 500, "pattern": "The Rush", "moves": ["elk-rush", "antler-toss"], "adds": { "monster": "trembling-elk", "count": 1, "per_raiders": 4 }, "status": null, "behavior": "Rushes across the hall again and again." }
+      ],
+      "rumor": { "phase": 2, "believed": "The Bellow", "moves": [] },
+      "reward": "wind-fleuret", "recommended_party": 18, "recommended_level": 12
+    }
+  ]
+}

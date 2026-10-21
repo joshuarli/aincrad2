@@ -1,0 +1,97 @@
+// Imported from content cards.
+// Pit Bat. A small brown bat the length of a hand, hung by the thousand from the upper cliff of the Great Pit and in lesser colonies from the walls of every pit, that goes out over the pavement at dusk after the moths. Met on its wall it is a handful dropped; met on the wing it is a cloud, and the guano under it is what Farrim lives on.
+
+world {
+    monster "Pit Bat" {
+        level 42
+        col-min 64900
+        col-max 66300
+        drop "Pit Bat Wing-Skin" chance=600 quantity=1
+        drop "Pit Bat Fang" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "pit-bat-hum-rising"
+    cue "pit-bat-column-leaning"
+    cue "pit-bat-wings-closing-to-one-beat"
+    cue "pit-bat-dung-rain"
+    cue "pit-bat-handful-letting-go"
+
+    // The column bends down over the nearest fighter and settles on him, every bat taking one bite at the neck and the hands and rising again.
+    ability "pit-bat-dusk-cloud" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=40
+            }
+        }
+        telegraph at=0 cue="pit-bat-hum-rising" specificity=1
+        telegraph at=12 cue="pit-bat-column-leaning" specificity=2
+        telegraph at=20 cue="pit-bat-wings-closing-to-one-beat" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A handful lets go of the wall at once and falls on whoever struck it, biting as it drops, and goes back up the rock.
+    ability "pit-bat-wall-drop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=42
+            }
+        }
+        telegraph at=0 cue="pit-bat-dung-rain" specificity=1
+        telegraph at=14 cue="pit-bat-handful-letting-go" specificity=2
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    equipment "pit-bat-fangs" slot="natural" natural=#true {
+        weapon family="bat-fangs" power=3 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "pit-bat-dusk-cloud"
+        grants "pit-bat-wall-drop"
+    }
+
+    equipment "pit-bat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // A thin rain of dung from the lip of a ledge means the colony is stirring. Strike the wall and a handful drops on the one who struck it; strike the column and it settles round the nearest fighter, each bat biting once and rising, so stand with a friend on either side to share the cloud and do not chase the wing.
+    species "pit-bat" body="swarm" doctrine="mob" bulk=700 tags="bat swarm swarm" mirrors-monster="Pit Bat" {
+        attribute "might" 7
+        attribute "agility" 15
+        attribute "endurance" 9
+        attribute "perception" 14
+        attribute "experience" 19
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pit-bat-fangs"
+        natural "pit-bat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "pit-bat-hum-rising" "the hum of the colony rising by a note"
+    term "cue" "pit-bat-column-leaning" "the column leaning over the nearest fighter"
+    term "cue" "pit-bat-wings-closing-to-one-beat" "the wing-beats closing to a single pitch"
+    term "cue" "pit-bat-dung-rain" "a thin rain of dung from the lip of the ledge"
+    term "cue" "pit-bat-handful-letting-go" "a handful of bats letting go of the rock together"
+    term "ability" "pit-bat-dusk-cloud" "dusk cloud"
+    term "ability" "pit-bat-wall-drop" "wall drop"
+    term "equipment" "pit-bat-fangs" "fangs"
+    term "species" "pit-bat" "pit bat" plural="pit bats"
+}

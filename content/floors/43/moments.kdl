@@ -1,0 +1,321 @@
+pack "world"
+
+moment "Gold smoke over the lip" {
+    title "Gold smoke over the lip"
+    describe "All along the east rim at once the wasps come out of the thorn behind the boma, small and black with a yellow collar, a thin gold smoke going out over the lip in the first low sun, and they drift back in through the morning in ones and twos."
+    location "The Last Boma"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 8
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "A chord on the rise" {
+    title "A chord on the rise"
+    describe "The wind comes round to the east in the dark and the whole rise past the well begins to play, high and thin, a chord of forty galls that swells and thins and does not stop, until the ear can no longer say where it begins."
+    location "The Hookthorn Belt"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 21 23
+    days 28 65535
+    notice 350
+}
+
+moment "Waxfall in the wind" {
+    title "Waxfall in the wind"
+    describe "A piece of pale comb comes over the rim on the wind from the cliffs above and turns end over end to land among the white thorns, and when it is picked up a cell wall is whole and a grain of old honey has gone hard in it."
+    location "The Last Boma"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 16
+    days 14 65535
+    notice 500
+    weather "wind"
+    keepsake "Waxfall scrap"
+}
+
+item "Waxfall scrap" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The crowns cut level" {
+    title "The crowns cut level"
+    describe "From the top of a rise the scrub lies below as a single hedge, every crown cropped at the one height, pale and thin as if it had been cut with a blade, and out of it stand the dark trees that nobody has cropped."
+    location "The Browse Line"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 15
+    days 14 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Noon under the dark tree" {
+    title "Noon under the dark tree"
+    describe "At noon the shade of the thorn throws a lace across the ground that cools nothing, and the browsers stand under the dark tree that hisses, in a row, with their eyes shut and their ears turning."
+    location "The Browse Line"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 11 14
+    days 0 65535
+    notice 350
+    weather "heat"
+}
+
+moment "Still air under the crown" {
+    title "Still air under the crown"
+    describe "Under the crown of the Whistling Tree the wind stops as though a door had closed, the air is dim as a cow-house and smells of resin and paper, and the only sound is a gall far overhead playing one note."
+    location "The Stripping Ground"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 16
+    days 28 65535
+    notice 350
+}
+
+moment "The drip lit from behind" {
+    title "The drip lit from behind"
+    describe "The fine drip from the floor above comes down the Foot as a veil the wind pulls sideways, and in the low sun it lights from behind, and nobody on the shelf at the Last Boma says anything while it lasts."
+    location "The Last Boma"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 5 8
+    days 14 65535
+    notice 350
+    weather "wind"
+}
+
+moment "Dung smoke in the grove" {
+    title "Dung smoke in the grove"
+    describe "The smoke fires are banked under the fever trees at dusk and the smoke lies in flat layers between the trunks, white in the last light and brown in the first dark, and the gnats go through it in a column."
+    location "Yellowbark"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 19
+    days 0 65535
+    notice 350
+}
+
+moment "A child with a basket" {
+    title "A child with a basket"
+    describe "At the last water below the Last Boma a child stands to the knees in the mud with a basket held out level, and brings it up full of small silver fish, and tips it into the next without a word."
+    location "The Last Boma"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 13
+    days 28 65535
+    notice 400
+    weather "rain"
+}
+
+moment "Black gourds on the rafters" {
+    title "Black gourds on the rafters"
+    describe "In the Smoked Gourd every regular has a gourd hung from the rafters with his own knot round the neck, and a stranger looks up at the black rows and sees that some of the knots are very much older than the gourds."
+    location "Yellowbark"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 22
+    days 0 65535
+    notice 400
+}
+
+moment "Oxpeckers lifting" {
+    title "Oxpeckers lifting"
+    describe "A Hooklip on the track stops, and the oxpeckers on its back go up in a body, shrilling, and settle again on its shoulder one by one when it has gone on."
+    location "The Hush"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 15
+    days 14 65535
+    notice 400
+}
+
+moment "The whistle that is a gall" {
+    title "The whistle that is a gall"
+    describe "A child holds an empty gall to her mouth and blows across its door-hole, and the note it gives is the child's own note, and she keeps the gall."
+    location "Yellowbark"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 10 16
+    days 0 65535
+    notice 350
+    keepsake "Empty gall"
+}
+
+item "Empty gall" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Skin-roast carved" {
+    title "Skin-roast carved"
+    describe "The sheep is lifted out of the coals in its skin and slit from end to end, and the steam goes up in a column, and the crackling is taken off first and handed round the circle before the knuckle is cut."
+    location "Yellowbark"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 18 21
+    days 0 65535
+    notice 400
+}
+
+moment "Dates in the thorn" {
+    title "Dates in the thorn"
+    describe "On the date bush the fruit hangs under the straight thorns and the hooked ones alike, small and wrinkled and the colour of tea, and a fingertip comes away from a ripe one sticky and sweet."
+    location "The Browse Line"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 17
+    days 56 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Gum in the cheek" {
+    title "Gum in the cheek"
+    describe "The cutters at the well sit on their heels with a lump of amber in the cheek, and tell the day's strokes through it, and when one laughs the lump goes round his mouth like a coin."
+    location "Saffron Well"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 12 16
+    days 0 65535
+    notice 350
+}
+
+moment "Clay cracked off a guineafowl" {
+    title "Clay cracked off a guineafowl"
+    describe "The jacket of clay comes off the bird in two halves when it is tapped, and takes the feathers and the skin with it, and the meat underneath steams white."
+    location "Saffron Well"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 18 21
+    days 28 65535
+    notice 400
+}
+
+moment "A stroke down the bark" {
+    title "A stroke down the bark"
+    describe "A cutter draws the hooked knife down the bark of a hookthorn in one long stroke from the shoulder to the knee, and on the line it leaves the gum begins to come, bead by bead."
+    location "The Hookthorn Belt"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 11
+    days 0 65535
+    notice 400
+}
+
+moment "Lac scraped from the twig" {
+    title "Lac scraped from the twig"
+    describe "A woman holds a twig of hookthorn over a basket and scrapes it with the back of a knife, and the red crust comes off in a curl, and under it the twig is clean and green."
+    location "Saffron Well"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 14 65535
+    notice 400
+}
+
+moment "A hurdle lashed" {
+    title "A hurdle lashed"
+    describe "Two poles are set in the ground and a panel of cut thorn is laid across them and lashed with wet rawhide, round and round, the same hitch every time, until the panel stands."
+    location "Yellowbark"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 14
+    days 0 65535
+    notice 350
+}
+
+moment "Charcoal drawn from the pit" {
+    title "Charcoal drawn from the pit"
+    describe "The trimmings of the hurdles are drawn out of the burning pit at the end of the day, black and light and still red inside, and a boy rakes them into a basket that the smoke has stained."
+    location "Yellowbark"
+    occasion "evening"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 16 19
+    days 14 65535
+    notice 400
+}
+
+moment "Five posts at the gate" {
+    title "Five posts at the gate"
+    describe "Five posts of foot olive stand across the gap of the Old Boma, black with age and smoke, and at the neck of each a collar of rawhide has gone as hard as horn, and no two of the knots in them are alike."
+    location "Yellowbark"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 20
+    days 0 65535
+    notice 450
+    keepsake "Olive splinter"
+}
+
+item "Olive splinter" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The bar tied at dusk" {
+    title "The bar tied at dusk"
+    describe "At dusk the Knotter counts the stalls aloud, passes the bar through the gate and ties it with the town's knot, once, and nobody inside the thorn speaks until it is done."
+    location "Yellowbark"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 20
+    days 0 65535
+    notice 400
+}
+
+moment "A pot left at the cairn" {
+    title "A pot left at the cairn"
+    describe "At the cairn where the Hush begins a pot lies on its side, dropped to one side by a herder who heard a snort in the dark, and not picked up by the next, or the next, who add a spare of their own."
+    location "The Hush"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 17
+    days 28 65535
+    notice 400
+}
+
+moment "A lamp lowered into the well" {
+    title "A lamp lowered into the well"
+    describe "At the lip of the well a cutter lowers a lit lamp on a line into the saffron water until it is only a glow, holds it there for a long count, and draws it up again with nothing on the hook."
+    location "Saffron Well"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 20 23
+    days 28 65535
+    notice 400
+    weather "overcast"
+}

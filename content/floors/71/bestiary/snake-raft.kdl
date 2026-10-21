@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Snake Raft. A mat of floating leaf and teak bark with forty small banded snakes on it, driven out of the burrows of the flats by the rising water and carried down on the current. Out of the water it is a heap of wet leaves with snakes in it.
+
+world {
+    monster "Snake Raft" {
+        level 84
+        col-min 346000
+        col-max 358000
+        drop "Raft Leaf Mat" chance=600 quantity=1
+        drop "Raft Snake Fang" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "snake-raft-mat-holding-its-line-across-the-current"
+    cue "snake-raft-frogs-gone-silent-in-a-ring"
+    cue "snake-raft-banded-heads-lifting-from-the-leaf"
+
+    // The mat comes down the current onto the waders in one body, and the forty small snakes on it bite everything they reach.
+    ability "snake-raft-downstream-run" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=170
+            }
+        }
+        telegraph at=0 cue="snake-raft-mat-holding-its-line-across-the-current" specificity=2
+        telegraph at=14 cue="snake-raft-frogs-gone-silent-in-a-ring" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // A shorter heave of the mat that puts its nearest clump onto one fighter's legs.
+    ability "snake-raft-bites-along-the-mat" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=112
+            }
+        }
+        telegraph at=0 cue="snake-raft-mat-holding-its-line-across-the-current" specificity=1
+        telegraph at=12 cue="snake-raft-banded-heads-lifting-from-the-leaf" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "snake-raft-bites" slot="natural" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "snake-raft-downstream-run"
+        grants "snake-raft-bites-along-the-mat"
+    }
+
+    equipment "snake-raft-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // Every other float on the flood turns in an eddy; this one holds its line across the current, and the frogs fall silent in a ring round it. It is one body, so a blow takes snakes out of a clump and not a limb off; each run and heave poisons the one it falls on. The cast skins come from the rear clump when it breaks.
+    species "snake-raft" body="swarm" doctrine="mob" bulk=500 tags="serpent swarm swarm" mirrors-monster="Snake Raft" {
+        attribute "might" 11
+        attribute "agility" 13
+        attribute "endurance" 14
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "snake-raft-bites"
+        natural "snake-raft-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "snake-raft-mat-holding-its-line-across-the-current" "a mat of leaf holding its line across the current"
+    term "cue" "snake-raft-frogs-gone-silent-in-a-ring" "the frogs gone silent in a ring round it"
+    term "cue" "snake-raft-banded-heads-lifting-from-the-leaf" "banded heads lifting from the leaf"
+    term "ability" "snake-raft-downstream-run" "downstream run"
+    term "ability" "snake-raft-bites-along-the-mat" "bites along the mat"
+    term "equipment" "snake-raft-bites" "bites"
+    term "species" "snake-raft" "snake raft" plural="snake rafts"
+}

@@ -1,0 +1,187 @@
+pack "world"
+
+// Imported from content cards.
+
+// The lanes of the quarter round the Stair, waist-deep over the old banks and over a man's head where a pan opens under them, between brick houses of three and four storeys that stand on their piles in the water. Only the upper floors are clear of it, a plank bridge is laid roof to roof across every other lane, and a lantern burns at the foot of each water-stair.
+location "The Drowned Streets" {
+    kind "field"
+    safe #false
+    level-min 73
+    level-max 74
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Drowned Streets"
+}
+
+// A causeway of short pegged planks on boat hulls across the middle of the Reach, with a boat lashed at every third span, joining the Stair to Examiner's Row. Grass-grown islands stand beside it, the Old Bunds, grey-green with soda wort on their old pan walls, and under the spans the brine channels run black.
+location "The Long Bridge" {
+    kind "field"
+    safe #false
+    level-min 73
+    level-max 74
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Long Bridge"
+}
+
+// A long island of brick across the Basin from the Custom House quay, set apart by water so that a furnace fire could not reach a house. Ten furnace-houses stand in a line with the Examiners' Hall at the end of it: the five at the near end are worked by turns, the five at the far end are cold, and cullet crunches under every boot between them.
+location "Examiner's Row" {
+    kind "field"
+    safe #false
+    level-min 73
+    level-max 74
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Examiner's Row"
+}
+
+// The east rim of the lagoon, where the Conservator's Fall breaks in the Fall Pool and its spray stands over the shallows as mist until the middle of the morning. Reed grows thicker than a man's height in the water, the pilots of the Roost cut it for fuel and thatch, and the Walk Bar lies pale beside it, the heap of white sand and gravel that the Fall brings down from the walks above.
+location "The Reed Flats" {
+    kind "field"
+    safe #false
+    level-min 73
+    level-max 74
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Reed Flats"
+}
+
+// The shed three hundred paces long on the north of the quay, built straight so that a rope could be laid out and twisted without a bend, with its floor under water and its roof whole. A gable stair at the Stair end climbs to the roof space, and a plank walk runs the length of the tie-beams to the Roof Door, where the roof meets the wall of the Custom House at the height of the first landing.
+location "The Ropewalk" {
+    kind "field"
+    safe #false
+    level-min 73
+    level-max 74
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Ropewalk"
+}
+
+// The stone room at the top of the Custom House, with one window on the lagoon and the harbour chain coming in over its sill to a ring in the wall. The bell hangs above in the crown of the tower, its rope coming down through a hole in the ceiling, and the stair up to the floor above winds round it.
+location "Tide Room" {
+    kind "boss"
+    safe #false
+    level-min 74
+    level-max 74
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-63-route-0" {
+    from "The Drowned Streets"
+    to "Tidewaiter's Stair"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-63-route-1" {
+    from "The Drowned Streets"
+    to "The Ropewalk"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-63-route-2" {
+    from "The Long Bridge"
+    to "Tidewaiter's Stair"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-63-route-3" {
+    from "Examiner's Row"
+    to "The Long Bridge"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-63-route-4" {
+    from "The Long Bridge"
+    to "The Reed Flats"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-63-route-5" {
+    from "Pilot's Roost"
+    to "The Reed Flats"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-63-route-6" {
+    from "The Ropewalk"
+    to "Tidewaiter's Stair"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-63-labyrinth-door" {
+    from "The Ropewalk"
+    to "Tidewaiters' Gallery"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Drowned Streets" {
+    group "Doorway Snake" count=1 weight=30
+    group "Harbour Lantern" count=1 weight=16
+    group "Harbour Lantern" count=2 weight=8
+    group "Chainhand" count=1 weight=16
+    group "Chainhand" count=2 weight=8
+    group "Wrack Crab" count=1 weight=20
+}
+
+encounter-table "The Long Bridge" {
+    group "Bead Diver" count=1 weight=20
+    group "Bead Diver" count=2 weight=10
+    group "Bridge Turtle" count=1 weight=25
+    group "Chainhand" count=1 weight=13
+    group "Chainhand" count=2 weight=6
+    group "Ropewalk Rat" count=3 weight=16
+    group "Ropewalk Rat" count=4 weight=8
+}
+
+encounter-table "Examiner's Row" {
+    group "Glass Gaffer" count=1 weight=40
+    group "Harbour Lantern" count=1 weight=20
+    group "Harbour Lantern" count=2 weight=10
+    group "Wrack Crab" count=1 weight=30
+}
+
+encounter-table "The Reed Flats" {
+    group "Bead Diver" count=1 weight=20
+    group "Bead Diver" count=2 weight=10
+    group "Chainhand" count=1 weight=20
+    group "Chainhand" count=2 weight=10
+    group "Doorway Snake" count=1 weight=25
+    group "Bridge Turtle" count=1 weight=15
+}
+
+encounter-table "The Ropewalk" {
+    group "Ropewalk Rat" count=3 weight=26
+    group "Ropewalk Rat" count=4 weight=13
+    group "Wrack Crab" count=1 weight=30
+    group "Harbour Lantern" count=1 weight=30
+}
+

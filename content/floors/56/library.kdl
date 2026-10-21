@@ -1,0 +1,184 @@
+pack "world"
+
+item "Birch Pole and Peg" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 43680
+    sell-price 10920
+}
+
+book "Birch Pole and Peg" {
+    craft "carpentry"
+    teaches "shape-prod-haft"
+    teaches "make-birch-prod"
+    teaches "make-glass-skinning-knife"
+    teaches "make-vent-slab-table"
+    teaches "make-birch-pole-rod"
+    min-proficiency 0
+    from how="shop" id="pani-general"
+    price 43680
+}
+
+item "Iron from Hammerpond" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 62380
+    sell-price 15595
+}
+
+book "Iron from Hammerpond" {
+    craft "smithing"
+    teaches "fit-hammerpond-fittings"
+    teaches "make-turf-maul"
+    teaches "make-bramble-billhook"
+    teaches "make-mutton-tallow-lamp"
+    min-proficiency 0
+    from how="shop" id="pani-general"
+    price 62380
+}
+
+item "Felt, Fleece and Quilt" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 43680
+    sell-price 10920
+}
+
+book "Felt, Fleece and Quilt" {
+    craft "tailoring"
+    teaches "make-plaited-wool-sling"
+    teaches "make-felted-wool-coat"
+    teaches "make-sheepskin-cap"
+    teaches "make-moss-quilted-mitts"
+    teaches "make-glass-chip-cap"
+    min-proficiency 0
+    from how="shop" id="pani-general"
+    price 43680
+}
+
+item "The Old Box Book" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 37380
+    sell-price 9345
+}
+
+book "The Old Box Book" {
+    craft "cooking"
+    teaches "vent-lamb-and-beet"
+    teaches "hare-in-a-clay-pot"
+    teaches "lichen-jelly-soup"
+    teaches "seethe-snipe"
+    teaches "rack-dried-char"
+    teaches "seep-minnow-fry"
+    teaches "eel-in-mint"
+    teaches "roach-and-perch-pot"
+    teaches "stickleback-in-vent-bread"
+    teaches "bramble-and-sap-jam"
+    teaches "sap-glazed-lamb"
+    teaches "char-and-eel-supper"
+    teaches "roof-and-skylight-supper"
+    min-proficiency 0
+    from how="shop" id="pani-general"
+    price 37380
+}
+
+item "Lichen and Sap" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 43680
+    sell-price 10920
+}
+
+book "Lichen and Sap" {
+    craft "mixing"
+    teaches "sap-beer"
+    teaches "make-white-fin-salve"
+    min-proficiency 0
+    from how="shop" id="pani-general"
+    price 43680
+}
+
+item "Roof, Run and Skylight" {
+    rarity "common"
+    kind "book"
+    buy-price 25000
+    sell-price 6250
+}
+
+book "Roof, Run and Skylight" {
+    fact "The Wet Roof Pools are in The Wet Roof and begin a fresh day with ninety catches."
+    fact "Seep minnow lie in the shallows of the basins, and seep char is taken only by an angler who knows the water."
+    fact "The Roof Char takes seep fly bait in rain between hours 4 and 8."
+    fact "The Warm Run is in The Core and begins a fresh day with seventy catches."
+    fact "Run stickleback work the glaze of the channel, and run eel is taken only by an angler who knows the water."
+    fact "The Skylight Pool is in The Skylights and begins a fresh day with eighty catches."
+    fact "Pool roach graze the weed, and pool perch is taken only by an angler who knows the water."
+    fact "Old Skylight takes weed larva bait under a clear sky between hours 11 and 13."
+    fact "Neither The Roof Char nor Old Skylight can be held on any rod but the Plumb-Lead Pole Rod."
+    fact "Lava hare lies out in the moss of The Hunters' Table all year, and moss snipe probes the wet moss of The Wet Roof in the autumn weeks."
+    min-proficiency 0
+    from how="shop" id="pani-general"
+    price 25000
+}
+
+item "Glass and Tooth" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Glass and Tooth" {
+    craft "smithing"
+    teaches "make-tooth-faced-maul"
+    teaches "make-jaw-edged-billhook"
+    min-proficiency 760
+    from how="chest" id="the-benches-tally-box"
+    copies 2
+}
+
+item "Quilt and Shell" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Quilt and Shell" {
+    craft "tailoring"
+    teaches "make-gut-corded-sling"
+    teaches "make-shed-shell-cap"
+    teaches "make-springleg-gaiters"
+    min-proficiency 760
+    from how="quest" id="grading-thread-for-the-quilters"
+}
+
+item "The Plumb-Lead Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Plumb-Lead Rod" {
+    craft "carpentry"
+    teaches "make-plumb-lead-pole-rod"
+    min-proficiency 760
+    from how="quest" id="hide-for-the-prod-shoes"
+}
+
+item "Tube and Thread" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Tube and Thread" {
+    craft "smithing"
+    teaches "make-silk-wound-crook-spear"
+    min-proficiency 890
+    from how="find" id="The Spring Chamber"
+    copies 1
+}

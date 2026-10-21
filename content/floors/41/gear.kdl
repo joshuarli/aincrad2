@@ -1,0 +1,229 @@
+// Imported from content cards.
+// The weapons and armor of floor 41: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A hackberry pole the length of a forearm with a paddle of bison hide on the end of it, stitched with brass wire to hold the flap down and to rake the stubble, branded on the pole with the buyer's household sign; the wire is brass because an iron one throws a spark on the flint of the Belt.
+    item "Brass-Wired Beater" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "beater"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 348
+        buy-price 46800
+        sell-price 15600
+    }
+
+    // A bur oak shaft as long as a man with a head of grey flint knapped from the bands in the limestone and bound on with wet sinew, which shrinks as it dries and holds the flint like a fist; the burners carry it to turn a bull in a swale and to take a hump.
+    item "Flint-Headed Lance" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 356
+        buy-price 48300
+        sell-price 16100
+    }
+
+    // A bull's horn sawn off at the root and packed solid with a plug of bur oak and tallow and set on a bur oak handle through a hole drilled in the horn's base, so that the weight rides in a curve and comes down like a pick of bone; it is the tool for breaking a skull and for freeing a stuck flint.
+    item "Bull-Horn Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 362
+        buy-price 49800
+        sell-price 16600
+    }
+
+    // A short axe whose head is a long flake of grey flint hafted in a split of hackberry and lashed, kept for the bur oak poles of the draws and for the dried hump that needs breaking on the racks; the edge is resharpened with an antler tine and goes dull on the first stone it meets.
+    item "Flint-Edged Hand-Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 51300
+        sell-price 17100
+    }
+
+    // A narrow blade of brass tool-stock from the mills of Lindarth, that strikes no spark, ground down to a leaf with a hilt wrapped in sinew and a hook at the heel to lift a hide from the flesh; every tanner at Bluestem carries one, and the same blade opens a hump and a throat.
+    item "Scraper's Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 52800
+        sell-price 17600
+    }
+
+    // A hackberry pole seasoned in the smoke of the chip fires until it is the colour of a saddle, as long as the man who carries it, with a hoop of bone at the heel to sound the ground for a hole; the burners walk the dark paths of the town with one and a lamp behind them.
+    item "Hackberry Pole Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 54300
+        sell-price 18100
+    }
+
+    // A straight blade of steel that came up to the floor on a climber's back, two hands long in the blade, with the flint of the Belt worn into the edge where it has been sharpened; there are few of them on the floor and each has been carried up more than twenty stairs, which is why the smith will not take one in part-payment.
+    item "Flint-Whetted Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 57900
+        sell-price 19300
+    }
+
+    // A war-pick whose haft is one of the roots that hang in the Hall of Roots, cut from the curtain and left to dry black and hard, and whose head is a point of black flint set in a collar of root that grew round it; it was first carried by whoever counted the barks aright.
+    item "Hanging-Root Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 90000
+    }
+
+    // A robe cut from the whole hide of a bull that rolled in the ash of every burn, still black to the roots of the hair, lined with a second hide and sewn along the edge with brass wire, which turns an edge and a weight as a wall of felt does and smells of old fires at the first rain.
+    item "Ashen Bison Robe" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 98000
+    }
+
+    // Bison hide softened with the animal's own brains and smoked brown over chips, cut in two tubes laced up the outside with sinew; the burners wear them at the line, where a flung coal burns through felt, and the brown does not wash out.
+    item "Brain-Tanned Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 168000
+        sell-price 56000
+    }
+
+    // Calf hide tanned the same way and hung in the chip smoke for a week, tied below the knee and above the boot with thongs, that keep the grass seeds and the ash out of the stockings; a pair is a year's wear on the burnt ground.
+    item "Smoke-Brown Leggings" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 182400
+        sell-price 60800
+    }
+
+}
+
+battle {
+    equipment "brass-wired-beater" slot="main-hand" integrity=348 encumbrance=3 mirrors-item="Brass-Wired Beater" {
+        weapon family="beater" power=30 channel="blunt" penetration=60 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "flint-headed-lance" slot="main-hand" integrity=356 encumbrance=5 tags="able-to-parry" mirrors-item="Flint-Headed Lance" {
+        weapon family="spear" power=31 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "bull-horn-maul" slot="main-hand" integrity=362 encumbrance=6 tags="able-to-parry" mirrors-item="Bull-Horn Maul" {
+        weapon family="hammer" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=7
+    }
+
+    equipment "flint-edged-hand-axe" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Flint-Edged Hand-Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "scrapers-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Scraper's Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "hackberry-pole-staff" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Hackberry Pole Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=70 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "flint-whetted-sword" slot="main-hand" integrity=366 encumbrance=5 tags="able-to-parry" mirrors-item="Flint-Whetted Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "hanging-root-pick" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Hanging-Root Pick" {
+        weapon family="war-pick" power=33 channel="pierce" penetration=280 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "ashen-bison-robe" slot="torso" integrity=420 encumbrance=7 mirrors-item="Ashen Bison Robe" {
+        armor layer=1 {
+            covers "torso" 546
+            covers "arm" 312
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 2
+        }
+    }
+
+    equipment "brain-tanned-bracers" slot="arms" integrity=400 encumbrance=4 mirrors-item="Brain-Tanned Bracers" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "smoke-brown-leggings" slot="legs" integrity=396 encumbrance=5 mirrors-item="Smoke-Brown Leggings" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "brass-wired-beater" "Brass-Wired Beater"
+    term "equipment" "flint-headed-lance" "Flint-Headed Lance"
+    term "equipment" "bull-horn-maul" "Bull-Horn Maul"
+    term "equipment" "flint-edged-hand-axe" "Flint-Edged Hand-Axe"
+    term "equipment" "scrapers-knife" "Scraper's Knife"
+    term "equipment" "hackberry-pole-staff" "Hackberry Pole Staff"
+    term "equipment" "flint-whetted-sword" "Flint-Whetted Sword"
+    term "equipment" "hanging-root-pick" "Hanging-Root Pick"
+    term "equipment" "ashen-bison-robe" "Ashen Bison Robe"
+    term "equipment" "brain-tanned-bracers" "Brain-Tanned Bracers"
+    term "equipment" "smoke-brown-leggings" "Smoke-Brown Leggings"
+}

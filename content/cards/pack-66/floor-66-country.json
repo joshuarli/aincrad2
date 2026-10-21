@@ -1,0 +1,471 @@
+{
+  "part": "floor-66-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-walk",
+      "name": "The Walk",
+      "floor": 66,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 77,
+      "level_max": 78,
+      "description": "The wall walk of the upper wards, a pace and a half of whole limestone flag between a parapet of merlons and the air, with a tower at each of ten bends half a mile apart. The cloud lies on one hand and the field of the floor below on the other, and the three reaches nearest the Ostler's Yard are the Hall's own and empty. Beyond them a pike points from every fifth embrasure and a harness stands at every tower, each with a rag on its pole for the wind to crack.",
+      "connects": [
+        {
+          "to": "armoury-court",
+          "minutes": 30
+        },
+        {
+          "to": "riders-reach",
+          "minutes": 35
+        },
+        {
+          "to": "ostler-s-yard",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "embrasure-pikeman",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "banner-harness",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "wall-raven",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "riders-reach",
+      "name": "Rider's Reach",
+      "floor": 66,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 77,
+      "level_max": 78,
+      "description": "The reach between the Far Tower and the Cross Tower, the bend nearest the Standard Tower, kept by a horseman. Two rows of hollows a handspan deep are worn into the flag a canter apart and brimmed with trodden fig, and the merlons on the field side are red with it to the cap. The door of the Cross Wall stands in the Cross Tower at the east end, and the Mural Stair begins behind it.",
+      "connects": [
+        {
+          "to": "the-walk",
+          "minutes": 35
+        },
+        {
+          "to": "mural-stair",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "embrasure-pikeman",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "wall-raven",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "banner-harness",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "armoury-court",
+      "name": "Armoury Court",
+      "floor": 66,
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 77,
+      "level_max": 78,
+      "description": "The court between the wall and the Keep where the household's iron was kept: the vaulted bays of the Armoury with plate on stands, mail on poles and helms in rows, the long low Mews behind with sixty perches and a loft of wild pigeons over, and the walled lawn of the Tilt-yard with its barrier down the middle. The cobbles are stained red-brown under every place iron has stood and rusted, so that each post has a man's shadow on the ground in rust. Hares crop the lawn, and ravens come down to the perch-rails.",
+      "connects": [
+        {
+          "to": "hall-court",
+          "minutes": 20
+        },
+        {
+          "to": "the-walk",
+          "minutes": 30
+        },
+        {
+          "to": "ostler-s-yard",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "banner-harness",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 55
+        },
+        {
+          "monster": "wall-raven",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "hall-court",
+      "name": "Hall Court",
+      "floor": 66,
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 77,
+      "level_max": 78,
+      "description": "The flagged square between the Keep and the Marshal's Hall, with the stone trough along the Keep's north face where the drip stands, the Chase Head open in the pavement at the Keep's foot, and the Upper Gate on the east side under a row of floor-holes in its vault. Every roof of the court is sheeted in lead with a gutter under the eave, and a fine rain slants across it all day. A lane runs behind the Marshal's Hall to the kitchens.",
+      "connects": [
+        {
+          "to": "chamberlain-s-hall",
+          "minutes": 15
+        },
+        {
+          "to": "marshals-hall",
+          "minutes": 10
+        },
+        {
+          "to": "armoury-court",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "drop-hole-harness",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "banner-harness",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "wall-raven",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "marshals-hall",
+      "name": "Marshal's Hall",
+      "floor": 66,
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 77,
+      "level_max": 78,
+      "description": "The household's great hall, sixty paces long, with its roof fallen over the lower two-thirds and standing over the dais, where the High Table stands with a cup at every seat. A hundred and forty trenchers of bread gone to stone lie on the lower tables, each before a stool; the Carving Table runs along the south wall, and the Minstrels' Gallery looks down the length of the room from over the screens at the lower end. The household's banners hang furled in the beams over the dais.",
+      "connects": [
+        {
+          "to": "hall-court",
+          "minutes": 10
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "cupbearer",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "carver",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "gallery-minstrel",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "banner-bat",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-banner-room",
+      "name": "The Banner Room",
+      "floor": 66,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 78,
+      "level_max": 78,
+      "description": "The round room under the roof at the head of the Standard Tower's last stair, its beams of cedar black and split along their length and the household's standards hanging from them in rags. Its one window opens on the staff outside where two cloths hang; the stair up behind the stair-head comes out on the floor above.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "pickers-chisel-hammer",
+      "name": "Picker's Chisel-Hammer",
+      "type": "war-pick",
+      "floor": 66,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 200,
+      "durability": 350,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 159000,
+      "sell_price": 53000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "chamberlains-hall-smith"
+        }
+      ],
+      "flavor": "A pick of salvaged harness iron with a chisel edge at the back of its head, of the kind the pickers carry into the Armoury to take a plate apart at the rivets, with a haft of Merlon Fig bound in banner thread."
+    },
+    {
+      "card": "weapon",
+      "id": "pointers-mallet",
+      "name": "Pointer's Mallet",
+      "type": "hammer",
+      "floor": 66,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 358,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 163500,
+      "sell_price": 54500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "chamberlains-hall-smith"
+        }
+      ],
+      "flavor": "A short-handled mallet of iron-bound stone that the pointers use to drive the lime back into the joints of the wall, heavy in the head and worn smooth where the palm closes."
+    },
+    {
+      "card": "weapon",
+      "id": "ostlers-long-staff",
+      "name": "Ostler's Long Staff",
+      "type": "staff",
+      "floor": 66,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 346,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 168000,
+      "sell_price": 56000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "chamberlains-hall-smith"
+        }
+      ],
+      "flavor": "A long staff of Merlon Fig shod at both ends with iron salvaged from a spur, carried by the ostlers to turn a pony in a stall and cut down to the length a fighter wants."
+    },
+    {
+      "card": "weapon",
+      "id": "wall-pike",
+      "name": "Wall Pike",
+      "type": "spear",
+      "floor": 66,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 140,
+      "durability": 362,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 174000,
+      "sell_price": 58000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "chamberlains-hall-smith"
+        }
+      ],
+      "flavor": "A pike of the wall's pattern with a socketed head of harness iron on a long shaft, drawn from the racks of the Muster Floor and shortened by the smith to be carried up a stair."
+    },
+    {
+      "card": "weapon",
+      "id": "wall-halberd",
+      "name": "Wall Halberd",
+      "type": "halberd",
+      "floor": 66,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 150,
+      "durability": 366,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 180000,
+      "sell_price": 60000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "chamberlains-hall-smith"
+        }
+      ],
+      "flavor": "A halberd of the kind that hangs at the head of the tower stair, with an axe-blade, a spike and a hook mounted on one haft, relaid with new rivets by a smith who had only the old ones to work from."
+    },
+    {
+      "card": "weapon",
+      "id": "carriers-sword",
+      "name": "Carrier's Sword",
+      "type": "sword",
+      "floor": 66,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 3,
+      "penetration": 120,
+      "durability": 354,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 186000,
+      "sell_price": 62000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "chamberlains-hall-smith"
+        }
+      ],
+      "flavor": "A plain single-handed sword that came up the stair from the lower floors in a carrier's pack, scarce on a floor of pikes and halberds, re-hilted in banner leather and sold for what it cost to climb."
+    },
+    {
+      "card": "weapon",
+      "id": "castellans-staff-of-keys",
+      "name": "Castellan's Staff of Keys",
+      "type": "staff",
+      "floor": 66,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 280,
+      "durability": 372,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 355000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-castellan"
+        }
+      ],
+      "flavor": "The long staff of the castle's castellan, iron-shod and bound with the keys of every size off his belt, so that it jangles as it comes round and the keys ring on the stone when it is grounded."
+    },
+    {
+      "card": "armor",
+      "id": "banner-cloth-quilted-sleeves",
+      "name": "Banner-Cloth Quilted Sleeves",
+      "floor": 66,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "cloth",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 561000,
+      "sell_price": 187000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "chamberlains-hall-armorer"
+        }
+      ],
+      "flavor": "Sleeves of rewoven banner cloth quilted in rows over a lining of wool thread, the quilting that harness plate is riveted over, close and heavy and proof against the wind of the Walk."
+    },
+    {
+      "card": "armor",
+      "id": "banner-cloth-quilted-leggings",
+      "name": "Banner-Cloth Quilted Leggings",
+      "floor": 66,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "cloth",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 603000,
+      "sell_price": 201000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "chamberlains-hall-armorer"
+        }
+      ],
+      "flavor": "Leggings of the same close-woven banner cloth, quilted from hip to ankle and tied at the knee with banner thread, made for the pickers who kneel all day among the stands of the Armoury."
+    }
+  ]
+}

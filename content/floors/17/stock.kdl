@@ -1,0 +1,30 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 17 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "stannards-apothecary" {
+    stock "Vinegar Pad" price=6100
+    stock "Dark Wine Caudle" price=7300
+    stock "Sink Garlic Draught" price=6800
+    stock "Hush Draught" price=8200
+    stock "Pine Resin Flask" price=5400
+    stock "Prunings Smoke Pot" price=6300
+}
+
+shelf "stannards-armorer" {
+    stock "Smokebush-Tanned Sleeves" price=50100
+    stock "Press-Hide Gaiters" price=56400
+}
+
+shelf "stannards-smith" {
+    stock "Cellar Maul" price=14604
+    stock "Wall Pick" price=14925
+    stock "Vine Knife" price=15243
+    stock "Pomace Fork" price=15567
+    stock "Cooper's Adze" price=15888
+    stock "Hoop Driver" price=16206
+    stock "Lamp Pole" price=16884
+    stock "Stannard Hanger" price=17520
+}
+

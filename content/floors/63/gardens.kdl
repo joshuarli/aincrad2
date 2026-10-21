@@ -1,0 +1,97 @@
+pack "world"
+
+plot "The Riser House" {
+    dwelling "The Riser House"
+    area 3
+    soil "clay"
+}
+
+plot "The Dry-Step House" {
+    dwelling "The Dry-Step House"
+    area 3
+    soil "clay"
+}
+
+plot "Tidewaiter's Stair allotment 1" {
+    location "Tidewaiter's Stair"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Tidewaiter's Stair allotment 2" {
+    location "Tidewaiter's Stair"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+plot "Tidewaiter's Stair allotment 3" {
+    location "Tidewaiter's Stair"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+plot "Pilot's Roost allotment 1" {
+    location "Pilot's Roost"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Pilot's Roost allotment 2" {
+    location "Pilot's Roost"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+plot "Pilot's Roost allotment 3" {
+    location "Pilot's Roost"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+item "Roof Beet Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Soda Wort Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+crop "Roof Beet" {
+    seed "Roof Beet Seed"
+    days 55
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=300
+    hardy #true
+    thirst 2
+    blight 3
+    stray "Quay Pokeweed" chance=120
+}
+
+crop "Soda Wort" {
+    seed "Soda Wort Seed"
+    days 60
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=800
+    season "winter" yield=500
+    hardy #true
+    thirst 1
+    blight 3
+    stray "Pan Horsetail" chance=120
+}

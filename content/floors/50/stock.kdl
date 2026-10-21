@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 50 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "algade-apothecary" {
+    stock "Neem-Wax Plaster" price=25400
+    stock "Lotus-Seed Gruel" price=29200
+    stock "Salt-Lime Antidote" price=43000
+    stock "Ginger Breath Tonic" price=36300
+    stock "Lac-Oil Flask" price=29000
+    stock "Loft Throw Net" price=30000
+}
+
+shelf "algade-armorer" {
+    stock "Lacquered Leather Bracers" price=266300
+    stock "Vat-Dyed Goat Gaiters" price=286300
+}
+
+shelf "algade-smith" {
+    stock "Neem-Shod Bamboo Staff" price=73300
+    stock "Brass-Hilted Lane Sabre" price=75300
+    stock "Porter's Lane Knife" price=77700
+    stock "Lime-Burner's Hammer" price=80300
+    stock "Weigh-Beam Mace" price=82600
+    stock "Kite-Pole Spear" price=85500
+    stock "Loft-Keeper's Sling" price=87900
+}
+

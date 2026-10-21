@@ -1,0 +1,213 @@
+// Imported from content cards.
+// The Doorstone, the field boss of floor 27, whose fall opens the way into its labyrinth. A pill millipede the size of a millstone, grey as the rock, that rests in the frame of the Foot Door as the door-stone and keeps the stair to the first level of the Needle. A party can take it, in its two ways of being a door: squeezing past it in the frame, and keeping out of its way in the passage when it rolls.
+
+world {
+    pattern "The Door (The Doorstone)" {
+    }
+
+    pattern "The Roll (The Doorstone)" {
+    }
+
+    pattern "The Closed Door" {
+    }
+
+    boss "The Doorstone" {
+        location "The Lower City"
+        sentinel "Lantern Moth"
+        reward "Pill Plate Targe"
+        recommended-power 4960
+        xp 19150
+        col 105600
+        raid-min-level 30
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Door (The Doorstone)" hp=866
+        phase 2 below-hp=450 pattern="The Roll (The Doorstone)" hp=708
+    }
+}
+
+battle {
+    cue "the-doorstone-lintel-dust-falling"
+    cue "the-doorstone-frame-narrowing"
+    cue "the-doorstone-edge-meeting-frame"
+    cue "the-doorstone-flakes-dropping"
+    cue "the-doorstone-back-lifting"
+    cue "the-doorstone-passage-end-drawn-down"
+    cue "the-doorstone-rim-scraping"
+    cue "the-doorstone-far-end-resting"
+
+    // The stone in the frame of the Foot Door swells to fill it as the party goes through, and a fighter in the gap is held between the rim and the jamb.
+    ability "the-doorstone-frame-squeeze" tags="melee heavy blunt natural the-door-the-doorstone" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=80
+            }
+        }
+        telegraph at=0 cue="the-doorstone-lintel-dust-falling" specificity=1
+        telegraph at=14 cue="the-doorstone-frame-narrowing" specificity=2
+        telegraph at=24 cue="the-doorstone-edge-meeting-frame" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The stone shifts in its frame and the lintel lets go of what it was holding, a fall of flakes and dust on the fighters under it.
+    ability "the-doorstone-lintel-fall" tags="melee skill blunt natural the-door-the-doorstone" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=112
+            }
+        }
+        telegraph at=0 cue="the-doorstone-lintel-dust-falling" specificity=1
+        telegraph at=8 cue="the-doorstone-flakes-dropping" specificity=2
+        interrupt by="stagger"
+    }
+
+    // It comes off the frame onto its back and rolls the length of the passage, and whoever is in the passage is run down and carried back down its length.
+    ability "the-doorstone-passage-roll" tags="melee heavy blunt natural the-roll-the-doorstone" {
+        intent "damage" "single"
+        phases startup=36 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "off-balance" ticks=80
+            }
+        }
+        telegraph at=0 cue="the-doorstone-lintel-dust-falling" specificity=1
+        telegraph at=16 cue="the-doorstone-back-lifting" specificity=2
+        telegraph at=28 cue="the-doorstone-passage-end-drawn-down" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // At the end of a roll it turns on its rim and grinds across the whole width of the passage, and every fighter in it is thrown out of his stance.
+    ability "the-doorstone-rim-grind" tags="melee area blunt natural the-roll-the-doorstone" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=120
+            }
+        }
+        telegraph at=0 cue="the-doorstone-rim-scraping" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The stone settles shut like a door at the far end of the passage and looks done, and then comes back down the length of it from that end.
+    ability "the-doorstone-closed-roll" tags="melee heavy blunt natural the-closed-door" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "off-balance" ticks=80
+            }
+        }
+        telegraph at=0 cue="the-doorstone-lintel-dust-falling" specificity=1
+        telegraph at=14 cue="the-doorstone-frame-narrowing" specificity=2
+        telegraph at=24 cue="the-doorstone-far-end-resting" specificity=3
+        cooldown 280
+    }
+
+    equipment "the-doorstone-back" slot="torso" natural=#true {
+        weapon family="slam" power=6 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "the-doorstone-frame-squeeze"
+        grants "the-doorstone-lintel-fall"
+        grants "the-doorstone-passage-roll"
+        grants "the-doorstone-rim-grind"
+        grants "the-doorstone-closed-roll"
+    }
+
+    equipment "the-doorstone-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    // Dust falling from the lintel is the tell, in both its phases. Once it has shut behind the party do not rest: it has shut to be the wall at your back and it begins to roll again from the other end, so do not rest, and do not stand in the length of the passage when the dust falls. A plate of its back breaks off whole and is stone-grey.
+    species "the-doorstone" body="insect" doctrine="warden" bulk=4800 tags="insect boss fieldboss" {
+        attribute "might" 17
+        attribute "agility" 6
+        attribute "endurance" 20
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "the-doorstone-back"
+        natural "the-doorstone-hide"
+        ability "advance"
+    }
+
+    // Lies in the frame of the Foot Door like a door-stone nobody has rolled, grey and still, and lets the party squeeze past it into the foot of the Needle; the frame closes on whoever is slow, and the lintel lets go its dust.
+    doctrine "the-doorstone-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-doorstone-frame-squeeze" target="highest(threat)"
+        rule do="the-doorstone-lintel-fall" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Comes off the frame onto its back and runs the length of the passage, turning on its rim at each end to grind across it; the passage is its whole road, and the moths of the Lower City come to the lamps of the raid while it rolls.
+    doctrine "the-doorstone-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-doorstone-passage-roll" target="highest(threat)"
+        rule do="the-doorstone-rim-grind" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Doorstone" species="the-doorstone" sentinel="lantern-moth" {
+        phase below=1000 doctrine="the-doorstone-phase-1" {
+        }
+        phase below=450 doctrine="the-doorstone-phase-2" {
+            reinforcement species="lantern-moth" count=1 per=4
+        }
+        pattern "The Door (The Doorstone)" tag="the-door-the-doorstone"
+        pattern "The Roll (The Doorstone)" tag="the-roll-the-doorstone"
+        pattern "The Closed Door" tag="the-closed-door"
+        drop part="left-wing" item="Doorstone's Stone-Grey Plate"
+    }
+}
+
+text {
+    term "cue" "the-doorstone-lintel-dust-falling" "dust falling from the lintel of the Foot Door in a thin grey line"
+    term "cue" "the-doorstone-frame-narrowing" "the grey curve of the stone filling a little more of the frame"
+    term "cue" "the-doorstone-edge-meeting-frame" "the rim of the stone meeting the stone of the frame on either side of a fighter"
+    term "cue" "the-doorstone-flakes-dropping" "flakes of tuff dropping with the dust"
+    term "cue" "the-doorstone-back-lifting" "the grey back lifting off the frame and the stone rocking on its plates"
+    term "cue" "the-doorstone-passage-end-drawn-down" "the whole stone tipping away from the frame down the length of the passage"
+    term "cue" "the-doorstone-rim-scraping" "the rim of the stone scraping a groove in the floor"
+    term "cue" "the-doorstone-far-end-resting" "the stone settling against the far end of the passage with its rim to the party"
+    term "ability" "the-doorstone-frame-squeeze" "frame squeeze"
+    term "ability" "the-doorstone-lintel-fall" "lintel fall"
+    term "ability" "the-doorstone-passage-roll" "passage roll"
+    term "ability" "the-doorstone-rim-grind" "rim grind"
+    term "ability" "the-doorstone-closed-roll" "closed roll"
+    term "equipment" "the-doorstone-back" "back plates"
+    term "species" "the-doorstone" "the doorstone" plural="doorstones"
+}

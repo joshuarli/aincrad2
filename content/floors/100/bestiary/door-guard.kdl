@@ -1,0 +1,84 @@
+// Imported from content cards.
+// Door Guard. A keeper of red lacquer over cedar and iron, set to a pair of palace doors with a halberd held upright in both hands. It keeps the sill from either side and does nothing to a party that does not cross it.
+
+world {
+    monster "Door Guard" {
+        level 100
+        col-min 1397838
+        col-max 1542748
+    }
+}
+
+battle {
+    cue "door-guard-blade-turns-to-sill"
+    cue "door-guard-halberd-descends"
+
+    // the halberd's weighted head falling on the first body over the sill.
+    ability "door-guard-sill-stroke" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=25 resolve=2 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="slash" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=56
+            }
+        }
+        telegraph at=0 cue="door-guard-blade-turns-to-sill" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // the guard turning across the sill behind the fighter.
+    ability "door-guard-turn-behind" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="pierce"
+        telegraph at=0 cue="door-guard-halberd-descends" specificity=3
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    equipment "door-guard-weapon" slot="jaws" natural=#true {
+        weapon family="hedger-billhook" power=5 channel="slash" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "door-guard-sill-stroke"
+        grants "door-guard-turn-behind"
+    }
+
+    equipment "door-guard-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+
+    // The halberd blade turns toward the nearer side of the sill. When a fighter crosses, the guard brings its weight down on the first body over, then turns to keep the line from the other side.
+    species "door-guard" body="statue" doctrine="warden" bulk=1000 tags="statue guardian" mirrors-monster="Door Guard" {
+        attribute "might" 18
+        attribute "agility" 8
+        attribute "endurance" 17
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        natural "door-guard-weapon"
+        natural "door-guard-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "door-guard-blade-turns-to-sill" "the halberd blade turned toward the nearer side of the sill"
+    term "cue" "door-guard-halberd-descends" "the guard turning across the sill behind the fighter"
+    term "ability" "door-guard-sill-stroke" "sill stroke"
+    term "ability" "door-guard-turn-behind" "turn behind"
+    term "equipment" "door-guard-weapon" "halberd"
+    term "species" "door-guard" "door guard" plural="door guards"
+}

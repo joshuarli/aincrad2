@@ -1,0 +1,334 @@
+pack "world"
+
+moment "Bark over the rail" {
+    title "Bark over the rail"
+    describe "In the weeks after the sap runs on the upland above, curls of white bark come over the lip on the wind, silver on one face and buff on the other, and lie banked along the foot of the rail and caught in the cork crowns like shavings. A few more arrive as the wind drops."
+    location "Escott's Stand"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 12
+    days 0 65535
+    notice 450
+    keepsake "Curl of white bark"
+}
+
+item "Curl of white bark" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The bow in the cleft" {
+    title "The bow in the cleft"
+    describe "At low sun the spray of the fall is full of colour from the cleft to the crown of the nearest oak, and a second bow, fainter, stands outside the first with its colours the other way. The mist drifts through the glade and the bows go with it."
+    location "Yardley's Fall"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 15 18
+    days 14 65535
+    notice 450
+}
+
+moment "Acorns into the cloud" {
+    title "Acorns into the cloud"
+    describe "In a wind the oaks that overhang the rail let their acorns go over the lip in a rattle, and the acorns go into the bright cloud without a sound, one after another, until the sheet of it is dotted brown for a moment."
+    location "Escott's Stand"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 17
+    days 28 65535
+    notice 450
+    weather "wind"
+}
+
+moment "A pink flower on a red trunk" {
+    title "A pink flower on a red trunk"
+    describe "At the foot of a trunk stripped this summer, where the sap still weeps, a small pink flower the colour of the bare wood stands no taller than a thumb, one to a tree. The leaf of it crushes to a green smear."
+    location "Escott's Stand"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 16
+    days 42 65535
+    notice 450
+    keepsake "Pink trunk flower"
+}
+
+item "Pink trunk flower" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The cracking stops" {
+    title "The cracking stops"
+    describe "The crack of mast under hooves, which has gone on since the morning from somewhere out among the holm oaks, stops in the quarter to the east. The rest goes on. In the gap a jay goes quiet, then another."
+    location "Pelham's Mast"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 14 19
+    days 0 65535
+    notice 350
+}
+
+moment "The gate knocks once" {
+    title "The gate knocks once"
+    describe "In a gust the field gate in the gap of the rail swings to on its hemp loop, knocks once on its post, and the latch drops by its own weight. Nothing on either side needed shutting."
+    location "Escott's Stand"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 10 15
+    days 21 65535
+    notice 350
+    weather "wind"
+}
+
+moment "Light in bars under the crowns" {
+    title "Light in bars under the crowns"
+    describe "Under the lopped holm oaks the sun comes in below the crowns in long slanting bars, and a drove crosses one and is grey again on the far side of it. The dust of the husks hangs in every bar and in none of the shade between."
+    location "Pelham's Mast"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 16
+    days 35 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Nase on the ledges" {
+    title "Nase on the ledges"
+    describe "On a still morning the nase graze the green film off the ledges of Dunstan's Pond with a small scraping that carries across the water. At the north end it is clear to the bottom and at the south the drove's wallow has made it cloudy as milk."
+    location "Dunstan's Glade"
+    occasion "fish"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 10
+    days 49 65535
+    notice 350
+}
+
+moment "Mastiffs across the gate" {
+    title "Mastiffs across the gate"
+    describe "When the droves are called in at dusk the swineherds' mastiffs lie down across the pound gate one after another, noses on forepaws, and the last pig goes in between two of them without turning its head."
+    location "Dunstan's Glade"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 20
+    days 7 65535
+    notice 350
+}
+
+moment "Tench in the wallow" {
+    title "Tench in the wallow"
+    describe "A tench rolls at the cloudy south end of Dunstan's Pond, where the drove wallows, and for a moment its back shows bronze through the mud. A sow at the margin lifts her head to watch it and goes back to drinking."
+    location "Dunstan's Glade"
+    occasion "fish"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 15
+    days 14 65535
+    notice 350
+}
+
+moment "A jay at its caches" {
+    title "A jay at its caches"
+    describe "A jay presses an acorn into the turf with its bill and covers it with a flake of cork, flies a few paces and does it again. Behind it, along the same line, a pig is already working the turf with its snout."
+    location "Pelham's Mast"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 12
+    days 28 65535
+    notice 350
+    keepsake "Spent acorn cup"
+}
+
+item "Spent acorn cup" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The lamp at the door" {
+    title "The lamp at the door"
+    describe "In the Cork House the keeper takes each guest's lamp at the door, trims it, and sets it on the shelf above the door among the others. At light he reaches for it by the dent in the tin, and every guest finds his own."
+    location "Dunstan's Glade"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 22
+    days 42 65535
+    notice 350
+}
+
+moment "The first truffle" {
+    title "The first truffle"
+    describe "The pigs stop in the grass at the edge of the fall and root, all together, at one place under the rockrose, and a woman with a short knife kneels by the nearest and is quick. What she lifts is a pale lump the size of an egg."
+    location "Yardley's Fall"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 12
+    days 28 65535
+    notice 350
+    weather "rain"
+}
+
+moment "Leek and the other bulb" {
+    title "Leek and the other bulb"
+    describe "Two patches of green stand in the glade turf, one of flat folded leaves that smell of onion when a leaf is torn and one of ridged leaves that smell of nothing. The pickers tear a leaf of each and hold it to the nose before they cut."
+    location "Yardley's Fall"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 14
+    days 35 65535
+    notice 350
+}
+
+moment "Acorns in changing water" {
+    title "Acorns in changing water"
+    describe "Cork acorns lie in a trough of pond water behind the stacks, and the water is changed whenever it has gone the colour of strong tea. By noon it has been changed six times and the last is only a little brown."
+    location "Lorimer's Corkyard"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 16
+    days 14 65535
+    notice 350
+}
+
+moment "Strawberries on the bough" {
+    title "Strawberries on the bough"
+    describe "The strawberry trees in the scrub carry red warted fruit and white bell-flowers on the same bough, and the fruit that was missed last week is darker and has begun to smell of wine. A hornet sits on one with its legs in the pulp."
+    location "Tunstall's Grove"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 16
+    days 56 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Stripping a trunk" {
+    title "Stripping a trunk"
+    describe "A corker cuts the bark in a ring above the swell of the root and in a long seam up the trunk, levers the plank off with the butt of his hatchet in one piece, and stands back. The trunk beneath is bare and red to the first limb, like a limb with the skin off."
+    location "Escott's Stand"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 14 65535
+    notice 350
+    keepsake "Cork flake"
+}
+
+item "Cork flake" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A figure in white" {
+    title "A figure in white"
+    describe "A corker with a pot of whitewash and a rag paints the last figure of the year on a trunk he has stripped, a hand high and a thumb wide, and steps back to see that it is straight. The ones beside it have gone from orange to copper."
+    location "Escott's Stand"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 15
+    days 28 65535
+    notice 350
+}
+
+moment "A plank boiled flat" {
+    title "A plank boiled flat"
+    describe "A fresh plank of cork is lowered by hand into a clay-lined pit of water, weighted with stones and left while the steam rises, then lifted out limp and laid flat in the wind. The ledge smells of wet cork and woodsmoke."
+    location "Lorimer's Corkyard"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 16
+    days 35 65535
+    notice 350
+}
+
+moment "A stripping on a curl" {
+    title "A stripping on a curl"
+    describe "A clerk of the Count House writes the stripping of a tree on a curl of ledger-bark in gall ink, with a pen cut from a jay's feather, and hangs it from a cord on the rafter among the hundreds already there. They rustle together when the door is opened."
+    location "Lorimer's Corkyard"
+    occasion "evening"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 17 21
+    days 49 65535
+    notice 350
+    keepsake "Blank ledger curl"
+}
+
+item "Blank ledger curl" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Seven stools" {
+    title "Seven stools"
+    describe "Under the largest holm oak a slab of pale limestone lies across four blocks, with seven stools of the same rock in a ring round it, each at a seat's height. The faces of all of them are the rock's own bedding. The top of the slab is smooth, as if wiped, and in the middle of it is a ring of soot a hand across."
+    location "Dunstan's Glade"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 19
+    days 0 65535
+    notice 450
+}
+
+moment "Covered pots at dusk" {
+    title "Covered pots at dusk"
+    describe "At dusk the fires are put into covered pots behind cork shutters, house by house, and the glade goes dark with the smell of oak smoke standing in it. Nobody walks the street with a light."
+    location "Dunstan's Glade"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 18 21
+    days 21 65535
+    notice 350
+}
+
+moment "A cut bound in the middle" {
+    title "A cut bound in the middle"
+    describe "A swineherd's child with a cut hand is walked out to the middle of the glade, past the rockrose, and sat down on the turf, and the wound is bound there. The wood stands a bowshot off on every side. Something grey is pacing along the edge of it."
+    location "Yardley's Fall"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 9 17
+    days 7 65535
+    notice 350
+}
+
+moment "The count through the gate" {
+    title "The count through the gate"
+    describe "At dusk the swineherds count the droves through the pound gate, tapping each pig on the rump with a pole as it passes, and the gate is shut behind the last."
+    location "Dunstan's Glade"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 20
+    days 35 65535
+    notice 350
+}

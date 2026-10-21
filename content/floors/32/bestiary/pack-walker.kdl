@@ -1,0 +1,102 @@
+// Imported from content cards.
+// Pack Walker. A slow long-armed climber that goes on all fours in the limbs and on two along the path, with a hump of moss on its back the shape of a porter's load. At the edge of a lamp it is a figure on the line ahead, walking the way the file walks.
+
+world {
+    monster "Pack Walker" {
+        level 37
+        col-min 54500
+        col-max 55600
+        drop "Walker Hump Moss" chance=600 quantity=1
+        drop "Walker Knuckle" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "pack-walker-hump-not-shifting"
+    cue "pack-walker-figure-stopping-and-turning"
+    cue "pack-walker-both-long-arms-spreading"
+    cue "pack-walker-hump-lowering-toward-the-nearest"
+    cue "pack-walker-long-arm-drawing-back"
+
+    // The figure ahead stops, turns and takes the two fighters nearest it in one sweep of both arms.
+    ability "pack-walker-turn-on-the-file" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=18 resolve=3 recovery=34
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=35
+            }
+        }
+        telegraph at=0 cue="pack-walker-hump-not-shifting" specificity=1
+        telegraph at=10 cue="pack-walker-figure-stopping-and-turning" specificity=2
+        telegraph at=14 cue="pack-walker-both-long-arms-spreading" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // It lowers the hump and drives the whole armoured back at the nearest fighter, who goes back a pace and loses his feet.
+    ability "pack-walker-hump-shove" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=2 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=63
+            }
+        }
+        telegraph at=0 cue="pack-walker-hump-not-shifting" specificity=1
+        telegraph at=16 cue="pack-walker-hump-lowering-toward-the-nearest" specificity=2
+        telegraph at=22 cue="pack-walker-long-arm-drawing-back" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    equipment "pack-walker-fists" slot="jaws" natural=#true {
+        weapon family="ape-fists" power=6 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-51
+        grants "pack-walker-turn-on-the-file"
+        grants "pack-walker-hump-shove"
+    }
+
+    equipment "pack-walker-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+
+    // A porter's load shifts as he steps and the hump never does, and the walker never answers a knock: a porter who gets no answer from the line ahead stops where he is and knocks again. It stops at the first turn and turns, and the two fighters nearest behind it are in reach of both arms; in the fight it shoves with the hump and sweeps two with its arms in turn.
+    species "pack-walker" body="giant" doctrine="warden" bulk=1200 tags="giant ambusher" mirrors-monster="Pack Walker" {
+        attribute "might" 16
+        attribute "agility" 9
+        attribute "endurance" 15
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pack-walker-fists"
+        natural "pack-walker-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "pack-walker-hump-not-shifting" "the hump on its back not shifting with its step"
+    term "cue" "pack-walker-figure-stopping-and-turning" "the figure ahead stopping and turning round"
+    term "cue" "pack-walker-both-long-arms-spreading" "both long arms spreading wide"
+    term "cue" "pack-walker-hump-lowering-toward-the-nearest" "the hump lowering toward the nearest fighter"
+    term "cue" "pack-walker-long-arm-drawing-back" "one long arm drawing back"
+    term "ability" "pack-walker-turn-on-the-file" "turn on the file"
+    term "ability" "pack-walker-hump-shove" "hump shove"
+    term "equipment" "pack-walker-fists" "fists"
+    term "species" "pack-walker" "pack walker" plural="pack walkers"
+}

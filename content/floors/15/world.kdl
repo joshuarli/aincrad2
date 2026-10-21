@@ -1,0 +1,232 @@
+pack "world"
+
+// Imported from content cards.
+
+// The beck comes out of the wet hollows tea-black and slow over white sand, under alder and sallow, and the track beside it has worn through the pan so that the way along it is a string of brown puddles with tussocks of hair-grass between.
+location "Lingard's Beck" {
+    kind "field"
+    safe #false
+    level-min 16
+    level-max 16
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Lingard's Beck"
+}
+
+// Long open sheds of juniper posts and ling thatch stand along the swells with their doors out to the afternoon sun, each in a ring of bare sand forty paces across, and on the shelf under every roof stand the skeps, straw domes as high as a barrel with one low door each and a hum inside them.
+location "Skepper's Rows" {
+    kind "field"
+    safe #false
+    level-min 16
+    level-max 17
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Skepper's Rows"
+}
+
+// A ridge of bare gravel runs along the east where the pan has been scoured through and the heath thins to stubble, and grey boulders as tall as a man stand on end along it a stride apart, each sunk to the waist and lichened on its north face, until the ridge turns at the lip and goes out over the cloud.
+location "The Stone Row" {
+    kind "field"
+    safe #false
+    level-min 16
+    level-max 17
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Stone Row"
+}
+
+// Six lengths of heath lie between six bare rides that run out from the sand hill like the spokes of a wheel, and each length is fired in its turn, so that the ground is always a patchwork of black stubble, green flush and purple ling in strips with the white sand of the rides between them.
+location "Fenwick's Rides" {
+    kind "field"
+    safe #false
+    level-min 16
+    level-max 17
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Fenwick's Rides"
+}
+
+// The largest gorse on the floor, forty paces of it on the bare skirt of the Beacon's hill where the ling never took and so no fire has reached, its stems as thick as a thigh and hollow at the heart, with a roof of thorn so close that daylight comes through it in coins.
+location "Whinney's Brake" {
+    kind "field"
+    safe #false
+    level-min 16
+    level-max 17
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Whinney's Brake"
+}
+
+// A ring wall of fitted pan-stone as high as a chest stands on the north swell with forty niches in its inner face, an old skep gone black in each, and juniper grown over the gap in it; the board over the gate still has its name on it, and the name has the word bee in it.
+location "Beesley's Garth" {
+    kind "field"
+    safe #false
+    level-min 16
+    level-max 17
+    hidden #true
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Beesley's Garth"
+}
+
+// The open top of the beacon, flagged and warm after a day of the roof's light, with the beacon's iron basket standing on the flags beside the first stone of the Row and a black ring on the flags where the last fire was lit.
+location "The Cresset" {
+    kind "boss"
+    safe #false
+    level-min 17
+    level-max 17
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-15-route-0" {
+    from "Jessop's Green"
+    to "Lingard's Beck"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-15-route-1" {
+    from "Lingard's Beck"
+    to "Skepper's Rows"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-15-route-2" {
+    from "Jessop's Green"
+    to "Skepper's Rows"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-15-route-3" {
+    from "Fenwick's Rides"
+    to "Skepper's Rows"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-15-route-4" {
+    from "Beesley's Garth"
+    to "Skepper's Rows"
+    minutes 40
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-15-route-5" {
+    from "Jessop's Green"
+    to "The Stone Row"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-15-route-6" {
+    from "Fenwick's Rides"
+    to "The Stone Row"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-15-route-7" {
+    from "Fenwick's Stone"
+    to "Fenwick's Rides"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-15-route-8" {
+    from "Fenwick's Rides"
+    to "Whinney's Brake"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-15-labyrinth-door" {
+    from "Ansell Beacon"
+    to "Whinney's Brake"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "Lingard's Beck" {
+    group "Funnel Spider" count=1 weight=23
+    group "Funnel Spider" count=2 weight=11
+    group "Heath Lurcher" count=2 weight=23
+    group "Heath Lurcher" count=3 weight=11
+    group "Heath Harrier" count=1 weight=20
+    group "Heath Harrier" count=2 weight=10
+}
+
+encounter-table "Skepper's Rows" {
+    group "Skep Wasp" count=1 weight=26
+    group "Skep Wasp" count=2 weight=13
+    group "Heather Spider" count=1 weight=16
+    group "Heather Spider" count=2 weight=8
+    group "Heath Hornet" count=1 weight=20
+    group "Skep Hob" count=1 weight=15
+}
+
+encounter-table "The Stone Row" {
+    group "Stone Adder" count=1 weight=20
+    group "Stone Adder" count=2 weight=13
+    group "Stone Adder" count=3 weight=6
+    group "Heath Coiler" count=1 weight=20
+    group "Heath Lurcher" count=2 weight=12
+    group "Heath Lurcher" count=3 weight=8
+    group "Heath Lurcher" count=4 weight=4
+    group "Heath Harrier" count=1 weight=10
+    group "Heath Harrier" count=2 weight=5
+}
+
+encounter-table "Fenwick's Rides" {
+    group "Burn Hawk" count=1 weight=20
+    group "Burn Hawk" count=2 weight=10
+    group "Cinder Crow" count=1 weight=16
+    group "Cinder Crow" count=2 weight=8
+    group "Stone Adder" count=1 weight=13
+    group "Stone Adder" count=2 weight=6
+    group "Heath Lurcher" count=2 weight=16
+    group "Heath Lurcher" count=3 weight=8
+}
+
+encounter-table "Whinney's Brake" {
+    group "Heath Hornet" count=1 weight=23
+    group "Heath Hornet" count=2 weight=11
+    group "Funnel Spider" count=1 weight=20
+    group "Funnel Spider" count=2 weight=10
+    group "Heather Spider" count=1 weight=23
+    group "Heather Spider" count=2 weight=11
+}
+
+encounter-table "Beesley's Garth" {
+    group "Skep Wasp" count=2 weight=45
+    group "Skep Hob" count=1 weight=30
+    group "Heath Hornet" count=2 weight=16
+    group "Heath Hornet" count=3 weight=8
+}
+

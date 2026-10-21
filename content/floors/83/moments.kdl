@@ -1,0 +1,321 @@
+pack "world"
+
+moment "The Brink at dusk" {
+    title "The Brink at dusk"
+    describe "The sun is low and the whole bay is lit from underneath, every blade of kelp brown-gold and slowly moving. Beyond the ridge there is nothing but cloud, level and white, and the castle's flank going down into it. The creak of the kelp goes on under it all."
+    location "The Leopard Pool"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 19
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Kelp thrown off the Brink" {
+    title "Kelp thrown off the Brink"
+    describe "On a blowing morning the wind tears a blade of kelp loose from the bay, brown and a hand wide and an arm's length, one edge frilled, and dries it to leather in the air and flings it past the Brink into the cloud. A few more follow it, turning, toward a floor nobody here has seen."
+    location "The Leopard Pool"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 10
+    days 14 65535
+    notice 450
+    weather "wind"
+    keepsake "Kelp strap"
+}
+
+item "Kelp strap" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The Wet Wall" {
+    title "The Wet Wall"
+    describe "At the head of the shore the roof's edge sheds a curtain a hundred paces across, thin threads falling from a hundred metres and shaken sideways by the wind, and the air at its foot tastes of salt. The shingle under it runs with water all the way to the bay."
+    location "The Tussock Bank"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 10 15
+    days 28 65535
+    notice 450
+    weather "rain"
+}
+
+moment "The flower at noon" {
+    title "The flower at noon"
+    describe "On the bare peat of an old wallow, where the bulls have left it, a low rosette puts up a single yellow flower on a short stem, and it opens at noon. The few who know it steep the bud in the Run's water for a wash that brightens wool, and have no name for it."
+    location "The Tussock Bank"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 14
+    days 56 65535
+    notice 500
+    weather "overcast"
+    keepsake "Noon bud"
+}
+
+item "Noon bud" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Steam over the wallows" {
+    title "Steam over the wallows"
+    describe "The three hollows of black peat steam in the cold of the morning and the bulls lie in them in grey heaps under the steam, the old skin coming off them in sheets. Nothing in the hollows moves but the steam, and the tussock stands round the rim with the dew on every blade."
+    location "The Tussock Bank"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 5 8
+    days 0 65535
+    notice 350
+    weather "overcast"
+}
+
+moment "The kelp under every sound" {
+    title "The kelp under every sound"
+    describe "Under the bellow of the bulls and the bark of the fur seals there is the kelp, the stems of the bay rubbing on one another as the Lift moves them, a long wooden groan and a short squeak from all along the shore and never in step. Haulout has stopped hearing it."
+    location "The Leopard Pool"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 21
+    days 14 65535
+    notice 350
+}
+
+moment "The Lift at the turn" {
+    title "The Lift at the turn"
+    describe "The water has stopped rising up the beach and not yet begun to go down, and the kelp drops to a mutter. The sealers tell the hour by it. The wrack on the shingle shows the day's highest line, a stride above the water."
+    location "The Leopard Pool"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 11 14
+    days 28 65535
+    notice 350
+}
+
+moment "The boat on the shingle" {
+    title "The boat on the shingle"
+    describe "Below the Stair Stone a small round hull lies upside down on its stones above the tide line, one person long, of kelp stems lashed and covered in sealskin, brown with oil and black with rot at the keel. A flat stone is set on it. The seams are sewn with one thread, and the stitching has never been mended."
+    location "The Tussock Bank"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 17
+    days 42 65535
+    notice 350
+}
+
+moment "The stem across the door" {
+    title "The stem across the door"
+    describe "At dusk a household bars its door with a hollow stem of dried kelp, drops the bar into its brackets and tests it with a shoulder. The door and the one window face the tussock, and the wall to the beach is a pace of laid peat with no opening in it."
+    location "Haulout"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 20
+    days 0 65535
+    notice 400
+}
+
+moment "Along the top of the bank" {
+    title "Along the top of the bank"
+    describe "After dark a walker on the Bank Walk keeps to the top and does not go down into a hollow, where the cold sits at the height of a man's chest. The lamps are shaded to the inland side and the path is read by the feel of the cut under the boots."
+    location "The Tussock Bank"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 19 22
+    days 14 65535
+    notice 400
+}
+
+moment "A flensing line plaited" {
+    title "A flensing line plaited"
+    describe "A sealer sits on a flat stone from the shingle with a rope of plaited hair across his knee, adding a strand to the end of it and rolling it flat against his thigh. The rope is for a flensing line, and he does not look up until the strand is laid."
+    location "Haulout"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 12
+    days 28 65535
+    notice 400
+}
+
+moment "Torn stems gathered" {
+    title "Torn stems gathered"
+    describe "After a gale the sealers walk the shingle for the kelp stems the water has torn loose and carry them up the bank on their shoulders to dry, and take only what the gale took, because a stem cut from the bay kills its kelp."
+    location "The Leopard Pool"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 11
+    days 42 65535
+    notice 400
+    weather "wind"
+}
+
+moment "The Evening File" {
+    title "The Evening File"
+    describe "Down the slope from the colony to the water the penguins come in a line, in no hurry, red-eyed and knee-high, each a pace behind the last, for as long as the light holds. At the shelf of wet sand they walk into the water one after another without a check."
+    location "The Leopard Pool"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 20
+    days 0 65535
+    notice 400
+}
+
+moment "A bull yawns" {
+    title "A bull yawns"
+    describe "In the steam a bull lifts his head from the grey heap, opens a mouth the size of a basin, shows the pink inside and the black tongue, and yawns with a sound like a barrel rolled down a stair. Then he lays his head down on the next one's back and is still."
+    location "The Tussock Bank"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 15
+    days 14 65535
+    notice 400
+}
+
+moment "Geese in pairs" {
+    title "Geese in pairs"
+    describe "Along the bank the geese graze in pairs, one head always up, nipping the long blades of the tussock off at the foot. When a walker comes within a stone's throw the pair walks off together on foot, without hurry, and goes on grazing a little farther along."
+    location "The Tussock Bank"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 12
+    days 28 65535
+    notice 400
+}
+
+moment "Children after tinder" {
+    title "Children after tinder"
+    describe "At first light after a cold still night the children go out over the tussock tops and fetch in the grey balls that have rolled into the hollows, as big as a child's head and as light as a wasp's nest, before the damp gets into them. Each carries one under each arm."
+    location "The Tussock Bank"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 9
+    days 42 65535
+    notice 400
+    weather "overcast"
+    keepsake "Lichen ball"
+}
+
+item "Lichen ball" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The pots in the Render" {
+    title "The pots in the Render"
+    describe "In the longest house of the row three iron pots stand on a hearth of black stone with the oil of the cold months rendered down in them, grey and clear on the top. A sealer skims it into a jar with a bone ladle and sets the jar on the cold stone to set."
+    location "Haulout"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 0 65535
+    notice 400
+}
+
+moment "Peat cut at the face" {
+    title "Peat cut at the face"
+    describe "At the back of the bank the cut face of the peat is forty paces across and two men high. A man with a spade takes a block as long as his arm, turns it out onto the flat of the spade, and stacks it on the others to dry, in rows that run the length of the face."
+    location "The Tussock Bank"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 14 65535
+    notice 400
+}
+
+moment "A stem rubbed with oil" {
+    title "A stem rubbed with oil"
+    describe "A dried kelp stem lies across two stones with a sealer kneeling at it, rubbing seal oil into the grain with the heel of his hand. The stem is hollow at the heart, light and tough, and when it has taken the oil it is a haft."
+    location "Haulout"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 14
+    days 28 65535
+    notice 400
+}
+
+moment "Skin laced on a hoop" {
+    title "Skin laced on a hoop"
+    describe "A round of sealskin is stretched over a hoop of bent kelp stem and laced at the back with strips of its own hide, drawn tight a turn at a time. When the lacing is done the skin rings under a knuckle like a drum."
+    location "Haulout"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 17
+    days 42 65535
+    notice 400
+}
+
+moment "Goose in the peat ash" {
+    title "Goose in the peat ash"
+    describe "A goose lies in a bed of peat ash raked over from the hearth, with the coals drawn up round it, and the smell of it comes out through the ash and along the row. The cook lifts the ash off with a flat stone and the skin is split and brown."
+    location "Haulout"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 0 65535
+    notice 400
+}
+
+moment "Bannock on a pot lid" {
+    title "Bannock on a pot lid"
+    describe "A flat round of flour dough bakes on the lid of an iron pot turned over the coals, and the cook turns it with her fingers when the edge lifts. Every household brings its own bowl and a peat brick for the fire."
+    location "Haulout"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 14 65535
+    notice 400
+}
+
+moment "Duff steamed in a cloth" {
+    title "Duff steamed in a cloth"
+    describe "A pudding of flour and black berries is tied into a cloth and hung in a pot of boiling Run water from a stem laid across the top. It comes out round and dark, the cloth printed on it, and is cut with a string."
+    location "Haulout"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 28 65535
+    notice 400
+}
+
+moment "Limpets off the rock" {
+    title "Limpets off the rock"
+    describe "At the foot of the rocks below the Brink the shell-pickers prise limpets off the weed with a flat blade and drop them into a basket, and the basket drips brown water onto the shingle. A limpet is boiled before it is eaten."
+    location "The Leopard Pool"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 7 13
+    days 42 65535
+    notice 400
+    weather "overcast"
+}

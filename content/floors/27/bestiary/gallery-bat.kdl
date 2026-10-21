@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Gallery Bat. A bat the size of a hawk, black above and pale below, that sleeps in the arches of the Face and hunts the open galleries where a lamp or a window gives it something to dive at. Meeting one is a black shape coming off the cream wall at a fighter who stands near an opening, and then the opening empty.
+
+world {
+    monster "Gallery Bat" {
+        level 31
+        col-min 40200
+        col-max 41700
+        drop "Gallery Skin" chance=600 quantity=1
+        drop "Bat Fang" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "gallery-bat-arch-shadow-loosening"
+    cue "gallery-bat-black-wings-opening"
+    cue "gallery-bat-dive-lining-on-window"
+    cue "gallery-bat-bank-turning"
+
+    // From the arch the bat drops across the lit window on the fighter who stands nearest it, one pass with the needle teeth set, and is out over the cloud before the sound of the wings has come.
+    ability "gallery-bat-lit-window-dive" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=6 channel="pierce"
+        effect "apply-status" "dodging" ticks=80 who="actor"
+        telegraph at=0 cue="gallery-bat-arch-shadow-loosening" specificity=1
+        telegraph at=10 cue="gallery-bat-black-wings-opening" specificity=2
+        telegraph at=18 cue="gallery-bat-dive-lining-on-window" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // At the bank of a swerve the belly shows pale for the length of a breath, and the bat takes a strip from the fighter it passes before it turns black again.
+    ability "gallery-bat-pale-belly-pass" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=1 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=30
+            }
+        }
+        telegraph at=0 cue="gallery-bat-bank-turning" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "gallery-bat-fangs-natural" slot="jaws" natural=#true {
+        weapon family="gallery-bat-fangs" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "gallery-bat-lit-window-dive"
+        grants "gallery-bat-pale-belly-pass"
+    }
+
+    equipment "gallery-bat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+        }
+    }
+
+    // It cannot be struck while it swerves, and it swerves after every pass: it shows black against the wall in the swerve and a pale belly at the bank, and the fighter who watches for the pale is the one who hits it. Keep out of the openings and it has nothing to dive at.
+    species "gallery-bat" body="bat" doctrine="harry" bulk=90 tags="bat skirmisher" mirrors-monster="Gallery Bat" {
+        attribute "might" 8
+        attribute "agility" 18
+        attribute "endurance" 9
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "gallery-bat-fangs-natural"
+        natural "gallery-bat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "gallery-bat-arch-shadow-loosening" "a patch of the arch's shadow coming away from the stone against the cream wall"
+    term "cue" "gallery-bat-black-wings-opening" "black wings opening against the cream of the Face"
+    term "cue" "gallery-bat-dive-lining-on-window" "a black shape lining itself up on the fighter nearest the opening"
+    term "cue" "gallery-bat-bank-turning" "the bat banking, the black of its back turning to a pale belly against the wall"
+    term "ability" "gallery-bat-lit-window-dive" "lit window dive"
+    term "ability" "gallery-bat-pale-belly-pass" "pale belly pass"
+    term "equipment" "gallery-bat-fangs-natural" "needle teeth"
+    term "species" "gallery-bat" "gallery bat" plural="gallery bats"
+}

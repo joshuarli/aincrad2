@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Bellows Kobold. A squat kobold that carries a bed of embers in an iron pan and a hand bellows of hide and ash, and pumps the bed into a cloud of cinder round whoever it can see. The founders keep a few at the furnaces to tend the fires, and the wild ones are the same animal gone back to the heaps.
+
+world {
+    monster "Bellows Kobold" {
+        level 59
+        col-min 128500
+        col-max 131500
+        drop "Bellows Leather" chance=620 quantity=1
+    }
+}
+
+battle {
+    cue "bellows-kobold-hand-bellows-drawn-wide"
+    cue "bellows-kobold-embers-brightening-in-the-bed"
+    cue "bellows-kobold-nozzle-swinging-round"
+
+    // It works the hand bellows over the bed of embers and drives a cloud of cinder over the front rank, and the cloud hangs for as long as the kobold can keep pumping.
+    ability "bellows-kobold-cinder-cloud" tags="melee area fire natural" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 channel="fire" {
+            on-hit {
+                effect "apply-status" "smoke-blind" ticks=153
+            }
+        }
+        telegraph at=0 cue="bellows-kobold-hand-bellows-drawn-wide" specificity=1
+        telegraph at=12 cue="bellows-kobold-embers-brightening-in-the-bed" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The nozzle of the bellows swung like a club, a child's blow that is hardly worth the breath; the fight is the cloud.
+    ability "bellows-kobold-nozzle-jab" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=21
+            }
+        }
+        telegraph at=0 cue="bellows-kobold-nozzle-swinging-round" specificity=2
+        interrupt by="stagger"
+        cooldown 150
+    }
+
+    equipment "bellows-kobold-cinder-beat" slot="jaws" natural=#true {
+        weapon family="moth-wing-dust" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "bellows-kobold-cinder-cloud"
+        grants "bellows-kobold-nozzle-jab"
+    }
+
+    equipment "bellows-kobold-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+            protection "fire" 3
+        }
+    }
+
+    // It hits like a child, and the cloud is the fight: the cloud lasts as long as the bellows, and the bellows is on the arm that works it. Break the arm and the pumping stops; leave it and the kobold pumps harder as it is hurt. Eyes washed clear see it again.
+    species "bellows-kobold" body="humanoid" doctrine="warden" bulk=520 tags="humanoid guardian" mirrors-monster="Bellows Kobold" {
+        attribute "might" 8
+        attribute "agility" 9
+        attribute "endurance" 13
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bellows-kobold-cinder-beat"
+        natural "bellows-kobold-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "bellows-kobold-hand-bellows-drawn-wide" "the hand bellows drawn open to its full length"
+    term "cue" "bellows-kobold-embers-brightening-in-the-bed" "the bed of embers brightening"
+    term "cue" "bellows-kobold-nozzle-swinging-round" "the iron nozzle of the bellows swinging round on its arm"
+    term "ability" "bellows-kobold-cinder-cloud" "cinder cloud"
+    term "ability" "bellows-kobold-nozzle-jab" "nozzle jab"
+    term "equipment" "bellows-kobold-cinder-beat" "cinder beat"
+    term "species" "bellows-kobold" "bellows kobold" plural="bellows kobolds"
+}

@@ -1,0 +1,307 @@
+// Imported from content cards.
+// The Unshorn Ram, lord of floor 59. A ram that has outlived every shearer in the top loft of the Shearing Shed, left there at a shearing when the gang could not catch him and gave him up, and no gang has gone up since. He carries ten years of fleece, goes out by night down the ramp from the loading door to graze the ridge, and comes back.
+
+world {
+    pattern "Fleeced" {
+    }
+
+    pattern "The Clip" {
+    }
+
+    pattern "Shorn" {
+    }
+
+    pattern "The Fleece Fall" {
+    }
+
+    boss "The Unshorn Ram" {
+        location "The Top Loft"
+        sentinel "Hill Ram"
+        reward "Curl-Horn Maul"
+        recommended-power 27600
+        xp 3878000
+        col 1258080
+        raid-min-level 69
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Fleeced" hp=5250
+        phase 2 below-hp=650 pattern="The Clip" hp=5250
+        phase 3 below-hp=300 pattern="Shorn" hp=4500
+    }
+}
+
+battle {
+    cue "the-unshorn-ram-fleece-sways-forward"
+    cue "the-unshorn-ram-forelegs-plant-in-the-hay"
+    cue "the-unshorn-ram-matted-head-lowers"
+    cue "the-unshorn-ram-fleece-swings-wide"
+    cue "the-unshorn-ram-fleece-lifts-off-the-boards"
+    cue "the-unshorn-ram-hooves-scrape-for-a-start"
+    cue "the-unshorn-ram-loose-wool-flies"
+    cue "the-unshorn-ram-tags-swing-out"
+    cue "the-unshorn-ram-ribs-fill"
+    cue "the-unshorn-ram-haunches-sink"
+    cue "the-unshorn-ram-bare-shoulder-turns"
+
+    // Under the whole weight of his fleece he leans into the raid and shoves, slowly and with nothing to stop him.
+    ability "the-unshorn-ram-fleeced-shove" tags="melee heavy blunt natural fleeced" {
+        intent "damage" "single"
+        phases startup=36 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="the-unshorn-ram-fleece-sways-forward" specificity=2
+        telegraph at=18 cue="the-unshorn-ram-forelegs-plant-in-the-hay" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // He lowers the head with the matted wool hanging from it and butts whoever stands nearest, the wool taking the sting out of the stroke and none of the weight.
+    ability "the-unshorn-ram-wool-weighted-butt" tags="melee skill blunt natural fleeced" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=1 channel="blunt"
+        telegraph at=0 cue="the-unshorn-ram-fleece-sways-forward" specificity=2
+        telegraph at=7 cue="the-unshorn-ram-matted-head-lowers" specificity=3
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // He turns on the spot with the hanging fleece swinging out, and the heavy mats of it go through everyone within reach of his flank.
+    ability "the-unshorn-ram-matted-sweep" tags="melee area blunt natural fleeced" {
+        intent "damage" "area"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=32
+            }
+        }
+        telegraph at=0 cue="the-unshorn-ram-fleece-sways-forward" specificity=2
+        telegraph at=10 cue="the-unshorn-ram-fleece-swings-wide" specificity=2
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // With the lower layers cut away he can run, and he runs the length of the loft with the rest of the fleece dragging behind him over the boards.
+    ability "the-unshorn-ram-fleece-drag-rush" tags="melee heavy blunt natural the-clip" {
+        intent "damage" "control" "single"
+        phases startup=32 resolve=2 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "stunned" ticks=50
+            }
+        }
+        telegraph at=0 cue="the-unshorn-ram-fleece-lifts-off-the-boards" specificity=2
+        telegraph at=16 cue="the-unshorn-ram-hooves-scrape-for-a-start" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // He shakes his head and the loosened wool flies in a cloud, and the butt comes through it.
+    ability "the-unshorn-ram-loose-wool-butt" tags="melee skill blunt natural the-clip" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=32
+            }
+        }
+        telegraph at=0 cue="the-unshorn-ram-fleece-lifts-off-the-boards" specificity=2
+        telegraph at=6 cue="the-unshorn-ram-loose-wool-flies" specificity=3
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // The clotted tags that hang from the flanks swing out as he wheels and strike a row of the raid.
+    ability "the-unshorn-ram-hanging-tag-sweep" tags="melee area blunt natural the-clip" {
+        intent "damage" "area"
+        phases startup=18 resolve=3 recovery=32
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=32
+            }
+        }
+        telegraph at=0 cue="the-unshorn-ram-fleece-lifts-off-the-boards" specificity=2
+        telegraph at=9 cue="the-unshorn-ram-tags-swing-out" specificity=2
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // Shorn, he fills his ribs with one deep breath and goes, quick and light, at the nearest of the raid.
+    ability "the-unshorn-ram-ribs-filled-rush" tags="melee heavy blunt natural shorn" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=2 recovery=40
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3600 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "stunned" ticks=60
+            }
+        }
+        telegraph at=0 cue="the-unshorn-ram-ribs-fill" specificity=2
+        telegraph at=10 cue="the-unshorn-ram-haunches-sink" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A short quick butt from the bare shoulder, thrown between the rushes at whoever has come in to strike the flank.
+    ability "the-unshorn-ram-bare-flank-butt" tags="melee skill blunt natural shorn" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=2 channel="blunt"
+        telegraph at=0 cue="the-unshorn-ram-ribs-fill" specificity=2
+        telegraph at=5 cue="the-unshorn-ram-bare-shoulder-turns" specificity=3
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The rush the raid believes it knows, the breath taken and the ram standing with his bare flank to be struck, and the blow that meets whoever comes in for it.
+    ability "the-unshorn-ram-open-flank-stand" tags="melee heavy blunt natural the-fleece-fall" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=2 recovery=40
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3600 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "stunned" ticks=60
+            }
+        }
+        telegraph at=0 cue="the-unshorn-ram-ribs-fill" specificity=2
+        telegraph at=10 cue="the-unshorn-ram-haunches-sink" specificity=3
+        cooldown 280
+    }
+
+    equipment "the-unshorn-ram-horns" slot="jaws" natural=#true {
+        weapon family="ram-horns" power=7 channel="blunt" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-unshorn-ram-fleeced-shove"
+        grants "the-unshorn-ram-wool-weighted-butt"
+        grants "the-unshorn-ram-matted-sweep"
+        grants "the-unshorn-ram-fleece-drag-rush"
+        grants "the-unshorn-ram-loose-wool-butt"
+        grants "the-unshorn-ram-hanging-tag-sweep"
+        grants "the-unshorn-ram-ribs-filled-rush"
+        grants "the-unshorn-ram-bare-flank-butt"
+        grants "the-unshorn-ram-open-flank-stand"
+    }
+
+    equipment "the-unshorn-ram-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 9
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    // The fleece is armour in layers: a stroke drawn down the lie of the wool parts it, and a thrust, or a blow across it, is turned. With the last layer off he is quick and light and hits harder, and his ribs fill before every rush, so the raid that watches the ribs gets out of the way. The horn grown round into the shoulder binds the heaviest mat of the coat, and breaking the horns brings that mat away whole.
+    species "the-unshorn-ram" body="ox" doctrine="bold" bulk=12000 tags="beast ox boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 13
+        attribute "endurance" 20
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4528
+        scale "blood" 3396
+        scale "shock" 2264
+        scale "poise" 2264
+        natural "the-unshorn-ram-horns"
+        natural "the-unshorn-ram-hide"
+        ability "advance"
+    }
+
+    // Heavy and slow under six layers of fleece that hang to his knees, shoving and butting at the nearest and turning the whole weight of the coat through the raid's front rank.
+    doctrine "the-unshorn-ram-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-unshorn-ram-fleeced-shove" target="highest(threat)"
+        rule do="the-unshorn-ram-wool-weighted-butt" target="highest(threat)"
+        rule do="the-unshorn-ram-matted-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // With the lower layers cut away he runs the loft with the remaining fleece dragging, shaking loose wool into the raid's eyes, while two rams of the ridge come up the ramp and in at the loading door.
+    doctrine "the-unshorn-ram-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-unshorn-ram-fleece-drag-rush" target="highest(threat)"
+        rule do="the-unshorn-ram-loose-wool-butt" target="highest(threat)"
+        rule do="the-unshorn-ram-hanging-tag-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The last layer is off, and he is quick and light and hits harder; his ribs fill before every rush.
+    doctrine "the-unshorn-ram-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-unshorn-ram-ribs-filled-rush" target="highest(threat)"
+        rule do="the-unshorn-ram-bare-flank-butt" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Unshorn Ram" species="the-unshorn-ram" sentinel="hill-ram" {
+        phase below=1000 doctrine="the-unshorn-ram-phase-1" {
+        }
+        phase below=650 doctrine="the-unshorn-ram-phase-2" {
+            reinforcement species="hill-ram" count=2
+        }
+        phase below=300 doctrine="the-unshorn-ram-phase-3" {
+        }
+        pattern "Fleeced" tag="fleeced"
+        pattern "The Clip" tag="the-clip"
+        pattern "Shorn" tag="shorn"
+        pattern "The Fleece Fall" tag="the-fleece-fall"
+        drop part="horns" item="Unshorn Ram's Heavy Fleece"
+    }
+}
+
+text {
+    term "cue" "the-unshorn-ram-fleece-sways-forward" "ten years of fleece swaying forward to the knees"
+    term "cue" "the-unshorn-ram-forelegs-plant-in-the-hay" "the forelegs planting in the hay"
+    term "cue" "the-unshorn-ram-matted-head-lowers" "the matted head lowering"
+    term "cue" "the-unshorn-ram-fleece-swings-wide" "the fleece swinging wide as he turns"
+    term "cue" "the-unshorn-ram-fleece-lifts-off-the-boards" "the trailing fleece lifting off the boards"
+    term "cue" "the-unshorn-ram-hooves-scrape-for-a-start" "the hooves scraping for a start"
+    term "cue" "the-unshorn-ram-loose-wool-flies" "loose wool flying from the shaking head"
+    term "cue" "the-unshorn-ram-tags-swing-out" "the clotted tags swinging out from the flanks"
+    term "cue" "the-unshorn-ram-ribs-fill" "the bare ribs filling with a breath"
+    term "cue" "the-unshorn-ram-haunches-sink" "the haunches sinking behind the breath"
+    term "cue" "the-unshorn-ram-bare-shoulder-turns" "the bare shoulder turning in"
+    term "ability" "the-unshorn-ram-fleeced-shove" "fleeced shove"
+    term "ability" "the-unshorn-ram-wool-weighted-butt" "wool-weighted butt"
+    term "ability" "the-unshorn-ram-matted-sweep" "matted sweep"
+    term "ability" "the-unshorn-ram-fleece-drag-rush" "fleece-drag rush"
+    term "ability" "the-unshorn-ram-loose-wool-butt" "loose-wool butt"
+    term "ability" "the-unshorn-ram-hanging-tag-sweep" "hanging-tag sweep"
+    term "ability" "the-unshorn-ram-ribs-filled-rush" "ribs-filled rush"
+    term "ability" "the-unshorn-ram-bare-flank-butt" "bare-flank butt"
+    term "ability" "the-unshorn-ram-open-flank-stand" "open-flank stand"
+    term "equipment" "the-unshorn-ram-horns" "horns"
+    term "species" "the-unshorn-ram" "the unshorn ram" plural="unshorn rams"
+}

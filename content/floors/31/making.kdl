@@ -1,0 +1,74 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 31 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "kneeler-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Kneeler Dressing" qty=2
+    difficulty 380
+    minutes 50
+    ingredient-of "greens" 1
+    fuel "fibre" 4
+    fuel "bone" 1
+}
+
+recipe "willow-bark-decoction" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Willow-Bark Decoction" qty=2
+    difficulty 420
+    minutes 90
+    ingredient-of "greens" 1
+    fuel "wood" 3
+}
+
+recipe "sorrel-cranberry-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Sorrel and Cranberry Antidote" qty=2
+    difficulty 440
+    minutes 65
+    ingredient-of "fruit" 1
+    ingredient-of "greens" 1
+    fuel "wood" 1
+}
+
+recipe "rose-hip-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Rose-Hip Tonic" qty=2
+    difficulty 480
+    minutes 70
+    ingredient-of "fruit" 1
+    ingredient-of "sweet" 1
+    fuel "wood" 1
+}
+
+recipe "bast-drag-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Bast Drag-Net" qty=1
+    difficulty 400
+    minutes 60
+    fuel "fibre" 10
+}
+
+recipe "charcoal-mist-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Charcoal Mist-Pot" qty=2
+    difficulty 380
+    minutes 40
+    fuel "wood" 5
+    part "pot" 1
+}
+

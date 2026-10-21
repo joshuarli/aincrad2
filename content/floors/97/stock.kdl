@@ -1,0 +1,27 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 97 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "sculptors-lodge-apothecary" {
+    stock "Acanthus Leaf Poultice" price=350000
+    stock "Basin Mint Water" price=300000
+    stock "Bay Cold Water" price=280000
+    stock "Flower Seed Pinch" price=400000
+    stock "Slit-Mask" price=400000
+    stock "Cutters' Dust Veil" price=420000
+}
+
+shelf "sculptors-lodge-armorer" {
+    stock "Felt Arming Coat" price=2600000
+    stock "Leather Slit-Mask" price=2600000
+}
+
+shelf "sculptors-lodge-smith" {
+    stock "Mason's Mallet" price=740000
+    stock "Lifting Bar" price=765000
+    stock "Long Point" price=790000
+    stock "Stone Claw" price=835000
+    stock "Stone Hammer" price=810000
+}
+

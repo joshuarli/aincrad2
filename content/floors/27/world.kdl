@@ -1,0 +1,231 @@
+pack "world"
+
+// Imported from content cards.
+
+// The rim wall of the floor, a cliff of cream tuff pocked from foot to lip with round doors and dove holes, the one wall on the floor that takes the sun; galleries a cart wide run along it on ledges cut in the cliff, the three slots of the Clefts open in it with their verges and terraces of silt, the wind sets along it, and a coo comes out of every hole.
+location "The Face" {
+    kind "field"
+    safe #false
+    level-min 30
+    level-max 31
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Face"
+}
+
+// The bare top of the rock, a scabbed crust cracked in long seams a pace wide, with cones of harder cap-rock standing on it like candles and warm loose dust lying in the hollows; the crust rings underfoot, the cones throw shadows a hundred paces, and south of them the roof darkens and the Drip falls.
+location "The Crown" {
+    kind "field"
+    safe #false
+    level-min 30
+    level-max 31
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Crown"
+}
+
+// The stair-streets of the Middle Rooms, tubes a shoulder wide with floors worn into dishes, round holes a body wide in every wall and doors of cut stone on edge in their grooves; a light-well lets down a coin of daylight at noon, and the doves coo behind every wall that is a loft.
+location "The Long Stair" {
+    kind "field"
+    safe #false
+    level-min 30
+    level-max 31
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Long Stair"
+}
+
+// The core of the rock, where the lamp-lighters' city stands cold and still under the Needle: galleries with the lamp niches cut in their walls, passage-stones in every groove, and no light in it that someone did not carry; at its inner end the Foot Door, the largest door in the rock, shuts the way up.
+location "The Lower City" {
+    kind "field"
+    safe #false
+    level-min 30
+    level-max 31
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Lower City"
+}
+
+// The one room in the Middle Rooms with no dust in it, a plain cell between two round holes where the draught of the Rock runs through from wall to wall; a lamp lit in it leans half over, and the floor is swept clean to the stone.
+location "The Draught Room" {
+    kind "field"
+    safe #false
+    level-min 30
+    level-max 31
+    hidden #true
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Draught Room"
+}
+
+// A cone whose cap fell in, leaving a loft open to the roof with its dung warm and five paces deep over the floor and wild cliff doves on the tiers; the light comes straight down it and the shut dark of the rock stops at its rim.
+location "The Fallen Loft" {
+    kind "field"
+    safe #false
+    level-min 30
+    level-max 31
+    hidden #true
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Fallen Loft"
+}
+
+// The top of the Needle, a round gallery under the roof ringed with lamp niches a hand deep, each with a black stain of soot above it; one niche is clean, and the stair to the floor above climbs behind it.
+location "The Lamp Gallery" {
+    kind "boss"
+    safe #false
+    level-min 31
+    level-max 31
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-27-route-0" {
+    from "Ronbaru"
+    to "The Face"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-27-route-1" {
+    from "Shutdoor"
+    to "The Face"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-27-route-2" {
+    from "The Crown"
+    to "The Face"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-27-route-3" {
+    from "The Face"
+    to "The Long Stair"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-27-route-4" {
+    from "The Crown"
+    to "The Long Stair"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-27-route-5" {
+    from "The Crown"
+    to "The Fallen Loft"
+    minutes 20
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-27-route-6" {
+    from "Shutdoor"
+    to "The Long Stair"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-27-route-7" {
+    from "The Long Stair"
+    to "The Lower City"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-27-route-8" {
+    from "The Draught Room"
+    to "The Long Stair"
+    minutes 20
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-27-labyrinth-door" {
+    from "The Dung Stair"
+    to "The Lower City"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Face" {
+    group "Gallery Bat" count=1 weight=20
+    group "Gallery Bat" count=2 weight=10
+    group "Lantern Moth" count=1 weight=16
+    group "Lantern Moth" count=2 weight=8
+    group "Loft Weaver" count=1 weight=20
+    group "Loft Weaver" count=2 weight=10
+    group "Honeycomb Centipede" count=1 weight=10
+    group "Honeycomb Centipede" count=2 weight=5
+}
+
+encounter-table "The Crown" {
+    group "Tuff Scorpion" count=1 weight=20
+    group "Tuff Scorpion" count=2 weight=10
+    group "Cistern Spider" count=1 weight=20
+    group "Guano Beetle" count=1 weight=16
+    group "Guano Beetle" count=2 weight=8
+    group "Loft Weaver" count=1 weight=16
+    group "Loft Weaver" count=2 weight=8
+}
+
+encounter-table "The Long Stair" {
+    group "Honeycomb Centipede" count=1 weight=16
+    group "Honeycomb Centipede" count=2 weight=8
+    group "Cell Kobold" count=1 weight=20
+    group "Cell Kobold" count=2 weight=10
+    group "Door Kobold" count=1 weight=20
+    group "Tuff Worm" count=1 weight=25
+}
+
+encounter-table "The Lower City" {
+    group "Lamp Kobold" count=2 weight=20
+    group "Lamp Kobold" count=3 weight=10
+    group "Niche Lure" count=1 weight=25
+    group "Dovecall" count=1 weight=25
+    group "Door Kobold" count=1 weight=20
+}
+
+encounter-table "The Draught Room" {
+    group "Lantern Moth" count=1 weight=23
+    group "Lantern Moth" count=2 weight=11
+    group "Cell Kobold" count=1 weight=23
+    group "Cell Kobold" count=2 weight=11
+    group "Dovecall" count=1 weight=30
+}
+
+encounter-table "The Fallen Loft" {
+    group "Guano Beetle" count=1 weight=23
+    group "Guano Beetle" count=2 weight=11
+    group "Gallery Bat" count=1 weight=20
+    group "Gallery Bat" count=2 weight=10
+    group "Loft Weaver" count=1 weight=23
+    group "Loft Weaver" count=2 weight=11
+}
+

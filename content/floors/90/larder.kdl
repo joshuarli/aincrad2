@@ -1,0 +1,208 @@
+pack "world"
+
+item "Red Apples" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 1200
+}
+ingredient "Red Apples" {
+    group "fruit"
+    from how="forage" id="The Outer Ring"
+}
+
+ingredient "Weep Toothcarp" {
+    group "fish"
+    from how="fish" id="The Weep"
+}
+
+ingredient "Crust Loach" {
+    group "fish"
+    from how="fish" id="The Weep"
+}
+
+ingredient "Cistern Minnow" {
+    group "fish"
+    from how="fish" id="Claypit Cisterns"
+}
+
+ingredient "Bore Barb" {
+    group "fish"
+    from how="fish" id="The Old Bore"
+}
+
+ingredient "Bore Gudgeon" {
+    group "fish"
+    from how="fish" id="The Old Bore"
+}
+ingredient "Cistern Crucian" {
+    group "fish"
+    from how="fish" id="Claypit Cisterns"
+}
+
+item "Barley Gruel with Onion" {
+    rarity "common"
+    kind "food"
+    buy-price 90400
+    sell-price 22600
+}
+dish "Barley Gruel with Onion" {
+    savour "grain"
+    price 90400
+}
+
+item "Partridge Sealed in a Pot" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 276000
+    sell-price 69000
+}
+dish "Partridge Sealed in a Pot" {
+    savour "red-meat"
+    price 276000
+}
+
+item "Jerboa on a Sherd" {
+    rarity "common"
+    kind "food"
+    buy-price 188000
+    sell-price 47000
+}
+dish "Jerboa on a Sherd" {
+    savour "red-meat"
+    price 188000
+}
+
+item "Weep Minnow Fry" {
+    rarity "common"
+    kind "food"
+    buy-price 120000
+    sell-price 30000
+}
+dish "Weep Minnow Fry" {
+    savour "fish"
+    price 120000
+}
+
+item "Crucian and Onion Stew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 246000
+    sell-price 61500
+}
+dish "Crucian and Onion Stew" {
+    savour "fish"
+    price 246000
+}
+
+item "Apple Rings" {
+    rarity "common"
+    kind "food"
+    buy-price 109000
+    sell-price 27250
+}
+dish "Apple Rings" {
+    savour "sweet"
+    price 109000
+    keeps #true
+}
+
+recipe "pot-bread" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Pot Bread" qty=1
+    difficulty 466
+    minutes 50
+    ingredient "Flour" 2
+    servings 3
+}
+
+recipe "barley-gruel-with-onion" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Barley Gruel with Onion" qty=1
+    difficulty 462
+    minutes 65
+    ingredient "Wash Barley" 3
+    ingredient "Ridge Onion" 1
+    servings 3
+}
+
+recipe "partridge-sealed-in-a-pot" {
+    craft "cooking"
+    station "campfire"
+    tier "uncommon"
+    makes "Partridge Sealed in a Pot" qty=1
+    difficulty 650
+    minutes 100
+    ingredient "Game Bird" 2
+    servings 3
+}
+
+recipe "jerboa-on-a-sherd" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Jerboa on a Sherd" qty=1
+    difficulty 470
+    minutes 55
+    ingredient "Field Hare" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+recipe "weep-minnow-fry" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Weep Minnow Fry" qty=1
+    difficulty 470
+    minutes 45
+    ingredient "Cistern Minnow" 3
+    servings 2
+}
+
+recipe "crucian-and-onion-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Crucian and Onion Stew" qty=1
+    difficulty 650
+    minutes 90
+    ingredient "Cistern Crucian" 1
+    ingredient "Ridge Onion" 1
+    servings 3
+}
+
+recipe "apple-rings" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Apple Rings" qty=1
+    difficulty 465
+    minutes 75
+    ingredient "Red Apples" 3
+    servings 2
+}
+
+recipe "vinegar-water" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Vinegar Water" qty=1
+    difficulty 440
+    minutes 20
+    ingredient "Red Apples" 1
+}
+
+recipe "barley-water" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Barley Water" qty=1
+    difficulty 440
+    minutes 25
+    ingredient "Wash Barley" 1
+}

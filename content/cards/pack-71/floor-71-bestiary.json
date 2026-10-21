@@ -1,0 +1,2470 @@
+{
+ "part": "floor-71-bestiary",
+ "cards": [
+  {
+   "card": "monster",
+   "id": "teak-tiger",
+   "name": "Teak Tiger",
+   "plural": "Teak Tigers",
+   "floor": 71,
+   "zones": [
+    "the-teak-rim",
+    "the-ringed-stands"
+   ],
+   "level": 84,
+   "role": "ambusher",
+   "body": "quadruped",
+   "bulk": 1500,
+   "attributes": {
+    "might": 17,
+    "agility": 17,
+    "endurance": 13,
+    "perception": 15,
+    "will": 11,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "teak-tiger-claws",
+     "name": "claws",
+     "type": "great-cat-claws",
+     "power": 7,
+     "channel": "slash",
+     "accuracy": 3,
+     "penetration": 160
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 3,
+    "pierce": 3,
+    "blunt": 2,
+    "fire": 0
+   },
+   "moves": [
+    "teak-tiger-seated-pounce",
+    "teak-tiger-second-spring"
+   ],
+   "behavior": {
+    "doctrine": "stalk",
+    "boldness": 650,
+    "retreat_below": 500,
+    "focus": "nearest",
+    "notes": "Goes beside a party unseen and opens once with her heaviest spring on the fighter nearest her, then trades plain claw blows, and breaks off when she is half spent."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "left-foreleg",
+     "drop": "teak-tiger-s-dew-claw",
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "teak-tiger-pelt",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "tiger-eye-tooth",
+     "chance": 250,
+     "quantity": 1
+    }
+   ],
+   "col_min": 352000,
+   "col_max": 364000,
+   "world": {
+    "hp": 4032,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "The forest's one great cat, gold and black as light through leaves, whose range takes in the Ringed Stands, the edge of the Rise and the fellers' track between them. She eats the langurs that come down to drink, the deer of the flats and anything a man leaves unwatched.",
+   "tell": "A langur coughs once, flat, from a white tree as a file goes by, and then is quiet; if the cough keeps pace with the file from tree to tree, she is walking beside it. Her first spring is a heavy that lays a man down, and after it she trades plain claws and breaks off at half. If it misses she springs again. The dew-claw comes away from a broken forepaw.",
+   "verbs": [
+    "pounced on",
+    "clawed",
+    "bore down on"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "girdle-langur",
+   "name": "Girdle Langur",
+   "plural": "Girdle Langurs",
+   "floor": 71,
+   "zones": [
+    "the-ringed-stands",
+    "the-causeway"
+   ],
+   "level": 83,
+   "role": "skirmisher",
+   "body": "giant",
+   "bulk": 700,
+   "attributes": {
+    "might": 15,
+    "agility": 14,
+    "endurance": 12,
+    "perception": 13,
+    "will": 11,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "girdle-langur-hands",
+     "name": "hands",
+     "type": "thrown-limb",
+     "power": 6,
+     "channel": "blunt",
+     "accuracy": 0,
+     "penetration": 40
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 2,
+    "blunt": 3,
+    "fire": 0
+   },
+   "moves": [
+    "girdle-langur-dead-limb-throw",
+    "girdle-langur-twig-flick"
+   ],
+   "behavior": {
+    "doctrine": "thrower",
+    "boldness": 600,
+    "retreat_below": 350,
+    "focus": "nearest",
+    "notes": "Sits in the crown of a ringed tree and breaks off limbs over the front rank, a heavy limb when it is ready and a lighter throw between."
+   },
+   "group_min": 2,
+   "group_max": 3,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "right-arm",
+     "drop": "girdle-langur-s-grip-pad",
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "langur-grey-hide",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "langur-knuckle-bone",
+     "chance": 250,
+     "quantity": 1
+    }
+   ],
+   "col_min": 342000,
+   "col_max": 354000,
+   "world": {
+    "hp": 3984,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A grey ape with a black face that goes in a troop in the white dead trees the fellers made. A ringed trunk sheds dead limbs for years, wood that parts at a touch, and the ground under a stand is thick with what has been dropped already.",
+   "tell": "Bare earth under white trees and limbs lying in drifts is a stand; over a party in it comes a dry crack like a knuckle a breath before the fall. The big limb knocks the front fighter off his balance and the twig that follows it has the same crack in front. The grip-pad comes away from a broken arm.",
+   "verbs": [
+    "threw a limb at",
+    "dropped a limb on",
+    "pelted"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "snake-raft",
+   "name": "Snake Raft",
+   "plural": "Snake Rafts",
+   "floor": 71,
+   "zones": [
+    "the-flood-flats",
+    "the-causeway",
+    "gate-ring"
+   ],
+   "level": 84,
+   "role": "swarm",
+   "body": "swarm",
+   "bulk": 500,
+   "attributes": {
+    "might": 11,
+    "agility": 13,
+    "endurance": 14,
+    "perception": 10,
+    "will": 8,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "snake-raft-bites",
+     "name": "bites",
+     "type": "bite",
+     "power": 5,
+     "channel": "pierce",
+     "accuracy": 0,
+     "penetration": 100
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 2,
+    "fire": 0
+   },
+   "moves": [
+    "snake-raft-downstream-run",
+    "snake-raft-bites-along-the-mat"
+   ],
+   "behavior": {
+    "doctrine": "mob",
+    "boldness": 700,
+    "retreat_below": 200,
+    "focus": "nearest",
+    "notes": "Comes down on whoever is wading as one body and pours its bites into the nearest fighter, a heavy run when it is ready and a shorter heave between."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "rear",
+     "drop": "raft-snake-s-cast-skin",
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "raft-leaf-mat",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "raft-snake-fang",
+     "chance": 220,
+     "quantity": 1
+    }
+   ],
+   "col_min": 346000,
+   "col_max": 358000,
+   "world": {
+    "hp": 4032,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A mat of floating leaf and teak bark with forty small banded snakes on it, driven out of the burrows of the flats by the rising water and carried down on the current. Out of the water it is a heap of wet leaves with snakes in it.",
+   "tell": "Every other float on the flood turns in an eddy; this one holds its line across the current, and the frogs fall silent in a ring round it. It is one body, so a blow takes snakes out of a clump and not a limb off; each run and heave poisons the one it falls on. The cast skins come from the rear clump when it breaks.",
+   "verbs": [
+    "ran down on",
+    "bit",
+    "swept over"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "tent-bat",
+   "name": "Tent Bat",
+   "plural": "Tent Bats",
+   "floor": 71,
+   "zones": [
+    "the-teak-rim",
+    "the-ringed-stands",
+    "the-causeway",
+    "gate-ring"
+   ],
+   "level": 83,
+   "role": "ambusher",
+   "body": "bat",
+   "bulk": 150,
+   "attributes": {
+    "might": 8,
+    "agility": 17,
+    "endurance": 9,
+    "perception": 16,
+    "will": 8,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "tent-bat-fangs",
+     "name": "fangs",
+     "type": "bat-fangs",
+     "power": 4,
+     "channel": "pierce",
+     "accuracy": 3,
+     "penetration": 80
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "tent-bat-leaf-drop",
+    "tent-bat-fold-burst"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 500,
+    "retreat_below": 300,
+    "focus": "nearest",
+    "notes": "Roosts under a leaf it has folded and waits; when a fighter stands under it the leaf comes down on him, and the colony bites everyone near between drops."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "left-wing",
+     "drop": "tent-bat-s-wing-skin",
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "cut-teak-midrib",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "tent-bat-wing-bone",
+     "chance": 240,
+     "quantity": 1
+    }
+   ],
+   "col_min": 340000,
+   "col_max": 350000,
+   "world": {
+    "hp": 3984,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A small bat, white-shouldered and the colour of a fig, that chews through the midrib of a teak leaf in a row of small cuts so that the leaf folds down like a tent, and roosts under it with the colony. A traveller out of the rain ducks under the nearest.",
+   "tell": "A leaf folded along its midrib in a clean crease, dead-green on a living tree, with the stem ringed white where it was chewed, is a roost. The leaf that falls nets the fighter under it, and the colony bites everyone near it until the bats are cut down. The wing skin comes away from a broken wing.",
+   "verbs": [
+    "dropped a leaf on",
+    "bit",
+    "swarmed over"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "rain-hornet",
+   "name": "Rain Hornet",
+   "plural": "Rain Hornets",
+   "floor": 71,
+   "zones": [
+    "the-teak-rim",
+    "the-flood-flats"
+   ],
+   "level": 83,
+   "role": "skirmisher",
+   "body": "insect",
+   "bulk": 12,
+   "attributes": {
+    "might": 7,
+    "agility": 18,
+    "endurance": 8,
+    "perception": 14,
+    "will": 7,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "rain-hornet-sting",
+     "name": "sting",
+     "type": "hornet-sting",
+     "power": 4,
+     "channel": "pierce",
+     "accuracy": 4,
+     "penetration": 150
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "rain-hornet-first-wave",
+    "rain-hornet-second-wave"
+   ],
+   "behavior": {
+    "doctrine": "harry",
+    "boldness": 700,
+    "retreat_below": 250,
+    "focus": "nearest",
+    "notes": "Comes at the lead fighter's face in a first wave and a lighter second, and jabs with the plain sting between them."
+   },
+   "group_min": 2,
+   "group_max": 4,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "head",
+     "drop": "stem-comb-paper",
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "rain-hornet-husk",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "rain-hornet-sting",
+     "chance": 220,
+     "quantity": 1
+    }
+   ],
+   "col_min": 340000,
+   "col_max": 348000,
+   "world": {
+    "hp": 3984,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A black hornet, thumb-long, that slings its comb under a stem in the rattan thickets a hand above the day's water. In the wet half a stem carries a stair of grey empty combs below the live one, one for each rise of the flood.",
+   "tell": "A thrum like a plucked string begins in a thicket, the colony drying its wings. The first wave is a heavy sting at the lead fighter's face that dazes, and the second is lighter; between them it jabs with the plain sting. The comb-paper comes off a broken head.",
+   "verbs": [
+    "came at the face of",
+    "stung",
+    "jabbed"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "rain-leech",
+   "name": "Rain Leech",
+   "plural": "Rain Leeches",
+   "floor": 71,
+   "zones": [
+    "the-flood-flats",
+    "gate-ring"
+   ],
+   "level": 83,
+   "role": "swarm",
+   "body": "swarm",
+   "bulk": 80,
+   "attributes": {
+    "might": 7,
+    "agility": 9,
+    "endurance": 14,
+    "perception": 12,
+    "will": 7,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "rain-leech-suckers",
+     "name": "suckers",
+     "type": "leech-sucker",
+     "power": 4,
+     "channel": "pierce",
+     "accuracy": 2,
+     "penetration": 60
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "rain-leech-knee-clamp",
+    "rain-leech-second-drinkers"
+   ],
+   "behavior": {
+    "doctrine": "mob",
+    "boldness": 600,
+    "retreat_below": 150,
+    "focus": "nearest",
+    "notes": "Closes on the nearest wader as one body and clamps, a heavy clamp when it is ready and a second drinking between, and each leaves another bleed."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "left-flank",
+     "drop": "leech-sucker-ring",
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "rain-leech-hide",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "rain-leech-jaw",
+     "chance": 230,
+     "quantity": 1
+    }
+   ],
+   "col_min": 340000,
+   "col_max": 350000,
+   "world": {
+    "hp": 3984,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "Not a creature met at a place: the floor of every flat is alive with them for half the year, a patch of the flood several paces across that feels the water move. It climbs a wader from the knee and drinks without pain.",
+   "tell": "A still hollow stippled with short dark commas, each a leech anchored by its tail, is a patch, and a stick laid on the water brings every one bending toward it. The danger is the count: each clamp is another bleed, and a fighter who waits to feel the bite has waited too long. The sucker-ring comes off a broken flank.",
+   "verbs": [
+    "clamped on",
+    "climbed",
+    "drank from"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "flue-gecko",
+   "name": "Flue Gecko",
+   "plural": "Flue Geckos",
+   "floor": 71,
+   "zones": [
+    "gate-ring"
+   ],
+   "level": 84,
+   "role": "ambusher",
+   "body": "lizard",
+   "bulk": 90,
+   "attributes": {
+    "might": 9,
+    "agility": 17,
+    "endurance": 10,
+    "perception": 15,
+    "will": 8,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "flue-gecko-jaws",
+     "name": "jaws",
+     "type": "lizard-snap",
+     "power": 5,
+     "channel": "pierce",
+     "accuracy": 3,
+     "penetration": 100
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 1,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "flue-gecko-wall-strike",
+    "flue-gecko-toe-hold"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 450,
+    "retreat_below": 300,
+    "focus": "nearest",
+    "notes": "Clings to the wall and waits for whoever comes nearest; its heavy strike takes his hand, and a quick snap follows when the heavy is cooling."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "forelegs",
+     "drop": "flue-gecko-s-toe-pad",
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "flue-gecko-skin",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "gecko-toe-bone",
+     "chance": 230,
+     "quantity": 1
+    }
+   ],
+   "col_min": 350000,
+   "col_max": 362000,
+   "world": {
+    "hp": 4032,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A pale gecko of the smoking hill's warm rock, come down the stair and settled on the one warm wall on the floor, the inside of the shaft. It clings there and goes where the wall goes.",
+   "tell": "The moths on the Warm Stair sit in rows at the height of a lamp, and where a gecko lies the row has a clean gap two hands wide. Its strike takes the nearest fighter's hand and pins it, and the snap that follows has the same pale skin in front of it. The toe-pad comes from a broken forefoot.",
+   "verbs": [
+    "struck from the wall at",
+    "snapped at",
+    "clung to"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "sulphur-boar",
+   "name": "Sulphur Boar",
+   "plural": "Sulphur Boars",
+   "floor": 71,
+   "zones": [
+    "gate-ring"
+   ],
+   "level": 84,
+   "role": "bruiser",
+   "body": "boar",
+   "bulk": 1000,
+   "attributes": {
+    "might": 16,
+    "agility": 10,
+    "endurance": 15,
+    "perception": 11,
+    "will": 10,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "sulphur-boar-tusks",
+     "name": "tusks",
+     "type": "boar-tusk",
+     "power": 7,
+     "channel": "pierce",
+     "accuracy": -2,
+     "penetration": 180
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 4,
+    "pierce": 3,
+    "blunt": 3,
+    "fire": 0
+   },
+   "moves": [
+    "sulphur-boar-sand-charge",
+    "sulphur-boar-second-rush"
+   ],
+   "behavior": {
+    "doctrine": "mob",
+    "boldness": 750,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Charges in a straight line with a cloud thrown before the tusks, a heavy charge when it is ready and a rush with the shoulder between."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "left-tusk",
+     "drop": "sulphur-boar-s-tusk",
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "sulphur-boar-bristle",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "black-sand-crust",
+     "chance": 240,
+     "quantity": 1
+    }
+   ],
+   "col_min": 356000,
+   "col_max": 372000,
+   "world": {
+    "hp": 4032,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A young boar of the hill's ash, sulphur-yellow at the snout, which has come down the stair to the one drift on the floor that smells like home: the black sand the Grey carries from the terraces, left by the flood on the lowest landings of the Catch.",
+   "tell": "The wallow is a bowl in the black drift with the print of a hide in it and yellow on the stone above. Each charge throws dust that chokes before the tusks land, and the boar is slow to come about when it has run; the recovery after a charge is the time to strike. The tusk comes away from a broken one.",
+   "verbs": [
+    "charged",
+    "gored",
+    "rushed"
+   ]
+  },
+  {
+   "card": "boss",
+   "id": "the-troop-father",
+   "title": "The Troop Father",
+   "floor": 71,
+   "room": "the-causeway",
+   "creature": {
+    "id": "the-troop-father",
+    "name": "The Troop Father",
+    "plural": "Troop Fathers",
+    "floor": 71,
+    "zones": [
+     "the-causeway"
+    ],
+    "level": 83,
+    "role": "field-boss",
+    "body": "humanoid",
+    "bulk": 3200,
+    "attributes": {
+     "might": 19,
+     "agility": 11,
+     "endurance": 18,
+     "perception": 14,
+     "will": 15,
+     "experience": 20
+    },
+    "natural_weapons": [
+     {
+      "id": "the-troop-father-hands",
+      "name": "great hands",
+      "type": "thrown-limb",
+      "power": 8,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 120
+     }
+    ],
+    "wears": [],
+    "hide": {
+     "slash": 6,
+     "pierce": 5,
+     "blunt": 6,
+     "fire": 1
+    },
+    "moves": [
+     "troop-father-dead-limb-drop",
+     "troop-father-limb-hail",
+     "troop-father-whole-tree-shake",
+     "troop-father-fallen-trunk-sweep",
+     "troop-father-stripped-crown-hush"
+    ],
+    "behavior": {
+     "doctrine": "thrower",
+     "boldness": 700,
+     "retreat_below": 0,
+     "focus": "threat",
+     "notes": "Holds the Causeway from the white trees on both sides of it: limbs from the crowns while the stand is whole, and a whole trunk shaken down across the road when it is not."
+    },
+    "group_min": 1,
+    "group_max": 1,
+    "resists": [],
+    "weak_to": [],
+    "breakable": [
+     {
+      "part": "right-hand",
+      "drop": "troop-father-s-hand-callus",
+      "disables": []
+     }
+    ],
+    "drops": [],
+    "col_min": 0,
+    "col_max": 0,
+    "world": {
+     "hp": 14000,
+     "attack": 0,
+     "defense": 0
+    },
+    "lore": "The old male of the troop that holds the one dry mile of the Causeway, grey to the shoulder and heavy as a man in a breastplate, who lives in the white dead trees along both sides of it. The troop is the stand and he is its voice.",
+    "tell": "Before he drops a tree the crowns go quiet, as a room goes quiet, and that quiet is also what the waiting looks like, so a quiet crown is no sign that the limbs have run out. His limbs knock the front off balance and his trunk lays a fighter down; the fallen trunk is his post, and he fights heartened once the trees begin to come down. The callus comes off a broken right hand.",
+    "verbs": [
+     "dropped a limb on",
+     "felled a tree on",
+     "swept"
+    ]
+   },
+   "phases": [
+    {
+     "below": 1000,
+     "pattern": "Dead Limb",
+     "moves": [
+      "troop-father-dead-limb-drop",
+      "troop-father-limb-hail"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Breaks limbs from the crowns on both sides of the road and drops them onto the front of the raid, a great limb when it is ready and a hail of small ones between."
+    },
+    {
+     "below": 450,
+     "pattern": "Whole Tree",
+     "moves": [
+      "troop-father-whole-tree-shake",
+      "troop-father-fallen-trunk-sweep"
+     ],
+     "adds": {
+      "monster": "girdle-langur",
+      "count": 2,
+      "per_raiders": 0
+     },
+     "status": "heartened",
+     "behavior": "Shakes a ringed trunk down across the road and fights from the fallen wood, sweeping along it between falls, while two of the troop come down out of the stand to him and each tree he drops hearten him."
+    }
+   ],
+   "rumor": {
+    "phase": 2,
+    "believed": "The Stripped Crown",
+    "moves": [
+     "troop-father-stripped-crown-hush"
+    ]
+   },
+   "reward": "hide-faced-teak-roof",
+   "recommended_party": 8,
+   "recommended_level": 84
+  },
+  {
+   "card": "boss",
+   "id": "the-knot",
+   "title": "The Knot",
+   "floor": 71,
+   "room": "knot-s-landing",
+   "creature": {
+    "id": "the-knot",
+    "name": "The Knot",
+    "plural": "Knots",
+    "floor": 71,
+    "zones": [
+     "knot-s-landing"
+    ],
+    "level": 84,
+    "role": "field-boss",
+    "body": "swarm",
+    "bulk": 12000,
+    "attributes": {
+     "might": 19,
+     "agility": 9,
+     "endurance": 20,
+     "perception": 12,
+     "will": 16,
+     "experience": 20
+    },
+    "natural_weapons": [
+     {
+      "id": "the-knot-coils",
+      "name": "coils",
+      "type": "snake-coil",
+      "power": 9,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 160
+     }
+    ],
+    "wears": [],
+    "hide": {
+     "slash": 7,
+     "pierce": 6,
+     "blunt": 5,
+     "fire": 1
+    },
+    "moves": [
+     "knot-slow-coil-take",
+     "knot-coil-tighten",
+     "knot-line-sweep",
+     "knot-bare-heart-bite",
+     "knot-line-draw-back",
+     "knot-shaft-pour",
+     "knot-wall-climb-bite",
+     "knot-last-line",
+     "knot-torpid-turn"
+    ],
+    "behavior": {
+     "doctrine": "warden",
+     "boldness": 800,
+     "retreat_below": 0,
+     "focus": "threat",
+     "notes": "Lies on the platform round the mouth of the shaft with the warm breath under it: a ball that turns and takes the man against it, lines of snakes paid out across the landing, and a mass that pours over the lip and comes up the wall."
+    },
+    "group_min": 1,
+    "group_max": 1,
+    "resists": [],
+    "weak_to": [],
+    "breakable": [
+     {
+      "part": "rear",
+      "drop": "knot-s-heart-skin",
+      "disables": []
+     }
+    ],
+    "drops": [],
+    "col_min": 0,
+    "col_max": 0,
+    "world": {
+     "hp": 36288,
+     "attack": 0,
+     "defense": 0
+    },
+    "lore": "A ball of snakes as big as a cart, a hundred snakes for its parts, wound together at the top of the Catch where the warm air comes out of the shaft. Every flood drives the snakes of the flats up the tower, and those that reach the top do not leave.",
+    "tell": "Its first coils turn slowly and take whoever stands against them; paid out, the lines sweep the landing and for a breath the heart of the ball lies bare; poured over the lip, it comes up the walls under the stair. It is never cold at the top of the Catch, and the slow turn of the ball is no sign of a sleeper. The heart-skin comes off the rear clump when it is broken.",
+    "verbs": [
+     "wound round",
+     "swept",
+     "poured over"
+    ]
+   },
+   "phases": [
+    {
+     "below": 1000,
+     "pattern": "Knotted",
+     "moves": [
+      "knot-slow-coil-take",
+      "knot-coil-tighten"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Turns slowly on the landing and takes the man standing against it into its coils, a heavy take when it is ready and a tightening between."
+    },
+    {
+     "below": 640,
+     "pattern": "Unwound",
+     "moves": [
+      "knot-line-sweep",
+      "knot-bare-heart-bite",
+      "knot-line-draw-back"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Pays itself out along the landing in lines that sweep its width, and in the breath after each sweep the heart of the ball lies bare and strikes at the nearest, the lines drawing back between."
+    },
+    {
+     "below": 300,
+     "pattern": "Down the Shaft",
+     "moves": [
+      "knot-shaft-pour",
+      "knot-wall-climb-bite",
+      "knot-last-line"
+     ],
+     "adds": {
+      "monster": "snake-raft",
+      "count": 2,
+      "per_raiders": 0
+     },
+     "status": null,
+     "behavior": "Pours over the lip of the shaft and comes up the walls under the stair, striking at the lip and across the landing while two rafts of the flood's snakes come up the Catch to it."
+    }
+   ],
+   "rumor": {
+    "phase": 1,
+    "believed": "The Torpid Den",
+    "moves": [
+     "knot-torpid-turn"
+    ]
+   },
+   "reward": "snake-loop-pole",
+   "recommended_party": 20,
+   "recommended_level": 84
+  },
+  {
+   "card": "armor",
+   "id": "hide-faced-teak-roof",
+   "name": "Hide-Faced Teak Roof",
+   "floor": 71,
+   "rarity": "rare",
+   "slot": "shield",
+   "class": "hide",
+   "protection": {
+    "slash": 9,
+    "pierce": 8,
+    "blunt": 10,
+    "fire": 0
+   },
+   "coverage": 800,
+   "encumbrance": 6,
+   "durability": 440,
+   "buy_price": null,
+   "sell_price": 372000,
+   "sources": [
+    {
+     "how": "boss-reward",
+     "from": "the-troop-father"
+    }
+   ],
+   "flavor": "A teak board as broad as a door, faced with tanned hide and lashed to its frame with cane, of the kind the fellers hold over their heads a hand's tilt from flat to cross a stand, cut here from a trunk the Troop Father shook down and scarred along one edge where the limbs struck it."
+  },
+  {
+   "card": "move",
+   "id": "teak-tiger-seated-pounce",
+   "name": "seated pounce",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "slash",
+   "damage": 3300,
+   "accuracy": 4,
+   "startup": 26,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 20,
+   "cooldown": 400,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "downed",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 900
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "teak-tiger-gold-flank-lying-still-in-the-leaves",
+     "looks_like": "a gold flank lying still among the leaves",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "teak-tiger-hind-feet-set-under-her",
+     "looks_like": "the hind feet set under her",
+     "specificity": 2
+    },
+    {
+     "at": 22,
+     "cue": "teak-tiger-shoulders-low-over-the-seated",
+     "looks_like": "the shoulders dropped low over the one sitting",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "pounced on",
+    "bore down on",
+    "put on the ground"
+   ],
+   "description": "She comes off the bank in one spring onto the fighter nearest her and lays him on the ground with her weight."
+  },
+  {
+   "card": "move",
+   "id": "teak-tiger-second-spring",
+   "name": "second spring",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "slash",
+   "damage": 2700,
+   "accuracy": 3,
+   "startup": 20,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 16,
+   "cooldown": 340,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "teak-tiger-gold-flank-lying-still-in-the-leaves",
+     "looks_like": "a gold flank lying still among the leaves",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "teak-tiger-forepaws-reaching-out-wide",
+     "looks_like": "the forepaws reaching out wide",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": "teak-tiger-seated-pounce",
+   "verbs": [
+    "sprang at",
+    "raked down",
+    "tore at"
+   ],
+   "description": "The spring that follows a pounce that missed, shorter and cut across the man's side with the claws spread."
+  },
+  {
+   "card": "move",
+   "id": "girdle-langur-dead-limb-throw",
+   "name": "dead limb throw",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2900,
+   "accuracy": 0,
+   "startup": 24,
+   "active": 2,
+   "recovery": 38,
+   "stamina": 17,
+   "cooldown": 380,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "girdle-langur-dry-crack-in-the-bough",
+     "looks_like": "a dry crack in the bough like a knuckle",
+     "specificity": 2
+    },
+    {
+     "at": 14,
+     "cue": "girdle-langur-limb-lifted-over-a-shoulder",
+     "looks_like": "a grey limb lifted over a shoulder",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dropped a limb on",
+    "threw a limb at",
+    "brought a bough down on"
+   ],
+   "description": "A limb as long as a man, snapped off the crown of a ringed tree and thrown onto the front rank."
+  },
+  {
+   "card": "move",
+   "id": "girdle-langur-twig-flick",
+   "name": "twig flick",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1500,
+   "accuracy": 2,
+   "startup": 12,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 10,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dazed",
+     "ticks": 40,
+     "on_self": false,
+     "chance": 300
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "girdle-langur-dry-crack-in-the-bough",
+     "looks_like": "a dry crack in the bough like a knuckle",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": "girdle-langur-dead-limb-throw",
+   "verbs": [
+    "flicked a twig at",
+    "pelted",
+    "snapped a bough at"
+   ],
+   "description": "A small dead branch broken off and thrown quickly, with the same crack in the crown before it as before a limb."
+  },
+  {
+   "card": "move",
+   "id": "snake-raft-downstream-run",
+   "name": "downstream run",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2800,
+   "accuracy": 0,
+   "startup": 28,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 16,
+   "cooldown": 360,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "poisoned",
+     "ticks": 200,
+     "on_self": false,
+     "chance": 850
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "snake-raft-mat-holding-its-line-across-the-current",
+     "looks_like": "a mat of leaf holding its line across the current",
+     "specificity": 2
+    },
+    {
+     "at": 14,
+     "cue": "snake-raft-frogs-gone-silent-in-a-ring",
+     "looks_like": "the frogs gone silent in a ring round it",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "ran down on",
+    "bit all over",
+    "swept over"
+   ],
+   "description": "The mat comes down the current onto the waders in one body, and the forty small snakes on it bite everything they reach."
+  },
+  {
+   "card": "move",
+   "id": "snake-raft-bites-along-the-mat",
+   "name": "bites along the mat",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2500,
+   "accuracy": 2,
+   "startup": 22,
+   "active": 3,
+   "recovery": 34,
+   "stamina": 14,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "poisoned",
+     "ticks": 160,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "snake-raft-mat-holding-its-line-across-the-current",
+     "looks_like": "a mat of leaf holding its line across the current",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "snake-raft-banded-heads-lifting-from-the-leaf",
+     "looks_like": "banded heads lifting from the leaf",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": "snake-raft-downstream-run",
+   "verbs": [
+    "bit along",
+    "struck from the mat",
+    "fastened on"
+   ],
+   "description": "A shorter heave of the mat that puts its nearest clump onto one fighter's legs."
+  },
+  {
+   "card": "move",
+   "id": "tent-bat-leaf-drop",
+   "name": "leaf drop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2500,
+   "accuracy": 2,
+   "startup": 30,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 16,
+   "cooldown": 380,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "netted",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 900
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "tent-bat-leaf-folded-along-its-midrib",
+     "looks_like": "a leaf folded down along its midrib",
+     "specificity": 2
+    },
+    {
+     "at": 16,
+     "cue": "tent-bat-chewed-stem-ringed-white",
+     "looks_like": "the stem ringed white where it was chewed",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dropped a leaf on",
+    "covered",
+    "brought a leaf down on"
+   ],
+   "description": "The chewed stem lets go and a leaf the size of a door comes down over the fighter sheltering under it."
+  },
+  {
+   "card": "move",
+   "id": "tent-bat-fold-burst",
+   "name": "fold burst",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "pierce",
+   "damage": 1200,
+   "accuracy": 2,
+   "startup": 14,
+   "active": 3,
+   "recovery": 30,
+   "stamina": 12,
+   "cooldown": 260,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 140,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "tent-bat-leaf-folded-along-its-midrib",
+     "looks_like": "a leaf folded down along its midrib",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "tent-bat-folds-stirring-in-the-leaf",
+     "looks_like": "the folds of the leaf stirring",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": "tent-bat-leaf-drop",
+   "verbs": [
+    "came out of the folds at",
+    "bit",
+    "swarmed over"
+   ],
+   "description": "Small bats come out of the folds of the fallen leaf at everyone near it, and every bite bleeds."
+  },
+  {
+   "card": "move",
+   "id": "rain-hornet-first-wave",
+   "name": "first wave",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2500,
+   "accuracy": 4,
+   "startup": 20,
+   "active": 3,
+   "recovery": 34,
+   "stamina": 14,
+   "cooldown": 400,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dazed",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 900
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rain-hornet-thrum-like-a-plucked-string",
+     "looks_like": "a thrum like a plucked string in the thicket",
+     "specificity": 2
+    },
+    {
+     "at": 10,
+     "cue": "rain-hornet-wings-beating-dry-above-the-stem",
+     "looks_like": "wings beating dry above the stem",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "came at the face of",
+    "stung",
+    "swept at"
+   ],
+   "description": "The hornets come out from under the stem in a wave at the lead fighter's face, each stinging once."
+  },
+  {
+   "card": "move",
+   "id": "rain-hornet-second-wave",
+   "name": "second wave",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1600,
+   "accuracy": 3,
+   "startup": 16,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 12,
+   "cooldown": 600,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dazed",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rain-hornet-thrum-like-a-plucked-string",
+     "looks_like": "a thrum like a plucked string in the thicket",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "rain-hornet-stem-dripping-onto-dry-leaf",
+     "looks_like": "the stem dripping onto a dry leaf",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": "rain-hornet-first-wave",
+   "verbs": [
+    "came again at",
+    "stung",
+    "went back for"
+   ],
+   "description": "A second wave from the same stem, lighter than the first, with the same thrum before it."
+  },
+  {
+   "card": "move",
+   "id": "rain-leech-knee-clamp",
+   "name": "knee clamp",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2400,
+   "accuracy": 2,
+   "startup": 26,
+   "active": 3,
+   "recovery": 34,
+   "stamina": 12,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 200,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rain-leech-stippled-commas-bending-to-the-wader",
+     "looks_like": "short dark commas on the water all bending toward the wader",
+     "specificity": 2
+    },
+    {
+     "at": 12,
+     "cue": "rain-leech-water-stilling-round-the-knee",
+     "looks_like": "the water stilling round the knee",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "climbed",
+    "clamped on",
+    "fastened to"
+   ],
+   "description": "The patch of the flood climbs the wader from the knee and clamps, and the bleeding starts without a pain to mark it."
+  },
+  {
+   "card": "move",
+   "id": "rain-leech-second-drinkers",
+   "name": "second drinkers",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2400,
+   "accuracy": 2,
+   "startup": 20,
+   "active": 3,
+   "recovery": 32,
+   "stamina": 12,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 240,
+     "on_self": false,
+     "chance": 900
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rain-leech-stippled-commas-bending-to-the-wader",
+     "looks_like": "short dark commas on the water all bending toward the wader",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "rain-leech-dark-line-climbing-the-thigh",
+     "looks_like": "a dark line climbing the thigh",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": "rain-leech-knee-clamp",
+   "verbs": [
+    "fastened on",
+    "drank from",
+    "climbed higher on"
+   ],
+   "description": "More of the patch reaches the same fighter higher up the leg, each a new bleed on top of the last."
+  },
+  {
+   "card": "move",
+   "id": "flue-gecko-wall-strike",
+   "name": "wall strike",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2700,
+   "accuracy": 4,
+   "startup": 22,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 14,
+   "cooldown": 340,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "flue-gecko-pale-skin-flat-on-the-warm-wall",
+     "looks_like": "a pale skin laid flat on the warm wall",
+     "specificity": 2
+    },
+    {
+     "at": 12,
+     "cue": "flue-gecko-forefeet-spread-toward-the-hand",
+     "looks_like": "the forefeet spread toward a hand",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "struck from the wall at",
+    "snatched at",
+    "clung to the hand of"
+   ],
+   "description": "The gecko leaves the wall at the fighter nearest it and fastens its feet on his hand."
+  },
+  {
+   "card": "move",
+   "id": "flue-gecko-toe-hold",
+   "name": "toe hold",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1400,
+   "accuracy": 3,
+   "startup": 14,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 8,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "flue-gecko-pale-skin-flat-on-the-warm-wall",
+     "looks_like": "a pale skin laid flat on the warm wall",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": "flue-gecko-wall-strike",
+   "verbs": [
+    "snapped at",
+    "nipped",
+    "bit"
+   ],
+   "description": "A quick snap of the small jaws at the hand already held, with the same pale skin on the wall before it."
+  },
+  {
+   "card": "move",
+   "id": "sulphur-boar-sand-charge",
+   "name": "sand charge",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3400,
+   "accuracy": 0,
+   "startup": 30,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 22,
+   "cooldown": 380,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dust-choked",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 900
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sulphur-boar-hide-rolled-in-the-black-sand",
+     "looks_like": "the hide caked with rolled black sand",
+     "specificity": 2
+    },
+    {
+     "at": 16,
+     "cue": "sulphur-boar-yellow-snout-lowering",
+     "looks_like": "the sulphur-yellow snout lowering",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "charged",
+    "gored",
+    "ran down"
+   ],
+   "description": "The boar runs in with the sand still on it and throws a cloud before the tusks land."
+  },
+  {
+   "card": "move",
+   "id": "sulphur-boar-second-rush",
+   "name": "second rush",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2800,
+   "accuracy": -2,
+   "startup": 24,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dust-choked",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sulphur-boar-hide-rolled-in-the-black-sand",
+     "looks_like": "the hide caked with rolled black sand",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "sulphur-boar-forefeet-scraping-the-landing",
+     "looks_like": "the forefeet scraping the stone of the landing",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": "sulphur-boar-sand-charge",
+   "verbs": [
+    "rushed",
+    "shouldered",
+    "ran into"
+   ],
+   "description": "A shorter rush with the shoulder instead of the tusks, from the same crouch in the sand."
+  },
+  {
+   "card": "move",
+   "id": "troop-father-dead-limb-drop",
+   "name": "dead limb drop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3200,
+   "accuracy": 0,
+   "startup": 28,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 20,
+   "cooldown": 340,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "troop-father-crowns-gone-quiet",
+     "looks_like": "the crowns gone quiet all down the road",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "troop-father-limb-swung-from-a-fork",
+     "looks_like": "a great limb swung from a fork",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dropped a limb across",
+    "brought a limb down on",
+    "struck with a limb"
+   ],
+   "description": "He tears a limb from the crown he sits in and drops it across the road onto the front of the raid."
+  },
+  {
+   "card": "move",
+   "id": "troop-father-limb-hail",
+   "name": "limb hail",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1200,
+   "accuracy": 0,
+   "startup": 16,
+   "active": 3,
+   "recovery": 30,
+   "stamina": 12,
+   "cooldown": 280,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "troop-father-dry-cracks-running-down-the-stand",
+     "looks_like": "dry cracks running down the stand",
+     "specificity": 2
+    },
+    {
+     "at": 8,
+     "cue": "troop-father-small-limbs-in-the-air",
+     "looks_like": "small limbs in the air over the road",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "pelted",
+    "rained limbs on",
+    "showered"
+   ],
+   "description": "The troop in the trees breaks a hail of small limbs onto everyone on the road."
+  },
+  {
+   "card": "move",
+   "id": "troop-father-whole-tree-shake",
+   "name": "whole tree shake",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3500,
+   "accuracy": 0,
+   "startup": 34,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 24,
+   "cooldown": 400,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "downed",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "troop-father-crowns-gone-quiet",
+     "looks_like": "the crowns gone quiet all down the road",
+     "specificity": 1
+    },
+    {
+     "at": 18,
+     "cue": "troop-father-ringed-trunk-leaning-across-the-way",
+     "looks_like": "a ringed trunk leaning across the way",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "felled a tree on",
+    "laid a trunk across",
+    "dropped a tree on"
+   ],
+   "description": "He shakes a ringed trunk until it comes down across the road, and the weight of it lands on the raid."
+  },
+  {
+   "card": "move",
+   "id": "troop-father-fallen-trunk-sweep",
+   "name": "fallen trunk sweep",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1400,
+   "accuracy": 0,
+   "startup": 20,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 14,
+   "cooldown": 300,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "troop-father-grey-shoulders-rising-over-the-trunk",
+     "looks_like": "grey shoulders rising over the fallen trunk",
+     "specificity": 2
+    },
+    {
+     "at": 10,
+     "cue": "troop-father-arm-swept-along-the-trunk",
+     "looks_like": "an arm swept along the length of the trunk",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swept",
+    "knocked down",
+    "raked along"
+   ],
+   "description": "From the fallen trunk he sweeps an arm along its length and knocks down everyone along the road behind it."
+  },
+  {
+   "card": "move",
+   "id": "troop-father-stripped-crown-hush",
+   "name": "stripped crown hush",
+   "known_as": null,
+   "user": "natural",
+   "kind": "utility",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 24,
+   "active": 1,
+   "recovery": 20,
+   "stamina": 0,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "troop-father-crowns-gone-quiet",
+     "looks_like": "the crowns gone quiet all down the road",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "troop-father-grey-hands-opening-on-a-bough",
+     "looks_like": "the grey hands opening on a bough",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": "troop-father-whole-tree-shake",
+   "verbs": [
+    "waited in",
+    "sat out",
+    "stood quiet in"
+   ],
+   "description": "The quiet of the crowns and the grey hands opening on a bough with no tree coming down after it, the picture a raid holds of a crown stripped bare."
+  },
+  {
+   "card": "move",
+   "id": "knot-slow-coil-take",
+   "name": "slow coil take",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3400,
+   "accuracy": 0,
+   "startup": 32,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 22,
+   "cooldown": 380,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "constricted",
+     "ticks": 140,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "knot-ball-turning-slowly-on-the-landing",
+     "looks_like": "the ball turning slowly on the landing",
+     "specificity": 1
+    },
+    {
+     "at": 18,
+     "cue": "knot-coils-opening-on-the-nearest-man",
+     "looks_like": "the coils opening toward the nearest man",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "took in its coils",
+    "wound round",
+    "drew in"
+   ],
+   "description": "The ball turns on the landing until the man standing against it is inside the coils, and the coils close."
+  },
+  {
+   "card": "move",
+   "id": "knot-coil-tighten",
+   "name": "coil tighten",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1600,
+   "accuracy": 0,
+   "startup": 14,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 10,
+   "cooldown": 140,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "constricted",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "knot-warm-breath-stirring-the-coils",
+     "looks_like": "the warm breath of the shaft stirring the coils",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "tightened on",
+    "squeezed",
+    "drew tighter on"
+   ],
+   "description": "The coils draw tighter on a man already held, without the ball turning."
+  },
+  {
+   "card": "move",
+   "id": "knot-line-sweep",
+   "name": "line sweep",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "pierce",
+   "damage": 1400,
+   "accuracy": 0,
+   "startup": 20,
+   "active": 3,
+   "recovery": 34,
+   "stamina": 14,
+   "cooldown": 300,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "poisoned",
+     "ticks": 160,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "knot-lines-of-snakes-paying-out-along-the-landing",
+     "looks_like": "lines of snakes paying out along the landing",
+     "specificity": 2
+    },
+    {
+     "at": 10,
+     "cue": "knot-lines-swinging-the-width-of-the-landing",
+     "looks_like": "the lines swinging the width of the landing",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swept",
+    "bit all along",
+    "raked across"
+   ],
+   "description": "The ball pays itself out in lines of snakes that sweep the width of the landing and bite everyone they cross."
+  },
+  {
+   "card": "move",
+   "id": "knot-bare-heart-bite",
+   "name": "bare heart bite",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3300,
+   "accuracy": 2,
+   "startup": 28,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 22,
+   "cooldown": 360,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "poisoned",
+     "ticks": 200,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "knot-heart-of-the-ball-lying-bare",
+     "looks_like": "the heart of the ball lying bare between the lines",
+     "specificity": 2
+    },
+    {
+     "at": 14,
+     "cue": "knot-oldest-snakes-reaching-from-the-heart",
+     "looks_like": "the oldest snakes reaching from the heart",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "struck from the heart at",
+    "bit deep into",
+    "lunged at"
+   ],
+   "description": "The oldest snakes, bound in one another at the heart, reach out of it at the fighter nearest and bite."
+  },
+  {
+   "card": "move",
+   "id": "knot-line-draw-back",
+   "name": "line draw back",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1700,
+   "accuracy": 0,
+   "startup": 14,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 10,
+   "cooldown": 160,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "poisoned",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "knot-lines-of-snakes-paying-out-along-the-landing",
+     "looks_like": "lines of snakes paying out along the landing",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "drew back across",
+    "bit on the way in",
+    "raked in"
+   ],
+   "description": "A line drawn back toward the heart bites what lies in its path on the way."
+  },
+  {
+   "card": "move",
+   "id": "knot-shaft-pour",
+   "name": "shaft pour",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1500,
+   "accuracy": 0,
+   "startup": 22,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 14,
+   "cooldown": 320,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "knot-ball-pouring-over-the-lip-of-the-shaft",
+     "looks_like": "the ball pouring over the lip of the shaft",
+     "specificity": 2
+    },
+    {
+     "at": 12,
+     "cue": "knot-wall-dark-with-climbing-snakes",
+     "looks_like": "the shaft wall dark with climbing snakes",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "poured over",
+    "washed over",
+    "came over the lip at"
+   ],
+   "description": "The mass pours over the lip of the shaft and comes back up the wall in a wave onto the landing."
+  },
+  {
+   "card": "move",
+   "id": "knot-wall-climb-bite",
+   "name": "wall climb bite",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3100,
+   "accuracy": 0,
+   "startup": 26,
+   "active": 3,
+   "recovery": 42,
+   "stamina": 20,
+   "cooldown": 360,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "poisoned",
+     "ticks": 180,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "knot-wall-dark-with-climbing-snakes",
+     "looks_like": "the shaft wall dark with climbing snakes",
+     "specificity": 2
+    },
+    {
+     "at": 14,
+     "cue": "knot-heads-rising-over-the-lip",
+     "looks_like": "heads rising over the lip of the shaft",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "came up the wall at",
+    "struck from below at",
+    "bit"
+   ],
+   "description": "Snakes come up the inside of the shaft under the stair and strike at whoever stands at the lip."
+  },
+  {
+   "card": "move",
+   "id": "knot-last-line",
+   "name": "last line",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1800,
+   "accuracy": 0,
+   "startup": 16,
+   "active": 2,
+   "recovery": 30,
+   "stamina": 10,
+   "cooldown": 180,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "poisoned",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "knot-ball-pouring-over-the-lip-of-the-shaft",
+     "looks_like": "the ball pouring over the lip of the shaft",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "lashed",
+    "bit across",
+    "struck"
+   ],
+   "description": "A single line left outside the ball lashes across the landing as the rest comes up the wall."
+  },
+  {
+   "card": "move",
+   "id": "knot-torpid-turn",
+   "name": "torpid turn",
+   "known_as": null,
+   "user": "natural",
+   "kind": "utility",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 26,
+   "active": 1,
+   "recovery": 20,
+   "stamina": 0,
+   "cooldown": 320,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "knot-ball-turning-slowly-on-the-landing",
+     "looks_like": "the ball turning slowly on the landing",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "knot-coils-lying-slack-on-the-stone",
+     "looks_like": "the coils lying slack on the stone",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": "knot-slow-coil-take",
+   "verbs": [
+    "lay slack before",
+    "turned slowly before",
+    "stirred before"
+   ],
+   "description": "The ball turning once on the landing and lying slack, the sight a raid has in mind when it climbs in the cool of the early morning."
+  }
+ ]
+}

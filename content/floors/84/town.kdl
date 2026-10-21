@@ -1,0 +1,143 @@
+pack "world"
+
+floor-life "84" {
+    weather "fog" 260
+    weather "clear" 420
+    weather "wind" 220
+    weather "overcast" 100
+    weather-note "No rain has ever fallen here. The floor's water comes in under the rim of the Reef as a seam of white that thickens through the night and rolls in over the Fog Line toward dawn, salt with the spray of the blowholes, and by mid-morning the sun has burned it off and nothing is wet but the Tank, the Trough and the Edge Pans. In the fog hours the light is white and shadowless and a person ten paces off is a grey shape; after it the glare off the pale sand and stones is hard and every shadow shrinks under the lip of a dune. A still hour is the dangerous one, because the lichen stops its rustle and a stranger finds out how far he is from the stair."
+    scarce "wood"
+    tempering-key "Buried Adder's Horn"
+    tempering-key "Standing Beetle's Belly Plate"
+    tempering-key "Dune Scorpion's Sting"
+}
+
+location "Netline" {
+    kind "town"
+    safe #true
+    level-min 92
+    level-max 92
+    inn-price 63537
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 660 750
+    tavern-session 1050 1170
+    tavern-session 1170 1320
+}
+
+edge "floor-84-stair" {
+    from "The Harem Sand"
+    to "Netline"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+town "Netline" {
+    tavern "The Cup Board"
+    describe "A long low room with a stone table, under a plank of bristlecone as tall as a person on the east wall, pegged once for each net of the Line, with a bowl of shell cups beneath it. The day's water is read off the Board here before anyone sells, and the cups are measured against the peg of the net they came from."
+    house-dish "Hare Stewed with Gravel Leaf"
+    house-drink "Hatch Shed Tea"
+    kitchen-fee 8
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Eggs"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+}
+
+vendor "fog-netline-tavern" {
+    location "Netline"
+    smith #false
+    stock "Small Beer" price=48
+    stock "Table Wine" price=450
+    stock "Hatch Shed Tea" price=2700
+}
+
+vendor "fog-netline-grocer" {
+    location "Netline"
+    smith #false
+    stock "Flour" price=158
+    stock "Salt" price=310
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+    stock "Haulout Seal Oil" price=760
+    stock "Gravel Leaf Flakes" price=19
+}
+
+vendor "fog-netline-smith" {
+    location "Netline"
+    smith #true
+}
+
+vendor "fog-netline-armorer" {
+    location "Netline"
+    smith #false
+}
+
+vendor "fog-netline-general" {
+    location "Netline"
+    smith #false
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Gravel Leaf Broth" price=189200
+    stock "Tank Dough Bait" price=5800
+    stock "Trough Film Bait" price=5800
+    stock "Bristlecone and Needle" price=140000
+    stock "Hook and Awl" price=200000
+    stock "Felt and Sealskin" price=140000
+    stock "The Board in Cups" price=120000
+    stock "Tea at the Hatch" price=140000
+    stock "Tank, Trough and Pans" price=80000
+}
+
+vendor "fog-netline-apothecary" {
+    location "Netline"
+    smith #false
+}
+
+vista "The Fog Line at Dawn" {
+    location "The Fields"
+    describe "Out past the low brink of lichen and gravel the cloud lies level and grey, with the sky above it going pale and the flank of the castle going down into it. Overhead the underside of the Reef is a dark line with a white seam along it, and the seam thickens to a lip, and the lip grows beads."
+    best-at "dawn"
+}
+
+vista "The Tall Dune at Noon" {
+    location "The Dunes"
+    describe "The biggest thing on the floor stands up out of the belt of crescents with its slip face to the Line, pink at the foot where the sand has been cut and white along the crest, and the glare off it and off the pale stones shrinks every shadow to a shade under the lip of a dune. The road to the rim runs along its foot."
+    best-at "noon"
+}
+
+errand "hides-for-the-gaiters" {
+    title "Hides for the Gaiters"
+    giver "Netline"
+    summary "The first thing a stranger is told to buy at the Cord Shed is the gaiters, and the monitor hide for them comes up two stairs from Drinkwater and runs short. The shop wants the skin of the sidewinders of the lee and of the geckos of the nets to line what it cannot cover, and pays in flour, which is carried up thirty-six stairs and is dear."
+    needs "Sidewinder Shed-Skin" 6
+    needs "Net Gecko Skin" 4
+    reward-ingredient "Flour"
+    reward-col 185500
+}
+
+errand "bone-for-the-needle-hafts" {
+    title "Bone for the Needle Hafts"
+    giver "Netline"
+    summary "A needle is hafted in bristlecone, and bristlecone is carried up from Drywood and is dear. The Cord Shed wants bone to haft the awls and the hooks it cannot afford the wood for: the thin tips of the scorpions' claws and the coil-bones of the sidewinders, which are light and straight and take a point."
+    needs "Thin-Claw Tip" 4
+    needs "Sidewinder Coil-Bone" 4
+    reward-col 188200
+}
+
+errand "scutes-for-the-roofs" {
+    title "Scutes for the Roofs"
+    giver "Netline"
+    summary "The Shells are roofed with half a tortoise shell apiece, bought from Limeburn and set dome-up on a ring of dune-stone, and a cracked back lets the fog through. The households want the scutes and plates of the small tortoise on the gallery and of the beetles' husks to patch what they cannot replace, and pay in the book of the bench."
+    needs "Needle-Shell Scute" 4
+    needs "Yearling Shell-Plate" 2
+    reward-book "Quill and Pole"
+    reward-col 191000
+}

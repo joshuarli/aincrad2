@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The buzzard talons, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Broad feathered legs and short talons: made for a mouse, and as good for a man who cannot rise.
+    family "buzzard-talons" {
+        ability "downed-grip"
+    }
+
+    // Broad feathered feet closed on whoever has fallen.
+    ability "downed-grip" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=16
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="pierce"
+    }
+}
+
+text {
+    term "family" "buzzard-talons" "buzzard talons"
+    term "ability" "downed-grip" "grip on the fallen"
+    verbs "buzzard-talons" family="buzzard-talons" {
+        tier 0 "pricked" "grazed"
+        tier 1 "gripped" "clutched" "tore at"
+        tier 2 "gripped" "clutched" "tore at"
+        tier 3 "gripped" "clutched" "tore at"
+        finisher "ran through" "felled"
+    }
+}

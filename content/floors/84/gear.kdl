@@ -1,0 +1,132 @@
+// Imported from content cards.
+// The weapons and armor of floor 84: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A coral needle a finger long, hollow as a quill, hafted in a bristlecone grip and bound with palm cord, ground to the point it fell with: the blade of every household on the floor, since iron has to be carried and a needle only has to be picked up.
+    item "Shard Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 418000
+        sell-price 139333
+    }
+
+    // A long pole of dead bristlecone with a pair of coral needles bound to its head, that reaches a snake across the sand and is carried by the netters who walk the Line in the dark hours.
+    item "Shard Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 410000
+        sell-price 136667
+    }
+
+    // A bristlecone haft carrying a back-plate of the Standing Beetle as big as a man's chest, dimpled like a thimble and hooped with steel, whose weight comes down the way the beetle's back does when it lets go.
+    item "Dimple-Plate Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "maul"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 376
+        buy-price 0
+        sell-price 871000
+    }
+
+    // A hood of felt lined with the pale slough of the Buried Adder, with the two horn-scales from over its eyes stitched at the brow, so that a blow slides off the forehead as the fog's grit slides off the horn.
+    item "Slough-Skin Hood" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 410
+        buy-price 0
+        sell-price 510400
+    }
+
+    // Gaiters of monitor hide from Drinkwater to the knee, laced over felt, the first thing a stranger is told to buy at the Cord Shed, that turn the needles in the lichen and the teeth of the snakes in the lee of the dunes.
+    item "Monitor-Hide Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 1400000
+        sell-price 466667
+    }
+
+    // Mittens of sealskin laced to the elbow, worn by the netters who take the Line in the fog hours to empty the bowls, that keep the salt off the hands and the cord from cutting them.
+    item "Sealskin Net-Mittens" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 1330000
+        sell-price 443333
+    }
+
+}
+
+battle {
+    equipment "shard-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Shard Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "shard-spear" slot="main-hand" integrity=352 encumbrance=6 tags="able-to-parry" mirrors-item="Shard Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=200 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "dimple-plate-maul" slot="main-hand" integrity=376 encumbrance=9 mirrors-item="Dimple-Plate Maul" {
+        weapon family="maul" power=35 channel="blunt" penetration=170 reach=0 hands=2 block=4
+    }
+
+    equipment "slough-skin-hood" slot="head" integrity=410 encumbrance=5 mirrors-item="Slough-Skin Hood" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 9
+            protection "pierce" 10
+            protection "blunt" 8
+        }
+    }
+
+    equipment "monitor-hide-gaiters" slot="legs" integrity=396 encumbrance=5 mirrors-item="Monitor-Hide Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "sealskin-net-mittens" slot="arms" integrity=400 encumbrance=4 mirrors-item="Sealskin Net-Mittens" {
+        armor layer=1 {
+            covers "arm" 790
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "shard-knife" "Shard Knife"
+    term "equipment" "shard-spear" "Shard Spear"
+    term "equipment" "dimple-plate-maul" "Dimple-Plate Maul"
+    term "equipment" "slough-skin-hood" "Slough-Skin Hood"
+    term "equipment" "monitor-hide-gaiters" "Monitor-Hide Gaiters"
+    term "equipment" "sealskin-net-mittens" "Sealskin Net-Mittens"
+}

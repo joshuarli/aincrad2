@@ -1,0 +1,224 @@
+// Imported from content cards.
+// The weapons and armor of floor 53: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // An iron head with a pick on one side and an adze on the other, set on a shaft of midden beech, that a cutter drives into the face of a block to take his footing and into the ramp to hold it; Iceharvest sells it, and the cutters carry it on the belt at every hour of the cold months.
+    item "Cutters' Ice-Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "ice-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 84300
+        sell-price 28100
+    }
+
+    // An iron point on a long shaft of midden beech, that floats a block along its channel to the apron and prods every stone in the water ahead of the cutter who carries it, since a mussel will shut on the pole before it shuts on a foot.
+    item "Float Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 86700
+        sell-price 28900
+    }
+
+    // A short adze with a curved iron blade and a shaft of midden beech worn pale at the grip, whose edge is kept for the ice that is shaved over syrup at the Clear Block and which no cutter would use on anything else.
+    item "Ice-Shaving Hand-Adze" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 89100
+        sell-price 29700
+    }
+
+    // The thick base of a shed stag antler left whole, with the first tine cut short to a knob and the beam bound at the grip in strips of bated deer hide, hard enough to stun a hare and heavy enough to turn a fox, and handled as a club because that is all a shed antler is good for.
+    item "Antler Club" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 91500
+        sell-price 30500
+    }
+
+    // A bow staved from a straight pole of midden beech, the only straight wood on the floor, and strung with horsehair laid up for the sledge traces, that the hunters of the lee thickets carry at dawn and dusk after the Scrub Roe.
+    item "Beech-Staved Hunting Bow" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "bow"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 93900
+        sell-price 31300
+    }
+
+    // One of the two long poles of midden beech between which the block of the turn is carried down the flats, shod at the foot with a ring of iron from Hammerpond and worn smooth where the shoulders took the weight.
+    item "Cradle Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 96300
+        sell-price 32100
+    }
+
+    // A pair of crooked iron jaws on a shaft of midden beech, the tongs that take a block out of the water at the stone apron, worn at the tips to a hook like the beaks on the long rack at Tong Landing.
+    item "Block Tongs" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 98700
+        sell-price 32900
+    }
+
+    // A sledge's iron runner shoe hung on a length of braided horsehair trace from a handle of midden beech, that swings out behind its bearer the way the sledge swung behind the team.
+    item "Runner-Shoe Flail" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "flail"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 189000
+    }
+
+    // A mantle cut from the pelt of a cat the colour of the till, lined in quilted felt and hung from the shoulders to the knee, whose grey takes the colour of whatever ridge its wearer stands on, and whose weight turns a claw as the cat's own hide did.
+    item "Till-Grey Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 430
+        buy-price 0
+        sell-price 112560
+    }
+
+    // Sleeves of felt bought up from the floors below and quilted at Iceharvest in rows of fine stitches over a pad of cake-smoked wool, that keep the cold off the arm that holds the axe and turn a claw as a thick coat turns it.
+    item "Quilted Felt Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 330000
+        sell-price 110000
+    }
+
+    // Boots of felt to the knee, soled in deer hide bated in dung and tanned in beech bark, and hobnailed in rows with nails from Hammerpond; a good pair has lost and been refilled of its nails for years, and holds on cobble, flour and the face of a block.
+    item "Hobnailed Felt Boots" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 398
+        buy-price 351000
+        sell-price 117000
+    }
+
+}
+
+battle {
+    equipment "cutters-ice-axe" slot="main-hand" integrity=366 encumbrance=4 mirrors-item="Cutters' Ice-Axe" {
+        weapon family="ice-axe" power=31 channel="pierce" penetration=250 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "float-pole" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Float Pole" {
+        weapon family="spear" power=31 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "ice-shaving-hand-adze" slot="main-hand" integrity=352 encumbrance=3 tags="able-to-parry" mirrors-item="Ice-Shaving Hand-Adze" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "antler-club" slot="main-hand" integrity=366 encumbrance=6 tags="able-to-parry" mirrors-item="Antler Club" {
+        weapon family="mace" power=31 channel="blunt" penetration=140 reach=0 hands=1 block=4
+    }
+
+    equipment "beech-staved-hunting-bow" slot="main-hand" integrity=350 encumbrance=3 mirrors-item="Beech-Staved Hunting Bow" {
+        weapon family="bow" power=33 channel="pierce" penetration=200 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "cradle-pole" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Cradle Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "block-tongs" slot="main-hand" integrity=358 encumbrance=5 mirrors-item="Block Tongs" {
+        weapon family="billhook" power=30 channel="slash" penetration=160 reach=0 hands=1 block=4
+    }
+
+    equipment "runner-shoe-flail" slot="main-hand" integrity=372 encumbrance=7 mirrors-item="Runner-Shoe Flail" {
+        weapon family="flail" power=35 channel="blunt" penetration=200 reach=1 hands=2 block=5
+    }
+
+    equipment "till-grey-mantle" slot="torso" integrity=430 encumbrance=7 mirrors-item="Till-Grey Mantle" {
+        armor layer=1 {
+            covers "torso" 840
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+        }
+    }
+
+    equipment "quilted-felt-sleeves" slot="arms" integrity=400 encumbrance=3 mirrors-item="Quilted Felt Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "hobnailed-felt-boots" slot="legs" integrity=398 encumbrance=5 mirrors-item="Hobnailed Felt Boots" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+}
+
+text {
+    term "equipment" "cutters-ice-axe" "Cutters' Ice-Axe"
+    term "equipment" "float-pole" "Float Pole"
+    term "equipment" "ice-shaving-hand-adze" "Ice-Shaving Hand-Adze"
+    term "equipment" "antler-club" "Antler Club"
+    term "equipment" "beech-staved-hunting-bow" "Beech-Staved Hunting Bow"
+    term "equipment" "cradle-pole" "Cradle Pole"
+    term "equipment" "block-tongs" "Block Tongs"
+    term "equipment" "runner-shoe-flail" "Runner-Shoe Flail"
+    term "equipment" "till-grey-mantle" "Till-Grey Mantle"
+    term "equipment" "quilted-felt-sleeves" "Quilted Felt Sleeves"
+    term "equipment" "hobnailed-felt-boots" "Hobnailed Felt Boots"
+}

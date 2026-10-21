@@ -1,0 +1,247 @@
+// Imported from content cards.
+// The weapons and armor of floor 19: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A rod of straight beech as tall as the man who carries it, shod at the foot with Kemble iron ground to a blunt point, that every soul in Ralberg owns for sounding the litter; the grain runs the whole length, and the iron shoe is the only dear thing about it.
+    item "Sounding Rod" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 362
+        buy-price 16200
+        sell-price 5400
+    }
+
+    // A maul turned whole from a block of beech with the grain running through the head, banded at the face with two hoops of Kemble iron, made for splitting billets and driving the pegs of crosses, and heavy enough to do either to a man.
+    item "Beech Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 370
+        buy-price 16650
+        sell-price 5550
+    }
+
+    // A short hatchet with its head ground to a sliver of Kemble steel and set in a beech haft the length of a forearm, carried on the shoulder strap by every burner, because iron is dear here and a blade is ground until there is no blade.
+    item "Shoulder Hatchet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 17100
+        sell-price 5700
+    }
+
+    // A narrow spade with an iron shoe on its tip and its back ground to a point, the tool the hills were dug with, which works as well on a skull as on a grave and is the only weapon in the town that was made for a hole.
+    item "Grave Spade" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 374
+        buy-price 17550
+        sell-price 5850
+    }
+
+    // A plain sword of Kemble steel carried up the stair from below and sold at the Stairhouse at a price that counts the three flights, kept oiled in a sleeve of waxed hemp, since nothing on the floor can mend an edge once it is lost.
+    item "Stairhouse Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 18000
+        sell-price 6000
+    }
+
+    // A broad knife for cutting the turf that covers a clamp, ground from a worn-out tool till the blade is a hand wide at the tip and a finger at the heel, and bound at the grip with strips of a hemp sack.
+    item "Turf Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 18450
+        sell-price 6150
+    }
+
+    // A beech spear with a crossbar lashed behind its iron head, to keep a boar from running up the shaft to the hand, which the town takes down off its wall in the first cool weeks when the boars come to the foot of the hill for the acorns.
+    item "Mast Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 18900
+        sell-price 6300
+    }
+
+    // A billet of beech with a head of hardened pitch the size of a fist, bound on with two iron straps and a thong, that rings on a skull as a pitch ball rings on a stone and does not break.
+    item "Pitch-Ball Mace" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 356
+        buy-price 19350
+        sell-price 6450
+    }
+
+    // The last billet he fed the chapel, a beech brand charred along its length and banded with iron at the grip, which still holds a red heart at its tip after it has been struck against stone.
+    item "Collier's Brand" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "mace"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 378
+        buy-price 0
+        sell-price 29000
+    }
+
+    // The ash-grey pelt of the wolf who never howled, cured in the lee of a clamp until it is smoke-brown at the edges and still grey in the middle, with the long guard hairs of the shoulder left on for the cold.
+    item "Dusk Wolf Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 27
+        durability 430
+        buy-price 0
+        sell-price 20400
+    }
+
+    // Sleeves of hide hung in the lee of a clamp and cured in smoke and tar until they are smoke-brown through, as stiff as bark when new and smelling of it for years, cut long to cover a hand's breadth past the wrist.
+    item "Smoke-Tanned Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 398
+        buy-price 56400
+        sell-price 18800
+    }
+
+    // Gaiters of hemp sacking from Kemble, tarred twice and left to harden over a billet until they hold the shape of a leg, because clothes here are hemp and the only thing that makes hemp stop a blade is pitch.
+    item "Tarred Hemp Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 394
+        buy-price 61500
+        sell-price 20500
+    }
+
+}
+
+battle {
+    equipment "sounding-rod" slot="main-hand" integrity=362 encumbrance=6 tags="able-to-parry" mirrors-item="Sounding Rod" {
+        weapon family="staff" power=31 channel="blunt" penetration=40 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "beech-maul" slot="main-hand" integrity=370 encumbrance=9 tags="able-to-parry" mirrors-item="Beech Maul" {
+        weapon family="hammer" power=31 channel="blunt" penetration=100 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "shoulder-hatchet" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Shoulder Hatchet" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+    }
+
+    equipment "grave-spade" slot="main-hand" integrity=374 encumbrance=7 tags="able-to-parry" mirrors-item="Grave Spade" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=280 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "stairhouse-sword" slot="main-hand" integrity=350 encumbrance=5 tags="able-to-parry" mirrors-item="Stairhouse Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=110 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "turf-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Turf Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "mast-spear" slot="main-hand" integrity=346 encumbrance=5 tags="able-to-parry" mirrors-item="Mast Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "pitch-ball-mace" slot="main-hand" integrity=356 encumbrance=6 tags="able-to-parry" mirrors-item="Pitch-Ball Mace" {
+        weapon family="mace" power=31 channel="blunt" penetration=100 reach=0 hands=1 block=4
+    }
+
+    equipment "the-colliers-brand" slot="main-hand" integrity=378 encumbrance=7 tags="able-to-parry" mirrors-item="Collier's Brand" {
+        weapon family="mace" power=33 channel="blunt" penetration=180 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "dusk-wolf-mantle" slot="torso" integrity=430 encumbrance=6 mirrors-item="Dusk Wolf Mantle" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "smoke-tanned-sleeves" slot="arms" integrity=398 encumbrance=4 mirrors-item="Smoke-Tanned Sleeves" {
+        armor layer=1 {
+            covers "arm" 760
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "tarred-hemp-gaiters" slot="legs" integrity=394 encumbrance=5 mirrors-item="Tarred Hemp Gaiters" {
+        armor layer=1 {
+            covers "leg" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "sounding-rod" "Sounding Rod"
+    term "equipment" "beech-maul" "Beech Maul"
+    term "equipment" "shoulder-hatchet" "Shoulder Hatchet"
+    term "equipment" "grave-spade" "Grave Spade"
+    term "equipment" "stairhouse-sword" "Stairhouse Sword"
+    term "equipment" "turf-knife" "Turf Knife"
+    term "equipment" "mast-spear" "Mast Spear"
+    term "equipment" "pitch-ball-mace" "Pitch-Ball Mace"
+    term "equipment" "the-colliers-brand" "Collier's Brand"
+    term "equipment" "dusk-wolf-mantle" "Dusk Wolf Mantle"
+    term "equipment" "smoke-tanned-sleeves" "Smoke-Tanned Sleeves"
+    term "equipment" "tarred-hemp-gaiters" "Tarred Hemp Gaiters"
+}

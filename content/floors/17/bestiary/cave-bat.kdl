@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Cave Bat. A bat the size of a hawk that roosts by the hundred in the domes of the cave heads and hunts by sound. A colony in the air is a roof coming down.
+
+world {
+    monster "Cave Bat" {
+        level 18
+        col-min 24400
+        col-max 25300
+        drop "Cave Bat Wing Skin" chance=600 quantity=1
+        drop "Bat Wing-Bone" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "cave-bat-roof-letting-go"
+    cue "cave-bat-wings-turned-on-one-fighter"
+    cue "cave-bat-wings-folded-to-a-point"
+
+    // A flock lets go of the roof and comes down in a ragged press of wings on the fighter it is angriest with, buffeting at the head until he cannot tell which way is up.
+    ability "cave-bat-noise-stoop" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=64
+            }
+        }
+        telegraph at=0 cue="cave-bat-roof-letting-go" specificity=1
+        telegraph at=6 cue="cave-bat-wings-turned-on-one-fighter" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // The last bat of a flock, or one with nowhere left to fly, folds its wings and drops like a hawk, bites once and tears away with what it took.
+    ability "cave-bat-hawk-stoop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=32
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=84
+            }
+        }
+        telegraph at=0 cue="cave-bat-roof-letting-go" specificity=1
+        telegraph at=14 cue="cave-bat-wings-folded-to-a-point" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "cave-bat-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=3 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "cave-bat-noise-stoop"
+        grants "cave-bat-hawk-stoop"
+    }
+
+    equipment "cave-bat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+        }
+    }
+
+    // It is thin in the wing, so cut at the wings; the flock bolts when one falls, and the last bat left in the air stoops hard, so do not turn your back on it.
+    species "cave-bat" body="bat" doctrine="herd" bulk=90 tags="bat skirmisher" mirrors-monster="Cave Bat" {
+        attribute "might" 6
+        attribute "agility" 17
+        attribute "endurance" 6
+        attribute "perception" 18
+        attribute "experience" 18
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cave-bat-fangs"
+        natural "cave-bat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cave-bat-roof-letting-go" "the dark of the roof loosening and shifting overhead"
+    term "cue" "cave-bat-wings-turned-on-one-fighter" "a dozen wings turning toward one fighter"
+    term "cue" "cave-bat-wings-folded-to-a-point" "the wings folded back to a point as one bat falls"
+    term "ability" "cave-bat-noise-stoop" "noise stoop"
+    term "ability" "cave-bat-hawk-stoop" "hawk stoop"
+    term "equipment" "cave-bat-fangs" "fangs"
+    term "species" "cave-bat" "cave bat" plural="cave bats"
+}

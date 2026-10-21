@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Maul" {
+    location "Taft"
+    needs "Old Tup's Right Horn"
+    quantity 1
+    reward "Tup Horn Maul"
+}

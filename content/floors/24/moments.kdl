@@ -1,0 +1,334 @@
+pack "world"
+
+moment "Lamps on the water" {
+    title "Lamps on the water"
+    describe "At dusk every window on the island hangs out its pole, and every pole has its clay cup of oil outside the wall, so that the island is a ring of lights doubled on the black water with the dark in the middle. One lamp goes out and is lit again before the ring has closed."
+    location "The Outer Bay"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 20
+    days 0 65535
+    notice 450
+}
+
+moment "The fold goes silver" {
+    title "The fold goes silver"
+    describe "Below the Hem the smoke of the falls lies white a very long way down, and for a few minutes after sunrise it flickers silver from side to side as if something under it were turning in the light. It is gone when the sun is full."
+    location "The Outer Bay"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 8
+    days 21 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Grit on the dry wind" {
+    title "Grit on the dry wind"
+    describe "On the north shore the dry wind brings black grit over the rim, fine as ground pepper at first and coarse as lentils by the time it clatters on the cliff foot, and it lies on the pale shingle in lines like writing, blue-black in the sun. Each gust writes the lines over again."
+    location "Burn Foot"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 17
+    days 42 65535
+    notice 450
+    weather "wind"
+    keepsake "Pinch of black grit"
+}
+
+item "Pinch of black grit" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A white star in the spray" {
+    title "A white star in the spray"
+    describe "In the black grit at the foot of the falls, where the spray keeps the stones wet, a small white star with a yellow eye stands one to a stone, open from first light until the sun is full. A leaf of it floated in a cup of lamp oil takes the smell of fish off the smoke, though few who burn smelt oil all their lives have tried it."
+    location "Burn Foot"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 9
+    days 63 65535
+    notice 450
+    keepsake "White star flower"
+}
+
+item "White star flower" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The long creak" {
+    title "The long creak"
+    describe "The Reed Quay creaks from end to end, one slow note that falls to another and comes back, with a higher click over it where a single lashing lets go a hair and takes up again. It has not stopped since the lashings were made, and it is not the same note twice."
+    location "Panareze"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 5 10
+    days 7 65535
+    notice 350
+}
+
+moment "Net of light on the roof" {
+    title "Net of light on the roof"
+    describe "The light comes in off the rim across the water and the lake gives it back to the roof, so that the underside of the floor above is covered with a net of bright lines that moves with the swell and never keeps its place. Under it the whole lake seems hung from a trembling ceiling."
+    location "The Outer Bay"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 15
+    days 28 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Coot at the margin" {
+    title "Coot at the margin"
+    describe "A coot walks the open margin off the ferry stage with its head going to and fro, stops, and is still for as long as a breath held, with a wing-feather lying on the shingle behind it. The water goes on lifting and settling under the stage."
+    location "Parted Float"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 7 17
+    days 49 65535
+    notice 350
+    keepsake "Coot's wing-feather"
+}
+
+item "Coot's wing-feather" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The swell that does not stop" {
+    title "The swell that does not stop"
+    describe "On a morning of dead calm, when the bay is a sheet and the hulls hang slack on their ropes, the long swell is still running under the water toward the Hem, and a line let down is drawn slowly out of true. The island lifts to it a hand's breadth and settles."
+    location "The Outer Bay"
+    occasion "fish"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 5 9
+    days 70 65535
+    notice 350
+    weather "fog"
+}
+
+moment "The boats turn to the Hem" {
+    title "The boats turn to the Hem"
+    describe "At first light the boats moored at the pier swing round on their ropes one after another to face the Hem as the first swell of the day arrives, each a breath behind the one before it, until all of them are pointing the same way and the Last Lamp has paled to nothing."
+    location "Panareze"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 8
+    days 14 65535
+    notice 350
+}
+
+moment "Walking the stern ropes" {
+    title "Walking the stern ropes"
+    describe "In the first hours of the day the boats are moored stern-in along the lane ends, and buyers walk the stern ropes from deck to deck with a basket on the arm, bargaining across the gap in the voice of people who have done it since they could walk. A child on the rope ahead is passed over a sack."
+    location "Panareze"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 9
+    days 35 65535
+    notice 350
+}
+
+moment "The cups lit one by one" {
+    title "The cups lit one by one"
+    describe "Whoever has the last boat in lights the Last Lamp at the end of the pier, and the window cups along the rows take up the light one pole after another until the island is a ring and the pier's end is the brightest point of it."
+    location "Panareze"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 21
+    days 56 65535
+    notice 350
+}
+
+moment "A smelt for a taper" {
+    title "A smelt for a taper"
+    describe "A boy at the Racks lights a dried smelt at the cup and carries it along the row held out in front of him, a small steady flame with a smell of fried fish, and walks the length of the Racks before it burns down to the tail."
+    location "The Outer Bay"
+    occasion "fish"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 16 21
+    days 77 65535
+    notice 350
+    keepsake "Smelt taper"
+}
+
+item "Smelt taper" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Beads on the stems" {
+    title "Beads on the stems"
+    describe "In the shallows of the mat the stems are strung with dark beads from the waterline to the knee, and they shiver together when the swell comes through. Where one string has been lifted the stem closes up behind it, and the island eats what is lifted in broth with lily meal."
+    location "The Shaken Mat"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 17
+    days 0 65535
+    notice 350
+}
+
+moment "Lily leaves in the cove" {
+    title "Lily leaves in the cove"
+    describe "In the sheltered coves of the beds the float lily lays its leaves flat on the water in drifts, and where the seed has set in autumn the pods are heavy and brown on their stalks. The nuts inside are the island's one grain."
+    location "The Cut Beds"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 16
+    days 24 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Sedge nuts in the silt" {
+    title "Sedge nuts in the silt"
+    describe "On the silt flats east of the willow thickets the flat sedge stands in rows, and under it the roots carry small round nuts, sweet and chewy, that a flat goose turns up with its bill and a child digs out with a heel. They are eaten raw, still cold from the silt."
+    location "Burn Foot"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 16
+    days 45 65535
+    notice 350
+}
+
+moment "Smelt frying in its own oil" {
+    title "Smelt frying in its own oil"
+    describe "Down the lane a pan of smelt is frying in its own oil on a hearth bedded on quay-sand at the row's end, and the smell comes along the mats low and brown, with the hiss of the fat. Everyone in the row has found a reason to be passing."
+    location "Panareze"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 11 14
+    days 66 65535
+    notice 350
+}
+
+moment "Six knots in a boat" {
+    title "Six knots in a boat"
+    describe "On a trestle under the Boat Roof stands a reed boat of six bundles, each as thick as a man through the body, the prow and stern bent up and bound. Every bundle is bound with one person's knot, and a stranger who looks at the six can see that no two are tied alike, and that none of them is the knot the island ties."
+    location "Panareze"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 21 65535
+    notice 350
+}
+
+moment "The press beam" {
+    title "The press beam"
+    describe "At the Gutting Steps the oil press stands at work, a beam of burn willow as long as a hull with a stone at its far end, and the smelt-oil comes out of the sacks in a slow thick string into the clay jar. The beam creaks in the same note as the quay."
+    location "Panareze"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 14
+    days 42 65535
+    notice 350
+}
+
+moment "Cord twisted from reed" {
+    title "Cord twisted from reed"
+    describe "At the ferry stage an old man twists a rope from reed fibre against his thigh, walking backward down the stage as the strands tighten, and the rope comes out of his hands as thick as a wrist and as even as if it had been drawn. He ties a knot at each end without looking."
+    location "Parted Float"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 63 65535
+    notice 350
+    keepsake "Twist of reed cord"
+}
+
+item "Twist of reed cord" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A mat for the second step" {
+    title "A mat for the second step"
+    describe "At the well-head a woman lays a new mat of reed on the second step and walks it flat, heel and toe, to the stone. By the evening the water that stands on the stair has taken the mat's colour, and the next ferry's passengers go down it dry."
+    location "Parted Float"
+    occasion "evening"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 17 20
+    days 84 65535
+    notice 350
+}
+
+moment "A pace back from the edge" {
+    title "A pace back from the edge"
+    describe "Children on the island are told as soon as they walk to stand a pace back from the edge, and at the end of the Reed Quay a row of them stands in a line a pace from the planks with their toes on a mark worn into the mat, looking at the water."
+    location "Panareze"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 9 16
+    days 14 65535
+    notice 350
+}
+
+moment "The drum in the reed" {
+    title "The drum in the reed"
+    describe "Out in the reed at full dark a drum begins, slow, a single stroke and a long wait and a single stroke, and the town does not answer it. The lamps along the row go on burning and nobody moves toward the door."
+    location "The Cut Beds"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 21 23
+    days 35 65535
+    notice 350
+}
+
+moment "The doors counted" {
+    title "The doors counted"
+    describe "At the Last Lamp the keeper of the Upturned Hulls counts the doors shut along the row, one by one with a finger, and again at first light; the count is the same at light as at dusk, and he nods at the second as he nodded at the first."
+    location "Panareze"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 18 22
+    days 56 65535
+    notice 350
+}
+
+moment "Grit rolling under a boot" {
+    title "Grit rolling under a boot"
+    describe "Walking the north shore the grit hisses under the boot, coarse and black and loose to the ankle, and every step slides back a little before it holds. By the end of the first hundred paces the walker has stopped lifting the feet and has begun to shuffle, as the porters do."
+    location "Burn Foot"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 77 65535
+    notice 450
+}

@@ -1,0 +1,595 @@
+{
+ "part": "floor-29-country",
+ "cards": [
+  {
+   "card": "zone",
+   "id": "boardwalks-end",
+   "name": "Boardwalk's End",
+   "floor": 29,
+   "kind": "field",
+   "safe": false,
+   "hidden": false,
+   "level_min": 32,
+   "level_max": 33,
+   "description": "The plank way ends at the lip of the last pool, beside the notch in the peat where the floor's one brown channel goes over the rim, with a single board hung out over the water and the cloud in front of it. Blackfly breed only where water runs over stone, and the channel's lip is the stone, so the flies keep to this end of the floor.",
+   "connects": [
+    {
+     "to": "cartfast",
+     "minutes": 15
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "blackfly-cloud",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 30
+    },
+    {
+     "monster": "bull-fly",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "mire-leech",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "hummock-peeper",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "dropped-pack",
+   "name": "Dropped Pack",
+   "floor": 29,
+   "kind": "forest",
+   "safe": false,
+   "hidden": false,
+   "level_min": 32,
+   "level_max": 33,
+   "description": "The first bend of the way north of Cartfast, where it turns round the one thick tamarack for a mile and the black spruce lean in over the planks from both sides until their crowns touch. A pool lies close on the far side of the planks, and it was across that pool that a lynx once ran with a carrier's pack.",
+   "connects": [
+    {
+     "to": "cartfast",
+     "minutes": 20
+    },
+    {
+     "to": "pickers-hand",
+     "minutes": 25
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "bog-lynx",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 30
+    },
+    {
+     "monster": "spruce-marten",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "spruce-tick",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "hungry-bear",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "pickers-hand",
+   "name": "Picker's Hand",
+   "floor": 29,
+   "kind": "field",
+   "safe": false,
+   "hidden": false,
+   "level_min": 32,
+   "level_max": 33,
+   "description": "A mile of cloudberry on the dry crowns east of the way, the cane waist-high and the berries amber at the tips in the late weeks of summer, with sedge and wet between one crown and the next. Nothing on it stands taller than the cane, and a picker reaching in for the best berry does not see what is lying under it.",
+   "connects": [
+    {
+     "to": "dropped-pack",
+     "minutes": 25
+    },
+    {
+     "to": "loud-planks",
+     "minutes": 25
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "berry-bear",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 30
+    },
+    {
+     "monster": "trap-lynx",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "bull-fly",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "hungry-bear",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "loud-planks",
+   "name": "Loud Planks",
+   "floor": 29,
+   "kind": "swamp",
+   "safe": false,
+   "hidden": false,
+   "level_min": 32,
+   "level_max": 33,
+   "description": "A pool whose lip is thick with frogs, from which a roar runs down the whole string of pools and covers every footfall. The planks run along its lip, and on a hummock beside them a clump of red pitchers stands where a trapper's boot once went in to the ankle and stayed.",
+   "connects": [
+    {
+     "to": "pickers-hand",
+     "minutes": 25
+    },
+    {
+     "to": "wide-water",
+     "minutes": 25
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "hummock-peeper",
+     "count_min": 3,
+     "count_max": 4,
+     "weight": 30
+    },
+    {
+     "monster": "plank-moose",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    },
+    {
+     "monster": "pitcher-clump",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "spruce-marten",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "wide-water",
+   "name": "Wide Water",
+   "floor": 29,
+   "kind": "swamp",
+   "safe": false,
+   "hidden": false,
+   "level_min": 32,
+   "level_max": 33,
+   "description": "The one open pool in the middle of the floor, a long jump across, where the way bends round on a causeway of stacked planks and the skin of the water gives back the roof. The sedge at its edge is thick with perch, and the raft spiders hunt the skin.",
+   "connects": [
+    {
+     "to": "loud-planks",
+     "minutes": 25
+    },
+    {
+     "to": "the-black-pool",
+     "minutes": 30
+    },
+    {
+     "to": "flyyear",
+     "minutes": 30
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "raft-spider",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    },
+    {
+     "monster": "mire-leech",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 25
+    },
+    {
+     "monster": "blackfly-cloud",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    },
+    {
+     "monster": "spruce-tick",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-black-pool",
+   "name": "The Black Pool",
+   "floor": 29,
+   "kind": "swamp",
+   "safe": false,
+   "hidden": false,
+   "level_min": 32,
+   "level_max": 33,
+   "description": "The black pool in the core, ringed by the drowned spruce, silver and barkless, a forest of masts. The tower stands on a drowned hummock at the pool's side, and a spur of planks runs out across the water to its first window, whose sill has been worn to a step by everyone who has climbed in over it.",
+   "connects": [
+    {
+     "to": "wide-water",
+     "minutes": 30
+    },
+    {
+     "to": "flyyear",
+     "minutes": 35
+    },
+    {
+     "to": "tick-stair",
+     "minutes": 15
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "mire-leech",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "plank-moose",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 25
+    },
+    {
+     "monster": "bog-lynx",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    },
+    {
+     "monster": "raft-spider",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    }
+   ],
+   "encounters_per_hour": 2,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "plank-hall",
+   "name": "Plank Hall",
+   "floor": 29,
+   "kind": "boss-room",
+   "safe": false,
+   "hidden": false,
+   "level_min": 33,
+   "level_max": 33,
+   "description": "The round hall at the top of the tower, floored with boards on beams over a pool that fills the whole of it, with the slap of water under the boards its one sound and a mound of moss grown up through them at the middle. The stair out goes up from the far wall.",
+   "connects": [],
+   "encounters": [],
+   "encounters_per_hour": 0,
+   "inn_price": null
+  },
+  {
+   "card": "weapon",
+   "id": "carriers-pole",
+   "name": "Carrier's Pole",
+   "type": "staff",
+   "floor": 29,
+   "rarity": "common",
+   "power": 11,
+   "channel": "blunt",
+   "accuracy": 2,
+   "penetration": 40,
+   "durability": 360,
+   "encumbrance": 6,
+   "upgrade_cap": 5,
+   "buy_price": 26100,
+   "sell_price": 8700,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "cartfast-smith"
+    }
+   ],
+   "flavor": "A pole of peeled black spruce as long as the man who carries it, oiled with bear fat and shod at the foot with a steel ferrule that bites in the peat. A carrier holds it in the left hand on the night crossing and feels for the edge of the plank with it."
+  },
+  {
+   "card": "weapon",
+   "id": "trappers-hatchet",
+   "name": "Trapper's Hatchet",
+   "type": "hand-axe",
+   "floor": 29,
+   "rarity": "common",
+   "power": 11,
+   "channel": "slash",
+   "accuracy": 0,
+   "penetration": 120,
+   "durability": 364,
+   "encumbrance": 4,
+   "upgrade_cap": 5,
+   "buy_price": 26700,
+   "sell_price": 8900,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "cartfast-smith"
+    }
+   ],
+   "flavor": "A short hatchet with a head of Holdweir iron and a helve of black spruce root, the bit for the poles of a set and the back for driving its stakes into peat. Iron is dear here, and the head has been drawn as thin as it will bear."
+  },
+  {
+   "card": "weapon",
+   "id": "spruce-bark-knife",
+   "name": "Spruce Bark Knife",
+   "type": "knife",
+   "floor": 29,
+   "rarity": "common",
+   "power": 11,
+   "channel": "pierce",
+   "accuracy": 4,
+   "penetration": 170,
+   "durability": 350,
+   "encumbrance": 2,
+   "upgrade_cap": 5,
+   "buy_price": 27300,
+   "sell_price": 9100,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "cartfast-smith"
+    }
+   ],
+   "flavor": "A narrow-bladed knife with a hilt of antler and a sheath of moose-hide, that peels the bark off a set-pole, skins what the set has taken and cuts a babiche thong. A trapper wears one at the belt from the first frost and a carrier wears two."
+  },
+  {
+   "card": "weapon",
+   "id": "pike-pole",
+   "name": "Pike Pole",
+   "type": "halberd",
+   "floor": 29,
+   "rarity": "common",
+   "power": 11,
+   "channel": "slash",
+   "accuracy": 0,
+   "penetration": 140,
+   "durability": 372,
+   "encumbrance": 9,
+   "upgrade_cap": 5,
+   "buy_price": 27900,
+   "sell_price": 9300,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "cartfast-smith"
+    }
+   ],
+   "flavor": "A pole of peeled spruce twice a man's height with a steel hook and a spike at the head, that the carriers use to take a leech off a plank's edge, to reach a man in the water and to push off from the planks. The hook is drawn from a Holdweir axe head."
+  },
+  {
+   "card": "weapon",
+   "id": "jackfish-spear",
+   "name": "Jackfish Spear",
+   "type": "spear",
+   "floor": 29,
+   "rarity": "common",
+   "power": 11,
+   "channel": "pierce",
+   "accuracy": 1,
+   "penetration": 130,
+   "durability": 346,
+   "encumbrance": 5,
+   "upgrade_cap": 5,
+   "buy_price": 28500,
+   "sell_price": 9500,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "cartfast-smith"
+    }
+   ],
+   "flavor": "A long spruce shaft with a two-barbed steel head, thrown from the plank into the slack water of the Brown Run for jackfish. The barbs are set to hold, and a jackfish on it is brought in hand over hand."
+  },
+  {
+   "card": "weapon",
+   "id": "tamarack-sinew-bow",
+   "name": "Tamarack Sinew Bow",
+   "type": "bow",
+   "floor": 29,
+   "rarity": "common",
+   "power": 11,
+   "channel": "pierce",
+   "accuracy": 2,
+   "penetration": 90,
+   "durability": 340,
+   "encumbrance": 4,
+   "upgrade_cap": 5,
+   "buy_price": 29100,
+   "sell_price": 9700,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "cartfast-smith"
+    }
+   ],
+   "flavor": "A short bow of tamarack backed with sinew from Sledgemark, made for the spruce and drawn slowly, for what stoops and swerves. The string is twisted babiche, which takes the damp better than gut and sings when it is loosed."
+  },
+  {
+   "card": "weapon",
+   "id": "stake-maul",
+   "name": "Stake Maul",
+   "type": "hammer",
+   "floor": 29,
+   "rarity": "common",
+   "power": 11,
+   "channel": "blunt",
+   "accuracy": -2,
+   "penetration": 90,
+   "durability": 372,
+   "encumbrance": 8,
+   "upgrade_cap": 5,
+   "buy_price": 29700,
+   "sell_price": 9900,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "cartfast-smith"
+    }
+   ],
+   "flavor": "A maul turned from a spruce burl on a handle of tamarack, the head as heavy as a ham, that drives the stakes of a set and the stringers of the way into the peat. It is as good on what the set has caught."
+  },
+  {
+   "card": "weapon",
+   "id": "stint-axe",
+   "name": "Stint Axe",
+   "type": "greataxe",
+   "floor": 29,
+   "rarity": "common",
+   "power": 11,
+   "channel": "slash",
+   "accuracy": -1,
+   "penetration": 130,
+   "durability": 366,
+   "encumbrance": 11,
+   "upgrade_cap": 5,
+   "buy_price": 30300,
+   "sell_price": 10100,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "cartfast-smith"
+    }
+   ],
+   "flavor": "A two-handed axe with a Holdweir head, for the jack pine of the knolls, which every household cuts by a stint it knows. The helve is of tamarack and the axe goes from house to house with the stint."
+  },
+  {
+   "card": "weapon",
+   "id": "bear-claw-pick",
+   "name": "Bear-Claw Pick",
+   "type": "war-pick",
+   "floor": 29,
+   "rarity": "rare",
+   "power": 12,
+   "channel": "pierce",
+   "accuracy": 4,
+   "penetration": 240,
+   "durability": 380,
+   "encumbrance": 5,
+   "upgrade_cap": 5,
+   "buy_price": null,
+   "sell_price": 52000,
+   "sources": [
+    {
+     "how": "boss-reward",
+     "from": "thatchback-the-mire-bear"
+    }
+   ],
+   "flavor": "One of Thatchback's claws, black and curved and as long as a hand, mounted whole on a haft of black spruce so that the point stands out like a pick; it is lighter than any pick of iron, and the moss still grows on the haft."
+  },
+  {
+   "card": "armor",
+   "id": "moosehide-mitts",
+   "name": "Moosehide Mitts",
+   "floor": 29,
+   "rarity": "common",
+   "slot": "arms",
+   "class": "leather",
+   "protection": {
+    "slash": 5,
+    "pierce": 4,
+    "blunt": 5,
+    "fire": 0
+   },
+   "coverage": 760,
+   "encumbrance": 3,
+   "durability": 400,
+   "buy_price": 88800,
+   "sell_price": 29600,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "cartfast-armorer"
+    }
+   ],
+   "flavor": "Mitts of brain-tanned moose-hide lined with beard lichen and laced at the wrist with babiche, long enough to cover a hand's breadth of the forearm. The hide keeps the damp out and turns a claw."
+  },
+  {
+   "card": "armor",
+   "id": "babiche-laced-leggings",
+   "name": "Babiche-Laced Leggings",
+   "floor": 29,
+   "rarity": "common",
+   "slot": "legs",
+   "class": "leather",
+   "protection": {
+    "slash": 5,
+    "pierce": 4,
+    "blunt": 5,
+    "fire": 1
+   },
+   "coverage": 800,
+   "encumbrance": 4,
+   "durability": 396,
+   "buy_price": 96900,
+   "sell_price": 32300,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "cartfast-armorer"
+    }
+   ],
+   "flavor": "Leggings of moose-hide laced up the outside with babiche to the thigh and tucked into the boot, made to keep a leech's mouth and the flies off the shin. They are black to the knee from the sphagnum."
+  }
+ ]
+}

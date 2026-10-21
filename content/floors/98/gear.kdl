@@ -1,0 +1,149 @@
+// Imported from content cards.
+// The weapons and armor of floor 98: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A long ash pole with a rope loop, used to catch a beast without entering its cage.
+    item "Keeper's Catch-Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "loop-pole"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 340
+        buy-price 800000
+        sell-price 266667
+    }
+
+    // A forked iron head on a long haft pins a snake's neck to the floor beside its basket.
+    item "Keeper's Snake Fork" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 810000
+        sell-price 270000
+    }
+
+    // A plain ash shaft cut to the length of the Lamp Handlers' poles.
+    item "Copper Lamp-Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 820000
+        sell-price 273333
+    }
+
+    // A thick-backed blade kept sharp for the daily joint and easy to grip with a glove.
+    item "Feed-House Cleaver" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 370
+        buy-price 830000
+        sell-price 276667
+    }
+
+    // A two-tined fork for lifting hay from the Gallery racks, with an iron-shod ash haft.
+    item "Keeper's Hay-Fork" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 380
+        buy-price 900000
+        sell-price 300000
+    }
+
+    // A fitted wicker lid with a hide rim, carried by the handle that once shut a basket.
+    item "Wicker Cage Lid" {
+        rarity "common"
+        kind "armor"
+        armor-slot "shield"
+        defense 12
+        durability 400
+        buy-price 2600000
+        sell-price 866667
+    }
+
+    // Thick gloves of goat hide, made for a keeper's hand at a cage latch or a rope.
+    item "Goat-Hide Gauntlets" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 12
+        durability 400
+        buy-price 2650000
+        sell-price 883333
+    }
+
+}
+
+battle {
+    equipment "keepers-catch-pole" slot="main-hand" integrity=340 encumbrance=8 mirrors-item="Keeper's Catch-Pole" {
+        weapon family="loop-pole" power=32 channel="blunt" penetration=100 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "keepers-snake-fork" slot="main-hand" integrity=350 encumbrance=8 tags="able-to-parry" mirrors-item="Keeper's Snake Fork" {
+        weapon family="spear" power=31 channel="pierce" penetration=160 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "copper-lamp-pole" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Copper Lamp-Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=100 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "feed-house-cleaver" slot="main-hand" integrity=370 encumbrance=8 tags="able-to-parry" mirrors-item="Feed-House Cleaver" {
+        weapon family="knife" power=31 channel="slash" penetration=220 reach=0 hands=1 block=7
+    }
+
+    equipment "keepers-hay-fork" slot="main-hand" integrity=380 encumbrance=9 tags="able-to-parry" mirrors-item="Keeper's Hay-Fork" {
+        weapon family="spear" power=31 channel="pierce" penetration=140 reach=0 hands=1 block=7
+    }
+
+    equipment "wicker-cage-lid" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Wicker Cage Lid" {
+        armor layer=1 {
+            covers "arm" 350
+            covers "torso" 280
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+
+    equipment "goat-hide-gauntlets" slot="arms" integrity=400 encumbrance=3 mirrors-item="Goat-Hide Gauntlets" {
+        armor layer=1 {
+            covers "arm" 750
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "keepers-catch-pole" "Keeper's Catch-Pole"
+    term "equipment" "keepers-snake-fork" "Keeper's Snake Fork"
+    term "equipment" "copper-lamp-pole" "Copper Lamp-Pole"
+    term "equipment" "feed-house-cleaver" "Feed-House Cleaver"
+    term "equipment" "keepers-hay-fork" "Keeper's Hay-Fork"
+    term "equipment" "wicker-cage-lid" "Wicker Cage Lid"
+    term "equipment" "goat-hide-gauntlets" "Goat-Hide Gauntlets"
+}

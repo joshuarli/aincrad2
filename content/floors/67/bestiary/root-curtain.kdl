@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Root Curtain. A fall of aerial roots hanging from the fig above a gallery arch to the floor, a thousand threads as thin as a finger, with the arch behind them lit. It has nothing for bait but the way through.
+
+world {
+    monster "Root Curtain" {
+        level 78
+        col-min 282900
+        col-max 286400
+        drop "Curtain Thread" chance=620 quantity=1
+    }
+}
+
+battle {
+    cue "root-curtain-threads-swaying-with-no-air"
+    cue "root-curtain-threads-closing-over-the-fighter"
+
+    // The fall of roots closes on a fighter who has pushed in among it and holds him where he stands.
+    ability "root-curtain-close" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=126
+            }
+        }
+        telegraph at=0 cue="root-curtain-threads-swaying-with-no-air" specificity=1
+        telegraph at=16 cue="root-curtain-threads-closing-over-the-fighter" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The threads draw in on a fighter they already hold, tighter with every pull he makes against them.
+    ability "root-curtain-tighten" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=30
+            }
+        }
+        telegraph at=0 cue="root-curtain-threads-swaying-with-no-air" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "root-curtain-threads" slot="jaws" natural=#true {
+        weapon family="plant-lash" power=5 channel="blunt" penetration=30 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "root-curtain-close"
+        grants "root-curtain-tighten"
+    }
+
+    equipment "root-curtain-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // The lit arch behind a curtain is the bait; the curtain closes on whoever pushes through it and tightens with every pull he makes, so a party goes by on the other side of the gallery or fights it from outside the threads.
+    species "root-curtain" body="plant" doctrine="lurk" bulk=1500 tags="plant ambusher" mirrors-monster="Root Curtain" {
+        attribute "might" 15
+        attribute "agility" 4
+        attribute "endurance" 15
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "root-curtain-threads"
+        natural "root-curtain-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "root-curtain-threads-swaying-with-no-air" "a hanging fall of fine roots swaying where there is no air"
+    term "cue" "root-curtain-threads-closing-over-the-fighter" "the threads closing over a fighter who has pushed in among them"
+    term "ability" "root-curtain-close" "curtain close"
+    term "ability" "root-curtain-tighten" "tighten"
+    term "equipment" "root-curtain-threads" "threads"
+    term "species" "root-curtain" "root curtain" plural="root curtains"
+}

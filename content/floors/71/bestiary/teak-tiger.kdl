@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Teak Tiger. The forest's one great cat, gold and black as light through leaves, whose range takes in the Ringed Stands, the edge of the Rise and the fellers' track between them. She eats the langurs that come down to drink, the deer of the flats and anything a man leaves unwatched.
+
+world {
+    monster "Teak Tiger" {
+        level 84
+        col-min 352000
+        col-max 364000
+        drop "Teak Tiger Pelt" chance=600 quantity=1
+        drop "Tiger Eye-Tooth" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "teak-tiger-gold-flank-lying-still-in-the-leaves"
+    cue "teak-tiger-hind-feet-set-under-her"
+    cue "teak-tiger-shoulders-low-over-the-seated"
+    cue "teak-tiger-forepaws-reaching-out-wide"
+
+    // She comes off the bank in one spring onto the fighter nearest her and lays him on the ground with her weight.
+    ability "teak-tiger-seated-pounce" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=20
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "downed" ticks=90
+            }
+        }
+        telegraph at=0 cue="teak-tiger-gold-flank-lying-still-in-the-leaves" specificity=1
+        telegraph at=14 cue="teak-tiger-hind-feet-set-under-her" specificity=2
+        telegraph at=22 cue="teak-tiger-shoulders-low-over-the-seated" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // The spring that follows a pounce that missed, shorter and cut across the man's side with the claws spread.
+    ability "teak-tiger-second-spring" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=3 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=84
+            }
+        }
+        telegraph at=0 cue="teak-tiger-gold-flank-lying-still-in-the-leaves" specificity=1
+        telegraph at=12 cue="teak-tiger-forepaws-reaching-out-wide" specificity=2
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    equipment "teak-tiger-claws" slot="jaws" natural=#true {
+        weapon family="great-cat-claws" power=6 channel="slash" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "teak-tiger-seated-pounce"
+        grants "teak-tiger-second-spring"
+    }
+
+    equipment "teak-tiger-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // A langur coughs once, flat, from a white tree as a file goes by, and then is quiet; if the cough keeps pace with the file from tree to tree, she is walking beside it. Her first spring is a heavy that lays a man down, and after it she trades plain claws and breaks off at half. If it misses she springs again. The dew-claw comes away from a broken forepaw.
+    species "teak-tiger" body="quadruped" doctrine="stalk" bulk=1500 tags="beast quadruped ambusher" mirrors-monster="Teak Tiger" {
+        attribute "might" 17
+        attribute "agility" 17
+        attribute "endurance" 13
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "teak-tiger-claws"
+        natural "teak-tiger-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "teak-tiger-gold-flank-lying-still-in-the-leaves" "a gold flank lying still among the leaves"
+    term "cue" "teak-tiger-hind-feet-set-under-her" "the hind feet set under her"
+    term "cue" "teak-tiger-shoulders-low-over-the-seated" "the shoulders dropped low over the one sitting"
+    term "cue" "teak-tiger-forepaws-reaching-out-wide" "the forepaws reaching out wide"
+    term "ability" "teak-tiger-seated-pounce" "seated pounce"
+    term "ability" "teak-tiger-second-spring" "second spring"
+    term "equipment" "teak-tiger-claws" "claws"
+    term "species" "teak-tiger" "teak tiger" plural="teak tigers"
+}

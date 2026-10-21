@@ -1,0 +1,411 @@
+{
+  "part": "floor-90-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "the-whistling-hall",
+      "name": "The Whistling Hall",
+      "floor": 90,
+      "labyrinth": "the-whistling-hall",
+      "order": 1,
+      "level_min": 95,
+      "level_max": 96,
+      "stair_difficulty": 550,
+      "barred_by": "the-ridge-worm",
+      "describe": "The lowest round hall has five slits in its wall. Four whistle thin notes in the draught, and one hums low as a jug blown across; the stair climbs behind that slit.",
+      "ground": [
+        "broken"
+      ],
+      "encounters": [
+        {
+          "monster": "pellet-beetle",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The only slit that hums low as a jug blown across hides the stair behind it."
+    },
+    {
+      "card": "level",
+      "id": "the-passing-niches",
+      "name": "The Passing Niches",
+      "floor": 90,
+      "labyrinth": "the-whistling-hall",
+      "order": 2,
+      "level_min": 95,
+      "level_max": 96,
+      "stair_difficulty": 590,
+      "barred_by": null,
+      "describe": "A long flight passes a niche at every twelfth step. In three branches the stone edges are sharp; in the fourth the niche is worn to a bowl at hip height, where porters have stood aside for one another.",
+      "ground": [
+        "narrow",
+        "broken"
+      ],
+      "encounters": [
+        {
+          "monster": "crest-glider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 60
+        },
+        {
+          "monster": "ridge-burrower",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The worn niche, rounded at the height of a hip by passing loads, marks the branch that goes on."
+    },
+    {
+      "card": "level",
+      "id": "the-straw-gallery",
+      "name": "The Straw Gallery",
+      "floor": 90,
+      "labyrinth": "the-whistling-hall",
+      "order": 3,
+      "level_min": 95,
+      "level_max": 96,
+      "stair_difficulty": 630,
+      "barred_by": null,
+      "describe": "The gallery forks four ways. Draught runs down each, but wisps of hay in the floor dust all point down one branch and were carried from the fork at its head; the Rolling Stair begins beyond it.",
+      "ground": [
+        "narrow",
+        "broken"
+      ],
+      "encounters": [
+        {
+          "monster": "ridge-burrower",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 50
+        },
+        {
+          "monster": "pellet-beetle",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 50
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The wisps of hay point downwind; the way on is the branch they came from."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "windward-rim",
+      "ground": [
+        "broken"
+      ],
+      "note": "The sharp new ridges stand in open wind; their hard crust breaks into plates and rolls into the gullies below."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "outer-ring",
+      "ground": [
+        "broken"
+      ],
+      "note": "Pink dust gathers in the lee of the young ridges, and their fallen flakes ring and roll under a boot."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "ridge-field",
+      "ground": [
+        "broken"
+      ],
+      "note": "The smooth set skin of each face is slick when damp, while the hollow crest can fall in hard slabs over anyone on it or below it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "clay-wash",
+      "ground": [
+        "broken"
+      ],
+      "note": "The Wash crust is grey and cracked into curling plates; the first front of the run walks through a standing boot and sets it in place."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "three-ridges",
+      "ground": [
+        "broken"
+      ],
+      "note": "Rain has built a hard skin over the hollowed Old Ridge, which rings under a strike and falls in slabs above the worm's galleries."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-last-ridge",
+      "ground": [
+        "broken"
+      ],
+      "note": "Pink dust drifts in the lee of the Last Ridge and runs through the hand-cut stair's slits whenever the wind turns."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 90,
+      "of": [
+        {
+          "creature": "crest-glider",
+          "kinds": [
+            "lizard"
+          ]
+        },
+        {
+          "creature": "ridge-burrower",
+          "kinds": [
+            "burrower"
+          ]
+        },
+        {
+          "creature": "pellet-beetle",
+          "kinds": [
+            "beetle"
+          ]
+        },
+        {
+          "creature": "the-ridge-worm",
+          "kinds": [
+            "burrower"
+          ]
+        },
+        {
+          "creature": "the-clay-wright",
+          "kinds": [
+            "beetle"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "wet-clay-burn-poultice",
+      "name": "Wet Clay Burn Poultice",
+      "floor": 90,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A pad of clean felt spread with wet ridge clay and laid over a burn. The clay keeps the heat under a cool skin while the wound closes.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "burning",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 182000,
+      "sold_by": [
+        "claypit-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 420,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "vinegar-eye-rinse",
+      "name": "Vinegar Eye Rinse",
+      "floor": 90,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Vinegar thinned with water and carried in a stoppered clay flask. A spoon rinsed through a dust-scratched eye clears the sting and keeps the grit from working deeper.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "dust-choked",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 231000,
+      "sold_by": [
+        "claypit-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 460,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "red-apples",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "weep-net-veil",
+      "name": "Weep Net Veil",
+      "floor": 90,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A felt veil weighted along its edge with fired pellets. In the pools of the Weep it is dipped to catch toothcarp and loach; in a fight the same weighted mesh tangles a fighter's legs for a short while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 230000,
+      "sold_by": [
+        "claypit-general"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "claypit-bare-door-room",
+      "name": "Bare Door Room",
+      "floor": 90,
+      "zone": "claypit",
+      "rung": "let-room",
+      "rent_weekly": 900000,
+      "price": null,
+      "beds": 4,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "The lowest hollow of the Middle Ridge, with four beds cut in its wall and mats of Weep Reed. The keeper listens at the back wall before a stranger lies down.",
+      "drawback": "A changed note through the ridge wakes the keeper to test the wall before dawn."
+    },
+    {
+      "card": "dwelling",
+      "id": "claypit-tall-ridge-hollow",
+      "name": "Tall Ridge Hollow",
+      "floor": 90,
+      "zone": "claypit",
+      "rung": "let-room",
+      "rent_weekly": 580000,
+      "price": null,
+      "beds": 1,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room cut into the Tall Ridge's lee face, its brick mouth looking down the Wash toward the Last Ridge. Each notch along its bristlecone door marks a move by the household that carries it.",
+      "drawback": "The wind works at the ridge behind the bed, and the listener tests its note each dusk."
+    },
+    {
+      "card": "dwelling",
+      "id": "claypit-listener-room",
+      "name": "Listener's Room",
+      "floor": 90,
+      "zone": "claypit",
+      "rung": "let-room",
+      "rent_weekly": 620000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A hollow on the Middle Ridge with a fired pot hung beside the door for the household that walks the faces at dusk. The back wall holds the low note of the wind.",
+      "drawback": "The listener comes by every evening, lays the pot to the wall and asks everyone inside to keep still."
+    },
+    {
+      "card": "dwelling",
+      "id": "claypit-weave-reed-room",
+      "name": "Weep-Reed Room",
+      "floor": 90,
+      "zone": "claypit",
+      "rung": "let-room",
+      "rent_weekly": 710000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A hollow above the Lid Row, with a narrow window onto the Wash and a floor mat woven from reed cut at the Weep. Its doorway faces away from the wind stream.",
+      "drawback": "The reed mats are lifted and beaten outside whenever the dry dust settles from the roof."
+    },
+    {
+      "card": "dwelling",
+      "id": "claypit-brick-floor-house",
+      "name": "Brick-Floor House",
+      "floor": 90,
+      "zone": "claypit",
+      "rung": "lease",
+      "rent_weekly": 3200000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "bench",
+        "cellar"
+      ],
+      "furnish_slots": 6,
+      "describe": "A wide hollow above the Brick Floor, with a kitchen under a clay hood, a larder cut cool into the ridge and a bench for a household that casts and fires its year's pots.",
+      "drawback": "When the run comes, the household's work takes the whole bank and the rooms are empty until the bricks are laid."
+    },
+    {
+      "card": "dwelling",
+      "id": "claypit-old-ridge-house",
+      "name": "Old Ridge House",
+      "floor": 90,
+      "zone": "claypit",
+      "rung": "lease",
+      "rent_weekly": 3380000,
+      "price": null,
+      "beds": 5,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench",
+        "view"
+      ],
+      "furnish_slots": 8,
+      "describe": "A broad hollow in the lee of the Old Ridge, with a cellar cut down through its year-layers, a kitchen and a potter's bench. The door has a long line of household marks pressed into its bristlecone edge.",
+      "drawback": "A slab falling anywhere in the hollowed Old Ridge sends a ringing shudder through the back wall."
+    },
+    {
+      "note": "Two-person-high reed layers spring back at a touch; galleries in the ridge open between the black seams.",
+      "zone": "the-reed-cut",
+      "ground": [
+        "narrow",
+        "broken"
+      ],
+      "card": "zone-ground"
+    },
+    {
+      "note": "A bare crust basin lies in the ridge's lee, beyond the run and without plant cover.",
+      "zone": "the-dry-basin",
+      "ground": [
+        "open",
+        "broken"
+      ],
+      "card": "zone-ground"
+    }
+  ]
+}

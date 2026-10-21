@@ -1,0 +1,576 @@
+pack "world"
+
+item "Stand Bilberry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Stand Bilberry" {
+    group "fruit"
+    from how="forage" id="Peeled Row"
+    season "summer"
+}
+
+find "Stand Bilberry" {
+    location "Peeled Row"
+    hours 6 20
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+item "Knoll Cowberry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Knoll Cowberry" {
+    group "fruit"
+    from how="forage" id="Kilnside"
+    season "autumn"
+    season "winter"
+}
+
+item "Knoll Mezereon" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Knoll Mezereon" {
+    group "fruit"
+    from how="forage" id="Kilnside"
+}
+
+find "Knoll Cowberry" {
+    location "Kilnside"
+    hours 0 23
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Knoll Mezereon" cooked-as="Mezereon Preserve" difficulty=580 chance=350 harm="violent-sickness" trained="Knoll Cowberry is a low shrub with small thick dark leaves, brown-dotted beneath, and its red berries hang in a cluster at the tip; Knoll Mezereon is an upright bare stem with its red berries set in a ring close against the wood and its soft leaves only at the top."
+}
+
+item "Carr Cherry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Carr Cherry" {
+    group "fruit"
+    from how="forage" id="The Held Water"
+    season "summer"
+}
+
+find "Carr Cherry" {
+    location "The Held Water"
+    hours 6 18
+    rule "loosens-tongue"
+}
+
+item "Bast Meal" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Bast Meal" {
+    group "grain"
+    from how="forage" id="The Held Water"
+}
+
+item "Carr Bast" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Carr Bast" {
+    group "grain"
+    from how="forage" id="The Held Water"
+}
+
+find "Bast Meal" {
+    location "The Held Water"
+    hours 0 23
+    rule "fills-more" amount=3
+    look-alike "Carr Bast" cooked-as="Carr Bast Porridge" difficulty=560 chance=350 harm="food-poisoned" trained="Bast Meal is ground from the inner bark of the birch, which is white and dry and smells faintly of wintergreen when it is scraped; Carr Bast is the inner bark of the alder buckthorn, yellow, going orange in the air, and it smells of nothing."
+}
+
+item "Spout Sap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Spout Sap" {
+    group "sweet"
+    from how="forage" id="Peeled Row"
+    season "spring"
+}
+
+find "Spout Sap" {
+    location "Peeled Row"
+    hours 4 12
+    rule "wakes" amount=180 condition="alert"
+}
+
+item "Pond Pollen" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Pond Pollen" {
+    group "spice"
+    from how="forage" id="Flood Meadow"
+    season "summer"
+}
+
+find "Pond Pollen" {
+    location "Flood Meadow"
+    hours 6 18
+    after "heat"
+    rule "settles-stomach"
+}
+
+item "Frost Rowan" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Frost Rowan" {
+    group "fruit"
+    from how="forage" id="Seven Pits"
+    raw-risk "food-poisoned" chance=350
+    prepare "boil"
+    season "autumn"
+    season "winter"
+}
+
+item "Knoll Red Elder" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Knoll Red Elder" {
+    group "fruit"
+    from how="forage" id="Seven Pits"
+}
+
+find "Frost Rowan" {
+    location "Seven Pits"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Knoll Red Elder" cooked-as="Red Elder Jelly" difficulty=600 chance=350 harm="food-poisoned" trained="Frost Rowan hangs its berries in a flat-topped bunch, each with a small dark star at the tip; Knoll Red Elder carries its in a tall egg-shaped bunch, each berry smooth, on a stem that is pithy white when it is snapped."
+}
+
+item "Birch Bolete" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Birch Bolete" {
+    group "mushroom"
+    from how="forage" id="Kilnside"
+    raw-risk "food-poisoned" chance=350
+    season "autumn"
+}
+
+item "Rolled Cap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Rolled Cap" {
+    group "mushroom"
+    from how="forage" id="Kilnside"
+}
+
+find "Birch Bolete" {
+    location "Kilnside"
+    hours 0 23
+    after "rain"
+    rule "keeps-walking" amount=240 condition="long-stride"
+    look-alike "Rolled Cap" cooked-as="Rolled Cap Fry" difficulty=600 chance=350 harm="poisoning" trained="Birch Bolete has pores under its brown cap, a stem flecked with black scales, and flesh that stays white when it is cut; Rolled Cap has gills under a brown cap with its rim rolled under, a stem without scales, and flesh that bruises brown."
+}
+
+item "Sugared Bilberries" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Sugared Bilberries" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Sugared Bilberries" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "sugared-bilberries" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sugared Bilberries" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Stand Bilberry" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Cowberry Preserve" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Cowberry Preserve" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Cowberry Preserve" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "cowberry-preserve" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cowberry Preserve" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Knoll Cowberry" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Carr Cherry Cordial" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Carr Cherry Cordial" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Carr Cherry Cordial" {
+    rule "loosens-tongue"
+}
+
+recipe "carr-cherry-cordial" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Carr Cherry Cordial" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Carr Cherry" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Bast Meal Porridge" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Bast Meal Porridge" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Bast Meal Porridge" {
+    rule "fills-more" amount=3
+}
+
+recipe "bast-meal-porridge" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bast Meal Porridge" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Bast Meal" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Cold Sap Cup" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Cold Sap Cup" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Cold Sap Cup" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "cold-sap-cup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cold Sap Cup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Spout Sap" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Pollen Cakes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pollen Cakes" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Pollen Cakes" {
+    rule "settles-stomach"
+}
+
+recipe "pollen-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pollen Cakes" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pond Pollen" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Frost Rowan Jelly" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Frost Rowan Jelly" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Frost Rowan Jelly" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "frost-rowan-jelly" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Frost Rowan Jelly" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Frost Rowan" 1
+    ingredient "Sugar" 1
+    step "boil"
+    servings 2
+}
+
+item "Bolete Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Bolete Fry" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Bolete Fry" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "bolete-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bolete Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Birch Bolete" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+creature-taste "Dam Beaver" {
+    loves "Lily Root Bait" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A beaver stops for a lily root held out to it, though a slap has just sounded; the root is what it came to the water for. Pepper in its nose sends it under the bank."
+}
+creature-taste "Girdle Vole" {
+    loves "Bast Meal" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A vole in a run under the snow turns aside for a pinch of bast meal, since the inner bark of the birch is what it came up for. Vinegar on the air turns the whole rank back into its runs."
+}
+creature-taste "Cow Elk" {
+    loves "Lily Root Bait" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A cow in the shallows takes lily root from the hand and forgets the calf and the herd until it is eaten. The sour of vinegar sends the herd up the bank."
+}
+creature-taste "Pond Mink" {
+    loves "Burn Minnow" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A mink leaves a fight for a minnow tossed on the bank, as it leaves a burner's trap for what is in it. Pepper on the air keeps it under the bank."
+}
+creature-taste "Kiln Wolf" {
+    loves "Field Hare" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "The wolf at the head of the line stops over a hare thrown in front of it, and the line stops behind it. Pepper in the nose turns it from the hand that threw."
+}
+creature-taste "Tar Fox" {
+    loves "Stand Bilberry" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A fox that has been barking at a party leaves it for bilberries scattered out of reach, and does not come back. A sniff of vinegar and it goes back to the warm kilns."
+}
+creature-taste "Birch Goshawk" {
+    loves "Field Hare" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A goshawk takes a hare held out between the trunks, even with a torch in the same hand. A whiff of vinegar and it turns away from the light."
+}
+creature-taste "Wood Grouse" {
+    loves "Stand Bilberry" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A cock holding his ground stops to eat bilberries held out to him, with a hen watching. The sour smell of vinegar drives him back to his moss."
+}
+gift-rule "Knoll Cowberry" {
+    welcome "loyalty" 0
+}
+
+gift-rule "Rolled Cap" {
+    slight "ambition" 0
+}
+
+item "Mezereon Preserve" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Mezereon Preserve" {
+    savour "sweet"
+}
+
+recipe "mezereon-preserve" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Mezereon Preserve" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Knoll Mezereon" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Red Elder Jelly" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Red Elder Jelly" {
+    savour "sweet"
+}
+
+recipe "red-elder-jelly" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Red Elder Jelly" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Knoll Red Elder" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Carr Bast Porridge" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Carr Bast Porridge" {
+    savour "grain"
+}
+
+recipe "carr-bast-porridge" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Carr Bast Porridge" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Carr Bast" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Rolled Cap Fry" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Rolled Cap Fry" {
+    savour "greens"
+}
+
+recipe "rolled-cap-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rolled Cap Fry" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Rolled Cap" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}

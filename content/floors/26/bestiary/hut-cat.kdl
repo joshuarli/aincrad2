@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Hut Cat. The dairy cat of the summer huts, left behind with the shutters each autumn for so many autumns that it has gone wild: grey-brown and lean, with the short hooked claws of a cat that was never made to be quiet for long. It lives in the rafters of the empty huts and claws once in the dark.
+
+world {
+    monster "Hut Cat" {
+        level 29
+        col-min 38200
+        col-max 39900
+        drop "Rafter Fur" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "hut-cat-green-eyes-in-the-rafters"
+    cue "hut-cat-shape-leaving-the-beam"
+    cue "hut-cat-tail-flicking-against-the-rafter"
+
+    // From the beam over the door it comes down on the first shoulder in the hut, claws once and is on the floor and past before the lamp is lifted.
+    ability "hut-cat-beam-leap" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=32
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=6 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=56
+            }
+        }
+        telegraph at=0 cue="hut-cat-green-eyes-in-the-rafters" specificity=1
+        telegraph at=10 cue="hut-cat-shape-leaving-the-beam" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A quick pair of claws out of the dark beside the shutter, at the hand that holds the lamp.
+    ability "hut-cat-shutter-claw" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=6 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=30
+            }
+        }
+        telegraph at=0 cue="hut-cat-tail-flicking-against-the-rafter" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "hut-cat-claws" slot="jaws" natural=#true {
+        weapon family="hut-cat-claws" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-44
+        grants "hut-cat-beam-leap"
+        grants "hut-cat-shutter-claw"
+    }
+
+    equipment "hut-cat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // A shut hut is its ground. It comes down from the beam in one leap that knocks a fighter off balance, then breaks off to a dodging stance at once, so strike it in the quiet after the leap and not at the cat while it is still dodging.
+    species "hut-cat" body="quadruped" doctrine="harry" bulk=350 tags="beast quadruped skirmisher" mirrors-monster="Hut Cat" {
+        attribute "might" 10
+        attribute "agility" 17
+        attribute "endurance" 9
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hut-cat-claws"
+        natural "hut-cat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hut-cat-green-eyes-in-the-rafters" "two green points of light in the rafters"
+    term "cue" "hut-cat-shape-leaving-the-beam" "a shape leaving the beam in the dark"
+    term "cue" "hut-cat-tail-flicking-against-the-rafter" "a tail flicking against the rafter in the dark"
+    term "ability" "hut-cat-beam-leap" "beam leap"
+    term "ability" "hut-cat-shutter-claw" "shutter claw"
+    term "equipment" "hut-cat-claws" "claws"
+    term "species" "hut-cat" "hut cat" plural="hut cats"
+}

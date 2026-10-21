@@ -1,0 +1,69 @@
+pack "world"
+
+item "Guano Cap" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 3700
+}
+
+ingredient "Guano Cap" {
+    group "mushroom"
+    from how="forage" id="The Nest Hall"
+    raw-risk "food-poisoned"
+}
+
+find "Guano Cap" {
+    location "The Nest Hall"
+    hours 7 17
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Slope Cap" outcome="poisonous" difficulty=650 chance=300 harm="poisoning" trained="The Slope Cap stands beside the Guano Cap but remains uneaten by crickets; its poison survives cooking."
+}
+
+item "Slope Cap" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+ingredient "Slope Cap" {
+    from how="forage" id="The Nest Hall"
+}
+
+item "Hall Cricket Meat" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 2000
+}
+
+ingredient "Hall Cricket Meat" {
+    group "bait"
+    from how="forage" id="The Nest Hall"
+    raw-risk "food-poisoned"
+}
+
+find "Hall Cricket Meat" {
+    location "The Nest Hall"
+    hours 18 23
+    rule "wakes" amount=180 condition="alert"
+}
+
+item "Tile Salt" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 500
+}
+
+ingredient "Tile Salt" {
+    group "spice"
+    from how="forage" id="Lampmouth"
+}
+
+find "Tile Salt" {
+    location "Lampmouth"
+    hours 12 18
+    rule "keeps-walking" amount=240 condition="long-stride"
+}

@@ -1,0 +1,3470 @@
+{
+  "part": "floor-16-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "granary-rat",
+      "name": "Granary Rat",
+      "plural": "Granary Rats",
+      "floor": 16,
+      "zones": [
+        "bushells-reach",
+        "garbetts-pits",
+        "the-ground-floor",
+        "the-bin-lofts"
+      ],
+      "level": 17,
+      "role": "swarm",
+      "body": "quadruped",
+      "bulk": 140,
+      "attributes": {
+        "might": 6,
+        "agility": 14,
+        "endurance": 6,
+        "perception": 12,
+        "will": 8,
+        "experience": 17
+      },
+      "natural_weapons": [
+        {
+          "id": "granary-rat-teeth",
+          "name": "gnawing teeth",
+          "type": "bite",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 300
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "granary-rat-lace-gnaw",
+        "granary-rat-cornered-lunge"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 450,
+        "retreat_below": 350,
+        "focus": "weakest",
+        "notes": "Bites and falls back, so the pack is never all in reach at once; the last rat of a pack, with nowhere left to fall back to, stops giving ground and goes for the throat."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "grey-rat-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "rat-incisor",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 23300,
+      "col_max": 24100,
+      "world": {
+        "hp": 816,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The granary's own rat, fat on spilt wheat and grey as the dust of the bins, with teeth long enough to go through lacing and strap. A pack of four comes out of the stack at once, and the next four are already behind them.",
+      "tell": "Fire turns them and so does garlic, which Kemble hangs on every granary door. Strike the rat that comes in and the rest fall back and come again from the other side, so hold a wall at your back and let them come.",
+      "verbs": [
+        "gnawed",
+        "tore at",
+        "bit through"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "granary-rat-lace-gnaw",
+      "name": "lace gnaw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1350,
+      "accuracy": 2,
+      "startup": 9,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 7,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "granary-rat-teeth-bared",
+          "looks_like": "the long front teeth bared as the head ducks",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gnawed",
+        "tore at",
+        "bit through"
+      ],
+      "description": "The teeth go for lacing and strap before flesh, and a gnawed buckle gives way a moment before the skin under it does."
+    },
+    {
+      "card": "move",
+      "id": "granary-rat-cornered-lunge",
+      "name": "cornered lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "granary-rat-haunches-gathering",
+          "looks_like": "the haunches gathering under the body",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "granary-rat-eyes-on-the-throat",
+          "looks_like": "both eyes fixed on a fighter's throat",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "leapt at",
+        "went for the throat of",
+        "savaged"
+      ],
+      "description": "A rat with the bin wall at its back stops giving ground and goes up at the throat with all four feet."
+    },
+    {
+      "card": "monster",
+      "id": "locust",
+      "name": "Locust",
+      "plural": "Locusts",
+      "floor": 16,
+      "zones": [
+        "taskers-mills",
+        "the-bin-lofts"
+      ],
+      "level": 17,
+      "role": "swarm",
+      "body": "swarm",
+      "bulk": 500,
+      "attributes": {
+        "might": 8,
+        "agility": 15,
+        "endurance": 12,
+        "perception": 8,
+        "will": 6,
+        "experience": 17
+      },
+      "natural_weapons": [
+        {
+          "id": "locust-mandibles",
+          "name": "mandibles",
+          "type": "mandible-grind",
+          "power": 3,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "locust-settling-cloud",
+        "locust-strip-down"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hangs in the stems of the wheat and takes whoever comes in reach of it, and never leaves the wheat to chase; in the cold it does not lift at all."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "front",
+          "drop": null,
+          "disables": []
+        },
+        {
+          "part": "rear",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "locust-husk",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 23200,
+      "col_max": 24000,
+      "world": {
+        "hp": 816,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A field grasshopper fed enough to be a cloud, and the cloud is one body. It sits on the stems in the hot hours like a second crop, and where one fighter stands it lifts and settles on him.",
+      "tell": "Whoever it lands on fights half blind until a companion shakes him clear, so keep a second fighter beside anyone at the front. Strike the front of the cloud, the part that leads the way, and with it broken the swarm is blind.",
+      "verbs": [
+        "settled on",
+        "stripped",
+        "swarmed over"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "locust-settling-cloud",
+      "name": "settling cloud",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2400,
+      "accuracy": 4,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "locust-wheat-ears-bowing",
+          "looks_like": "the ears of wheat bowing under a weight that is not wind",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "locust-cloud-lifting",
+          "looks_like": "a brown cloud lifting off the stems",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "locust-cloud-over-one-head",
+          "looks_like": "the whole cloud hanging over one fighter's head",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "settled on",
+        "smothered",
+        "swarmed over"
+      ],
+      "description": "The cloud rises off the wheat, hangs over one fighter and settles on him, in his eyes, his collar and the gaps of his gear, so that he fights through a bright blur until someone shakes him clear."
+    },
+    {
+      "card": "move",
+      "id": "locust-strip-down",
+      "name": "strip down",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 9,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "locust-cloud-thickening",
+          "looks_like": "the cloud thickening over one place",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stripped",
+        "chewed through",
+        "gnawed at"
+      ],
+      "description": "Having landed, it eats what it landed on: lacing, strap, hemp rope and the thatch of a hat, until a stripped fighter's armor hangs loose on him."
+    },
+    {
+      "card": "monster",
+      "id": "barn-owl",
+      "name": "Barn Owl",
+      "plural": "Barn Owls",
+      "floor": 16,
+      "zones": [
+        "taskers-mills",
+        "bushells-reach",
+        "garbetts-pits",
+        "the-bin-lofts"
+      ],
+      "level": 18,
+      "role": "ambusher",
+      "body": "bird",
+      "bulk": 150,
+      "attributes": {
+        "might": 8,
+        "agility": 17,
+        "endurance": 8,
+        "perception": 19,
+        "will": 10,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "barn-owl-talons",
+          "name": "talons",
+          "type": "raptor-talon",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 160
+        },
+        {
+          "id": "barn-owl-beak",
+          "name": "hooked beak",
+          "type": "pecking-beak",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "barn-owl-rafter-drop",
+        "barn-owl-talon-clamp"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Opens with one silent drop on the fighter nearest the dark and then trades plain blows with him; a fighter who stands between it and the roof keeps it on the floor."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        },
+        {
+          "part": "right-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "owl-pinion",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "owl-talon",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 24200,
+      "col_max": 25400,
+      "world": {
+        "hp": 864,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The night bird of the mills and granaries, for which the plain keeps its gable-holes open. It sits in the dark of the rafters with its pale face turned to the floor and drops onto whoever stands nearest the dark.",
+      "tell": "The first blow has no warning but the pale face turning, so stand where the light is and keep out from under the rafters. After it has come down it is a heavy bird that wants its rafter back: put a fighter between it and the roof, and break a wing.",
+      "verbs": [
+        "dropped on",
+        "struck",
+        "clamped"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "barn-owl-rafter-drop",
+      "name": "rafter drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 6,
+      "startup": 14,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 380,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 11,
+          "cue": "barn-owl-pale-face-turning",
+          "looks_like": "a pale face turning in the dark of the rafter",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "struck from above",
+        "came down on"
+      ],
+      "description": "It lets go of the rafter without a sound and comes down on one fighter with its feet forward, the whole of its weight behind the talons."
+    },
+    {
+      "card": "move",
+      "id": "barn-owl-talon-clamp",
+      "name": "talon clamp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1450,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 120
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "barn-owl-wings-half-open",
+          "looks_like": "the wings half open as it settles its weight",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "barn-owl-feet-forward",
+          "looks_like": "both feet swinging forward under the breast",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clamped",
+        "gripped",
+        "beat at"
+      ],
+      "description": "Once down it grips and beats: a clamp of the talons on a shoulder or an arm and a flurry of the wings that throws the fighter off his balance."
+    },
+    {
+      "card": "monster",
+      "id": "corn-buzzard",
+      "name": "Corn Buzzard",
+      "plural": "Corn Buzzards",
+      "floor": 16,
+      "zones": [
+        "taskers-mills",
+        "pargeters-floor"
+      ],
+      "level": 17,
+      "role": "bruiser",
+      "body": "bird",
+      "bulk": 240,
+      "attributes": {
+        "might": 12,
+        "agility": 8,
+        "endurance": 13,
+        "perception": 11,
+        "will": 9,
+        "experience": 17
+      },
+      "natural_weapons": [
+        {
+          "id": "corn-buzzard-beak",
+          "name": "hooked beak",
+          "type": "pecking-beak",
+          "power": 6,
+          "channel": "slash",
+          "accuracy": -2,
+          "penetration": 180
+        },
+        {
+          "id": "corn-buzzard-talons",
+          "name": "talons",
+          "type": "raptor-talon",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "corn-buzzard-furrow-tear",
+        "corn-buzzard-furrow-stride"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "weakest",
+        "notes": "Walks straight at the party along the furrow and holds its ground rather than taking wing; with the head broken it has nothing left to tear with."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "buzzard-quill",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "buzzard-beak",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 23400,
+      "col_max": 24500,
+      "world": {
+        "hp": 816,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A broad brown buzzard that has followed the plough so long it has lost the stoop. It comes down the furrow on foot with its wings half open, slow and heavy, and the hooked beak that tears worms out of the clay tears whatever else it reaches.",
+      "tell": "Do not watch the sky: it is on the ground, and it is slow. The head draws back and the beak gapes before every tear, so be out of the line of the neck then, and break the head, the one part of it worth breaking.",
+      "verbs": [
+        "tore",
+        "raked",
+        "buffeted"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "corn-buzzard-furrow-tear",
+      "name": "furrow tear",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 15,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "corn-buzzard-wings-half-open",
+          "looks_like": "the wings held half open as the bird stops",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "corn-buzzard-head-drawing-back",
+          "looks_like": "the head drawing back along the line of the neck",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "corn-buzzard-beak-gaping",
+          "looks_like": "the hooked beak gaping wide",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tore",
+        "raked open",
+        "ripped at"
+      ],
+      "description": "The head draws back along the line of the neck and drives forward with the beak open, and the hook drags a strip out of whatever it lands on."
+    },
+    {
+      "card": "move",
+      "id": "corn-buzzard-furrow-stride",
+      "name": "furrow stride",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1350,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 150
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "corn-buzzard-stride-lengthening",
+          "looks_like": "the stride lengthening as the wings come up",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "buffeted",
+        "struck down",
+        "shouldered"
+      ],
+      "description": "A long heavy stride and a buffet of the half-opened wing, a slow blow that jars the fighter it lands on more than it cuts him."
+    },
+    {
+      "card": "monster",
+      "id": "thresher-ox",
+      "name": "Thresher Ox",
+      "plural": "Thresher Oxen",
+      "floor": 16,
+      "zones": [
+        "pargeters-floor"
+      ],
+      "level": 18,
+      "role": "bruiser",
+      "body": "ox",
+      "bulk": 2300,
+      "attributes": {
+        "might": 18,
+        "agility": 6,
+        "endurance": 17,
+        "perception": 6,
+        "will": 8,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "thresher-ox-hooves",
+          "name": "hooves",
+          "type": "ox-tread",
+          "power": 8,
+          "channel": "blunt",
+          "accuracy": -4,
+          "penetration": 100
+        },
+        {
+          "id": "thresher-ox-horns",
+          "name": "horns",
+          "type": "butting-horn",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "thresher-ox-groove-tread",
+        "thresher-ox-sledge-sweep"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Walks its round at one pace and strikes only what stands in the groove or in the way of the chain; it never chases a fighter off the floor."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "forelegs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "dun-cowhide",
+          "chance": 450,
+          "quantity": 1
+        },
+        {
+          "item": "ox-chain-link",
+          "chance": 210,
+          "quantity": 1
+        }
+      ],
+      "col_min": 24600,
+      "col_max": 25600,
+      "world": {
+        "hp": 864,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A thresher's ox that has gone on walking the round it was yoked to, a groove worn a hand deep in the floor, at one pace, with the chain that hung the sledge dragging behind it. It does not turn aside and it does not hurry, and anything standing in the groove is trodden.",
+      "tell": "Step out of the groove and it passes, for it will not follow a fighter out of its round. The way into the floor is behind it, so go round by the edge, keep clear of the chain, and break a foreleg and it goes lame.",
+      "verbs": [
+        "trod on",
+        "dragged",
+        "swept aside"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "thresher-ox-groove-tread",
+      "name": "groove tread",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": -6,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "thresher-ox-near-forefoot-lifting",
+          "looks_like": "the near forefoot lifting very slowly",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "thresher-ox-head-low-in-the-groove",
+          "looks_like": "the head sinking low over the worn groove",
+          "specificity": 2
+        },
+        {
+          "at": 28,
+          "cue": "thresher-ox-chain-going-slack",
+          "looks_like": "the dragging chain going slack behind it",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "trod on",
+        "trampled",
+        "crushed under"
+      ],
+      "description": "A forefoot lifts, hangs and comes down on whatever stands in the groove, the whole weight of the ox behind a hoof as wide as a plate."
+    },
+    {
+      "card": "move",
+      "id": "thresher-ox-sledge-sweep",
+      "name": "sledge sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 140
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "thresher-ox-chain-links-lifting",
+          "looks_like": "the links of the chain lifting off the floor behind it",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "thresher-ox-chain-swinging-wide",
+          "looks_like": "the chain swinging out wide behind the ox",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept aside",
+        "dragged",
+        "knocked flat"
+      ],
+      "description": "The chain the sledge hung from drags behind the ox, and where it swings out wide it sweeps every fighter standing behind him off his feet."
+    },
+    {
+      "card": "monster",
+      "id": "strayed-cow",
+      "name": "Strayed Cow",
+      "plural": "Strayed Cows",
+      "floor": 16,
+      "zones": [
+        "rudge-mill"
+      ],
+      "level": 17,
+      "role": "guardian",
+      "body": "ox",
+      "bulk": 1700,
+      "attributes": {
+        "might": 14,
+        "agility": 9,
+        "endurance": 14,
+        "perception": 10,
+        "will": 13,
+        "experience": 17
+      },
+      "natural_weapons": [
+        {
+          "id": "strayed-cow-horns",
+          "name": "long horns",
+          "type": "butting-horn",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 130
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "strayed-cow-calf-charge",
+        "strayed-cow-horn-hook"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 350,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Stands over the calf and fights only what comes within reach of it; once she charges she does not stop for a wound and she never leaves it."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "horns",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "dun-cowhide",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "cow-horn",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 23400,
+      "col_max": 24400,
+      "world": {
+        "hp": 816,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A household's milk cow gone rangy on the stubble, her horns grown long and her halter-rope rotted to a collar of knots, with a calf at heel. She stands with the calf against her flank and does nothing to anyone who leaves it alone.",
+      "tell": "Leave the calf alone and she leaves you alone; strike it and she goes berserk at whoever is nearest. A veteran of the herds below who braces for a stampede meets a mother instead, and a mother does not bolt: break her horns and the hook goes with them.",
+      "verbs": [
+        "gored",
+        "hooked",
+        "trampled"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "strayed-cow-calf-charge",
+      "name": "calf charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2700,
+      "accuracy": -4,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "berserk",
+          "ticks": 120,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "strayed-cow-head-dropping",
+          "looks_like": "the head dropping with the calf behind her",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "strayed-cow-forefeet-planting",
+          "looks_like": "the forefeet planting in the stubble",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "strayed-cow-eyes-rolling-white",
+          "looks_like": "the eyes rolling white",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "charged",
+        "gored",
+        "trampled"
+      ],
+      "description": "She drops her head with the calf behind her and comes at whoever stands nearest it, and once she is moving nothing is going to turn her."
+    },
+    {
+      "card": "move",
+      "id": "strayed-cow-horn-hook",
+      "name": "horn hook",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "strayed-cow-head-turning",
+          "looks_like": "the long horns turning toward a fighter",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hooked",
+        "gored",
+        "swept at"
+      ],
+      "description": "A sideways sweep of the long horns that hooks at a body or a shield arm and drags it round."
+    },
+    {
+      "card": "monster",
+      "id": "stubble-goat",
+      "name": "Stubble Goat",
+      "plural": "Stubble Goats",
+      "floor": 16,
+      "zones": [
+        "pargeters-floor",
+        "the-ground-floor"
+      ],
+      "level": 17,
+      "role": "skirmisher",
+      "body": "ox",
+      "bulk": 650,
+      "attributes": {
+        "might": 11,
+        "agility": 14,
+        "endurance": 11,
+        "perception": 12,
+        "will": 9,
+        "experience": 17
+      },
+      "natural_weapons": [
+        {
+          "id": "stubble-goat-horns",
+          "name": "horns",
+          "type": "butting-horn",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "stubble-goat-horn-lock",
+        "stubble-goat-rick-butt"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 500,
+        "retreat_below": 350,
+        "focus": "nearest",
+        "notes": "Fights from the slope of a stack with the height of it behind the lock, and bolts when its mate falls; one alone has nowhere to go and stands its ground."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "horns",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "goat-hair",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "goat-horn",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 23200,
+      "col_max": 24100,
+      "world": {
+        "hp": 816,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A goat kept to crop the feet of the stacks, which has climbed them to the thatch cap where nothing else follows and lives there on straw. It comes down the slope of the rick to the first fighter who stands at its foot.",
+      "tell": "It locks horns with the lead fighter and walks him backward, so the man in front should plant his feet before the horns come level. A goat with a mate bolts when the mate falls; break the horns and there is no lock.",
+      "verbs": [
+        "butted",
+        "locked horns with",
+        "drove back"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "stubble-goat-horn-lock",
+      "name": "horn lock",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 4,
+      "startup": 20,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 13,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stubble-goat-forefeet-stamping",
+          "looks_like": "the forefeet stamping on the slope of the rick",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "stubble-goat-horns-dropping-level",
+          "looks_like": "the horns dropping level with a fighter's chest",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "stubble-goat-eyes-on-the-front-man",
+          "looks_like": "both eyes fixed on the lead fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "locked horns with",
+        "drove back",
+        "walked down"
+      ],
+      "description": "The goat drops its head level, the horns lock about the lead fighter's guard or weapon arm, and it walks him back down the slope with his feet dragging."
+    },
+    {
+      "card": "move",
+      "id": "stubble-goat-rick-butt",
+      "name": "rick butt",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1350,
+      "accuracy": 2,
+      "startup": 11,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 110
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stubble-goat-head-tossing",
+          "looks_like": "the head tossing as it gathers itself on the slope",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "butted",
+        "rammed",
+        "drove into"
+      ],
+      "description": "A short butt from the slope above, aimed at the belly or the knee, with the height of the stack behind it."
+    },
+    {
+      "card": "monster",
+      "id": "cutworm",
+      "name": "Cutworm",
+      "plural": "Cutworms",
+      "floor": 16,
+      "zones": [
+        "rudge-mill",
+        "garbetts-pits"
+      ],
+      "level": 17,
+      "role": "ambusher",
+      "body": "burrower",
+      "bulk": 320,
+      "attributes": {
+        "might": 14,
+        "agility": 6,
+        "endurance": 15,
+        "perception": 5,
+        "will": 8,
+        "experience": 17
+      },
+      "natural_weapons": [
+        {
+          "id": "cutworm-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "cutworm-ankle-take",
+        "cutworm-drag-under"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies just under the ploughed clay and takes the first ankle to cross it; it cannot follow onto a baulk, a road or a threshing floor, and with the snout broken it cannot hold."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "snout",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "pale-worm-skin",
+          "chance": 550,
+          "quantity": 1
+        }
+      ],
+      "col_min": 23300,
+      "col_max": 24200,
+      "world": {
+        "hp": 816,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale worm as thick as a wrist and as long as an oar that lives in the ploughland and eats the roots of the winter wheat. It crosses only soft earth, and the roads, baulks and threshing floors of the plain are safe from it because they are hard.",
+      "tell": "It takes an ankle out of the clay and holds it, and a fighter held on soft ground stays held until the rest cut him free or drag him onto the road. A party that fights on hard ground has not met it.",
+      "verbs": [
+        "seized",
+        "dragged down",
+        "crushed"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "cutworm-ankle-take",
+      "name": "ankle take",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cutworm-clay-swelling",
+          "looks_like": "the clay swelling at one fighter's feet",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "cutworm-soil-cracking-round-a-boot",
+          "looks_like": "the soil cracking in a ring round a boot",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "cutworm-pale-back-breaking-the-crust",
+          "looks_like": "a pale back breaking the crust",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "seized",
+        "took by the ankle",
+        "held fast"
+      ],
+      "description": "The clay swells and cracks round one fighter's boot and the pale head comes up under it, closes on the ankle and holds."
+    },
+    {
+      "card": "move",
+      "id": "cutworm-drag-under",
+      "name": "drag under",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 9,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "winded",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cutworm-body-tightening-in-the-clay",
+          "looks_like": "the body tightening in the clay",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dragged down",
+        "hauled under",
+        "crushed"
+      ],
+      "description": "Having held, it pulls: a long heave that drags the fighter down into the soft earth to the knee and empties his lungs."
+    },
+    {
+      "card": "monster",
+      "id": "thresher-hob",
+      "name": "Thresher Hob",
+      "plural": "Thresher Hobs",
+      "floor": 16,
+      "zones": [
+        "pargeters-floor",
+        "the-bin-lofts"
+      ],
+      "level": 18,
+      "role": "bruiser",
+      "body": "humanoid",
+      "bulk": 450,
+      "attributes": {
+        "might": 15,
+        "agility": 10,
+        "endurance": 13,
+        "perception": 10,
+        "will": 14,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "thresher-hob-flail",
+          "name": "flail",
+          "type": "thresher-flail",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "thresher-hob-guard-breaker",
+        "thresher-hob-ring-round"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 550,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Keeps its floor and does not follow a fighter off it; the flail goes over a raised guard, and with the striking hand broken it cannot swing."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-hand",
+          "drop": "hob-s-pearwood-swingle",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "hob-sackcloth",
+          "chance": 450,
+          "quantity": 1
+        },
+        {
+          "item": "hob-flail-chain",
+          "chance": 210,
+          "quantity": 1
+        }
+      ],
+      "col_min": 24500,
+      "col_max": 25500,
+      "world": {
+        "hp": 864,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small grey figure no taller than a child that keeps one floor of the ring at Pargeter's, and has kept it since the households left, working a flail whose swingle goes over a raised guard. It takes the bowl set at its door and gives nobody orders.",
+      "tell": "A shield is worse than none against it: the swingle comes over the guard and pins the arm it lands on, so fight it with the guard down and watch the head lift. It is strongest on its own floor and slight anywhere else, and a broken hand cannot swing.",
+      "verbs": [
+        "thrashed",
+        "flailed",
+        "pinned down"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "thresher-hob-guard-breaker",
+      "name": "guard breaker",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2700,
+      "accuracy": -4,
+      "startup": 26,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 15,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "weapon-lifted-over-guard",
+          "looks_like": "the weapon lifting high and out to clear a raised guard",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "guard-rim-measured",
+          "looks_like": "the eyes dropping to the rim of the guard",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "chain-arching-over",
+          "looks_like": "the iron head arching high on its chain",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "came down behind",
+        "pinned down",
+        "thrashed"
+      ],
+      "description": "The head of the flail lifts high, goes out over a raised guard on its chain and comes down behind it on the arm that holds the guard up."
+    },
+    {
+      "card": "move",
+      "id": "thresher-hob-ring-round",
+      "name": "ring round",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": -2,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 140
+        },
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "arm-flung-wide",
+          "looks_like": "the striking arm flung wide of the body",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "threshing-round-whirl",
+          "looks_like": "the iron head whirling level at the height of a chest",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "whirled into",
+        "thrashed",
+        "swept"
+      ],
+      "description": "The hob turns on the middle of its floor with the head level on its chain, and the dust and chaff of the beaten clay rise round the swing."
+    },
+    {
+      "card": "monster",
+      "id": "miller-hob",
+      "name": "Miller Hob",
+      "plural": "Miller Hobs",
+      "floor": 16,
+      "zones": [
+        "bushells-reach",
+        "rudge-mill"
+      ],
+      "level": 18,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 450,
+      "attributes": {
+        "might": 11,
+        "agility": 14,
+        "endurance": 11,
+        "perception": 17,
+        "will": 14,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "miller-hob-bill",
+          "name": "mill bill",
+          "type": "miller-pick",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 300
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "miller-hob-flour-shake",
+        "miller-hob-bill-dress"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "weakest",
+        "notes": "Throws the flour first and fights from the haze afterwards, close to the bin it keeps; it does not leave its mill, and with the bill hand broken it cannot dress."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-hand",
+          "drop": "hob-s-mill-bill",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "hob-sackcloth",
+          "chance": 450,
+          "quantity": 1
+        },
+        {
+          "item": "mill-bill-head",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 24300,
+      "col_max": 25300,
+      "world": {
+        "hp": 864,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The hob of a mill, which knows its stones blind and keeps the lid of the flour bin in its hand. It shakes flour into the air until every fighter in the room fights in a haze, and fights from the haze with the bill a stone-dresser sets in a millstone.",
+      "tell": "The haze is the wind of the stones and settles when a stone stops, but the sluice-board that stops it is outside the wall, and whoever goes to shut it leaves the party for a long moment. Strike toward the bill hand: with it broken the hob cannot dress.",
+      "verbs": [
+        "jabbed",
+        "dressed",
+        "drove the bill into"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "miller-hob-flour-shake",
+      "name": "flour shake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 900,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "miller-hob-hand-on-the-bin-lid",
+          "looks_like": "a small hand laid on the lid of the bin",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "miller-hob-flour-lifting-off-the-bin",
+          "looks_like": "flour lifting off the bin in a white sheet",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "floured",
+        "blinded",
+        "smothered"
+      ],
+      "description": "The hob lifts the bin lid and shakes the flour into the air in a white cloud over the whole room, so that every eye and every lung fills with it."
+    },
+    {
+      "card": "move",
+      "id": "miller-hob-bill-dress",
+      "name": "bill dress",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 6,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "miller-hob-bill-lifting-out-of-the-haze",
+          "looks_like": "a bill lifting out of the haze at the height of a head",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "jabbed",
+        "dressed",
+        "drove the bill into"
+      ],
+      "description": "The bill comes out of the haze at whoever has not got the flour out of his eyes, short and hard, the stroke that dresses a stone."
+    },
+    {
+      "card": "monster",
+      "id": "wheat-scarecrow",
+      "name": "Wheat Scarecrow",
+      "plural": "Wheat Scarecrows",
+      "floor": 16,
+      "zones": [
+        "taskers-mills",
+        "rudge-mill"
+      ],
+      "level": 18,
+      "role": "ambusher",
+      "body": "effigy",
+      "bulk": 650,
+      "attributes": {
+        "might": 14,
+        "agility": 8,
+        "endurance": 14,
+        "perception": 7,
+        "will": 12,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "wheat-scarecrow-crosspole",
+          "name": "crosspole",
+          "type": "scarecrow-pole",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 5,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "wheat-scarecrow-post-lunge",
+        "wheat-scarecrow-crosspole-sweep"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands as still as a post until the party passes its strip and then lunges from its stand; a lit post goes up at once."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "post",
+          "drop": null,
+          "disables": []
+        },
+        {
+          "part": "sack-head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "sacking-patch",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "crosspole-oak",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 24200,
+      "col_max": 25400,
+      "world": {
+        "hp": 864,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A scarecrow set at the sowing to stand in a strip, which has learned that what stands among the corner posts is not looked at. It stands as a post until the party is among them, and then it is a man of sacking and straw on a pole, with a crosspole for arms.",
+      "tell": "A strip has a post at each corner and none between, and a post standing in the middle of a strip's side is not wood. It has no blood and it burns, so the reapers fire an extra post from upwind before they cut. Break the post and it cannot lunge.",
+      "verbs": [
+        "lunged at",
+        "swept",
+        "beat down"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "wheat-scarecrow-post-lunge",
+      "name": "post lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 15,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wheat-scarecrow-post-leaning",
+          "looks_like": "a post leaning a little out of true",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "wheat-scarecrow-sleeves-lifting",
+          "looks_like": "the sacking sleeves lifting off the crosspole",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "wheat-scarecrow-sack-head-turning",
+          "looks_like": "the sack head turning to follow a fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "fell on",
+        "lunged at",
+        "struck down"
+      ],
+      "description": "The post leans, pulls out of the clay and comes down with the sacking man still on it, a long fall onto whoever passed it."
+    },
+    {
+      "card": "move",
+      "id": "wheat-scarecrow-crosspole-sweep",
+      "name": "crosspole sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1250,
+      "accuracy": -2,
+      "startup": 20,
+      "active": 3,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 120
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wheat-scarecrow-arms-spreading",
+          "looks_like": "the sacking arms spreading along the crosspole",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "beat down",
+        "flailed at"
+      ],
+      "description": "The crosspole that serves it for arms swings out level and sweeps the whole width of the strip."
+    },
+    {
+      "card": "monster",
+      "id": "rafter-bat",
+      "name": "Rafter Bat",
+      "plural": "Rafter Bats",
+      "floor": 16,
+      "zones": [
+        "the-bin-lofts"
+      ],
+      "level": 18,
+      "role": "skirmisher",
+      "body": "bat",
+      "bulk": 60,
+      "attributes": {
+        "might": 6,
+        "agility": 17,
+        "endurance": 6,
+        "perception": 16,
+        "will": 8,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "rafter-bat-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "rafter-bat-roof-drop",
+        "rafter-bat-moth-snap"
+      ],
+      "behavior": {
+        "doctrine": "carrion",
+        "boldness": 450,
+        "retreat_below": 350,
+        "focus": "weakest",
+        "notes": "Hangs from the rafters over the stair and drops on the weakest fighter, and goes back to the roof when the party turns on it, to drop again."
+      },
+      "group_min": 2,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        },
+        {
+          "part": "right-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "bat-membrane",
+          "chance": 550,
+          "quantity": 1
+        }
+      ],
+      "col_min": 24300,
+      "col_max": 25300,
+      "world": {
+        "hp": 864,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A cave bat of the floor above, living badly in a granary on the moths of the old meal. It hangs from the rafters over the stair in the Drip Lofts and drops to bite, then goes back to the roof beyond the reach of a sword.",
+      "tell": "Where an owl strikes once, it strikes and returns and strikes again, so hit it as it drops and not while it hangs. Break a wing and it cannot regain the roof, and the dark above the stair is clear of it until the others come.",
+      "verbs": [
+        "dropped on",
+        "bit",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "rafter-bat-roof-drop",
+      "name": "roof drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 6,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rafter-bat-wings-unfolding-overhead",
+          "looks_like": "wings unfolding in the dark overhead",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "rafter-bat-head-down-over-one-fighter",
+          "looks_like": "a small head turning down over one fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "bit",
+        "fell on"
+      ],
+      "description": "The bat lets go of the rafter and drops on one fighter with its jaws open, bites once and is gone back up the dark before a sword can be raised."
+    },
+    {
+      "card": "move",
+      "id": "rafter-bat-moth-snap",
+      "name": "moth snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1350,
+      "accuracy": 6,
+      "startup": 9,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 7,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 100,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rafter-bat-wings-flickering",
+          "looks_like": "the wings flickering as the bat drops a hand's breadth",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "darted at",
+        "nipped"
+      ],
+      "description": "A snap taken the way it takes a moth, a dart at the nearest face and a turn away on the same stroke of the wings."
+    },
+    {
+      "card": "monster",
+      "id": "crust-beetle",
+      "name": "Crust Beetle",
+      "plural": "Crust Beetles",
+      "floor": 16,
+      "zones": [
+        "the-bin-lofts"
+      ],
+      "level": 18,
+      "role": "bruiser",
+      "body": "insect",
+      "bulk": 280,
+      "attributes": {
+        "might": 12,
+        "agility": 6,
+        "endurance": 18,
+        "perception": 7,
+        "will": 8,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "crust-beetle-mandibles",
+          "name": "mandibles",
+          "type": "mandible-grind",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": -2,
+          "penetration": 140
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 11,
+        "pierce": 10,
+        "blunt": 2,
+        "fire": 3
+      },
+      "moves": [
+        "crust-beetle-lime-clamp",
+        "crust-beetle-shell-ram"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits in its pan and waits for something to come within reach; blades skate off its crust, and a blunt blow cracks it."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "lime-crust",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 24100,
+      "col_max": 25200,
+      "world": {
+        "hp": 864,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A beetle crusted in lime from the drip, which lives in the white-crusted pans of the top lofts and eats the mould of the old bins. Its back is a plate of crust that blades skate across.",
+      "tell": "Slashes glance off its back and only a blunt blow breaks it, so bring a mace or a maul and leave the edges to the others. It is slow, and its mandibles part before they close.",
+      "verbs": [
+        "clamped",
+        "rammed",
+        "bit through"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "crust-beetle-lime-clamp",
+      "name": "lime clamp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": -2,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "crust-beetle-crust-flexing",
+          "looks_like": "the white crust flexing along the back",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "crust-beetle-mandibles-parting",
+          "looks_like": "the mandibles parting",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clamped",
+        "bit through",
+        "held fast"
+      ],
+      "description": "The mandibles part and close on a leg and hold it in the lime, and the weight of the beetle sits down on the foot."
+    },
+    {
+      "card": "move",
+      "id": "crust-beetle-shell-ram",
+      "name": "shell ram",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "crust-beetle-back-lowering",
+          "looks_like": "the crusted back lowering toward the boards",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rammed",
+        "shouldered",
+        "shoved aside"
+      ],
+      "description": "The beetle lowers its crust and rams with the whole slab of its back, a blow that shoves more than it wounds."
+    },
+    {
+      "card": "move",
+      "id": "the-rat-year-front-flood",
+      "name": "front flood",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 180
+        },
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-rat-year-wall-of-backs-rising",
+          "looks_like": "a wall of grey backs rising along the far side of the hall",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-rat-year-front-lowering",
+          "looks_like": "the whole front lowering to the boards and gathering speed",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "the-rat-year-flood-breaking",
+          "looks_like": "the front breaking across the hall a wall wide",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flooded over",
+        "buried",
+        "swept under"
+      ],
+      "description": "The Front comes across the hall a wall wide, low and quick, and a fighter on the floor is a fighter under rats."
+    },
+    {
+      "card": "move",
+      "id": "the-rat-year-floor-bite",
+      "name": "floor bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-rat-year-teeth-showing",
+          "looks_like": "ten thousand teeth showing at the edge of the swarm",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit at",
+        "gnawed",
+        "stripped the flesh from"
+      ],
+      "description": "The leading edge of the swarm bites at the boots and calves of whoever stands on the floor, a hundred small bites in the space of one blow."
+    },
+    {
+      "card": "move",
+      "id": "the-rat-year-climb-over",
+      "name": "climb over",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1450,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 9,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-rat-year-climbers-gathering",
+          "looks_like": "the Climbers gathering against a fighter's legs",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "the-rat-year-backs-going-up",
+          "looks_like": "a stream of backs going up the fighter's body",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swarmed up",
+        "bit",
+        "clambered over"
+      ],
+      "description": "The Climbers go up the bins, the sack stacks and the fighters, and settle in the gaps of gear and bite where they settle."
+    },
+    {
+      "card": "move",
+      "id": "the-rat-year-strap-gnaw",
+      "name": "strap gnaw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 11,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-rat-year-gnawers-settling",
+          "looks_like": "the Gnawers settling along straps and sacking",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gnawed through",
+        "stripped",
+        "cut through"
+      ],
+      "description": "Where the swarm has settled the Gnawers go for the straps and the sacking, and their teeth, hard and orange with iron, part leather and hemp faster than a knife."
+    },
+    {
+      "card": "move",
+      "id": "the-rat-year-centre-surge",
+      "name": "centre surge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-rat-year-wall-of-backs-rising",
+          "looks_like": "a wall of grey backs rising along the far side of the hall",
+          "specificity": 1
+        },
+        {
+          "at": 22,
+          "cue": "the-rat-year-swarm-folding-on-the-mat",
+          "looks_like": "the swarm folding in on itself over the Mat",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-rat-year-front-flood",
+      "verbs": [
+        "heaved over",
+        "buried",
+        "swallowed"
+      ],
+      "description": "The swarm folds in on the Mat and comes up out of it in one heave, deepest and thickest at the very place the raid believes is its heart."
+    },
+    {
+      "card": "boss",
+      "id": "the-rat-year",
+      "title": "The Rat Year",
+      "floor": 16,
+      "room": "the-ground-floor",
+      "creature": {
+        "id": "the-rat-year",
+        "name": "The Rat Year",
+        "plural": "Rat Years",
+        "floor": 16,
+        "zones": [
+          "the-ground-floor"
+        ],
+        "level": 17,
+        "role": "field-boss",
+        "body": "swarm",
+        "bulk": 3800,
+        "attributes": {
+          "might": 14,
+          "agility": 13,
+          "endurance": 16,
+          "perception": 11,
+          "will": 14,
+          "experience": 17
+        },
+        "natural_weapons": [
+          {
+            "id": "the-rat-year-teeth",
+            "name": "teeth",
+            "type": "bite",
+            "power": 7,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 250
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 2,
+          "pierce": 2,
+          "blunt": 3,
+          "fire": 0
+        },
+        "moves": [
+          "the-rat-year-front-flood",
+          "the-rat-year-floor-bite",
+          "the-rat-year-climb-over",
+          "the-rat-year-strap-gnaw",
+          "the-rat-year-centre-surge"
+        ],
+        "behavior": {
+          "doctrine": "mob",
+          "boldness": 1000,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Lies across the hall on the Mat and cannot be hit singly; the Front, the Climbers and the Gnawers each answer a blow in their own way, and the fire that draws a line it will not cross for a moment is worse than useless as a torch in that dust."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "front",
+            "drop": null,
+            "disables": []
+          },
+          {
+            "part": "rear",
+            "drop": "gnawers-iron-orange-teeth",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 2900,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "Every rat of a rat year, gathered on the ground floor of the Great Granary into one moving floor of backs that lies on the Mat, a drift of spilt grain gone to black cake as high as a man. It sleeps and breeds there, and the owls cannot come at it.",
+        "tell": "It cannot be hit singly, so strike the Front when it floods and the Gnawers when they climb. There is no king at the centre: the centre is only where the swarm is thickest, and the raid that cuts toward it walks into the deepest part. Pour a sack at the far end of the hall to draw the Front off, and light a pot and not a torch.",
+        "verbs": [
+          "flooded over",
+          "gnawed",
+          "buried"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Flood",
+          "moves": [
+            "the-rat-year-front-flood",
+            "the-rat-year-floor-bite"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The Front crosses the hall a wall wide and low and quick, and a fighter on the floor is a fighter under rats; the sills of the bins, the sack stacks and the first steps of the stair are the high ground."
+        },
+        {
+          "below": 450,
+          "pattern": "The Climb",
+          "moves": [
+            "the-rat-year-climb-over",
+            "the-rat-year-strap-gnaw"
+          ],
+          "adds": {
+            "monster": "granary-rat",
+            "count": 1,
+            "per_raiders": 4
+          },
+          "status": null,
+          "behavior": "The Climbers go up the bins, the stacks and the fighters, and the Gnawers settle on the straps and the sacking; a rat comes down out of the bins for every four in the raid."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The King at the Centre",
+        "moves": [
+          "the-rat-year-centre-surge"
+        ]
+      },
+      "reward": "iron-tooth-reaping-hook",
+      "recommended_party": 8,
+      "recommended_level": 18
+    },
+    {
+      "card": "move",
+      "id": "pargeters-scarecrow-crosspole-sweep",
+      "name": "crosspole sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": -2,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 140
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pargeters-scarecrow-clappers-ticking",
+          "looks_like": "the bird-clappers on its sleeves ticking against the crosspole",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "pargeters-scarecrow-crosspole-swinging-out",
+          "looks_like": "the crosspole swinging out level to its full length",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "beat down",
+        "cracked across"
+      ],
+      "description": "The bird-clappers tick at its sleeves and the crosspole sweeps the width of the loft at the height of a man's chest."
+    },
+    {
+      "card": "move",
+      "id": "pargeters-scarecrow-clapper-cuff",
+      "name": "clapper cuff",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 60
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pargeters-scarecrow-clappers-ticking",
+          "looks_like": "the bird-clappers on its sleeves ticking against the crosspole",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "pargeters-scarecrow-sleeve-drawing-back",
+          "looks_like": "one sacking sleeve drawing back",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cuffed",
+        "clapped",
+        "struck"
+      ],
+      "description": "One sleeve comes round with its clapper on the end of a cord, a short cuff that arrives a tick after the sound of it."
+    },
+    {
+      "card": "move",
+      "id": "pargeters-scarecrow-post-ram",
+      "name": "post ram",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": -2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pargeters-scarecrow-post-grinding-in-its-socket",
+          "looks_like": "the post grinding in its socket in the boards",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "pargeters-scarecrow-post-lowering",
+          "looks_like": "the post coming up out of the socket and lowering like a ram",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "pargeters-scarecrow-coat-leaning-in",
+          "looks_like": "the coat leaning in behind the braced post",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rammed",
+        "drove the post through",
+        "ran down"
+      ],
+      "description": "The post comes up out of its socket and is braced under the coat like a ram, and the scarecrow walks it straight down the loft at one fighter."
+    },
+    {
+      "card": "move",
+      "id": "pargeters-scarecrow-walking-sweep",
+      "name": "walking sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": -2,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 120
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pargeters-scarecrow-boots-of-sacking-lifting",
+          "looks_like": "the sacking feet lifting off the boards one after the other",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "caught",
+        "beat down"
+      ],
+      "description": "It does not stop to sweep: the crosspole comes round as the post is set down and taken up again, so that no fighter standing still is out of its reach."
+    },
+    {
+      "card": "move",
+      "id": "pargeters-scarecrow-sack-stamp",
+      "name": "sack stamp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 13,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pargeters-scarecrow-post-lifting-clear",
+          "looks_like": "the foot of the post lifting clear of the boards",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stamped",
+        "jarred",
+        "trod on"
+      ],
+      "description": "The foot of the post comes down on the boards with the whole walking weight behind it, and whoever is on the boards beside it feels the loft jump."
+    },
+    {
+      "card": "move",
+      "id": "pargeters-scarecrow-flaming-fall",
+      "name": "flaming fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "fire",
+      "damage": 3300,
+      "accuracy": -2,
+      "startup": 28,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pargeters-scarecrow-coat-catching",
+          "looks_like": "the sacking coat catching along one sleeve",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "pargeters-scarecrow-fire-running-up-the-post",
+          "looks_like": "the fire running up the post to the sack head",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "fell on",
+        "burned down on",
+        "smashed through"
+      ],
+      "description": "With the coat alight it throws the whole burning figure forward like a felled tree, the post a hand's breadth above the boards."
+    },
+    {
+      "card": "move",
+      "id": "pargeters-scarecrow-fire-sweep",
+      "name": "fire sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "fire",
+      "damage": 1500,
+      "accuracy": -2,
+      "startup": 20,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pargeters-scarecrow-clappers-ticking",
+          "looks_like": "the bird-clappers on its sleeves ticking against the crosspole",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "pargeters-scarecrow-burning-crosspole-rising",
+          "looks_like": "the crosspole rising with its sleeves ablaze",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "scorched",
+        "set alight"
+      ],
+      "description": "The crosspole comes round with both sleeves burning and flings sparks and burning chaff across the loft."
+    },
+    {
+      "card": "move",
+      "id": "pargeters-scarecrow-cinder-shake",
+      "name": "cinder shake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1450,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pargeters-scarecrow-coat-shuddering",
+          "looks_like": "the burning coat shuddering on its frame",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shook cinders over",
+        "choked",
+        "blinded"
+      ],
+      "description": "It shakes the coat, and the old chaff of the loft and the burning dust of the sacks go up round the fighters nearest it in a cloud that blinds as it burns."
+    },
+    {
+      "card": "move",
+      "id": "pargeters-scarecrow-straw-slump",
+      "name": "straw slump",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "fire",
+      "damage": 3200,
+      "accuracy": -2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pargeters-scarecrow-coat-catching",
+          "looks_like": "the sacking coat catching along one sleeve",
+          "specificity": 1
+        },
+        {
+          "at": 22,
+          "cue": "pargeters-scarecrow-head-sagging-then-driving",
+          "looks_like": "the sack head sagging as if burnt through, and then driving forward",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "pargeters-scarecrow-flaming-fall",
+      "verbs": [
+        "drove through",
+        "fell on",
+        "burned down on"
+      ],
+      "description": "The coat sags on its frame as though the straw were burnt through, and the raid that takes it for dying drops its guard in the moment before the post is driven through them."
+    },
+    {
+      "card": "boss",
+      "id": "pargeters-scarecrow",
+      "title": "Pargeter's Scarecrow",
+      "floor": 16,
+      "room": "pargeters-bay",
+      "creature": {
+        "id": "pargeters-scarecrow",
+        "name": "Pargeter's Scarecrow",
+        "plural": "Pargeter's Scarecrows",
+        "floor": 16,
+        "zones": [
+          "pargeters-bay"
+        ],
+        "level": 18,
+        "role": "field-boss",
+        "body": "effigy",
+        "bulk": 9500,
+        "attributes": {
+          "might": 18,
+          "agility": 9,
+          "endurance": 18,
+          "perception": 10,
+          "will": 17,
+          "experience": 18
+        },
+        "natural_weapons": [
+          {
+            "id": "pargeters-scarecrow-crosspole",
+            "name": "crosspole",
+            "type": "slam",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": -2,
+            "penetration": 150
+          },
+          {
+            "id": "pargeters-scarecrow-post",
+            "name": "post",
+            "type": "slam",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": -2,
+            "penetration": 100
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 6,
+          "blunt": 4,
+          "fire": 0
+        },
+        "moves": [
+          "pargeters-scarecrow-crosspole-sweep",
+          "pargeters-scarecrow-clapper-cuff",
+          "pargeters-scarecrow-post-ram",
+          "pargeters-scarecrow-walking-sweep",
+          "pargeters-scarecrow-sack-stamp",
+          "pargeters-scarecrow-flaming-fall",
+          "pargeters-scarecrow-fire-sweep",
+          "pargeters-scarecrow-cinder-shake",
+          "pargeters-scarecrow-straw-slump"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 900,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Stands on its post in the middle of the loft until the raid is on the floor and then moves; the bird-clappers on its sleeves tick before every sweep, and the post under the coat is what keeps it up."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "post",
+            "drop": "seasoned-oak-post",
+            "disables": []
+          },
+          {
+            "part": "sack-head",
+            "drop": null,
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 7800,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A scarecrow twice a man's height on a post in the open loft under the ridge of the Great Granary, where the Pargeters set it to keep the birds off the drying grain. Its coat is stitched of the empty sacks of the bays, each patch in a different household's mark.",
+        "tell": "Listen for the clappers: they tick before every sweep, and the one scarecrow on the plain that is meant to be heard can be read by ear. It does not die of fire, it fights faster with the fire on it, and the post and not the straw is what to cut: break the post and the figure falls to its knees.",
+        "verbs": [
+          "swept",
+          "rammed",
+          "cuffed"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Standing",
+          "moves": [
+            "pargeters-scarecrow-crosspole-sweep",
+            "pargeters-scarecrow-clapper-cuff"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Holds its post in the middle of the loft and sweeps the crosspole across the whole width of it, each sweep announced by the ticking of the clappers on its sleeves."
+        },
+        {
+          "below": 650,
+          "pattern": "The Walking",
+          "moves": [
+            "pargeters-scarecrow-post-ram",
+            "pargeters-scarecrow-sack-stamp",
+            "pargeters-scarecrow-walking-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The post comes up out of its socket and the figure walks the loft with it braced under the coat like a ram, so that no fighter can stand still."
+        },
+        {
+          "below": 300,
+          "pattern": "The Burning",
+          "moves": [
+            "pargeters-scarecrow-flaming-fall",
+            "pargeters-scarecrow-fire-sweep",
+            "pargeters-scarecrow-cinder-shake"
+          ],
+          "adds": {
+            "monster": "granary-rat",
+            "count": 1,
+            "per_raiders": 4
+          },
+          "status": "hasted",
+          "behavior": "A raid that has lit it brings this phase: the coat goes up, the figure fights faster with the fire on it, the loft is thick with old chaff, and the rats of the sacking pour out of the coat."
+        }
+      ],
+      "rumor": {
+        "phase": 3,
+        "believed": "The Straw Heart",
+        "moves": [
+          "pargeters-scarecrow-straw-slump"
+        ]
+      },
+      "reward": "pargeters-post-maul",
+      "recommended_party": 20,
+      "recommended_level": 18
+    },
+    {
+      "card": "weapon",
+      "id": "iron-tooth-reaping-hook",
+      "name": "Iron-Tooth Reaping Hook",
+      "type": "billhook",
+      "floor": 16,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 260,
+      "durability": 360,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 19800,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-rat-year"
+        }
+      ],
+      "flavor": "A reaping hook of Kemble iron with a row of the Gnawers' teeth set along the inside of the edge, hard and orange with the iron a rat takes from the grain; the smith who set them said the teeth keep the edge by gnawing it."
+    }
+  ]
+}

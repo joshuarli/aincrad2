@@ -1,0 +1,83 @@
+// Imported from content cards.
+// Burrow Biter. A small tawny prairie dog with a black muzzle, one mouth of the thousand a burrow-town has, that comes up out of the mounds in fours when a stranger stands on the town's ground. A single one is a nuisance, and four are a pile.
+
+world {
+    monster "Burrow Biter" {
+        level 47
+        col-min 78700
+        col-max 82100
+        drop "Burrow Biter Fur" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "burrow-biter-head-low-at-a-heel"
+    cue "burrow-biter-mouths-opening-together"
+    cue "burrow-biter-rump-turned-on-the-mound"
+
+    // Four small mouths close on the same ankle at the same moment, each too small to feel and the four of them enough to take a fighter's footing away.
+    ability "burrow-biter-pile-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=18
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "beset" ticks=120
+            }
+        }
+        telegraph at=0 cue="burrow-biter-head-low-at-a-heel" specificity=1
+        telegraph at=5 cue="burrow-biter-mouths-opening-together" specificity=2
+        interrupt by="stagger"
+    }
+
+    // The biter goes down the nearest mouth of the town head first, rump last, and is a hand's breadth under the clay before a blow can follow it.
+    ability "burrow-biter-hole-dive" tags="melee counter pointed natural" {
+        intent "defense"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=0
+        effect "apply-status" "guarding" ticks=1 who="actor"
+        telegraph at=0 cue="burrow-biter-rump-turned-on-the-mound" specificity=1
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    equipment "burrow-biter-teeth" slot="jaws" natural=#true {
+        weapon family="crowd-bites" power=2 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "burrow-biter-pile-bite"
+        grants "burrow-biter-hole-dive"
+    }
+
+    equipment "burrow-biter-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+        }
+    }
+
+    // Every nip leaves the bitten fighter beset for a short while and the marks stack to four, each taking something off his evasion and his guard, so a fighter left standing in the pile cannot dodge or block for long; step out of it. They go for the fighter who has least left, not the one who is nearest. A sweeping blow takes the whole pile at once, and when the pile is thin the rest go down their holes and the fight is over.
+    species "burrow-biter" body="quadruped" doctrine="pile-on" bulk=120 tags="beast quadruped fodder" mirrors-monster="Burrow Biter" {
+        attribute "might" 8
+        attribute "agility" 13
+        attribute "endurance" 9
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "burrow-biter-teeth"
+        natural "burrow-biter-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "burrow-biter-head-low-at-a-heel" "the head held low at a heel"
+    term "cue" "burrow-biter-mouths-opening-together" "the mouths of the pile opening together"
+    term "cue" "burrow-biter-rump-turned-on-the-mound" "the rump turned to the mouth of a hole"
+    term "ability" "burrow-biter-pile-bite" "pile bite"
+    term "ability" "burrow-biter-hole-dive" "hole dive"
+    term "equipment" "burrow-biter-teeth" "teeth"
+    term "species" "burrow-biter" "burrow biter" plural="burrow biters"
+}

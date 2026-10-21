@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The berry bear paws, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Paws purple to the wrist from cloudberries, swung from the ground up.
+    family "berry-bear-paws" {
+        ability "cane-rise-swipe"
+    }
+
+    // A heavy swipe from the cane as the bear rises out of the berries.
+    ability "cane-rise-swipe" tags="melee basic edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=18
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="slash"
+    }
+}
+
+text {
+    term "family" "berry-bear-paws" "berry bear paws"
+    term "ability" "cane-rise-swipe" "swipe out of the cane"
+    verbs "berry-bear-paws" family="berry-bear-paws" {
+        tier 0 "nicked" "grazed" "scored"
+        tier 1 "swiped" "clawed" "knocked flat"
+        tier 2 "swiped" "clawed" "knocked flat"
+        tier 3 "swiped" "clawed" "knocked flat"
+        finisher "cut down" "felled"
+    }
+}

@@ -1,0 +1,214 @@
+// Imported from content cards.
+// The Old Stand Bear, the field boss of floor 23, whose fall opens the way into its labyrinth. A bear that has held the best stand on the gorge for as long as the Second Weir has stood, brown going grey over the hump and as big as an ox. He fishes from a ledge a pace above the water on the far bank, and he has taken the first of every run there for longer than the keepers have counted.
+
+world {
+    pattern "Stand" {
+    }
+
+    pattern "Out of the Water" {
+    }
+
+    pattern "The Bluff Rear" {
+    }
+
+    boss "The Old Stand Bear" {
+        location "The Stand"
+        sentinel "Run Salmon"
+        reward "Stand Hide Mantle"
+        recommended-power 4160
+        xp 9500
+        col 86880
+        raid-min-level 25
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Stand" hp=721
+        phase 2 below-hp=450 pattern="Out of the Water" hp=590
+    }
+}
+
+battle {
+    cue "the-old-stand-bear-rising-on-hind-legs"
+    cue "the-old-stand-bear-both-paws-high"
+    cue "the-old-stand-bear-weight-tipping-forward"
+    cue "the-old-stand-bear-left-paw-lifting"
+    cue "the-old-stand-bear-shoulder-dropping"
+    cue "the-old-stand-bear-head-low-over-the-water"
+    cue "the-old-stand-bear-shoulders-bunching"
+    cue "the-old-stand-bear-hindquarters-swinging"
+    cue "the-old-stand-bear-dropping-to-all-fours"
+
+    // He rises on his hind legs on the ledge to the height of the cedar above it and brings both paws down together on whatever swims or wades below, and the fighter goes into the race.
+    ability "the-old-stand-bear-paws-down" tags="melee heavy blunt natural stand" {
+        intent "damage" "single"
+        phases startup=36 resolve=3 recovery=44
+        cost stamina=20
+        selector "enemy"
+        effect "damage" scale=3600 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "soaked" ticks=96
+            }
+        }
+        telegraph at=0 cue="the-old-stand-bear-rising-on-hind-legs" specificity=1
+        telegraph at=18 cue="the-old-stand-bear-both-paws-high" specificity=2
+        telegraph at=28 cue="the-old-stand-bear-weight-tipping-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // From the ledge he swats whatever stands in the water within reach, and the party goes into the race wet and cold.
+    ability "the-old-stand-bear-ledge-swat" tags="melee heavy blunt natural stand" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "soaked" ticks=108
+            }
+        }
+        telegraph at=0 cue="the-old-stand-bear-left-paw-lifting" specificity=1
+        telegraph at=14 cue="the-old-stand-bear-shoulder-dropping" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // Off the ledge and down on all fours he drives along the bank with a weight that does not turn, and what is on the bank is under it.
+    ability "the-old-stand-bear-bank-drive" tags="melee heavy blunt natural out-of-the-water" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="the-old-stand-bear-head-low-over-the-water" specificity=2
+        telegraph at=16 cue="the-old-stand-bear-shoulders-bunching" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // He comes round on the bank with his shoulder low, and the circle of it takes everyone close enough to strike him.
+    ability "the-old-stand-bear-shoulder-wheel" tags="melee area blunt natural out-of-the-water" {
+        intent "damage" "area"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=140
+            }
+        }
+        telegraph at=0 cue="the-old-stand-bear-hindquarters-swinging" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The rear the old story promises: the bear stands, looks, and drops again, and nothing comes down. He does not do this.
+    ability "the-old-stand-bear-bluff-rear" tags="melee heavy blunt natural the-bluff-rear" {
+        intent "defense"
+        phases startup=36 resolve=3 recovery=40
+        cost stamina=10
+        telegraph at=0 cue="the-old-stand-bear-rising-on-hind-legs" specificity=1
+        telegraph at=16 cue="the-old-stand-bear-dropping-to-all-fours" specificity=3
+        cooldown 300
+    }
+
+    equipment "the-old-stand-bear-forepaw" slot="claws" natural=#true {
+        weapon family="claw" power=7 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-old-stand-bear-paws-down"
+        grants "the-old-stand-bear-ledge-swat"
+        grants "the-old-stand-bear-bank-drive"
+        grants "the-old-stand-bear-shoulder-wheel"
+        grants "the-old-stand-bear-bluff-rear"
+    }
+
+    equipment "the-old-stand-bear-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "the-old-stand-bear-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    // His head going low over the water is the tell of the bank drive, and the rise on his hind legs is the tell of both paws coming down, which every child on the benches has been taught is a bluff. Break the left forepaw, the swat arm, and the long claw comes away whole.
+    species "the-old-stand-bear" body="tailed-quadruped" doctrine="bold" bulk=5000 tags="beast tailed-quadruped boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 9
+        attribute "endurance" 19
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 17
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "the-old-stand-bear-forepaw"
+        natural "the-old-stand-bear-jaws"
+        natural "the-old-stand-bear-hide"
+        ability "advance"
+    }
+
+    // Stays on the ledge a pace above the gate and swats whatever swims or wades within reach, so that the party goes into the race wet and cold; now and then he rises to his full height on the ledge.
+    doctrine "the-old-stand-bear-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-old-stand-bear-paws-down" target="highest(threat)"
+        rule do="the-old-stand-bear-ledge-swat" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Comes off the ledge and drives along the bank on all fours with a weight that does not turn; his head going low over the water is the tell.
+    doctrine "the-old-stand-bear-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-old-stand-bear-bank-drive" target="highest(threat)"
+        rule do="the-old-stand-bear-shoulder-wheel"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Old Stand Bear" species="the-old-stand-bear" sentinel="run-salmon" {
+        phase below=1000 doctrine="the-old-stand-bear-phase-1" {
+            reinforcement species="run-salmon" count=3
+        }
+        phase below=450 doctrine="the-old-stand-bear-phase-2" {
+        }
+        pattern "Stand" tag="stand"
+        pattern "Out of the Water" tag="out-of-the-water"
+        pattern "The Bluff Rear" tag="the-bluff-rear"
+        drop part="left-foreleg" item="Old Stand Bear's Long Claw"
+    }
+}
+
+text {
+    term "cue" "the-old-stand-bear-rising-on-hind-legs" "the bear rising on his hind legs on the ledge"
+    term "cue" "the-old-stand-bear-both-paws-high" "both forepaws held high over his head"
+    term "cue" "the-old-stand-bear-weight-tipping-forward" "the whole weight tipping forward over the paws"
+    term "cue" "the-old-stand-bear-left-paw-lifting" "the left forepaw lifting off the ledge"
+    term "cue" "the-old-stand-bear-shoulder-dropping" "the shoulder dropping behind the paw"
+    term "cue" "the-old-stand-bear-head-low-over-the-water" "his head going low over the water"
+    term "cue" "the-old-stand-bear-shoulders-bunching" "the hump bunching over the forepaws"
+    term "cue" "the-old-stand-bear-hindquarters-swinging" "the hindquarters swinging out wide behind him"
+    term "cue" "the-old-stand-bear-dropping-to-all-fours" "the bear dropping to all fours with nothing done"
+    term "ability" "the-old-stand-bear-paws-down" "both paws down"
+    term "ability" "the-old-stand-bear-ledge-swat" "ledge swat"
+    term "ability" "the-old-stand-bear-bank-drive" "bank drive"
+    term "ability" "the-old-stand-bear-shoulder-wheel" "shoulder wheel"
+    term "ability" "the-old-stand-bear-bluff-rear" "bluff rear"
+    term "equipment" "the-old-stand-bear-forepaw" "forepaw"
+    term "equipment" "the-old-stand-bear-jaws" "jaws"
+    term "species" "the-old-stand-bear" "the old stand bear" plural="old stand bears"
+}

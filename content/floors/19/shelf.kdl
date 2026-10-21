@@ -1,0 +1,82 @@
+// Imported from content cards.
+
+world {
+    item "Pitch Salve" {
+        rarity "common"
+        kind "consumable"
+        buy-price 6400
+        sell-price 1600
+    }
+
+    remedy "Pitch Salve" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Charcoal Water" {
+        rarity "common"
+        kind "consumable"
+        buy-price 7300
+        sell-price 1825
+    }
+
+    remedy "Charcoal Water" {
+        kind "antidote"
+    }
+
+    item "Cold Leaf Poultice" {
+        rarity "common"
+        kind "consumable"
+        buy-price 9800
+        sell-price 2450
+    }
+
+    remedy "Cold Leaf Poultice" {
+        kind "slow-draught"
+        heals 1510
+    }
+
+    item "Pitch Pellets" {
+        rarity "common"
+        kind "consumable"
+        buy-price 8200
+        sell-price 2050
+    }
+
+    remedy "Pitch Pellets" {
+        kind "nerve-draught"
+        eases 15
+        condition "steadied"
+    }
+
+    item "Pitch Flask" {
+        rarity "common"
+        kind "consumable"
+        buy-price 6300
+        sell-price 1575
+    }
+
+    remedy "Pitch Flask" {
+        kind "fire-flask"
+    }
+
+    item "Clamp Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 5900
+        sell-price 1475
+    }
+
+    remedy "Clamp Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+}
+battle {
+    item "pitch-salve" ability="bind-wound" mirrors-item="Pitch Salve"
+    item "charcoal-water" ability="drink-antidote" mirrors-item="Charcoal Water"
+    item "cold-leaf-poultice" ability="drink-slow-draught" mirrors-item="Cold Leaf Poultice"
+    item "pitch-pellets" ability="drink-nerve" mirrors-item="Pitch Pellets"
+    item "pitch-flask" ability="throw-flask" mirrors-item="Pitch Flask"
+    item "clamp-smoke-pot" ability="throw-smoke" mirrors-item="Clamp Smoke Pot"
+}

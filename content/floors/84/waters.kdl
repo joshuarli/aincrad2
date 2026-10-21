@@ -1,0 +1,250 @@
+pack "world"
+
+item "Tank Minnow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19700
+    sell-price 19700
+}
+
+fish "Tank Minnow" {
+}
+
+item "Trough Bleak" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 20800
+    sell-price 20800
+}
+
+fish "Trough Bleak" {
+}
+
+item "Edge Killifish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 22000
+    sell-price 22000
+}
+
+fish "Edge Killifish" {
+}
+
+item "The Salt Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 2420000
+    sell-price 2420000
+}
+
+fish "The Salt Carp" {
+    named #true
+    strength 950
+    lore "Said to lie in the lowest dark under the steps of the Tank, pale as the stone and as long as an arm, and to rise to the dipping bowl on the night after the Standing; nobody has landed it."
+}
+
+item "The Standing Fish" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 2420000
+    sell-price 2420000
+}
+
+fish "The Standing Fish" {
+    named #true
+    strength 950
+    lore "Said to swim head-down in the lowest pool of the Trough on the morning of the Standing with its tail out of the water, like the beetles; nobody has landed it."
+}
+
+water "The Tank" {
+    location "Netline"
+    describe "The cistern cut in the rock under the Net House, with steps going down into the dark and the depth marks of the years scratched on the stair wall. The minnows shoal in the cold deep and are taken with a bowl on a cord; the dry bay cut beside the steps is a different thing and holds the year's flour."
+    stock-per-day 100
+    named-fish "The Salt Carp"
+    catch "Tank Minnow" weight=999 min-proficiency=0
+    catch "The Salt Carp" weight=1 min-proficiency=950 from-hour=20 to-hour=23 weather="clear" bait="Tank Dough Bait"
+}
+
+water "The Trough" {
+    location "Netline"
+    describe "A stone channel cut along the first two hundred stones of the Line in stepped pools, that takes the overflow of the inner nets' bowls and the drip of the stones down to the Tank. The bleak live in the pools and eat the green film on the stone; the children take them with a hand-net in the cool of the morning."
+    stock-per-day 80
+    named-fish "The Standing Fish"
+    catch "Trough Bleak" weight=999 min-proficiency=0
+    catch "The Standing Fish" weight=1 min-proficiency=950 from-hour=4 to-hour=7 weather="fog" bait="Trough Film Bait"
+}
+
+water "The Edge Pans" {
+    location "The Fields"
+    describe "Three hollows of rock in the lip of the Drip Brink that hold a skin of the drip. The killifish lives its life in them in a season, hatching when the pans fill, growing through the cold weeks and spawning in the mud before the pans dry; the salt crust round the lip is glassy, and a fall at the notch is the long one."
+    stock-per-day 70
+    catch "Edge Killifish" weight=1000 min-proficiency=0
+}
+
+battle {
+    cue "salt-carp-rises-to-the-dipping-bowl"
+    status "work-the-salt-carp-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-salt-carp-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="salt-carp-rises-to-the-dipping-bowl" specificity=1
+        telegraph at=12 cue="salt-carp-rises-to-the-dipping-bowl" specificity=2
+        telegraph at=24 cue="salt-carp-rises-to-the-dipping-bowl" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-salt-carp-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "salt-carp-turns-pale-under-the-lowest-step"
+    status "work-the-salt-carp-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-salt-carp-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="salt-carp-turns-pale-under-the-lowest-step" specificity=1
+        telegraph at=12 cue="salt-carp-turns-pale-under-the-lowest-step" specificity=2
+        telegraph at=24 cue="salt-carp-turns-pale-under-the-lowest-step" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-salt-carp-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "salt-carp-breaks-the-black-water-of-the-tank"
+    status "work-the-salt-carp-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-salt-carp-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="salt-carp-breaks-the-black-water-of-the-tank" specificity=1
+        telegraph at=12 cue="salt-carp-breaks-the-black-water-of-the-tank" specificity=2
+        telegraph at=24 cue="salt-carp-breaks-the-black-water-of-the-tank" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-salt-carp-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-salt-carp" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-salt-carp-phase-1"
+        ability "work-the-salt-carp-phase-2"
+        ability "work-the-salt-carp-phase-3"
+    }
+    work-bout "work-the-salt-carp" kind="line" title="The Salt Carp" worker="work-worker" challenge="work-the-salt-carp" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Salt Carp" {
+        grades 30 50 70 90
+        phase "the pale carp rising slowly to the dipping bowl out of the dark under the steps" ability="work-the-salt-carp-phase-1" response="work-give-line" cue="salt-carp-rises-to-the-dipping-bowl" mishap="work-the-salt-carp-line-fouled"
+        phase "the carp turning pale along the underside of the lowest step" ability="work-the-salt-carp-phase-2" response="work-turn-the-fish" cue="salt-carp-turns-pale-under-the-lowest-step" mishap="work-the-salt-carp-line-snagged"
+        phase "the long back breaking the black water of the Tank" ability="work-the-salt-carp-phase-3" response="work-strike" cue="salt-carp-breaks-the-black-water-of-the-tank" mishap="work-the-salt-carp-hook-slipped"
+    }
+
+    cue "standing-fish-nosing-the-film-head-down"
+    status "work-the-standing-fish-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-standing-fish-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="standing-fish-nosing-the-film-head-down" specificity=1
+        telegraph at=12 cue="standing-fish-nosing-the-film-head-down" specificity=2
+        telegraph at=24 cue="standing-fish-nosing-the-film-head-down" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-standing-fish-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "standing-fish-tail-standing-out-of-the-pool"
+    status "work-the-standing-fish-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-standing-fish-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="standing-fish-tail-standing-out-of-the-pool" specificity=1
+        telegraph at=12 cue="standing-fish-tail-standing-out-of-the-pool" specificity=2
+        telegraph at=24 cue="standing-fish-tail-standing-out-of-the-pool" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-standing-fish-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "standing-fish-rolling-upright-in-the-pool"
+    status "work-the-standing-fish-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-standing-fish-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="standing-fish-rolling-upright-in-the-pool" specificity=1
+        telegraph at=12 cue="standing-fish-rolling-upright-in-the-pool" specificity=2
+        telegraph at=24 cue="standing-fish-rolling-upright-in-the-pool" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-standing-fish-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-standing-fish" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-standing-fish-phase-1"
+        ability "work-the-standing-fish-phase-2"
+        ability "work-the-standing-fish-phase-3"
+    }
+    work-bout "work-the-standing-fish" kind="line" title="The Standing Fish" worker="work-worker" challenge="work-the-standing-fish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Standing Fish" {
+        grades 30 50 70 90
+        phase "the fish nosing the green film head-down in the lowest pool" ability="work-the-standing-fish-phase-1" response="work-give-line" cue="standing-fish-nosing-the-film-head-down" mishap="work-the-standing-fish-line-fouled"
+        phase "the tail standing clear of the water like a beetle's back" ability="work-the-standing-fish-phase-2" response="work-turn-the-fish" cue="standing-fish-tail-standing-out-of-the-pool" mishap="work-the-standing-fish-line-snagged"
+        phase "the fish rolling upright in the pool with the line taut" ability="work-the-standing-fish-phase-3" response="work-strike" cue="standing-fish-rolling-upright-in-the-pool" mishap="work-the-standing-fish-hook-slipped"
+    }
+}

@@ -470,6 +470,33 @@ mod tests {
         }}
     }
     #[test]
+    fn the_ladder_keeps_the_levels_and_beds_of_the_floors_written_by_hand_and_the_kill_pay_of_the_tenth() {
+        let pack=compile(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        for floor in &pack.floors {
+            let rung=a2_content::ladder::rung(floor.number).unwrap();
+            let levels=floor.monsters.iter().map(|monster|pack.monsters[monster.index()].level);
+            assert_eq!((levels.clone().min().unwrap(),levels.max().unwrap()),(u16::from(rung.new_levels.least),u16::from(rung.new_levels.most)),"floor {} levels",floor.number);
+            let lord=&pack.bosses[floor.boss.unwrap().index()];
+            assert_eq!(lord.raid_min_level,u16::from(rung.lord_level),"floor {} lord",floor.number);
+            if let Some(field)=pack.bosses.iter().find(|boss|boss.field&&floor.locations.contains(&boss.location)) {assert_eq!(field.raid_min_level,u16::from(rung.field_boss_level),"floor {} field boss",floor.number);}
+            let bed=floor.locations.iter().map(|location|u32::from(pack.locations[location.index()].inn_price)).filter(|price|*price>0).min().unwrap();
+            assert_eq!(bed,rung.bed_price,"floor {} bed",floor.number);
+        }
+        let ten=pack.floors.iter().find(|floor|floor.number==10).unwrap();
+        let pay=ten.monsters.iter().map(|monster|&pack.monsters[monster.index()]);
+        let prices=a2_content::ladder::rung(10).unwrap().prices.unwrap();
+        assert_eq!((u32::from(pay.clone().map(|monster|monster.col_min).min().unwrap()),u32::from(pay.map(|monster|monster.col_max).max().unwrap())),(prices.kill_pay.least,prices.kill_pay.most));
+    }
+    #[test]
+    fn the_cost_of_a_level_fits_at_the_top_of_the_ladder() {
+        let pack=compile(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        let highest=a2_content::ladder::rungs().map(|rung|rung.lord_level).max().unwrap();
+        assert!(highest<=a2_content::ladder::LEVEL_CEILING);
+        let cost=pack.tuning.xp_to_next(a2_content::ladder::LEVEL_CEILING);
+        assert!(cost>pack.tuning.xp_to_next(highest));
+        assert!(pack.tuning.total_xp(a2_content::ladder::LEVEL_CEILING,cost-1)>u64::from(cost));
+    }
+    #[test]
     fn generated_names_are_unique_and_seeded_at_spawn() {
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();assert_eq!(pack.names.len(),1000+pack.cast.len(),"every generated name, then every handle");
         assert_eq!(pack.names.iter().collect::<BTreeSet<_>>().len(),pack.names.len());
@@ -937,7 +964,7 @@ mod tests {
         let pack=compile(&fixture.dir).unwrap();
         let held=|name:&str|pack.traits.iter().find(|def|def.name==name).unwrap();
         let whip=pack.weapon_types.iter().find(|kind|kind.name=="test-whip").unwrap();
-        assert_eq!((whip.title.as_str(),pack.weapon_types.len()),("Whip",16));
+        assert_eq!((whip.title.as_str(),pack.weapon_types.iter().filter(|kind|kind.name=="test-whip").count(),pack.weapon_types[whip.id.index()].name.as_str()),("Whip",1,"test-whip"));
         let (lithe,stiff)=(held("test-lithe"),held("test-stiff"));
         let searching=pack.skills.iter().find(|skill|skill.name=="searching").unwrap().id;
         let modifier=|stat,kind,amount,per_level|ModifierDef {stat,kind,amount,per_level};
@@ -1266,6 +1293,27 @@ mod tests {
         fixture.replace("skills.kdl","retired=#true", "retired=#false");assert!(compile_legacy(&fixture.dir).unwrap_err().to_string().contains("cannot become active"));
         let fixture=Fixture::new();compile_legacy(&fixture.dir).unwrap();fixture.replace("skills.kdl","skill \"smithing\"", "skill \"smithing\" retired=#true");
         assert!(compile_legacy(&fixture.dir).unwrap_err().to_string().contains("reference to retired skill smithing"));
+    }
+
+    #[test]
+    fn a_labyrinth_level_with_no_encounters_has_no_spawn_pool_or_table() {
+        let fixture=Fixture::new();
+        let path=fixture.file("floors/1/world.kdl");
+        let source=std::fs::read_to_string(&path).unwrap();
+        let active="    encounters-per-hour 2\n    spawn-pool 70\n    respawn-per-hour 3\n    encounter-table \"Town Watch Beat\"\n";
+        let quiet="    encounters-per-hour 0\n    spawn-pool 0\n    respawn-per-hour 0\n";
+        assert!(source.contains(active));
+        std::fs::write(&path,source.replacen(active,quiet,1)).unwrap();
+        let pack=compile(&fixture.dir).unwrap();
+        let location=pack.locations.iter().find(|location|location.name=="Town Watch Beat").unwrap();
+        assert_eq!((location.encounters_per_hour,location.spawn_pool,location.respawn_per_hour,location.encounter_table),(0,0,0,None));
+
+        let fixture=Fixture::new();
+        let path=fixture.file("floors/1/world.kdl");
+        let source=std::fs::read_to_string(&path).unwrap();
+        assert!(source.contains(active));
+        std::fs::write(&path,source.replacen(active,"    encounters-per-hour 0\n    spawn-pool 1\n    respawn-per-hour 0\n",1)).unwrap();
+        assert!(compile(&fixture.dir).unwrap_err().to_string().contains("or no spawn settings at all"));
     }
 
     /// A second floor small enough to read: a boss room up a stair from the first lord's, its

@@ -1,0 +1,324 @@
+// Imported from content cards.
+// Hollin The Great Pollard, lord of floor 39. The oldest oak in the park, a hollow trunk a man could live in, grown up through the roof of the top hall so that its crown is the lodge's beams, lifted off their walls by the limbs. It stood on the knoll when the park was a wood and the lodge was built round it, and it was lopped for the roof timbers once, and not since.
+
+world {
+    pattern "The Crown" {
+    }
+
+    pattern "The Hollow" {
+    }
+
+    pattern "The Roots" {
+    }
+
+    pattern "The Winter Cut" {
+    }
+
+    boss "Hollin The Great Pollard" {
+        location "Crown Hall"
+        sentinel "Tawny Owl"
+        reward "Hollin's Cut Staff"
+        recommended-power 18000
+        xp 135500
+        col 474140
+        raid-min-level 45
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Crown" hp=3402
+        phase 2 below-hp=650 pattern="The Hollow" hp=3402
+        phase 3 below-hp=300 pattern="The Roots" hp=2916
+    }
+}
+
+battle {
+    cue "hollin-beams-groaning"
+    cue "hollin-limbs-leaning-in"
+    cue "hollin-one-limb-creaking"
+    cue "hollin-limb-letting-go-of-the-beam"
+    cue "hollin-shadow-falling-on-one"
+    cue "hollin-twigs-whipping-the-beams"
+    cue "hollin-knock-answered-a-breath-late"
+    cue "hollin-hollow-turning-to-the-raid"
+    cue "hollin-lip-widening"
+    cue "hollin-wood-grinding-in-the-hollow"
+    cue "hollin-floor-rising-in-ridges"
+    cue "hollin-boards-splitting"
+    cue "hollin-roots-straining-under-the-floor"
+    cue "hollin-floorboards-bulging-under-one"
+    cue "hollin-small-roots-splitting-the-boards"
+    cue "hollin-crown-hanging-bare"
+
+    // The great limbs, thick as a thigh at the bole, sweep through the beams across the whole raid.
+    ability "hollin-crown-sweep" tags="melee area blunt natural the-crown" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=150
+            }
+        }
+        telegraph at=0 cue="hollin-beams-groaning" specificity=1
+        telegraph at=12 cue="hollin-limbs-leaning-in" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // A limb that was lifted off its beam lets go and comes down on one fighter with the whole of its weight.
+    ability "hollin-limb-drop" tags="melee heavy blunt natural the-crown" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "armor-cracked" ticks=72
+            }
+        }
+        telegraph at=0 cue="hollin-one-limb-creaking" specificity=1
+        telegraph at=18 cue="hollin-limb-letting-go-of-the-beam" specificity=2
+        telegraph at=26 cue="hollin-shadow-falling-on-one" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A pole at the end of a limb, thin as a wrist, whips across the nearest fighter.
+    ability "hollin-beam-lash" tags="melee skill blunt natural the-crown" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=35
+            }
+        }
+        telegraph at=0 cue="hollin-twigs-whipping-the-beams" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // It turns the hollow, at the height of a chest, toward the raid and opens it over one fighter, and holds him there.
+    ability "hollin-hollow-opens" tags="melee heavy blunt natural the-hollow" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=120
+                effect "apply-status" "armor-cracked" ticks=50
+            }
+        }
+        telegraph at=0 cue="hollin-knock-answered-a-breath-late" specificity=1
+        telegraph at=16 cue="hollin-hollow-turning-to-the-raid" specificity=2
+        telegraph at=26 cue="hollin-lip-widening" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // While it holds a fighter the hollow works on him, the old wood grinding on itself round his body.
+    ability "hollin-hollow-chews" tags="melee skill blunt natural the-hollow" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=45
+            }
+        }
+        telegraph at=0 cue="hollin-wood-grinding-in-the-hollow" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // Ridges of old boards and split root climb the hall about the trunk, and every fighter caught on them goes down.
+    ability "hollin-ridge-heave" tags="melee area blunt natural the-roots" {
+        intent "damage" "area"
+        phases startup=26 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=180
+                effect "apply-status" "off-balance" ticks=56
+            }
+        }
+        telegraph at=0 cue="hollin-floor-rising-in-ridges" specificity=1
+        telegraph at=14 cue="hollin-boards-splitting" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // A great root comes up through the floor under one fighter and throws him the length of the hall.
+    ability "hollin-root-throw" tags="melee heavy blunt natural the-roots" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "stunned" ticks=21
+            }
+        }
+        telegraph at=0 cue="hollin-roots-straining-under-the-floor" specificity=1
+        telegraph at=18 cue="hollin-floorboards-bulging-under-one" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // Fine roots break up through the boards and lash at a fighter's legs.
+    ability "hollin-root-whip" tags="melee skill edged natural the-roots" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=45
+            }
+        }
+        telegraph at=0 cue="hollin-small-roots-splitting-the-boards" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // The crown that the raid believes is cut bare: a bare limb, it is said, and one to climb. It has never been bare.
+    ability "hollin-bare-crown-fall" tags="melee heavy blunt natural the-winter-cut" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="hollin-one-limb-creaking" specificity=1
+        telegraph at=18 cue="hollin-crown-hanging-bare" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    equipment "hollin-the-great-pollard-limbs" slot="torso" natural=#true {
+        weapon family="slam" power=7 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "hollin-crown-sweep"
+        grants "hollin-limb-drop"
+        grants "hollin-beam-lash"
+        grants "hollin-hollow-opens"
+        grants "hollin-hollow-chews"
+        grants "hollin-ridge-heave"
+        grants "hollin-root-throw"
+        grants "hollin-root-whip"
+        grants "hollin-bare-crown-fall"
+    }
+
+    equipment "hollin-the-great-pollard-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 6
+            protection "blunt" 5
+        }
+    }
+
+    // A knock on the trunk that is answered from the hollow a breath late is the tell that the hollow is about to open. Its crown is not bare, whatever the town below believes of the winter's lopping: a pollard that is lopped puts out the most, and the crown comes in over the raid within the minute. Break the knuckle at the root of the great limb and a pole of its old cutting comes away whole.
+    species "hollin-the-great-pollard" body="plant" doctrine="bold" bulk=12000 tags="plant boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 5
+        attribute "endurance" 20
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 19
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "hollin-the-great-pollard-limbs"
+        natural "hollin-the-great-pollard-hide"
+        ability "advance"
+    }
+
+    // Strikes with the limbs through the beams, a sweep across the whole raid and the drop of a limb on one fighter, the poles at the limbs' tips whipping between the two.
+    doctrine "hollin-the-great-pollard-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="hollin-limb-drop" target="highest(threat)"
+        rule do="hollin-beam-lash" target="highest(threat)"
+        rule do="hollin-crown-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Turns the hollow, at the height of a chest, toward the raid and opens it, taking one fighter at a time and holding him, while the owl that roosts in it wakes and comes out over the hall.
+    doctrine "hollin-the-great-pollard-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="hollin-hollow-opens" target="highest(threat)"
+        rule do="hollin-hollow-chews" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The floor of the hall heaves into ridges about the foot of the trunk and throws the raid from its feet, and roots break up through the boards beneath whoever is left standing.
+    doctrine "hollin-the-great-pollard-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="hollin-root-throw" target="highest(threat)"
+        rule do="hollin-root-whip" target="highest(threat)"
+        rule do="hollin-ridge-heave"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Hollin The Great Pollard" species="hollin-the-great-pollard" sentinel="tawny-owl" {
+        phase below=1000 doctrine="hollin-the-great-pollard-phase-1" {
+        }
+        phase below=650 doctrine="hollin-the-great-pollard-phase-2" {
+            reinforcement species="tawny-owl" count=1
+        }
+        phase below=300 doctrine="hollin-the-great-pollard-phase-3" {
+        }
+        pattern "The Crown" tag="the-crown"
+        pattern "The Hollow" tag="the-hollow"
+        pattern "The Roots" tag="the-roots"
+        pattern "The Winter Cut" tag="the-winter-cut"
+        drop part="left-vine" item="Hollin's Cut Pole"
+    }
+}
+
+text {
+    term "cue" "hollin-beams-groaning" "the beams of the lodge groaning along their length"
+    term "cue" "hollin-limbs-leaning-in" "the limbs leaning in over the whole of the raid"
+    term "cue" "hollin-one-limb-creaking" "a single limb creaking above the raid"
+    term "cue" "hollin-limb-letting-go-of-the-beam" "the limb letting go of the beam it was lifted off"
+    term "cue" "hollin-shadow-falling-on-one" "a shadow falling across one fighter"
+    term "cue" "hollin-twigs-whipping-the-beams" "the poles at the limb's tip whipping among the beams"
+    term "cue" "hollin-knock-answered-a-breath-late" "a knock on the trunk answered from the hollow a breath late"
+    term "cue" "hollin-hollow-turning-to-the-raid" "the hollow turning at the height of a chest toward the raid"
+    term "cue" "hollin-lip-widening" "the dark lip widening"
+    term "cue" "hollin-wood-grinding-in-the-hollow" "the wood grinding on itself in the hollow"
+    term "cue" "hollin-floor-rising-in-ridges" "the floor of the hall rising in ridges round the foot of the trunk"
+    term "cue" "hollin-boards-splitting" "the boards of the hall splitting along the ridges"
+    term "cue" "hollin-roots-straining-under-the-floor" "the roots straining under the floor"
+    term "cue" "hollin-floorboards-bulging-under-one" "the floorboards bulging under one fighter"
+    term "cue" "hollin-small-roots-splitting-the-boards" "small roots splitting the boards at a fighter's feet"
+    term "cue" "hollin-crown-hanging-bare" "the crown hanging bare and still as a cut tree's"
+    term "ability" "hollin-crown-sweep" "crown sweep"
+    term "ability" "hollin-limb-drop" "fallen limb"
+    term "ability" "hollin-beam-lash" "beam lash"
+    term "ability" "hollin-hollow-opens" "hollow opens"
+    term "ability" "hollin-hollow-chews" "hollow chews"
+    term "ability" "hollin-ridge-heave" "ridge heave"
+    term "ability" "hollin-root-throw" "root throw"
+    term "ability" "hollin-root-whip" "root whip"
+    term "ability" "hollin-bare-crown-fall" "bare crown fall"
+    term "equipment" "hollin-the-great-pollard-limbs" "limbs"
+    term "species" "hollin-the-great-pollard" "hollin the great pollard" plural="hollins"
+}

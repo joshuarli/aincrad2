@@ -1,0 +1,211 @@
+// Imported from content cards.
+// Great Fern Leech, the field boss of floor 33, whose fall opens the way into its labyrinth. A leech the length of a canoe that lies in the amber Pool at the foot of the Stump, with the door of the stair under her water. She is fed on the dogs of the splitters' yard and on whatever drinks at the Pool, and nothing hunts her.
+
+world {
+    pattern "Pool" {
+    }
+
+    pattern "Rise" {
+    }
+
+    pattern "The Dry Roots" {
+    }
+
+    boss "Great Fern Leech" {
+        location "The Stump"
+        sentinel "Stream Leech"
+        reward "Great Leech Pool-Hide Cloak"
+        recommended-power 6080
+        xp 50950
+        col 141510
+        raid-min-level 37
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Pool" hp=943
+        phase 2 below-hp=500 pattern="Rise" hp=943
+    }
+}
+
+battle {
+    cue "great-fern-leech-litter-skin-lying-still"
+    cue "great-fern-leech-amber-bulging"
+    cue "great-fern-leech-ring-opening-under-the-litter"
+    cue "great-fern-leech-litter-skin-parting"
+    cue "great-fern-leech-length-heaving-over-the-root"
+    cue "great-fern-leech-head-lifting-above-the-party"
+    cue "great-fern-leech-tail-swinging-across-the-roots"
+    cue "great-fern-leech-length-dropping-back"
+
+    // She rises under whoever crosses the water and the ring of her mouth shuts on the leg, holding while the Pool darkens round them.
+    ability "great-fern-leech-pool-latch" tags="melee heavy pointed natural pool" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2900 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=108
+                effect "drain" gauge="stamina" amount=40
+            }
+        }
+        telegraph at=0 cue="great-fern-leech-litter-skin-lying-still" specificity=1
+        telegraph at=14 cue="great-fern-leech-amber-bulging" specificity=2
+        telegraph at=22 cue="great-fern-leech-ring-opening-under-the-litter" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // The ring of teeth is worked back and forth across the place it has already found, and the bite keeps running.
+    ability "great-fern-leech-ring-rasp" tags="melee skill pointed natural pool" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=70
+            }
+        }
+        telegraph at=0 cue="great-fern-leech-litter-skin-lying-still" specificity=1
+    }
+
+    // She comes out of the Pool onto the roots and her whole length goes over the buttress and down upon the party.
+    ability "great-fern-leech-buttress-fall" tags="melee heavy blunt natural rise" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "off-balance" ticks=81
+            }
+        }
+        telegraph at=0 cue="great-fern-leech-litter-skin-parting" specificity=1
+        telegraph at=18 cue="great-fern-leech-length-heaving-over-the-root" specificity=2
+        telegraph at=26 cue="great-fern-leech-head-lifting-above-the-party" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The tail, wound round the roots below, comes across the party in a sweep that takes the front rank off its feet.
+    ability "great-fern-leech-root-sweep" tags="melee area blunt natural rise" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=150
+            }
+        }
+        telegraph at=0 cue="great-fern-leech-litter-skin-parting" specificity=1
+        telegraph at=12 cue="great-fern-leech-tail-swinging-across-the-roots" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The rise the splitters' children are taught, in which she heaves out as far as the lip of the water and slides back, leaving the party on the roots untouched; she has never done it.
+    ability "great-fern-leech-dry-roots-rise" tags="melee heavy blunt natural the-dry-roots" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="great-fern-leech-litter-skin-parting" specificity=1
+        telegraph at=18 cue="great-fern-leech-length-heaving-over-the-root" specificity=2
+        telegraph at=24 cue="great-fern-leech-length-dropping-back" specificity=3
+        cooldown 300
+    }
+
+    equipment "great-fern-leech-sucker-ring" slot="jaws" natural=#true {
+        weapon family="sucker" power=6 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "great-fern-leech-pool-latch"
+        grants "great-fern-leech-ring-rasp"
+        grants "great-fern-leech-buttress-fall"
+        grants "great-fern-leech-root-sweep"
+        grants "great-fern-leech-dry-roots-rise"
+    }
+
+    equipment "great-fern-leech-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    // The skin of fern litter on the Pool drifts always with the seep, and when it lies still she is under it, holding on. Her second phase begins when the litter parts down the middle. Break the head and the ring of her mouth comes away whole, and she has nothing left to latch with.
+    species "great-fern-leech" body="serpent" doctrine="bold" bulk=5000 tags="serpent boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 11
+        attribute "endurance" 19
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1062
+        scale "blood" 796
+        scale "shock" 531
+        scale "poise" 531
+        natural "great-fern-leech-sucker-ring"
+        natural "great-fern-leech-hide"
+        ability "advance"
+    }
+
+    // Lies in the amber with her tail round the roots below, latches whoever crosses the Pool and rasps at the leg she has found, while a bank of stream leeches that drink at the edge of the Pool takes the ankles of the rest.
+    doctrine "great-fern-leech-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="great-fern-leech-pool-latch" target="highest(threat)"
+        rule do="great-fern-leech-ring-rasp" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Comes up out of the Pool onto the buttress roots, her length over the root and down upon the party, and sweeps the front rank off its feet with her tail; the litter on the Pool parts down the middle first.
+    doctrine "great-fern-leech-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="great-fern-leech-buttress-fall" target="highest(threat)"
+        rule do="great-fern-leech-root-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Great Fern Leech" species="great-fern-leech" sentinel="stream-leech" {
+        phase below=1000 doctrine="great-fern-leech-phase-1" {
+            reinforcement species="stream-leech" count=1
+        }
+        phase below=500 doctrine="great-fern-leech-phase-2" {
+        }
+        pattern "Pool" tag="pool"
+        pattern "Rise" tag="rise"
+        pattern "The Dry Roots" tag="the-dry-roots"
+        drop part="head" item="Great Fern Leech's Sucker Ring"
+    }
+}
+
+text {
+    term "cue" "great-fern-leech-litter-skin-lying-still" "the skin of fern litter lying still on the Pool"
+    term "cue" "great-fern-leech-amber-bulging" "the amber bulging over the buttress roots"
+    term "cue" "great-fern-leech-ring-opening-under-the-litter" "the ring of her mouth opening under the litter"
+    term "cue" "great-fern-leech-litter-skin-parting" "the skin of litter parting down the middle of the Pool"
+    term "cue" "great-fern-leech-length-heaving-over-the-root" "her length heaving up over a buttress root"
+    term "cue" "great-fern-leech-head-lifting-above-the-party" "her head lifting over the heads of the party"
+    term "cue" "great-fern-leech-tail-swinging-across-the-roots" "her tail swinging across the roots"
+    term "cue" "great-fern-leech-length-dropping-back" "her length dropping back to the water at the edge of the roots"
+    term "ability" "great-fern-leech-pool-latch" "pool latch"
+    term "ability" "great-fern-leech-ring-rasp" "ring rasp"
+    term "ability" "great-fern-leech-buttress-fall" "buttress fall"
+    term "ability" "great-fern-leech-root-sweep" "root sweep"
+    term "ability" "great-fern-leech-dry-roots-rise" "dry roots rise"
+    term "equipment" "great-fern-leech-sucker-ring" "sucker ring"
+    term "species" "great-fern-leech" "great fern leech" plural="great fern leeches"
+}

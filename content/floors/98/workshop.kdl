@@ -1,0 +1,153 @@
+pack "world"
+
+world {
+    material "Cage Leopard Fur" {
+        stock "hide"
+        worth 190
+    }
+
+    material "Lamp Handler's Copper Wick" {
+        stock "metal"
+        worth 210
+    }
+
+    material "Basket Cobra's Shed Skin" {
+        stock "hide"
+        worth 180
+    }
+
+    material "Lure Falcon Feather" {
+        stock "fibre"
+        worth 205
+    }
+
+    material "Ape Coat Hair" {
+        stock "fibre"
+        worth 325
+    }
+
+    material "Tiger Guard Hair" {
+        stock "fibre"
+        worth 350
+    }
+}
+
+world {
+    item "Cage Leopard's Claw" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    key "Cage Leopard's Claw" {
+        from how="drop" id="Cage Leopard"
+        harvest part="foreclaws" state="broken"
+        chance 300
+    }
+
+    item "Lamp Handler's Hood" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    key "Lamp Handler's Hood" {
+        from how="drop" id="Lamp Handler"
+        harvest part="lamp" state="broken"
+        chance 300
+    }
+
+    item "Basket Cobra's Hood Scale" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    key "Basket Cobra's Hood Scale" {
+        from how="drop" id="Basket Cobra"
+        harvest part="hood" state="broken"
+        chance 300
+    }
+
+    item "Lure Falcon's Pinion" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    key "Lure Falcon's Pinion" {
+        from how="drop" id="Stray Lure Falcon"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    item "Coated Ape's Key Ring" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    key "Coated Ape's Key Ring" {
+        from how="boss-part" id="The Coated Ape"
+        harvest part="key-ring" state="broken"
+        chance 1000
+    }
+
+    item "Gallery Tiger's Forepaw" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    key "Gallery Tiger's Forepaw" {
+        from how="boss-part" id="The Gallery Tiger"
+        harvest part="near-forepaw" state="broken"
+        chance 1000
+    }
+
+    item "Ringed Carp's Copper Ring" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    key "Ringed Carp's Copper Ring" {
+        from how="fish" id="The Feeder Ponds"
+        chance 1000
+    }
+
+    item "Vault Pike's Grate Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    key "Vault Pike's Grate Scale" {
+        from how="fish" id="The Drop Vault"
+        chance 1000
+    }
+
+    item "Court Rabbit Loop" {
+        rarity "common"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Court Rabbit Loop" {
+        kind "game"
+        grade-shift 0
+        opens "Field Hare"
+    }
+
+    item "Feed Fowl Throwing-Stick" {
+        rarity "common"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Feed Fowl Throwing-Stick" {
+        kind "game"
+        grade-shift 0
+        opens "Game Bird"
+    }
+}

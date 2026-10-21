@@ -1,0 +1,319 @@
+pack "world"
+
+moment "The shadow drawn in" {
+    title "The shadow drawn in"
+    describe "At noon the long shadow that the Elder Tree throws over the stone toward the Grove all the other hours of the day draws in to its foot, and lies on the roots and on the stone between them. From the Lookers' Clint the tree is a rope of grey wood twisted three times about itself, leaning a little over the drop, and the place under it is the one dark place on the floor."
+    location "The Wet Rim"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "A cone over the rim" {
+    title "A cone over the rim"
+    describe "A fist-long cone armed with a bristle on every scale and glued shut with resin comes off a rim tree in the wind and rolls across the moss to the edge. It stops against a lip of stone, tips, and goes over into the cloud without a sound, and another follows it a little later, turning."
+    location "The Wet Rim"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 18
+    days 14 65535
+    notice 450
+    weather "wind"
+    keepsake "Rim cone"
+}
+
+item "Rim cone" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The keen of the standing dead" {
+    title "The keen of the standing dead"
+    describe "Every trunk on the pavement is hollow somewhere, split or knotholed, and the wind that comes in over the rim goes through each of them at once. No two are the same note and the whole is not a tune but one high thin keen, rising and falling with the wind like a crowd of voices a long way off, and a stranger turns to look for the crowd."
+    location "The Silver Ground"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 7 65535
+    notice 420
+}
+
+moment "A pale flower in the dark" {
+    title "A pale flower in the dark"
+    describe "In the handful of needle mould that has gathered in the hollow under the Elder Tree, one low rosette of grey leaves puts up a single stalk, and at the top of it a small pale flower the colour of the stone's shadow stands open. It is open only while the tree's shadow lies on the hollow, and nobody on the Clint has ever had it in the hand."
+    location "The Wet Rim"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 21 65535
+    notice 500
+    weather "clear"
+}
+
+moment "Light and no shadow" {
+    title "Light and no shadow"
+    describe "The light comes in low from the open side, strikes the white stone and goes up again, so that the underside of every bough is lit from the pavement and a tree has a glow above its shadow. At noon a person standing in the middle of the Silver Ground stands in a pool of light with nothing dark at his feet."
+    location "The Silver Ground"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 11 13
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Moss in the lee" {
+    title "Moss in the lee"
+    describe "On the lee of every clint of the Rim the moss lies ankle-deep and green, wet and springy, and the young trees stand in it, dark-needled and almost whole. A hare crosses between two of them with its ears down, in no hurry."
+    location "The Wet Rim"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 17
+    days 0 65535
+    notice 400
+}
+
+moment "A hare over the grike" {
+    title "A hare over the grike"
+    describe "A hare the size of a cat comes out of a stack of loose stone at the edge of a clint, crosses the pan at a lope, and leaps a grike as casually as a person steps a stair. It lands on the next slab without looking down and goes on grazing along the lichen."
+    location "The Silver Ground"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 9
+    days 14 65535
+    notice 400
+    weather "clear"
+}
+
+moment "The swiftlets leave the Cleft" {
+    title "The swiftlets leave the Cleft"
+    describe "At dusk the swiftlets that nest in the Cleft come out of it in a quick dark stream and work the Beck for midges. A dry clicking goes over the roofs of the Slab and comes back, and the cloud over the pools tears and closes behind them."
+    location "Drywood"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 19
+    days 7 65535
+    notice 420
+}
+
+moment "The hollow at the foot" {
+    title "The hollow at the foot"
+    describe "Between two roots at the foot of the Elder Tree a hollow is cut in the white stone: the floor of it is level and wide enough to sit on, the back slopes at the angle of someone leaning, and at either side a shallow groove runs at the height of a resting forearm. It holds a handful of needle mould, and for the hour that the shadow lies on it, it is dark. No plank reaches it."
+    location "The Wet Rim"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 11 13
+    days 0 65535
+    notice 500
+    weather "clear"
+}
+
+moment "Grouse under the old trees" {
+    title "Grouse under the old trees"
+    describe "A grey bird with feathered feet scratches in the needle mould at the foot of a silver trunk, turning over the dark springy stuff in short strokes and picking out seed. It does not look up at the party. The wind goes on through the trunk above it."
+    location "The Silver Ground"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 5 9
+    days 21 65535
+    notice 400
+}
+
+moment "The Clamps in the dark" {
+    title "The Clamps in the dark"
+    describe "Beyond the Slab, on the bare stone downwind of every tree, the charcoal stacks of the Burners show their red seams in the dark like the lights of a town seen from the Cleft. Somebody sits by them through the night in turns and nothing else on the floor moves."
+    location "Drywood"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 20 23
+    days 14 65535
+    notice 380
+}
+
+moment "The murmur under the Swell" {
+    title "The murmur under the Swell"
+    describe "Under the Swell, with the cliff between the Slab and the wind, the keen of the dead wood is a murmur that nobody in Drywood hears until it changes. A woman at a door looks up from the work in her hands, listens a moment, and goes back to it."
+    location "Drywood"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 17
+    days 28 65535
+    notice 380
+}
+
+moment "The cut end under the glass" {
+    title "The cut end under the glass"
+    describe "On the Reading Bench a billet of dead bristlecone is sawn flat, sanded and rubbed white with burnt lime so that every ring stands out in the grain. The Reader bends over it with the glass of rock crystal out of its leather case, counts the rings in tens and marks each ten with a charcoal dot, and burns the number into the stick with a heated wedge, a stroke for a hundred and a cross for a thousand."
+    location "Drywood"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 0 65535
+    notice 450
+    keepsake "Lime-white shaving"
+}
+
+item "Lime-white shaving" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The wedge going in" {
+    title "The wedge going in"
+    describe "A Cutter lays the edge of an iron wedge in a split of a dead trunk and drives it with the wedge-maul in short level strokes, and the grain opens along the split with a dry crack. The wood inside is pale and soaked with resin, and the trunk stands silver and hollow above him."
+    location "The Silver Ground"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 7 65535
+    notice 420
+    keepsake "Silver chip"
+}
+
+item "Silver chip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The stack that is turfed" {
+    title "The stack that is turfed"
+    describe "A Burner climbs on a stack of cut wood with an armful of needle mould and lays it over the turf, patching the seams where the smoke comes through. The stone under the stack is black from other weeks, and the stack breathes a little haze that goes off flat with the wind."
+    location "Drywood"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 17
+    days 14 65535
+    notice 400
+}
+
+moment "A nest under the join" {
+    title "A nest under the join"
+    describe "At a post of the Tappers' Line, where the living strip of a tree meets its dead wood, a white half-bowl of dried spit is hung under the join with a loop of cord. A bead of resin gathers at the lip of the bark, swells, and drops into it."
+    location "The Silver Ground"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 28 65535
+    notice 420
+}
+
+moment "Bread off the hot floor" {
+    title "Bread off the hot floor"
+    describe "In the Slow Fire a woman lays a round of dough straight on the floor over the banked charcoal, turns it with the flat of a board, and takes it up blistered on one side. It is torn and eaten hot, and the boots of the man at the table are dry by the time he has finished."
+    location "Drywood"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 20
+    days 0 65535
+    notice 400
+}
+
+moment "Hare broth at the Slow Fire" {
+    title "Hare broth at the Slow Fire"
+    describe "The broth comes to the table in a bowl too hot to hold, with dumplings in it and a leaf of houseleek gone soft at the bottom, and the steam stands up over the benches in the warm room. A boy passes down the line with needle tea in a nest that fell in the Rain."
+    location "Drywood"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 18 21
+    days 14 65535
+    notice 400
+}
+
+moment "Two caps in the mould" {
+    title "Two caps in the mould"
+    describe "On the wet needle mould in the days after the Rain two brown caps stand within a stride of each other, the same size and the same brown. One has a bare stalk and the other wears a ring on its stalk and is a little paler at the edge, and a Cutter bends and picks only the bare one."
+    location "The Wet Rim"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 17
+    days 0 65535
+    notice 500
+}
+
+moment "Cone seed in the hand" {
+    title "Cone seed in the hand"
+    describe "A girl on the step of a house holds a cone from a rim tree over a handful of coals until the resin that glues its scales lets go, and the scales open one after another. The seed falls into her palm, small and brown, and is sweet and a little resinous when it is chewed."
+    location "Drywood"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 7 17
+    days 21 65535
+    notice 400
+}
+
+moment "The flake that rocks" {
+    title "The flake that rocks"
+    describe "A flake of frost-split limestone on the white pavement rocks under a boot, and the grike beside it takes the ankle to the shin. A hand reaches down, finds the lip, and the fighter pulls his leg out slowly and looks at the stone for the next flake."
+    location "The Silver Ground"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 0 23
+    days 7 65535
+    notice 450
+}
+
+moment "The plank over the grike" {
+    title "The plank over the grike"
+    describe "A plank lies across a grike, its ends set in sockets in the stone, with a rope along its lee side. A woman with a load on her back crosses with one hand on the rope and her eyes on the far socket, and at the middle of the plank she does not look down."
+    location "Drywood"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 18
+    days 14 65535
+    notice 420
+}
+
+moment "The path between the roots" {
+    title "The path between the roots"
+    describe "The stair is a path between two walls of root, wet and grey, with a bead of resin at the end of each. At the head of it, behind the roots, a faint green glow shows from above, and the drip of the roof is the only sound until the stair turns."
+    location "The Root Walls"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 0 23
+    days 28 65535
+    notice 450
+}
+
+moment "The clicking that stops" {
+    title "The clicking that stops"
+    describe "A dry clicking comes down the stair out of the dark of the Turning Well, quick and high, and goes by the ear. Then it stops, and the well is quiet except for the drip, and the party stands with a lamp held close and nobody speaks."
+    location "The Turning Well"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 0 23
+    days 35 65535
+    notice 450
+}

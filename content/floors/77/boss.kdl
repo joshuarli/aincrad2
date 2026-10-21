@@ -1,0 +1,311 @@
+// Imported from content cards.
+// The Hollow Hawk, lord of floor 77. A Reaching Hawk grown to the size of a calf, nesting on the rim of the Nest Bowl in the open crown of the Fat Tree, where the stair comes out of the trunk. She reaches into hollows for what is in them, and nothing on the stair goes unseen by her.
+
+world {
+    pattern "On the Branches" {
+    }
+
+    pattern "In the Hollow" {
+    }
+
+    pattern "Over the Crown" {
+    }
+
+    pattern "The Shield Wall" {
+    }
+
+    boss "The Hollow Hawk" {
+        location "Crown Rim"
+        sentinel "Reaching Hawk"
+        reward "Hollow Knee Pick"
+        recommended-power 35600
+        xp 63469750
+        col 3027860
+        raid-min-level 89
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="On the Branches" hp=6615
+        phase 2 below-hp=650 pattern="In the Hollow" hp=6615
+        phase 3 below-hp=300 pattern="Over the Crown" hp=5670
+    }
+}
+
+battle {
+    cue "the-hollow-hawk-shadow-crossing-the-limbs"
+    cue "the-hollow-hawk-grey-wings-low-along-the-limb"
+    cue "the-hollow-hawk-leg-swinging-round-the-edge-of-a-shield"
+    cue "the-hollow-hawk-leg-bending-both-ways"
+    cue "the-hollow-hawk-shadow-crossing-the-knotholes"
+    cue "the-hollow-hawk-shadow-in-the-coin-nearest-the-stair"
+    cue "the-hollow-hawk-leg-coming-through-the-knothole"
+    cue "the-hollow-hawk-coins-of-light-going-dark-one-by-one"
+    cue "the-hollow-hawk-wings-filling-the-throat-of-the-trunk"
+    cue "the-hollow-hawk-dust-falling-down-the-stair"
+    cue "the-hollow-hawk-wings-beating-up-out-of-the-hollow"
+    cue "the-hollow-hawk-small-above-the-crown"
+    cue "the-hollow-hawk-wings-folding-over-the-raid"
+    cue "the-hollow-hawk-both-legs-dropping-together"
+    cue "the-hollow-hawk-legs-trailing-low-across-the-rim"
+    cue "the-hollow-hawk-beak-lifted-over-a-wall-of-shields"
+
+    // She comes along the limb low and fast, and rakes the last man in the file.
+    ability "the-hollow-hawk-low-pass" tags="melee skill pointed natural on-the-branches" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=112
+            }
+        }
+        telegraph at=0 cue="the-hollow-hawk-shadow-crossing-the-limbs" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The long leg comes round the raised shield and into the gap of the armour behind it, and opens the fighter there.
+    ability "the-hollow-hawk-reach-past-the-shield" tags="melee heavy pointed natural on-the-branches" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=180
+            }
+        }
+        telegraph at=0 cue="the-hollow-hawk-grey-wings-low-along-the-limb" specificity=1
+        telegraph at=14 cue="the-hollow-hawk-leg-swinging-round-the-edge-of-a-shield" specificity=2
+        telegraph at=24 cue="the-hollow-hawk-leg-bending-both-ways" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A leg comes through the nearest knothole and takes the last man on the stair, pulling him out of the file.
+    ability "the-hollow-hawk-stair-pull" tags="melee heavy blunt natural in-the-hollow" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=112
+            }
+        }
+        telegraph at=0 cue="the-hollow-hawk-shadow-crossing-the-knotholes" specificity=1
+        telegraph at=16 cue="the-hollow-hawk-shadow-in-the-coin-nearest-the-stair" specificity=2
+        telegraph at=26 cue="the-hollow-hawk-leg-coming-through-the-knothole" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // She goes round the inside of the trunk and each knothole darkens in turn as she passes it.
+    ability "the-hollow-hawk-knothole-pass" tags="melee skill pointed natural in-the-hollow" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 channel="pierce" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=50
+            }
+        }
+        telegraph at=0 cue="the-hollow-hawk-coins-of-light-going-dark-one-by-one" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // Her wings beat in the throat of the trunk and the whole stair shakes under the raid.
+    ability "the-hollow-hawk-trunk-beat" tags="melee area blunt natural in-the-hollow" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "shaken" ticks=144
+            }
+        }
+        telegraph at=0 cue="the-hollow-hawk-wings-filling-the-throat-of-the-trunk" specificity=2
+        telegraph at=14 cue="the-hollow-hawk-dust-falling-down-the-stair" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // She climbs out of the hollow in a few wing-beats and is above the crown before the raid has looked up.
+    ability "the-hollow-hawk-crown-climb" tags="melee utility pointed natural over-the-crown" {
+        intent "defense"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=6
+        effect "apply-status" "hasted" ticks=200 who="actor"
+        telegraph at=0 cue="the-hollow-hawk-wings-beating-up-out-of-the-hollow" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // She stoops once from above the crown with her legs together, on the middle of the raid.
+    ability "the-hollow-hawk-crown-stoop" tags="melee heavy pointed natural over-the-crown" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3600 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=198
+            }
+        }
+        telegraph at=0 cue="the-hollow-hawk-small-above-the-crown" specificity=1
+        telegraph at=18 cue="the-hollow-hawk-wings-folding-over-the-raid" specificity=2
+        telegraph at=26 cue="the-hollow-hawk-both-legs-dropping-together" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // Pulling out of the stoop she drags both legs across the rim and rakes whoever stands on it.
+    ability "the-hollow-hawk-crown-rake" tags="melee skill pointed natural over-the-crown" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1800 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=112
+            }
+        }
+        telegraph at=0 cue="the-hollow-hawk-legs-trailing-low-across-the-rim" specificity=2
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    // The bird that cannot get through a wall of shields is said to peck at the face of it; she never does.
+    ability "the-hollow-hawk-shield-face-peck" tags="melee heavy pointed natural the-shield-wall" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2400 channel="pierce"
+        telegraph at=0 cue="the-hollow-hawk-grey-wings-low-along-the-limb" specificity=1
+        telegraph at=14 cue="the-hollow-hawk-beak-lifted-over-a-wall-of-shields" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "the-hollow-hawk-talons" slot="jaws" natural=#true {
+        weapon family="harrier-talons" power=7 channel="pierce" penetration=300 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "the-hollow-hawk-low-pass"
+        grants "the-hollow-hawk-reach-past-the-shield"
+        grants "the-hollow-hawk-stair-pull"
+        grants "the-hollow-hawk-knothole-pass"
+        grants "the-hollow-hawk-trunk-beat"
+        grants "the-hollow-hawk-crown-climb"
+        grants "the-hollow-hawk-crown-stoop"
+        grants "the-hollow-hawk-crown-rake"
+        grants "the-hollow-hawk-shield-face-peck"
+    }
+
+    equipment "the-hollow-hawk-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+
+    // Her shadow crossing the coins of light in the trunk wall, one after another round the stair, is the Hollow Hawk's, a breath before the leg comes through the nearest. She makes low passes along the limbs, pulls fighters out of the stair and stoops once from above the crown. A broken knee gives up the knee-bone whole.
+    species "the-hollow-hawk" body="bird" doctrine="harry" bulk=9500 tags="bird boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 20
+        attribute "endurance" 17
+        attribute "perception" 20
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4424
+        scale "blood" 3318
+        scale "shock" 2212
+        scale "poise" 2212
+        natural "the-hollow-hawk-talons"
+        natural "the-hollow-hawk-hide"
+        ability "advance"
+    }
+
+    // Makes low passes along the limbs at the backs of the raid and strikes hard with the leg that bends both ways.
+    doctrine "the-hollow-hawk-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-hollow-hawk-reach-past-the-shield" target="highest(threat)"
+        rule do="the-hollow-hawk-low-pass" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Goes down into the open throat of the trunk and pulls the rear of the raid out of the stair, while two Reaching Hawks come through the knotholes beside her.
+    doctrine "the-hollow-hawk-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-hollow-hawk-stair-pull" target="highest(threat)"
+        rule do="the-hollow-hawk-knothole-pass" target="highest(threat)"
+        rule do="the-hollow-hawk-trunk-beat" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Climbs out of the hollow and stoops on the raid from above the crown, hard, with both legs dropping together.
+    doctrine "the-hollow-hawk-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-hollow-hawk-crown-stoop" target="highest(threat)"
+        rule do="the-hollow-hawk-crown-rake" target="highest(threat)"
+        rule do="the-hollow-hawk-crown-climb" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Hollow Hawk" species="the-hollow-hawk" sentinel="reaching-hawk" {
+        phase below=1000 doctrine="the-hollow-hawk-phase-1" {
+        }
+        phase below=650 doctrine="the-hollow-hawk-phase-2" {
+            reinforcement species="reaching-hawk" count=2
+        }
+        phase below=300 doctrine="the-hollow-hawk-phase-3" {
+        }
+        pattern "On the Branches" tag="on-the-branches"
+        pattern "In the Hollow" tag="in-the-hollow"
+        pattern "Over the Crown" tag="over-the-crown"
+        pattern "The Shield Wall" tag="the-shield-wall"
+        drop part="legs" item="The Hollow Hawk's Knee-Bone"
+    }
+}
+
+text {
+    term "cue" "the-hollow-hawk-shadow-crossing-the-limbs" "a shadow crossing the limbs behind the raid"
+    term "cue" "the-hollow-hawk-grey-wings-low-along-the-limb" "grey wings low along the limb"
+    term "cue" "the-hollow-hawk-leg-swinging-round-the-edge-of-a-shield" "a leg swinging round the edge of a shield"
+    term "cue" "the-hollow-hawk-leg-bending-both-ways" "a long leg bending both ways at the knee"
+    term "cue" "the-hollow-hawk-shadow-crossing-the-knotholes" "her shadow crossing the knotholes of the trunk wall"
+    term "cue" "the-hollow-hawk-shadow-in-the-coin-nearest-the-stair" "her shadow in the coin of light nearest the stair"
+    term "cue" "the-hollow-hawk-leg-coming-through-the-knothole" "a leg coming through the knothole"
+    term "cue" "the-hollow-hawk-coins-of-light-going-dark-one-by-one" "the coins of light in the trunk wall going dark one by one"
+    term "cue" "the-hollow-hawk-wings-filling-the-throat-of-the-trunk" "her wings filling the open throat of the trunk"
+    term "cue" "the-hollow-hawk-dust-falling-down-the-stair" "dust falling down the stair"
+    term "cue" "the-hollow-hawk-wings-beating-up-out-of-the-hollow" "her wings beating up out of the hollow"
+    term "cue" "the-hollow-hawk-small-above-the-crown" "a dark shape small above the crown"
+    term "cue" "the-hollow-hawk-wings-folding-over-the-raid" "her wings folding over the raid"
+    term "cue" "the-hollow-hawk-both-legs-dropping-together" "both legs dropping together"
+    term "cue" "the-hollow-hawk-legs-trailing-low-across-the-rim" "her legs trailing low across the rim"
+    term "cue" "the-hollow-hawk-beak-lifted-over-a-wall-of-shields" "the beak lifted over a wall of locked shields"
+    term "ability" "the-hollow-hawk-low-pass" "low pass"
+    term "ability" "the-hollow-hawk-reach-past-the-shield" "reach past the shield"
+    term "ability" "the-hollow-hawk-stair-pull" "stair pull"
+    term "ability" "the-hollow-hawk-knothole-pass" "knothole pass"
+    term "ability" "the-hollow-hawk-trunk-beat" "trunk beat"
+    term "ability" "the-hollow-hawk-crown-climb" "crown climb"
+    term "ability" "the-hollow-hawk-crown-stoop" "crown stoop"
+    term "ability" "the-hollow-hawk-crown-rake" "crown rake"
+    term "ability" "the-hollow-hawk-shield-face-peck" "shield-face peck"
+    term "equipment" "the-hollow-hawk-talons" "talons"
+    term "species" "the-hollow-hawk" "the hollow hawk" plural="hollow hawks"
+}

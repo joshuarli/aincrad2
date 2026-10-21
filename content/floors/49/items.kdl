@@ -1,0 +1,222 @@
+world {
+    item "Leopard Cat Whisker" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 13821
+    }
+
+    item "Cloud Leopard Whisker" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 14303
+    }
+
+    item "Mist Langur Hair" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 14785
+    }
+
+    item "Hoolock Hair" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 15267
+    }
+
+    item "Pit Viper Shed" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 15749
+    }
+
+    item "Hood Cobra Shed" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 16231
+    }
+
+    item "Red Mite Dust" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 16713
+    }
+
+    item "Net-Caster Silk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 17195
+    }
+
+    item "Tea Looper Casing" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 17677
+    }
+
+    item "Tea Tortrix Thread" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 18159
+    }
+
+    item "Drain Rat Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 18641
+    }
+
+    item "Landing Dog Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 19123
+    }
+
+    item "Leopard Cat Claw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 21900
+    }
+
+    item "Cloud Leopard Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 22703
+    }
+
+    item "Hoolock Finger Bone" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 23506
+    }
+
+    item "Pit Viper Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 24309
+    }
+
+    item "Hood Cobra Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 25112
+    }
+
+    item "Net-Caster Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 25915
+    }
+
+    item "Landing Dog Tooth" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 26718
+    }
+
+    item "Terrace Mother's Silk Glands" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 92000
+    }
+
+    item "Cinder Cobra's Hood" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 160000
+    }
+
+    item "Cloud Comb Joint" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Rolling Mat Tag" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Orange Cardamom Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 34554
+        sell-price 11518
+    }
+    remedy "Orange Cardamom Draught" {
+        kind "quick-draught"
+        heals 1700
+    }
+
+    item "Pickled Leaf" {
+        rarity "common"
+        kind "food"
+        buy-price 15650
+        sell-price 3912
+    }
+    dish "Pickled Leaf" {
+        savour "greens"
+        price 15650
+        keeps #true
+    }
+
+    item "Tea-Oil Taro" {
+        rarity "common"
+        kind "food"
+        buy-price 15280
+        sell-price 3820
+    }
+    dish "Tea-Oil Taro" {
+        savour "grain"
+        price 15280
+    }
+
+    item "Cardamom Grey" {
+        rarity "common"
+        kind "drink"
+        buy-price 190
+        sell-price 47
+    }
+    drink "Cardamom Grey" {
+        kind "soft"
+        strength 0
+    }
+
+    item "Fireleaf Gold" {
+        rarity "common"
+        kind "drink"
+        buy-price 300
+        sell-price 75
+    }
+    drink "Fireleaf Gold" {
+        kind "stimulant"
+        strength 0
+    }
+}
+
+battle {
+    item "orange-cardamom-draught" ability="drink-draught" mirrors-item="Orange Cardamom Draught"
+}

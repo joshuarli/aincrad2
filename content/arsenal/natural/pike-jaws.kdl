@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The pike jaws, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A long flat jaw set with rows of needle teeth that point inward, so that whatever is taken cannot be pulled out of it.
+    family "pike-jaws" {
+        ability "pike-snap"
+    }
+
+    // The long toothed jaw closing on a wading leg.
+    ability "pike-snap" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=18
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="pierce"
+    }
+}
+
+text {
+    term "family" "pike-jaws" "pike jaws"
+    term "ability" "pike-snap" "pike's snap"
+    verbs "pike-jaws" family="pike-jaws" {
+        tier 0 "pricked" "grazed"
+        tier 1 "snapped" "seized" "closed its jaws on"
+        tier 2 "snapped" "seized" "closed its jaws on"
+        tier 3 "snapped" "seized" "closed its jaws on"
+        finisher "ran through" "felled"
+    }
+}

@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Clay Builder. A worker of the grass nation grown big for its work, with a blunt head and forelegs like trowels, that walls a breach with pellets of wet clay carried up from the deep ground. It is slow, plastered grey-red from mandible to abdomen, and does not run.
+
+world {
+    monster "Clay Builder" {
+        level 48
+        col-min 86000
+        col-max 87200
+        drop "Builder Screen Shard" chance=600 quantity=1
+        drop "Builder Mandible" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "clay-builder-pellet-rolling"
+    cue "clay-builder-forelegs-rising"
+    cue "clay-builder-pellet-smoothing"
+
+    // A ball of wet clay slapped across a fighter's guard from the forelegs, heavy as a thrown loaf and clinging where it lands.
+    ability "clay-builder-mortar-slap" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=60
+            }
+        }
+        telegraph at=0 cue="clay-builder-pellet-rolling" specificity=1
+        telegraph at=12 cue="clay-builder-forelegs-rising" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The builder rolls a pellet up in front of itself and smooths it over its head and sides until it stands behind a thin wall of clay.
+    ability "clay-builder-screen-raise" tags="melee skill edged natural" {
+        intent "defense"
+        phases startup=14 resolve=1 recovery=24
+        cost stamina=10
+        effect "apply-status" "braced" ticks=160 who="actor"
+        telegraph at=0 cue="clay-builder-pellet-rolling" specificity=1
+        telegraph at=8 cue="clay-builder-pellet-smoothing" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    equipment "clay-builder-mandibles" slot="jaws" natural=#true {
+        weapon family="mandible-grind" power=3 channel="slash" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "clay-builder-mortar-slap"
+        grants "clay-builder-screen-raise"
+    }
+
+    equipment "clay-builder-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // A builder rolling a pellet is about to slap it or about to wall itself in, and the first cue is the same for both; the slap comes as the forelegs rise over the ball. The wall is a braced stance it takes whenever it is ready, so strike while it rolls.
+    species "clay-builder" body="crawler" doctrine="warden" bulk=130 tags="insect crawler guardian" mirrors-monster="Clay Builder" {
+        attribute "might" 12
+        attribute "agility" 9
+        attribute "endurance" 14
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "clay-builder-mandibles"
+        natural "clay-builder-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "clay-builder-pellet-rolling" "a ball of wet clay rolling between the mandibles"
+    term "cue" "clay-builder-forelegs-rising" "the forelegs rising over the ball"
+    term "cue" "clay-builder-pellet-smoothing" "the pellet smoothed over the builder's own head"
+    term "ability" "clay-builder-mortar-slap" "mortar slap"
+    term "ability" "clay-builder-screen-raise" "screen raise"
+    term "equipment" "clay-builder-mandibles" "mandibles"
+    term "species" "clay-builder" "clay builder" plural="clay builders"
+}

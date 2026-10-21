@@ -1,0 +1,877 @@
+world {
+    material "Chewed Cedar Bark" {
+        stock "fibre"
+        worth 90
+    }
+
+    material "Lookout Ape Hair" {
+        stock "fibre"
+        worth 92
+    }
+
+    material "Elder Ape Mane" {
+        stock "fibre"
+        worth 94
+    }
+
+    material "Glade Wolf Pelt" {
+        stock "hide"
+        worth 96
+    }
+
+    material "Tail Wolf Pelt" {
+        stock "hide"
+        worth 98
+    }
+
+    material "Weaver Orb Silk" {
+        stock "fibre"
+        worth 100
+    }
+
+    material "Peeled Pale Bark" {
+        stock "fibre"
+        worth 102
+    }
+
+    material "Seedling Root Mat" {
+        stock "fibre"
+        worth 104
+    }
+
+    material "Crier Neck Quill" {
+        stock "fibre"
+        worth 106
+    }
+
+    material "Tie Worm Silk" {
+        stock "fibre"
+        worth 108
+    }
+
+    material "Lane Spider Silk" {
+        stock "fibre"
+        worth 110
+    }
+
+    material "Leaf Adder Skin" {
+        stock "hide"
+        worth 112
+    }
+
+    material "Cedar Ape Canine" {
+        stock "bone"
+        worth 150
+    }
+
+    material "Elder Ape Wrist Bone" {
+        stock "bone"
+        worth 164
+    }
+
+    material "Glade Wolf Fang" {
+        stock "bone"
+        worth 178
+    }
+
+    material "Tail Wolf Dewclaw" {
+        stock "bone"
+        worth 192
+    }
+
+    material "Glade Weaver Fang" {
+        stock "bone"
+        worth 206
+    }
+
+    material "Nurse Log Heartwood" {
+        stock "wood"
+        worth 220
+    }
+
+    material "Standing Cedar Knot" {
+        stock "wood"
+        worth 276
+    }
+
+    material "Crier Foot Bone" {
+        stock "bone"
+        worth 234
+    }
+
+    material "Lane Spider Fang" {
+        stock "bone"
+        worth 248
+    }
+
+    material "Leaf Adder Fang" {
+        stock "bone"
+        worth 262
+    }
+
+    item "Cedar-Pole Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Windfall Heart Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Camellia Splint Bow" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "bow"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Blaze-Cut Hand-Axe" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Heartwood Guide Staff" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "staff"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Cedar-Splint Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Roe-Hide Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bast-Strip Gloves" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Splint-Plate Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Great Lookout's Call Limb" {
+        from how="boss-part" id="Great Lookout"
+        harvest part="right-arm" state="broken"
+        chance 1000
+    }
+
+    key "Ouran's Throat Bone" {
+        from how="boss-part" id="Ouran The Answerer"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "Elder Ape's Club-Limb" {
+        from how="drop" id="Elder Ape"
+        harvest part="left-arm" state="broken"
+        chance 300
+    }
+
+    key "Glade Wolf's Ring-Claw" {
+        from how="drop" id="Glade Wolf"
+        harvest part="left-foreleg" state="broken"
+        chance 300
+    }
+
+    key "Nurse Log's Seedling Root" {
+        from how="drop" id="Nurse Log"
+        harvest part="roots" state="intact"
+        chance 300
+    }
+
+    key "Glade Weaver's Drop-Line" {
+        from how="drop" id="Glade Weaver"
+        harvest part="spinnerets" state="broken"
+        chance 300
+    }
+
+    item "Basin Char Roe-Skein" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Basin Char Roe-Skein" {
+        from how="fish" id="Hall Spring"
+        chance 1000
+    }
+
+    item "Lost-Tarn Eel Gut-Line" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Lost-Tarn Eel Gut-Line" {
+        from how="fish" id="Glade Tarns"
+        chance 1000
+    }
+
+    item "Drawn-Cord Staple" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Drawn-Cord Staple" {
+        from how="chest" id="tie-hall-cord-box"
+        chance 1000
+    }
+
+    item "Ringing Drip-Cup" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Ringing Drip-Cup" {
+        from how="chest" id="drip-hall-cup-cache"
+        chance 1000
+    }
+
+    item "Door-Tie Knot" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Door-Tie Knot" {
+        from how="quest" id="knots-for-the-marking"
+        chance 1000
+    }
+
+    recipe "shape-camellia-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Slab and Splint"
+    }
+
+    recipe "fit-dresser-steel-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "The Dresser's Whetstone"
+    }
+
+    recipe "make-cedar-pole-spear" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Cedar-Pole Spear" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Slab and Splint"
+    }
+
+    recipe "make-windfall-heart-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Windfall Heart Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Slab and Splint"
+    }
+
+    recipe "make-camellia-splint-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Camellia Splint Bow" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 214
+        part "fittings" 1
+        in-book "Slab and Splint"
+    }
+
+    recipe "make-blaze-cut-hand-axe" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Blaze-Cut Hand-Axe" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "The Dresser's Whetstone"
+    }
+
+    recipe "make-heartwood-guide-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Heartwood Guide Staff" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 700
+        fuel "fibre" 200
+        part "fittings" 1
+        in-book "Slab and Splint"
+    }
+
+    recipe "make-cedar-splint-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Cedar-Splint Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Splint and Bast"
+    }
+
+    recipe "make-roe-hide-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Roe-Hide Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Splint and Bast"
+    }
+
+    recipe "make-bast-strip-gloves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Bast-Strip Gloves" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Splint and Bast"
+    }
+
+    recipe "make-splint-plate-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Splint-Plate Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Splint and Bast"
+    }
+
+    item "Cedar Slab Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Cedar Slab Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-cedar-slab-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Cedar Slab Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Slab and Splint"
+    }
+
+    item "Resin Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Resin Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-resin-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Resin Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 823
+        fuel "metal" 118
+        part "fittings" 1
+        in-book "The Dresser's Whetstone"
+    }
+
+    item "Camellia Hook Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Camellia Hook Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-camellia-hook-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Camellia Hook Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Slab and Splint"
+    }
+
+    item "Ringing Limb Staff" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-ringing-limb-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Ringing Limb Staff" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "fibre" 215
+        part "haft" 1
+        part "grip" 1
+        key "Great Lookout's Call Limb" 1
+        in-book "The Number on the Cord"
+    }
+
+    item "Club-Limb Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-club-limb-maul" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Club-Limb Maul" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Elder Ape's Club-Limb" 1
+        in-book "Under the Call Limb"
+    }
+
+    item "Ring-Claw Hook-Knife" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-ring-claw-hook-knife" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Ring-Claw Hook-Knife" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Glade Wolf's Ring-Claw" 1
+        in-book "Under the Call Limb"
+    }
+
+    item "Root-Plaited Jerkin" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-root-plaited-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Root-Plaited Jerkin" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Nurse Log's Seedling Root" 1
+        in-book "The Root and the Weave"
+    }
+
+    item "Weaver-Line Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Weaver-Line Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Basin Char"
+        opens "The Lost-Tarn Eel"
+    }
+
+    recipe "make-weaver-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Weaver-Line Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Glade Weaver's Drop-Line" 1
+        in-book "The Number on the Cord"
+    }
+
+    item "Staple-Hung Lamp" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Staple-Hung Lamp" {
+        kind "lamp"
+        comfort 2
+    }
+
+    recipe "make-staple-hung-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Staple-Hung Lamp" qty=1
+        difficulty 840
+        minutes 270
+        fuel "bone" 972
+        fuel "metal" 162
+        part "fittings" 1
+        key "Drawn-Cord Staple" 1
+        in-book "Under the Call Limb"
+    }
+
+    item "Drip-Cup Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Drip-Cup Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-drip-cup-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Drip-Cup Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Ringing Drip-Cup" 1
+        in-book "The Number on the Cord"
+    }
+
+    item "Door-Tie Board" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Door-Tie Board" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-door-tie-board" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Door-Tie Board" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Door-Tie Knot" 1
+        in-book "The Number on the Cord"
+    }
+
+    item "Basin Roe Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+    remedy "Basin Roe Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-basin-roe-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Basin Roe Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Basin Char Roe-Skein" 1
+        ingredient "Slab Yam" 2
+        ingredient-of "greens" 3
+        in-book "Roast and Cordial"
+    }
+
+    item "Hollow-Throat Bow" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "bow"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hollow-throat-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "epic"
+        makes "Hollow-Throat Bow" qty=1
+        difficulty 950
+        minutes 480
+        fuel "wood" 1296
+        fuel "fibre" 215
+        part "haft" 1
+        part "grip" 1
+        key "Ouran's Throat Bone" 1
+        key "Lost-Tarn Eel Gut-Line" 1
+        in-book "The Hollow Bone"
+    }
+}
+
+battle {
+    equipment "cedar-pole-spear" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Cedar-Pole Spear" {
+        weapon family="spear" power=32 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "windfall-heart-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Windfall Heart Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "camellia-splint-bow" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Camellia Splint Bow" {
+        weapon family="bow" power=32 channel="pierce" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "blaze-cut-hand-axe" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Blaze-Cut Hand-Axe" {
+        weapon family="hand-axe" power=32 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "heartwood-guide-staff" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Heartwood Guide Staff" {
+        weapon family="staff" power=32 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "cedar-splint-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Cedar-Splint Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "roe-hide-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Roe-Hide Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "bast-strip-gloves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Bast-Strip Gloves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "splint-plate-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Splint-Plate Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+    equipment "ringing-limb-staff" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Ringing Limb Staff" {
+        weapon family="staff" power=34 channel="blunt" penetration=90 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "club-limb-maul" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Club-Limb Maul" {
+        weapon family="hammer" power=34 channel="blunt" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "ring-claw-hook-knife" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Ring-Claw Hook-Knife" {
+        weapon family="knife" power=34 channel="pierce" penetration=250 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=5
+    }
+    equipment "root-plaited-jerkin" slot="torso" integrity=440 encumbrance=8 mirrors-item="Root-Plaited Jerkin" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+    equipment "hollow-throat-bow" slot="main-hand" integrity=380 encumbrance=6 tags="able-to-parry" mirrors-item="Hollow-Throat Bow" {
+        weapon family="bow" power=37 channel="pierce" penetration=230 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+}
+
+text {
+    term "equipment" "cedar-pole-spear" "Cedar-Pole Spear"
+    term "equipment" "windfall-heart-knife" "Windfall Heart Knife"
+    term "equipment" "camellia-splint-bow" "Camellia Splint Bow"
+    term "equipment" "blaze-cut-hand-axe" "Blaze-Cut Hand-Axe"
+    term "equipment" "heartwood-guide-staff" "Heartwood Guide Staff"
+    term "equipment" "cedar-splint-jerkin" "Cedar-Splint Jerkin"
+    term "equipment" "roe-hide-cap" "Roe-Hide Cap"
+    term "equipment" "bast-strip-gloves" "Bast-Strip Gloves"
+    term "equipment" "splint-plate-cap" "Splint-Plate Cap"
+    term "equipment" "ringing-limb-staff" "Ringing Limb Staff"
+    term "equipment" "club-limb-maul" "Club-Limb Maul"
+    term "equipment" "ring-claw-hook-knife" "Ring-Claw Hook-Knife"
+    term "equipment" "root-plaited-jerkin" "Root-Plaited Jerkin"
+    term "equipment" "hollow-throat-bow" "Hollow-Throat Bow"
+}

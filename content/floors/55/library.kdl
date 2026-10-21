@@ -1,0 +1,186 @@
+pack "world"
+
+item "Rowan Helve and Wedge" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 43680
+    sell-price 10920
+}
+
+book "Rowan Helve and Wedge" {
+    craft "carpentry"
+    teaches "shape-rowan-haft"
+    teaches "make-rowan-helve-staff"
+    teaches "make-rowan-slab-table"
+    teaches "make-rowan-pole-rod"
+    min-proficiency 0
+    from how="shop" id="granzam-general"
+    price 43680
+}
+
+item "Ore Steel and Coal" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 62380
+    sell-price 15595
+}
+
+book "Ore Steel and Coal" {
+    craft "smithing"
+    teaches "fit-ore-steel-fittings"
+    teaches "make-long-steel-knife"
+    teaches "make-ore-steel-pick"
+    teaches "make-forge-sledge"
+    teaches "make-steel-headed-rowan-spear"
+    teaches "make-wall-tallow-lamp"
+    min-proficiency 0
+    from how="shop" id="granzam-general"
+    price 62380
+}
+
+item "Hide, Scale and Mitt" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 43680
+    sell-price 10920
+}
+
+book "Hide, Scale and Mitt" {
+    craft "tailoring"
+    teaches "make-scaled-hide-jerkin"
+    teaches "make-carter-hide-cap"
+    teaches "make-forge-mitts"
+    teaches "make-scale-plated-cap"
+    min-proficiency 0
+    from how="shop" id="granzam-general"
+    price 43680
+}
+
+item "The Buffer Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 37380
+    sell-price 9345
+}
+
+book "The Buffer Board" {
+    craft "cooking"
+    teaches "crimp-pie"
+    teaches "coal-smoked-char"
+    teaches "hare-and-bulbil-pot"
+    teaches "bream-and-gudgeon-fry"
+    teaches "grayling-in-cress"
+    teaches "stockfish-and-turnip"
+    teaches "sorrel-and-cheese-bake"
+    teaches "burbot-and-cheese-pot"
+    teaches "reindeer-and-cranberry"
+    teaches "ptarmigan-in-rowan-jelly"
+    teaches "cranberry-cake"
+    teaches "frame-greens-pot"
+    teaches "bear-watch-char-pot"
+    teaches "the-shelf-supper"
+    min-proficiency 0
+    from how="shop" id="granzam-general"
+    price 37380
+}
+
+item "Cress and Rowan" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 43680
+    sell-price 10920
+}
+
+book "Cress and Rowan" {
+    craft "mixing"
+    teaches "rowan-clear"
+    teaches "make-wax-scale-salve"
+    min-proficiency 0
+    from how="shop" id="granzam-general"
+    price 43680
+}
+
+item "Pond, Cut and Tarn" {
+    rarity "common"
+    kind "book"
+    buy-price 25000
+    sell-price 6250
+}
+
+book "Pond, Cut and Tarn" {
+    fact "The Adit Pond is in Granzam and begins a fresh day with one hundred and ten catches."
+    fact "Adit gudgeon work the shallows over the gravel, and race bream is taken only by an angler who knows the water."
+    fact "The Pale Bream takes pond midge bait in a fog between hours 5 and 9."
+    fact "The Melt Cut is in Granzam and begins a fresh day with ninety catches."
+    fact "Cut bullhead lie under the stones of the bed, and cut grayling is taken only by an angler who knows the water."
+    fact "The Intake Tarn is in Shaftfoot and begins a fresh day with seventy catches."
+    fact "Intake char hold over the lice, and intake burbot is taken only by an angler who knows the water."
+    fact "The Silver Char takes water louse bait in snow between hours 18 and 23."
+    fact "Neither The Pale Bream nor The Silver Char can be held on any rod but the Tarn Pole Rod."
+    fact "Foot hare lies out on The Foot all year, and dome ptarmigan keeps to the same willow in autumn and winter."
+    fact "Shelf reindeer crops the lichen above the pits of Lode Cuttings all year."
+    min-proficiency 0
+    from how="shop" id="granzam-general"
+    price 25000
+}
+
+item "The Assayer's Margins" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Assayer's Margins" {
+    craft "smithing"
+    teaches "make-shard-bladed-knife"
+    teaches "make-claw-headed-pick"
+    teaches "make-geode-hearth-lamp"
+    min-proficiency 760
+    from how="chest" id="the-old-stopes-assay-box"
+    copies 2
+}
+
+item "Lens and Lining" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Lens and Lining" {
+    craft "tailoring"
+    teaches "make-amethyst-faced-hood"
+    min-proficiency 760
+    from how="quest" id="hide-for-the-lap-wheel"
+}
+
+item "The Tarn Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Tarn Rod" {
+    craft "carpentry"
+    teaches "make-jaw-shod-staff"
+    teaches "make-tarn-pole-rod"
+    min-proficiency 760
+    from how="quest" id="pelts-for-the-fence-watch"
+}
+
+item "Crest and Thread" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Crest and Thread" {
+    craft "smithing"
+    teaches "make-crest-faced-sledge"
+    min-proficiency 890
+    from how="find" id="Vein Mouth"
+    copies 1
+}

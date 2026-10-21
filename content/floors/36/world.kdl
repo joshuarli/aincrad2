@@ -1,0 +1,226 @@
+pack "world"
+
+// Imported from content cards.
+
+// The end of the tunnel down the stream, cut through the Clip for most of its length, where the thicket has been shorn level by the wind at the height of a tall man and curled in every season, and bare stone for the last of it: a natural arch of limestone as long as a barn with no leaf on its roof, the stream loud on a ledge beside the path and six iron hooks hung in the roof. From the inner end the far end is a white disc, and beyond it the shelf at the lip has sky above, cloud in front and the crowns of the outer cedars of the floor below under the boots.
+location "Tunnel's Mouth" {
+    kind "field"
+    safe #false
+    level-min 41
+    level-max 42
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Tunnel's Mouth"
+}
+
+// The tunnels that start along the head of the Scour, each an arch of bent and tied stems the height of a tall man's reach and the width of two people, with a hook in the arch at the head and a dead stem standing at every turn for the knock. The air collects here and is warmest, the cut faces of the morning are white inside and thick with moths, and the leaf closes whatever is not cut back by the dawn.
+location "Lower Tunnels" {
+    kind "field"
+    safe #false
+    level-min 41
+    level-max 42
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Lower Tunnels"
+}
+
+// Slabs of the ravine wall that slid, bare limestone laid under openings in the roof, where a patch of sun slides along the ground through the day and the stone beneath it is the only warm ground on the floor. The keepers come to dry hides and cord on them and the vipers lie there, and the tunnel that reaches them ends in a ring of bright stone with the leaf standing round it like a wall.
+location "Sunning Slabs" {
+    kind "field"
+    safe #false
+    level-min 41
+    level-max 42
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Sunning Slabs"
+}
+
+// The deep ravines of the middle where the tree grows tallest and its roof closes overhead, a grey-green dim in which a person sees his hand, the next hook and a few strides of floor and never the wall, which may be a hand's depth away or ten paces. The Tunnel Bats roost in the arches and the Shriek Moths come out of the wall at the dusk turn, and the dark ravine heads above are the Heat Viper's.
+location "Dark Ravines" {
+    kind "field"
+    safe #false
+    level-min 41
+    level-max 42
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Dark Ravines"
+}
+
+// The ravine heads round the middle of the floor, where the falls come out of the roof into basins of grey stone and the spray is too cold for the leaf, so that the thicket stands back from clearings of moss and fir. The roar of the water is in every breath, and the head fir stands straight here as it stands nowhere else on the floor; Afterturn is a short walk from the widest basin.
+location "Spring Heads" {
+    kind "field"
+    safe #false
+    level-min 41
+    level-max 42
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Spring Heads"
+}
+
+// The short reach of tunnel up a side gully of the heads that ends at the door of the Thicket Tower, a stone drum with the thicket grown through its joints. On one side the leaf wall bulges where something large has lain until the leaf grew round it, in front of the door a floor of bare rock is open to the noon sun, and the wrens on the stems scold the bulge all day.
+location "Door Reach" {
+    kind "field"
+    safe #false
+    level-min 41
+    level-max 42
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Door Reach"
+}
+
+// The top tunnel of the Thicket Tower, as long as the drum is wide and a stone floor under the leaf, cut in three stretches each shorter than the last with a sheet hung in the arch behind whoever goes in; the stair up begins at its far end, and the far end is where the great spider waits with a thread in her legs.
+location "Three Stretches" {
+    kind "boss"
+    safe #false
+    level-min 41
+    level-max 42
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-36-route-0" {
+    from "Blindpath"
+    to "Tunnel's Mouth"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-36-route-1" {
+    from "Lower Tunnels"
+    to "Tunnel's Mouth"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-36-route-2" {
+    from "Blindpath"
+    to "Lower Tunnels"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-36-route-3" {
+    from "Lower Tunnels"
+    to "Sunning Slabs"
+    minutes 110
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-36-route-4" {
+    from "Dark Ravines"
+    to "Sunning Slabs"
+    minutes 130
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-36-route-5" {
+    from "Dark Ravines"
+    to "Spring Heads"
+    minutes 170
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-36-route-6" {
+    from "Afterturn"
+    to "Spring Heads"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-36-route-7" {
+    from "Door Reach"
+    to "Spring Heads"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-36-route-8" {
+    from "Afterturn"
+    to "Door Reach"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-36-labyrinth-door" {
+    from "Door Reach"
+    to "Turn Stair"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "Tunnel's Mouth" {
+    group "Thicket Moth" count=2 weight=15
+    group "Thicket Moth" count=3 weight=10
+    group "Thicket Moth" count=4 weight=5
+    group "Leaf Roller" count=1 weight=13
+    group "Leaf Roller" count=2 weight=6
+    group "Tunnel Bat" count=1 weight=16
+    group "Tunnel Bat" count=2 weight=8
+    group "Wall Viper" count=1 weight=25
+}
+
+encounter-table "Lower Tunnels" {
+    group "Thicket Moth" count=2 weight=16
+    group "Thicket Moth" count=3 weight=8
+    group "Thicket Coil" count=1 weight=25
+    group "Sheet Spider" count=1 weight=25
+    group "Path Spider" count=1 weight=25
+}
+
+encounter-table "Sunning Slabs" {
+    group "Sunpatch Viper" count=1 weight=35
+    group "Wall Viper" count=1 weight=20
+    group "Path Spider" count=1 weight=20
+    group "Thicket Moth" count=2 weight=16
+    group "Thicket Moth" count=3 weight=8
+}
+
+encounter-table "Dark Ravines" {
+    group "Heat Viper" count=1 weight=30
+    group "Tunnel Bat" count=1 weight=16
+    group "Tunnel Bat" count=2 weight=8
+    group "Shriek Moth" count=1 weight=16
+    group "Shriek Moth" count=2 weight=8
+    group "Sheet Spider" count=1 weight=20
+}
+
+encounter-table "Spring Heads" {
+    group "Wall Viper" count=1 weight=25
+    group "Path Spider" count=1 weight=25
+    group "Leaf Roller" count=1 weight=16
+    group "Leaf Roller" count=2 weight=8
+    group "Heat Viper" count=1 weight=25
+}
+
+encounter-table "Door Reach" {
+    group "Wall Viper" count=1 weight=30
+    group "Path Spider" count=1 weight=25
+    group "Sunpatch Viper" count=1 weight=20
+    group "Leaf Roller" count=1 weight=16
+    group "Leaf Roller" count=2 weight=8
+}
+

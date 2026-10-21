@@ -1,0 +1,464 @@
+world {
+
+    item "Cliff Honey" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1900
+        sell-price 475
+    }
+
+    ingredient "Cliff Honey" {
+        group "sweet"
+        from how="shop" id="brightwax-grocer"
+    }
+
+    item "Redbell Honey" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 2600
+        sell-price 650
+    }
+
+    ingredient "Redbell Honey" {
+        group "sweet"
+        from how="shop" id="brightwax-grocer"
+        raw-risk "violent-sickness" chance=400
+        prepare "dress"
+    }
+
+    item "Drone Brood" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1350
+        sell-price 337
+    }
+
+    ingredient "Drone Brood" {
+        group "red-meat"
+        from how="shop" id="brightwax-grocer"
+        raw-risk "food-poisoned" chance=400
+    }
+
+    item "Hornet Grub" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1500
+        sell-price 375
+    }
+
+    ingredient "Hornet Grub" {
+        group "red-meat"
+        from how="drop" id="Hive Hornet"
+        raw-risk "food-poisoned"
+    }
+
+    item "Comb Worm" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 830
+        sell-price 207
+    }
+
+    ingredient "Comb Worm" {
+        group "bait"
+        from how="shop" id="brightwax-general"
+    }
+
+    item "Tea-Seed Oil" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 310
+        sell-price 77
+    }
+
+    ingredient "Tea-Seed Oil" {
+        group "spice"
+        from how="shop" id="brightwax-grocer"
+    }
+
+    item "Shoulder Comb" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 2100
+        sell-price 525
+    }
+
+    ingredient "Shoulder Comb" {
+        group "sweet"
+        from how="quest" id="propolis-for-the-hut-joints"
+    }
+
+    recipe "honey-flatbread" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Honey Flatbread" qty=1
+        difficulty 470
+        minutes 50
+        ingredient "Hill Buckwheat" 2
+        ingredient "Cliff Honey" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Red Spoon Board"
+    }
+
+    recipe "goral-on-the-cane-spit" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Goral on the Cane Spit" qty=1
+        difficulty 468
+        minutes 80
+        ingredient "Venison" 2
+        ingredient "Tea-Seed Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Red Spoon Board"
+    }
+
+    item "Fried Drone Brood" {
+        rarity "common"
+        kind "food"
+        buy-price 10620
+        sell-price 2655
+    }
+
+    dish "Fried Drone Brood" {
+        savour "red-meat"
+        price 10620
+    }
+
+    recipe "fried-drone-brood" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Fried Drone Brood" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Drone Brood" 3
+        ingredient "Tea-Seed Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Red Spoon Board"
+    }
+
+    item "Snowcock and Thistle Stem" {
+        rarity "common"
+        kind "food"
+        buy-price 11050
+        sell-price 2762
+    }
+
+    dish "Snowcock and Thistle Stem" {
+        savour "red-meat"
+        price 11050
+    }
+
+    recipe "snowcock-and-thistle-stem" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Snowcock and Thistle Stem" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Game Bird" 2
+        ingredient "Slope Thistle Stem" 1
+        ingredient "Tea-Seed Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Red Spoon Board"
+    }
+
+    item "Pika and Radish Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 10420
+        sell-price 2605
+    }
+
+    dish "Pika and Radish Pot" {
+        savour "red-meat"
+        price 10420
+    }
+
+    recipe "pika-and-radish-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Pika and Radish Pot" qty=1
+        difficulty 464
+        minutes 70
+        ingredient "Field Hare" 2
+        ingredient "Rim Radish" 1
+        ingredient "Tea-Seed Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Red Spoon Board"
+    }
+
+    item "Run Dace in Cane Leaf" {
+        rarity "common"
+        kind "food"
+        buy-price 11380
+        sell-price 2845
+    }
+
+    dish "Run Dace in Cane Leaf" {
+        savour "fish"
+        price 11380
+    }
+
+    recipe "run-dace-in-cane-leaf" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Run Dace in Cane Leaf" qty=1
+        difficulty 468
+        minutes 60
+        ingredient "Run Dace" 2
+        ingredient "Tea-Seed Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Red Spoon Board"
+    }
+
+    item "Milk Chub with Currants" {
+        rarity "common"
+        kind "food"
+        buy-price 10840
+        sell-price 2710
+    }
+
+    dish "Milk Chub with Currants" {
+        savour "fish"
+        price 10840
+    }
+
+    recipe "milk-chub-with-currants" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Milk Chub with Currants" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Milk Chub" 2
+        ingredient "Rim Currant" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Red Spoon Board"
+    }
+
+    item "Run Loach Fry" {
+        rarity "common"
+        kind "food"
+        buy-price 10560
+        sell-price 2640
+    }
+
+    dish "Run Loach Fry" {
+        savour "fish"
+        price 10560
+    }
+
+    recipe "run-loach-fry" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Run Loach Fry" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Run Loach" 2
+        ingredient "Tea-Seed Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Red Spoon Board"
+    }
+
+    item "Slack Tench and Buckwheat" {
+        rarity "common"
+        kind "food"
+        buy-price 10890
+        sell-price 2722
+    }
+
+    dish "Slack Tench and Buckwheat" {
+        savour "fish"
+        price 10890
+    }
+
+    recipe "slack-tench-and-buckwheat" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Slack Tench and Buckwheat" qty=1
+        difficulty 464
+        minutes 60
+        ingredient "Slack Tench" 2
+        ingredient "Hill Buckwheat" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Red Spoon Board"
+    }
+
+    item "Feast-Day Hornet Grubs" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 36800
+        sell-price 9200
+    }
+
+    dish "Feast-Day Hornet Grubs" {
+        savour "red-meat"
+        price 36800
+    }
+
+    recipe "feast-day-hornet-grubs" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Feast-Day Hornet Grubs" qty=1
+        difficulty 655
+        minutes 60
+        ingredient "Hornet Grub" 3
+        ingredient "Cliff Honey" 1
+        ingredient "Tea-Seed Oil" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Red Spoon Board"
+    }
+
+    item "Dressed Pool Snowfish" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 35200
+        sell-price 8800
+    }
+
+    dish "Dressed Pool Snowfish" {
+        savour "fish"
+        price 35200
+    }
+
+    recipe "dressed-pool-snowfish" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Dressed Pool Snowfish" qty=1
+        difficulty 652
+        minutes 100
+        ingredient "Pool Snowfish" 2
+        ingredient "Tea-Seed Oil" 1
+        ingredient "Salt" 1
+        step "dress"
+        servings 3
+        in-book "The Red Spoon Board"
+    }
+
+    item "Thinned Red Honey" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 33800
+        sell-price 8450
+    }
+
+    dish "Thinned Red Honey" {
+        savour "sweet"
+        price 33800
+        keeps #true
+    }
+
+    recipe "thinned-red-honey" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Thinned Red Honey" qty=1
+        difficulty 650
+        minutes 30
+        ingredient "Redbell Honey" 1
+        ingredient "Cliff Honey" 2
+        step "dress"
+        servings 4
+        in-book "The Red Spoon Board"
+    }
+
+    item "Run and Slack Pot" {
+        rarity "rare"
+        kind "food"
+        buy-price 59800
+        sell-price 14950
+    }
+
+    dish "Run and Slack Pot" {
+        savour "fish"
+        price 59800
+    }
+
+    recipe "run-and-slack-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Run and Slack Pot" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Slack Tench" 2
+        ingredient "Cobble Clinger" 1
+        ingredient "Hill Buckwheat" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Red Spoon Board"
+    }
+
+    item "The Comb and Candle Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 82000
+        sell-price 20500
+    }
+
+    dish "The Comb and Candle Table" {
+        savour "red-meat"
+        price 82000
+    }
+
+    recipe "the-comb-and-candle-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Comb and Candle Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "Old Holdfast" 1
+        ingredient "The White Wick" 1
+        ingredient "Venison" 3
+        ingredient "Hill Buckwheat" 2
+        ingredient "Cliff Honey" 2
+        ingredient "Rim Currant" 2
+        servings 12
+        in-book "The Red Spoon Board"
+    }
+
+    recipe "gold-aster-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Gold Aster Tea" qty=1
+        difficulty 440
+        minutes 20
+        ingredient "Gold Aster Flower" 1
+        in-book "Aster and Propolis"
+    }
+
+    recipe "cliff-mead" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Cliff Mead" qty=1
+        difficulty 640
+        minutes 40
+        ingredient "Cliff Honey" 4
+        batch-days 5
+        ages #true
+        needs-cask #true
+        in-book "Aster and Propolis"
+    }
+}

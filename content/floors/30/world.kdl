@@ -1,0 +1,224 @@
+pack "world"
+
+// Imported from content cards.
+
+// The last fell top on the rim, a dome of shattered stone an hour and a half above Sledgemark, with a cairn that every walker has added a stone to and the snow laid in ridges away from the lip. In every wind the top smokes, the snow lifting off the ridge and going over the lip in a long plume, and the whole lake lies pale and dark below with the Stalks standing in a row at its near end.
+location "The Fell Edge" {
+    kind "field"
+    safe #false
+    level-min 34
+    level-max 35
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Fell Edge"
+}
+
+// A sedge flat bared by the wind in the folds past the first pass, where a surveying party stepped into a herd of ring oxen to count them and was found there in the thaw. The cottongrass heads lean one way over the bare tussocks, the oxen stand in their ring on the flat, and the ground between the tussocks is loose snow to the knee.
+location "Closed Ring" {
+    kind "field"
+    safe #false
+    level-min 34
+    level-max 35
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Closed Ring"
+}
+
+// The place where the road turns three times in a hundred paces above the first gorge, with an antler stake in a cairn at each turn and a rag tied on it. A raven sits on the cairn at every turn, and a party that has passed the third has been called to every wolf in an hour.
+location "Third Turn" {
+    kind "field"
+    safe #false
+    level-min 34
+    level-max 35
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Third Turn"
+}
+
+// The great drift at the foot of the gorge, heaped by the wind in a bank higher than a house out of the lee of a boulder field, where a pack-sledge was pounced on out of its own lee and the lynx rode it a hundred paces. The snow under the bank is hollowed in scoops, and the roar of the Under Run comes down the gorge above it.
+location "Back Drift" {
+    kind "field"
+    safe #false
+    level-min 34
+    level-max 35
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Back Drift"
+}
+
+// A long bare plateau above Holefast with no fold on it, where a company marched all day under a falcon and never once saw it land. The crust is thin over plates of frost-shattered stone and rattles underfoot, and the antler stakes with rags tied on them run on every fifty paces toward the tor in the highest notch.
+location "Worn Guard" {
+    kind "field"
+    safe #false
+    level-min 34
+    level-max 35
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Worn Guard"
+}
+
+// The hole in the shelf ice below the Held Sledge at Holefast where the otter lives, ringed by antler stakes at a pole's length from the water that nobody has stepped inside twice. The burbot lie in the black below the lip, the pale plate of the lake runs away beyond the stakes, and a kettle stands on the shelf above the hole.
+location "Pole's Length" {
+    kind "field"
+    safe #false
+    level-min 34
+    level-max 35
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Pole's Length"
+}
+
+// A round hall at the top of Cutthrough with its walls rimed white to the top, a floor of old snow glazed by hooves, and in the middle a black pool frozen to the stone round which the old bull walks; the stair to the floor above goes up from the far side of the court.
+location "White Court" {
+    kind "boss"
+    safe #false
+    level-min 35
+    level-max 35
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-30-route-0" {
+    from "Sledgemark"
+    to "The Fell Edge"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-30-route-1" {
+    from "Closed Ring"
+    to "The Fell Edge"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-30-route-2" {
+    from "Closed Ring"
+    to "Third Turn"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-30-route-3" {
+    from "Back Drift"
+    to "Third Turn"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-30-route-4" {
+    from "Back Drift"
+    to "Worn Guard"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-30-route-5" {
+    from "Holefast"
+    to "Worn Guard"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-30-route-6" {
+    from "Pole's Length"
+    to "Worn Guard"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-30-labyrinth-door" {
+    from "Cutthrough"
+    to "Worn Guard"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-30-route-7" {
+    from "Holefast"
+    to "Pole's Length"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Fell Edge" {
+    group "Fell Reindeer" count=1 weight=30
+    group "Blue Fox" count=1 weight=20
+    group "Blue Fox" count=2 weight=10
+    group "Snow Owl" count=1 weight=20
+    group "Track Raven" count=1 weight=13
+    group "Track Raven" count=2 weight=6
+}
+
+encounter-table "Closed Ring" {
+    group "Ring Ox" count=3 weight=20
+    group "Ring Ox" count=4 weight=10
+    group "Lemming Year" count=1 weight=16
+    group "Lemming Year" count=2 weight=8
+    group "Snow Weasel" count=1 weight=16
+    group "Snow Weasel" count=2 weight=8
+    group "Blue Fox" count=1 weight=13
+    group "Blue Fox" count=2 weight=6
+}
+
+encounter-table "Third Turn" {
+    group "Track Raven" count=1 weight=16
+    group "Track Raven" count=2 weight=8
+    group "Sledge Wolf" count=1 weight=20
+    group "Sledge Wolf" count=2 weight=10
+    group "Fell Reindeer" count=1 weight=25
+    group "Blue Fox" count=1 weight=13
+    group "Blue Fox" count=2 weight=6
+}
+
+encounter-table "Back Drift" {
+    group "Snowbank Lynx" count=1 weight=30
+    group "Sledge Wolf" count=1 weight=13
+    group "Sledge Wolf" count=2 weight=6
+    group "Lemming Buzzard" count=1 weight=16
+    group "Lemming Buzzard" count=2 weight=8
+    group "Snow Weasel" count=1 weight=16
+    group "Snow Weasel" count=2 weight=8
+}
+
+encounter-table "Worn Guard" {
+    group "White Falcon" count=1 weight=30
+    group "Snow Owl" count=1 weight=20
+    group "Fell Reindeer" count=1 weight=16
+    group "Fell Reindeer" count=2 weight=8
+    group "Lemming Buzzard" count=1 weight=16
+    group "Lemming Buzzard" count=2 weight=8
+}
+
+encounter-table "Pole's Length" {
+    group "Ice Otter" count=1 weight=30
+    group "Ice Burbot" count=1 weight=30
+    group "Lemming Year" count=1 weight=13
+    group "Lemming Year" count=2 weight=6
+    group "Lemming Buzzard" count=1 weight=13
+    group "Lemming Buzzard" count=2 weight=6
+}
+

@@ -1,0 +1,203 @@
+pack "world"
+
+// Imported from content cards.
+
+// The north bay of the Second Lake, shallow over clean sand and green with pond-lily and pondweed, where a boat lies on the bottom in four feet of clear water with weed grown through her ribs, stove in by a cow moose the year she was launched. The Crest swings wide of the soft ground above the bay, where Coral's gut-cart went through the roof of a sett to the axle, and at the narrows below it a bank holt stands over a spawning gravel.
+location "Stove Boat" {
+    kind "field"
+    safe #false
+    level-min 24
+    level-max 25
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Stove Boat"
+}
+
+// A south-facing spit of grey gravel running out into the Third Lake, hot by noon and giving the heat back long after the sun has gone, with its stones lying in loose heaps and the shallows beside it weed to the surface in a bay. A girl came home along it barefoot with the nets and was carried the last mile, and a woman who waded out from it to a stranded boat was carried home with the calf of her leg swollen black.
+location "Barefoot Spit" {
+    kind "field"
+    safe #false
+    level-min 24
+    level-max 25
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Barefoot Spit"
+}
+
+// A nest marsh in the hollow behind the Third Lake, where sedge stands in black water between hummocks of bog moss and the cranes dance at the margin; a surveying party stopped here to watch them and found the light gone when it looked up. Where the Crest crosses the marsh's outflow the road dips, and in spring the toads cross it in thousands, as they did under the roller-sledge that once slid back down the slope.
+location "Long Look" {
+    kind "field"
+    safe #false
+    level-min 24
+    level-max 25
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Long Look"
+}
+
+// A reed bay of the Fourth Lake with a hummock in it, the reeds tall and stiff and the water black under them, where a boy's forearm was splinted with reed after a swan's wing broke it. Beside it lies the open water with the loons' islet, where an osprey over a passing boat let go of a pike too heavy for it, and along the inner edge the weed comes up to the surface.
+location "Splint Bay" {
+    kind "field"
+    safe #false
+    level-min 24
+    level-max 25
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Splint Bay"
+}
+
+// A smokehouse beyond Smokefall with its roof fallen in, where a winter's catch spoiled in a thaw and was never cleared; the walls stand to the eaves, black with old smoke, and a rafter still carries a rack of grey fish gone to dust. Smokefall tips its heads and skins on the shore beside it, the voles come to the old fish, and the polecat has the roof.
+location "Spoilt Catch" {
+    kind "field"
+    safe #false
+    level-min 24
+    level-max 25
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Spoilt Catch"
+}
+
+// The causeway to the island in the First Lake, a bar of gravel that a dry year showed under the water and that Coral has since raised with stones, one low-water summer at a time, until a cart could cross it; the lake lies a fathom deep on either hand, clear to the stones, and the roof's drip pocks it with slow rings. Skerries stand off the causeway to the north, white with gulls, and the middle of the stones is the Causeway Otter's.
+location "Dry Crossing" {
+    kind "field"
+    safe #false
+    level-min 24
+    level-max 25
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Dry Crossing"
+}
+
+// A round hall of grey stone at the top of the tower, flooded to a thumb below the ledge that runs round three sides of it, the water black and still and the roar gone quiet. The stair to the floor above goes up from the far side of the ledge, and nothing has been seen to rise or fall in the water.
+location "Brimful Hall" {
+    kind "boss"
+    safe #false
+    level-min 25
+    level-max 25
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-22-route-0" {
+    from "Coral"
+    to "Stove Boat"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-22-route-1" {
+    from "Barefoot Spit"
+    to "Stove Boat"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-22-route-2" {
+    from "Spoilt Catch"
+    to "Stove Boat"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-22-route-3" {
+    from "Barefoot Spit"
+    to "Long Look"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-22-route-4" {
+    from "Long Look"
+    to "Splint Bay"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-22-route-5" {
+    from "Lostnet"
+    to "Splint Bay"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-22-route-6" {
+    from "Smokefall"
+    to "Spoilt Catch"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-22-route-7" {
+    from "Coral"
+    to "Dry Crossing"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-22-labyrinth-door" {
+    from "Dry Crossing"
+    to "Floodline"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "Stove Boat" {
+    group "Shore Moose" count=1 weight=30
+    group "Holt Otter" count=3 weight=26
+    group "Holt Otter" count=4 weight=13
+    group "Crest Badger" count=1 weight=30
+}
+
+encounter-table "Barefoot Spit" {
+    group "Esker Adder" count=1 weight=50
+    group "Weed Newt" count=1 weight=50
+}
+
+encounter-table "Long Look" {
+    group "Marsh Crane" count=1 weight=45
+    group "Spawn Toad" count=3 weight=36
+    group "Spawn Toad" count=4 weight=18
+}
+
+encounter-table "Splint Bay" {
+    group "Lake Swan" count=1 weight=30
+    group "Black-Throat Loon" count=1 weight=40
+    group "Water Tiger" count=1 weight=20
+    group "Water Tiger" count=2 weight=10
+}
+
+encounter-table "Spoilt Catch" {
+    group "Smokehouse Polecat" count=1 weight=36
+    group "Smokehouse Polecat" count=2 weight=18
+    group "Esker Adder" count=1 weight=45
+}
+
+encounter-table "Dry Crossing" {
+    group "Skerry Gull" count=3 weight=33
+    group "Skerry Gull" count=4 weight=16
+    group "Lake Osprey" count=1 weight=50
+}
+

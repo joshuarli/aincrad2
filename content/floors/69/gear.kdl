@@ -1,0 +1,209 @@
+// Imported from content cards.
+// The weapons and armor of floor 69: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A long shaft of Road Acacia, crooked and hard, with a salvage head of steel from below socketed on and pinned, the spear that a caravan's driver carries along the pavement and sets across the road at a well to stop a beast. Its haft is cut a bough at a time from the drain's line, and the grain runs the length of it.
+    item "Caravan Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 185300
+        sell-price 61766
+    }
+
+    // An acacia pole as long as the man who drives with it, iron-shod at the foot and wrapped at the middle with strips of salted hare skin, that is planted in the pavement to turn a camel and swung at whatever comes at the string. The iron is the Gate's own and the pole is the road's.
+    item "Drover's Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 190300
+        sell-price 63433
+    }
+
+    // A short bow of acacia faced with the horn of the Rim Gazelle and backed with sinew, strung in a loop of gut, that a rider of the Stage can shoot from the camel's saddle. It is stiff in the cold of the night and supple at noon, and it must be unstrung before the road is left.
+    item "Horn Bow" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "bow"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 196500
+        sell-price 65500
+    }
+
+    // A narrow knife with a leaf-shaped blade and a pommel the weight of a half-pound standard, carried by the weighmen to cut the cords of a load and the plugs from a skin. The pommel is stamped with the Gate's mark and is true to the ounce.
+    item "Weigher's Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 203800
+        sell-price 67933
+    }
+
+    // A curved sabre of the steel that comes up fourteen stairs from Granzam, forged long and fullered, in a scabbard of salted gazelle leather. It is the dearest thing in the Gate's smithy, and every one of them was paid for in water, grain and a month's wait on the stair.
+    item "Below-Steel Sabre" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 228000
+        sell-price 76000
+    }
+
+    // The short hand-axe with which a bough is taken from the Road Acacia, the head ground thin and set in an acacia haft bound with cord, since a tree here is cut one bough at a time and never felled. The edge is whetted on a stone of the Cut.
+    item "Bough Hatchet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 189600
+        sell-price 63200
+    }
+
+    // A mace whose head is a ring of the Caravan-Warden's broken stone bound on a haft of acacia with a length of the bell's cord, hung so that it rings once when it is struck against anything and the ring goes on in the head of the one it struck. It is the only thing from the Treasury that is not sold by the weight.
+    item "Bell-Cord Mace" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "mace"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 411600
+    }
+
+    // A coat of camel hide hardened in brine and ribbed down the back and breast with strips of the Dune Worm's ridged skin, each ridge laid across the last, so that a blow meets a ridge and slides off it as sand slides off the face of a dune; the shoulders are bound with cord from the Stage's herd.
+    item "Ribbed Worm-Hide Coat" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 245700
+    }
+
+    // Sleeves cut from brined camel hide until they stand without an arm in them, laced over the quilted shirt of the Row's cloth at the shoulder and at the wrist. The hide is soaked in the Beds' bitter water and dried on the pavement in the sun, and it creaks when the wearer moves his arm and rings when it is struck.
+    item "Brined Camel-Hide Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 672000
+        sell-price 224000
+    }
+
+    // Leggings of Rim Gazelle skin salted in the Beds' salt and cured in acacia bark until they are red and stiff, laced at the outside of the leg and wrapped at the ankle with a strip of the hide cut thin, that turn the thorn of the Road Acacia and the edge of the sand alike.
+    item "Cured Gazelle Leggings" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 392
+        buy-price 724000
+        sell-price 241333
+    }
+
+}
+
+battle {
+    equipment "caravan-spear" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Caravan Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "drovers-staff" slot="main-hand" integrity=346 encumbrance=6 tags="able-to-parry" mirrors-item="Drover's Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "horn-bow" slot="main-hand" integrity=352 encumbrance=3 mirrors-item="Horn Bow" {
+        weapon family="bow" power=33 channel="pierce" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "weighers-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Weigher's Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "below-steel-sabre" slot="main-hand" integrity=366 encumbrance=4 tags="able-to-parry" mirrors-item="Below-Steel Sabre" {
+        weapon family="curved-sword" power=30 channel="slash" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "bough-hatchet" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Bough Hatchet" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "bell-cord-mace" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Bell-Cord Mace" {
+        weapon family="mace" power=33 channel="blunt" penetration=250 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "ribbed-worm-hide-coat" slot="torso" integrity=420 encumbrance=7 mirrors-item="Ribbed Worm-Hide Coat" {
+        armor layer=1 {
+            covers "torso" 840
+            protection "slash" 9
+            protection "pierce" 9
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "brined-camel-hide-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Brined Camel-Hide Sleeves" {
+        armor layer=1 {
+            covers "arm" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    equipment "cured-gazelle-leggings" slot="legs" integrity=392 encumbrance=4 mirrors-item="Cured Gazelle Leggings" {
+        armor layer=1 {
+            covers "leg" 790
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "caravan-spear" "Caravan Spear"
+    term "equipment" "drovers-staff" "Drover's Staff"
+    term "equipment" "horn-bow" "Horn Bow"
+    term "equipment" "weighers-knife" "Weigher's Knife"
+    term "equipment" "below-steel-sabre" "Below-Steel Sabre"
+    term "equipment" "bough-hatchet" "Bough Hatchet"
+    term "equipment" "bell-cord-mace" "Bell-Cord Mace"
+    term "equipment" "ribbed-worm-hide-coat" "Ribbed Worm-Hide Coat"
+    term "equipment" "brined-camel-hide-sleeves" "Brined Camel-Hide Sleeves"
+    term "equipment" "cured-gazelle-leggings" "Cured Gazelle Leggings"
+}

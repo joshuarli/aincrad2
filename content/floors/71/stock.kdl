@@ -1,0 +1,27 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 71 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "kamthal-apothecary" {
+    stock "Ash-Water Dressing" price=81250
+    stock "Jackfruit Seed Gruel" price=93480
+    stock "Cinnamon Bark Decoction" price=118300
+    stock "Hot Pepper Water" price=104700
+    stock "Bow Coal Pot" price=98300
+    stock "Rattan Throw Net" price=112600
+}
+
+shelf "kamthal-armorer" {
+    stock "Hide-Faced Rattan Bracers" price=720000
+    stock "Pitch-Stiffened Leg Coils" price=780000
+}
+
+shelf "kamthal-smith" {
+    stock "Ringing Axe" price=204000
+    stock "Cant-Hook" price=211500
+    stock "Iron-Shod Boat-Pole" price=219000
+    stock "Rattan Parang" price=226500
+    stock "Pit Splitting Maul" price=234000
+}
+

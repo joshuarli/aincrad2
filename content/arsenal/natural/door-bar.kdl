@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The door bar, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // The bar that holds a door-stone shut, swung like a club.
+    family "door-bar" {
+        ability "door-bar-sweep"
+    }
+
+    // The wooden bar of a door swung hard at the nearest, its iron shoes leading.
+    ability "door-bar-sweep" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1050 channel="blunt"
+    }
+}
+
+text {
+    term "family" "door-bar" "door bar"
+    term "ability" "door-bar-sweep" "sweep of the door bar"
+    verbs "door-bar" family="door-bar" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "swept" "clubbed" "bashed"
+        tier 2 "swept" "clubbed" "bashed"
+        tier 3 "swept" "clubbed" "bashed"
+        finisher "struck down" "felled"
+    }
+}

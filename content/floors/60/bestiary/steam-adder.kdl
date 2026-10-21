@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Steam Adder. A snake the thickness of a thumb that lies in the warm runs of the Green Runs, in water the heat of a hand, where a hand cannot find it. It eats newts, frogs and pupfish, and bites what puts a hand in.
+
+world {
+    monster "Steam Adder" {
+        level 70
+        col-min 199800
+        col-max 201500
+        drop "Steam Adder Skin" chance=560 quantity=1
+    }
+}
+
+battle {
+    cue "steam-adder-run-water-stilling"
+    cue "steam-adder-neck-drawing-back"
+    cue "steam-adder-hiss-at-the-surface"
+
+    // Out of the warm water of a run comes one deep strike at whatever put a hand or a boot in it, and the poison goes in with the fangs.
+    ability "steam-adder-hot-run-strike" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=112
+            }
+        }
+        telegraph at=0 cue="steam-adder-run-water-stilling" specificity=1
+        telegraph at=10 cue="steam-adder-neck-drawing-back" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // Two bites come fast one after the other with a hiss between them, the warning that arrives too late for the hand.
+    ability "steam-adder-two-quick-bites" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=60
+            }
+        }
+        telegraph at=6 cue="steam-adder-hiss-at-the-surface" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "steam-adder-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "steam-adder-hot-run-strike"
+        grants "steam-adder-two-quick-bites"
+    }
+
+    equipment "steam-adder-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 2
+            protection "fire" 3
+        }
+    }
+
+    // The hiss comes with the bite and not before it, so a hand in a run is bitten before the warning is heard. Stir a run with a pole before anything else goes in, and keep an antidote on the belt, for the bites are poisoned and come two to the stroke.
+    species "steam-adder" body="serpent" doctrine="lurk" bulk=120 tags="serpent ambusher" mirrors-monster="Steam Adder" {
+        attribute "might" 8
+        attribute "agility" 19
+        attribute "endurance" 8
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "steam-adder-fangs"
+        natural "steam-adder-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "steam-adder-run-water-stilling" "the warm water of the run stilling"
+    term "cue" "steam-adder-neck-drawing-back" "a thumb-thick neck drawing back out of the water"
+    term "cue" "steam-adder-hiss-at-the-surface" "a hiss at the surface of the run"
+    term "ability" "steam-adder-hot-run-strike" "hot-run strike"
+    term "ability" "steam-adder-two-quick-bites" "two quick bites"
+    term "equipment" "steam-adder-fangs" "fangs"
+    term "species" "steam-adder" "steam adder" plural="steam adders"
+}

@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Marsh Crane. A tall grey crane with a red crown and a long bill, that dances at the edge of its nest marsh whenever a stranger comes in sight, bowing and leaping with the wings spread. The marsh is its ground and the dance is a warning.
+
+world {
+    monster "Marsh Crane" {
+        level 24
+        col-min 31300
+        col-max 32500
+        drop "Crane Feather" chance=600 quantity=1
+        drop "Crane Leg Bone" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "marsh-crane-last-bow-held"
+    cue "marsh-crane-neck-coiling"
+    cue "marsh-crane-bill-levelling"
+    cue "marsh-crane-crane-bowing"
+    cue "marsh-crane-crane-leaping"
+
+    // If the party has not turned, the dance ends and the neck uncoils: the bill is driven straight at the nearest face with the whole length of the neck behind it.
+    ability "marsh-crane-long-stab" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=2 channel="pierce"
+        telegraph at=0 cue="marsh-crane-last-bow-held" specificity=1
+        telegraph at=12 cue="marsh-crane-neck-coiling" specificity=2
+        telegraph at=19 cue="marsh-crane-bill-levelling" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The bowing and leaping that warns a stranger off its marsh: the wings beat the ground and everyone within reach is knocked a pace back by the flurry.
+    ability "marsh-crane-warning-dance" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=9
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1000 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="marsh-crane-crane-bowing" specificity=1
+        telegraph at=9 cue="marsh-crane-crane-leaping" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    equipment "marsh-crane-bill" slot="jaws" natural=#true {
+        weapon family="crane-bill" power=4 channel="pierce" penetration=260 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "marsh-crane-long-stab"
+        grants "marsh-crane-warning-dance"
+    }
+
+    equipment "marsh-crane-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // The dance is a warning and not yet a fight: turn back and it ends. If the party does not turn, the dance ends in a long stab at the nearest face, so either leave the marsh or close in under the neck at once; do not stand and wait.
+    species "marsh-crane" body="bird" doctrine="warden" bulk=600 tags="bird guardian" mirrors-monster="Marsh Crane" {
+        attribute "might" 10
+        attribute "agility" 13
+        attribute "endurance" 9
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "marsh-crane-bill"
+        natural "marsh-crane-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "marsh-crane-last-bow-held" "the last bow of the dance held low and not rising"
+    term "cue" "marsh-crane-neck-coiling" "the long neck coiling back on itself"
+    term "cue" "marsh-crane-bill-levelling" "the bill levelled at a face"
+    term "cue" "marsh-crane-crane-bowing" "the crane bowing low with the wings spread"
+    term "cue" "marsh-crane-crane-leaping" "the crane leaping stiff-legged into the air"
+    term "ability" "marsh-crane-long-stab" "long stab"
+    term "ability" "marsh-crane-warning-dance" "warning dance"
+    term "equipment" "marsh-crane-bill" "bill"
+    term "species" "marsh-crane" "marsh crane" plural="marsh cranes"
+}

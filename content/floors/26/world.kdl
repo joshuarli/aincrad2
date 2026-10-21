@@ -1,0 +1,235 @@
+pack "world"
+
+// Imported from content cards.
+
+// The ridge of bare rock and flattened larch where the four gullies leave the floor, with the wind coming up the flank of the castle at the height of a sitter's eyes; the Last Larch lies along it as a trunk as long as a cart with a row of small upright larches grown out of it, and the top of the trunk is polished by sitting.
+location "The Last Larch" {
+    kind "field"
+    safe #false
+    level-min 29
+    level-max 30
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Last Larch"
+}
+
+// The open, light forest between Turnback and the notch, larch and stone pine on a floor of needles, with the hay meadows below it and the Pass Stream stepping down through it in pools and glides; at its upper edge a dead larch stands over the place where the track climbs out of the trees onto the turf.
+location "The Larch Belt" {
+    kind "field"
+    safe #false
+    level-min 29
+    level-max 30
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Larch Belt"
+}
+
+// The bowl above the notch, short turf under a thin side-light, with a boulder every hundred paces and a marmot on every boulder, the Lawns holed like a sieve on the slopes to either side, and at its upper end under the scree the black-green water of Kettle Tarn.
+location "The Combe" {
+    kind "field"
+    safe #false
+    level-min 29
+    level-max 30
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Combe"
+}
+
+// The fan of scree that came off the left shoulder of the Face, as wide as the head of the Combe, pale where the plates have lain and dark underneath where they have been turned this year; the track crosses it by a line of cairns a man high and the slide takes the foot of every one, and the springs break out along its toe.
+location "The Old Slide" {
+    kind "field"
+    safe #false
+    level-min 29
+    level-max 30
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Old Slide"
+}
+
+// A long grass terrace under the Face where the Left graze, the highest turf on the floor, running out at its far end into the Boneshower, a scree white with splinters under a ledge, where flat slabs called the Anvils lie among the bone and the first flight of Ropebreak goes up the cliff.
+location "The Left Shelf" {
+    kind "field"
+    safe #false
+    level-min 29
+    level-max 30
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Left Shelf"
+}
+
+// An island of turf a hundred paces wide in the middle of the Old Slide, which the slide went round; a fold wall of piled plates stands on it with grass in the joints, and ibex tracks lead in to it from every side.
+location "Missed Ground" {
+    kind "field"
+    safe #false
+    level-min 29
+    level-max 30
+    hidden #true
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Missed Ground"
+}
+
+// The top hall of Ropebreak: a ledge twenty paces long cut back into the Face, whose own roof has fallen in at one end and lets the real roof show above, cream-coloured and pocked with round wet mouths, over a floor of fallen roof-chips.
+location "The Broken Roof" {
+    kind "boss"
+    safe #false
+    level-min 29
+    level-max 30
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-26-route-0" {
+    from "The Last Larch"
+    to "Turnback"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-26-route-1" {
+    from "The Larch Belt"
+    to "The Last Larch"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-26-route-2" {
+    from "The Larch Belt"
+    to "Turnback"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-26-route-3" {
+    from "The Larch Belt"
+    to "Whistle Pass"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-26-route-4" {
+    from "The Combe"
+    to "The Larch Belt"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-26-route-5" {
+    from "The Combe"
+    to "Whistle Pass"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-26-route-6" {
+    from "The Combe"
+    to "The Old Slide"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-26-route-7" {
+    from "Cairnfoot"
+    to "The Old Slide"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-26-route-8" {
+    from "The Left Shelf"
+    to "The Old Slide"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-26-route-9" {
+    from "Missed Ground"
+    to "The Old Slide"
+    minutes 25
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-26-labyrinth-door" {
+    from "The Left Shelf"
+    to "The Rope Ledges"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Last Larch" {
+    group "Larch Eagle" count=1 weight=35
+    group "Alpine Chough" count=3 weight=20
+    group "Alpine Chough" count=4 weight=10
+    group "Rock Ptarmigan" count=1 weight=23
+    group "Rock Ptarmigan" count=2 weight=11
+}
+
+encounter-table "The Larch Belt" {
+    group "Gaunt Hound" count=3 weight=20
+    group "Gaunt Hound" count=4 weight=10
+    group "Hut Cat" count=1 weight=16
+    group "Hut Cat" count=2 weight=8
+    group "Pass Hound" count=1 weight=25
+    group "Larch Eagle" count=1 weight=20
+}
+
+encounter-table "The Combe" {
+    group "Whistle Marmot" count=1 weight=26
+    group "Whistle Marmot" count=2 weight=13
+    group "Boulder Marmot" count=1 weight=25
+    group "Pass Hound" count=1 weight=15
+    group "Larch Eagle" count=1 weight=20
+}
+
+encounter-table "The Old Slide" {
+    group "Scree Cat" count=1 weight=30
+    group "Scree Wolf" count=1 weight=25
+    group "Cliff Chamois" count=1 weight=16
+    group "Cliff Chamois" count=2 weight=8
+    group "Pass Hound" count=1 weight=20
+}
+
+encounter-table "The Left Shelf" {
+    group "Bell Cow" count=2 weight=20
+    group "Bell Cow" count=3 weight=13
+    group "Bell Cow" count=4 weight=6
+    group "Ibex Buck" count=1 weight=16
+    group "Ibex Buck" count=2 weight=8
+    group "Cliff Chamois" count=1 weight=13
+    group "Cliff Chamois" count=2 weight=6
+    group "Scree Cat" count=1 weight=15
+}
+
+encounter-table "Missed Ground" {
+    group "Ibex Buck" count=1 weight=26
+    group "Ibex Buck" count=2 weight=13
+    group "Rock Ptarmigan" count=1 weight=20
+    group "Rock Ptarmigan" count=2 weight=10
+    group "Scree Wolf" count=1 weight=30
+}
+

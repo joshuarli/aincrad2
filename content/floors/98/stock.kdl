@@ -1,0 +1,24 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 98 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "feeding-house-apothecary" {
+    stock "Keeper's Claw-Rake Salve" price=320000
+    stock "Sacking Bandage" price=290000
+    stock "Dung Yard Flower Leaf" price=380000
+}
+
+shelf "feeding-house-armorer" {
+    stock "Wicker Cage Lid" price=2600000
+    stock "Goat-Hide Gauntlets" price=2650000
+}
+
+shelf "feeding-house-smith" {
+    stock "Keeper's Catch-Pole" price=800000
+    stock "Keeper's Snake Fork" price=810000
+    stock "Copper Lamp-Pole" price=820000
+    stock "Feed-House Cleaver" price=830000
+    stock "Keeper's Hay-Fork" price=900000
+}
+

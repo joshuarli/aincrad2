@@ -1,0 +1,345 @@
+pack "world"
+
+moment "Lids on the gravel" {
+    title "Lids on the gravel"
+    describe "Through the cold months, and in a drift in the spring, whole tree-fern fronds six feet long and still green come over the rim of the Ridge a few at a time, turning as they fall, and lie on the gravel and the old snow. Nothing on the floor grows a fern a tenth of their size."
+    location "The Noon Racks"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 13
+    days 0 65535
+    notice 450
+    keepsake "Frond lid"
+}
+
+item "Frond lid" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A clump over the lip" {
+    title "A clump over the lip"
+    describe "In a gale a clump of moss comes off the lip of the Ridge whole and wet, still growing, rolls a little on the gravel with its green side up and goes over the rim into the white below, and the wind carries on over the place where it was."
+    location "The Noon Racks"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 17
+    days 14 65535
+    notice 450
+    weather "wind"
+    keepsake "Moss clump"
+}
+
+item "Moss clump" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The silver cushion opens" {
+    title "The silver cushion opens"
+    describe "Along the lower edge of the old snow, where the melt wets the gravel, a hand-high cushion of silver-haired leaves opens one blue flower no wider than a thumbnail in the hour of the noon sun and shuts it when the cloud comes up. A leaf rubbed on a pane of horn keeps the mist off it for a night, and the flower has no name."
+    location "The Noon Racks"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 28 65535
+    notice 500
+    weather "clear"
+    keepsake "Pressed silver leaf"
+}
+
+item "Pressed silver leaf" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Shadows on the gravel" {
+    title "Shadows on the gravel"
+    describe "At the noon hour, with the cloud sunk below the crest, every stone of the gravel throws a shadow for the first time that day, sharp and short, and a porter on the Racks stands looking at his own on the ground as if it were someone who had come up beside him."
+    location "The Noon Racks"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 42 65535
+    notice 450
+    weather "clear"
+}
+
+moment "A roof of trill" {
+    title "A roof of trill"
+    describe "At dusk the frogs in the rain cups of the limbs begin, one cup and then every cup, a high trill like a wet finger on glass, and by full dark it lies over the path like a roof of sound that a person cannot hear his own breathing under."
+    location "The Long Line"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 19 23
+    days 56 65535
+    notice 450
+}
+
+moment "A gap in the trill" {
+    title "A gap in the trill"
+    describe "Along the limbs overhead the trill stops in one place, a gap the length of a house, and the gap goes along the path at the pace of the file with the sound closing up again behind it."
+    location "The Long Line"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 17
+    days 0 65535
+    notice 350
+}
+
+moment "Light from nowhere" {
+    title "Light from nowhere"
+    describe "In the cloud the light comes from everywhere at once and throws no shadow; it is the colour of the moss, a hand held out is a green hand, and the planks of the next bridge come up out of it one at a time."
+    location "The Rills"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 0 23
+    days 14 65535
+    notice 350
+}
+
+moment "The gorge as a sound" {
+    title "The gorge as a sound"
+    describe "From the middle of the walk rope neither end can be seen, and the gorge is only a long low note from the black below that does not rise or fall, while the rope sways under the boots in time with nothing."
+    location "The Bridge"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 18
+    days 28 65535
+    notice 350
+}
+
+moment "A lamp with nothing in it" {
+    title "A lamp with nothing in it"
+    describe "A lamp behind its hood of bark cloth makes a ball of light with nothing in it; the steps, the pod trees and the keeper at his door are gone beyond a hand, and the moths that find the hood are the only things that move."
+    location "Ridgeless"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 18 23
+    days 42 65535
+    notice 350
+}
+
+moment "The hand on the line" {
+    title "The hand on the line"
+    describe "A porter on the path keeps one hand on the bark-cloth rope at the height of a hand and his foot on the root, and passes the knot at each post with his thumb without looking, so that the path is the rope and the rope is the path."
+    location "The Long Line"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 0 23
+    days 0 65535
+    notice 400
+}
+
+moment "Knock and wait" {
+    title "Knock and wait"
+    describe "At the near post of the Bridge a porter strikes the wood once and stands, and the cloud gives back one knock from the far post to say wait and, a long time after, two to say come; nobody steps on the walk rope unanswered, however late the load is."
+    location "The Bridge"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 19
+    days 14 65535
+    notice 400
+}
+
+moment "The next peg" {
+    title "The next peg"
+    describe "Along the board in the middle hut the canes hang on their pegs in the order their porters came, and when the cane on the first peg is taken down every cane on the board is moved up a peg by the hands of the porters waiting, with no word said."
+    location "Nextbridge"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 20
+    days 28 65535
+    notice 400
+}
+
+moment "A sack up the spur" {
+    title "A sack up the spur"
+    describe "In the dry weeks the keepers of the terraces carry the washed bean up to the racks in sacks, a breath to each post and a hand on the line, so that the knots are warm by noon and the line is polished bare of bark at the height of a hip."
+    location "Ridgeless"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 11
+    days 42 65535
+    notice 400
+}
+
+moment "A child at the last post" {
+    title "A child at the last post"
+    describe "A child of Skyless stands at the last post of the Ridge with a slit of bark cloth tied over its eyes, and the porter lifts it for the count of twenty. What the child sees is a line, which a child brought up in the cloud does not at first take for a distance."
+    location "The Noon Racks"
+    occasion "vista"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 11 13
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "The floor talks back" {
+    title "The floor talks back"
+    describe "Under the planks of the platforms of Skyless the hearth cavies whistle and chuckle among the bean husk and tuber peel, so that the street seems to be answering the people who walk on it."
+    location "Skyless"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 22
+    days 14 65535
+    notice 400
+}
+
+moment "Quail under the pods" {
+    title "Quail under the pods"
+    describe "A pod quail walks out from under the pod tree at the lip of a step with six chicks behind her in single file, stops to look at the picker, and goes on turning over what has fallen."
+    location "Ridgeless"
+    occasion "forage"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 11
+    days 28 65535
+    notice 400
+}
+
+moment "A cushion that nods" {
+    title "A cushion that nods"
+    describe "What looks like a green cushion at the very edge of the root swells its throat once as a porter's boot goes by, and the porter nods to it, as he does to all of them, and does not step off the root."
+    location "The Long Line"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 18
+    days 42 65535
+    notice 400
+}
+
+moment "A sheet of redpeel" {
+    title "A sheet of redpeel"
+    describe "The red bark of the redpeel comes away in sheets as thin as paper, and a hand with a flat knife draws one from the trunk in a single pull, the length of an arm, and lays it with the rest to be pressed in layers for cloth."
+    location "The Long Line"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 15
+    days 0 65535
+    notice 400
+    keepsake "Bark sheet"
+}
+
+item "Bark sheet" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Three nicks on the haft" {
+    title "Three nicks on the haft"
+    describe "In the hafter's shop a head of hard steel is set into a stave of ridge redpeel, and the household's sign is cut into the wood with a knife, three nicks and a long one, before the head is driven home, so that the stave knows whose it is."
+    location "Skyless"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 17
+    days 14 65535
+    notice 400
+}
+
+moment "A knot with a turn too many" {
+    title "A knot with a turn too many"
+    describe "At each post of the Bridge the walk rope is tied on with a knot that winds three times where two would do, clumsy and tight and the same at all six posts; a porter splicing a new span ties it without thinking, and could not say why it goes that way."
+    location "The Bridge"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 17
+    days 28 65535
+    notice 400
+    keepsake "Rope span end"
+}
+
+item "Rope span end" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Resin on the felt" {
+    title "Resin on the felt"
+    describe "In the back of the apothecary's shop a spoon of redpeel resin is warmed and laid thick along a strip of moss felt, and the strip is rolled and set to cool on the sill, where it is lifted and tested with the thumb every few minutes."
+    location "Skyless"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 42 65535
+    notice 400
+}
+
+moment "Beans on the iron pans" {
+    title "Beans on the iron pans"
+    describe "In the Roast House the washed bean is turned in the iron pans over a fire of bark-cloth offcuts dried on the Racks, and the smell goes down the whole street, so that a dozen porters stand at the door with their cups held out."
+    location "Skyless"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 15 19
+    days 0 65535
+    notice 400
+}
+
+moment "Cherry pulp in the trough" {
+    title "Cherry pulp in the trough"
+    describe "The pulp of the bean cherry is trodden in a stone trough at the foot of a terrace and left to work, sour and sweet by turns, and at noon a keeper dips a cup into it to see how far it has got."
+    location "Ridgeless"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 7 16
+    days 14 65535
+    notice 400
+}
+
+moment "Quail in the ashes" {
+    title "Quail in the ashes"
+    describe "At the hearth under the roof of lids a quail in its leaf is raked out of the ashes, and the porters whose canes hang nearest the first peg wait for the first cut."
+    location "Nextbridge"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 22
+    days 28 65535
+    notice 400
+}
+
+moment "A pod split in the hand" {
+    title "A pod split in the hand"
+    describe "The long pod of the tree at the lip of the step splits along its seam with a small dry crack, and the pulp inside is cool in the middle of a wet morning; the picker eats it off his fingers and throws the husk over the wall."
+    location "Ridgeless"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 17
+    days 42 65535
+    notice 400
+}

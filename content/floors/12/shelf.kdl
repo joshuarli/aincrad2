@@ -1,0 +1,82 @@
+// Imported from content cards.
+
+world {
+    item "Bramble Leaf Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 4050
+        sell-price 1012
+    }
+
+    remedy "Bramble Leaf Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Windfall Vinegar Rag" {
+        rarity "common"
+        kind "consumable"
+        buy-price 7400
+        sell-price 1850
+    }
+
+    remedy "Windfall Vinegar Rag" {
+        kind "antidote"
+    }
+
+    item "Pear Pulp Slow Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 4200
+        sell-price 1050
+    }
+
+    remedy "Pear Pulp Slow Draught" {
+        kind "slow-draught"
+        heals 1020
+    }
+
+    item "Laying Posset" {
+        rarity "common"
+        kind "consumable"
+        buy-price 8900
+        sell-price 2225
+    }
+
+    remedy "Laying Posset" {
+        kind "nerve-draught"
+        eases 15
+        condition "steadied"
+    }
+
+    item "Brash Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 4000
+        sell-price 1000
+    }
+
+    remedy "Brash Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Hemp Lane Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 5200
+        sell-price 1300
+    }
+
+    remedy "Hemp Lane Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "bramble-leaf-dressing" ability="bind-wound" mirrors-item="Bramble Leaf Dressing"
+    item "windfall-vinegar-rag" ability="drink-antidote" mirrors-item="Windfall Vinegar Rag"
+    item "pear-pulp-slow-draught" ability="drink-slow-draught" mirrors-item="Pear Pulp Slow Draught"
+    item "laying-posset" ability="drink-nerve" mirrors-item="Laying Posset"
+    item "brash-smoke-pot" ability="throw-smoke" mirrors-item="Brash Smoke Pot"
+    item "hemp-lane-net" ability="throw-net" mirrors-item="Hemp Lane Net"
+}

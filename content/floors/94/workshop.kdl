@@ -1,0 +1,44 @@
+pack "world"
+
+world {
+    material "Walk Windfall" {
+        stock "wood"
+        worth 150
+    }
+}
+
+key "Label Conk Pore Plate" {
+    from how="drop" id="Label Conk"
+    harvest part="cap" state="broken"
+    chance 350
+}
+
+key "Seed Ape Hook" {
+    from how="drop" id="Seed Ape"
+    harvest part="right-arm" state="broken"
+    chance 300
+}
+
+key "Lawn Ring Cap" {
+    from how="drop" id="Lawn Ring"
+    harvest part="cap" state="broken"
+    chance 280
+}
+
+key "Walk Spider Anchor Thread" {
+    from how="drop" id="Walk Spider"
+    harvest part="spinnerets" state="broken"
+    chance 220
+}
+
+key "Treetop Ape Seed Store" {
+    from how="boss-part" id="The Treetop Ape"
+    harvest part="right-arm" state="broken"
+    chance 650
+}
+
+key "Scion Collar" {
+    from how="boss-part" id="The Scion Tree"
+    harvest part="collar" state="broken"
+    chance 1000
+}

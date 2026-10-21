@@ -1,0 +1,24 @@
+pack "world"
+
+dwelling "Lampmouth House" {
+    location "Lampmouth"
+    rung "lease"
+    rent-weekly 1280000
+    beds 4
+    comfort 2
+    feature "view"
+    furnish-slots 4
+    describe "One limestone room in the row of eleven, under a slab roof and behind a felt door. Its single front window faces the Nest Hall; one seal-oil lamp in the window marks the household as home."
+    drawback "The room's one lamp goes with its gatherer onto the wall, leaving the window dark until the lamp returns."
+}
+
+dwelling "Wall Beds" {
+    location "Lampmouth"
+    rung "let-room"
+    rent-weekly 70050
+    beds 1
+    comfort 2
+    furnish-slots 2
+    describe "A dry niche cut a bed's length into the cave wall behind the houses, closed with a felt curtain. One night lamp stands at the row's end; a guest who wants more light pays for oil."
+    drawback "The niches have no lamp of their own, and the row's one light is at its end."
+}

@@ -1,0 +1,68 @@
+pack "world"
+
+dwelling "The Banner-Cloth Booth" {
+    location "Chamberlain's Hall"
+    rung "let-room"
+    rent-weekly 205500
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A booth of heavy banner-cloth strung from press to press along the Hall's north wall, with a plank bed against a press and a bench at the foot of it, lit by the lamp that burns at the head of the stair."
+    drawback "The cloth keeps off the draught and not the sound, and the lodger hears the whole Hall go about its day through the weave."
+}
+
+dwelling "The Solar Terrace House" {
+    location "Chamberlain's Hall"
+    rung "lease"
+    rent-weekly 1396700
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A house of the wardrobe households built against the south wall of the Keep on the Solar's terrace, with a kitchen under a slab hood, a bench along the wall in the window, and a bed of earth carried up the stair a basket at a time beside the garden's walls."
+    drawback "The garden wall keeps off the wind and the drip comes down from the lead gutter above the bed, and the house is wet in the corners from the first rain to the last."
+}
+
+dwelling "The Wardrobe Keeper's House" {
+    location "Chamberlain's Hall"
+    rung "deed"
+    price 124586319
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The house of the keeper of the wardrobe households' presses, on the terrace south of the Keep, with a kitchen, a cellar cut for the vats, a bench in the window that looks down the length of the Solar Garden, and a bed of earth along the wall of the terrace."
+    drawback "The press-keys of the whole Hall hang on a board by the door, and the house is knocked up at every hour by someone who has lost his."
+}
+
+dwelling "The Tack Room Loft" {
+    location "Ostler's Yard"
+    rung "let-room"
+    rent-weekly 176700
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A cut in the loft over the Yard's tack room with a plank bed and a slit that looks down the ramp to the Walk, where the lodger is paid for nothing but being there when the ponies come in."
+    drawback "The loft smells of leather and fig mash from the first pony to the last, and there is no stair down but the ladder."
+}
+
+dwelling "The Ostler's Gate House" {
+    location "Ostler's Yard"
+    rung "lease"
+    rent-weekly 1189000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house of the keeper whose door opens on the ramp, with a kitchen that cooks over charcoal by day, a cellar cut in the court's rock for the jam and hard bread, and a bench by the door where the harness is hung."
+    drawback "The ramp is used by every pony of the Yard, and the house is woken in the night by any hoof that goes up it."
+}

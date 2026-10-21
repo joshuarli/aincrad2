@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Putty Termite. Termites eat the pine sash bars and pack the hollows with their chewed paste. Four clusters rain pellets on the ranks below them.
+
+world {
+    monster "Putty Termite" {
+        level 98
+        col-min 1140000
+        col-max 1160000
+    }
+}
+
+battle {
+    cue "putty-termite-bar-vibrates"
+    cue "putty-termite-pellets-fall"
+    cue "putty-termite-bar-crawl"
+    cue "putty-termite-hollows-open"
+
+    // A cluster shakes its paste down onto everyone below the sash bar.
+    ability "putty-termite-pellet-rain" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=18 resolve=3 recovery=28
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=36
+            }
+        }
+        telegraph at=8 cue="putty-termite-bar-vibrates" specificity=1
+        telegraph at=15 cue="putty-termite-pellets-fall" specificity=3
+        interrupt by="stagger"
+        cooldown 230
+    }
+
+    // The termites crawl along the sash and spit chewed paste from the bar.
+    ability "putty-termite-bar-crawl" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=25
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=1 channel="pierce"
+        telegraph at=7 cue="putty-termite-bar-crawl" specificity=2
+        telegraph at=12 cue="putty-termite-hollows-open" specificity=3
+        interrupt by="stagger"
+        cooldown 180
+    }
+
+    equipment "putty-termite-jaws" slot="jaws" natural=#true {
+        weapon family="mandible-grind" power=3 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "putty-termite-pellet-rain"
+        grants "putty-termite-bar-crawl"
+    }
+
+    equipment "putty-termite-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // When a cluster dies, leave the fighter below it clear: the paste crumbles and the glass slides a round later.
+    species "putty-termite" body="grub" doctrine="lurk" bulk=500 tags="insect grub ambusher" mirrors-monster="Putty Termite" {
+        attribute "might" 10
+        attribute "agility" 13
+        attribute "endurance" 11
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "putty-termite-jaws"
+        natural "putty-termite-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "putty-termite-bar-vibrates" "the sash bar trembling above the ranks"
+    term "cue" "putty-termite-pellets-fall" "grey pellets pattering onto the ranks below"
+    term "cue" "putty-termite-bar-crawl" "the cluster moving along a pine sash"
+    term "cue" "putty-termite-hollows-open" "the pale putty seam opening beneath the jaws"
+    term "ability" "putty-termite-pellet-rain" "pellet rain"
+    term "ability" "putty-termite-bar-crawl" "crawl along the bar"
+    term "equipment" "putty-termite-jaws" "jaws"
+    term "species" "putty-termite" "putty termite" plural="putty termites"
+}

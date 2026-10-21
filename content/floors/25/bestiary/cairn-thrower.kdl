@@ -1,0 +1,98 @@
+// Imported from content cards.
+// Cairn Thrower. The giant who keeps the cairns along the far band, with boulders sorted by size at his feet and a thumb ring of iron on the throwing hand. His throw is slow and heavy, and he sets himself for it.
+
+world {
+    monster "Cairn Thrower" {
+        level 29
+        col-min 40200
+        col-max 43600
+        drop "Boulder Strap" chance=600 quantity=1
+        drop "Thumb Ring" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "cairn-thrower-stone-lifted-off-the-heap"
+    cue "cairn-thrower-arm-wound-back"
+    cue "cairn-thrower-weight-on-the-back-foot"
+    cue "cairn-thrower-hand-down-in-the-gravel"
+
+    // A stone the size of a calf goes up in a long slow arc and comes down on the fighter who has hurt him most.
+    ability "cairn-thrower-cairn-hurl" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "drain" gauge="poise" amount=140
+            }
+        }
+        telegraph at=0 cue="cairn-thrower-stone-lifted-off-the-heap" specificity=1
+        telegraph at=16 cue="cairn-thrower-arm-wound-back" specificity=2
+        telegraph at=26 cue="cairn-thrower-weight-on-the-back-foot" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A fistful of broken scree from the foot of the cairn, flung flat and fast at the nearest face.
+    ability "cairn-thrower-scree-fling" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=16
+            }
+        }
+        telegraph at=0 cue="cairn-thrower-hand-down-in-the-gravel" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "cairn-thrower-boulders" slot="jaws" natural=#true {
+        weapon family="cairn-boulders" power=6 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "cairn-thrower-cairn-hurl"
+        grants "cairn-thrower-scree-fling"
+    }
+
+    equipment "cairn-thrower-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // The big stone takes thirty-odd ticks to leave his hand and goes to whoever has hurt him most; the lesser fling of scree is quick and goes to the nearest face.
+    species "cairn-thrower" body="giant" doctrine="thrower" bulk=5800 tags="giant elite" mirrors-monster="Cairn Thrower" {
+        attribute "might" 20
+        attribute "agility" 8
+        attribute "endurance" 18
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cairn-thrower-boulders"
+        natural "cairn-thrower-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "cairn-thrower-stone-lifted-off-the-heap" "a calf-sized stone lifted off the heap against his chest"
+    term "cue" "cairn-thrower-arm-wound-back" "the throwing arm wound right back behind his shoulder"
+    term "cue" "cairn-thrower-weight-on-the-back-foot" "his weight settling on the back foot"
+    term "cue" "cairn-thrower-hand-down-in-the-gravel" "a hand going down into the gravel at his feet"
+    term "ability" "cairn-thrower-cairn-hurl" "cairn hurl"
+    term "ability" "cairn-thrower-scree-fling" "scree fling"
+    term "equipment" "cairn-thrower-boulders" "cairn boulders"
+    term "species" "cairn-thrower" "cairn thrower" plural="cairn throwers"
+}

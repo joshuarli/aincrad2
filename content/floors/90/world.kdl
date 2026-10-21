@@ -1,0 +1,254 @@
+pack "world"
+
+// Imported from content cards.
+
+// The roof opens along this edge, where the one wind enters across the whole rim. Sharp new ridges cut the clay here, and whole red apples fall onto the Outer Ring before rolling down the head of the Wash.
+location "The Windward Rim" {
+    kind "field"
+    safe #false
+    level-min 95
+    level-max 95
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Windward Rim"
+}
+
+// The low strip behind the Windward Rim is open to the roof. The youngest ridges stand in close rows here, their blunt prows facing the wind and their long tails running downwind toward the Wash.
+location "The Outer Ring" {
+    kind "field"
+    safe #false
+    level-min 95
+    level-max 95
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Outer Ring"
+}
+
+// Rows of ridges cross the middle of the floor, each separated by a street-wide gully. Their hard skins ring underfoot, but a crest can fall in plates where the soft heart has been emptied.
+location "The Ridge Field" {
+    kind "field"
+    safe #false
+    level-min 95
+    level-max 95
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Ridge Field"
+}
+
+// The one gully left open runs between the ridges from the Windward Rim to the Ridge End. At the Weep, shallow pools break through the crust; at night the Pellet Beetles wet their clay balls there.
+location "The Clay Wash" {
+    kind "field"
+    safe #false
+    level-min 95
+    level-max 95
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Clay Wash"
+}
+
+// The three oldest ridges stand together at the core, broad and low-shouldered under the years of rain. Claypit is cut into their lee faces, and the Old Ridge's hollow comb of dead rooms is cold at the back.
+location "The Three Ridges" {
+    kind "field"
+    safe #false
+    level-min 95
+    level-max 95
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Three Ridges"
+}
+
+// A short walk downwind from Claypit, the Last Ridge rises over the others and is hollowed through by the wind. The hand-cut stair climbs its empty heart; the water and dust pass the blade of the Ridge End below.
+location "The Last Ridge" {
+    kind "field"
+    safe #false
+    level-min 95
+    level-max 95
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Last Ridge"
+}
+
+// The upper stair runs straight along the Last Ridge's hollow heart, a groove worn down its middle with passing niches cut into its walls. The Clay Wright rolls its wet ball from above the top step.
+location "The Rolling Stair" {
+    kind "boss"
+    safe #false
+    level-min 96
+    level-max 96
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// Wind cut a ridge across a thick seam of reed, leaving black layers as high as two people. The reed still springs under a hand and smells of old wet; Ridge Burrower galleries open inside it.
+location "The Reed Cut" {
+    kind "field"
+    safe #false
+    level-min 95
+    level-max 95
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A threshing-floor-sized basin of crust lies in the lee of the sharpest ridge at the rim. The run does not reach it and nothing grows there; after the rain, its crust is the flower's color.
+location "The Dry Basin" {
+    kind "field"
+    safe #false
+    level-min 95
+    level-max 95
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-90-route-0" {
+    from "The Outer Ring"
+    to "The Windward Rim"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-90-route-1" {
+    from "The Dry Basin"
+    to "The Windward Rim"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-90-route-2" {
+    from "The Outer Ring"
+    to "The Ridge Field"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-90-route-3" {
+    from "The Clay Wash"
+    to "The Outer Ring"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-90-route-4" {
+    from "The Clay Wash"
+    to "The Ridge Field"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-90-route-5" {
+    from "The Ridge Field"
+    to "The Three Ridges"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-90-route-6" {
+    from "The Ridge Field"
+    to "The Reed Cut"
+    minutes 25
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-90-route-7" {
+    from "The Clay Wash"
+    to "The Three Ridges"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-90-route-8" {
+    from "The Clay Wash"
+    to "The Last Ridge"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-90-route-9" {
+    from "The Last Ridge"
+    to "The Three Ridges"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-90-route-10" {
+    from "Claypit"
+    to "The Three Ridges"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-90-route-11" {
+    from "Claypit"
+    to "The Last Ridge"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-90-labyrinth-door" {
+    from "The Last Ridge"
+    to "The Whistling Hall"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Windward Rim" {
+    group "Crest Glider" count=1 weight=66
+    group "Crest Glider" count=2 weight=33
+}
+
+encounter-table "The Outer Ring" {
+    group "Crest Glider" count=1 weight=50
+    group "Crest Glider" count=2 weight=33
+    group "Crest Glider" count=3 weight=16
+}
+
+encounter-table "The Ridge Field" {
+    group "Crest Glider" count=1 weight=23
+    group "Crest Glider" count=2 weight=11
+    group "Ridge Burrower" count=1 weight=65
+}
+
+encounter-table "The Clay Wash" {
+    group "Pellet Beetle" count=1 weight=66
+    group "Pellet Beetle" count=2 weight=33
+}
+
+encounter-table "The Three Ridges" {
+    group "Ridge Burrower" count=1 weight=100
+}
+
+encounter-table "The Last Ridge" {
+    group "Crest Glider" count=1 weight=100
+}
+

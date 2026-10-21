@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Herd Wolf. The grey wolf of the park, which follows the herds along their edge and takes the old, the slow and the young. It does not try a sound beast and does not come into the open for anything else.
+
+world {
+    monster "Herd Wolf" {
+        level 44
+        col-min 72000
+        col-max 73800
+        drop "Herd Wolf Pelt" chance=580 quantity=1
+        drop "Herd Wolf Fang" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "herd-wolf-head-turning-to-the-limp"
+    cue "herd-wolf-tight-bunch-with-a-gap"
+    cue "herd-wolf-every-head-the-same-way"
+
+    // A snap at the fighter who is lamest or lowest on his feet, the one the wolf has been watching since the herd moved.
+    ability "herd-wolf-hurt-one-cut" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="herd-wolf-head-turning-to-the-limp" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // The wolf runs the edge of the herd and snaps at the back of a leg as it passes, and is gone along the edge again.
+    ability "herd-wolf-edge-run-snap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=32
+            }
+        }
+        telegraph at=0 cue="herd-wolf-tight-bunch-with-a-gap" specificity=1
+        telegraph at=8 cue="herd-wolf-every-head-the-same-way" specificity=3
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    equipment "herd-wolf-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="slash" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "herd-wolf-hurt-one-cut"
+        grants "herd-wolf-edge-run-snap"
+    }
+
+    equipment "herd-wolf-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // The herd gives it away before the wolf does: a tight bunch with a gap of ten paces round it, and every hind's head turned the same way. In a party the wolf takes whichever fighter is lowest, so the order it bites in tells the party who is hurt; keep the hurt fighter in the middle of the party, not on the edge.
+    species "herd-wolf" body="quadruped" doctrine="harry" bulk=650 tags="beast quadruped skirmisher" mirrors-monster="Herd Wolf" {
+        attribute "might" 14
+        attribute "agility" 16
+        attribute "endurance" 13
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "herd-wolf-jaws"
+        natural "herd-wolf-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "herd-wolf-head-turning-to-the-limp" "the head turning toward the fighter who is limping"
+    term "cue" "herd-wolf-tight-bunch-with-a-gap" "the herd in a tight bunch with a gap of ten paces round it"
+    term "cue" "herd-wolf-every-head-the-same-way" "every hind's head turned the same way"
+    term "ability" "herd-wolf-hurt-one-cut" "hurt-one cut"
+    term "ability" "herd-wolf-edge-run-snap" "edge-run snap"
+    term "equipment" "herd-wolf-jaws" "jaws"
+    term "species" "herd-wolf" "herd wolf" plural="herd wolves"
+}

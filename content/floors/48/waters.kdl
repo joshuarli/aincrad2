@@ -1,0 +1,299 @@
+pack "world"
+
+item "Chalk Trout" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3400
+    sell-price 3400
+}
+
+fish "Chalk Trout" {
+}
+
+item "Chalk Grayling" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3600
+    sell-price 3600
+}
+
+fish "Chalk Grayling" {
+}
+
+item "Miller's Thumb" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3300
+    sell-price 3300
+}
+
+fish "Miller's Thumb" {
+}
+
+item "Pond Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3500
+    sell-price 3500
+}
+
+fish "Pond Roach" {
+}
+
+item "Pond Perch" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3750
+    sell-price 3750
+}
+
+fish "Pond Perch" {
+}
+
+item "Pond Pike" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 14900
+    sell-price 14900
+}
+
+fish "Pond Pike" {
+}
+
+item "Carrier Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 11000
+    sell-price 11000
+}
+
+fish "Carrier Eel" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Carrier Tench" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3900
+    sell-price 3900
+}
+
+fish "Carrier Tench" {
+}
+
+item "The Meadow Trout" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 417800
+    sell-price 417800
+}
+
+fish "The Meadow Trout" {
+    named #true
+    strength 950
+    lore "Every drowner has seen its back lie out of the water in the grass of a flooded pane, as long as a spade handle, and goes down again with the flood; nobody has netted it."
+}
+
+item "The Sill Grayling" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 417800
+    sell-price 417800
+}
+
+fish "The Sill Grayling" {
+    named #true
+    strength 950
+    lore "The town says it raises its sail clear of the water when the pipe plays, in the one pool under the Head Weir's sill that the weir people let no rod fish; nobody has landed it."
+}
+
+water "The Brooks" {
+    location "Cressbeds"
+    describe "The four brooks above the Meet, quick and thin and cold, fished from the plank banks of the cress villages with a light line. The chalk trout hold on the gravel and show to the bed in water clear to the bottom, the grayling lie in the quicker runs and the miller's thumbs under every flint; none of it is taken in the weir people's pools."
+    stock-per-day 110
+    catch "Chalk Trout" weight=450 min-proficiency=0
+    catch "Miller's Thumb" weight=300 min-proficiency=250
+    catch "Chalk Grayling" weight=250 min-proficiency=450
+}
+
+water "The Head Pond" {
+    location "The Head Weir"
+    describe "The still deep water above the Head Weir, reed-edged and green, fished from the sill's near end where the town may stand. The roach graze the weed and the perch eat the fry, the pike lies in the shadow of the sill, and in the one pool under it that the weir people let no rod fish there is said to be a grayling that has never been landed."
+    stock-per-day 90
+    named-fish "The Sill Grayling"
+    catch "Pond Roach" weight=480 min-proficiency=0
+    catch "Pond Perch" weight=330 min-proficiency=350
+    catch "Pond Pike" weight=189 min-proficiency=600
+    catch "The Sill Grayling" weight=1 min-proficiency=950 from-hour=17 to-hour=21 weather="clear" bait="Mayfly Nymph Bait"
+}
+
+water "The Carriers" {
+    location "Greenmeads"
+    describe "The meadow ditches along the raised banks of Greenmeads, slow and warm and weedy, fished from the planks. They hold eels all year and the tench roots the mud of their beds; and in the flood of the winter a trout is said to lie in the grass of a drowned pane with its back out of the water."
+    stock-per-day 70
+    named-fish "The Meadow Trout"
+    catch "Carrier Tench" weight=459 min-proficiency=0
+    catch "Carrier Eel" weight=540 min-proficiency=400
+    catch "The Meadow Trout" weight=1 min-proficiency=950 from-hour=6 to-hour=10 weather="fog" bait="Shrimp Bait"
+}
+
+battle {
+    cue "meadow-trout-lies-out-in-the-grass"
+    status "work-meadow-trout-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-meadow-trout-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="meadow-trout-lies-out-in-the-grass" specificity=1
+        telegraph at=12 cue="meadow-trout-lies-out-in-the-grass" specificity=2
+        telegraph at=24 cue="meadow-trout-lies-out-in-the-grass" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-meadow-trout-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "meadow-trout-turns-for-the-deep-ditch"
+    status "work-meadow-trout-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-meadow-trout-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="meadow-trout-turns-for-the-deep-ditch" specificity=1
+        telegraph at=12 cue="meadow-trout-turns-for-the-deep-ditch" specificity=2
+        telegraph at=24 cue="meadow-trout-turns-for-the-deep-ditch" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-meadow-trout-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "meadow-trout-rolls-in-a-hand-of-water"
+    status "work-meadow-trout-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-meadow-trout-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="meadow-trout-rolls-in-a-hand-of-water" specificity=1
+        telegraph at=12 cue="meadow-trout-rolls-in-a-hand-of-water" specificity=2
+        telegraph at=24 cue="meadow-trout-rolls-in-a-hand-of-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-meadow-trout-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-meadow-trout" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-meadow-trout-phase-1"
+        ability "work-meadow-trout-phase-2"
+        ability "work-meadow-trout-phase-3"
+    }
+    work-bout "work-meadow-trout" kind="line" title="The Meadow Trout" worker="work-worker" challenge="work-meadow-trout" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Meadow Trout" {
+        grades 30 50 70 90
+        phase "the trout lying out in the grass of the pane" ability="work-meadow-trout-phase-1" response="work-give-line" cue="meadow-trout-lies-out-in-the-grass" mishap="work-meadow-trout-line-fouled"
+        phase "the trout turning for the deep ditch" ability="work-meadow-trout-phase-2" response="work-turn-the-fish" cue="meadow-trout-turns-for-the-deep-ditch" mishap="work-meadow-trout-line-snagged"
+        phase "the trout rolling in a hand of water" ability="work-meadow-trout-phase-3" response="work-strike" cue="meadow-trout-rolls-in-a-hand-of-water" mishap="work-meadow-trout-hook-slipped"
+    }
+    cue "sill-grayling-sails-up-under-the-sill"
+    status "work-sill-grayling-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-sill-grayling-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="sill-grayling-sails-up-under-the-sill" specificity=1
+        telegraph at=12 cue="sill-grayling-sails-up-under-the-sill" specificity=2
+        telegraph at=24 cue="sill-grayling-sails-up-under-the-sill" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-sill-grayling-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "sill-grayling-runs-for-the-weed"
+    status "work-sill-grayling-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-sill-grayling-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="sill-grayling-runs-for-the-weed" specificity=1
+        telegraph at=12 cue="sill-grayling-runs-for-the-weed" specificity=2
+        telegraph at=24 cue="sill-grayling-runs-for-the-weed" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-sill-grayling-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "sill-grayling-sail-stands-clear"
+    status "work-sill-grayling-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-sill-grayling-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="sill-grayling-sail-stands-clear" specificity=1
+        telegraph at=12 cue="sill-grayling-sail-stands-clear" specificity=2
+        telegraph at=24 cue="sill-grayling-sail-stands-clear" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-sill-grayling-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-sill-grayling" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-sill-grayling-phase-1"
+        ability "work-sill-grayling-phase-2"
+        ability "work-sill-grayling-phase-3"
+    }
+    work-bout "work-sill-grayling" kind="line" title="The Sill Grayling" worker="work-worker" challenge="work-sill-grayling" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Sill Grayling" {
+        grades 30 50 70 90
+        phase "the grayling sailing up under the sill" ability="work-sill-grayling-phase-1" response="work-give-line" cue="sill-grayling-sails-up-under-the-sill" mishap="work-sill-grayling-line-fouled"
+        phase "the grayling running for the weed" ability="work-sill-grayling-phase-2" response="work-turn-the-fish" cue="sill-grayling-runs-for-the-weed" mishap="work-sill-grayling-line-snagged"
+        phase "the sail standing clear of the water" ability="work-sill-grayling-phase-3" response="work-strike" cue="sill-grayling-sail-stands-clear" mishap="work-sill-grayling-hook-slipped"
+    }
+}

@@ -1,0 +1,244 @@
+pack "world"
+
+// Imported from content cards.
+
+// Seven round pits in a row on the granite shelf where the tar road comes down off the backs, the first dug after the Pit fell in and dug on rock, each lined in fitted stone with a ring of char round its lip; the Blazed Birch stands at the bend among them, black and furrowed to a man's height and white above, propped with a tarred post, and on a cold night a line of wolves lies in the char of the pits that are still warm.
+location "Seven Pits" {
+    kind "field"
+    safe #false
+    level-min 23
+    level-max 24
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Seven Pits"
+}
+
+// A flat of coarse sedge that was the second pond's bed, cut through by the Burn and by the beavers' straight-sided canals, the Cuts, choked with lily; the tar road crosses them at Bitten Ford, where the corduroy has sunk and a party wades, and in the thaw the sedge stands flooded and the pike lie in it across the ford.
+location "Flood Meadow" {
+    kind "field"
+    safe #false
+    level-min 23
+    level-max 24
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Flood Meadow"
+}
+
+// A line of grey stems the peelers stripped in one summer and found dead the next, standing on their feet with the woodpeckers' holes in their broken tops and white droppings under the holes; at the end of the row is Locked Racks, the elk's rutting clearing, where two racks hang locked together in a birch fork at its edge.
+location "Peeled Row" {
+    kind "field"
+    safe #false
+    level-min 23
+    level-max 24
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Peeled Row"
+}
+
+// The belt of wind-thinned birch along the east, bright and loud with leaves, running out to the lip; on its landward side Axe Hill lifts its flat moss top, where the cock grouse hold their ground, and at the brink the last kiln stands ruined, a ring of fitted granite hip-high with its tar gutter still black along the lowest course and birches growing out of its floor.
+location "Kilnside" {
+    kind "field"
+    safe #false
+    level-min 23
+    level-max 24
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Kilnside"
+}
+
+// The deepest and coldest pond on the floor, behind the Third Dam: alder carr at the water, old black-footed birch above it, moss on everything and drip falling in the pond all day, in a light that is dim and green and the air still; the beavers' lodge is a mound of sticks and mud as high as a house against the foot of the Tall Kiln on the north shore.
+location "The Held Water" {
+    kind "field"
+    safe #false
+    level-min 23
+    level-max 24
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Held Water"
+}
+
+// A ring of bare ground and green moss at the spring where the Burn rises, up the slope behind the boulder that sits on the stair like a lid, open in the hardest snow because the roof's water arrives warmer than the air; a pool lies in the middle of it, clear to the stones at the bottom.
+location "First Thaw" {
+    kind "field"
+    safe #false
+    level-min 23
+    level-max 24
+    hidden #true
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "First Thaw"
+}
+
+// The floor of the Mouth, the open top of the Tall Kiln: packed ash with young birch grown out of the char round it in a ring, a stair of rough steps going out through the roof on the far side, and the roof's draught coming down the stair so that this is the coldest place on the floor.
+location "The Bare Floor" {
+    kind "boss"
+    safe #false
+    level-min 24
+    level-max 24
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-21-route-0" {
+    from "Pitchfall"
+    to "Seven Pits"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-21-route-1" {
+    from "Peeled Row"
+    to "Seven Pits"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-21-route-2" {
+    from "Flood Meadow"
+    to "Seven Pits"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-21-route-3" {
+    from "Flood Meadow"
+    to "Pitchfall"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-21-route-4" {
+    from "Flood Meadow"
+    to "Third Dam"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-21-route-5" {
+    from "Flood Meadow"
+    to "The Held Water"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-21-route-6" {
+    from "Kilnside"
+    to "Peeled Row"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-21-route-7" {
+    from "Kilnside"
+    to "Pitchfall"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-21-route-8" {
+    from "The Held Water"
+    to "Third Dam"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-21-labyrinth-door" {
+    from "The Char Floor"
+    to "The Held Water"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-21-route-9" {
+    from "First Thaw"
+    to "Pitchfall"
+    minutes 15
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Seven Pits" {
+    group "Kiln Wolf" count=3 weight=23
+    group "Kiln Wolf" count=4 weight=11
+    group "Tar Fox" count=1 weight=20
+    group "Ash Raven" count=3 weight=16
+    group "Ash Raven" count=4 weight=8
+    group "Birch Goshawk" count=1 weight=13
+    group "Birch Goshawk" count=2 weight=6
+}
+
+encounter-table "Flood Meadow" {
+    group "Cow Elk" count=3 weight=23
+    group "Cow Elk" count=4 weight=11
+    group "Meadow Pike" count=1 weight=13
+    group "Meadow Pike" count=2 weight=6
+    group "Dam Beaver" count=1 weight=16
+    group "Dam Beaver" count=2 weight=8
+    group "Girdle Vole" count=1 weight=13
+    group "Girdle Vole" count=2 weight=6
+}
+
+encounter-table "Peeled Row" {
+    group "Stump Owl" count=1 weight=30
+    group "Snow Ermine" count=1 weight=20
+    group "Snow Ermine" count=2 weight=10
+    group "Rut Elk" count=1 weight=15
+    group "Birch Goshawk" count=1 weight=16
+    group "Birch Goshawk" count=2 weight=8
+}
+
+encounter-table "Kilnside" {
+    group "Wood Grouse" count=1 weight=23
+    group "Wood Grouse" count=2 weight=11
+    group "Birch Goshawk" count=1 weight=20
+    group "Birch Goshawk" count=2 weight=10
+    group "Snow Ermine" count=1 weight=13
+    group "Snow Ermine" count=2 weight=6
+    group "Rut Elk" count=1 weight=15
+}
+
+encounter-table "The Held Water" {
+    group "Dam Beaver" count=1 weight=20
+    group "Dam Beaver" count=2 weight=10
+    group "Pond Mink" count=1 weight=13
+    group "Pond Mink" count=2 weight=6
+    group "Meadow Pike" count=1 weight=13
+    group "Meadow Pike" count=2 weight=6
+    group "Cow Elk" count=3 weight=20
+    group "Cow Elk" count=4 weight=10
+}
+
+encounter-table "First Thaw" {
+    group "Snow Ermine" count=1 weight=16
+    group "Snow Ermine" count=2 weight=8
+    group "Kiln Wolf" count=3 weight=16
+    group "Kiln Wolf" count=4 weight=8
+    group "Stump Owl" count=1 weight=25
+    group "Ash Raven" count=3 weight=16
+    group "Ash Raven" count=4 weight=8
+}
+

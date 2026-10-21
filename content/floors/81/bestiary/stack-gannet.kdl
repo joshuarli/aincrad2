@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Stack Gannet. A white diving seabird with wings as wide as a man is tall, that fishes the lagoon of the floor below and nests on the stack tops. Over a party it hangs on the Wall's draught turning its head, until it has chosen one fighter.
+
+world {
+    monster "Stack Gannet" {
+        level 91
+        col-min 562000
+        col-max 572000
+        drop "Gannet Breast-Down" chance=600 quantity=1
+        drop "Gannet Beak-Horn" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "stack-gannet-head-turning-over-one-fighter"
+    cue "stack-gannet-wings-folding-with-a-crack"
+
+    // The gannet folds its wings with a crack and comes down beak first out of sight on the fighter it chose, hard enough to crack what it lands on.
+    ability "stack-gannet-folded-stoop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=216
+            }
+        }
+        telegraph at=0 cue="stack-gannet-head-turning-over-one-fighter" specificity=2
+        telegraph at=20 cue="stack-gannet-wings-folding-with-a-crack" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A shallow dive at the same fighter, with the dagger bill, that rises again at once.
+    ability "stack-gannet-shallow-dive" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=32
+            }
+        }
+        telegraph at=0 cue="stack-gannet-head-turning-over-one-fighter" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "stack-gannet-bill" slot="jaws" natural=#true {
+        weapon family="loon-bill" power=5 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "stack-gannet-folded-stoop"
+        grants "stack-gannet-shallow-dive"
+    }
+
+    equipment "stack-gannet-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // A gannet hanging and turning its head is choosing; when its wings fold with a crack it is coming down beak first on that fighter, hard enough to crack armor. A stagger stops the stoop while it winds up, and the gannet breaks off after it strikes.
+    species "stack-gannet" body="bird" doctrine="harry" bulk=90 tags="bird ambusher" mirrors-monster="Stack Gannet" {
+        attribute "might" 12
+        attribute "agility" 16
+        attribute "endurance" 12
+        attribute "perception" 19
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stack-gannet-bill"
+        natural "stack-gannet-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "stack-gannet-head-turning-over-one-fighter" "the white head turning over one fighter"
+    term "cue" "stack-gannet-wings-folding-with-a-crack" "the wings folding with a crack like a wet sheet shaken"
+    term "ability" "stack-gannet-folded-stoop" "folded stoop"
+    term "ability" "stack-gannet-shallow-dive" "shallow dive"
+    term "equipment" "stack-gannet-bill" "dagger bill"
+    term "species" "stack-gannet" "stack gannet" plural="stack gannets"
+}

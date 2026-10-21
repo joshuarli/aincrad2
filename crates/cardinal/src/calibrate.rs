@@ -317,14 +317,14 @@ impl Calibrator<'_> {
             "location" => {
                 children(node, &["difficulty"], self.difficulty.location, U16, Floor)?;
                 children(node, &["level-min", "level-max"], self.difficulty.enemy_levels, U16, Floor)?;
-                children(node, &["inn-price"], self.economy.prices, U16, Floor)?;
+                children(node, &["inn-price"], self.economy.prices, U32, Floor)?;
                 validate_encounter_rate(node,"encounters-per-hour",self.supplies.encounter_frequency,U16)?;
                 children(node, &["spawn-pool"], self.supplies.encounter_capacity, U16, Floor)?;
                 children(node, &["respawn-per-hour"], self.supplies.encounter_replenishment, U16, Floor)?;
             }
             "monster" => {
                 children(node, &["level"], self.difficulty.enemy_levels, U16, Floor)?;
-                children(node, &["col-min", "col-max"], self.economy.rewards, U16, Floor)?;
+                children(node, &["col-min", "col-max"], self.economy.rewards, U32, Floor)?;
                 for drop in node.ensure_children().iter_mut().filter(|child| child.name() == "drop") {
                     property(drop, "quantity", self.supplies.drop_quantity, 0, U16, Floor)?;
                     property(drop,"chance",self.supplies.drop_chance,0,1000,Floor)?;
@@ -408,11 +408,11 @@ impl Calibrator<'_> {
                 children(node, &["defense"], self.combat.armor, U16, Floor)?;
                 children(node, &["durability"], self.combat.durability, U16, Floor)?;
                 children(node, &["heal"], self.recovery.remedy_healing, U16, Floor)?;
-                children(node, &["buy-price", "sell-price"], self.economy.prices, U16, Floor)?;
+                children(node, &["buy-price", "sell-price"], self.economy.prices, U32, Floor)?;
             }
             "vendor" | "shelf" => {
                 for stock in node.ensure_children().iter_mut().filter(|child| child.name() == "stock") {
-                    property(stock, "price", self.economy.prices, 0, U16, Floor)?;
+                    property(stock, "price", self.economy.prices, 0, U32, Floor)?;
                 }
             }
             "population" => children(node, &["wallet"], self.economy.starting_money, U32, Floor)?,
@@ -466,7 +466,7 @@ impl Calibrator<'_> {
                 children(node, &["bait-stock"], self.supplies.vendor_stock, U16, Floor)?;
             }
             "water" => children(node, &["stock-per-day"], self.supplies.fishing_stock, U16, Floor)?,
-            "dish" | "book" => children(node, &["price"], self.economy.prices, U16, Floor)?,
+            "dish" | "book" => children(node, &["price"], self.economy.prices, U32, Floor)?,
             "stock-market" => {
                 for price in node.ensure_children().iter_mut().filter(|child| child.name() == "price") { argument(price, 1, self.economy.prices, 0, U16, Floor)?; }
             }
@@ -474,7 +474,10 @@ impl Calibrator<'_> {
                 children(node, &["fee"], self.economy.prices, U16, Floor)?;
                 children(node, &["eases-per-hour"], self.stress.relief, U16, Floor)?;
             }
-            "town" => children(node, &["bathhouse-fee", "kitchen-fee"], self.economy.prices, U16, Floor)?,
+            "town" => {
+                children(node, &["bathhouse-fee"], self.economy.prices, U32, Floor)?;
+                children(node, &["kitchen-fee"], self.economy.prices, U16, Floor)?;
+            }
             "dwelling" => children(node, &["rent-weekly", "price"], self.economy.prices, U32, Floor)?,
             "chest" | "errand" => children(node, &["col", "reward-col"], self.economy.rewards, U32, Floor)?,
             "remedy" => {

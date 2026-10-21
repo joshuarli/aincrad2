@@ -1,0 +1,751 @@
+{
+  "part": "floor-11-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "gorley-barrow",
+      "name": "Gorley Barrow",
+      "floor": 11,
+      "labyrinth": "gorley-barrow",
+      "order": 1,
+      "level_min": 11,
+      "level_max": 12,
+      "stair_difficulty": 500,
+      "barred_by": "the-old-tup",
+      "describe": "The mouth of the long barrow lies between two horns of chalk and a pair of portal stones, and opens on a passage of dressed blocks tallied in charcoal on both walls in threes, every third mark longer than the two before it.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "barrow-tallyman",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "barrow-wasp",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "barrow-shepherd",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "Where a third stroke is missing from a tally, the wall at that place is a slab on a pivot."
+    },
+    {
+      "card": "level",
+      "id": "the-tally-rooms",
+      "name": "The Tally Rooms",
+      "floor": 11,
+      "labyrinth": "gorley-barrow",
+      "order": 2,
+      "level_min": 11,
+      "level_max": 12,
+      "stair_difficulty": 540,
+      "barred_by": null,
+      "describe": "A hall of niches racked with hazel tallies, every one split down its length, the Gorleys' half kept and the tenant's half gone with the tenant.",
+      "ground": [
+        "dark",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "barrow-tallyman",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "barrow-shearer",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "bramble-stoat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is behind the one niche that holds a stick whole, a debt never raised."
+    },
+    {
+      "card": "level",
+      "id": "the-reeves-stair",
+      "name": "The Reeve's Stair",
+      "floor": 11,
+      "labyrinth": "gorley-barrow",
+      "order": 3,
+      "level_min": 11,
+      "level_max": 12,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "The dressed stair itself, split by roots that have come down through the chalk of the roof, with bramble thick on every step and a stone bench at the head of it worn smooth at one end by one man's sitting.",
+      "ground": [
+        "narrow",
+        "wooded"
+      ],
+      "encounters": [
+        {
+          "monster": "bramble-stoat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "thorn-shrike",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "barrow-shepherd",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The slab behind the worn end of the bench turns on a pivot, and the counting room is on the other side of it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "havelocks-brow",
+      "ground": [
+        "heights",
+        "open"
+      ],
+      "note": "A lip of chalk with the wind always coming off it, and nothing behind a knocked-back foot but the drop."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "ledgards-walk",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "Turf gives a hand's depth over the chalk. Dry, the chalk under it is a white dust that marks a fall to the shoulder; wet, it is paste, and a fighter pushed on it keeps sliding."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "askews-stones",
+      "ground": [
+        "open",
+        "narrow"
+      ],
+      "note": "The stones stand close enough along each ridge to put a back against, so that a charge that can only run straight can be made to run at a stone."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "gorleys-rounds",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "note": "Each barrow top is a spear's length above its ditch, so whatever walks the top is above a fighter in the ditch, and the long grass hides anything lying in it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "dacres-cut",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "note": "One slab roofs the passage and the niches line the chamber: there is no room to swing overhead, and the light from outside reaches no further than the first block."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "waces-pits",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "note": "Flint spoil rolls underfoot and the galleries are lightless beyond the shaft; a fighter who falls down the slope of the dish does not stop at the edge of it."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 11,
+      "of": [
+        {
+          "creature": "down-ewe",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "bell-wether",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "chalk-ram",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "drover-collie",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "gaunt-cur",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "barrow-wasp",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "down-kestrel",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "down-mole",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "barrow-shepherd",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "barrow-shearer",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "barrow-tallyman",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "bramble-stoat",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "thorn-shrike",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "the-old-tup",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "gorleys-reeve",
+          "kinds": [
+            "humanoid"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "wool-grease-dressing",
+      "name": "Wool-Grease Dressing",
+      "floor": 11,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Raw fleece grease worked with thyme into a pad of washed wool, the way Taft's shearers dress a cut. It stops bleeding but treats neither poison nor a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 3990,
+      "sold_by": [
+        "taft-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 372,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "comfrey-mutton-broth",
+      "name": "Comfrey Mutton Broth",
+      "floor": 11,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Mutton boiled down with comfrey leaf until the pot is nearly solid. It comes back slowly into a body that has been knocked about, and does nothing for venom or for a wound still open.",
+      "heals": 950,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 3780,
+      "sold_by": [
+        "taft-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 410,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "red-meat",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "sage-vinegar-antidote",
+      "name": "Sage Vinegar Antidote",
+      "floor": 11,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Sage steeped in vinegar, drunk and bound over the sting. It ends poisoning from a wasp or a thorn gone bad. It will not close a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 7240,
+      "sold_by": [
+        "taft-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 392,
+        "minutes": 65,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "vinegar",
+            "group": null,
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "mullein-breath-tea",
+      "name": "Mullein Breath Tea",
+      "floor": 11,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "A tea of mullein leaf and thyme, the cough tea of the downs, which clears the chest of a fighter who has been run out of breath and steadies him on his feet. It will not heal him.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 600,
+      "price": 8960,
+      "sold_by": [
+        "taft-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 430,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "dung-smoke-pot",
+      "name": "Dung Smoke Pot",
+      "floor": 11,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A clay pot of damp dung-cake and green sedge with a lit coal in the bottom, the way Taft smokes out a barrow wasp nest; thrown, it fills a space with a thick brown smoke that stings the eyes of whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 3880,
+      "sold_by": [
+        "taft-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 380,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 4
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "fat-fire-flask",
+      "name": "Fat Fire Flask",
+      "floor": 11,
+      "rarity": "common",
+      "kind": "fire-flask",
+      "describe": "A flask of rendered mutton fat with a wick of twisted fleece, lit and thrown. It breaks on a shield or a skull and the fat burns where it lands, and on dry bone and dry hazel it does not go out quickly.",
+      "puts": "burning",
+      "lasts_ticks": 120,
+      "price": 4040,
+      "sold_by": [
+        "taft-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 395,
+        "minutes": 55,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "cooking-oil",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 3
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "taft-strap-house-loft",
+      "name": "Strap House Loft",
+      "floor": 11,
+      "zone": "taft",
+      "rung": "let-room",
+      "rent_weekly": 10900,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A loft over the far end of the Strap Room, up a ladder from the corner of the long board, where the year's straps hang from the roof beside the bed and smell of tallow and old leather. One window looks down the winterbourne valley, where the posts of the wet years stand in the bed.",
+      "drawback": "The new strap is cut at the board below on the first dry morning of the year, and the knife is loud through the floor."
+    },
+    {
+      "card": "dwelling",
+      "id": "taft-pit-face-room",
+      "name": "Pit Face Room",
+      "floor": 11,
+      "zone": "taft",
+      "rung": "let-room",
+      "rent_weekly": 14600,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room cut back into the face of the town's chalk pit and fronted with flint, white-walled, dry in the wettest month and cool in the hottest, with a shelf cut into the wall to keep food on.",
+      "drawback": "Every house in Taft was built out of this pit, and when a wall is wanted the cutters work the face outside the door, and the white dust comes in under it."
+    },
+    {
+      "card": "dwelling",
+      "id": "taft-sedge-eaves-room",
+      "name": "Sedge Eaves Room",
+      "floor": 11,
+      "zone": "taft",
+      "rung": "let-room",
+      "rent_weekly": 19200,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A back room under bourne-sedge thatch, the eaves low enough to touch from the bed, with a hearth that burns dung-cake and thorn and a bench along the wall to work at.",
+      "drawback": "Dung-cake smoke stays under the thatch and gets into the blankets."
+    },
+    {
+      "card": "dwelling",
+      "id": "taft-washpool-room",
+      "name": "Washpool Room",
+      "floor": 11,
+      "zone": "taft",
+      "rung": "let-room",
+      "rent_weekly": 24500,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room on the downhill side of the town wall with a shutter on the Washpool, where the flocks are washed before shearing and the clay-lined water holds the last of the bourne through the dry months.",
+      "drawback": "On the morning the flocks come in to be shorn they are washed below the window all forenoon, and the whole slope bleats."
+    },
+    {
+      "card": "dwelling",
+      "id": "fold-wool-loft-room",
+      "name": "Wool Loft Room",
+      "floor": 11,
+      "zone": "ferrar-s-fold",
+      "rung": "let-room",
+      "rent_weekly": 11400,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "loom"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room over the end of the wool barn, floored with fleece boards and warm all year from the sorted wool stacked below, with a loom set under the roof window.",
+      "drawback": "In the shearing week fleeces go up and down the ladder beside the bed all night."
+    },
+    {
+      "card": "dwelling",
+      "id": "fold-pen-wall-room",
+      "name": "Pen Wall Room",
+      "floor": 11,
+      "zone": "ferrar-s-fold",
+      "rung": "let-room",
+      "rent_weekly": 15600,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A low room in the street of houses that backs onto the flint wall of the pens, and the wall keeps the day's heat into the night.",
+      "drawback": "In the shearing week the pens on the other side are full, and the penned flocks lean on the wall and cough all night."
+    },
+    {
+      "card": "dwelling",
+      "id": "fold-horn-cutter-room",
+      "name": "Horn Cutter's Room",
+      "floor": 11,
+      "zone": "ferrar-s-fold",
+      "rung": "let-room",
+      "rent_weekly": 20800,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room over the horn-cutter's shed, with a bench under the window where spoons and combs are scraped and a pot of shavings at every door.",
+      "drawback": "Horn dust hangs in the air and works into the bedding, and the scraping starts at dawn."
+    },
+    {
+      "card": "dwelling",
+      "id": "fold-chalked-beam-room",
+      "name": "Chalked Beam Room",
+      "floor": 11,
+      "zone": "ferrar-s-fold",
+      "rung": "let-room",
+      "rent_weekly": 26300,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room off the landing of the Wool Beam, under the old weighing beam, with the weighers' chalk tallies still on the rafters and a window on Ferrar's Pond.",
+      "drawback": "The tavern below sings until the last bell and the beam hums with it."
+    },
+    {
+      "card": "dwelling",
+      "id": "taft-fold-ring-house",
+      "name": "Fold Ring House",
+      "floor": 11,
+      "zone": "taft",
+      "rung": "lease",
+      "rent_weekly": 78400,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "Two of the old pens round the stair mouth knocked into one, walled in flint and roofed over, with a hearth, a cellar dug down into the chalk, and floor enough for a company of six to lie in a row.",
+      "drawback": "The house stands over the way in from below, and everyone who climbs the stair passes under its window."
+    },
+    {
+      "card": "dwelling",
+      "id": "taft-hurdle-yard-house",
+      "name": "Hurdle Yard House",
+      "floor": 11,
+      "zone": "taft",
+      "rung": "lease",
+      "rent_weekly": 118600,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "bench",
+        "loom",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A hurdle-cutter's house and yard at the edge of the town, hazel stacked to season along one wall, a long bench for splitting, a loom in the back room and a rack under the eaves for hare and mutton.",
+      "drawback": "Cut hazel is dropped from the cart at all hours, and the stacks are turned over by lantern."
+    },
+    {
+      "card": "dwelling",
+      "id": "fold-wool-barn-house",
+      "name": "Wool Barn House",
+      "floor": 11,
+      "zone": "ferrar-s-fold",
+      "rung": "lease",
+      "rent_weekly": 71500,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "forge",
+        "cellar"
+      ],
+      "furnish_slots": 6,
+      "describe": "Half the wool barn let as a house: the long floor where fleeces were sorted is a hall for six, with a forge at one end that a shearer built rather than carry his blades to Taft, and a cellar under the weighing floor.",
+      "drawback": "The other half is still a wool barn, and in the shearing week the carts come through the hall."
+    },
+    {
+      "card": "dwelling",
+      "id": "fold-pond-street-house",
+      "name": "Pond Street House",
+      "floor": 11,
+      "zone": "ferrar-s-fold",
+      "rung": "lease",
+      "rent_weekly": 132000,
+      "price": null,
+      "beds": 5,
+      "comfort": 4,
+      "features": [
+        "shopfront",
+        "loom",
+        "curing-rack",
+        "view"
+      ],
+      "furnish_slots": 7,
+      "describe": "A street house with a shopfront where the fleece is bought, a loom and a curing rack inside, and a bench under the window that looks over Ferrar's Pond.",
+      "drawback": "The pond side faces the weather, and the whole house smells of wet wool whenever the wind comes off the water."
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+pack "world"
+
+plot "The Kale Pit House" {
+    dwelling "The Kale Pit House"
+    area 3
+    soil "stony"
+}
+
+plot "The Poleholder's Hall" {
+    dwelling "The Poleholder's Hall"
+    area 3
+    soil "stony"
+}
+
+plot "Stockfish allotment 1" {
+    location "Stockfish"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Stockfish allotment 2" {
+    location "Stockfish"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Stockfish allotment 3" {
+    location "Stockfish"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Salters' Strand allotment 1" {
+    location "Salters' Strand"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Salters' Strand allotment 2" {
+    location "Salters' Strand"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Salters' Strand allotment 3" {
+    location "Salters' Strand"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Shingle Kale Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Strand Orache Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Strand Scurvygrass Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+crop "Shingle Kale" {
+    seed "Shingle Kale Seed"
+    days 60
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=400
+    hardy #true
+    thirst 2
+    blight 4
+}
+
+crop "Strand Orache" {
+    seed "Strand Orache Seed"
+    days 50
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=900
+    season "autumn" yield=800
+    season "winter" yield=300
+    hardy #true
+    thirst 2
+    blight 4
+    stray "Strand Henbane" chance=120
+}
+
+crop "Strand Scurvygrass" {
+    seed "Strand Scurvygrass Seed"
+    days 45
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=600
+    season "autumn" yield=900
+    season "winter" yield=700
+    hardy #true
+    thirst 1
+    blight 3
+}

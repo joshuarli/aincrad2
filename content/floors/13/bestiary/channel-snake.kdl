@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Channel Snake. The only coiler on the floor, thick as a thigh and brown as the peat water it lives in, which eats the eels and sticklebacks of the channels and the odd young pike. It lies along the bed of a channel with only the line of its back showing as a swell.
+
+world {
+    monster "Channel Snake" {
+        level 14
+        col-min 21400
+        col-max 22100
+        drop "Channel Snake Scale" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "channel-snake-brown-water-swelling"
+    cue "channel-snake-coil-rising"
+
+    // The snake rises out of the channel round a wader's legs and throws coil after coil up him until he is held at the waist, and tightens each time he breathes out.
+    ability "channel-snake-wading-coil" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=144
+            }
+        }
+        telegraph at=0 cue="channel-snake-brown-water-swelling" specificity=1
+        telegraph at=12 cue="channel-snake-coil-rising" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // On the stone it has only the end of its tail, and it swings that at the knees of whoever stands on the edge of the channel.
+    ability "channel-snake-tail-slap" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=32
+            }
+        }
+        interrupt by="stagger"
+    }
+
+    equipment "channel-snake-coils" slot="jaws" natural=#true {
+        weapon family="snake-coil" power=5 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "channel-snake-wading-coil"
+        grants "channel-snake-tail-slap"
+    }
+
+    equipment "channel-snake-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // Cross a channel on the bridge-stones and never by wading; once it has coiled a fighter in the water the only answer is to cut it off him and carry him out onto the stone.
+    species "channel-snake" body="serpent" doctrine="lurk" bulk=700 tags="serpent bruiser" mirrors-monster="Channel Snake" {
+        attribute "might" 13
+        attribute "agility" 11
+        attribute "endurance" 14
+        attribute "perception" 8
+        attribute "experience" 14
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "channel-snake-coils"
+        natural "channel-snake-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "channel-snake-brown-water-swelling" "the brown water of the channel swelling in a slow ring"
+    term "cue" "channel-snake-coil-rising" "the first coil rising out of the water round a wader's shins"
+    term "ability" "channel-snake-wading-coil" "wading coil"
+    term "ability" "channel-snake-tail-slap" "tail slap"
+    term "equipment" "channel-snake-coils" "coils"
+    term "species" "channel-snake" "channel snake" plural="channel snakes"
+}

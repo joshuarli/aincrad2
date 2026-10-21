@@ -1,0 +1,178 @@
+// Imported from content cards.
+// The Larder Hob, lord of floor 92. The Larder Hob keeps every shelf, rope and cask from the Apple Room to the Store Hall, with the keys at his belt. He wants a raid and stands higher among the stores with each new phase.
+
+world {
+    pattern "The Floor" {
+    }
+
+    pattern "The Racks" {
+    }
+
+    pattern "The Loft" {
+    }
+
+    pattern "The Garlic" {
+    }
+
+    boss "The Larder Hob" {
+        location "Store Hall"
+        sentinel "Pruner Hob"
+        reward "Store Hall Key"
+        recommended-power 34920
+        xp 194155450
+        col 6294690
+        raid-min-level 97
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Floor" hp=7905
+        phase 2 below-hp=660 pattern="The Racks" hp=7905
+        phase 3 below-hp=320 pattern="The Loft" hp=7440
+    }
+}
+
+battle {
+    cue "larder-hob-plum-raised"
+    cue "larder-hob-hanging-ham-sways"
+    cue "larder-hob-garlic-ropes-burn"
+
+    // The Larder Hob throws a stored plum that bursts on a fighter.
+    ability "larder-hob-plum-throw" tags="melee heavy blunt natural the-floor" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=25
+        cost stamina=30
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=1 channel="blunt"
+        telegraph at=0 cue="larder-hob-plum-raised" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+        aimable
+    }
+
+    // The Larder Hob cuts a hanging ham loose above the fighter below.
+    ability "larder-hob-ham-drop" tags="melee heavy blunt natural the-racks" {
+        intent "damage" "single"
+        phases startup=36 resolve=3 recovery=30
+        cost stamina=30
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt"
+        telegraph at=0 cue="larder-hob-hanging-ham-sways" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // The Larder Hob burns the raid's garlic on the brazier, and smoke spreads across the loft.
+    ability "larder-hob-garlic-smoke" tags="melee area blunt natural the-loft" {
+        intent "control" "area"
+        phases startup=36 resolve=3 recovery=26
+        cost stamina=30
+        selector "enemy" shape="row(front)"
+        effect "apply-status" "smoke-blind" ticks=240
+        telegraph at=0 cue="larder-hob-garlic-ropes-burn" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // A lane tale says a hob flees garlic; the Larder Hob burns the raid’s ropes, making a wall of smoke instead.
+    ability "larder-hob-garlic-ruse" tags="melee area blunt natural the-garlic" {
+        intent "control" "area"
+        phases startup=36 resolve=3 recovery=26
+        cost stamina=30
+        selector "enemy" shape="row(front)"
+        effect "apply-status" "smoke-blind" ticks=240
+        telegraph at=0 cue="larder-hob-garlic-ropes-burn" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "the-larder-hob-fists" slot="natural" natural=#true {
+        weapon family="slam" power=8 channel="blunt" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "larder-hob-plum-throw"
+        grants "larder-hob-ham-drop"
+        grants "larder-hob-garlic-smoke"
+        grants "larder-hob-garlic-ruse"
+    }
+
+    equipment "the-larder-hob-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    // A plum bursts on one fighter before the hob climbs to the racks and drops what hangs above the raid.
+    species "the-larder-hob" body="humanoid" doctrine="warden" bulk=9000 tags="hob humanoid boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 13
+        attribute "endurance" 19
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4993
+        scale "blood" 3744
+        scale "shock" 2496
+        scale "poise" 2496
+        natural "the-larder-hob-fists"
+        natural "the-larder-hob-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+
+    // Throws stored plums from among the casks; a burst plum marks the fighter for any Plum Hornet in the store.
+    doctrine "the-larder-hob-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="larder-hob-plum-throw" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Climbs to the middle shelves and drops what hangs, watching the raid's belts for a flask.
+    doctrine "the-larder-hob-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="larder-hob-ham-drop" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Fights among the onion ropes and garlic; smoke from the stair brazier makes a wall across the loft.
+    doctrine "the-larder-hob-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="larder-hob-garlic-smoke"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Larder Hob" species="the-larder-hob" sentinel="pruner-hob" {
+        phase below=1000 doctrine="the-larder-hob-phase-1" {
+        }
+        phase below=660 doctrine="the-larder-hob-phase-2" {
+        }
+        phase below=320 doctrine="the-larder-hob-phase-3" {
+        }
+        pattern "The Floor" tag="the-floor"
+        pattern "The Racks" tag="the-racks"
+        pattern "The Loft" tag="the-loft"
+        pattern "The Garlic" tag="the-garlic"
+        drop part="torso" item="Store Hall Key"
+    }
+}
+
+text {
+    term "cue" "larder-hob-plum-raised" "a windfall plum raised over the casks"
+    term "cue" "larder-hob-hanging-ham-sways" "a ham on its cord swaying over the racks"
+    term "cue" "larder-hob-garlic-ropes-burn" "garlic ropes carried toward the stair brazier"
+    term "ability" "larder-hob-plum-throw" "plum throw"
+    term "ability" "larder-hob-ham-drop" "falling ham"
+    term "ability" "larder-hob-garlic-smoke" "garlic smoke"
+    term "ability" "larder-hob-garlic-ruse" "the garlic ruse"
+    term "equipment" "the-larder-hob-fists" "heavy hands"
+    term "species" "the-larder-hob" "the larder hob" plural="larder hobs"
+}

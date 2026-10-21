@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Horn Crook" {
+    location "Danac"
+    needs "Hill Ram's Horn Tip"
+    quantity 1
+    reward "Horn-Tipped Crook"
+}

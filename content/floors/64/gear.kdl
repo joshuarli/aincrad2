@@ -1,0 +1,208 @@
+// Imported from content cards.
+// The weapons and armor of floor 64: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // The billhook the Lodge lends with the twine on the morning of the shaping, a hooked blade of Granzam steel on a haft of Avenue Lime, ground to a sliver before it is ever thrown away.
+    item "Lodge Billhook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 145100
+        sell-price 48366
+    }
+
+    // A pair of blades on long arms that cut on closing, of Granzam steel with the pivot riveted in brass, made to take the top of a hedge in one stroke and used on anything that comes at the person holding them.
+    item "Long Hedge-Shears" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 149100
+        sell-price 49700
+    }
+
+    // A short curved knife of Granzam steel with a haft of box, kept on the belt of every gardener of the Lodge, that cuts a shoot clean and is whetted every dusk on the limed gravel.
+    item "Steel Pruning Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 153800
+        sell-price 51266
+    }
+
+    // A pole of Avenue Lime as long as the ladder it is used from, with a steel hook and blade at the head, that reaches the top of a wall of box and pulls down what it has cut.
+    item "Hooked Lopping Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 159100
+        sell-price 53033
+    }
+
+    // A bow cut from a billet of the yew on the rim, where the wind off the cloud has bent the grain, strung with lime bast twisted tight and waxed; it throws a long shaft down the length of an avenue.
+    item "Rim-Hedge Yew Bow" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "bow"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 163500
+        sell-price 54500
+    }
+
+    // A plain sword that came up the stair from below with a traveller who left it, one of the few the Lodge keeps, in a sheath of limed hare-skin, kept bright by a household that has never had to use it.
+    item "Under-Gardener's Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 169300
+        sell-price 56433
+    }
+
+    // A pair of shears' blades taken whole from the beak of the hedge, the steel green with age and the pivot grown through with yew, that closes with a snap on whatever lies between the blades and takes a head of box off at a stroke.
+    item "Green Peacock's Beak Shears" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 322500
+    }
+
+    // A hood of hornbeam bark plated in overlapping scales over a lining of quilted bast, with a ring of the old training hoop set round the brow where it grew into the wood, that sheds a blow the way the arch shed the rain and rings when one lands on the iron.
+    item "Hoop-Ringed Hornbeam Cowl" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 192500
+    }
+
+    // Gauntlets quilted in bast and faced on the back of the hand with the ends of brocade that come up three stairs from Selmburg by the weight, laced at the wrist with lime twine, that turn a thorn and a shear and make a fist stiff.
+    item "Brocade-Faced Gauntlets" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 527300
+        sell-price 175766
+    }
+
+    // Gaiters of hare and pheasant skin limed in a tub of Head water and smoked over box faggots, thin, pale and stiff, strapped at the knee, that a gatherer wears through the box litter and the rose beds.
+    item "Limed Hare-Skin Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 567000
+        sell-price 189000
+    }
+
+}
+
+battle {
+    equipment "lodge-billhook" slot="main-hand" integrity=358 encumbrance=4 mirrors-item="Lodge Billhook" {
+        weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "long-hedge-shears" slot="main-hand" integrity=350 encumbrance=3 tags="able-to-parry" mirrors-item="Long Hedge-Shears" {
+        weapon family="curved-sword" power=30 channel="slash" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "steel-pruning-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Steel Pruning Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "hooked-lopping-pole" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Hooked Lopping Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "rim-hedge-yew-bow" slot="main-hand" integrity=372 encumbrance=6 mirrors-item="Rim-Hedge Yew Bow" {
+        weapon family="bow" power=33 channel="pierce" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "under-gardeners-sword" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Under-Gardener's Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=110 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "green-peacock-beak-shears" slot="main-hand" integrity=372 encumbrance=3 tags="able-to-parry" mirrors-item="Green Peacock's Beak Shears" {
+        weapon family="knife" power=33 channel="slash" penetration=260 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "hoop-ringed-hornbeam-cowl" slot="head" integrity=420 encumbrance=5 mirrors-item="Hoop-Ringed Hornbeam Cowl" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 9
+            protection "blunt" 10
+        }
+    }
+
+    equipment "brocade-faced-gauntlets" slot="arms" integrity=400 encumbrance=4 mirrors-item="Brocade-Faced Gauntlets" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "limed-hare-skin-gaiters" slot="legs" integrity=396 encumbrance=5 mirrors-item="Limed Hare-Skin Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "lodge-billhook" "Lodge Billhook"
+    term "equipment" "long-hedge-shears" "Long Hedge-Shears"
+    term "equipment" "steel-pruning-knife" "Steel Pruning Knife"
+    term "equipment" "hooked-lopping-pole" "Hooked Lopping Pole"
+    term "equipment" "rim-hedge-yew-bow" "Rim-Hedge Yew Bow"
+    term "equipment" "under-gardeners-sword" "Under-Gardener's Sword"
+    term "equipment" "green-peacock-beak-shears" "Green Peacock's Beak Shears"
+    term "equipment" "hoop-ringed-hornbeam-cowl" "Hoop-Ringed Hornbeam Cowl"
+    term "equipment" "brocade-faced-gauntlets" "Brocade-Faced Gauntlets"
+    term "equipment" "limed-hare-skin-gaiters" "Limed Hare-Skin Gaiters"
+}

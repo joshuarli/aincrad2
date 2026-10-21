@@ -1,0 +1,727 @@
+{
+  "part": "floor-50-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "vault",
+      "name": "Vault",
+      "floor": 50,
+      "labyrinth": "vault",
+      "order": 1,
+      "level_min": 58,
+      "level_max": 59,
+      "stair_difficulty": 540,
+      "barred_by": "the-hired-langur",
+      "describe": "The cellar and ground floor of the Counting Tower, a ring of strong cells with iron doors, every one banded and numbered in the same hand, and the damp of the drains coming in at the grates in the floor. The doors stand open on empty rooms or are rusted shut, and the lamp of anyone who comes in shows the cell numbers running round the wall.",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "drain-tide",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "roof-rat",
+          "count_min": 4,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "house-crow",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": ["vault-banded-cell-box"],
+      "holds": "The way on is the one door that does not ring when it is rapped, since it is plank behind its iron."
+    },
+    {
+      "card": "level",
+      "id": "ledger-floor",
+      "name": "Ledger Floor",
+      "floor": 50,
+      "labyrinth": "vault",
+      "order": 2,
+      "level_min": 58,
+      "level_max": 59,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "A hall of shelves of rotted ledgers in bays the height of the room, every bay gnawed to ribbons and the floor deep in the paper of them, and a lamp shows a track worn through the shreds by many small feet. The rats have not left one bay unspoiled but one, and the draught that comes through the shelving smells of old ink.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "roof-rat",
+          "count_min": 4,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "drain-tide",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "stair-kobold",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": ["ledger-floor-whole-bay-box"],
+      "holds": "The way on is the one bay that is whole, since the rats do not go near the stair behind it, which breathes the smell of a furnace."
+    },
+    {
+      "card": "level",
+      "id": "weighing-room",
+      "name": "Weighing Room",
+      "floor": 50,
+      "labyrinth": "vault",
+      "order": 3,
+      "level_min": 58,
+      "level_max": 59,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "The hall at the top of the Tower under the old cote, a long room with a counter across the far end of it and a hundred balances hanging from the beams, every beam tilted by the damp, and the treads of the last flight patched with lumps of green-black slag. A crow sits on a beam, a kobold's basket stands on a landing, and the crane beam goes out through the wall over the lane.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "house-crow",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "stair-kobold",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "cinder-boar",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the one balance whose pans hang level though both are empty, since its beam is the counterweight of the door."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "kite-roof",
+      "ground": [
+        "heights",
+        "open"
+      ],
+      "note": "The roof is flat lime plaster with a parapet of bamboo a hand above the knee and a rope round it, and past the rope there is nothing but cloud; whatever stoops from above has the whole of a party in sight, and a fighter driven back across the plaster goes over the edge."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "pepper-row",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "note": "The courtyards between the warehouses are walled on four sides and floored with the husks of the spice cleaners, and the dust that rises off them is red and yellow to the eyes; the lofts on every roof look down into every yard."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "indigo-row",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "note": "The dye yards are slick stone floored with the run-off of the vats, and bamboo racks of cloth across the lanes overhead hang so low that a pole or a spear catches in them."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "lac-row",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "note": "The lanes are roofed with wet reed against the braziers, and the smoke of the lac boilers hangs under the reed in a sweet brown fog so that the end of the lane is not seen from its middle."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-bund",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The embankment is brick-faced earth, wet and soft at its foot where the drains come out, and a fighter forced off the brick sinks to the shin in black mud with the whole face of the Bund above him."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "cold-court",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "note": "The lanes run in a dim tunnel of awning cloth, a body wide between walls, with a drain channel down the middle and a grate every twenty paces; the cloth is the colour of the vat it was rejected from, and a lamp is lit at noon."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 50,
+      "of": [
+        {
+          "creature": "drain-tide",
+          "kinds": [
+            "beast",
+            "swarm"
+          ]
+        },
+        {
+          "creature": "roof-rat",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "pariah-dog",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "chain-dog",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "black-kite",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "house-crow",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "awning-langur",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "chilli-macaque",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "mad-dog",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "fallen-kite",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "stair-kobold",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "cinder-boar",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "the-hired-langur",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "the-long-coat",
+          "kinds": [
+            "effigy"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "neem-wax-plaster",
+      "name": "Neem-Wax Plaster",
+      "floor": 50,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Neem leaf pounded to a paste with beeswax from Brightwax and spread on a strip of vat-cloth, which a porter binds over a cut from a load's cord. It closes a cut and stops its bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 25400,
+      "sold_by": [
+        "algade-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "lotus-seed-gruel",
+      "name": "Lotus-Seed Gruel",
+      "floor": 50,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Parched lotus seed ground fine and boiled in lime water with a spoon of fig, drunk warm from a clay cup by someone brought down from the roofs with a fall in him. It mends a body slowly after a fall or a mauling, and leaves poison and open cuts to other remedies.",
+      "heals": 3680,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 29200,
+      "sold_by": [
+        "algade-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "grain",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "salt-lime-antidote",
+      "name": "Salt-Lime Antidote",
+      "floor": 50,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Three canal limes squeezed into warm water with a pinch of the dear salt, given at once to a child pulled off a roof pot with red berries on its chin. It draws a poison out of the blood, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 43000,
+      "sold_by": [
+        "algade-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "ginger-breath-tonic",
+      "name": "Ginger Breath Tonic",
+      "floor": 50,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Scraped ginger steeped in lime water and sweetened with fig, drunk hot by a runner who has been up the stairs of the Rows all day. It quiets the wind and steadies the feet for the length of a long climb.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 36300,
+      "sold_by": [
+        "algade-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "lac-oil-flask",
+      "name": "Lac-Oil Flask",
+      "floor": 50,
+      "rarity": "common",
+      "kind": "fire-flask",
+      "describe": "A clay flask of lac-melt thinned with charcoal oil and stopped with a plug of wax, such as the Row keeps by the brazier to start its fires. Thrown, it breaks and lights, and what it falls on burns.",
+      "puts": "burning",
+      "lasts_ticks": 120,
+      "price": 29000,
+      "sold_by": [
+        "algade-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "loft-throw-net",
+      "name": "Loft Throw Net",
+      "floor": 50,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A net of dyed hemp knotted fine and weighted at the edge with lime pebbles, the loft-keeper's net for a bird that has lost the wind and will not come to the hand. It wraps the legs of whatever it is thrown on and holds them.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 30000,
+      "sold_by": [
+        "algade-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "algade-gate-well-room",
+      "name": "Gate Well Room",
+      "floor": 50,
+      "zone": "algade",
+      "rung": "let-room",
+      "rent_weekly": 74900,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room at the foot of the brick well-head of the Stair Gate, with a cot of neem poles and the damp of the tea hills still standing on the steps outside, rented by the week to a guest who has stopped being one.",
+      "drawback": "Slips that miss their bird fall down the stair outside, and the lodger is woken at all hours by the runner who comes to fetch them."
+    },
+    {
+      "card": "dwelling",
+      "id": "algade-hatch-loft-room",
+      "name": "Hatch Loft Room",
+      "floor": 50,
+      "zone": "algade",
+      "rung": "let-room",
+      "rent_weekly": 88400,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room under the eaves of Pepper Row's first warehouse with the wall hatch of the bird loft at the head of the bed, so that the lodger hears every bird come in and the runner's voice reading the slip.",
+      "drawback": "The hatch is opened at first light, and the lodger learns the day's price from the room below before he has his boots on."
+    },
+    {
+      "card": "dwelling",
+      "id": "algade-roof-sleepers-room",
+      "name": "Roof Sleeper's Room",
+      "floor": 50,
+      "zone": "algade",
+      "rung": "let-room",
+      "rent_weekly": 116000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room with a ladder to its own roof, where a bed is made up on the plaster in the hot weeks and the parapet comes to the sleeper's ear, and the hundred flocks of the evening flight go up past it.",
+      "drawback": "The roof is white at noon and the bed is moved off it at dawn, and the lodger who forgets is burnt."
+    },
+    {
+      "card": "dwelling",
+      "id": "algade-weigh-lane-room",
+      "name": "Weigh Lane Room",
+      "floor": 50,
+      "zone": "algade",
+      "rung": "let-room",
+      "rent_weekly": 144000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room off the Long Street with a bench along the wall for the ledgers and the ink of a scribe who writes slips, the smell of old brick and, faintly, of a furnace, and a window on the lane.",
+      "drawback": "Every slip in the lane is read aloud by the runner below, and the lodger can write nothing private."
+    },
+    {
+      "card": "dwelling",
+      "id": "algade-pepper-cleaners-house",
+      "name": "Pepper Cleaners' House",
+      "floor": 50,
+      "zone": "algade",
+      "rung": "lease",
+      "rent_weekly": 482000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A tall house of lime-washed brick on Pepper Row held by a household of spice cleaners, with a kitchen under a brick hood, a cellar cut in the Ridge's grey-red stone and a bench in the yard where the chilli is stripped.",
+      "drawback": "The cleaners work the yard from first light, and the whole house sneezes until it learns not to breathe through its nose."
+    },
+    {
+      "card": "dwelling",
+      "id": "algade-weighmans-house",
+      "name": "Weighman's House",
+      "floor": 50,
+      "zone": "algade",
+      "rung": "lease",
+      "rent_weekly": 540000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of a Row weighman, with a scale hung in the shopfront, a rack under the beams for the cured squab and a larder cut deep in the stone behind, and a hatch for the sale of weighed spice and flour.",
+      "drawback": "The scale is the Row's own and is never lent, and the shopfront is open to every quarrel about it."
+    },
+    {
+      "card": "dwelling",
+      "id": "greenwall-gourd-wall-room",
+      "name": "Gourd Wall Room",
+      "floor": 50,
+      "zone": "greenwall",
+      "rung": "let-room",
+      "rent_weekly": 73600,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room built against the wall of a kitchen garden, with a bed of neem poles and the gourd vines coming in at the window, rented by the week to a guest who has come down from the Long Street.",
+      "drawback": "The carts come up the Long Street at the third hour of the dark, and the lodger is woken by every one of them."
+    },
+    {
+      "card": "dwelling",
+      "id": "greenwall-lotus-pond-room",
+      "name": "Lotus Pond Room",
+      "floor": 50,
+      "zone": "greenwall",
+      "rung": "let-room",
+      "rent_weekly": 86000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room over the edge of a lotus pond with a window on the leaves, cool at noon and damp in the wet months, where the frogs are loudest when the carts are loaded.",
+      "drawback": "The pond breeds midges in the wet months, and the lodger sleeps under a net."
+    },
+    {
+      "card": "dwelling",
+      "id": "greenwall-cart-yard-room",
+      "name": "Cart Yard Room",
+      "floor": 50,
+      "zone": "greenwall",
+      "rung": "let-room",
+      "rent_weekly": 121400,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room over the cart yard at the end of the canals with a window on the lamps of the loading, from which the gardens can be watched being brought in by night.",
+      "drawback": "The yard is loud from the third hour of the dark, and the lodger sleeps through the afternoon like the rest of Greenwall."
+    },
+    {
+      "card": "dwelling",
+      "id": "greenwall-bund-stair-room",
+      "name": "Bund Stair Room",
+      "floor": 50,
+      "zone": "greenwall",
+      "rung": "let-room",
+      "rent_weekly": 139900,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room at the foot of the stair up the Bund's inner face, with a bench along the wall for the shelling of pepper berries and a window on the terraced vines.",
+      "drawback": "The pepper is shelled in the room beside this one, and the lodger's blankets smell of it for the rest of the year."
+    },
+    {
+      "card": "dwelling",
+      "id": "greenwall-pepper-terrace-house",
+      "name": "Pepper Terrace House",
+      "floor": 50,
+      "zone": "greenwall",
+      "rung": "lease",
+      "rent_weekly": 470000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house against the inner face of the Bund with a terrace of pepper vines in front of it, a kitchen that cooks over charcoal of the Hammerpond furnaces and a cellar cut in the embankment's brick.",
+      "drawback": "The vines are picked in the cold weeks, and the house is full of pickers for all of them."
+    },
+    {
+      "card": "dwelling",
+      "id": "greenwall-indigo-bed-house",
+      "name": "Indigo Bed House",
+      "floor": 50,
+      "zone": "greenwall",
+      "rung": "lease",
+      "rent_weekly": 505300,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A low house beside the indigo beds fed by the washings of the vats, with a larder cut deep for the cakes of the dye and a rack along the roof where the squab are hung to cure.",
+      "drawback": "The washings come down the channel by the door in the hour after the vats are emptied, and the house stains."
+    }
+  ]
+}

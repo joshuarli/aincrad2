@@ -1,0 +1,27 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 73 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "senumdi-apothecary" {
+    stock "Smoked Fish Broth" price=89600
+    stock "Shrimp Paste Tonic" price=111500
+    stock "Creek Honey Dressing" price=78100
+    stock "Boiled Bark Antidote" price=132100
+    stock "Cone-Soot Smoke Pot" price=84500
+    stock "Clay-Weighted Cast Net" price=92000
+}
+
+shelf "senumdi-armorer" {
+    stock "Bark-Tanned Crocodile Sleeves" price=810000
+    stock "Monitor-Hide Wading Leggings" price=900000
+}
+
+shelf "senumdi-smith" {
+    stock "Palm-Stalk Fish-Spear" price=226500
+    stock "Mangrove Bark Knife" price=237000
+    stock "Iron-Shod Probe Pole" price=231000
+    stock "Drum Mallet" price=246000
+    stock "Post-Setter's Hatchet" price=229500
+}
+

@@ -1,0 +1,179 @@
+pack "world"
+
+trap "loose-cobble-slide" {
+    location "The Cobbles"
+    kind "pit"
+    difficulty 450
+    describe "A slope of loose pebbles lying over a hollow in the cement, that takes a boot to the knee and starts the whole slope after it, round stones rolling down over the fallen as far as the next rise."
+}
+
+trap "spray-glazed-lip" {
+    location "The Drumhead"
+    kind "pit"
+    difficulty 500
+    describe "A shelf of black stone at the basin's lip, glazed by the spray of the Fall and sloping to the water, that looks like the rest of the lip and takes a heel off it. The dry stone beside it is rough."
+}
+
+trap "goat-polished-ledge" {
+    location "Goat Ledges"
+    kind "pit"
+    difficulty 500
+    describe "A stretch of ledge that the herd has worn to glass, with its outer edge crumbled where the cement gave, so that a foot set to the outside goes down the face to the ledge below."
+}
+
+trap "ankle-thread" {
+    location "The Rope Gaps"
+    kind "snare"
+    difficulty 550
+    describe "A grey thread cast across the crown of a pillar at the height of an ankle, singing a tone high in the wind, that wraps a boot and holds it while the weaver on the far side takes up the slack."
+}
+
+trap "board-on-the-post" {
+    location "Hoist Landing"
+    kind "alarm"
+    difficulty 550
+    describe "The hollow board on its post at the foot of the stair, hung so that a hand laid on the wrong side of it knocks, and the knock goes down the rope to the wheel house and across the landing to every goat that stands at the salt."
+}
+
+trap "bone-shard-scree" {
+    location "Door Ledge"
+    kind "pit"
+    difficulty 600
+    describe "A drift of bone shards and pebbles at the lip of the shelf, laid by the vulture over a gap in the stone, that slides under a boot and carries it out to where the shelf ends."
+}
+
+trap "dead-gallery-sill" {
+    location "Shaft Stair"
+    kind "pit"
+    difficulty 650
+    describe "The sill of an arch that leads into a dead gallery, with goat pellets scattered on it to look like the sill of the way on, and behind it a slit and a drop of the height of the pillar."
+}
+
+trap "brown-meal-floor" {
+    location "Rope Lofts"
+    kind "gas"
+    difficulty 700
+    describe "The floor of a loft where the coils have rotted to a brown meal under a skin of bast, that rises in a cloud when it is trodden and fills the throat with dust and the eyes with grit."
+}
+
+trap "blown-grass-step" {
+    location "Grass Flights"
+    kind "pit"
+    difficulty 750
+    describe "A tread strewn with dry grass blades blown down the stair, over a worn place in the stone where the step has gone smooth, that takes a foot down the flight onto the landing below."
+}
+
+hidden-room "ropeless-keep" {
+    location "The Drumhead"
+    difficulty 1250
+    describe "A keep on a lone pillar against the ravine's south wall near the mouth, whose carrier rope was drawn up one dusk and tied off at its gantry and has not been let down since. It has a goat yard, a net, a plumb line and a stand of fig on its south face, and a jar glows in its highest slit every night; six can lie on its dry floor, and it wants nothing the keeps sell."
+    rest
+}
+
+hidden-room "sourceless-hollow" {
+    location "The Cobbles"
+    difficulty 1200
+    describe "A hollow in the lee of a rib of rock just beyond the Gate Pillar, where the wind that climbs the Great Pillar sets down a drift of slender dark leaves, silver on the underside and smelling of wet bark, a hand deep every morning; goats will not eat it, and no wind reaches the floor of the hollow."
+    quiet
+}
+
+hidden-room "bone-heap-ledge" {
+    location "Goat Ledges"
+    difficulty 1300
+    describe "A ledge no wider than a goat where the herd's dead are left, a heap of bones under the lip with the marrow gone from every one, and among them a hide pouch that a goatherd dropped while he was dragging a carcass to it."
+    cache col=5300
+}
+
+hidden-room "dead-gallery-nest" {
+    location "Shaft Stair"
+    difficulty 1400
+    describe "A gallery that ends at a slit and a drop, off the shaft, with the floor trodden bare and the walls rubbed shiny at the height of a goat's shoulder; salt goats lie up here out of the wind, and they do not give the place up."
+    lair "Salt Goat" count=2
+}
+
+chance-at "The Cobbles" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Drumhead" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Goat Ledges" {
+    happens "met-in-the-dark" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Rope Gaps" {
+    happens "collapsed-passage" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "Hoist Landing" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "Door Ledge" {
+    happens "met-in-the-dark" odds=50
+    happens "spring" odds=40
+}
+
+chance-at "Shaft Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Rope Lofts" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Grass Flights" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "goat-ledges-peg-box" {
+    location "Goat Ledges"
+    describe "A box of pine plank lashed to a peg driven into the face of a pillar, under a ledge where the goats do not go, tied round with a cord that has a black yarn knotted into it."
+    searching-min 700
+    book "Hair and Quill"
+    col 15300
+}
+
+chest "the-rope-gaps-black-yarn-cache" {
+    location "The Rope Gaps"
+    describe "A pouch of tarred hide hung from a hook under the lip of a pillar's crown, closed with a cord knotted in black yarn, left by a household that dropped an iron and would not carry the shame of it any further."
+    searching-min 820
+    book "Under the Talon"
+    col 29200
+}
+
+chest "shaft-stair-haul-line-box" {
+    location "Shaft Stair"
+    describe "On the landing below the grooved arch, in a niche cut for the iron eye of the shaft's haul line, a box has been left that holds the eye itself, worn bright on one side by the rope it carried."
+    searching-min 900
+    key "Haul Line Eye"
+    col 43000
+}
+
+chest "rope-lofts-black-coil-box" {
+    location "Rope Lofts"
+    describe "In the seventh loft, behind the last black coil on the shelf, a box of pine with a tag of tarred wood tied to its lid, left by the household that keeps the loft sound and has never opened it."
+    searching-min 1000
+    key "Black Coil Tag"
+    col 55100
+}
+
+chest "door-ledge-bone-heap-cache" {
+    location "Door Ledge"
+    describe "A cache under the bone shards at the foot of the cliff where the vulture's stones come down, in a hollow of the ledge closed by a flat slab with a rag of tarred cord knotted through a hole in it."
+    searching-min 1100
+    gear "Coil-Plated Hood"
+    col 67100
+}

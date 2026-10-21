@@ -1,0 +1,85 @@
+// Imported from content cards.
+// Smoke Hawk. A dark falcon of the grass fires on the floor above that followed the smoke of a burn down the stair, and sits now on the upper flights of the tower with the smell of burning still in its feathers.
+
+world {
+    monster "Smoke Hawk" {
+        level 47
+        col-min 78000
+        col-max 80000
+        drop "Smoke Hawk Feather" chance=600 quantity=1
+        drop "Smoke Hawk Talon" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "smoke-hawk-circling-once-overhead"
+    cue "smoke-hawk-wings-folding-on-the-flame"
+
+    // The hawk folds its wings and drops on the nearest fighter, and the singe of the fires it came from goes into the stoop.
+    ability "smoke-hawk-lamp-dive" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "burning" ticks=72
+            }
+        }
+        telegraph at=0 cue="smoke-hawk-circling-once-overhead" specificity=1
+        telegraph at=12 cue="smoke-hawk-wings-folding-on-the-flame" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A wide turn above the party with one foot let down, and the claws left in whatever it passes.
+    ability "smoke-hawk-circle-rake" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="slash"
+        telegraph at=0 cue="smoke-hawk-circling-once-overhead" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "smoke-hawk-talons" slot="jaws" natural=#true {
+        weapon family="harrier-talons" power=4 channel="pierce" penetration=130 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "smoke-hawk-lamp-dive"
+        grants "smoke-hawk-circle-rake"
+    }
+
+    equipment "smoke-hawk-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // It circles once overhead before it dives, and the dive can set a man burning; between dives it rakes in passing. A sour smell in the stair says it is near.
+    species "smoke-hawk" body="bird" doctrine="harry" bulk=85 tags="bird skirmisher" mirrors-monster="Smoke Hawk" {
+        attribute "might" 9
+        attribute "agility" 19
+        attribute "endurance" 9
+        attribute "perception" 18
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "smoke-hawk-talons"
+        natural "smoke-hawk-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "smoke-hawk-circling-once-overhead" "a dark bird circling once over the party's heads"
+    term "cue" "smoke-hawk-wings-folding-on-the-flame" "the wings folding as it drops on the flame"
+    term "ability" "smoke-hawk-lamp-dive" "flame dive"
+    term "ability" "smoke-hawk-circle-rake" "circle rake"
+    term "equipment" "smoke-hawk-talons" "talons"
+    term "species" "smoke-hawk" "smoke hawk" plural="smoke hawks"
+}

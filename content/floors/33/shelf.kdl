@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Smoke-Dust Quill" {
+        rarity "common"
+        kind "consumable"
+        buy-price 11656
+        sell-price 2914
+    }
+
+    remedy "Smoke-Dust Quill" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Currant Gruel" {
+        rarity "common"
+        kind "consumable"
+        buy-price 11124
+        sell-price 2781
+    }
+
+    remedy "Currant Gruel" {
+        kind "slow-draught"
+        heals 2490
+    }
+
+    item "Cedar-Bark Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 21171
+        sell-price 5292
+    }
+
+    remedy "Cedar-Bark Antidote" {
+        kind "antidote"
+    }
+
+    item "Pepper-Resin Salve" {
+        rarity "common"
+        kind "consumable"
+        buy-price 26020
+        sell-price 6505
+    }
+
+    remedy "Pepper-Resin Salve" {
+        kind "tonic"
+    }
+
+    item "Cedar-Chip Smudge" {
+        rarity "common"
+        kind "consumable"
+        buy-price 11355
+        sell-price 2838
+    }
+
+    remedy "Cedar-Chip Smudge" {
+        kind "smoke-pot"
+    }
+
+    item "Bark-Cord Throw Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 13010
+        sell-price 3252
+    }
+
+    remedy "Bark-Cord Throw Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "smoke-dust-quill" ability="bind-wound" mirrors-item="Smoke-Dust Quill"
+    item "currant-gruel" ability="drink-slow-draught" mirrors-item="Currant Gruel"
+    item "cedar-bark-antidote" ability="drink-antidote" mirrors-item="Cedar-Bark Antidote"
+    item "pepper-resin-salve" ability="drink-tonic" mirrors-item="Pepper-Resin Salve"
+    item "cedar-chip-smudge" ability="throw-smoke" mirrors-item="Cedar-Chip Smudge"
+    item "bark-cord-throw-net" ability="throw-net" mirrors-item="Bark-Cord Throw Net"
+}

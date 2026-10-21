@@ -1,0 +1,589 @@
+{
+  "part": "floor-19-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-foot-graves",
+      "floor": 19,
+      "name": "The Foot Graves",
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 20,
+      "level_max": 21,
+      "description": "The old yard at the foot of the hill's inland slope, where the turf stops and the litter starts: thirty crosses in a row the town calls the Fence, most of them leaning, and at the plumb ones a dead man standing, with the first beeches behind them glowing like coals in the last of the sun.",
+      "connects": [
+        {
+          "to": "ralberg",
+          "minutes": 20
+        },
+        {
+          "to": "the-long-ride",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "litter-dead",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "cross-bearer",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "grave-boar",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "beech-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-long-ride",
+      "floor": 19,
+      "name": "The Long Ride",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 20,
+      "level_max": 21,
+      "description": "A ribbon of turf a cart wide cut straight through the beeches from the Cross to the Hills, the one place under the canopy where grass comes up and a foot lands where it was put, with the trunks standing back on either side like the pillars of a hall and the dusk lying along it without a shadow.",
+      "connects": [
+        {
+          "to": "the-foot-graves",
+          "minutes": 25
+        },
+        {
+          "to": "marlows-fell",
+          "minutes": 40
+        },
+        {
+          "to": "the-hills",
+          "minutes": 55
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "beech-bat",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "leaf-moth",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "beech-wolf",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "sexton-beetle",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "marlows-fell",
+      "floor": 19,
+      "name": "Marlow's Fell",
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 20,
+      "level_max": 21,
+      "description": "The great wood's felled ground, where the colliers work: dome after smoking dome of beech billets under turf and black dust on beaten steads, the fells of earlier seasons grown back round them in young beech as dense as a hedge with their dead leaves on, and the white and blue of the clamps' smoke standing straight up into the canopy.",
+      "connects": [
+        {
+          "to": "the-long-ride",
+          "minutes": 40
+        },
+        {
+          "to": "thorne-s-clamp",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "clamp-cur",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "beech-wolf",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "sexton-beetle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "litter-dead",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-hills",
+      "floor": 19,
+      "name": "The Hills",
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 20,
+      "level_max": 21,
+      "description": "The ring of round burial hills at the core, each a family's and each cut through with rooms that have gone in one by one, so that every slope has its fallen pits under a skin of leaves; a ring of cold brown springs rises round their feet, and in the midst Wardle Hill carries its roofless chapel, with Hobday's Ring of planted beeches at its foot and the Corpse Way entering it between two stones.",
+      "connects": [
+        {
+          "to": "the-long-ride",
+          "minutes": 55
+        },
+        {
+          "to": "lumleys-hall",
+          "minutes": 25
+        },
+        {
+          "to": "pettifers-room",
+          "minutes": 20
+        },
+        {
+          "to": "the-sextons-vaults",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "grave-digger",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "grave-keener",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "grave-boar",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "grave-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "lumleys-hall",
+      "floor": 19,
+      "name": "Lumley's Hall",
+      "kind": "cave",
+      "safe": false,
+      "hidden": true,
+      "level_min": 20,
+      "level_max": 21,
+      "description": "The largest room the owners ever cut, a burial hall for the Lumleys with its roof fallen in, so that it is a round pit sixty paces across with black water in the bottom and beeches standing on its rim, and no ride runs to it.",
+      "connects": [
+        {
+          "to": "the-hills",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "grave-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "grave-digger",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "litter-dead",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "beech-wolf",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "pettifers-room",
+      "floor": 19,
+      "name": "Pettifer's Room",
+      "kind": "ruin",
+      "safe": false,
+      "hidden": true,
+      "level_min": 20,
+      "level_max": 21,
+      "description": "A burial room whose roof went in whole, so that it lies open to the dusk with its niches in rows and the owners' dead on their charcoal beds in them, leaves drifted over every one; nothing has touched them, boar or beetle, and nothing in the room moves.",
+      "connects": [
+        {
+          "to": "the-hills",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "grave-keener",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "litter-dead",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 40
+        },
+        {
+          "monster": "leaf-moth",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "wardle-nave",
+      "floor": 19,
+      "name": "Wardle Nave",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 21,
+      "level_max": 21,
+      "description": "The roofless nave of Wardle Chapel, open to the roof of the floor above over its stripped walls, with a dome of beech billets under black dust at the centre of it and the glow of the dome the one warm light on the floor, and in the far corner a stone well of stair climbing out through the open top.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "sounding-rod",
+      "name": "Sounding Rod",
+      "type": "staff",
+      "floor": 19,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 40,
+      "durability": 362,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 16200,
+      "sell_price": 5400,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ralberg-smith"
+        }
+      ],
+      "flavor": "A rod of straight beech as tall as the man who carries it, shod at the foot with Kemble iron ground to a blunt point, that every soul in Ralberg owns for sounding the litter; the grain runs the whole length, and the iron shoe is the only dear thing about it."
+    },
+    {
+      "card": "weapon",
+      "id": "beech-maul",
+      "name": "Beech Maul",
+      "type": "hammer",
+      "floor": 19,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -2,
+      "penetration": 100,
+      "durability": 370,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 16650,
+      "sell_price": 5550,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ralberg-smith"
+        }
+      ],
+      "flavor": "A maul turned whole from a block of beech with the grain running through the head, banded at the face with two hoops of Kemble iron, made for splitting billets and driving the pegs of crosses, and heavy enough to do either to a man."
+    },
+    {
+      "card": "weapon",
+      "id": "shoulder-hatchet",
+      "name": "Shoulder Hatchet",
+      "type": "hand-axe",
+      "floor": 19,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 360,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 17100,
+      "sell_price": 5700,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ralberg-smith"
+        }
+      ],
+      "flavor": "A short hatchet with its head ground to a sliver of Kemble steel and set in a beech haft the length of a forearm, carried on the shoulder strap by every burner, because iron is dear here and a blade is ground until there is no blade."
+    },
+    {
+      "card": "weapon",
+      "id": "grave-spade",
+      "name": "Grave Spade",
+      "type": "war-pick",
+      "floor": 19,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 280,
+      "durability": 374,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 17550,
+      "sell_price": 5850,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ralberg-smith"
+        }
+      ],
+      "flavor": "A narrow spade with an iron shoe on its tip and its back ground to a point, the tool the hills were dug with, which works as well on a skull as on a grave and is the only weapon in the town that was made for a hole."
+    },
+    {
+      "card": "weapon",
+      "id": "stairhouse-sword",
+      "name": "Stairhouse Sword",
+      "type": "sword",
+      "floor": 19,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 110,
+      "durability": 350,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 18000,
+      "sell_price": 6000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ralberg-smith"
+        }
+      ],
+      "flavor": "A plain sword of Kemble steel carried up the stair from below and sold at the Stairhouse at a price that counts the three flights, kept oiled in a sleeve of waxed hemp, since nothing on the floor can mend an edge once it is lost."
+    },
+    {
+      "card": "weapon",
+      "id": "turf-knife",
+      "name": "Turf Knife",
+      "type": "knife",
+      "floor": 19,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 352,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 18450,
+      "sell_price": 6150,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ralberg-smith"
+        }
+      ],
+      "flavor": "A broad knife for cutting the turf that covers a clamp, ground from a worn-out tool till the blade is a hand wide at the tip and a finger at the heel, and bound at the grip with strips of a hemp sack."
+    },
+    {
+      "card": "weapon",
+      "id": "mast-spear",
+      "name": "Mast Spear",
+      "type": "spear",
+      "floor": 19,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 140,
+      "durability": 346,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 18900,
+      "sell_price": 6300,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ralberg-smith"
+        }
+      ],
+      "flavor": "A beech spear with a crossbar lashed behind its iron head, to keep a boar from running up the shaft to the hand, which the town takes down off its wall in the first cool weeks when the boars come to the foot of the hill for the acorns."
+    },
+    {
+      "card": "weapon",
+      "id": "pitch-ball-mace",
+      "name": "Pitch-Ball Mace",
+      "type": "mace",
+      "floor": 19,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 100,
+      "durability": 356,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 19350,
+      "sell_price": 6450,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ralberg-smith"
+        }
+      ],
+      "flavor": "A billet of beech with a head of hardened pitch the size of a fist, bound on with two iron straps and a thong, that rings on a skull as a pitch ball rings on a stone and does not break."
+    },
+    {
+      "card": "weapon",
+      "id": "the-colliers-brand",
+      "name": "Collier's Brand",
+      "type": "mace",
+      "floor": 19,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 4,
+      "penetration": 180,
+      "durability": 378,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 29000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-collier"
+        }
+      ],
+      "flavor": "The last billet he fed the chapel, a beech brand charred along its length and banded with iron at the grip, which still holds a red heart at its tip after it has been struck against stone."
+    },
+    {
+      "card": "armor",
+      "id": "smoke-tanned-sleeves",
+      "name": "Smoke-Tanned Sleeves",
+      "floor": 19,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 760,
+      "encumbrance": 4,
+      "durability": 398,
+      "buy_price": 56400,
+      "sell_price": 18800,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ralberg-armorer"
+        }
+      ],
+      "flavor": "Sleeves of hide hung in the lee of a clamp and cured in smoke and tar until they are smoke-brown through, as stiff as bark when new and smelling of it for years, cut long to cover a hand's breadth past the wrist."
+    },
+    {
+      "card": "armor",
+      "id": "tarred-hemp-gaiters",
+      "name": "Tarred Hemp Gaiters",
+      "floor": 19,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "cloth",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 1
+      },
+      "coverage": 780,
+      "encumbrance": 5,
+      "durability": 394,
+      "buy_price": 61500,
+      "sell_price": 20500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ralberg-armorer"
+        }
+      ],
+      "flavor": "Gaiters of hemp sacking from Kemble, tarred twice and left to harden over a billet until they hold the shape of a leg, because clothes here are hemp and the only thing that makes hemp stop a blade is pitch."
+    }
+  ]
+}

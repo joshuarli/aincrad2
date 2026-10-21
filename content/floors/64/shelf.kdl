@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Limed Bast Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 50310
+        sell-price 12577
+    }
+
+    remedy "Limed Bast Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Hip Syrup Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 57720
+        sell-price 14430
+    }
+
+    remedy "Hip Syrup Draught" {
+        kind "slow-draught"
+        heals 4660
+    }
+
+    item "Lime-Flower Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 85140
+        sell-price 21285
+    }
+
+    remedy "Lime-Flower Antidote" {
+        kind "antidote"
+    }
+
+    item "Hyssop Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 71920
+        sell-price 17980
+    }
+
+    remedy "Hyssop Tonic" {
+        kind "tonic"
+    }
+
+    item "Box Faggot Smoke Jar" {
+        rarity "common"
+        kind "consumable"
+        buy-price 54500
+        sell-price 13625
+    }
+
+    remedy "Box Faggot Smoke Jar" {
+        kind "smoke-pot"
+    }
+
+    item "Pleach Twine Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 59340
+        sell-price 14835
+    }
+
+    remedy "Pleach Twine Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "limed-bast-dressing" ability="bind-wound" mirrors-item="Limed Bast Dressing"
+    item "hip-syrup-draught" ability="drink-slow-draught" mirrors-item="Hip Syrup Draught"
+    item "lime-flower-antidote" ability="drink-antidote" mirrors-item="Lime-Flower Antidote"
+    item "hyssop-tonic" ability="drink-tonic" mirrors-item="Hyssop Tonic"
+    item "box-faggot-smoke-jar" ability="throw-smoke" mirrors-item="Box Faggot Smoke Jar"
+    item "pleach-twine-net" ability="throw-net" mirrors-item="Pleach Twine Net"
+}

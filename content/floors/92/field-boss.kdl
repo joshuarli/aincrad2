@@ -1,0 +1,175 @@
+// Imported from content cards.
+// The Prize Marrow, the field boss of floor 92, whose fall opens the way into its labyrinth. A marrow the size of a cart sits under a faded red rosette on the Show Bench. Its vine runs through the Quarters, where the runners lash at the raid from the Bean and Root beds.
+
+world {
+    pattern "The Beds" {
+    }
+
+    pattern "The Bench" {
+    }
+
+    pattern "The Hollow Knock" {
+    }
+
+    boss "The Prize Marrow" {
+        location "The Quarters"
+        sentinel "Pruner Hob"
+        reward "Prize Marrow Rosette"
+        recommended-power 15520
+        xp 194155450
+        col 2517880
+        raid-min-level 96
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Beds" hp=2500
+        phase 2 below-hp=500 pattern="The Bench" hp=2500
+    }
+}
+
+battle {
+    cue "marrow-bean-runner-rises"
+    cue "marrow-root-runner-rises"
+    cue "marrow-hollow-note"
+
+    // A runner from the Bean Quarter bows a cane inward and sweeps the near path at ankle height.
+    ability "prize-marrow-bean-runner" tags="melee area blunt natural the-beds" {
+        intent "damage" "control" "area"
+        phases startup=36 resolve=3 recovery=28
+        cost stamina=30
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=900 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=80
+            }
+        }
+        telegraph at=0 cue="marrow-bean-runner-rises" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // The Root Quarter runner breaks through worked crumb, catches a knee, and drags the fighter sideways.
+    ability "prize-marrow-root-runner" tags="melee area blunt natural the-beds" {
+        intent "damage" "control" "area"
+        phases startup=36 resolve=3 recovery=28
+        cost stamina=30
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=900 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=80
+            }
+        }
+        telegraph at=0 cue="marrow-root-runner-rises" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // The marrow splits on the Show Bench; pulp dazes the front rank while its wet spray hides those behind.
+    ability "prize-marrow-pulp-spray" tags="melee area blunt natural the-bench" {
+        intent "damage" "area"
+        phases startup=36 resolve=3 recovery=34
+        cost stamina=30
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=900 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=80
+            }
+        }
+        telegraph at=0 cue="marrow-hollow-note" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // The hollow note is mistaken for a ripeness test; the marrow is drawing breath before it opens in a spray of pulp.
+    ability "prize-marrow-hollow-knock" tags="melee area blunt natural the-hollow-knock" {
+        intent "damage" "area"
+        phases startup=36 resolve=3 recovery=34
+        cost stamina=30
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=900 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=80
+            }
+        }
+        telegraph at=0 cue="marrow-hollow-note" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "the-prize-marrow-vines" slot="vines" natural=#true {
+        weapon family="lash" power=8 channel="blunt" penetration=130 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "prize-marrow-bean-runner"
+        grants "prize-marrow-root-runner"
+        grants "prize-marrow-pulp-spray"
+        grants "prize-marrow-hollow-knock"
+    }
+
+    equipment "the-prize-marrow-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // A long hollow note sounds from inside the marrow before its pulp opens across the bench.
+    species "the-prize-marrow" body="plant" doctrine="warden" bulk=5500 tags="plant boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 4
+        attribute "endurance" 20
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1085
+        scale "blood" 813
+        scale "shock" 542
+        scale "poise" 542
+        natural "the-prize-marrow-vines"
+        natural "the-prize-marrow-hide"
+        ability "advance"
+    }
+
+    // Runners lash up from the Bean Quarter and Root Quarter together, catching the raid at ankle and knee height.
+    doctrine "the-prize-marrow-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="prize-marrow-bean-runner"
+        rule do="prize-marrow-root-runner"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The marrow opens in a spray that dazes and soaks the front rank and puts the back out of sight.
+    doctrine "the-prize-marrow-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="prize-marrow-pulp-spray"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Prize Marrow" species="the-prize-marrow" sentinel="pruner-hob" {
+        phase below=1000 doctrine="the-prize-marrow-phase-1" {
+        }
+        phase below=500 doctrine="the-prize-marrow-phase-2" {
+        }
+        pattern "The Beds" tag="the-beds"
+        pattern "The Bench" tag="the-bench"
+        pattern "The Hollow Knock" tag="the-hollow-knock"
+        drop part="stalk" item="Prize Marrow Rosette"
+    }
+}
+
+text {
+    term "cue" "marrow-bean-runner-rises" "runners rising from the Bean Quarter"
+    term "cue" "marrow-root-runner-rises" "runners rising from the Root Quarter"
+    term "cue" "marrow-hollow-note" "a hollow note sounding from inside the marrow"
+    term "ability" "prize-marrow-bean-runner" "Bean runner lash"
+    term "ability" "prize-marrow-root-runner" "Root runner lash"
+    term "ability" "prize-marrow-pulp-spray" "pulp spray"
+    term "ability" "prize-marrow-hollow-knock" "hollow knock"
+    term "equipment" "the-prize-marrow-vines" "crossing runners"
+    term "species" "the-prize-marrow" "the prize marrow" plural="prize marrows"
+}

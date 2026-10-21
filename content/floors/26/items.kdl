@@ -1,0 +1,264 @@
+world {
+    item "Scree Cat Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4500
+    }
+
+    item "Rafter Fur" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4660
+    }
+
+    item "Marmot Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4820
+    }
+
+    item "Marmot Jawbone" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4980
+    }
+
+    item "Ibex Hair" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 5140
+    }
+
+    item "Chamois Leather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 5300
+    }
+
+    item "Brown Cow Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 5460
+    }
+
+    item "Eagle Quill" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 5620
+    }
+
+    item "Chough Feather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 5780
+    }
+
+    item "Ptarmigan Down" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 5940
+    }
+
+    item "Herd-Dog Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 6100
+    }
+
+    item "Gaunt Hound Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 6260
+    }
+
+    item "Scree Wolf Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 6420
+    }
+
+    item "Ledge Claw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 7130
+    }
+
+    item "Ibex Horn Splinter" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 7390
+    }
+
+    item "Beaten Bell Plate" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 7650
+    }
+
+    item "Larch Eagle Talon" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 7910
+    }
+
+    item "Red Chough Bill" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 8170
+    }
+
+    item "Hound Collar Ring" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 8430
+    }
+
+    item "Scree Wolf Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 8690
+    }
+
+    item "Bonedropper's Flight Feather" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 30150
+    }
+
+    item "Palemark's Pale Tuft" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 56250
+    }
+
+    item "Bell Cow's Bell" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Ibex Buck's Horn" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Boulder Marmot's Tooth" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Melt Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 11250
+        sell-price 3750
+    }
+
+    remedy "Melt Draught" {
+        kind "quick-draught"
+        heals 1000
+    }
+
+    item "Hook Scraped Wheel" {
+        rarity "common"
+        kind "food"
+        buy-price 5870
+        sell-price 1467
+    }
+
+    dish "Hook Scraped Wheel" {
+        savour "dairy"
+        price 5870
+    }
+
+    item "Fire Hut Whey Curd" {
+        rarity "common"
+        kind "food"
+        buy-price 5700
+        sell-price 1425
+    }
+
+    dish "Fire Hut Whey Curd" {
+        savour "dairy"
+        price 5700
+    }
+
+    item "Slide House Tarn Char" {
+        rarity "common"
+        kind "food"
+        buy-price 5780
+        sell-price 1445
+    }
+
+    dish "Slide House Tarn Char" {
+        savour "fish"
+        price 5780
+    }
+
+    item "Turnback Gentian Spirit" {
+        rarity "common"
+        kind "drink"
+        buy-price 1200
+        sell-price 300
+    }
+
+    drink "Turnback Gentian Spirit" {
+        kind "spirit"
+        strength 320
+    }
+
+    item "Pass Sour Whey" {
+        rarity "common"
+        kind "drink"
+        buy-price 640
+        sell-price 160
+    }
+
+    drink "Pass Sour Whey" {
+        kind "soft"
+        strength 0
+    }
+
+    item "Cowberry Cordial" {
+        rarity "common"
+        kind "drink"
+        buy-price 900
+        sell-price 225
+    }
+
+    drink "Cowberry Cordial" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "melt-draught" ability="drink-draught" mirrors-item="Melt Draught"
+}

@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Pot Crab. A hermit crab in a clay salt-pot from the Redheaps, one more pot among the discards that the households threw there. It eats what the heaps shed and sits so still that the pot is left where it lies.
+
+world {
+    monster "Pot Crab" {
+        level 19
+        col-min 25800
+        col-max 26500
+        drop "Salt-Pot Sherd" chance=600 quantity=1
+        drop "Red Pot Rim" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "pot-crab-pot-lifting"
+    cue "pot-crab-pot-ringing"
+    cue "pot-crab-soft-body-showing"
+
+    // The crab lifts the pot clear of the heap and swings the whole of it rim first, with the weight of the clay behind a body that has no business being that quick.
+    ability "pot-crab-lifted-pot-swing" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1650 accuracy=-3 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=140
+            }
+        }
+        telegraph at=0 cue="pot-crab-pot-lifting" specificity=1
+        telegraph at=8 cue="pot-crab-pot-ringing" specificity=2
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // With the pot broken away the crab is soft and fast and fights bare: a short quick snap of the claw and back, with none of the clay's weight behind it.
+    ability "pot-crab-bare-scuttle" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=7 resolve=1 recovery=13
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=3 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="pot-crab-pot-lifting" specificity=1
+        telegraph at=4 cue="pot-crab-soft-body-showing" specificity=3
+        interrupt by="stagger"
+    }
+
+    equipment "pot-crab-claws" slot="claws" natural=#true {
+        weapon family="claw" power=3 channel="slash" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "pot-crab-lifted-pot-swing"
+        grants "pot-crab-bare-scuttle"
+    }
+
+    equipment "pot-crab-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 6
+            protection "fire" 4
+        }
+    }
+
+    // A pot that is not on its side is a crab. The pot is the armour and rings under every blow; a hard one breaks it away from a soft crab that is quicker than the pot was, and a pot taken whole is worth keeping.
+    species "pot-crab" body="turtle" doctrine="lurk" bulk=520 tags="turtle ambusher" mirrors-monster="Pot Crab" {
+        attribute "might" 9
+        attribute "agility" 12
+        attribute "endurance" 12
+        attribute "perception" 11
+        attribute "experience" 19
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pot-crab-claws"
+        natural "pot-crab-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "pot-crab-pot-lifting" "the pot lifting off the heap on thin legs"
+    term "cue" "pot-crab-pot-ringing" "the pot ringing against a sherd as it swings"
+    term "cue" "pot-crab-soft-body-showing" "a soft pale body showing at the mouth of the pot"
+    term "ability" "pot-crab-lifted-pot-swing" "lifted pot swing"
+    term "ability" "pot-crab-bare-scuttle" "bare scuttle"
+    term "equipment" "pot-crab-claws" "claws"
+    term "species" "pot-crab" "pot crab" plural="pot crabs"
+}

@@ -1,0 +1,155 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 90 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// The lowest round hall has five slits in its wall. Four whistle thin notes in the draught, and one hums low as a jug blown across; the stair climbs behind that slit.
+location "The Whistling Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 95
+    level-max 96
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Whistling Hall"
+}
+
+// A long flight passes a niche at every twelfth step. In three branches the stone edges are sharp; in the fourth the niche is worn to a bowl at hip height, where porters have stood aside for one another.
+location "The Passing Niches" {
+    kind "labyrinth"
+    safe #false
+    level-min 95
+    level-max 96
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Passing Niches"
+}
+
+// The gallery forks four ways. Draught runs down each, but wisps of hay in the floor dust all point down one branch and were carried from the fork at its head; the Rolling Stair begins beyond it.
+location "The Straw Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 95
+    level-max 96
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Straw Gallery"
+}
+
+edge "floor-90-level-1-stair" {
+    from "The Whistling Hall"
+    to "The Passing Niches"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-90-level-2-stair" {
+    from "The Passing Niches"
+    to "The Straw Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-90-level-3-stair" {
+    from "The Straw Gallery"
+    to "The Rolling Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Whistling Hall" {
+    group "Pellet Beetle" count=1 weight=100
+}
+
+encounter-table "The Passing Niches" {
+    group "Crest Glider" count=1 weight=60
+    group "Ridge Burrower" count=1 weight=40
+}
+
+encounter-table "The Straw Gallery" {
+    group "Ridge Burrower" count=1 weight=50
+    group "Pellet Beetle" count=1 weight=50
+}
+
+labyrinth "The Whistling Hall" {
+    entrance "floor-90-labyrinth-door"
+    level "The Whistling Hall" stair="floor-90-level-1-stair" difficulty=550 barred-by="The Ridge Worm" {
+        describe "The lowest round hall has five slits in its wall. Four whistle thin notes in the draught, and one hums low as a jug blown across; the stair climbs behind that slit."
+        holds "The only slit that hums low as a jug blown across hides the stair behind it."
+    }
+    level "The Passing Niches" stair="floor-90-level-2-stair" difficulty=590 {
+        describe "A long flight passes a niche at every twelfth step. In three branches the stone edges are sharp; in the fourth the niche is worn to a bowl at hip height, where porters have stood aside for one another."
+        holds "The worn niche, rounded at the height of a hip by passing loads, marks the branch that goes on."
+    }
+    level "The Straw Gallery" stair="floor-90-level-3-stair" difficulty=630 {
+        describe "The gallery forks four ways. Draught runs down each, but wisps of hay in the floor dust all point down one branch and were carried from the fork at its head; the Rolling Stair begins beyond it."
+        holds "The wisps of hay point downwind; the way on is the branch they came from."
+    }
+}
+
+ground "The Windward Rim" {
+    is "broken"
+    note "The sharp new ridges stand in open wind; their hard crust breaks into plates and rolls into the gullies below."
+}
+
+ground "The Outer Ring" {
+    is "broken"
+    note "Pink dust gathers in the lee of the young ridges, and their fallen flakes ring and roll under a boot."
+}
+
+ground "The Ridge Field" {
+    is "broken"
+    note "The smooth set skin of each face is slick when damp, while the hollow crest can fall in hard slabs over anyone on it or below it."
+}
+
+ground "The Clay Wash" {
+    is "broken"
+    note "The Wash crust is grey and cracked into curling plates; the first front of the run walks through a standing boot and sets it in place."
+}
+
+ground "The Three Ridges" {
+    is "broken"
+    note "Rain has built a hard skin over the hollowed Old Ridge, which rings under a strike and falls in slabs above the worm's galleries."
+}
+
+ground "The Last Ridge" {
+    is "broken"
+    note "Pink dust drifts in the lee of the Last Ridge and runs through the hand-cut stair's slits whenever the wind turns."
+}
+
+ground "The Reed Cut" {
+    is "narrow"
+    is "broken"
+    note "Two-person-high reed layers spring back at a touch; galleries in the ridge open between the black seams."
+}
+
+ground "The Dry Basin" {
+    is "open"
+    is "broken"
+    note "A bare crust basin lies in the ridge's lee, beyond the run and without plant cover."
+}
+
+ground "The Whistling Hall" {
+    is "broken"
+}
+
+ground "The Passing Niches" {
+    is "narrow"
+    is "broken"
+}
+
+ground "The Straw Gallery" {
+    is "narrow"
+    is "broken"
+}
+

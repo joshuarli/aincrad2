@@ -1,0 +1,27 @@
+pack "world"
+
+world {
+    key "Door Guard's Halberd Blade" {
+        from how="drop" id="Door Guard"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Stair Guard's Cedar Shield" {
+        from how="drop" id="Stair Guard"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Hall Guard's Pike-Head" {
+        from how="drop" id="Hall Guard"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "The Usher's Iron Staff-Shoe" {
+        from how="boss-part" id="The Usher"
+        harvest part="right-arm" state="broken"
+        chance 1000
+    }
+}

@@ -1,0 +1,204 @@
+pack "world"
+
+floor-life "33" {
+    weather "rain" 330
+    weather "overcast" 250
+    weather "fog" 160
+    weather "clear" 150
+    weather "wind" 110
+    weather-note "Wet is not weather under this roof, which drips at the core all year; the weather is the draught in the gullies. It lifts a fog out of every gully mouth by midday, it turns the litter to a moving floor after rain and every bolt of a track to soap, and on the still days of the warm weeks, when the brushing of the fronds stops, a brown dust comes down on the lip woods."
+    scarce "wood"
+    tempering-key "Great Fern Leech's Sucker Ring"
+    tempering-key "Sarvan's Hooked Claw"
+    tempering-key "Torrent Frog's Sucker Pad"
+}
+
+location "Underfern" {
+    kind "town"
+    safe #true
+    level-min 37
+    level-max 37
+    inn-price 5276
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 660 750
+    tavern-session 1110 1230
+    tavern-session 1230 1350
+}
+
+location "Floorless" {
+    kind "village"
+    safe #true
+    level-min 37
+    level-max 37
+    inn-price 5276
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 1020 1140
+    tavern-session 1200 1320
+}
+
+edge "floor-33-stair" {
+    from "Top Hall"
+    to "Underfern"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-33-ridge-road" {
+    from "Underfern"
+    to "Floorless"
+    minutes 260
+    hidden #false
+    encounter-rate 0
+}
+
+town "Underfern" {
+    tavern "The Ear"
+    describe "The old sounding shed, round a frame of cedar billets hung by cords, each cut to a length that rings its own note; the keeper plays the evening's tune on them with a wooden glut, and the stool by the frame is the sweeper's."
+    house-dish "Pith Cake in Bark"
+    house-drink "Sour Pith Beer"
+    kitchen-fee 7
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Floorless" {
+    tavern "The Fly-Fire"
+    describe "The last platform of the camp, with a fire of green frond built in a clay-lined box at its outer end and a plank bench round it, so that the smoke goes down the gully and the drinkers sit in the smoke-free half; the whole floor of it moves a little when anyone crosses to the fire."
+    house-dish "Cedar-Smoked Eel"
+    house-drink "Boiled Seep"
+    kitchen-fee 7
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "underfern-tavern" {
+    location "Underfern"
+    smith #false
+    stock "Small Beer" price=10
+    stock "Table Wine" price=102
+    stock "Sour Pith Beer" price=1331
+}
+
+vendor "underfern-grocer" {
+    location "Underfern"
+    smith #false
+    stock "Flour" price=30
+    stock "Salt" price=39
+    stock "Fern Pith" price=160
+    stock "Pig Lard" price=140
+    stock "Gully Pepper Cuttings" price=6
+    stock "Gully Currant Cuttings" price=5
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "underfern-smith" {
+    location "Underfern"
+    smith #true
+}
+
+vendor "underfern-armorer" {
+    location "Underfern"
+    smith #false
+}
+
+vendor "underfern-general" {
+    location "Underfern"
+    smith #false
+    stock "Pith Draught" price=15829
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Boar Spear" price=160
+    stock "Butt Grub Bait" price=486
+    stock "Pine and Cedar Work" price=14780
+    stock "Wedge and Froe" price=21100
+    stock "Bark Cloth and Moss Felt" price=14780
+    stock "The Ear Board" price=12663
+    stock "Pith and Pepper" price=14770
+    stock "The Heads and the Lip" price=8450
+}
+
+vendor "underfern-apothecary" {
+    location "Underfern"
+    smith #false
+}
+
+vendor "floorless-tavern" {
+    location "Floorless"
+    smith #false
+    stock "Small Beer" price=11
+    stock "Table Wine" price=106
+    stock "Boiled Seep" price=741
+}
+
+vendor "floorless-grocer" {
+    location "Floorless"
+    smith #false
+    stock "Flour" price=32
+    stock "Salt" price=42
+    stock "Fern Pith" price=160
+    stock "Pig Lard" price=140
+    stock "Gully Pepper Cuttings" price=6
+    stock "Gully Currant Cuttings" price=5
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "Gold Along the Lip" {
+    location "The Fern Lip"
+    describe "For as long as a yard takes to roll a log the whole lip is gold: the level sun, the spray climbing off the fall into it, the bleached crowns of the lip woods lit from the side, and below the brink the cloud lying white to the edge of sight."
+    best-at "dawn"
+}
+
+vista "Fires at Both Ends" {
+    location "Old Cuttings"
+    describe "At dusk the two fly-fires of Floorless are lit, one at each end of the camp, and from the stumps of the cut-over ridge the whole row of log platforms shows between them as a line of dark rounds over the green roof of the crowns, with the smoke of each fire leaning down the gully and out of sight."
+    best-at "dusk"
+}
+
+errand "billets-for-the-ear" {
+    title "Billets for the Ear"
+    giver "Underfern"
+    summary "The keeper of the Ear plays the evening's tune on a frame of cedar billets hung by cords, and he is short of cord and of padding for his glut. He wants six hanks of catch-spider silk and three constrictor skins; in return are coin and a billet from the frame's first set."
+    needs "Catch Spider Silk" 6
+    needs "Frond Constrictor Skin" 3
+    reward-key "Ear Billet"
+    reward-col 8500
+}
+
+errand "salt-for-the-grooves" {
+    title "Salt for the Grooves"
+    giver "Floorless"
+    summary "Every rail and post of the camp stands in a groove of salt, renewed each wet spell, and it is the dearest salt on the floor. The keeper of the grooves wants six viper skins and four skins of the frogs of the runs, and the pay is coin and a book of carpentry."
+    needs "Gully Viper Skin" 6
+    needs "Torrent Frog Skin" 4
+    reward-book "Thread and Stave"
+    reward-col 9300
+}
+
+errand "resin-cups-for-the-yards" {
+    title "Resin Cups for the Yards"
+    giver "Underfern"
+    summary "Every yard lights its resin cups at dusk, and the cup-maker is short of wicks. He wants six pieces of conk felt and five centipede husks, and will give coin and a cured pig cheek for them."
+    needs "Beam Conk Felt" 6
+    needs "Splinter Centipede Husk" 5
+    reward-ingredient "Cured Pig Cheek"
+    reward-col 7900
+}

@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Hawk Moth. A moth the size of a sparrow that hovers at the almond blossom and drinks on a tongue as long as a hand, and at dusk at the white trumpets of the bindweed. It is the first tongue a party meets in the castle, and it hangs just beyond a sword's length, humming.
+
+world {
+    monster "Hawk Moth" {
+        level 13
+        col-min 21200
+        col-max 22100
+        drop "Hawk Moth Tongue" chance=280 quantity=1
+    }
+}
+
+battle {
+    cue "hawk-moth-wings-blurring"
+    cue "hawk-moth-tongue-coiling"
+    cue "hawk-moth-tongue-unrolling"
+
+    // The tongue flicks out the length of a sword and a half and coils round a fighter's weapon arm, and the moth holds him there by it while its wings keep it still in the air.
+    ability "hawk-moth-blossom-snare" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=33
+            }
+        }
+        telegraph at=0 cue="hawk-moth-wings-blurring" specificity=1
+        telegraph at=10 cue="hawk-moth-tongue-coiling" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The tongue unrolls and lashes across the face or the hands from beyond a sword's length, and a fighter put off his footing by it is slow to step in.
+    ability "hawk-moth-tongue-lash" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=5 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=32
+            }
+        }
+        telegraph at=0 cue="hawk-moth-wings-blurring" specificity=1
+        telegraph at=6 cue="hawk-moth-tongue-unrolling" specificity=3
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "hawk-moth-tongue" slot="jaws" natural=#true {
+        weapon family="proboscis" power=4 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "hawk-moth-blossom-snare"
+        grants "hawk-moth-tongue-lash"
+    }
+
+    equipment "hawk-moth-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Its tongue reaches past a sword, so a fighter who stands off to wait for it is lashed to pieces; close at once, since inside the reach of the tongue it has almost nothing to fight with.
+    species "hawk-moth" body="insect" doctrine="lurk" bulk=120 tags="insect skirmisher" mirrors-monster="Hawk Moth" {
+        attribute "might" 6
+        attribute "agility" 15
+        attribute "endurance" 7
+        attribute "perception" 12
+        attribute "experience" 13
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hawk-moth-tongue"
+        natural "hawk-moth-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hawk-moth-wings-blurring" "the wings blurring to a haze that holds the moth in one place"
+    term "cue" "hawk-moth-tongue-coiling" "the tongue coiling at the tip like a spring-loaded ribbon"
+    term "cue" "hawk-moth-tongue-unrolling" "the tongue unrolling from under the head like a ribbon"
+    term "ability" "hawk-moth-blossom-snare" "blossom snare"
+    term "ability" "hawk-moth-tongue-lash" "tongue lash"
+    term "equipment" "hawk-moth-tongue" "tongue"
+    term "species" "hawk-moth" "hawk moth" plural="hawk moths"
+}

@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Crier. A tall pale carrion bird with a bare neck that stands at the foot of a cedar and has learned one phrase in a man's voice, because the lost walk toward it: Over here. Help me. It understands none of it, and eats what the wolves leave and the lost.
+
+world {
+    monster "Crier" {
+        level 40
+        col-min 59400
+        col-max 60800
+        drop "Crier Neck Quill" chance=600 quantity=1
+        drop "Crier Foot Bone" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "crier-neck-drawn-back-at-the-foot-of-the-cedar"
+    cue "crier-beak-leveling-at-the-throat"
+    cue "crier-neck-stretching-up-the-trunk"
+    cue "crier-beak-opening-on-a-mans-voice"
+
+    // The bird that has stood still all this while drives its beak out on the full stretch of its bare neck at the throat of the nearest fighter.
+    ability "crier-bare-neck-stab" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=2 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=40
+            }
+        }
+        telegraph at=0 cue="crier-neck-drawn-back-at-the-foot-of-the-cedar" specificity=1
+        telegraph at=14 cue="crier-beak-leveling-at-the-throat" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // From the foot of the cedar a man's voice cries Over here. Help me, and the fighter who hears it is unnerved.
+    ability "crier-false-cry" tags="melee skill pointed natural" {
+        intent "control" "single"
+        phases startup=16 resolve=1 recovery=24
+        cost stamina=6
+        selector "enemy"
+        effect "apply-status" "shaken" ticks=72
+        effect "drain" gauge="morale" amount=60
+        telegraph at=0 cue="crier-neck-stretching-up-the-trunk" specificity=1
+        telegraph at=8 cue="crier-beak-opening-on-a-mans-voice" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    equipment "crier-beak" slot="jaws" natural=#true {
+        weapon family="pecking-beak" power=5 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "crier-bare-neck-stab"
+        grants "crier-false-cry"
+    }
+
+    equipment "crier-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // A man calling for help calls again louder and then hoarse; the Crier's second call is the first again, in the same breath at the same pitch, and it never calls from two trees running. Its cry fixes the fighter who hears it on the bird, so do not go to the voice alone: the rest of the party should come with him. The stab is the heavy blow and comes first.
+    species "crier" body="bird" doctrine="warden" bulk=900 tags="bird ambusher" mirrors-monster="Crier" {
+        attribute "might" 12
+        attribute "agility" 13
+        attribute "endurance" 11
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "crier-beak"
+        natural "crier-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "crier-neck-drawn-back-at-the-foot-of-the-cedar" "the bare neck drawn back at the foot of the cedar"
+    term "cue" "crier-beak-leveling-at-the-throat" "the beak levelling at a fighter's throat"
+    term "cue" "crier-neck-stretching-up-the-trunk" "the bare neck stretching up the trunk"
+    term "cue" "crier-beak-opening-on-a-mans-voice" "the beak opening on a man's voice"
+    term "ability" "crier-bare-neck-stab" "bare-neck stab"
+    term "ability" "crier-false-cry" "false cry"
+    term "equipment" "crier-beak" "beak"
+    term "species" "crier" "crier" plural="criers"
+}

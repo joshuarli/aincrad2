@@ -1,0 +1,154 @@
+// Imported from content cards.
+// The Coated Ape, the field boss of floor 98, whose fall opens the way into its labyrinth. An old male ape in the Beastmaster's long brown coat wears the household's keys on a cord. He opens the cage bolts with his hands, and the ring is a call that brings the handlers from the Basking Court.
+
+world {
+    pattern "The Round (The Coated Ape)" {
+    }
+
+    pattern "The Rattle" {
+    }
+
+    pattern "The Keys" {
+    }
+
+    boss "The Coated Ape" {
+        location "Key Yard"
+        sentinel "Lamp Handler"
+        reward "Coated Ape's Key Ring"
+        recommended-power 12000
+        xp 295286200
+        col 3374190
+        raid-min-level 99
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Round (The Coated Ape)" hp=2656
+        phase 2 below-hp=500 pattern="The Rattle" hp=2656
+    }
+}
+
+battle {
+    cue "coated-ape-coat-opens-at-throat"
+    cue "coated-ape-hand-finds-bolt"
+    cue "coated-ape-ring-lifts"
+    cue "coated-ape-keys-rattle"
+    cue "coated-ape-empty-cord-shakes"
+
+    // The ape works a cage bolt by hand and releases the leopard inside.
+    ability "coated-ape-cage-latch" tags="melee skill blunt natural the-round-the-coated-ape" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=18
+        cost stamina=5
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=4 channel="blunt"
+        effect "summon" species="cage-leopard" count=1
+        telegraph at=0 cue="coated-ape-coat-opens-at-throat" specificity=2
+        telegraph at=7 cue="coated-ape-hand-finds-bolt" specificity=3
+        cooldown 110
+    }
+
+    // The ape raises and shakes the keys as the two handlers answer the call of The Rattle.
+    ability "coated-ape-key-rattle" tags="melee skill blunt natural the-rattle" {
+        intent "damage" "single"
+        phases startup=18 resolve=1 recovery=28
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=4 channel="blunt"
+        telegraph at=0 cue="coated-ape-ring-lifts" specificity=2
+        telegraph at=11 cue="coated-ape-keys-rattle" specificity=3
+        interrupt by="stagger"
+        cooldown 180
+    }
+
+    // With the ring gone, the ape strikes with the empty cord and hand; no cage answers.
+    ability "coated-ape-broken-keys" tags="melee skill blunt natural the-keys" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=24
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=1 channel="blunt"
+        telegraph at=0 cue="coated-ape-ring-lifts" specificity=2
+        telegraph at=8 cue="coated-ape-empty-cord-shakes" specificity=3
+        interrupt by="stagger"
+        cooldown 62
+        aimable
+    }
+
+    equipment "the-coated-ape-fists" slot="jaws" natural=#true {
+        weapon family="ape-fists" power=6 channel="blunt" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "coated-ape-cage-latch"
+        grants "coated-ape-key-rattle"
+        grants "coated-ape-broken-keys"
+    }
+
+    equipment "the-coated-ape-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+            protection "fire" 1
+        }
+    }
+
+    // The coat opens at the throat before the ape reaches a cage; the ring rises before the two handlers answer.
+    species "the-coated-ape" body="floor-98-coated-ape" doctrine="skilled" bulk=1800 tags="beast ape floor-98-coated-ape boss fieldboss" {
+        attribute "might" 17
+        attribute "agility" 15
+        attribute "endurance" 16
+        attribute "perception" 18
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1117
+        scale "blood" 837
+        scale "shock" 558
+        scale "poise" 558
+        natural "the-coated-ape-fists"
+        natural "the-coated-ape-hide"
+        ability "advance"
+    }
+
+    // It walks the Short Cages and opens one leopard cage; the leopard joins the fight.
+    doctrine "the-coated-ape-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="coated-ape-cage-latch" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // When the ring rises, the two Lamp Handlers answer from the Basking Court.
+    doctrine "the-coated-ape-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="coated-ape-key-rattle" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Coated Ape" species="the-coated-ape" sentinel="lamp-handler" {
+        phase below=1000 doctrine="the-coated-ape-phase-1" {
+        }
+        phase below=500 doctrine="the-coated-ape-phase-2" {
+            reinforcement species="lamp-handler" count=2
+        }
+        pattern "The Round (The Coated Ape)" tag="the-round-the-coated-ape"
+        pattern "The Rattle" tag="the-rattle"
+        pattern "The Keys" tag="the-keys"
+        drop part="key-ring" item="Coated Ape's Key Ring"
+    }
+}
+
+text {
+    term "cue" "coated-ape-coat-opens-at-throat" "the brown coat opening at the throat"
+    term "cue" "coated-ape-hand-finds-bolt" "one hand finding the cage bolt"
+    term "cue" "coated-ape-ring-lifts" "the ring lifting from the ape's coat"
+    term "cue" "coated-ape-keys-rattle" "the keys rattling above its head"
+    term "cue" "coated-ape-empty-cord-shakes" "the empty cord shaking in its fist"
+    term "ability" "coated-ape-cage-latch" "work the cage bolt"
+    term "ability" "coated-ape-key-rattle" "shake the key ring"
+    term "ability" "coated-ape-broken-keys" "rattle the broken keys"
+    term "equipment" "the-coated-ape-fists" "fists"
+    term "species" "the-coated-ape" "the coated ape" plural="coated apes"
+}

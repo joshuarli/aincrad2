@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Garlic Flour Poultice" {
+        rarity "common"
+        kind "consumable"
+        buy-price 5400
+        sell-price 1350
+    }
+
+    remedy "Garlic Flour Poultice" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Lavender Barley Water" {
+        rarity "common"
+        kind "consumable"
+        buy-price 6100
+        sell-price 1525
+    }
+
+    remedy "Lavender Barley Water" {
+        kind "slow-draught"
+        heals 1300
+    }
+
+    item "Garlic Oil Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 9200
+        sell-price 2300
+    }
+
+    remedy "Garlic Oil Antidote" {
+        kind "antidote"
+    }
+
+    item "Miller's Lavender Tea" {
+        rarity "common"
+        kind "consumable"
+        buy-price 10100
+        sell-price 2525
+    }
+
+    remedy "Miller's Lavender Tea" {
+        kind "tonic"
+    }
+
+    item "Lamp-Oil Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 5200
+        sell-price 1300
+    }
+
+    remedy "Lamp-Oil Pot" {
+        kind "fire-flask"
+    }
+
+    item "Sack-Hemp Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 6300
+        sell-price 1575
+    }
+
+    remedy "Sack-Hemp Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "garlic-flour-poultice" ability="bind-wound" mirrors-item="Garlic Flour Poultice"
+    item "lavender-barley-water" ability="drink-slow-draught" mirrors-item="Lavender Barley Water"
+    item "garlic-oil-antidote" ability="drink-antidote" mirrors-item="Garlic Oil Antidote"
+    item "miller-lavender-tea" ability="drink-tonic" mirrors-item="Miller's Lavender Tea"
+    item "lamp-oil-pot" ability="throw-flask" mirrors-item="Lamp-Oil Pot"
+    item "sack-hemp-net" ability="throw-net" mirrors-item="Sack-Hemp Net"
+}

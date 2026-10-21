@@ -1,0 +1,341 @@
+pack "world"
+
+item "Weed Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1040
+    sell-price 1040
+}
+
+fish "Weed Roach" {
+}
+
+item "Jetty Perch" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1170
+    sell-price 1170
+}
+
+fish "Jetty Perch" {
+}
+
+item "Ore Perch" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1290
+    sell-price 1290
+}
+
+fish "Ore Perch" {
+}
+
+item "Lamp Whitefish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1420
+    sell-price 1420
+}
+
+fish "Lamp Whitefish" {
+}
+
+item "Rise Whitefish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1580
+    sell-price 1580
+}
+
+fish "Rise Whitefish" {
+}
+
+item "Deep Whitefish" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 4130
+    sell-price 4130
+}
+
+fish "Deep Whitefish" {
+}
+
+item "Night Burbot" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 4520
+    sell-price 4520
+}
+
+fish "Night Burbot" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Bay Pike" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 4860
+    sell-price 4860
+}
+
+fish "Bay Pike" {
+    raw-risk "food-poisoned" chance=300
+}
+
+item "Stranger Salmon" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 5200
+    sell-price 5200
+}
+
+fish "Stranger Salmon" {
+    raw-risk "food-poisoned" chance=300
+}
+
+item "The Old Stranger" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 117500
+    sell-price 117500
+}
+
+fish "The Old Stranger" {
+    named #true
+    strength 950
+    lore "The Old Stranger is the salmon that went over the Lip in the first run alive and stayed in the First Lake, and Coral says it has not rotted; the boats that have felt it say it lies as long as an oar."
+    raw-risk "food-poisoned" chance=300
+}
+
+item "The Seine Pike" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 117500
+    sell-price 117500
+}
+
+fish "The Seine Pike" {
+    named #true
+    strength 950
+    lore "Lostnet's divers say they have felt it move under a length of the lost seine as they cut it, and that it wears the rest of the twine trailing from its jaws like a beard."
+    raw-risk "food-poisoned" chance=300
+}
+
+water "The First Lake" {
+    location "Coral"
+    describe "The largest of the five and the deepest, dark at its core end and held a man's height above the Second Lake by the esker, with the jetty piles standing in it at the town's edge and the stones of Dry Crossing running out toward the island. What lives in it lives cold: the whitefish of the deep water, the perch under the piles, the burbot that works the stones by night, and the fry of the run that went over the Lip alive and stayed."
+    stock-per-day 100
+    named-fish "The Old Stranger"
+    catch "Jetty Perch" weight=480 min-proficiency=0
+    catch "Deep Whitefish" weight=300 min-proficiency=350
+    catch "Night Burbot" weight=120 min-proficiency=450 from-hour=20 to-hour=23
+    catch "Stranger Salmon" weight=99 min-proficiency=600 from-hour=4 to-hour=8
+    catch "The Old Stranger" weight=1 min-proficiency=950 from-hour=17 to-hour=19 weather="overcast" bait="Lake Shrimp Bait"
+}
+
+water "The Second Lake" {
+    location "Smokefall"
+    describe "The lake below the Carry, the rise's lake: pale gravel spits run out from its east shore where the whitefish spawn, the bays are floored with brown lake ore in nodules the size of coins, and at dusk the water is ringed from end to end by whitefish taking midges. The smokehouses stand along the east shore and their smoke lies on the water in the evening."
+    stock-per-day 90
+    catch "Ore Perch" weight=450 min-proficiency=0
+    catch "Rise Whitefish" weight=330 min-proficiency=300 from-hour=17 to-hour=22
+    catch "Lamp Whitefish" weight=220 min-proficiency=400 from-hour=19 to-hour=23
+}
+
+water "Lostnet Bay" {
+    location "Lostnet"
+    describe "The shallow far bay of the Fifth Lake over the sunk seine, weedy and warm in summer, where a diver goes down on a weighted rope each low-water summer to cut a few arms' lengths free. Pike lie in the weed, roach in the clear water over the twine, and the water tigers keep the stems along the inner shore."
+    stock-per-day 80
+    named-fish "The Seine Pike"
+    catch "Weed Roach" weight=560 min-proficiency=0
+    catch "Bay Pike" weight=439 min-proficiency=500 from-hour=5 to-hour=10
+    catch "The Seine Pike" weight=1 min-proficiency=950 from-hour=6 to-hour=9 weather="fog" bait="Perch Gut Bait"
+}
+
+battle {
+    cue "old-stranger-rises-from-the-deep"
+
+    status "work-the-old-stranger-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-old-stranger-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-stranger-rises-from-the-deep" specificity=1
+        telegraph at=12 cue="old-stranger-rises-from-the-deep" specificity=2
+        telegraph at=24 cue="old-stranger-rises-from-the-deep" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-old-stranger-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "old-stranger-turns-for-the-falls"
+
+    status "work-the-old-stranger-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-old-stranger-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-stranger-turns-for-the-falls" specificity=1
+        telegraph at=12 cue="old-stranger-turns-for-the-falls" specificity=2
+        telegraph at=24 cue="old-stranger-turns-for-the-falls" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-old-stranger-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "old-stranger-rolls-silver-in-the-shallows"
+
+    status "work-the-old-stranger-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-old-stranger-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-stranger-rolls-silver-in-the-shallows" specificity=1
+        telegraph at=12 cue="old-stranger-rolls-silver-in-the-shallows" specificity=2
+        telegraph at=24 cue="old-stranger-rolls-silver-in-the-shallows" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-old-stranger-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-old-stranger" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-old-stranger-phase-1"
+        ability "work-the-old-stranger-phase-2"
+        ability "work-the-old-stranger-phase-3"
+    }
+
+    work-bout "work-the-old-stranger" kind="line" title="The Old Stranger" worker="work-worker" challenge="work-the-old-stranger" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Old Stranger" {
+        grades 30 50 70 90
+
+        phase "the stranger leaving the deep water" ability="work-the-old-stranger-phase-1" response="work-give-line" cue="old-stranger-rises-from-the-deep" mishap="work-the-old-stranger-line-fouled"
+
+        phase "the stranger running for the falls" ability="work-the-old-stranger-phase-2" response="work-turn-the-fish" cue="old-stranger-turns-for-the-falls" mishap="work-the-old-stranger-line-snagged"
+
+        phase "the stranger on the stones of the shallows" ability="work-the-old-stranger-phase-3" response="work-strike" cue="old-stranger-rolls-silver-in-the-shallows" mishap="work-the-old-stranger-hook-slipped"
+    }
+
+    cue "seine-pike-moves-under-the-twine"
+
+    status "work-the-seine-pike-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-seine-pike-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="seine-pike-moves-under-the-twine" specificity=1
+        telegraph at=12 cue="seine-pike-moves-under-the-twine" specificity=2
+        telegraph at=24 cue="seine-pike-moves-under-the-twine" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-seine-pike-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "seine-pike-turns-in-the-weed"
+
+    status "work-the-seine-pike-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-seine-pike-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="seine-pike-turns-in-the-weed" specificity=1
+        telegraph at=12 cue="seine-pike-turns-in-the-weed" specificity=2
+        telegraph at=24 cue="seine-pike-turns-in-the-weed" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-seine-pike-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "seine-pike-shows-the-trailing-twine"
+
+    status "work-the-seine-pike-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-seine-pike-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="seine-pike-shows-the-trailing-twine" specificity=1
+        telegraph at=12 cue="seine-pike-shows-the-trailing-twine" specificity=2
+        telegraph at=24 cue="seine-pike-shows-the-trailing-twine" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-seine-pike-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-seine-pike" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-seine-pike-phase-1"
+        ability "work-the-seine-pike-phase-2"
+        ability "work-the-seine-pike-phase-3"
+    }
+
+    work-bout "work-the-seine-pike" kind="line" title="The Seine Pike" worker="work-worker" challenge="work-the-seine-pike" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Seine Pike" {
+        grades 30 50 70 90
+
+        phase "the pike moving under the twine" ability="work-the-seine-pike-phase-1" response="work-give-line" cue="seine-pike-moves-under-the-twine" mishap="work-the-seine-pike-line-fouled"
+
+        phase "the pike turning in the weed" ability="work-the-seine-pike-phase-2" response="work-turn-the-fish" cue="seine-pike-turns-in-the-weed" mishap="work-the-seine-pike-line-snagged"
+
+        phase "the pike showing the twine at its jaws" ability="work-the-seine-pike-phase-3" response="work-strike" cue="seine-pike-shows-the-trailing-twine" mishap="work-the-seine-pike-hook-slipped"
+    }
+}

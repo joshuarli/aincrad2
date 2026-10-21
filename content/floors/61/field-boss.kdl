@@ -1,0 +1,208 @@
+// Imported from content cards.
+// The Chancery Lion, the field boss of floor 61, whose fall opens the way into its labyrinth. A marble lion couchant on the third step of the Chancery, where the petitioners queued, its off foreleg worn pale by everyone who touched it for luck. It bars the first stair, and a party can meet it.
+
+world {
+    pattern "Couchant" {
+    }
+
+    pattern "On the Steps" {
+    }
+
+    pattern "The Slow Stone" {
+    }
+
+    boss "The Chancery Lion" {
+        location "Castle Hill"
+        sentinel "Tower Peregrine"
+        reward "Pale-Paw Gauntlets"
+        recommended-power 11520
+        xp 5898000
+        col 554840
+        raid-min-level 71
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Couchant" hp=1863
+        phase 2 below-hp=500 pattern="On the Steps" hp=1863
+    }
+}
+
+battle {
+    cue "the-chancery-lion-worn-foreleg-slid-forward"
+    cue "the-chancery-lion-claws-set-in-the-marble"
+    cue "the-chancery-lion-head-turning-on-the-paws"
+    cue "the-chancery-lion-shoulder-rolling-under-the-mane"
+    cue "the-chancery-lion-haunches-bunching-on-a-step"
+    cue "the-chancery-lion-mane-lifting-slowly"
+    cue "the-chancery-lion-hind-feet-set-on-the-third-step"
+
+    // The paw that everyone touched for luck comes forward a hand and rakes whatever stands within a pace of the step.
+    ability "the-chancery-lion-pace-rake" tags="melee skill edged natural couchant" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1600 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=160
+            }
+        }
+        telegraph at=0 cue="the-chancery-lion-worn-foreleg-slid-forward" specificity=2
+        telegraph at=7 cue="the-chancery-lion-claws-set-in-the-marble" specificity=3
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // A sweep of the foreleg from lying that swats a fighter off the step and leaves him staggering on the one below.
+    ability "the-chancery-lion-couchant-cuff" tags="melee heavy blunt natural couchant" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=56
+            }
+        }
+        telegraph at=0 cue="the-chancery-lion-head-turning-on-the-paws" specificity=2
+        telegraph at=13 cue="the-chancery-lion-shoulder-rolling-under-the-mane" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A bound up or down the steps that comes down on the fighter in the way with the claws out.
+    ability "the-chancery-lion-step-bound" tags="melee skill edged natural on-the-steps" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1700 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=96
+            }
+        }
+        telegraph at=0 cue="the-chancery-lion-haunches-bunching-on-a-step" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The spring from lying, from the third step to the first, with the whole weight of marble behind it, onto whoever has taken the steps.
+    ability "the-chancery-lion-stair-spring" tags="melee heavy blunt natural on-the-steps" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=56
+            }
+        }
+        telegraph at=0 cue="the-chancery-lion-mane-lifting-slowly" specificity=1
+        telegraph at=18 cue="the-chancery-lion-hind-feet-set-on-the-third-step" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The slow getting-up of a lion from lying that the old story tells, with the same slow lift of the mane before it as the spring has.
+    ability "the-chancery-lion-slow-rise" tags="melee heavy blunt natural the-slow-stone" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=56
+            }
+        }
+        telegraph at=0 cue="the-chancery-lion-mane-lifting-slowly" specificity=1
+        telegraph at=18 cue="the-chancery-lion-hind-feet-set-on-the-third-step" specificity=3
+        cooldown 340
+    }
+
+    equipment "the-chancery-lion-claws" slot="claws" natural=#true {
+        weapon family="claw" power=6 channel="slash" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-chancery-lion-pace-rake"
+        grants "the-chancery-lion-couchant-cuff"
+        grants "the-chancery-lion-step-bound"
+        grants "the-chancery-lion-stair-spring"
+        grants "the-chancery-lion-slow-rise"
+    }
+
+    equipment "the-chancery-lion-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 3
+            protection "fire" 4
+        }
+    }
+
+    // It lies through a whole noon without turning its head, and a slow lifting of the mane is not the start of a rise: the spring from lying, third step to the first, begins from the same lift and the steps are its ground. The paw rakes whatever stands within a pace of the step, and in the second phase it bounds the steps. Its hide turns the edge and the point and gives way to weight. Break the mane's head and the tuft comes away whole.
+    species "the-chancery-lion" body="tailed-quadruped" doctrine="lurk" bulk=5200 tags="beast statue tailed-quadruped boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 14
+        attribute "endurance" 19
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "the-chancery-lion-claws"
+        natural "the-chancery-lion-hide"
+        ability "advance"
+    }
+
+    // Lies couchant on the third step with its head on its paws and answers whatever comes within a pace with the paw that rakes, and cuffs a fighter off the step when the party is crowded on it.
+    doctrine "the-chancery-lion-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-chancery-lion-couchant-cuff" target="highest(threat)"
+        rule do="the-chancery-lion-pace-rake" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Gets up onto its feet and takes the steps in bounds, and springs from the third step to the first onto the raid below, while a peregrine of the roofs stoops from above.
+    doctrine "the-chancery-lion-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-chancery-lion-stair-spring" target="highest(threat)"
+        rule do="the-chancery-lion-step-bound" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Chancery Lion" species="the-chancery-lion" sentinel="tower-peregrine" {
+        phase below=1000 doctrine="the-chancery-lion-phase-1" {
+        }
+        phase below=500 doctrine="the-chancery-lion-phase-2" {
+            reinforcement species="tower-peregrine" count=1
+        }
+        pattern "Couchant" tag="couchant"
+        pattern "On the Steps" tag="on-the-steps"
+        pattern "The Slow Stone" tag="the-slow-stone"
+        drop part="head" item="Chancery Lion's Mane Tuft"
+    }
+}
+
+text {
+    term "cue" "the-chancery-lion-worn-foreleg-slid-forward" "the pale off foreleg slid a hand forward on the step"
+    term "cue" "the-chancery-lion-claws-set-in-the-marble" "the claws set into the marble of the step"
+    term "cue" "the-chancery-lion-head-turning-on-the-paws" "the great head turning on the folded paws"
+    term "cue" "the-chancery-lion-shoulder-rolling-under-the-mane" "the shoulder rolling under the mane"
+    term "cue" "the-chancery-lion-haunches-bunching-on-a-step" "the haunches bunching on a step"
+    term "cue" "the-chancery-lion-mane-lifting-slowly" "the mane lifting slowly on the third step"
+    term "cue" "the-chancery-lion-hind-feet-set-on-the-third-step" "the hind feet set hard on the third step"
+    term "ability" "the-chancery-lion-pace-rake" "pace rake"
+    term "ability" "the-chancery-lion-couchant-cuff" "couchant cuff"
+    term "ability" "the-chancery-lion-step-bound" "step bound"
+    term "ability" "the-chancery-lion-stair-spring" "stair spring"
+    term "ability" "the-chancery-lion-slow-rise" "slow rise"
+    term "equipment" "the-chancery-lion-claws" "claws"
+    term "species" "the-chancery-lion" "the chancery lion" plural="chancery lions"
+}

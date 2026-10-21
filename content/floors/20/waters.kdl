@@ -1,0 +1,304 @@
+pack "world"
+
+item "Fall Sculpin" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 112
+    sell-price 112
+}
+
+fish "Fall Sculpin" {
+}
+
+item "Glade Nase" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 900
+    sell-price 900
+}
+
+fish "Glade Nase" {
+}
+
+item "Oak Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 995
+    sell-price 995
+}
+
+fish "Oak Roach" {
+}
+
+item "Wallow Tench" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1120
+    sell-price 1120
+}
+
+fish "Wallow Tench" {
+}
+
+item "Dark Pond Bream" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 3800
+    sell-price 3800
+}
+
+fish "Dark Pond Bream" {
+}
+
+item "Spray Trout" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 4470
+    sell-price 4470
+}
+
+fish "Spray Trout" {
+}
+
+item "The Acorn Nase" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 106600
+    sell-price 106600
+}
+
+fish "The Acorn Nase" {
+    named #true
+    strength 950
+    lore "The Glade says it leaves a wake at the south end of Dunstan's Pond, so fat on the acorns that fall in at the margin that it cannot turn in the shallows."
+}
+
+item "The Roof Pike" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 106600
+    sell-price 106600
+}
+
+fish "The Roof Pike" {
+    named #true
+    strength 950
+    lore "The Glade says it came down the thread from the meadows above with the water and cannot get back up, and lies in the cleft at Yardley's Fall."
+}
+
+water "Dunstan's Pond" {
+    location "Dunstan's Glade"
+    describe "The widest and shallowest of the glade ponds, warm in the sun, with ledges of limestone green with a film that the nase graze, and its south margin the drove's wallow, so that the water is cloudy at that end and clear at the north. The Dunstans stocked it with tench."
+    stock-per-day 100
+    named-fish "The Acorn Nase"
+    catch "Glade Nase" weight=520 min-proficiency=0
+    catch "Wallow Tench" weight=479 min-proficiency=350
+    catch "The Acorn Nase" weight=1 min-proficiency=950 from-hour=7 to-hour=12 weather="wind" bait="Acorn Mash Bait"
+}
+
+water "Yardley's Fall" {
+    location "Yardley's Fall"
+    describe "A deep cleft of cold water in the limestone, clear to the bottom, with the roof's thread coming down into it as spray. What lives there lives on what the spray knocks off the rock."
+    stock-per-day 80
+    named-fish "The Roof Pike"
+    catch "Fall Sculpin" weight=560 min-proficiency=0
+    catch "Spray Trout" weight=439 min-proficiency=480 from-hour=5 to-hour=10
+    catch "The Roof Pike" weight=1 min-proficiency=950 from-hour=17 to-hour=20 weather="rain" bait="Offal Bait"
+}
+
+water "Penhale's Pond" {
+    location "Tunstall's Grove"
+    describe "A deep black pond in the shade at the foot of the scrub, stained with oak tannin to the colour and taste of strong tea, with no fall over it and no glade round it. The pigs drink there and nobody swims."
+    stock-per-day 90
+    catch "Oak Roach" weight=600 min-proficiency=0 from-hour=17 to-hour=22
+    catch "Dark Pond Bream" weight=400 min-proficiency=550 bait="Pond Snail Bait"
+}
+
+battle {
+    cue "acorn-nase-wakes-the-margin"
+
+    status "work-the-acorn-nase-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-acorn-nase-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="acorn-nase-wakes-the-margin" specificity=1
+        telegraph at=12 cue="acorn-nase-wakes-the-margin" specificity=2
+        telegraph at=24 cue="acorn-nase-wakes-the-margin" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-acorn-nase-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "acorn-nase-rolls-into-the-cloud"
+
+    status "work-the-acorn-nase-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-acorn-nase-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="acorn-nase-rolls-into-the-cloud" specificity=1
+        telegraph at=12 cue="acorn-nase-rolls-into-the-cloud" specificity=2
+        telegraph at=24 cue="acorn-nase-rolls-into-the-cloud" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-acorn-nase-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "acorn-nase-turns-its-flank"
+
+    status "work-the-acorn-nase-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-acorn-nase-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="acorn-nase-turns-its-flank" specificity=1
+        telegraph at=12 cue="acorn-nase-turns-its-flank" specificity=2
+        telegraph at=24 cue="acorn-nase-turns-its-flank" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-acorn-nase-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-acorn-nase" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-acorn-nase-phase-1"
+        ability "work-the-acorn-nase-phase-2"
+        ability "work-the-acorn-nase-phase-3"
+    }
+
+    work-bout "work-the-acorn-nase" kind="line" title="The Acorn Nase" worker="work-worker" challenge="work-the-acorn-nase" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Acorn Nase" {
+        grades 30 50 70 90
+
+        phase "the nase leaving the margin" ability="work-the-acorn-nase-phase-1" response="work-give-line" cue="acorn-nase-wakes-the-margin" mishap="work-the-acorn-nase-line-fouled"
+
+        phase "the nase into the cloudy water" ability="work-the-acorn-nase-phase-2" response="work-turn-the-fish" cue="acorn-nase-rolls-into-the-cloud" mishap="work-the-acorn-nase-line-snagged"
+
+        phase "the nase over the ledge" ability="work-the-acorn-nase-phase-3" response="work-strike" cue="acorn-nase-turns-its-flank" mishap="work-the-acorn-nase-hook-slipped"
+    }
+
+    cue "roof-pike-leaves-the-cleft"
+
+    status "work-the-roof-pike-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-roof-pike-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="roof-pike-leaves-the-cleft" specificity=1
+        telegraph at=12 cue="roof-pike-leaves-the-cleft" specificity=2
+        telegraph at=24 cue="roof-pike-leaves-the-cleft" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-roof-pike-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "roof-pike-drops-under-the-spray"
+
+    status "work-the-roof-pike-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-roof-pike-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="roof-pike-drops-under-the-spray" specificity=1
+        telegraph at=12 cue="roof-pike-drops-under-the-spray" specificity=2
+        telegraph at=24 cue="roof-pike-drops-under-the-spray" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-roof-pike-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "roof-pike-turns-its-flank"
+
+    status "work-the-roof-pike-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-roof-pike-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="roof-pike-turns-its-flank" specificity=1
+        telegraph at=12 cue="roof-pike-turns-its-flank" specificity=2
+        telegraph at=24 cue="roof-pike-turns-its-flank" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-roof-pike-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-roof-pike" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-roof-pike-phase-1"
+        ability "work-the-roof-pike-phase-2"
+        ability "work-the-roof-pike-phase-3"
+    }
+
+    work-bout "work-the-roof-pike" kind="line" title="The Roof Pike" worker="work-worker" challenge="work-the-roof-pike" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Roof Pike" {
+        grades 30 50 70 90
+
+        phase "the pike leaving the cleft" ability="work-the-roof-pike-phase-1" response="work-give-line" cue="roof-pike-leaves-the-cleft" mishap="work-the-roof-pike-line-fouled"
+
+        phase "the pike under the spray" ability="work-the-roof-pike-phase-2" response="work-turn-the-fish" cue="roof-pike-drops-under-the-spray" mishap="work-the-roof-pike-line-snagged"
+
+        phase "the pike on the stone" ability="work-the-roof-pike-phase-3" response="work-strike" cue="roof-pike-turns-its-flank" mishap="work-the-roof-pike-hook-slipped"
+    }
+
+}

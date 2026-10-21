@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Stair Hedge. A length of box grown across a stair from a clipping that blew in at a window and rooted in the cracks, a stray of the gardens above. The leaves are small, dark and glossy, and the whole stair smells bitter.
+
+world {
+    monster "Stair Hedge" {
+        level 74
+        col-min 244200
+        col-max 245900
+        drop "Stair Hedge Box Sprig" chance=580 quantity=1
+    }
+}
+
+battle {
+    cue "stair-hedge-cut-stems-trembling"
+    cue "stair-hedge-bitter-smell-sharpening-at-the-cut"
+    cue "stair-hedge-stem-drawing-back-across-the-path"
+
+    // The stems at the foot of the hedge whip across the path at the height of an ankle, and a fighter cutting at it is caught mid-stride.
+    ability "stair-hedge-ankle-lash" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="slash" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=112
+            }
+        }
+        telegraph at=0 cue="stair-hedge-cut-stems-trembling" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // A stem as thick as a wrist draws back along the wall and comes across the whole width of the stair at the knee.
+    ability "stair-hedge-cut-end-whip" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt"
+        telegraph at=0 cue="stair-hedge-bitter-smell-sharpening-at-the-cut" specificity=2
+        telegraph at=12 cue="stair-hedge-stem-drawing-back-across-the-path" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "stair-hedge-stems" slot="jaws" natural=#true {
+        weapon family="plant-lash" power=4 channel="slash" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "stair-hedge-ankle-lash"
+        grants "stair-hedge-cut-end-whip"
+    }
+
+    equipment "stair-hedge-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 2
+        }
+    }
+
+    // The smell is the tell, bitter and a little rank, and stronger at every cut. It lashes at the ankles of whoever is cutting through it, and a fighter who stands out of the reach of its stems is not lashed.
+    species "stair-hedge" body="plant" doctrine="warden" bulk=1000 tags="plant guardian" mirrors-monster="Stair Hedge" {
+        attribute "might" 14
+        attribute "agility" 8
+        attribute "endurance" 15
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stair-hedge-stems"
+        natural "stair-hedge-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "stair-hedge-cut-stems-trembling" "the cut stems trembling at the path's edge"
+    term "cue" "stair-hedge-bitter-smell-sharpening-at-the-cut" "the bitter smell sharpening at the cut"
+    term "cue" "stair-hedge-stem-drawing-back-across-the-path" "a thick stem drawing back across the path"
+    term "ability" "stair-hedge-ankle-lash" "ankle lash"
+    term "ability" "stair-hedge-cut-end-whip" "cut-end whip"
+    term "equipment" "stair-hedge-stems" "stems"
+    term "species" "stair-hedge" "stair hedge" plural="stair hedges"
+}

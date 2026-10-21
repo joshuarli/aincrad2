@@ -1,0 +1,74 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 57 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "tallow-linen-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Tallow Linen Dressing" qty=2
+    difficulty 400
+    minutes 45
+    ingredient-of "red-meat" 1
+    fuel "fibre" 6
+    fuel "hide" 2
+}
+
+recipe "hay-flower-draught" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Hay Flower Draught" qty=2
+    difficulty 440
+    minutes 80
+    ingredient-of "sweet" 1
+    ingredient-of "dairy" 1
+    fuel "bone" 2
+}
+
+recipe "soured-whey-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Soured Whey Antidote" qty=2
+    difficulty 460
+    minutes 60
+    ingredient-of "dairy" 2
+    fuel "bone" 1
+}
+
+recipe "buttermilk-climbing-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Buttermilk Climbing Tonic" qty=2
+    difficulty 500
+    minutes 70
+    ingredient-of "dairy" 1
+    ingredient-of "greens" 1
+    fuel "bone" 1
+}
+
+recipe "juniper-smoke-jar" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Juniper Smoke Jar" qty=2
+    difficulty 400
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+}
+
+recipe "hay-rope-throw-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Hay-Rope Throw Net" qty=1
+    difficulty 420
+    minutes 60
+    fuel "fibre" 10
+}
+

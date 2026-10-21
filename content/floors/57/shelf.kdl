@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Tallow Linen Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 36900
+        sell-price 9225
+    }
+
+    remedy "Tallow Linen Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Hay Flower Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 44200
+        sell-price 11050
+    }
+
+    remedy "Hay Flower Draught" {
+        kind "slow-draught"
+        heals 4170
+    }
+
+    item "Soured Whey Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 62800
+        sell-price 15700
+    }
+
+    remedy "Soured Whey Antidote" {
+        kind "antidote"
+    }
+
+    item "Buttermilk Climbing Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 53600
+        sell-price 13400
+    }
+
+    remedy "Buttermilk Climbing Tonic" {
+        kind "tonic"
+    }
+
+    item "Juniper Smoke Jar" {
+        rarity "common"
+        kind "consumable"
+        buy-price 40800
+        sell-price 10200
+    }
+
+    remedy "Juniper Smoke Jar" {
+        kind "smoke-pot"
+    }
+
+    item "Hay-Rope Throw Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 44200
+        sell-price 11050
+    }
+
+    remedy "Hay-Rope Throw Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "tallow-linen-dressing" ability="bind-wound" mirrors-item="Tallow Linen Dressing"
+    item "hay-flower-draught" ability="drink-slow-draught" mirrors-item="Hay Flower Draught"
+    item "soured-whey-antidote" ability="drink-antidote" mirrors-item="Soured Whey Antidote"
+    item "buttermilk-climbing-tonic" ability="drink-tonic" mirrors-item="Buttermilk Climbing Tonic"
+    item "juniper-smoke-jar" ability="throw-smoke" mirrors-item="Juniper Smoke Jar"
+    item "hay-rope-throw-net" ability="throw-net" mirrors-item="Hay-Rope Throw Net"
+}

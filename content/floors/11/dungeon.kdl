@@ -1,0 +1,208 @@
+pack "world"
+
+trap "lip-turf-shelf" {
+    location "Havelock's Brow"
+    kind "pit"
+    difficulty 450
+    describe "A shelf of turf along the lip that the wind has undercut until nothing is under it but air. It takes a step and no more."
+}
+
+trap "wheatear-trench" {
+    location "Ledgard's Walk"
+    kind "pit"
+    difficulty 450
+    describe "A shepherd's trench under a lifted turf, cut where the kestrels hunt, for a wheatear to dive into out of the hawk's stoop. It is as deep as a man's thigh and the turf lies back over it."
+}
+
+trap "hare-wire-loop" {
+    location "Ledgard's Walk"
+    kind "snare"
+    difficulty 450
+    describe "A loop of twisted gut pegged across a hare's run in the short turf, set by someone who has not come back for it."
+}
+
+trap "stone-flint-line" {
+    location "Askew's Stones"
+    kind "alarm"
+    difficulty 500
+    describe "A cord hung with flints between two standing stones across a ridge track, put up by the Gorleys' shepherds to rattle at the curs. It rattles at anything that crosses."
+}
+
+trap "slumped-barrow-side" {
+    location "Gorley's Rounds"
+    kind "charnel"
+    difficulty 500
+    describe "The flank of a barrow that has slumped, showing the bones of a man and the shaft of a crook beside them. It is not a trap that anyone set, and it tests every walker who goes by."
+}
+
+trap "top-hollow-pit" {
+    location "Gorley's Rounds"
+    kind "pit"
+    difficulty 550
+    describe "The roof of a burial chamber fallen in under the long grass of a barrow top, so that the green lies over a hollow as deep as a house."
+}
+
+trap "fleece-snuffer-niche" {
+    location "Dacre's Cut"
+    kind "snuffer"
+    difficulty 550
+    describe "A bundle of fleece wedged in a niche at head height above the lamp ledge of the passage, set to fall on a light as the last of the Dacres' men went out."
+}
+
+trap "gallery-seam-breath" {
+    location "Wace's Pits"
+    kind "gas"
+    difficulty 600
+    describe "A seam in a gallery floor that breathes out cold heavy air when weight comes on it, so that a miner's lamp burns blue and low."
+}
+
+trap "spoil-rim-slide" {
+    location "Wace's Pits"
+    kind "pit"
+    difficulty 600
+    describe "The rim of the dish, built of white spoil, which slides under a foot and takes it down the slope toward the shaft."
+}
+
+trap "full-tally-flag" {
+    location "Gorley Barrow"
+    kind "pit"
+    difficulty 650
+    describe "The flag under the long third stroke of a tally that comes out whole is laid over a pit; where a stroke is missing, the wall is the door and the floor is sound."
+}
+
+trap "split-tally-rattle" {
+    location "The Tally Rooms"
+    kind "alarm"
+    difficulty 700
+    describe "Every hazel tally in the hall hangs on a cord from one peg, so that a stick drawn from its niche rattles all the rest, and the Tallyman counts what has moved."
+}
+
+trap "bramble-cane-loop" {
+    location "The Reeve's Stair"
+    kind "snare"
+    difficulty 700
+    describe "Bramble canes pegged flat across the steps below the bench, so that a foot goes through a loop and the thorns hold it."
+}
+
+hidden-room "pyms-fold" {
+    location "Ledgard's Walk"
+    difficulty 1250
+    describe "A lambing fold in a dry coombe, walled in flint and hurdle and out of sight of every ridge. It is dry inside, and six can lie in it."
+    rest
+}
+
+hidden-room "barrow-grave-goods" {
+    location "Gorley's Rounds"
+    difficulty 1300
+    describe "A stone-lined cist beside a slumped barrow's burial, where the dead man's gifts were set in a row and nobody has disturbed them. A little col lies among them."
+    cache col=1210
+}
+
+hidden-room "dacres-sitting-niche" {
+    location "Dacre's Cut"
+    difficulty 1200
+    describe "A niche behind the last block of the chamber, big enough to sit in, where the tallyman's count comes only as a murmur and a person can hear their own breath."
+    quiet
+}
+
+hidden-room "pits-wasp-gallery" {
+    location "Wace's Pits"
+    difficulty 1400
+    describe "A gallery whose roof is hung with the grey paper of a wasp nest as big as a fleece, with the hum of it coming down the shaft."
+    lair "Barrow Wasp" count=3
+}
+
+chance-at "Havelock's Brow" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Ledgard's Walk" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Askew's Stones" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Gorley's Rounds" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "Dacre's Cut" {
+    happens "met-in-the-dark" odds=50
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Wace's Pits" {
+    happens "met-in-the-dark" odds=50
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Gorley Barrow" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Tally Rooms" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Reeve's Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "dacres-cut-niche-box" {
+    location "Dacre's Cut"
+    describe "A box of hazel board sits behind the third block of the chamber wall, which is held by one flint peg and no mortar."
+    searching-min 700
+    book "Beneath the Barrow Stone"
+    col 5770
+}
+
+chest "waces-pits-hazel-box" {
+    location "Wace's Pits"
+    describe "A miners' box of split hazel lies under a fall of chalk in the second gallery, with a dozen flint blanks laid on top of it."
+    searching-min 860
+    book "Hazel and the Holt"
+    col 10818
+}
+
+chest "tally-rooms-wool-case" {
+    location "The Tally Rooms"
+    describe "A case of whited hide is tied under the lowest rack of the hall, behind the wool accounts that nobody has moved."
+    searching-min 940
+    book "The White Hide"
+    col 15866
+}
+
+chest "rounds-shearers-pouch" {
+    location "Gorley's Rounds"
+    describe "A leather pouch rests in the grave of a shearer under the long grass of his top, in the crook of the arm that held the blades."
+    searching-min 1080
+    key "Unground Shear Blade"
+    col 20917
+}
+
+chest "barrow-passage-wand-niche" {
+    location "Gorley Barrow"
+    describe "A niche low in the wall of the passage, behind a block that sounds hollow, holds a rod of hazel laid in a case of wasp paper."
+    searching-min 1000
+    key "Barrow Hazel Wand"
+    col 25964
+}
+
+chest "reeves-stair-pay-box" {
+    location "The Reeve's Stair"
+    describe "The estate's pay box is let into the stone of the bench at the head of the stair, under the end that is not worn."
+    searching-min 1090
+    gear "Standing-Stone Pick"
+    col 36060
+}

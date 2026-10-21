@@ -1,0 +1,209 @@
+// Imported from content cards.
+// The weapons and armor of floor 70: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A long pole of Windbreak Tamarisk with an iron shoe at the foot and a hook below the head, that lifts a gate-slab out of its groove by the hole in the slab's top, and swings when something comes along the channel toward the man who holds it.
+    item "Shod Gate-Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 195000
+        sell-price 65000
+    }
+
+    // The heavy mattock that rakes the channel out in the dry weeks, a head of iron from the forge of Selmburg on a haft of tamarisk, ground to a sliver over many seasons and not thrown away until it will cut no more silt.
+    item "Silt Hoe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "maul"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 201000
+        sell-price 67000
+    }
+
+    // A short curved blade ground thin on the inside edge, that cuts the stalk of a bunch of dates from the crown in one stroke and is carried in a sheath at the belt of every picker who climbs.
+    item "Palm Picker's Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 207000
+        sell-price 69000
+    }
+
+    // A sling plaited of split frond and palm fibre, with a pouch that holds a date stone or a pebble of the plain, made for the stones the squirrels throw and sent back the same way.
+    item "Frond-Plait Sling" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sling"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 214500
+        sell-price 71500
+    }
+
+    // The small axe that hangs from a climber's belt beside the rope, its head ground for the frond-butts of a crown and its haft cut from Windbreak Tamarisk, short enough to be swung in the fronds with one hand.
+    item "Climber's Crown Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 221400
+        sell-price 73800
+    }
+
+    // A narrow blade with a hooked point, whetted on a flat of fired clay, of the kind the boy of the gate-house walks the wall with to shave a notch from every tamarisk board at the ring of the bowl.
+    item "Board-Notching Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 229500
+        sell-price 76500
+    }
+
+    // A rod of bronze green with the damp of the Turn Room, tapped once on the shoulder of every fighter who came through the door, with a ring of copper at the head where the master bowl's rim rang against it, that rings once, small and bright, when it strikes.
+    item "Water-Reeve's Bronze Rod" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "mace"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 432000
+    }
+
+    // A cloak of rind-tanned gazelle hide with the shed quills of the Old Porcupine set in rows in their own date-gum, as spears stand in pitch, that turns a blade the way the porcupine's back does and rattles on the shoulders when the wearer turns.
+    item "Gum-Quilled Cloak" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 258000
+    }
+
+    // Sleeves of palm bast quilted in rows and faced on the outer arm with gazelle hide tanned in pomegranate rind, pale and stiff, laced at the wrist with palm fibre and worn by the pickers against the spines of the crown.
+    item "Hide-Faced Bast Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 706500
+        sell-price 235500
+    }
+
+    // Gaiters of hare skin tanned in the rind of the Garden Pomegranate, small, pale and stiff, wrapped at the shin over a quilting of bast and strapped under the knee, that a gatewright wears wading the channel in the weeks it runs.
+    item "Rind-Tanned Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 759000
+        sell-price 253000
+    }
+
+}
+
+battle {
+    equipment "shod-gate-pole" slot="main-hand" integrity=346 encumbrance=6 tags="able-to-parry" mirrors-item="Shod Gate-Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "silt-hoe" slot="main-hand" integrity=366 encumbrance=9 mirrors-item="Silt Hoe" {
+        weapon family="maul" power=33 channel="blunt" penetration=150 reach=0 hands=2 block=4
+    }
+
+    equipment "palm-pickers-knife" slot="main-hand" integrity=350 encumbrance=3 tags="able-to-parry" mirrors-item="Palm Picker's Knife" {
+        weapon family="curved-sword" power=30 channel="slash" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "frond-plait-sling" slot="main-hand" integrity=352 encumbrance=2 mirrors-item="Frond-Plait Sling" {
+        weapon family="sling" power=30 channel="blunt" penetration=70 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "climbers-crown-axe" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Climber's Crown Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "board-notching-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Board-Notching Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "water-reeves-bronze-rod" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Water-Reeve's Bronze Rod" {
+        weapon family="mace" power=33 channel="blunt" penetration=260 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "gum-quilled-cloak" slot="torso" integrity=420 encumbrance=5 mirrors-item="Gum-Quilled Cloak" {
+        armor layer=1 {
+            covers "torso" 546
+            covers "arm" 312
+            protection "slash" 9
+            protection "pierce" 10
+            protection "blunt" 8
+        }
+    }
+
+    equipment "hide-faced-bast-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Hide-Faced Bast Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "rind-tanned-gaiters" slot="legs" integrity=396 encumbrance=5 mirrors-item="Rind-Tanned Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "shod-gate-pole" "Shod Gate-Pole"
+    term "equipment" "silt-hoe" "Silt Hoe"
+    term "equipment" "palm-pickers-knife" "Palm Picker's Knife"
+    term "equipment" "frond-plait-sling" "Frond-Plait Sling"
+    term "equipment" "climbers-crown-axe" "Climber's Crown Axe"
+    term "equipment" "board-notching-knife" "Board-Notching Knife"
+    term "equipment" "water-reeves-bronze-rod" "Water-Reeve's Bronze Rod"
+    term "equipment" "gum-quilled-cloak" "Gum-Quilled Cloak"
+    term "equipment" "hide-faced-bast-sleeves" "Hide-Faced Bast Sleeves"
+    term "equipment" "rind-tanned-gaiters" "Rind-Tanned Gaiters"
+}

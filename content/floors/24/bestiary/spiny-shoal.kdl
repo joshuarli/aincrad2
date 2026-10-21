@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Spiny Shoal. The spinebacks of the lake, gathered in hundreds, each a thumb long with three spines and teeth. Each bite is small and bleeds, and the bleeding adds.
+
+world {
+    monster "Spiny Shoal" {
+        level 26
+        col-min 34300
+        col-max 35300
+        drop "Spineback Spine" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "spiny-shoal-water-pocking-on-the-surface"
+    cue "spiny-shoal-backs-breaking-the-surface"
+    cue "spiny-shoal-spines-lifting-all-together"
+    cue "spiny-shoal-fish-turning-on-the-bait"
+
+    // A fighter in water to the knee is bitten by a dozen at once, and every bite opens a small wound that bleeds.
+    ability "spiny-shoal-knee-deep-rush" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=32
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=64
+            }
+        }
+        telegraph at=0 cue="spiny-shoal-water-pocking-on-the-surface" specificity=1
+        telegraph at=8 cue="spiny-shoal-backs-breaking-the-surface" specificity=2
+        telegraph at=15 cue="spiny-shoal-spines-lifting-all-together" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // Where blood goes into the water the whole school turns on it, fish over fish, and strikes at whatever is bleeding.
+    ability "spiny-shoal-offal-frenzy" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=30
+            }
+        }
+        telegraph at=0 cue="spiny-shoal-fish-turning-on-the-bait" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "spiny-shoal-shoal-spines" slot="natural" natural=#true {
+        weapon family="shoal-spines" power=3 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "spiny-shoal-knee-deep-rush"
+        grants "spiny-shoal-offal-frenzy"
+    }
+
+    equipment "spiny-shoal-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // A pocked surface on still water is the school rising, and the bites come in a rush and not one by one. The bleeding adds, so bind it between rushes.
+    species "spiny-shoal" body="swarm" doctrine="mob" bulk=500 tags="fish swarm swarm" mirrors-monster="Spiny Shoal" {
+        attribute "might" 7
+        attribute "agility" 15
+        attribute "endurance" 10
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "spiny-shoal-shoal-spines"
+        natural "spiny-shoal-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "spiny-shoal-water-pocking-on-the-surface" "the still water pocking over a wide patch"
+    term "cue" "spiny-shoal-backs-breaking-the-surface" "grey backs breaking the surface"
+    term "cue" "spiny-shoal-spines-lifting-all-together" "three hundred spines lifting together"
+    term "cue" "spiny-shoal-fish-turning-on-the-bait" "fish turning all one way on the bait"
+    term "ability" "spiny-shoal-knee-deep-rush" "knee-deep rush"
+    term "ability" "spiny-shoal-offal-frenzy" "offal frenzy"
+    term "equipment" "spiny-shoal-shoal-spines" "spines"
+    term "species" "spiny-shoal" "spiny shoal" plural="spiny shoals"
+}

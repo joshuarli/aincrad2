@@ -1,0 +1,760 @@
+{
+  "part": "floor-42-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "skirt-galleries",
+      "name": "Skirt Galleries",
+      "floor": 42,
+      "labyrinth": "skirt-galleries",
+      "order": 1,
+      "level_min": 48,
+      "level_max": 49,
+      "stair_difficulty": 540,
+      "barred_by": "the-ochre-warden",
+      "describe": "Low galleries of clay round the foot of the Cathedral, floored in loose pellets and warm as a kitchen, ringing with the rustle of the nation in the walls; the old brick stair shows through where the plaster has fallen.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "clay-builder",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "meat-ant",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 25
+        },
+        {
+          "monster": "glue-soldier",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "pot-thrower",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "the-skirt-galleries-pellet-box"
+      ],
+      "holds": "The way on is behind the one length of wall that is warm to the palm at any hour; the rest are as cool as a cellar."
+    },
+    {
+      "card": "level",
+      "id": "flute-hall",
+      "name": "Flute Hall",
+      "floor": 42,
+      "labyrinth": "skirt-galleries",
+      "order": 2,
+      "level_min": 48,
+      "level_max": 49,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "The buttress ridges of the Cathedral seen from inside, pipes of clay as tall as trees that hum on the draught from the vent, each on its own note, with the stair climbing between them.",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "glue-soldier",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "clay-builder",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "rain-alate",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "pot-thrower",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "the-flute-hall-plug-box"
+      ],
+      "holds": "The way on is the one flute that hums lower than the rest, stopped at its foot by a plug of fresh clay."
+    },
+    {
+      "card": "level",
+      "id": "brood-floors",
+      "name": "Brood Floors",
+      "floor": 42,
+      "labyrinth": "skirt-galleries",
+      "order": 3,
+      "level_min": 48,
+      "level_max": 49,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "Nursery galleries in tiers of small round chambers with the old stair bare in the middle, the brick dry where everything below is plaster and the floors littered with long white thorns drifted by the draught from above.",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "stair-dikdik",
+          "count_min": 2,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "gall-cluster",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "glue-soldier",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "meat-ant",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "the-brood-floors-thorn-box"
+      ],
+      "holds": "The way on is where the white thorns lie thickest, drifted against the foot of the door at the top."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "tallest-mound",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "note": "The clay stair climbs the landward side to a flat crown with no parapet, and a fighter driven back across it goes over the lip; at the foot the eagle sees the whole of a party in the open."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "combed-rings",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The combed stubble is bare red crumb that takes the heel and slides at the skirts of the mounds, and there is nothing to stand behind from one ring to the next."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "wedge-rows",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "note": "The lanes between the wedges are a cart wide with a wall two storeys high on each hand, and whatever stands on a wall or a mound's shoulder sees every fighter in the lane below it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-ridge",
+      "ground": [
+        "open",
+        "dark"
+      ],
+      "note": "The crust is hard and loud underfoot and gives up the day's heat within the hour after dusk, and under the bitterbark the litter lies deep enough to hide a snake beside a step that is warm from the sun."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "long-pools",
+      "ground": [
+        "deep-water",
+        "loose-footing"
+      ],
+      "note": "In the dry the lanes between the pools are cracked plates that rock under a heel, and in the wet they are knee-deep clay that holds a boot, with a pool beside the path deep enough to take a man."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-court",
+      "ground": [
+        "open",
+        "wooded"
+      ],
+      "note": "The gravel rise is open ground under the wall of the Cathedral, ringed by the paperbark of the old swales, with the plastered door in the foot of the wall the one place to stand with a back to the clay."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 42,
+      "of": [
+        {
+          "creature": "wood-chewer",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "glue-soldier",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "rain-alate",
+          "kinds": [
+            "insect",
+            "swarm"
+          ]
+        },
+        {
+          "creature": "clay-builder",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "meat-ant",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "frill-lizard",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "pot-thrower",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "spine-roller",
+          "kinds": [
+            "burrower"
+          ]
+        },
+        {
+          "creature": "wedge-eagle",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "death-adder",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "stair-dikdik",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "gall-cluster",
+          "kinds": [
+            "insect",
+            "swarm"
+          ]
+        },
+        {
+          "creature": "the-ochre-warden",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "the-cathedral-python",
+          "kinds": [
+            "serpent"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "paperbark-bandage",
+      "name": "Paperbark Bandage",
+      "floor": 42,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Strips of paperbark peeled in sheets from the swale margins and soaked soft in bitterbark water, laid over a cut and bound with a turn of hemp so that the tannin closes it. It stops bleeding and does nothing for poison or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 18400,
+      "sold_by": [
+        "redwash-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "purslane-broth",
+      "name": "Purslane Broth",
+      "floor": 42,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Fat red-stemmed purslane pulled from the cracks of the Ridge and boiled with a little meat and a pinch of salt to a thick green broth that is drunk warm from the clay bowl. It mends a body slowly after a mauling and leaves poison and open cuts to other remedies.",
+      "heals": 3120,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 27900,
+      "sold_by": [
+        "redwash-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 430,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          },
+          {
+            "id": null,
+            "group": "red-meat",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "ochre-plum-antidote",
+      "name": "Ochre Plum Antidote",
+      "floor": 42,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "The stones and skins of the ochre plum steeped in the Tank's water with a strip of lemon reed until the liquor is yellow and sharp, the cure Redwash gives to a carter bitten in the litter beside a warm step. It draws poison out and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 34600,
+      "sold_by": [
+        "redwash-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 450,
+        "minutes": 65,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "mound-millet-tonic",
+      "name": "Mound Millet Tonic",
+      "floor": 42,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Parched mound millet steeped in water that has stood a night in a clay jar, sweetened with a spoon of plum and drunk before a crossing of the swales. It clears the chest and sets the feet, and holds for a long walk on cracked ground.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 600,
+      "price": 22700,
+      "sold_by": [
+        "redwash-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 470,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "grain",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "reed-smoke-pot",
+      "name": "Reed Smoke Pot",
+      "floor": 42,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "Dry lemon reed packed into a pot of fired clay with a coal in the heart of it, carried by the readers to the vents of a tower on a day when the nation is to be kept quiet. Smashed on the ground it gives a sour yellow smoke that hangs low and smoulders, and whatever breathes it cannot see.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 20100,
+      "sold_by": [
+        "redwash-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 380,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "swale-reed-net",
+      "name": "Swale Reed Net",
+      "floor": 42,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "Swale reed split and plaited into a loose square, its edge hung with pellets of fired clay, thrown by carters at a mule that has bolted for the swales. The reed grips hide and scale alike, and a creature under it stands where it fell for some time.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 25300,
+      "sold_by": [
+        "redwash-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "redwash-noon-mound-room",
+      "name": "Noon Mound Room",
+      "floor": 42,
+      "zone": "redwash",
+      "rung": "let-room",
+      "rent_weekly": 58000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room in a house at the gate, in the shadow of the Noon Mound, with a slit of window cut toward the wedge so that the lodger lying on the pallet sees the edge lose its shadow and knows the hour before the bell.",
+      "drawback": "The bell for noon is rung from the next roof and carried through the wall like a blow on a cask."
+    },
+    {
+      "card": "dwelling",
+      "id": "redwash-griddle-wall-room",
+      "name": "Griddle Wall Room",
+      "floor": 42,
+      "zone": "redwash",
+      "rung": "let-room",
+      "rent_weekly": 71500,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room whose back wall is the hearth wall of the Wing Pan, warm to the palm at any hour from the great clay griddle on the other side, with a bench along it where the lodger sits to have the heat of the wall at his back.",
+      "drawback": "The griddle is lit before dawn and the winged ones fry all night in their week, and the smell comes through the brick."
+    },
+    {
+      "card": "dwelling",
+      "id": "redwash-tank-edge-room",
+      "name": "Tank Edge Room",
+      "floor": 42,
+      "zone": "redwash",
+      "rung": "let-room",
+      "rent_weekly": 92800,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room above the lane to Redwash Tank, with a window over the lilies of the basin in the wet months and over the cracked clay of its floor in the dry, and a latch of iron on a door of paperbark mat.",
+      "drawback": "The Tank is fished at dusk only, and the lodger hears the whole town come down the lane to draw its water."
+    },
+    {
+      "card": "dwelling",
+      "id": "redwash-pit-wall-room",
+      "name": "Pit Wall Room",
+      "floor": 42,
+      "zone": "redwash",
+      "rung": "let-room",
+      "rent_weekly": 118600,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A long room cut into the old red brick of the pit wall, cool at noon and warm at midnight, floored in beaten mound clay and roofed in fired tile on bitterbark rafters, with a bench of split bitterbark along the whole of the inner wall.",
+      "drawback": "The brick of the pit is older than the town and weeps salt in the wet months, and a white crust forms on the wall at the lodger's shoulder."
+    },
+    {
+      "card": "dwelling",
+      "id": "redwash-kilnmasters-house",
+      "name": "Kilnmaster's House",
+      "floor": 42,
+      "zone": "redwash",
+      "rung": "lease",
+      "rent_weekly": 520400,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of the family who keep the first kiln, built of mound brick under tile with a kitchen on the cool side, a cellar dug down through the red brick of the pit wall for the jars, and a bench across the south wall where the lining-clay is wedged.",
+      "drawback": "The kiln at the back is drawn at dusk, and for an hour after it the whole house ticks as the tile gives up its heat."
+    },
+    {
+      "card": "dwelling",
+      "id": "redwash-ochre-house",
+      "name": "Ochre House",
+      "floor": 42,
+      "zone": "redwash",
+      "rung": "lease",
+      "rent_weekly": 598700,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of the family who scrape the red off the floor of the Tank and sell it as ochre, with a window to the lane for the sale of it by the cake, a larder dug into the north wall and a rack under the eaves where the hides from Bluestem are rubbed red.",
+      "drawback": "The ochre is ground on the step at first light and the lane outside the door is red to the ankle for the length of a street."
+    },
+    {
+      "card": "dwelling",
+      "id": "dunwatch-reader-gate-room",
+      "name": "Reader Gate Room",
+      "floor": 42,
+      "zone": "dunwatch",
+      "rung": "let-room",
+      "rent_weekly": 56200,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room over the last gate of the hamlet, from whose window the first of the readers' galleries can be seen at the foot of the Tallest Mound, with a rack of pegs by the door for the cloaks the readers lend against the chill.",
+      "drawback": "The readers come to the gate at all hours to the Watch House, and the room shakes to their talk below."
+    },
+    {
+      "card": "dwelling",
+      "id": "dunwatch-pan-loft",
+      "name": "Pan Loft",
+      "floor": 42,
+      "zone": "dunwatch",
+      "rung": "let-room",
+      "rent_weekly": 70900,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "stable"
+      ],
+      "furnish_slots": 3,
+      "describe": "A loft over the shed that holds the salt for the Beam, with the pans stacked in the dark below and a hatch in the boards for the sacks, and the smell of the dry brine in the timbers of the roof.",
+      "drawback": "Salt is weighed out into the pan at the first bell of the Beam, and the sacks come up through the hatch beside the pallet."
+    },
+    {
+      "card": "dwelling",
+      "id": "dunwatch-watch-house-back-room",
+      "name": "Watch House Back Room",
+      "floor": 42,
+      "zone": "dunwatch",
+      "rung": "let-room",
+      "rent_weekly": 91500,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "The back room of the house where a reader sits by day to deal with the town, warm all through the afternoon from the clay brought in for his use, with a bench along the wall where the lodger can sit and listen to the Beam creak.",
+      "drawback": "The Beam creaks every time a bargain is struck, and the pivot of it is under the floor of the room."
+    },
+    {
+      "card": "dwelling",
+      "id": "dunwatch-tallest-mound-room",
+      "name": "Tallest Mound Room",
+      "floor": 42,
+      "zone": "dunwatch",
+      "rung": "let-room",
+      "rent_weekly": 113800,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room at the rim end of the hamlet whose window gives straight on the foot of the Tallest Mound, with the plaster of its landward face printed with the readers' fingers to the ground and the spire standing over the roof.",
+      "drawback": "The wedge eagle that nests on the spire drops its leavings on the roof, and a stick or a bone comes down the chimney now and then."
+    },
+    {
+      "card": "dwelling",
+      "id": "dunwatch-beam-wrights-house",
+      "name": "Beam Wright's House",
+      "floor": 42,
+      "zone": "dunwatch",
+      "rung": "lease",
+      "rent_weekly": 481900,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The brick house of the family who keep the Beam's iron pivot and its bitterbark balk, with a kitchen on the shady side, a cellar cut into the clay for the jars of fried winged ones and a long bench in the yard where the balk is trued and waxed.",
+      "drawback": "The Beam is tested against a known weight every dawn, and the clank of the weights comes through the yard wall."
+    },
+    {
+      "card": "dwelling",
+      "id": "dunwatch-jar-house",
+      "name": "Jar House",
+      "floor": 42,
+      "zone": "dunwatch",
+      "rung": "lease",
+      "rent_weekly": 446200,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house with its back to the wind where the winged ones are fried dry and sealed in clay jars for the year, with a larder dug into the clay, a rack along the beams for the sealed jars and a kitchen with a hearth of fire-brick.",
+      "drawback": "In the week of the flight the house is full of the smell of fat and the jars are stacked in every room, and the family sleeps in the yard."
+    }
+  ]
+}

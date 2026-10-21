@@ -1,0 +1,161 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 21 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// The bottom of the charge of the Tall Kiln, a hand deep in char, opens out of the door in the beavers' mound; a ring of low doors stands in the round wall, each plugged with clay, and every plug is black and slick with seep but one, which is dry and pale where hands have been at it.
+location "The Char Floor" {
+    kind "labyrinth"
+    safe #false
+    level-min 23
+    level-max 24
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Char Floor"
+}
+
+// A gallery on a ring of birch posts as thick as a man, black with tar and still sound, round the hollow of the charge; sheets of bark lie on the boards where they have blown, and one of the posts is rowan, which the burners hang over a kiln for luck.
+location "The Post Ring" {
+    kind "labyrinth"
+    safe #false
+    level-min 23
+    level-max 24
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Post Ring"
+}
+
+// The open top of the charge, young birch grown out of the char round a bare floor, with a stair of rough steps going out through the roof on the far side; the steps are littered with long brown needles in pairs, and the hollows in them hold black water that has stood.
+location "The Mouth" {
+    kind "labyrinth"
+    safe #false
+    level-min 23
+    level-max 24
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Mouth"
+}
+
+edge "floor-21-level-1-stair" {
+    from "The Char Floor"
+    to "The Post Ring"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-21-level-2-stair" {
+    from "The Post Ring"
+    to "The Mouth"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-21-level-3-stair" {
+    from "The Mouth"
+    to "The Bare Floor"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Char Floor" {
+    group "Girdle Vole" count=1 weight=23
+    group "Girdle Vole" count=2 weight=11
+    group "Ash Raven" count=3 weight=20
+    group "Ash Raven" count=4 weight=10
+    group "Snow Ermine" count=1 weight=23
+    group "Snow Ermine" count=2 weight=11
+}
+
+encounter-table "The Post Ring" {
+    group "Stump Owl" count=1 weight=30
+    group "Girdle Vole" count=1 weight=20
+    group "Girdle Vole" count=2 weight=10
+    group "Tar Fox" count=1 weight=20
+    group "Kiln Wolf" count=3 weight=13
+    group "Kiln Wolf" count=4 weight=6
+}
+
+encounter-table "The Mouth" {
+    group "Rut Elk" count=1 weight=30
+    group "Birch Goshawk" count=1 weight=23
+    group "Birch Goshawk" count=2 weight=11
+    group "Stump Owl" count=1 weight=35
+}
+
+labyrinth "The Char Floor" {
+    entrance "floor-21-labyrinth-door"
+    level "The Char Floor" stair="floor-21-level-1-stair" difficulty=540 barred-by="The Lodge Mother" {
+        describe "The bottom of the charge of the Tall Kiln, a hand deep in char, opens out of the door in the beavers' mound; a ring of low doors stands in the round wall, each plugged with clay, and every plug is black and slick with seep but one, which is dry and pale where hands have been at it."
+        holds "The way on is the one clay plug that is dry and pale."
+    }
+    level "The Post Ring" stair="floor-21-level-2-stair" difficulty=575 {
+        describe "A gallery on a ring of birch posts as thick as a man, black with tar and still sound, round the hollow of the charge; sheets of bark lie on the boards where they have blown, and one of the posts is rowan, which the burners hang over a kiln for luck."
+        holds "The way on is the door the rowan post hangs over."
+    }
+    level "The Mouth" stair="floor-21-level-3-stair" difficulty=610 {
+        describe "The open top of the charge, young birch grown out of the char round a bare floor, with a stair of rough steps going out through the roof on the far side; the steps are littered with long brown needles in pairs, and the hollows in them hold black water that has stood."
+        holds "The way on is the bare floor, and the rough steps on its far side."
+    }
+}
+
+ground "Seven Pits" {
+    is "open"
+    is "loose-footing"
+    note "Each pit is a round dip as deep as a man, lined in fitted stone and ringed with char that gives under the foot, and a fighter forced back across the shelf goes into one; there is nothing to stand behind but the Blazed Birch."
+}
+
+ground "Flood Meadow" {
+    is "loose-footing"
+    is "deep-water"
+    note "The sedge hides the Cuts, which are straight-sided and deeper than a man's waist, and the corduroy of the tar road has sunk at Bitten Ford so that a fighter in the water cannot be quick."
+}
+
+ground "Peeled Row" {
+    is "wooded"
+    is "overlooked"
+    note "Dead stems stand close enough to give a back to lean on and the white litter under them is quiet to walk on, and every broken top has a hole in it from which the whole row is overlooked."
+}
+
+ground "Kilnside" {
+    is "wooded"
+    is "heights"
+    note "The birches thin to the lip, where a low ring of fitted granite is all there is between the kiln floor and the drop, and the loose bark that the evening air lifts off the floor goes over the edge with anything that goes with it."
+}
+
+ground "The Held Water" {
+    is "deep-water"
+    is "wooded"
+    note "Alder carr comes down to the water in a mat of roots, the shore is moss over mud that gives to the ankle, and the pond a pace out is deeper than a fighter can wade."
+}
+
+ground "First Thaw" {
+    is "open"
+    is "overlooked"
+    note "The ring of bare ground is open to the whole slope above it, and the moss in it is green and soft and gives to the ankle at the pool's edge, where the ground is wet."
+}
+
+ground "The Char Floor" {
+    is "dark"
+    is "narrow"
+}
+
+ground "The Post Ring" {
+    is "narrow"
+    is "heights"
+}
+
+ground "The Mouth" {
+    is "open"
+    is "overlooked"
+}
+

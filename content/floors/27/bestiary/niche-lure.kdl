@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Niche Lure. A soft animal as pale as a grub and as thick as a man's arm, that lives in a hole bored behind the back wall of a wall niche, with a lump of cold yellow light hung on a stalk into the niche and its jaws a hand's depth behind and below. Whoever reaches for the lamp loses the hand to the wrist.
+
+world {
+    monster "Niche Lure" {
+        level 30
+        col-min 40700
+        col-max 42300
+        drop "Lure Skin" chance=600 quantity=1
+        drop "Lure Gland" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "niche-lure-flame-standing-straight"
+    cue "niche-lure-light-cold-and-yellow"
+    cue "niche-lure-jaws-opening-below-light"
+    cue "niche-lure-light-swelling"
+
+    // The hand that reaches into the niche for the lamp goes into the mouth behind it, and the jaws shut on the wrist.
+    ability "niche-lure-hand-to-wrist" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=34
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=100
+            }
+        }
+        telegraph at=0 cue="niche-lure-flame-standing-straight" specificity=1
+        telegraph at=8 cue="niche-lure-light-cold-and-yellow" specificity=2
+        telegraph at=14 cue="niche-lure-jaws-opening-below-light" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The light on the stalk swells in a flash across the niche and the fighter who is looking at it is dazzled.
+    ability "niche-lure-stalk-glare" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=56
+            }
+        }
+        telegraph at=0 cue="niche-lure-light-swelling" specificity=2
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    equipment "niche-lure-maw-natural" slot="jaws" natural=#true {
+        weapon family="lure-maw" power=6 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "niche-lure-hand-to-wrist"
+        grants "niche-lure-stalk-glare"
+    }
+
+    equipment "niche-lure-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // The light does not flicker: in a rock with a draught every real flame leans, and the one in the niche stands straight. Pass a straight flame by, or throw a stone at it first.
+    species "niche-lure" body="serpent" doctrine="lurk" bulk=300 tags="serpent ambusher" mirrors-monster="Niche Lure" {
+        attribute "might" 13
+        attribute "agility" 9
+        attribute "endurance" 12
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "niche-lure-maw-natural"
+        natural "niche-lure-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "niche-lure-flame-standing-straight" "a lamp flame in a wall niche standing straight in a draught that leans every other flame"
+    term "cue" "niche-lure-light-cold-and-yellow" "a lump of cold yellow light hung out into the niche on a stalk"
+    term "cue" "niche-lure-jaws-opening-below-light" "a wide soft mouth opening a hand's depth behind and below the light"
+    term "cue" "niche-lure-light-swelling" "the lump of cold light swelling on its stalk until the niche is full of it"
+    term "ability" "niche-lure-hand-to-wrist" "hand to wrist"
+    term "ability" "niche-lure-stalk-glare" "stalk glare"
+    term "equipment" "niche-lure-maw-natural" "maw"
+    term "species" "niche-lure" "niche lure" plural="niche lures"
+}

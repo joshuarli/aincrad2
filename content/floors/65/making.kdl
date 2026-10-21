@@ -1,0 +1,73 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 65 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "tallow-burn-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Tallow Burn Dressing" qty=2
+    difficulty 400
+    minutes 45
+    ingredient-of "spice" 1
+    fuel "fibre" 6
+    fuel "hide" 2
+}
+
+recipe "wall-meal-lime-wash" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Wall-Meal Lime Wash" qty=2
+    difficulty 440
+    minutes 80
+    fuel "bone" 1
+    part "pot" 1
+}
+
+recipe "sloe-paste" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Sloe Paste" qty=2
+    difficulty 460
+    minutes 60
+    ingredient-of "fruit" 2
+    fuel "bone" 1
+}
+
+recipe "pennywort-leaf-wrap" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Pennywort Leaf Wrap" qty=2
+    difficulty 500
+    minutes 70
+    ingredient-of "greens" 2
+    fuel "bone" 1
+}
+
+recipe "rush-smoke-jar" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Rush-Smoke Jar" qty=2
+    difficulty 400
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+}
+
+recipe "tallow-fire-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Tallow Fire-Pot" qty=2
+    difficulty 420
+    minutes 40
+    ingredient-of "spice" 2
+    part "pot" 1
+}
+

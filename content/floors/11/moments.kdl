@@ -1,0 +1,345 @@
+pack "world"
+
+moment "Petals against the gate" {
+    title "Petals against the gate"
+    describe "Petals come over the lip from nowhere that can be seen, white going to pink at the edge, and lie banked against the foot of the hurdle gate like snow that will not melt. A few more arrive as the wind drops."
+    location "Havelock's Brow"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 9
+    days 0 65535
+    notice 450
+    keepsake "Pink-edged petal"
+}
+
+item "Pink-edged petal" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The cliff at first light" {
+    title "The cliff at first light"
+    describe "The sun comes in low from beyond the cloud and the white cliff of the scarp turns the colour of the inside of a lamb's ear. Along the lip the last of the dead go down into the barrows one at a time, as the light reaches each."
+    location "Havelock's Brow"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 7
+    days 14 65535
+    notice 450
+    weather "clear"
+}
+
+moment "A thread of green below the cloud" {
+    title "A thread of green below the cloud"
+    describe "On a still morning the cloud under the Brow thins, and a very long way down there is a thread of green: the rim of the floor the stair came up from."
+    location "Havelock's Brow"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 9
+    days 28 65535
+    notice 450
+    weather "clear"
+}
+
+moment "A blue flower on a worn round" {
+    title "A blue flower on a worn round"
+    describe "On a barrow top trodden to bare chalk by the round of the dead, a small pale blue flower has come up in the ring, no taller than a thumb. Rubbed between wet hands it lathers, and takes the grease of a fleece out of them."
+    location "Gorley's Rounds"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 16
+    days 42 65535
+    notice 450
+    temperament "curiosity" at=350
+    keepsake "Pale blue flower"
+}
+
+item "Pale blue flower" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The bell stops" {
+    title "The bell stops"
+    describe "A bell that has rung all afternoon from some ridge stops. In the gap every other sound of the down comes back: a lark, the wind in the turf, a dew pond ticking as it fills."
+    location "Ledgard's Walk"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 14 18
+    days 0 65535
+    notice 350
+}
+
+moment "Mist in the bowl" {
+    title "Mist in the bowl"
+    describe "Mist lies in the bowl of the Rounds with the barrow tops standing out of it like islands. Overhead the underside of the roof is the dun of a dirty fleece, and a bead gathers on it, hangs, and falls into the mist."
+    location "Gorley's Rounds"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 9
+    days 21 65535
+    notice 350
+    weather "fog"
+}
+
+moment "Rings of ewes on the high turf" {
+    title "Rings of ewes on the high turf"
+    describe "At dusk the flocks draw up onto the high turf and lie down in rings, and the bells go slow, and then one by one they stop."
+    location "Ledgard's Walk"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 20
+    days 35 65535
+    notice 350
+}
+
+moment "Fleece over the lip" {
+    title "Fleece over the lip"
+    describe "The wind off the Brow lifts loose fleece from the turf in tufts and carries it out over the lip, where each hangs a moment against the cloud and is gone."
+    location "Havelock's Brow"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 17
+    days 49 65535
+    notice 350
+    weather "wind"
+}
+
+moment "The straps on the beam" {
+    title "The straps on the beam"
+    describe "In the Strap Room the straps of earlier years hang from the beam over the long board, stiff as bark, one for every year in the order they were cut. The oldest are so dark that their cuts can only be read with a thumb."
+    location "Taft"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 22
+    days 14 65535
+    notice 350
+}
+
+moment "Chalk on the Wool Beam" {
+    title "Chalk on the Wool Beam"
+    describe "The beam over the door of the Wool Beam still carries the chalk marks of the weighers, one tally above another, each in its own hand. At the end of an evening whoever has run a tab reaches up and chalks a stroke for each pot, in the weighers' way."
+    location "Ferrar's Fold"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 22
+    days 28 65535
+    notice 350
+}
+
+moment "Rudd at the petals" {
+    title "Rudd at the petals"
+    describe "When the petals lie over Ferrar's Pond like a lawn the rudd come up under them, take them for flies and spit them out again, and the whole pond dimples."
+    location "Ferrar's Fold"
+    occasion "fish"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 15
+    days 7 65535
+    notice 350
+}
+
+moment "A hare in its form" {
+    title "A hare in its form"
+    describe "A hare lies in a scrape in the short turf with its ears flat along its back, so near the track that a stride would reach it. It does not move until a foot is almost on it, and then it is down the slope in three bounds."
+    location "Ledgard's Walk"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 16
+    days 21 65535
+    notice 350
+}
+
+moment "Cowslips on the terraces" {
+    title "Cowslips on the terraces"
+    describe "Cowslips come up yellow along the old plough terraces above Taft, and the pickers fill a basket before noon. By evening the heads are in a cask with sugar."
+    location "Ledgard's Walk"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 15
+    days 0 65535
+    notice 450
+    weather "clear"
+    keepsake "Pressed cowslip"
+}
+
+item "Pressed cowslip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A grayling that smells of thyme" {
+    title "A grayling that smells of thyme"
+    describe "A grayling lifted from the bourne smells of thyme, fresh from the water. Taft says it eats the thyme off the bank."
+    location "Ledgard's Walk"
+    occasion "fish"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 11
+    days 14 65535
+    notice 350
+}
+
+moment "Turf mushrooms after rain" {
+    title "Turf mushrooms after rain"
+    describe "After rain the turf mushrooms stand white in the open grass of the Rounds, and the rings round the barrow feet are circles of small buff caps. The pickers turn each one over to look at the gills before it goes in the basket."
+    location "Gorley's Rounds"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 7 14
+    days 28 65535
+    notice 350
+    weather "rain"
+}
+
+moment "Sloes left to the frost" {
+    title "Sloes left to the frost"
+    describe "Sloes hang on the blackthorn at the foot of the scarp long after the leaves have gone, and are left until a frost has been on them. Picked before that, they dry the mouth to leather."
+    location "Havelock's Brow"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 10
+    days 56 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The year's strap" {
+    title "The year's strap"
+    describe "At the long board in the Strap Room a cutter takes a strap down to thickness with a draw-knife, turning the hide to the light after every stroke. The offcuts curl onto the floor."
+    location "Taft"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 14 65535
+    notice 350
+    keepsake "Strap offcut"
+}
+
+item "Strap offcut" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Whiting a hide" {
+    title "Whiting a hide"
+    describe "In the yard of the Whiting House a hide is rubbed white with whiting ground from chalk, worked in with the heel of the hand until the leather stops marking a sleeve. The lump of whiting on the board is worn to a saddle."
+    location "Ferrar's Fold"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 28 65535
+    notice 350
+    keepsake "Lump of whiting"
+}
+
+item "Lump of whiting" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Hurdles from the Holt" {
+    title "Hurdles from the Holt"
+    describe "At the edge of the thorn a hurdle-cutter splits a hazel rod down the middle with one stroke and weaves it into a hurdle in an hour, laying each one flat on the last to season."
+    location "Havelock's Brow"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 42 65535
+    notice 350
+}
+
+moment "A blade ground to a sliver" {
+    title "A blade ground to a sliver"
+    describe "At the grindstone behind Taft's smithy a shear blade is ground again, a finger's length narrower than last spring. What the stone takes off is swept into a horn cup on the sill."
+    location "Taft"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 56 65535
+    notice 350
+    keepsake "Shear sliver"
+}
+
+item "Shear sliver" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Step aside at the stone" {
+    title "Step aside at the stone"
+    describe "A child is shown where to stand beside a standing stone, a pace to one side, with the bright band at the height of a ram's head just in front of her. She is told that it is not away from the stone but beside it."
+    location "Askew's Stones"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 9 17
+    days 7 65535
+    notice 350
+}
+
+moment "A nest smoked with dung" {
+    title "A nest smoked with dung"
+    describe "A hurdle-cutter sets a pot of damp dung-cake on a barrow top over a wasp nest and stands with a hand over his face while the smoke goes down the holes. Nobody speaks until the hum stops."
+    location "Gorley's Rounds"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 35 65535
+    notice 350
+}
+
+moment "Eight notches in the coping" {
+    title "Eight notches in the coping"
+    describe "At the north lip of Hallam's Pond, in the flat flint where a person kneels to drink, eight notches are cut in a row a thumb's width apart. The last is deeper than the rest, where the knife was twisted at the end."
+    location "Taft"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 19
+    days 0 65535
+    notice 450
+}
+
+moment "Doors counted at dusk" {
+    title "Doors counted at dusk"
+    describe "At dusk the keeper walks the ring of pens round the stair mouth and counts the hurdle doors shut, saying each number aloud, and at light he walks it again and counts them open."
+    location "Taft"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 20
+    days 21 65535
+    notice 350
+}

@@ -1,0 +1,278 @@
+pack "world"
+
+item "Thread Ruffe" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 182
+    sell-price 182
+}
+
+fish "Thread Ruffe" {
+}
+
+item "Stalk Grayling" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1466
+    sell-price 1466
+}
+
+fish "Stalk Grayling" {
+}
+
+item "Hole Vendace" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1621
+    sell-price 1621
+}
+
+fish "Hole Vendace" {
+}
+
+item "Far Powan" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1824
+    sell-price 1824
+}
+
+fish "Far Powan" {
+}
+
+item "Winter Burbot" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 6190
+    sell-price 6190
+}
+
+fish "Winter Burbot" {
+    raw-risk "violent-sickness" chance=400
+    prepare "dress"
+}
+
+item "Fell Char" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 7281
+    sell-price 7281
+}
+
+fish "Fell Char" {
+}
+
+item "The Sail Fin" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 173600
+    sell-price 173600
+}
+
+fish "The Sail Fin" {
+    named #true
+    strength 950
+    lore "Sledgemark says it rises only at the foot of a thread that is still falling and sinks the moment the thread stops, and that a hand's breadth of the fin has been seen standing out of the water in the spray."
+}
+
+item "The Blind Char" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 173600
+    sell-price 173600
+}
+
+fish "The Blind Char" {
+    named #true
+    strength 950
+    lore "Holefast says it has no eyes and takes the line by the grub alone, and that a line let down the tarn has come up bitten through at the depth of a man."
+}
+
+water "The Stalks" {
+    location "Sledgemark"
+    describe "The near end of the lake, where the threads from the lip of the roof land and freeze to columns of ice, so that the water round their feet is the coldest and cleanest on the floor and the thaw opens a ring of it round each column. The grayling rise to what the threads bring down."
+    stock-per-day 100
+    named-fish "The Sail Fin"
+    catch "Stalk Grayling" weight=520 min-proficiency=0
+    catch "Thread Ruffe" weight=479 min-proficiency=350
+    catch "The Sail Fin" weight=1 min-proficiency=950 from-hour=10 to-hour=14 weather="wind" bait="Midge Bait"
+}
+
+water "The Holes" {
+    location "Holefast"
+    describe "The shelf ice at Holefast and along the far shore, bearing all season, in which the fishers cut a hole with an iron chisel and sit over it. The vendace shoal under it in thousands, and the burbot come up beneath it at night."
+    stock-per-day 80
+    catch "Hole Vendace" weight=560 min-proficiency=0
+    catch "Winter Burbot" weight=440 min-proficiency=480 from-hour=19 to-hour=4 bait="Lemming Gut Bait"
+}
+
+water "Eyeless Tarn" {
+    location "Worn Guard"
+    describe "The deepest of the five tarns of the Far Fells, a day above Holefast, black under a roof of snow that the thaw does not open, so that a hole is cut through two hands of ice and the line goes down into a dark nobody has looked at. Char live there with a powan."
+    stock-per-day 90
+    named-fish "The Blind Char"
+    catch "Fell Char" weight=600 min-proficiency=0
+    catch "Far Powan" weight=399 min-proficiency=550
+    catch "The Blind Char" weight=1 min-proficiency=950 from-hour=8 to-hour=16 weather="overcast" bait="Cull Grub Bait"
+}
+
+battle {
+    cue "sail-fin-lifts-its-fin-at-the-thread-foot"
+    status "work-the-sail-fin-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-sail-fin-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="sail-fin-lifts-its-fin-at-the-thread-foot" specificity=1
+        telegraph at=12 cue="sail-fin-lifts-its-fin-at-the-thread-foot" specificity=2
+        telegraph at=24 cue="sail-fin-lifts-its-fin-at-the-thread-foot" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-sail-fin-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "sail-fin-sails-down-the-dark-lane"
+    status "work-the-sail-fin-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-sail-fin-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="sail-fin-sails-down-the-dark-lane" specificity=1
+        telegraph at=12 cue="sail-fin-sails-down-the-dark-lane" specificity=2
+        telegraph at=24 cue="sail-fin-sails-down-the-dark-lane" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-sail-fin-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "sail-fin-turns-on-the-drift"
+    status "work-the-sail-fin-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-sail-fin-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="sail-fin-turns-on-the-drift" specificity=1
+        telegraph at=12 cue="sail-fin-turns-on-the-drift" specificity=2
+        telegraph at=24 cue="sail-fin-turns-on-the-drift" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-sail-fin-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-sail-fin" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-sail-fin-phase-1"
+        ability "work-the-sail-fin-phase-2"
+        ability "work-the-sail-fin-phase-3"
+    }
+    work-bout "work-the-sail-fin" kind="line" title="The Sail Fin" worker="work-worker" challenge="work-the-sail-fin" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Sail Fin" {
+        grades 30 50 70 90
+        phase "the fin lifting at the foot of the thread" ability="work-the-sail-fin-phase-1" response="work-give-line" cue="sail-fin-lifts-its-fin-at-the-thread-foot" mishap="work-the-sail-fin-line-fouled"
+        phase "the fin sailing down the dark lane" ability="work-the-sail-fin-phase-2" response="work-turn-the-fish" cue="sail-fin-sails-down-the-dark-lane" mishap="work-the-sail-fin-line-snagged"
+        phase "the grayling turning on the drift" ability="work-the-sail-fin-phase-3" response="work-strike" cue="sail-fin-turns-on-the-drift" mishap="work-the-sail-fin-hook-slipped"
+    }
+    cue "blind-char-lets-the-line-run-down"
+    status "work-the-blind-char-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-blind-char-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="blind-char-lets-the-line-run-down" specificity=1
+        telegraph at=12 cue="blind-char-lets-the-line-run-down" specificity=2
+        telegraph at=24 cue="blind-char-lets-the-line-run-down" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-blind-char-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "blind-char-sounds-under-the-roof"
+    status "work-the-blind-char-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-blind-char-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="blind-char-sounds-under-the-roof" specificity=1
+        telegraph at=12 cue="blind-char-sounds-under-the-roof" specificity=2
+        telegraph at=24 cue="blind-char-sounds-under-the-roof" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-blind-char-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "blind-char-turns-pale-in-the-hole"
+    status "work-the-blind-char-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-blind-char-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="blind-char-turns-pale-in-the-hole" specificity=1
+        telegraph at=12 cue="blind-char-turns-pale-in-the-hole" specificity=2
+        telegraph at=24 cue="blind-char-turns-pale-in-the-hole" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-blind-char-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-blind-char" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-blind-char-phase-1"
+        ability "work-the-blind-char-phase-2"
+        ability "work-the-blind-char-phase-3"
+    }
+    work-bout "work-the-blind-char" kind="line" title="The Blind Char" worker="work-worker" challenge="work-the-blind-char" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Blind Char" {
+        grades 30 50 70 90
+        phase "the char taking the grub and running down" ability="work-the-blind-char-phase-1" response="work-give-line" cue="blind-char-lets-the-line-run-down" mishap="work-the-blind-char-line-fouled"
+        phase "the char sounding under the roof of snow" ability="work-the-blind-char-phase-2" response="work-turn-the-fish" cue="blind-char-sounds-under-the-roof" mishap="work-the-blind-char-line-snagged"
+        phase "the pale char turning in the mouth of the hole" ability="work-the-blind-char-phase-3" response="work-strike" cue="blind-char-turns-pale-in-the-hole" mishap="work-the-blind-char-hook-slipped"
+    }
+}

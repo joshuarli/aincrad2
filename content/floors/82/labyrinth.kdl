@@ -1,0 +1,134 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 82 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// Fallen blocks lie between red walls at the mouth of the Chine. Five clefts open from the lane: four smell of old dung and stay warm, while the fifth is clean red grit and breathes cold air out of the Tor.
+location "The Chine Foot" {
+    kind "labyrinth"
+    safe #false
+    level-min 91
+    level-max 92
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Chine Foot"
+}
+
+// The Col is the horseshoe's crest, a floor of bare red rock under the low roof, with five stairs down among the boulders. Four treads are red with dust; one carries a bloom of white salt in its angles.
+location "The Col" {
+    kind "labyrinth"
+    safe #false
+    level-min 91
+    level-max 92
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Col"
+}
+
+// The Lee Stair runs down the Tor's inner face in landings above the Nests. Side doors open into the heap and most end at blind clefts; the stair is cold, and the last flight comes out beside the Tor Dam's mound.
+location "The Lee Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 91
+    level-max 92
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Lee Stair"
+}
+
+edge "floor-82-level-1-stair" {
+    from "The Chine Foot"
+    to "The Col"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-82-level-2-stair" {
+    from "The Col"
+    to "The Lee Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-82-level-3-stair" {
+    from "The Lee Stair"
+    to "The Nests"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Chine Foot" {
+    group "Palm Hatchling" count=1 weight=50
+    group "Brown Monitor" count=1 weight=50
+}
+
+encounter-table "The Col" {
+    group "Brown Monitor" count=1 weight=55
+    group "Nest Mother" count=1 weight=45
+}
+
+encounter-table "The Lee Stair" {
+    group "Nest Mother" count=1 weight=55
+    group "Palm Hatchling" count=1 weight=30
+    group "Palm Hatchling" count=2 weight=15
+}
+
+labyrinth "The Chine Foot" {
+    entrance "floor-82-labyrinth-door"
+    level "The Chine Foot" stair="floor-82-level-1-stair" difficulty=560 barred-by="The Waterhole Monitor" {
+        describe "Fallen blocks lie between red walls at the mouth of the Chine. Five clefts open from the lane: four smell of old dung and stay warm, while the fifth is clean red grit and breathes cold air out of the Tor."
+        holds "The way on is the clean fifth cleft, where damp air has dried a white line of salt along the treads."
+    }
+    level "The Col" stair="floor-82-level-2-stair" difficulty=600 {
+        describe "The Col is the horseshoe's crest, a floor of bare red rock under the low roof, with five stairs down among the boulders. Four treads are red with dust; one carries a bloom of white salt in its angles."
+        holds "The white-salted flight leads down the inner face of the Tor, with dry grass and a kelp strap caught in its corners."
+    }
+    level "The Lee Stair" stair="floor-82-level-3-stair" difficulty=640 {
+        describe "The Lee Stair runs down the Tor's inner face in landings above the Nests. Side doors open into the heap and most end at blind clefts; the stair is cold, and the last flight comes out beside the Tor Dam's mound."
+        holds "The way on is the landing where the draught has dropped pale lizard skins and a brown kelp strap."
+    }
+}
+
+ground "The Brown" {
+    is "open"
+    is "loose-footing"
+    note "The dry grass hides what lies under it and its roots turn a foot on the cracked clay; the green Thread crosses it in a straight line toward the Tor."
+}
+
+ground "The Bone Hollow" {
+    is "narrow"
+    is "loose-footing"
+    note "The hollow's loose red clay is packed with old burrow mouths and dry bones; a monitor can move through the bank without crossing the open ground."
+}
+
+ground "The Reserve" {
+    is "narrow"
+    is "dark"
+    note "The crack opens behind the Loft into a stacked store of sealed gourds, with room for one person to pass between the jars."
+}
+
+ground "The Chine Foot" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Col" {
+    is "narrow"
+    is "loose-footing"
+}
+
+ground "The Lee Stair" {
+    is "narrow"
+    is "heights"
+}
+

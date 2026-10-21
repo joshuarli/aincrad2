@@ -1,0 +1,3022 @@
+{
+  "part": "floor-54-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "pebble-drove",
+      "name": "Pebble Drove",
+      "plural": "Pebble Droves",
+      "floor": 54,
+      "zones": [
+        "the-bank",
+        "the-terrace-way"
+      ],
+      "level": 62,
+      "role": "swarm",
+      "body": "swarm",
+      "bulk": 1400,
+      "attributes": {
+        "might": 14,
+        "agility": 8,
+        "endurance": 16,
+        "perception": 9,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "pebble-drove-hulls",
+          "name": "hulls",
+          "type": "grit-mouth",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "pebble-drove-slope-roll",
+        "pebble-drove-rear-tumble"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Grazes the moss off its own hulls on the flat and does little; draws into a tight heap at the head of a slope, grinds, and rolls the heap down onto whoever stands below."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "front",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "drove-cobble-hull",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 150400,
+      "col_max": 152600,
+      "world": {
+        "hp": 2976,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A drove of cobbles furred with green moss on the Buttress scree, each one a stone-eater that has bored its stone out from within and wears the hull, grazing the moss off the hulls of the others where the ice laps the stones. On the flat they sit and graze, and on a slope they roll as forty loaves coming together at ankle height.",
+      "tell": "Before it rolls it draws into a tight heap at the head of the scree and grinds. A party above the heap is safe, and a party on the Terrace Way below it is not, for a rank that is struck goes off its feet.",
+      "verbs": [
+        "rolled over",
+        "tumbled onto",
+        "ground against"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "grit-worm",
+      "name": "Grit Worm",
+      "plural": "Grit Worms",
+      "floor": 54,
+      "zones": [
+        "the-blue-wall",
+        "the-rifts"
+      ],
+      "level": 62,
+      "role": "guardian",
+      "body": "burrower",
+      "bulk": 3000,
+      "attributes": {
+        "might": 15,
+        "agility": 4,
+        "endurance": 19,
+        "perception": 6,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "grit-worm-maw",
+          "name": "maw",
+          "type": "worm-maw",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "grit-worm-narrow-swell",
+        "grit-worm-wall-press"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Does not attack; sits in a narrow of its tunnel like a cork, swells a little more each round, and will not give the way until it is cut through."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "snout",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "grit-worm-skin",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "grit-worm-mouth-ring",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 151600,
+      "col_max": 154000,
+      "world": {
+        "hp": 2976,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale blue worm as long as a sledge and as thick as a cask, soft all through, that eats the banded ice and sits in the narrows of the tunnel it bored behind it. Nobody working the Blue Wall has killed one on purpose, because its tunnel is the Wall's best ice.",
+      "tell": "A worm that is grinding is moving on, and one gone quiet in a narrow has stopped to plug it. Stay clear of the sides as it swells, for the one beside it is pressed against the wall, and cut it through where it is soft; it bleeds grit like meal.",
+      "verbs": [
+        "pressed",
+        "swelled against",
+        "crushed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "dirt-cone",
+      "name": "Dirt Cone",
+      "plural": "Dirt Cones",
+      "floor": 54,
+      "zones": [
+        "the-gleanings",
+        "the-great-slot",
+        "the-rifts"
+      ],
+      "level": 63,
+      "role": "ambusher",
+      "body": "burrower",
+      "bulk": 1500,
+      "attributes": {
+        "might": 11,
+        "agility": 5,
+        "endurance": 14,
+        "perception": 15,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "dirt-cone-pit-mouth",
+          "name": "pit mouth",
+          "type": "cairn-boulders",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "dirt-cone-wet-grit-mouthful",
+        "dirt-cone-second-spit"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits in its own melt-pit under a heap of gravel and spits grit by the mouthful across the band at whoever stands in the open; it cannot reach inside two paces and cannot see behind a tower."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "snout",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "dirt-cone-gravel",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 153000,
+      "col_max": 155600,
+      "world": {
+        "hp": 3024,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A heap of gravel the height of a man standing where the sun has uncovered a band of dirt, with a soft animal sitting in a pit of water under it, eating the dust as the pit deepens. When something steps into the open within a long throw the cone quivers, once, and spits.",
+      "tell": "The cone quivers once before it spits, and the water in its pit lifts at the foot of the heap; the mouthful blinds whoever stood in the open across the band. Close inside two paces or get behind a tower and it cannot reach you, and knock the cone down and what is under it is a soft animal in a pit of water.",
+      "verbs": [
+        "spat grit at",
+        "blinded",
+        "pelted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "camp-jay",
+      "name": "Camp Jay",
+      "plural": "Camp Jays",
+      "floor": 54,
+      "zones": [
+        "the-blue-wall",
+        "the-gleanings"
+      ],
+      "level": 62,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 60,
+      "attributes": {
+        "might": 7,
+        "agility": 18,
+        "endurance": 8,
+        "perception": 15,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "camp-jay-bill",
+          "name": "bill",
+          "type": "track-raven-bill",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "camp-jay-lamp-snatch",
+        "camp-jay-tallow-peck"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 700,
+        "retreat_below": 400,
+        "focus": "weakest",
+        "notes": "Goes for the lamp and not the bearer: takes a pan lamp in its feet with the tallow in it or knocks a lantern over, then flies the moment the lamp is lost or kept; it does not stand to be hit."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "camp-jay-feather",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 149800,
+      "col_max": 152000,
+      "world": {
+        "hp": 2976,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A blue-grey jay with a pale head, bold as a sparrow, that goes about the Level in threes picking at the middens and eats tallow above everything. It is why a lantern in the camp hangs on a cord and not from a wrist.",
+      "tell": "It watches the lamp and not the hand that holds it. The feet open over the flame before the lamp goes, and once it is gone the light is gone with it, so a party in a blue cave wants a lamp-bearer who can also fight and a lantern on a cord.",
+      "verbs": [
+        "snatched at",
+        "pecked at",
+        "knocked over"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "helm-dropper",
+      "name": "Helm Dropper",
+      "plural": "Helm Droppers",
+      "floor": 54,
+      "zones": [
+        "the-bank",
+        "the-rifts",
+        "the-terrace-way"
+      ],
+      "level": 63,
+      "role": "ambusher",
+      "body": "bird",
+      "bulk": 90,
+      "attributes": {
+        "might": 11,
+        "agility": 15,
+        "endurance": 12,
+        "perception": 19,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "helm-dropper-bill",
+          "name": "bill",
+          "type": "chough-bills",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 140
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "helm-dropper-bone-drop",
+        "helm-dropper-stone-pass"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 700,
+        "retreat_below": 300,
+        "focus": "threat",
+        "notes": "Circles over a file of fighters at the height of a tower until it has chosen whoever carries the most iron, drops a bone or a stone from sixty paces, and has to go to the Gleanings for another."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": "helm-dropper-s-long-quill",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "helm-dropper-quill",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "helm-dropper-talon",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 156000,
+      "col_max": 159000,
+      "world": {
+        "hp": 3024,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small grey-brown vulture with a white head and a tuft of black bristle under the beak, nesting in the cliffs of the Nose, that has learned a man in a helm falls hard and stays down. It carries a bone or a stone knuckle end up, and the bone knocks against its talons as it climbs.",
+      "tell": "The clatter and the shadow reach the party a breath before the bone does. It drops once and must fetch another, so the moment after the drop is the moment to go at it, and the one in plate is better walking last.",
+      "verbs": [
+        "dropped a bone on",
+        "struck the helm of",
+        "stooped on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "rime-moth",
+      "name": "Rime Moth",
+      "plural": "Rime Moths",
+      "floor": 54,
+      "zones": [
+        "the-bank",
+        "the-blue-wall",
+        "the-gleanings",
+        "the-rifts"
+      ],
+      "level": 62,
+      "role": "swarm",
+      "body": "insect",
+      "bulk": 20,
+      "attributes": {
+        "might": 4,
+        "agility": 14,
+        "endurance": 5,
+        "perception": 12,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "rime-moth-wings",
+          "name": "wings",
+          "type": "wing-buffet",
+          "power": 2,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "rime-moth-chill-flutter",
+        "rime-moth-lamp-circle"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Comes to the lamp in fives and sixes; every flutter leaves a chill in the hand that holds the sword, and the chill is renewed by the next flutter, not stacked."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "rime-moth-scale",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 148600,
+      "col_max": 150400,
+      "world": {
+        "hp": 2976,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale moth of the blue caves as big as a hand, whose wing dust is a cold that sinks into the skin; the grubs eat the lichen of the Buttress and the Bank and the grown moths fly into the caves at dusk to mate and die. It comes to the lamp in fives and sixes.",
+      "tell": "Each flutter leaves a chill in the hand that holds the sword, and a hand that has been chilled three times stops. Hands dressed in wool-fat shed the dust, and the other answer is to shutter the lamp, which means fighting in the blue dark.",
+      "verbs": [
+        "fluttered at",
+        "dusted",
+        "brushed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "blue-bat",
+      "name": "Blue Bat",
+      "plural": "Blue Bats",
+      "floor": 54,
+      "zones": [
+        "the-blue-wall",
+        "the-rifts"
+      ],
+      "level": 63,
+      "role": "pack-hunter",
+      "body": "bat",
+      "bulk": 45,
+      "attributes": {
+        "might": 9,
+        "agility": 19,
+        "endurance": 8,
+        "perception": 16,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "blue-bat-fangs",
+          "name": "fangs",
+          "type": "gallery-bat-fangs",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "blue-bat-warm-throat-dive",
+        "blue-bat-ear-shriek"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Hangs asleep in the blue caves like a lump of ice and wakes to the warmest body in reach; the bats wake in turn, one to the warmth and the rest to the noise."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "blue-bat-membrane",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "blue-bat-fang",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 151200,
+      "col_max": 153600,
+      "world": {
+        "hp": 3024,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A hand-span across the wings, the bat eats the moths and nothing else, and its guano falls in the Under Pool. It hangs in the roofs of the caves where it cannot be told from a lump of the ice.",
+      "tell": "It wakes to the warmest body in reach, so a party that has come down the stair from a bath or a hot meal has brought the bats in with it. The Fall's rule is that the warmest goes first with a shield so that the bats have one body to want, and the bats wake in turn.",
+      "verbs": [
+        "bit",
+        "dived at",
+        "drew heat from"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "fixed-rope",
+      "name": "Fixed Rope",
+      "plural": "Fixed Ropes",
+      "floor": 54,
+      "zones": [
+        "the-great-slot",
+        "the-terrace-way"
+      ],
+      "level": 63,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 600,
+      "attributes": {
+        "might": 13,
+        "agility": 9,
+        "endurance": 15,
+        "perception": 10,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "fixed-rope-braid",
+          "name": "braid",
+          "type": "weighted-cord",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "fixed-rope-draw-to-the-lip",
+        "fixed-rope-third-strand"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hangs slack between two old iron stakes as a rope would, and when a person hitches a loop to it tightens round him and draws him to the lip; its ends are fixed to the iron by a sucker that has to be cut."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": "fixed-rope-s-anchor-end",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "fixed-rope-strand",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "fixed-rope-sucker",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 154200,
+      "col_max": 157200,
+      "world": {
+        "hp": 3024,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale braided ribbon worm as long as a crevasse is wide, braided in three strands and hung between two old stakes where a rope was once left; there are several, at the stakes old parties left. A person hitches a loop to it because the rope is there.",
+      "tell": "A real rope lies when it is pulled three times and let go, and this one takes up. Do not hitch to a rope that has not been tried, for it tightens round the one hitched, and the end that is fixed to the iron has a sucker that has to be cut.",
+      "verbs": [
+        "tightened round",
+        "drew",
+        "lashed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "snow-lid",
+      "name": "Snow Lid",
+      "plural": "Snow Lids",
+      "floor": 54,
+      "zones": [
+        "the-great-slot",
+        "the-rifts"
+      ],
+      "level": 62,
+      "role": "ambusher",
+      "body": "ooze",
+      "bulk": 1800,
+      "attributes": {
+        "might": 16,
+        "agility": 4,
+        "endurance": 17,
+        "perception": 8,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "snow-lid-crust",
+          "name": "crust",
+          "type": "toad-bodies",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "snow-lid-fold-under-the-first-foot",
+        "snow-lid-close-on-the-fallen"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies flat over the mouth of a slot as the crust of a snow bridge; folds under the first heavy foot and drops the front rank a level, and eats what lands."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "pseudopods",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "snow-lid-crust",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 150800,
+      "col_max": 153200,
+      "world": {
+        "hp": 2976,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A flat animal with the crust of a snow bridge for a back, lying over the mouth of a slot a stride wide. A real bridge sags in the middle and has a rounded edge; the Lid is flat to its edge, and the edge is sharp.",
+      "tell": "Put the shaft of an ice-axe into the snow first: into a real bridge it goes a hand's length and meets nothing, and into a Lid it goes a finger's and meets something that gives. It folds under the first heavy foot, so the front rank goes down a level, and it closes on what lands.",
+      "verbs": [
+        "folded under",
+        "closed on",
+        "dropped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lip-caller",
+      "name": "Lip Caller",
+      "plural": "Lip Callers",
+      "floor": 54,
+      "zones": [
+        "the-bank",
+        "the-great-slot",
+        "the-rifts"
+      ],
+      "level": 63,
+      "role": "ambusher",
+      "body": "amphibian",
+      "bulk": 500,
+      "attributes": {
+        "might": 12,
+        "agility": 12,
+        "endurance": 13,
+        "perception": 16,
+        "will": 15,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lip-caller-jaw",
+          "name": "jaw",
+          "type": "lure-maw",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "lip-caller-taken-at-the-lip",
+        "lip-caller-last-words"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lives in a niche of a slot and calls up out of it in the last words of the ones who fell, and takes whoever leans over the lip; it says the same words twice and does not know what they mean."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "lip-caller-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "lip-caller-tooth",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 155200,
+      "col_max": 158400,
+      "world": {
+        "hp": 3024,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale wide-mouthed animal of the slots that has one voice, and the words are the last words of the people who fell: I am down here, I cannot move my legs, bring a rope. It has found that they bring people to the lip.",
+      "tell": "A voice from a slot is asked twice, in different words, and the Caller says the same thing both times while a person in a slot does not. Nobody answers a call and nobody goes to one, and the one who leans over is taken.",
+      "verbs": [
+        "took",
+        "called into",
+        "bit"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "rest-stone",
+      "name": "Rest Stone",
+      "plural": "Rest Stones",
+      "floor": 54,
+      "zones": [
+        "the-gleanings",
+        "the-terrace-way"
+      ],
+      "level": 62,
+      "role": "guardian",
+      "body": "turtle",
+      "bulk": 2600,
+      "attributes": {
+        "might": 17,
+        "agility": 6,
+        "endurance": 19,
+        "perception": 8,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "rest-stone-shell",
+          "name": "shell",
+          "type": "wall-slab",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 6,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "rest-stone-throw-the-sitter",
+        "rest-stone-shell-shove"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 350,
+        "focus": "nearest",
+        "notes": "Sits at the side of a path as a grey boulder where a climber would sit, stands up when someone does, throws the sitter two paces and follows him slowly in the shell; when it is losing it sits down and is a stone again."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "shell",
+          "drop": "rest-stone-s-shell",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "rest-stone-chip",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "rest-stone-shell-plate",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 152400,
+      "col_max": 155400,
+      "world": {
+        "hp": 2976,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A stone-eater under a shell of its own stone that has never moved from a path, grey and the size of a seat. A stone worth sitting on has a pebble on it, set by the last person who sat and found it stayed, and there are fewer of those than there were.",
+      "tell": "It stands up when you sit. The pebble on top of a real seat is the test, and a stone with none is not one to sit on; it throws the sitter two paces and follows slowly, and when it is losing it sits down and is a stone again, so a party that walks away lets it mend.",
+      "verbs": [
+        "threw",
+        "shoved",
+        "stood up under"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-long-lid",
+      "title": "The Long Lid",
+      "floor": 54,
+      "room": "the-great-slot",
+      "creature": {
+        "id": "the-long-lid",
+        "name": "The Long Lid",
+        "plural": "Long Lids",
+        "floor": 54,
+        "zones": [
+          "the-great-slot"
+        ],
+        "level": 62,
+        "role": "field-boss",
+        "body": "swarm",
+        "bulk": 4200,
+        "attributes": {
+          "might": 17,
+          "agility": 5,
+          "endurance": 18,
+          "perception": 10,
+          "will": 9,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-long-lid-crust",
+            "name": "crust",
+            "type": "toad-bodies",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 120
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 4,
+          "blunt": 2,
+          "fire": 0
+        },
+        "moves": [
+          "the-long-lid-carried-half-settle",
+          "the-long-lid-length-ripple",
+          "the-long-lid-edge-lift",
+          "the-long-lid-rank-slide",
+          "the-long-lid-middle-fold"
+        ],
+        "behavior": {
+          "doctrine": "lurk",
+          "boldness": 700,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Lies across the Great Slot as one flat animal forty paces long, carries the first half of a party in Firm, and in Tilting lifts one edge and slides the rank on that edge toward the slot; the ground is the creature and its edges are the parts."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-flank",
+            "drop": "the-long-lid-s-blue-sheet",
+            "disables": []
+          },
+          {
+            "part": "right-flank",
+            "drop": null,
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 10400,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A snow bridge forty paces long across the Great Slot, the last thing before the Blue Stair, and the whole of it is one flat animal. The Rope House crosses it three at a time, and every party that has tried to cross faster has fought it.",
+        "tell": "It lies still and carries the first half of the party, and the rank behind is still on the ice; when it tilts it lifts an edge, and the party on that edge goes toward the slot. The left edge carries a thin sheet of blue ice on its back that does not melt, and breaking the edge frees it.",
+        "verbs": [
+          "tilted",
+          "settled under",
+          "slid toward the slot"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Firm",
+          "moves": [
+            "the-long-lid-carried-half-settle",
+            "the-long-lid-length-ripple"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Lies still across the Great Slot and carries the first half of the party out on the crust while the rank behind is still on the ice, settling under the boots of the carried half and rippling its length when they are well out."
+        },
+        {
+          "below": 450,
+          "pattern": "Tilting",
+          "moves": [
+            "the-long-lid-edge-lift",
+            "the-long-lid-rank-slide"
+          ],
+          "adds": {
+            "monster": "lip-caller",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Lifts one edge of itself and slides the rank on that edge toward the slot, then carries the whole rank down the tilt, while two Lip Callers answer from the mouth of the slot below the lifted edge."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Solid Crossing",
+        "moves": [
+          "the-long-lid-middle-fold"
+        ]
+      },
+      "reward": "long-lid-sheet-cloak",
+      "recommended_party": 8,
+      "recommended_level": 63
+    },
+    {
+      "card": "boss",
+      "id": "the-standing-ice",
+      "title": "The Standing Ice",
+      "floor": 54,
+      "room": "court-of-towers",
+      "creature": {
+        "id": "the-standing-ice",
+        "name": "The Standing Ice",
+        "plural": "Standing Ices",
+        "floor": 54,
+        "zones": [
+          "court-of-towers"
+        ],
+        "level": 63,
+        "role": "field-boss",
+        "body": "statue",
+        "bulk": 12000,
+        "attributes": {
+          "might": 20,
+          "agility": 5,
+          "endurance": 20,
+          "perception": 12,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-standing-ice-slab",
+            "name": "slab",
+            "type": "wall-slab",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 7,
+          "pierce": 7,
+          "blunt": 5,
+          "fire": 0
+        },
+        "moves": [
+          "the-standing-ice-mist-pour",
+          "the-standing-ice-cold-knock",
+          "the-standing-ice-tower-shed",
+          "the-standing-ice-lean-brace",
+          "the-standing-ice-row-sweep",
+          "the-standing-ice-court-fall",
+          "the-standing-ice-side-roll",
+          "the-standing-ice-shard-scatter",
+          "the-standing-ice-lean-side-fall"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Stands alone at the head of the Blue Stair in the Court of Towers, a pillar of something that has taken the shape and the cold of ice and keeps both; it pours cold off itself while it stands, leans and sheds a tower of its own ice across a row of the court, and comes down the court on its side when it falls."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-leg",
+            "drop": "the-standing-ice-s-dark-foot",
+            "disables": []
+          },
+          {
+            "part": "right-leg",
+            "drop": null,
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 27800,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A blue pillar of the fall thirty paces high, standing alone in the Court of Towers, that is not ice but something that has taken the shape and the cold of ice and keeps both. It is the tower with no glint in it.",
+        "tell": "The foot is the one dark part of the pillar. In Standing the cold pours off it and chills whoever is in the mist, in Leaning it sheds a tower of its own ice across a row of the court, and in Fallen it comes down the court on its side; the story that it falls the way it leans has been wrong for every party that came back.",
+        "verbs": [
+          "shed a tower on",
+          "chilled",
+          "came down on"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Standing",
+          "moves": [
+            "the-standing-ice-mist-pour",
+            "the-standing-ice-cold-knock"
+          ],
+          "adds": {
+            "monster": "rime-moth",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Stands blue and still at the far end of the court and pours its cold into a mist that lies along the floor, knocking with a shoulder at whoever comes to its foot while two Rime Moths come down the shaft to the raid's lamps."
+        },
+        {
+          "below": 650,
+          "pattern": "Leaning",
+          "moves": [
+            "the-standing-ice-tower-shed",
+            "the-standing-ice-lean-brace",
+            "the-standing-ice-row-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Leans over a row of the court and lets a tower of its own ice go across it, pressing down on whoever is nearest on the lean and sweeping the shed ice along the floor after the tower."
+        },
+        {
+          "below": 300,
+          "pattern": "Fallen",
+          "moves": [
+            "the-standing-ice-court-fall",
+            "the-standing-ice-side-roll",
+            "the-standing-ice-shard-scatter"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Comes down the court on its side, the whole thirty paces of it, then turns over on the floor to bring its other flank down, breaking off shards along the way."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Leaning Tower",
+        "moves": [
+          "the-standing-ice-lean-side-fall"
+        ]
+      },
+      "reward": "towerfall-ice-axe",
+      "recommended_party": 20,
+      "recommended_level": 63
+    },
+    {
+      "card": "armor",
+      "id": "long-lid-sheet-cloak",
+      "name": "Long Lid Sheet-Cloak",
+      "floor": 54,
+      "rarity": "rare",
+      "slot": "cloak",
+      "class": "scale",
+      "protection": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 9,
+        "fire": 0
+      },
+      "coverage": 820,
+      "encumbrance": 6,
+      "durability": 420,
+      "buy_price": null,
+      "sell_price": 118200,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-long-lid"
+        }
+      ],
+      "flavor": "A cloak of ibex hide dressed in wool-fat with the thin blue sheet of the Long Lid's back cut into overlapping scales and sewn on, which does not melt in a hand or a lamp and turns a blade and a falling stone alike; the scales ring against each other like ice on a stair when the wearer walks."
+    },
+    {
+      "card": "move",
+      "id": "pebble-drove-slope-roll",
+      "name": "slope roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pebble-drove-cobbles-drawn-into-a-heap",
+          "looks_like": "the cobbles drawn into one tight heap",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "pebble-drove-heap-grinding-on-the-scree",
+          "looks_like": "the heap grinding on the scree",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rolled over",
+        "ran down",
+        "drove the heap into"
+      ],
+      "description": "The heap lets go of the slope and comes down it with its weight behind, the whole rank in its way struck at the ankle and taken off its feet."
+    },
+    {
+      "card": "move",
+      "id": "pebble-drove-rear-tumble",
+      "name": "rear tumble",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pebble-drove-cobbles-drawn-into-a-heap",
+          "looks_like": "the cobbles drawn into one tight heap",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "pebble-drove-rear-cobbles-rocking",
+          "looks_like": "the rear cobbles rocking after the rest",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tumbled onto",
+        "bowled over",
+        "ground down"
+      ],
+      "description": "The cobbles at the back of the drove, which did not go with the first roll, come after it a breath late and fall on whoever picked himself up."
+    },
+    {
+      "card": "move",
+      "id": "grit-worm-narrow-swell",
+      "name": "narrow swell",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grit-worm-rasp-gone-quiet",
+          "looks_like": "the grinding rasp gone quiet in the bore",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "grit-worm-bulk-swelling-in-the-narrow",
+          "looks_like": "the pale bulk swelling to fill the narrow",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swelled against",
+        "pressed to the wall",
+        "filled the narrow round"
+      ],
+      "description": "The worm swells to fill the bore, and every fighter in the narrow with it is pressed against the wall by the whole length of its body."
+    },
+    {
+      "card": "move",
+      "id": "grit-worm-wall-press",
+      "name": "wall press",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grit-worm-rasp-gone-quiet",
+          "looks_like": "the grinding rasp gone quiet in the bore",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "leaned on",
+        "pressed",
+        "shouldered"
+      ],
+      "description": "The soft side of the worm is leaned into the fighter nearest the wall, a slow weight that the wall will not let him step out of."
+    },
+    {
+      "card": "move",
+      "id": "dirt-cone-wet-grit-mouthful",
+      "name": "wet grit mouthful",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dirt-cone-gravel-quivering-once",
+          "looks_like": "the heap of gravel quivering once",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "dirt-cone-pit-water-lifting",
+          "looks_like": "the water in the pit lifting at the foot of the heap",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "spat grit at",
+        "blinded",
+        "pelted with wet grit"
+      ],
+      "description": "A mouthful of wet grit thrown across the band into the face of whoever stands in the open, hard enough to hurt and fine enough to blind."
+    },
+    {
+      "card": "move",
+      "id": "dirt-cone-second-spit",
+      "name": "second spit",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1350,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dirt-cone-gravel-quivering-once",
+          "looks_like": "the heap of gravel quivering once",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flicked grit at",
+        "spattered",
+        "stung"
+      ],
+      "description": "A smaller spit after the first, the grit that is left in the mouth thrown at the fighter who is still wiping his eyes."
+    },
+    {
+      "card": "move",
+      "id": "camp-jay-lamp-snatch",
+      "name": "lamp snatch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 4,
+      "startup": 20,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "camp-jay-eye-on-the-lamp",
+          "looks_like": "the head turned to the lamp",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "camp-jay-feet-open-over-the-flame",
+          "looks_like": "the feet opening over the flame",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snatched at",
+        "knocked over",
+        "stooped on"
+      ],
+      "description": "The jay drops on the lamp with its feet open, takes the pan or knocks the lantern from its hook, and the light goes out of the fight with a tallow smell."
+    },
+    {
+      "card": "move",
+      "id": "camp-jay-tallow-peck",
+      "name": "tallow peck",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 7,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "camp-jay-eye-on-the-lamp",
+          "looks_like": "the head turned to the lamp",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pecked at",
+        "jabbed",
+        "tore at"
+      ],
+      "description": "A hard peck at the tallow-stained hand that holds the lamp, put in where the grease is."
+    },
+    {
+      "card": "move",
+      "id": "helm-dropper-bone-drop",
+      "name": "bone drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": -2,
+      "startup": 34,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 220,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "helm-dropper-bone-knocking-in-the-talons",
+          "looks_like": "a bone knocking against the talons as the bird climbs",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "helm-dropper-shadow-over-the-helm",
+          "looks_like": "a shadow lying over the helm",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped a bone on",
+        "rang the helm of",
+        "struck the head of"
+      ],
+      "description": "The bird lets the bone go from sixty paces up, knuckle end first, onto the head of whoever wears the most iron, and the helm rings and the plate behind it cracks."
+    },
+    {
+      "card": "move",
+      "id": "helm-dropper-stone-pass",
+      "name": "stone pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "helm-dropper-bone-knocking-in-the-talons",
+          "looks_like": "a bone knocking against the talons as the bird climbs",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "let a stone fall on",
+        "struck",
+        "clipped"
+      ],
+      "description": "A stone let go on a low pass over the file, smaller than the bone and thrown at the fighter who stands out."
+    },
+    {
+      "card": "move",
+      "id": "rime-moth-chill-flutter",
+      "name": "chill flutter",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "chilled",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rime-moth-wings-lifting-round-the-lamp",
+          "looks_like": "the wings lifting round the lamp",
+          "specificity": 1
+        },
+        {
+          "at": 5,
+          "cue": "rime-moth-pale-dust-shaken-loose",
+          "looks_like": "pale dust shaken from the wings",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "fluttered at",
+        "dusted",
+        "brushed the hand of"
+      ],
+      "description": "The wings beat once over the hand that holds the weapon and shake loose their dust, and a cold goes into the skin."
+    },
+    {
+      "card": "move",
+      "id": "rime-moth-lamp-circle",
+      "name": "lamp circle",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 7,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "chilled",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rime-moth-wings-lifting-round-the-lamp",
+          "looks_like": "the wings lifting round the lamp",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "circled",
+        "struck at",
+        "buffeted"
+      ],
+      "description": "The moth goes round the lamp and strikes the bearer's wrist in passing, and what it leaves is cold."
+    },
+    {
+      "card": "move",
+      "id": "blue-bat-warm-throat-dive",
+      "name": "warm-throat dive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 4,
+      "startup": 22,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "chilled",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "blue-bat-lump-unfolding-in-the-roof",
+          "looks_like": "a lump of the ice in the roof unfolding its wings",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "blue-bat-wings-closed-in-the-dive",
+          "looks_like": "the wings closed in a dive",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dived at",
+        "bit the throat of",
+        "drew heat from"
+      ],
+      "description": "The bat comes off the roof with its wings closed and takes the throat of the warmest body in reach, and the bite is cold."
+    },
+    {
+      "card": "move",
+      "id": "blue-bat-ear-shriek",
+      "name": "ear shriek",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 6,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "blue-bat-lump-unfolding-in-the-roof",
+          "looks_like": "a lump of the ice in the roof unfolding its wings",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shrieked at",
+        "startled",
+        "rattled"
+      ],
+      "description": "A shriek in the ear of the fighter nearest the roof, thin enough to be missed and loud enough to wake the bats that are still asleep."
+    },
+    {
+      "card": "move",
+      "id": "fixed-rope-draw-to-the-lip",
+      "name": "draw to the lip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 15,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fixed-rope-slack-between-the-stakes",
+          "looks_like": "the rope hanging slack between the stakes",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "fixed-rope-loop-taking-up",
+          "looks_like": "the hitched loop taking up",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tightened round",
+        "hauled",
+        "drew to the lip"
+      ],
+      "description": "The loop that was hitched takes up round the one who hitched it and draws him toward the lip of the slot."
+    },
+    {
+      "card": "move",
+      "id": "fixed-rope-third-strand",
+      "name": "third strand",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fixed-rope-slack-between-the-stakes",
+          "looks_like": "the rope hanging slack between the stakes",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "wound round",
+        "bound",
+        "caught"
+      ],
+      "description": "The third strand of the braid comes off the rope and winds round a limb of the fighter nearest the stake."
+    },
+    {
+      "card": "move",
+      "id": "snow-lid-fold-under-the-first-foot",
+      "name": "fold under the first foot",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "snow-lid-crust-flat-to-its-edge",
+          "looks_like": "a crust flat to its edge",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "snow-lid-edge-lifting-under-the-boot",
+          "looks_like": "the sharp edge lifting under the boot",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "folded under",
+        "dropped",
+        "let down"
+      ],
+      "description": "The lid folds under the first heavy foot and the front rank goes down a level with it, struck by its edge as it drops."
+    },
+    {
+      "card": "move",
+      "id": "snow-lid-close-on-the-fallen",
+      "name": "close on the fallen",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 15,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 150,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "snow-lid-crust-flat-to-its-edge",
+          "looks_like": "a crust flat to its edge",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "snow-lid-crust-closing-over-the-gap",
+          "looks_like": "the crust closing over the gap",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "closed on",
+        "pressed down on",
+        "ate"
+      ],
+      "description": "The crust closes over the gap it has opened, on whoever landed in it."
+    },
+    {
+      "card": "move",
+      "id": "lip-caller-taken-at-the-lip",
+      "name": "taken at the lip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 2,
+      "startup": 28,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 15,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lip-caller-voice-from-the-slot",
+          "looks_like": "a voice calling up out of the slot",
+          "specificity": 1
+        },
+        {
+          "at": 13,
+          "cue": "lip-caller-mouth-rising-to-the-lip",
+          "looks_like": "a wide mouth rising to the lip of the slot",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "took",
+        "seized",
+        "dragged down"
+      ],
+      "description": "The mouth comes up to the lip behind the voice and takes the one who leaned over it."
+    },
+    {
+      "card": "move",
+      "id": "lip-caller-last-words",
+      "name": "last words",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 6,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lip-caller-voice-from-the-slot",
+          "looks_like": "a voice calling up out of the slot",
+          "specificity": 1
+        },
+        {
+          "at": 5,
+          "cue": "lip-caller-same-words-again",
+          "looks_like": "the same words again",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "called to",
+        "cried up at",
+        "begged"
+      ],
+      "description": "The words of someone who fell, called up out of the slot in a voice that is a person's and is not, and a fighter who hears it shakes."
+    },
+    {
+      "card": "move",
+      "id": "rest-stone-throw-the-sitter",
+      "name": "throw the sitter",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2900,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rest-stone-grey-boulder-by-the-path",
+          "looks_like": "a grey boulder by the side of the path",
+          "specificity": 1
+        },
+        {
+          "at": 13,
+          "cue": "rest-stone-boulder-standing-up",
+          "looks_like": "the boulder standing up",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "threw",
+        "stood up under",
+        "hurled aside"
+      ],
+      "description": "The boulder stands up under the one who sat on it and throws him two paces from the path."
+    },
+    {
+      "card": "move",
+      "id": "rest-stone-shell-shove",
+      "name": "shell shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rest-stone-boulder-standing-up",
+          "looks_like": "the boulder standing up",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shoved",
+        "leaned on",
+        "followed"
+      ],
+      "description": "The shell shouldered into the fighter it has thrown, slow, and followed with its whole weight."
+    },
+    {
+      "card": "move",
+      "id": "the-long-lid-carried-half-settle",
+      "name": "carried half settle",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-long-lid-crust-lying-still-underfoot",
+          "looks_like": "the crust lying still under the carried half",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "the-long-lid-crust-sagging-under-the-boots",
+          "looks_like": "the crust sagging a hand under the boots",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "settled under",
+        "sank beneath",
+        "let down"
+      ],
+      "description": "The lid settles a hand under the half of the party that it carries, and the boots of that half lose their footing on the sagging crust."
+    },
+    {
+      "card": "move",
+      "id": "the-long-lid-length-ripple",
+      "name": "length ripple",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-long-lid-crust-lying-still-underfoot",
+          "looks_like": "the crust lying still under the carried half",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "the-long-lid-ripple-running-down-the-bridge",
+          "looks_like": "a ripple running the length of the bridge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rippled under",
+        "threw along its length",
+        "shrugged"
+      ],
+      "description": "A ripple runs the forty paces of the bridge from the near end to the far, and everyone on the crust is lifted and set down a pace from where he stood."
+    },
+    {
+      "card": "move",
+      "id": "the-long-lid-edge-lift",
+      "name": "edge lift",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-long-lid-one-edge-gone-dark",
+          "looks_like": "one edge of the lid gone dark against the sky",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "the-long-lid-edge-coming-up",
+          "looks_like": "the edge coming up off the slot",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lifted under",
+        "slid toward the slot",
+        "tilted"
+      ],
+      "description": "The lid lifts one edge and the rank standing on it slides toward the slot, with the weight of the whole bridge coming over after."
+    },
+    {
+      "card": "move",
+      "id": "the-long-lid-rank-slide",
+      "name": "rank slide",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-long-lid-one-edge-gone-dark",
+          "looks_like": "one edge of the lid gone dark against the sky",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slid",
+        "swept along the crust",
+        "drove toward the slot"
+      ],
+      "description": "The tilted lid carries the whole rank on the high edge down its slope, one pace and then another, toward the mouth of the slot."
+    },
+    {
+      "card": "move",
+      "id": "the-long-lid-middle-fold",
+      "name": "middle fold",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-long-lid-one-edge-gone-dark",
+          "looks_like": "one edge of the lid gone dark against the sky",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "the-long-lid-middle-sagging",
+          "looks_like": "the middle of the lid sagging",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-long-lid-edge-lift",
+      "verbs": [
+        "folded under",
+        "sagged beneath",
+        "dropped"
+      ],
+      "description": "The lid sags in the middle only, as a real snow bridge does under a weight, and lets the middle of the party down; no party that came back has seen it do this."
+    },
+    {
+      "card": "move",
+      "id": "the-standing-ice-mist-pour",
+      "name": "mist pour",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 900,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "chilled",
+          "ticks": 220,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-standing-ice-pillar-standing-blue-and-still",
+          "looks_like": "the pillar standing blue and still",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "the-standing-ice-mist-rolling-off-the-pillar",
+          "looks_like": "a mist rolling off the foot of the pillar",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "poured cold over",
+        "chilled",
+        "wrapped in mist"
+      ],
+      "description": "The cold pours off the pillar in a mist that lies along the floor of the court, and whoever is standing in it is chilled through."
+    },
+    {
+      "card": "move",
+      "id": "the-standing-ice-cold-knock",
+      "name": "cold knock",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1800,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "chilled",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-standing-ice-pillar-standing-blue-and-still",
+          "looks_like": "the pillar standing blue and still",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "knocked",
+        "struck with a shoulder of ice",
+        "rapped"
+      ],
+      "description": "A shoulder of the pillar swung at the fighter nearest its foot, hard as the ice it is shaped like, and so cold that it stays in the bone."
+    },
+    {
+      "card": "move",
+      "id": "the-standing-ice-tower-shed",
+      "name": "tower shed",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-standing-ice-pillar-leaning-over-the-court",
+          "looks_like": "the pillar leaning over a row of the court",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "the-standing-ice-tower-parting-from-the-lean",
+          "looks_like": "a tower of ice parting from the leaning side",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shed a tower on",
+        "brought down",
+        "buried"
+      ],
+      "description": "The pillar leans and lets a tower of its own ice go across a row of the court, which comes down in blue pieces on whoever stands in the row."
+    },
+    {
+      "card": "move",
+      "id": "the-standing-ice-lean-brace",
+      "name": "lean brace",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-standing-ice-pillar-leaning-over-the-court",
+          "looks_like": "the pillar leaning over a row of the court",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pressed down on",
+        "leaned on",
+        "bore down on"
+      ],
+      "description": "The pillar sets its weight on the lean and presses down on the fighter nearest, a slow shove that the ice floor does not hold against."
+    },
+    {
+      "card": "move",
+      "id": "the-standing-ice-row-sweep",
+      "name": "row sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-standing-ice-pillar-leaning-over-the-court",
+          "looks_like": "the pillar leaning over a row of the court",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "drove along the floor",
+        "scoured"
+      ],
+      "description": "Shed ice slides the length of the row after the tower and sweeps the rank along the floor of the court."
+    },
+    {
+      "card": "move",
+      "id": "the-standing-ice-court-fall",
+      "name": "court fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3600,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 380,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-standing-ice-pillar-tipping-past-the-lean",
+          "looks_like": "the pillar tipping past its lean",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "the-standing-ice-pillar-coming-down-the-court",
+          "looks_like": "the whole length of the pillar coming down the court",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "came down on",
+        "fell the length of the court over",
+        "rolled over"
+      ],
+      "description": "The pillar tips past its lean and comes down the court on its side, the whole thirty paces of it, and what is in the way is driven before it."
+    },
+    {
+      "card": "move",
+      "id": "the-standing-ice-side-roll",
+      "name": "side roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 320,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-standing-ice-pillar-tipping-past-the-lean",
+          "looks_like": "the pillar tipping past its lean",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rolled over",
+        "ground along the floor",
+        "crushed"
+      ],
+      "description": "Fallen, the pillar turns on its side to bring its other flank to the floor, and the court is cleared of whoever stood at that edge."
+    },
+    {
+      "card": "move",
+      "id": "the-standing-ice-shard-scatter",
+      "name": "shard scatter",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-standing-ice-pillar-tipping-past-the-lean",
+          "looks_like": "the pillar tipping past its lean",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "scattered shards over",
+        "cut",
+        "slivered"
+      ],
+      "description": "Pieces break from the fallen side and fly along the floor, thin and sharp as the glass of the shed towers."
+    },
+    {
+      "card": "move",
+      "id": "the-standing-ice-lean-side-fall",
+      "name": "lean-side fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-standing-ice-pillar-leaning-over-the-court",
+          "looks_like": "the pillar leaning over a row of the court",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "the-standing-ice-pillar-falling-with-its-lean",
+          "looks_like": "the pillar falling the way it leans",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-standing-ice-tower-shed",
+      "verbs": [
+        "fell with its lean on",
+        "came down the way it leaned on",
+        "dropped on"
+      ],
+      "description": "The pillar comes down the way that it leans, which is what the story says it does, and no raid that came back has seen it do so."
+    }
+  ]
+}

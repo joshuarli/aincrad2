@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Grave Keener. One of the hired women who sat at the burials of the owners and keened for pay, still sitting, hooded, at a grave on the hills. A cry on a still night starts her, and the keening goes round the hills from one keener to the next until it fails.
+
+world {
+    monster "Grave Keener" {
+        level 20
+        col-min 26900
+        col-max 28000
+        drop "Mourning Hood" chance=600 quantity=1
+        drop "Keening Comb" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "grave-keener-hood-tipping-back"
+    cue "grave-keener-long-breath-drawn"
+    cue "grave-keener-nails-rising-from-the-lap"
+
+    // She tips back her hood and lets out the keen of a woman hired to mourn, which goes through the wood from hill to hill; every fighter in hearing of it feels the nerve go out of him, and the keener herself goes wild on her own noise.
+    ability "grave-keener-wail" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=6 channel="blunt" {
+            on-hit {
+                effect "apply-status" "shaken" ticks=136
+                effect "drain" gauge="morale" amount=140
+            }
+        }
+        effect "apply-status" "berserk" ticks=140 who="actor"
+        telegraph at=0 cue="grave-keener-hood-tipping-back" specificity=1
+        telegraph at=12 cue="grave-keener-long-breath-drawn" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // Between wails she rakes with the nails of both hands at anyone who has come close enough to hush her.
+    ability "grave-keener-grave-rake" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=40
+            }
+        }
+        telegraph at=0 cue="grave-keener-nails-rising-from-the-lap" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "grave-keener-hands" slot="jaws" natural=#true {
+        weapon family="dead-clutch" power=2 channel="pierce" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "grave-keener-wail"
+        grants "grave-keener-grave-rake"
+    }
+
+    equipment "grave-keener-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // She is the weakest thing on the hills and the one to break first: a fighter with pitch in his ears is deaf to the wail, which halves it, but then he cannot hear the wolves that arrive in silence.
+    species "grave-keener" body="skeletal-humanoid" doctrine="lurk" bulk=650 tags="humanoid skeletal-humanoid fodder" mirrors-monster="Grave Keener" {
+        attribute "might" 6
+        attribute "agility" 9
+        attribute "endurance" 8
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 17
+        gauges "blood" "stamina" "shock" "poise"
+        natural "grave-keener-hands"
+        natural "grave-keener-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "grave-keener-hood-tipping-back" "the hood tipping back from an open mouth"
+    term "cue" "grave-keener-long-breath-drawn" "a long breath drawn in under the hood"
+    term "cue" "grave-keener-nails-rising-from-the-lap" "nails rising from a hooded lap"
+    term "ability" "grave-keener-wail" "wail"
+    term "ability" "grave-keener-grave-rake" "grave rake"
+    term "equipment" "grave-keener-hands" "nails"
+    term "species" "grave-keener" "grave keener" plural="grave keeners"
+}

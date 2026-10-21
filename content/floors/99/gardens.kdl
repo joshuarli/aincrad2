@@ -1,0 +1,85 @@
+pack "world"
+
+plot "The Mew Loft Troughs" {
+    location "The Mew Loft"
+    rent 8
+    area 3
+    soil "stony"
+}
+
+item "Roof Stonecrop Seedlings" {
+    rarity "common"
+    kind "seed"
+    buy-price 500
+    sell-price 125
+}
+
+item "Silt Mustard Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 350
+    sell-price 87
+}
+
+item "Roof Stonecrop" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 650
+    sell-price 162
+}
+
+ingredient "Roof Stonecrop" {
+    group "greens"
+    from how="garden"
+}
+
+item "Lead Spurge" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+ingredient "Lead Spurge" {
+    from how="garden"
+    raw-risk "poisoning"
+}
+
+item "Silt Mustard" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 450
+    sell-price 112
+}
+
+ingredient "Silt Mustard" {
+    group "greens"
+    from how="garden"
+}
+
+crop "Roof Stonecrop" {
+    seed "Roof Stonecrop Seedlings"
+    days 45
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=600
+    hardy #true
+    thirst 1
+    blight 3
+    stray "Lead Spurge" chance=200
+}
+
+crop "Silt Mustard" {
+    seed "Silt Mustard Seed"
+    days 35
+    yield 4
+    season "spring" yield=1000
+    season "summer" yield=900
+    season "autumn" yield=1000
+    season "winter" yield=700
+    hardy #true
+    thirst 2
+    blight 3
+}

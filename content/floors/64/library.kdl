@@ -1,0 +1,175 @@
+pack "world"
+
+item "Limewood by Stint" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 67083
+    sell-price 16770
+}
+book "Limewood by Stint" {
+    craft "carpentry"
+    teaches "shape-lime-haft"
+    teaches "make-limewood-lopping-pole"
+    teaches "make-yew-self-bow"
+    teaches "make-lime-pole-table"
+    teaches "make-hedge-line-rod"
+    min-proficiency 0
+    from how="shop" id="lodge-general"
+    price 67083
+}
+
+item "Billhook and Mallet" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 95802
+    sell-price 23950
+}
+book "Billhook and Mallet" {
+    craft "smithing"
+    teaches "fit-hedge-fittings"
+    teaches "make-boxwood-pruning-knife"
+    teaches "make-box-haft-billhook"
+    teaches "make-pipe-menders-mallet"
+    teaches "make-box-faggot-lamp"
+    min-proficiency 0
+    from how="shop" id="lodge-general"
+    price 95802
+}
+
+item "Bast and Brocade" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 67083
+    sell-price 16770
+}
+book "Bast and Brocade" {
+    craft "tailoring"
+    teaches "make-quilted-garden-coat"
+    teaches "make-limed-hare-skin-hood"
+    teaches "make-bast-stuffed-sleeves"
+    teaches "make-brocade-faced-cap"
+    min-proficiency 0
+    from how="shop" id="lodge-general"
+    price 67083
+}
+
+item "The Seed Loft Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 57408
+    sell-price 14352
+}
+book "The Seed Loft Board" {
+    craft "cooking"
+    teaches "hare-with-quince"
+    teaches "pheasant-with-hyssop"
+    teaches "gudgeon-and-bullhead-fry"
+    teaches "tench-and-rudd-pot"
+    teaches "trout-in-box-ash"
+    teaches "carp-stewed-in-sorrel"
+    teaches "crayfish-boil"
+    teaches "pear-must"
+    teaches "the-walks-table"
+    min-proficiency 0
+    from how="shop" id="lodge-general"
+    price 57408
+}
+
+item "Hip and Hyssop" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 67083
+    sell-price 16770
+}
+book "Hip and Hyssop" {
+    craft "mixing"
+    teaches "avenue-lime-tea"
+    teaches "perry"
+    teaches "make-throat-stone-salve"
+    min-proficiency 0
+    from how="shop" id="lodge-general"
+    price 67083
+}
+
+item "Rill, Mirror and Cascade" {
+    rarity "common"
+    kind "book"
+    buy-price 38395
+    sell-price 9598
+}
+book "Rill, Mirror and Cascade" {
+    fact "The Parterre Rills are in Knot-Gardener's Parterre and begin a fresh day with ninety catches."
+    fact "Rill gudgeon shoal over the gravel, rill bullhead lie under the kerbs, and rill crayfish is taken only by an angler who knows the water."
+    fact "The Blind Head takes web moth bait in a fog between hours 0 and 5."
+    fact "The Mirror is in Head Court and begins a fresh day with seventy catches."
+    fact "Mirror rudd rise to the duckweed, mirror tench lie in the reed beds, and mirror carp is taken only by an angler who knows the water."
+    fact "The Old Mirror takes duckweed cake bait under a clear sky between hours 18 and 20."
+    fact "The Cascade is in The Statuary and begins a fresh day with one hundred and ten catches."
+    fact "Cascade trout hold in the pools below the lips, and cascade chub is taken only by an angler who knows the water."
+    fact "Neither The Old Mirror nor The Blind Head can be held on any rod but the Red-Line Rod."
+    fact "Terrace hare lies out on The Great Avenue all year, and wilderness pheasant keeps to the rides of the same ground in autumn and winter."
+    min-proficiency 0
+    from how="shop" id="lodge-general"
+    price 38395
+}
+
+item "Cane and Heartwood" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Cane and Heartwood" {
+    craft "carpentry"
+    teaches "make-briar-cane-loop-pole"
+    teaches "make-heartwood-lopping-pole"
+    teaches "make-plaited-gate-screen"
+    teaches "make-red-line-rod"
+    min-proficiency 760
+    from how="chest" id="the-valve-hall-nailed-key-box"
+    copies 2
+}
+
+item "Train and Stem" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Train and Stem" {
+    craft "tailoring"
+    teaches "make-eyed-train-mantle"
+    teaches "make-ivy-stem-gaiters"
+    min-proficiency 760
+    from how="chest" id="the-statuary-month-walk-cache"
+    copies 1
+}
+
+item "The Manifold Cocks" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Manifold Cocks" {
+    craft "smithing"
+    teaches "make-gnomon-thrust-rod"
+    teaches "make-shearmans-hook-billhook"
+    teaches "make-urn-head-basin"
+    min-proficiency 760
+    from how="quest" id="filings-for-the-jets"
+}
+
+item "The Peacock's Stump" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Peacock's Stump" {
+    craft "carpentry"
+    teaches "make-stump-heart-yew-bow"
+    min-proficiency 890
+    from how="find" id="Roof Garden"
+    copies 1
+}

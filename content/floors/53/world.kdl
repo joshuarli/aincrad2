@@ -1,0 +1,200 @@
+pack "world"
+
+// Imported from content cards.
+
+// The high flats above Iceharvest where the hinds have dunged in the same few places since before there was a town, each midden a heap as broad as a table and knee-high on the cropped sod, with wind beech grown flat in the lee of every rise. In the cold mornings the herds' breath streams off the ground in a white plume that shows the heaps from far off, and the rakes of the cakers' pairs lean against the heaps they work.
+location "The Middens" {
+    kind "field"
+    safe #false
+    level-min 61
+    level-max 62
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Middens"
+}
+
+// The flats below the First Ridge, gravel and flour laid down by the streams of the ice, grey and hard as brick in the cold and a paste to the ankle in the warm months, with the long curved ridges of loose cobble standing across them and the shallow clear lakes between. The light is flat and pale, and a rise and a hollow look alike until a foot finds the difference.
+location "The Flour Flats" {
+    kind "field"
+    safe #false
+    level-min 61
+    level-max 62
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Flour Flats"
+}
+
+// The gravel fan below the snout lake where the outflow braids into a dozen shallow channels over washed sand, crossed by the summer road, with four men of flat stones standing along the path at the edge of one another's sight, three upright and the fourth down in its own heap. The water is milky and cold to the knee, and past the last stone man the path goes into it.
+location "The Outflow Fan" {
+    kind "field"
+    safe #false
+    level-min 61
+    level-max 62
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Outflow Fan"
+}
+
+// The top of the outermost ridge, a hundred paces of loose grey cobble that ring in the frost, with Crest Lake still and milky behind it and the rim grass sloping a hundred paces to the lip in front, past which there is only cloud. At the north end a shallow channel crosses the grass and goes over the lip as one white rope, and the sun comes in low across the cloud to gild the grass before it clears the ridge.
+location "The Moraine Crest" {
+    kind "field"
+    safe #false
+    level-min 61
+    level-max 62
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Moraine Crest"
+}
+
+// The old sledge way that climbs the long moraine on the north side of the glacier to the door of the Ice Store, half a morning up the shore from Tong Landing, with a cairn of flat stones and a midden beech pole set at every turn to hold the line in snow. The highest cairn of the moraine stands at the head of the ramp above the door, and nobody uses the ramp while a cat lies on it.
+location "Store Ramp" {
+    kind "field"
+    safe #false
+    level-min 61
+    level-max 62
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Store Ramp"
+}
+
+// The round hall at the top of the Ice Store, a floor of beaten stone ringed by the arches of the galleries, with the capstan standing in the middle where the hoist rope turned and the traces of a sledge team lying across the floor in a ring. The stair up begins on the far side of the hall.
+location "Team Court" {
+    kind "boss"
+    safe #false
+    level-min 62
+    level-max 62
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-53-route-0" {
+    from "Iceharvest"
+    to "The Middens"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-53-route-1" {
+    from "The Flour Flats"
+    to "The Middens"
+    minutes 55
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-53-route-2" {
+    from "The Flour Flats"
+    to "The Outflow Fan"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-53-route-3" {
+    from "The Flour Flats"
+    to "The Moraine Crest"
+    minutes 70
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-53-route-4" {
+    from "Iceharvest"
+    to "The Outflow Fan"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-53-route-5" {
+    from "The Outflow Fan"
+    to "Tong Landing"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-53-route-6" {
+    from "Store Ramp"
+    to "Tong Landing"
+    minutes 120
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-53-labyrinth-door" {
+    from "Ice Pits"
+    to "Store Ramp"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Middens" {
+    group "Beech Deer" count=2 weight=17
+    group "Beech Deer" count=3 weight=11
+    group "Beech Deer" count=4 weight=5
+    group "Velvet Stag" count=1 weight=20
+    group "Gravel Fox" count=1 weight=16
+    group "Gravel Fox" count=2 weight=8
+    group "Carcass Hawk" count=1 weight=13
+    group "Carcass Hawk" count=2 weight=6
+}
+
+encounter-table "The Flour Flats" {
+    group "Silt Slug" count=1 weight=15
+    group "Silt Slug" count=2 weight=10
+    group "Silt Slug" count=3 weight=5
+    group "Moraine Urchin" count=1 weight=16
+    group "Moraine Urchin" count=2 weight=8
+    group "Harness Hound" count=3 weight=20
+    group "Harness Hound" count=4 weight=10
+    group "Gravel Fox" count=1 weight=10
+    group "Gravel Fox" count=2 weight=5
+}
+
+encounter-table "The Outflow Fan" {
+    group "Cobble Mussel" count=1 weight=17
+    group "Cobble Mussel" count=2 weight=11
+    group "Cobble Mussel" count=3 weight=5
+    group "Lake Harrier" count=1 weight=17
+    group "Lake Harrier" count=2 weight=11
+    group "Lake Harrier" count=3 weight=5
+    group "Silt Slug" count=1 weight=10
+    group "Silt Slug" count=2 weight=5
+    group "Carcass Hawk" count=1 weight=10
+    group "Carcass Hawk" count=2 weight=5
+}
+
+encounter-table "The Moraine Crest" {
+    group "Moraine Urchin" count=1 weight=16
+    group "Moraine Urchin" count=2 weight=8
+    group "Beech Deer" count=2 weight=20
+    group "Beech Deer" count=3 weight=10
+    group "Moraine Cat" count=1 weight=15
+    group "Carcass Hawk" count=1 weight=20
+    group "Carcass Hawk" count=2 weight=10
+}
+
+encounter-table "Store Ramp" {
+    group "Moraine Cat" count=1 weight=35
+    group "Cairn Cat" count=1 weight=30
+    group "Gravel Fox" count=1 weight=10
+    group "Gravel Fox" count=2 weight=5
+    group "Harness Hound" count=3 weight=13
+    group "Harness Hound" count=4 weight=6
+}
+

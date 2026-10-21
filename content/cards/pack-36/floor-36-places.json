@@ -1,0 +1,750 @@
+{
+  "part": "floor-36-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "turn-stair",
+      "name": "Turn Stair",
+      "floor": 36,
+      "labyrinth": "turn-stair",
+      "order": 1,
+      "level_min": 41,
+      "level_max": 42,
+      "stair_difficulty": 580,
+      "barred_by": "great-wall-viper",
+      "describe": "A spiral of worn steps wound up inside the drum of the tower, with a leaf tunnel cut at every landing and two ways out of each, one open and one grown shut; the leaf has come through the joints of the stonework and the dim is grey-green, with the drip of the roof falling on the treads.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "thicket-moth",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 35
+        },
+        {
+          "monster": "leaf-roller",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "sheet-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "thicket-coil",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the one with moths at its face, because the keepers cut it every dawn and the sap of a fresh cut draws moths where a stem left alone draws none."
+    },
+    {
+      "card": "level",
+      "id": "curl-rooms",
+      "name": "Curl Rooms",
+      "floor": 36,
+      "labyrinth": "turn-stair",
+      "order": 2,
+      "level_min": 41,
+      "level_max": 42,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "Seven round chambers in the wall of the drum, each with the leaf grown into its doorway and a sheet of silk across it; the rooms are dim and cold, and the rhododendron in the doorways lies flat in some and rolled in others.",
+      "ground": [
+        "wooded",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "shriek-moth",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "path-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "wall-viper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "tunnel-bat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the doorway whose leaves are rolled tight as cigars, since the cold comes from the shaft above it, and the leaves of every other doorway lie flat."
+    },
+    {
+      "card": "level",
+      "id": "well-landings",
+      "name": "Well Landings",
+      "floor": 36,
+      "labyrinth": "turn-stair",
+      "order": 3,
+      "level_min": 41,
+      "level_max": 42,
+      "stair_difficulty": 660,
+      "barred_by": null,
+      "describe": "The upper flights of the tower, each landing pierced by a ring of round stone-curbed holes as wide as cartwheels, with ferns hung on their sides in the wet and white snail shells drifted round their lips; a cold air comes up out of every one of them and sets the threads leaning.",
+      "ground": [
+        "loose-footing",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "landing-snail",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "draught-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 35
+        },
+        {
+          "monster": "thicket-moth",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 15
+        },
+        {
+          "monster": "sunpatch-viper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the flight the slime trails climb, since a snail goes up toward the wet, and the other flights are dry stone."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "tunnels-mouth",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "note": "The arch is a pipe of bare stone with the stream loud on a ledge beside the path, and the shelf at its end stops at the lip with the spray of the fall hanging in the cedars below, so that a fighter driven back along it is driven toward the drop."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "lower-tunnels",
+      "ground": [
+        "narrow",
+        "wooded"
+      ],
+      "note": "The tunnel is two people wide with a wall of leaf on either side and a roof of tied stems, so that a party fights in a file and the one at the head fights alone; the wall is leaf over whatever is behind it, and a step into it is a step off the road."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "sunning-slabs",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "note": "The slab is bare stone, bright and warm under the patch of sun and wet and slick with drip at its edge, with the leaf standing round it like a wall, so that every fighter on the stone is in plain sight of anything lying in the leaf."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "dark-ravines",
+      "ground": [
+        "dark",
+        "wooded"
+      ],
+      "note": "A fighter sees his hand, the next hook and a few strides of floor, and the wall beside him is a mass of leaf that might be a hand's depth or ten paces; what the dark hides is the side of the road, and the side is where people are lost."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "spring-heads",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The clearing is wet moss and fir needles over cold stone, loud with the fall, with the spray on everything; a fighter cannot hear the one beside him and footing is poor at the rim of the basin."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "door-reach",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "note": "The reach is a tunnel one party wide that ends in a stretch of bare rock before the tower door, open to the noon sun, with the leaf wall on one side bulging into the road and every stem on the reach hung with wrens."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 36,
+      "of": [
+        {
+          "creature": "thicket-moth",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "leaf-roller",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "tunnel-bat",
+          "kinds": [
+            "bat"
+          ]
+        },
+        {
+          "creature": "shriek-moth",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "sheet-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "path-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "sunpatch-viper",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "wall-viper",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "heat-viper",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "thicket-coil",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "landing-snail",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "draught-bat",
+          "kinds": [
+            "bat"
+          ]
+        },
+        {
+          "creature": "great-wall-viper",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "iskel-the-tunnel-weaver",
+          "kinds": [
+            "spider"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "cord-and-resin-bandage",
+      "name": "Cord and Resin Bandage",
+      "floor": 36,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A length of bark-cloth cord bound tight above a bite and a pad of moss felt laid on the wound under it, soaked in whitefish oil and warmed fir resin and drawn down to keep the bleeding in the leaf-mould from running. It stops a bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 13495,
+      "sold_by": [
+        "blindpath-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 380,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fish",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 4
+          },
+          {
+            "stock": "hide",
+            "amount": 4
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "cress-and-bilberry-broth",
+      "name": "Cress and Bilberry Broth",
+      "floor": 36,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Head cress simmered with a handful of Clip bilberry in the water of the wells until the pot is green and sour, drunk hot out of a bowl of red wood at the end of a reach. It mends a body slowly after a mauling or a fall, and leaves poison and open cuts to other remedies.",
+      "heals": 2700,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 12878,
+      "sold_by": [
+        "blindpath-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 420,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "warmed-resin-antidote",
+      "name": "Warmed Resin Antidote",
+      "floor": 36,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Fir resin warmed in a spoon over charcoal until it runs, laid warm on the wound of a bite and drawn off with the venom. It draws out poison, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 24509,
+      "sold_by": [
+        "blindpath-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 440,
+        "minutes": 65,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "ravine-leek-tonic",
+      "name": "Ravine Leek Tonic",
+      "floor": 36,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "The bulb of the Ravine Leek grated into cold water from the Plunge Pool with a spoon of dried bilberry and drunk raw. It clears a sick head and sets the feet, and holds for a long walk in the dim.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "dazed",
+      "gives": "braced",
+      "lasts_ticks": 600,
+      "price": 30124,
+      "sold_by": [
+        "blindpath-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 480,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "tunnel-cord-net",
+      "name": "Tunnel Cord Net",
+      "floor": 36,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A net of bark-cloth cord plaited on a frame of fir poles the width of a tunnel and weighted with stones along the foot, which a keeper throws down a reach over a thing that has been blocking it. It wraps the legs of whatever it is thrown on and holds them for a good while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 15062,
+      "sold_by": [
+        "blindpath-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "thicket-black-phial",
+      "name": "Thicket Black Phial",
+      "floor": 36,
+      "rarity": "common",
+      "kind": "venom-phial",
+      "describe": "A phial of horn stoppered with wax and filled with the leaf boiled for days to a black paste, handled in leather, the same that goes to the granaries of Kemble in sealed pots. Smeared on a blade it goes into whatever the blade cuts, and the poison of the thicket is in the wound.",
+      "puts": "poisoned",
+      "lasts_ticks": 450,
+      "price": 16380,
+      "sold_by": [
+        "blindpath-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 420,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "blindpath-hook-sign-room",
+      "name": "Hook-Sign Room",
+      "floor": 36,
+      "zone": "blindpath",
+      "rung": "let-room",
+      "rent_weekly": 43200,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room behind the smith's forge, where every household's sign is struck in the iron and a board by the window shows the signs in a row, with a bench of red wood under it where the finished hooks are laid to be counted before they are collected.",
+      "drawback": "The hooks are struck on the anvil next door from the first light, and a lodger counts every blow."
+    },
+    {
+      "card": "dwelling",
+      "id": "blindpath-well-line-room",
+      "name": "Well-Line Room",
+      "floor": 36,
+      "zone": "blindpath",
+      "rung": "let-room",
+      "rent_weekly": 52800,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A slab room at the foot of the fan with its window cut toward the line of wells, from which the stream is seen going into the gravel at the head and the cleaned water coming up at the foot, and the buckets going up the roof ladders every dry month.",
+      "drawback": "The bucket line begins before dawn on the dry months and each bucket is passed past the window."
+    },
+    {
+      "card": "dwelling",
+      "id": "blindpath-charcoal-room",
+      "name": "Charcoal Room",
+      "floor": 36,
+      "zone": "blindpath",
+      "rung": "let-room",
+      "rent_weekly": 40400,
+      "price": null,
+      "beds": 3,
+      "comfort": 2,
+      "features": [
+        "curing-rack"
+      ],
+      "furnish_slots": 3,
+      "describe": "A narrow room built against the back of the charcoal store, which comes up the stair a sack at a time and is the only fuel the cooks may burn, with poles across the rafters where wet hoods are hung to dry beside the warm slab wall.",
+      "drawback": "The charcoal dust gets into everything in the room and the sacks are heaved in and out at all hours."
+    },
+    {
+      "card": "dwelling",
+      "id": "blindpath-burl-shed-room",
+      "name": "Burl Shed Room",
+      "floor": 36,
+      "zone": "blindpath",
+      "rung": "let-room",
+      "rent_weekly": 61100,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room tacked on the side of the shed where the burls are kept after the billhook takes them from the wall, drying on racks for a season before they go down the stair; the room smells of red wood, and the grain of the new cuts runs along the walls like flame.",
+      "drawback": "The shed is turned out once a month and a lodger is woken by the burls being counted into the sacks."
+    },
+    {
+      "card": "dwelling",
+      "id": "blindpath-cutters-house",
+      "name": "Cutter's House",
+      "floor": 36,
+      "zone": "blindpath",
+      "rung": "lease",
+      "rent_weekly": 311500,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of a keeper who holds three reaches, built of slab with a roof of curled leaf laid in rows, a kitchen on a stone hearth under a slab hood, a cellar cut down to the cold of the wells and a bench along the lee wall where billhooks are whetted at dusk and the stems of the day's cutting are stacked in lengths.",
+      "drawback": "The household cuts at the first grey and comes in by the turn of the air, and the stems are stacked in the yard where every wind brings the smell of the sap."
+    },
+    {
+      "card": "dwelling",
+      "id": "blindpath-hood-house",
+      "name": "Hood House",
+      "floor": 36,
+      "zone": "blindpath",
+      "rung": "lease",
+      "rent_weekly": 340600,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "shopfront",
+        "curing-rack"
+      ],
+      "furnish_slots": 7,
+      "describe": "The waxers' house at the edge of the Scour, with a shopfront on the road where the bark-cloth hoods, coats and wraps that come up from Skyless are waxed against the drip and sold, a rack under the beams where the wax is cured, and a kitchen at the back that burns charcoal like the rest.",
+      "drawback": "The wax is warmed at the front of the house every morning, and the house smells of it to the rafters."
+    },
+    {
+      "card": "dwelling",
+      "id": "afterturn-fall-room",
+      "name": "Fall Room",
+      "floor": 36,
+      "zone": "afterturn",
+      "rung": "let-room",
+      "rent_weekly": 41300,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room in a house at the foot of the fall, framed in fir pole and roofed in fir bark, with the roar in the wall behind the bed and the spray on the window; the lodger sleeps on a leaf-stuffed tick and shouts across the room to the one who shares it.",
+      "drawback": "The damp of the spray comes through the bark roof at the corner above the bed, and the lodger moves the tick a hand along each week to keep ahead of it."
+    },
+    {
+      "card": "dwelling",
+      "id": "afterturn-rail-room",
+      "name": "Plunge Rail Room",
+      "floor": 36,
+      "zone": "afterturn",
+      "rung": "let-room",
+      "rent_weekly": 49100,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room that looks across the clearing to the rail of red wood round the Plunge Pool, where the keepers stand with their cups in the spray, with a window on the basin and the plunge of the fall seen white in the dusk.",
+      "drawback": "The keepers along the rail are loud from dusk to the turn and cannot be heard doing it."
+    },
+    {
+      "card": "dwelling",
+      "id": "afterturn-fir-stint-room",
+      "name": "Fir Stint Room",
+      "floor": 36,
+      "zone": "afterturn",
+      "rung": "let-room",
+      "rent_weekly": 57400,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room beside the yard where the head fir cut under the stint is seasoned, with a bench worn bright by the draw-knife and the clean smell of resin; a stint-mark is burned in the lintel for each tree allowed since the household came.",
+      "drawback": "The stint is counted aloud at the yard each morning, and a lodger who is not a fir-cutter is counted with it."
+    },
+    {
+      "card": "dwelling",
+      "id": "afterturn-door-board-room",
+      "name": "Door Board Room",
+      "floor": 36,
+      "zone": "afterturn",
+      "rung": "let-room",
+      "rent_weekly": 63200,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench",
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "The room at the last house before the Door Reach, with a board on its outer wall whose nails show who is in the tower, and a bench at the window from which the first of the reach can be seen going up into the leaf.",
+      "drawback": "The board is read twice a day, and the lodger is asked to move from the window when it is."
+    },
+    {
+      "card": "dwelling",
+      "id": "afterturn-stint-house",
+      "name": "Stint House",
+      "floor": 36,
+      "zone": "afterturn",
+      "rung": "lease",
+      "rent_weekly": 296800,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of the household that keeps the tally of the fir, built of slab and fir pole with a kitchen on a hearth under a hood of stone, a cellar cut into the cold moss and a bench of red wood where the cut staves are measured against the stint-rod before they are paid for.",
+      "drawback": "The staves come in at all hours and are measured at the door, and the household will not close it on a tally."
+    },
+    {
+      "card": "dwelling",
+      "id": "afterturn-gully-house",
+      "name": "Gully House",
+      "floor": 36,
+      "zone": "afterturn",
+      "rung": "lease",
+      "rent_weekly": 309900,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house on the side gully path above the clearing, nearest the tower, with a larder cut into the rock behind it, a rack under the beams where hare and pheasant skins are hung, and a kitchen that cooks by the sound of the fall.",
+      "drawback": "The fall's spray reaches the door by noon and the path below the step is green with it from the first frost to the last."
+    }
+  ]
+}

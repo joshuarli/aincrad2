@@ -1,0 +1,306 @@
+pack "world"
+
+item "High Gudgeon" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 160
+    sell-price 160
+}
+
+fish "High Gudgeon" {
+}
+
+item "High Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1270
+    sell-price 1270
+}
+
+fish "High Roach" {
+}
+
+item "Drip Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1370
+    sell-price 1370
+}
+
+fish "Drip Loach" {
+}
+
+item "Black Minnow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1480
+    sell-price 1480
+}
+
+fish "Black Minnow" {
+}
+
+item "Black Tench" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 5350
+    sell-price 5350
+}
+
+fish "Black Tench" {
+}
+
+item "Drip Shrimp" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 6290
+    sell-price 6290
+}
+
+fish "Drip Shrimp" {
+    raw-risk "food-poisoned"
+}
+
+item "The Lamp Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 150000
+    sell-price 150000
+}
+
+fish "The Lamp Carp" {
+    named #true
+    strength 950
+    lore "The trapped say it is long as a bench and rises to a lamp held out over the Black Cistern, and sinks when the flame is snuffed; they say it is the fish a lamp was lit for."
+}
+
+item "The Shut Pike" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 150000
+    sell-price 150000
+}
+
+fish "The Shut Pike" {
+    named #true
+    strength 950
+    lore "The households say a basin of the Drip Pools was shut by a stone rolled across its mouth and never opened, and that whatever lives there has had only what was shut in with it to eat."
+}
+
+water "The High Cistern" {
+    location "The Crown"
+    describe "The cistern under the Crown, a round hall of cut tuff lit at noon by a light-well from the roof, where the green film grows on the lit wall and the water can be seen to a man's height; every household of the Face draws from it by rope, and the fish are taken on a hand-line off the well rim."
+    stock-per-day 100
+    catch "High Roach" weight=600 min-proficiency=0 from-hour=10 to-hour=14
+    catch "High Gudgeon" weight=400 min-proficiency=300
+}
+
+water "The Drip Pools" {
+    location "The Long Stair"
+    describe "A chain of basins the seep has cut in the floor of the Middle Rooms, cold and dim, with the Drip falling into the first from a crack in the roof and the last spilling down a shaft; nobody draws from them, and in a hard winter they are the town's larder. One basin of the chain lies behind a stone that was rolled across it and has never been moved."
+    stock-per-day 90
+    named-fish "The Shut Pike"
+    catch "Drip Loach" weight=600 min-proficiency=0
+    catch "Drip Shrimp" weight=399 min-proficiency=400 bait="Crumb Bait"
+    catch "The Shut Pike" weight=1 min-proficiency=950 from-hour=4 to-hour=7 bait="Beetle Grub Bait"
+}
+
+water "The Black Cistern" {
+    location "The Lower City"
+    describe "The hall of black water at the bottom of the rock past Lampsout, a hundred paces long, which nobody has crossed; it is fished from the last landing with a lamp-pot hung on a line, and the kobolds fish it too. It fills to a level and no higher, and the water leaves it down through the stone."
+    stock-per-day 70
+    named-fish "The Lamp Carp"
+    catch "Black Tench" weight=560 min-proficiency=0
+    catch "Black Minnow" weight=439 min-proficiency=350 from-hour=18 to-hour=23
+    catch "The Lamp Carp" weight=1 min-proficiency=950 from-hour=19 to-hour=23 bait="Moth Bait"
+}
+
+battle {
+    cue "lamp-carp-rises-to-the-flame"
+
+    status "work-the-lamp-carp-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-lamp-carp-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lamp-carp-rises-to-the-flame" specificity=1
+        telegraph at=12 cue="lamp-carp-rises-to-the-flame" specificity=2
+        telegraph at=24 cue="lamp-carp-rises-to-the-flame" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-lamp-carp-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "lamp-carp-sinks-from-the-snuffed-lamp"
+
+    status "work-the-lamp-carp-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-lamp-carp-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lamp-carp-sinks-from-the-snuffed-lamp" specificity=1
+        telegraph at=12 cue="lamp-carp-sinks-from-the-snuffed-lamp" specificity=2
+        telegraph at=24 cue="lamp-carp-sinks-from-the-snuffed-lamp" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-lamp-carp-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "lamp-carp-turns-its-flank"
+
+    status "work-the-lamp-carp-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-lamp-carp-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lamp-carp-turns-its-flank" specificity=1
+        telegraph at=12 cue="lamp-carp-turns-its-flank" specificity=2
+        telegraph at=24 cue="lamp-carp-turns-its-flank" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-lamp-carp-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-lamp-carp" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-lamp-carp-phase-1"
+        ability "work-the-lamp-carp-phase-2"
+        ability "work-the-lamp-carp-phase-3"
+    }
+
+    work-bout "work-the-lamp-carp" kind="line" title="The Lamp Carp" worker="work-worker" challenge="work-the-lamp-carp" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Lamp Carp" {
+        grades 30 50 70 90
+
+        phase "the carp rising to the lamp" ability="work-the-lamp-carp-phase-1" response="work-give-line" cue="lamp-carp-rises-to-the-flame" mishap="work-the-lamp-carp-line-fouled"
+
+        phase "the carp sinking into the black water" ability="work-the-lamp-carp-phase-2" response="work-turn-the-fish" cue="lamp-carp-sinks-from-the-snuffed-lamp" mishap="work-the-lamp-carp-line-snagged"
+
+        phase "the carp across the lamp's light" ability="work-the-lamp-carp-phase-3" response="work-strike" cue="lamp-carp-turns-its-flank" mishap="work-the-lamp-carp-hook-slipped"
+
+    }
+
+    cue "shut-pike-leaves-the-stone"
+
+    status "work-the-shut-pike-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-shut-pike-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="shut-pike-leaves-the-stone" specificity=1
+        telegraph at=12 cue="shut-pike-leaves-the-stone" specificity=2
+        telegraph at=24 cue="shut-pike-leaves-the-stone" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-shut-pike-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "shut-pike-drops-in-the-basin"
+
+    status "work-the-shut-pike-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-shut-pike-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="shut-pike-drops-in-the-basin" specificity=1
+        telegraph at=12 cue="shut-pike-drops-in-the-basin" specificity=2
+        telegraph at=24 cue="shut-pike-drops-in-the-basin" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-shut-pike-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "shut-pike-turns-its-flank"
+
+    status "work-the-shut-pike-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-shut-pike-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="shut-pike-turns-its-flank" specificity=1
+        telegraph at=12 cue="shut-pike-turns-its-flank" specificity=2
+        telegraph at=24 cue="shut-pike-turns-its-flank" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-shut-pike-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-shut-pike" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-shut-pike-phase-1"
+        ability "work-the-shut-pike-phase-2"
+        ability "work-the-shut-pike-phase-3"
+    }
+
+    work-bout "work-the-shut-pike" kind="line" title="The Shut Pike" worker="work-worker" challenge="work-the-shut-pike" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Shut Pike" {
+        grades 30 50 70 90
+
+        phase "the pike leaving the shut basin" ability="work-the-shut-pike-phase-1" response="work-give-line" cue="shut-pike-leaves-the-stone" mishap="work-the-shut-pike-line-fouled"
+
+        phase "the pike under the Drip" ability="work-the-shut-pike-phase-2" response="work-turn-the-fish" cue="shut-pike-drops-in-the-basin" mishap="work-the-shut-pike-line-snagged"
+
+        phase "the pike on the wet stone" ability="work-the-shut-pike-phase-3" response="work-strike" cue="shut-pike-turns-its-flank" mishap="work-the-shut-pike-hook-slipped"
+
+    }
+}

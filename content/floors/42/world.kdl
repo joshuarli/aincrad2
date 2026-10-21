@@ -1,0 +1,236 @@
+pack "world"
+
+// Imported from content cards.
+
+// The oldest tower on the floor, dun clay to the spire, with a stair of clay cut up its landward side to a flat crown above the lip. The grass-cutters' runs come out at its foot, the wedge eagle keeps its stack of bitterbark sticks on the spire, and at dusk the shadow of the mound lies out over the cloud with a bend at its tip.
+location "The Tallest Mound" {
+    kind "field"
+    safe #false
+    level-min 48
+    level-max 49
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Tallest Mound"
+}
+
+// The short grass of the rim, combed to stubble in a ring round every mound by the grass nation as it cures, so that the ground between the rings is bare red crumb and the wind crosses it unchecked. Meat ants run their streams across it between nests of heaped gravel, and the frill lizards rear on the baked patches in the open.
+location "Combed Rings" {
+    kind "field"
+    safe #false
+    level-min 48
+    level-max 49
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Combed Rings"
+}
+
+// The mound fields: rows of wedge mounds two storeys high, set with their faces to the morning and the evening and their edges to noon, with lanes of red crumb between them a cart wide. Glue soldiers stand on the walls at the mouths of the runs, the wood nation's domes crouch at the few ashbark roots, and at noon, when each edge throws a line no wider than a cord, the lanes go black and the faces bright.
+location "Wedge Rows" {
+    kind "field"
+    safe #false
+    level-min 48
+    level-max 49
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Wedge Rows"
+}
+
+// The baked red crust over pale pebbles that runs from the pit of Redwash out to the rim, hard as a threshing floor and dry in every month, with bitterbark black and slow at its edges and the litter of a hundred years heaped beneath. It is the one dry road when the swales flood, and the death adders lie out on the warm litter after dusk.
+location "The Ridge" {
+    kind "field"
+    safe #false
+    level-min 48
+    level-max 49
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Ridge"
+}
+
+// Nine waterholes strung along the swale like beads, green at the head and brown at the foot, with black clay lanes between them that crack into plates in the dry and lie knee-deep under brown water in the wet. Paperbark stands in rags along the margins with the wood nation's domes at its roots, and whatever the flood leaves drowned lies here for the eagle.
+location "Long Pools" {
+    kind "field"
+    safe #false
+    level-min 48
+    level-max 49
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Long Pools"
+}
+
+// A rise of gravel in the dim core where the Ridge ends in a causeway of brick and the Cathedral Mound stands fluted like the case of an organ, ringed by its dozen towers. The old swales round its foot hold paperbark thickets and pale thin grass, the only damp ground in the dry, and the Warden's door in the foot of the wall is plastered wet in every month.
+location "The Court" {
+    kind "field"
+    safe #false
+    level-min 48
+    level-max 49
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Court"
+}
+
+// The central shaft of the Cathedral, a round well of warm clay as high as a church with the ring of slots of the vent at its top, and a hollow at its foot where the python lies coiled round her clutch; the old brick stair climbs the wall to the door of the floor above.
+location "The Chimney" {
+    kind "boss"
+    safe #false
+    level-min 49
+    level-max 49
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-42-route-0" {
+    from "Dunwatch"
+    to "The Tallest Mound"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-42-route-1" {
+    from "Combed Rings"
+    to "The Tallest Mound"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-42-route-2" {
+    from "Combed Rings"
+    to "Dunwatch"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-42-route-3" {
+    from "Combed Rings"
+    to "Wedge Rows"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-42-route-4" {
+    from "The Ridge"
+    to "Wedge Rows"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-42-route-5" {
+    from "Long Pools"
+    to "Wedge Rows"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-42-route-6" {
+    from "Redwash"
+    to "The Ridge"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-42-route-7" {
+    from "Dunwatch"
+    to "The Ridge"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-42-route-8" {
+    from "The Court"
+    to "The Ridge"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-42-route-9" {
+    from "Long Pools"
+    to "The Court"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-42-labyrinth-door" {
+    from "Skirt Galleries"
+    to "The Court"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Tallest Mound" {
+    group "Wedge Eagle" count=1 weight=30
+    group "Frill Lizard" count=1 weight=16
+    group "Frill Lizard" count=2 weight=8
+    group "Clay Builder" count=1 weight=16
+    group "Clay Builder" count=2 weight=8
+    group "Rain Alate" count=1 weight=20
+}
+
+encounter-table "Combed Rings" {
+    group "Meat Ant" count=3 weight=20
+    group "Meat Ant" count=4 weight=10
+    group "Frill Lizard" count=1 weight=16
+    group "Frill Lizard" count=2 weight=8
+    group "Spine Roller" count=1 weight=25
+    group "Wedge Eagle" count=1 weight=20
+}
+
+encounter-table "Wedge Rows" {
+    group "Glue Soldier" count=1 weight=20
+    group "Glue Soldier" count=2 weight=10
+    group "Clay Builder" count=1 weight=16
+    group "Clay Builder" count=2 weight=8
+    group "Wood Chewer" count=3 weight=16
+    group "Wood Chewer" count=4 weight=8
+    group "Pot Thrower" count=1 weight=20
+}
+
+encounter-table "The Ridge" {
+    group "Death Adder" count=1 weight=30
+    group "Meat Ant" count=3 weight=16
+    group "Meat Ant" count=4 weight=8
+    group "Frill Lizard" count=1 weight=16
+    group "Frill Lizard" count=2 weight=8
+    group "Spine Roller" count=1 weight=20
+}
+
+encounter-table "Long Pools" {
+    group "Wood Chewer" count=3 weight=20
+    group "Wood Chewer" count=4 weight=10
+    group "Death Adder" count=1 weight=25
+    group "Wedge Eagle" count=1 weight=20
+    group "Rain Alate" count=1 weight=25
+}
+
+encounter-table "The Court" {
+    group "Glue Soldier" count=1 weight=20
+    group "Glue Soldier" count=2 weight=10
+    group "Clay Builder" count=1 weight=16
+    group "Clay Builder" count=2 weight=8
+    group "Pot Thrower" count=1 weight=25
+    group "Rain Alate" count=1 weight=20
+}
+

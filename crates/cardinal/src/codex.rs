@@ -114,7 +114,7 @@ fn compile_pictures(tree: &Path, world: &Content, pictures: Option<&BTreeMap<Str
 
 /// A name as its picture's file is named: lowercase, each run of characters that are not
 /// ASCII letters or digits one hyphen, none at either end.
-fn icon_slug(name: &str) -> String {
+pub fn icon_slug(name: &str) -> String {
     let mut slug = String::new();
     for letter in name.chars() {
         if letter.is_ascii_alphanumeric() { slug.push(letter.to_ascii_lowercase()); }

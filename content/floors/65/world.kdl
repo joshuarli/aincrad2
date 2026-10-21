@@ -1,0 +1,183 @@
+pack "world"
+
+// Imported from content cards.
+
+// The strip inside the limestone wall from the Lodge round to the Cote, cropped turf over thin soil with the nine Wall Yews standing against the stones and the Warren Bank under the wall, rabbit-earth in its slope. It is bright and windy and outside the household's reach; pennywort grows in the joints of the stone, a grit of old mortar lies on the turf in the dry weeks, and the Lower Gate is an arch in the inner wall forty paces from the Lodge.
+location "The Outer Ward" {
+    kind "field"
+    safe #false
+    level-min 76
+    level-max 77
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Outer Ward"
+}
+
+// The road from the Lodge Gate to the Lychgate, six hundred paces between two lines of old yews so close that it is a tunnel with a green roof and a floor of red needles, wide enough for a bier and not for two. Glades have opened in the wood where the turf found light, the Stews lie off the road under the trees, and the Row stands where the Walk ends.
+location "The Yew Walk" {
+    kind "field"
+    safe #false
+    level-min 76
+    level-max 77
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Yew Walk"
+}
+
+// The household's working court behind the Lower Gate, paved in white slab laid over drains and cellars, with the Guardroom and the cells under it, the Kennels, and the way down to the Butler's Vaults behind a door that looks like wall. A stretch of wall on the yew side has fallen, which the household never noticed because no office covered it, and the hounds go out by that Kennel Breach.
+location "The Lower Court" {
+    kind "field"
+    safe #false
+    level-min 76
+    level-max 77
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Lower Court"
+}
+
+// Everything inside the Lychgate, a roof of yew shingle on four posts over a stone coffin-rest with an iron gate hung open. A path runs straight between the graves to the chapel door with the six Sighs standing along it, low stone cowls with slotted sides and white fans of droppings on the flags beneath, and the chapel stands at the foot of the keep wall with the household's eleven chest-tombs in its aisles.
+location "The Chapel Yard" {
+    kind "field"
+    safe #false
+    level-min 76
+    level-max 77
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Chapel Yard"
+}
+
+// The vault under the yard, down the crypt stair of the chapel and through the Charnel Gate, an iron grille rusted open. It runs the length of the yard under a vault of white stone with a row of niches at the height of a standing man's face down each side, a skull in every niche and long bones stacked above and below; yew roots come through the vault in red ropes and hang among the bones. The first niche on each side inside the gate is tall and shallow and has nothing in it.
+location "The Long Charnel" {
+    kind "field"
+    safe #false
+    level-min 76
+    level-max 77
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Long Charnel"
+}
+
+// The landing at the head of the Charnel Stair, a flagged floor wide enough for a raid in front of an iron door, with the head of the last flight behind and a long side along the wall. The steward of the household stands before the door with a white rod in one hand and a ring of keys on its chain in the other.
+location "Seneschal's Landing" {
+    kind "boss"
+    safe #false
+    level-min 77
+    level-max 77
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-65-route-0" {
+    from "Porter's Lodge"
+    to "The Outer Ward"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-65-route-1" {
+    from "The Lower Court"
+    to "The Outer Ward"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-65-route-2" {
+    from "Porter's Lodge"
+    to "The Yew Walk"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-65-route-3" {
+    from "The Yew Walk"
+    to "Verger's Row"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-65-route-4" {
+    from "The Lower Court"
+    to "The Yew Walk"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-65-route-5" {
+    from "The Chapel Yard"
+    to "The Yew Walk"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-65-route-6" {
+    from "The Chapel Yard"
+    to "The Long Charnel"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-65-labyrinth-door" {
+    from "The Long Charnel"
+    to "The Ossuary"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Outer Ward" {
+    group "Postern Porter" count=1 weight=45
+    group "Yard Hound" count=1 weight=36
+    group "Yard Hound" count=2 weight=18
+}
+
+encounter-table "The Yew Walk" {
+    group "Yard Hound" count=1 weight=30
+    group "Yard Hound" count=2 weight=15
+    group "Vent Bat" count=2 weight=27
+    group "Vent Bat" count=3 weight=18
+    group "Vent Bat" count=4 weight=9
+}
+
+encounter-table "The Lower Court" {
+    group "Turnkey" count=1 weight=55
+    group "Yard Hound" count=1 weight=30
+    group "Yard Hound" count=2 weight=15
+}
+
+encounter-table "The Chapel Yard" {
+    group "Bier Bearers" count=1 weight=30
+    group "Thurifer" count=1 weight=25
+    group "Tomb Knight" count=1 weight=20
+    group "Vent Bat" count=2 weight=12
+    group "Vent Bat" count=3 weight=8
+    group "Vent Bat" count=4 weight=4
+}
+
+encounter-table "The Long Charnel" {
+    group "Niche Spider" count=2 weight=25
+    group "Niche Spider" count=3 weight=16
+    group "Niche Spider" count=4 weight=8
+    group "Bier Bearers" count=1 weight=30
+    group "Vent Bat" count=2 weight=13
+    group "Vent Bat" count=3 weight=6
+}
+

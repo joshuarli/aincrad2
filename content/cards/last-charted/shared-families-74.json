@@ -1,0 +1,7 @@
+{
+  "part": "shared",
+  "cards": [
+    {"card": "weapon-type", "id": "stone-blade", "name": "stone blade", "plural": "stone blades", "hands": 1, "reach": "short", "channels": ["slash"], "identity": "A sword cut from the same white stone as the figure that holds it: it has an edge of a kind, and a stroke from it is a falling weight more than a cut.", "basic_move": "stone-sword-cut", "moves": ["stone-sword-cut"], "first_floor": 74},
+    {"card": "move", "id": "stone-sword-cut", "name": "cut of the stone sword", "known_as": null, "user": "stone-blade", "kind": "basic", "channel": "slash", "damage": 1150, "accuracy": 0, "startup": 13, "active": 2, "recovery": 22, "stamina": 8, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false, "effects": [], "tells": [], "lookalike_of": null, "verbs": ["cut", "struck with the stone sword", "brought the stone edge down on"], "description": "The carved arm swings the stone blade down in one even stroke, never faster or slower than the last."}
+  ]
+}

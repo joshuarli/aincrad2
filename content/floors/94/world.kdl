@@ -1,0 +1,146 @@
+pack "world"
+
+// Imported from content cards.
+
+// The brick path winds through the nine labelled woods and the mown lawns between them, from the gate of the Potting Shed to the Lookout Tree at the rim. Walk Hare live on the lawns, Mast Pigeons roost in the cedars, and the four residents move among the woods: Label Conks on dead stakes, Seed Apes in the boughs, Lawn Rings in the grass, and the Walk Spider along the path. The Head and warm Brook feed the trees; the cypress pool, fig hall, pollards, and bristle pavement are sections of this same Walk.
+location "The Walk of Nine Woods" {
+    kind "field"
+    safe #false
+    level-min 97
+    level-max 97
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Walk of Nine Woods"
+}
+
+// A belt of rough grass runs between the last wood and the rim. Seed-gatherers sweep its windblown seeds at first light, while Seed Apes stay in the crowns over the path to the Lookout Tree.
+location "The Burr Ground" {
+    kind "field"
+    safe #false
+    level-min 97
+    level-max 97
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Burr Ground"
+}
+
+// Glazed boxes stand in rows on the lawn west of the Potting Shed, banked with the Walk's leaf mould. Lawn Rings widen through the mown grass, and the trees along the Walk bring Seed Apes close to the frames.
+location "The Frame Lawn" {
+    kind "field"
+    safe #false
+    level-min 97
+    level-max 97
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Frame Lawn"
+}
+
+// Clay pots stand behind the Cedar Glade, each holding a sapling from a wood the Woodward did not plant. Every root has cracked its pot, and nobody moves one.
+location "The Spare Row" {
+    kind "field"
+    safe #false
+    level-min 97
+    level-max 97
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The Brook passes under the Cypress Pool causeway through a low brick tunnel. A ledge worn smooth runs along one side; the Stake-menders clear leaves from it after the turning but have never reached its end.
+location "The Brook Tunnel" {
+    kind "field"
+    safe #false
+    level-min 97
+    level-max 97
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The Head stands in the centre of the Herbarium's brick yard. The Scion Tree's stock bears nine bound limbs; a blank label hangs from the stake at its foot.
+location "The Herbarium Yard" {
+    kind "boss"
+    safe #false
+    level-min 98
+    level-max 98
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-94-labyrinth-door" {
+    from "The Press Room"
+    to "The Walk of Nine Woods"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-94-route-0" {
+    from "The Potting Shed"
+    to "The Walk of Nine Woods"
+    minutes 5
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-94-route-1" {
+    from "The Brook Tunnel"
+    to "The Walk of Nine Woods"
+    minutes 10
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-94-route-2" {
+    from "The Spare Row"
+    to "The Walk of Nine Woods"
+    minutes 15
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-94-route-3" {
+    from "The Burr Ground"
+    to "The Walk of Nine Woods"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-94-route-4" {
+    from "The Frame Lawn"
+    to "The Walk of Nine Woods"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Walk of Nine Woods" {
+    group "Label Conk" count=1 weight=20
+    group "Seed Ape" count=1 weight=20
+    group "Lawn Ring" count=1 weight=30
+    group "Walk Spider" count=1 weight=30
+}
+
+encounter-table "The Burr Ground" {
+    group "Seed Ape" count=1 weight=55
+    group "Seed Ape" count=2 weight=45
+}
+
+encounter-table "The Frame Lawn" {
+    group "Lawn Ring" count=1 weight=65
+    group "Seed Ape" count=1 weight=35
+}
+

@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Rod Fencer. One of the weir people, tall and thin and banded olive and silver along the flank like a grayling, who fences with a rod of split cane longer than a spear.
+
+world {
+    monster "Rod Fencer" {
+        level 56
+        col-min 116400
+        col-max 120800
+        drop "Rod Fencer Cane" chance=600 quantity=1
+        drop "Rod Fencer Fin-Spine" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "rod-fencer-cane-rod-low-with-the-line-taut"
+    cue "rod-fencer-line-going-slack"
+
+    // The tip of the rod goes where the fencer has been looking all along, from a band away, and the thrust arrives as the line slackens.
+    ability "rod-fencer-placed-thrust" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=2 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=96
+            }
+        }
+        telegraph at=0 cue="rod-fencer-cane-rod-low-with-the-line-taut" specificity=2
+        telegraph at=14 cue="rod-fencer-line-going-slack" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The same cast with the line kept taut to the end, that turns aside at the last and costs the fencer little.
+    ability "rod-fencer-feint-cast" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=6 channel="pierce"
+        telegraph at=0 cue="rod-fencer-cane-rod-low-with-the-line-taut" specificity=2
+        interrupt by="stagger"
+        cooldown 60
+    }
+
+    equipment "rod-fencer-rod" slot="jaws" natural=#true {
+        weapon family="bone-spear" power=5 channel="pierce" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-44
+        grants "rod-fencer-placed-thrust"
+        grants "rod-fencer-feint-cast"
+    }
+
+    equipment "rod-fencer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // The feint and the placed thrust have the same first tell, the rod low and the line taut; only the placed thrust goes on to the slackening of the line, so a fighter who waits for the slack before he moves is not caught by the feint and can be out of the way of the thrust.
+    species "rod-fencer" body="humanoid" doctrine="thrower" bulk=900 tags="humanoid skirmisher" mirrors-monster="Rod Fencer" {
+        attribute "might" 11
+        attribute "agility" 17
+        attribute "endurance" 11
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rod-fencer-rod"
+        natural "rod-fencer-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "rod-fencer-cane-rod-low-with-the-line-taut" "the long cane rod held low with the line taut"
+    term "cue" "rod-fencer-line-going-slack" "the line going slack along the rod"
+    term "ability" "rod-fencer-placed-thrust" "slackline thrust"
+    term "ability" "rod-fencer-feint-cast" "feint cast"
+    term "equipment" "rod-fencer-rod" "rod"
+    term "species" "rod-fencer" "rod fencer" plural="rod fencers"
+}

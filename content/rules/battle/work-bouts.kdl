@@ -2630,3 +2630,167 @@ species "work-worker" body="humanoid" doctrine="idle" tags="work-worker" {
     ability "work-loose"
     ability "work-dress-clean"
 }
+
+cue "the-heavy-fish-breaks-the-surface"
+status "work-heavy-fish-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+ability "work-heavy-fish-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-heavy-fish-breaks-the-surface" specificity=1
+    telegraph at=12 cue="the-heavy-fish-breaks-the-surface" specificity=2
+    telegraph at=24 cue="the-heavy-fish-breaks-the-surface" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-give-line-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-heavy-fish-line-fouled"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "the-heavy-fish-rolls-deep"
+status "work-heavy-fish-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+ability "work-heavy-fish-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-heavy-fish-rolls-deep" specificity=1
+    telegraph at=12 cue="the-heavy-fish-rolls-deep" specificity=2
+    telegraph at=24 cue="the-heavy-fish-rolls-deep" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-turn-the-fish-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-heavy-fish-line-snagged"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "the-heavy-fish-turns-its-flank"
+status "work-heavy-fish-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+ability "work-heavy-fish-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-heavy-fish-turns-its-flank" specificity=1
+    telegraph at=12 cue="the-heavy-fish-turns-its-flank" specificity=2
+    telegraph at=24 cue="the-heavy-fish-turns-its-flank" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-strike-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-heavy-fish-hook-slipped"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-heavy-fish" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-heavy-fish-phase-1"
+    ability "work-heavy-fish-phase-2"
+    ability "work-heavy-fish-phase-3"
+}
+
+work-bout "work-dumb-pike" kind="line" title="The Dumb Pike" worker="work-worker" challenge="work-heavy-fish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Dumb Pike" {
+    grades 30 50 70 90
+    phase "the first run" ability="work-heavy-fish-phase-1" response="work-give-line" cue="the-heavy-fish-breaks-the-surface" mishap="work-heavy-fish-line-fouled"
+    phase "the deep turn" ability="work-heavy-fish-phase-2" response="work-turn-the-fish" cue="the-heavy-fish-rolls-deep" mishap="work-heavy-fish-line-snagged"
+    phase "the last pull" ability="work-heavy-fish-phase-3" response="work-strike" cue="the-heavy-fish-turns-its-flank" mishap="work-heavy-fish-hook-slipped"
+}
+
+work-bout "work-salt-eel" kind="line" title="The Salt Eel" worker="work-worker" challenge="work-heavy-fish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Salt Eel" {
+    grades 30 50 70 90
+    phase "the first run" ability="work-heavy-fish-phase-1" response="work-give-line" cue="the-heavy-fish-breaks-the-surface" mishap="work-heavy-fish-line-fouled"
+    phase "the deep turn" ability="work-heavy-fish-phase-2" response="work-turn-the-fish" cue="the-heavy-fish-rolls-deep" mishap="work-heavy-fish-line-snagged"
+    phase "the last pull" ability="work-heavy-fish-phase-3" response="work-strike" cue="the-heavy-fish-turns-its-flank" mishap="work-heavy-fish-hook-slipped"
+}
+
+work-bout "work-rain-fish" kind="line" title="The Rain Fish" worker="work-worker" challenge="work-heavy-fish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Rain Fish" {
+    grades 30 50 70 90
+    phase "the first run" ability="work-heavy-fish-phase-1" response="work-give-line" cue="the-heavy-fish-breaks-the-surface" mishap="work-heavy-fish-line-fouled"
+    phase "the deep turn" ability="work-heavy-fish-phase-2" response="work-turn-the-fish" cue="the-heavy-fish-rolls-deep" mishap="work-heavy-fish-line-snagged"
+    phase "the last pull" ability="work-heavy-fish-phase-3" response="work-strike" cue="the-heavy-fish-turns-its-flank" mishap="work-heavy-fish-hook-slipped"
+}
+
+work-bout "work-door-carp" kind="line" title="The Door Carp" worker="work-worker" challenge="work-heavy-fish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Door Carp" {
+    grades 30 50 70 90
+    phase "the first run" ability="work-heavy-fish-phase-1" response="work-give-line" cue="the-heavy-fish-breaks-the-surface" mishap="work-heavy-fish-line-fouled"
+    phase "the deep turn" ability="work-heavy-fish-phase-2" response="work-turn-the-fish" cue="the-heavy-fish-rolls-deep" mishap="work-heavy-fish-line-snagged"
+    phase "the last pull" ability="work-heavy-fish-phase-3" response="work-strike" cue="the-heavy-fish-turns-its-flank" mishap="work-heavy-fish-hook-slipped"
+}
+
+work-bout "work-vein-carp" kind="line" title="The Vein Carp" worker="work-worker" challenge="work-heavy-fish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Vein Carp" {
+    grades 30 50 70 90
+    phase "the first run" ability="work-heavy-fish-phase-1" response="work-give-line" cue="the-heavy-fish-breaks-the-surface" mishap="work-heavy-fish-line-fouled"
+    phase "the deep turn" ability="work-heavy-fish-phase-2" response="work-turn-the-fish" cue="the-heavy-fish-rolls-deep" mishap="work-heavy-fish-line-snagged"
+    phase "the last pull" ability="work-heavy-fish-phase-3" response="work-strike" cue="the-heavy-fish-turns-its-flank" mishap="work-heavy-fish-hook-slipped"
+}
+
+work-bout "work-dusk-char" kind="line" title="The Dusk Char" worker="work-worker" challenge="work-heavy-fish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Dusk Char" {
+    grades 30 50 70 90
+    phase "the first run" ability="work-heavy-fish-phase-1" response="work-give-line" cue="the-heavy-fish-breaks-the-surface" mishap="work-heavy-fish-line-fouled"
+    phase "the deep turn" ability="work-heavy-fish-phase-2" response="work-turn-the-fish" cue="the-heavy-fish-rolls-deep" mishap="work-heavy-fish-line-snagged"
+    phase "the last pull" ability="work-heavy-fish-phase-3" response="work-strike" cue="the-heavy-fish-turns-its-flank" mishap="work-heavy-fish-hook-slipped"
+}
+
+work-bout "work-sealed-pike" kind="line" title="The Sealed Pike" worker="work-worker" challenge="work-heavy-fish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Sealed Pike" {
+    grades 30 50 70 90
+    phase "the first run" ability="work-heavy-fish-phase-1" response="work-give-line" cue="the-heavy-fish-breaks-the-surface" mishap="work-heavy-fish-line-fouled"
+    phase "the deep turn" ability="work-heavy-fish-phase-2" response="work-turn-the-fish" cue="the-heavy-fish-rolls-deep" mishap="work-heavy-fish-line-snagged"
+    phase "the last pull" ability="work-heavy-fish-phase-3" response="work-strike" cue="the-heavy-fish-turns-its-flank" mishap="work-heavy-fish-hook-slipped"
+}
+
+work-bout "work-blued-carp" kind="line" title="The Blued Carp" worker="work-worker" challenge="work-heavy-fish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Blued Carp" {
+    grades 30 50 70 90
+    phase "the first run" ability="work-heavy-fish-phase-1" response="work-give-line" cue="the-heavy-fish-breaks-the-surface" mishap="work-heavy-fish-line-fouled"
+    phase "the deep turn" ability="work-heavy-fish-phase-2" response="work-turn-the-fish" cue="the-heavy-fish-rolls-deep" mishap="work-heavy-fish-line-snagged"
+    phase "the last pull" ability="work-heavy-fish-phase-3" response="work-strike" cue="the-heavy-fish-turns-its-flank" mishap="work-heavy-fish-hook-slipped"
+}
+
+work-bout "work-ringed-carp" kind="line" title="The Ringed Carp" worker="work-worker" challenge="work-heavy-fish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Ringed Carp" {
+    grades 30 50 70 90
+    phase "the first run" ability="work-heavy-fish-phase-1" response="work-give-line" cue="the-heavy-fish-breaks-the-surface" mishap="work-heavy-fish-line-fouled"
+    phase "the deep turn" ability="work-heavy-fish-phase-2" response="work-turn-the-fish" cue="the-heavy-fish-rolls-deep" mishap="work-heavy-fish-line-snagged"
+    phase "the last pull" ability="work-heavy-fish-phase-3" response="work-strike" cue="the-heavy-fish-turns-its-flank" mishap="work-heavy-fish-hook-slipped"
+}
+
+work-bout "work-vault-pike" kind="line" title="The Vault Pike" worker="work-worker" challenge="work-heavy-fish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Vault Pike" {
+    grades 30 50 70 90
+    phase "the first run" ability="work-heavy-fish-phase-1" response="work-give-line" cue="the-heavy-fish-breaks-the-surface" mishap="work-heavy-fish-line-fouled"
+    phase "the deep turn" ability="work-heavy-fish-phase-2" response="work-turn-the-fish" cue="the-heavy-fish-rolls-deep" mishap="work-heavy-fish-line-snagged"
+    phase "the last pull" ability="work-heavy-fish-phase-3" response="work-strike" cue="the-heavy-fish-turns-its-flank" mishap="work-heavy-fish-hook-slipped"
+}
+
+work-bout "work-peeling-carp" kind="line" title="The Peeling Carp" worker="work-worker" challenge="work-heavy-fish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Peeling Carp" {
+    grades 30 50 70 90
+    phase "the first run" ability="work-heavy-fish-phase-1" response="work-give-line" cue="the-heavy-fish-breaks-the-surface" mishap="work-heavy-fish-line-fouled"
+    phase "the deep turn" ability="work-heavy-fish-phase-2" response="work-turn-the-fish" cue="the-heavy-fish-rolls-deep" mishap="work-heavy-fish-line-snagged"
+    phase "the last pull" ability="work-heavy-fish-phase-3" response="work-strike" cue="the-heavy-fish-turns-its-flank" mishap="work-heavy-fish-hook-slipped"
+}
+
+work-bout "work-pipe-carp" kind="line" title="The Pipe Carp" worker="work-worker" challenge="work-heavy-fish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Pipe Carp" {
+    grades 30 50 70 90
+    phase "the first run" ability="work-heavy-fish-phase-1" response="work-give-line" cue="the-heavy-fish-breaks-the-surface" mishap="work-heavy-fish-line-fouled"
+    phase "the deep turn" ability="work-heavy-fish-phase-2" response="work-turn-the-fish" cue="the-heavy-fish-rolls-deep" mishap="work-heavy-fish-line-snagged"
+    phase "the last pull" ability="work-heavy-fish-phase-3" response="work-strike" cue="the-heavy-fish-turns-its-flank" mishap="work-heavy-fish-hook-slipped"
+}

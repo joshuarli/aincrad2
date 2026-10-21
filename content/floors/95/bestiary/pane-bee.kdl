@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Pane Bee. Six clumps of dark bees work the flowers behind one pane and no other country. The swarm follows warmth through the house.
+
+world {
+    monster "Pane Bee" {
+        level 97
+        col-min 1095239
+        col-max 1100000
+    }
+}
+
+battle {
+    cue "pane-bee-cloud-gathers"
+    cue "pane-bee-cloud-descends"
+    cue "pane-bee-warm-draught"
+    cue "pane-bee-warm-draught-drops"
+
+    // The swarm tightens and pours its small stings onto the warmest fighter.
+    ability "pane-bee-sting-cloud" tags="melee heavy pointed area natural" {
+        intent "damage" "area"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2400 accuracy=1 channel="pierce" {
+            on-hit {
+                effect "apply-status" "beset" ticks=64
+            }
+        }
+        telegraph at=8 cue="pane-bee-cloud-gathers" specificity=2
+        telegraph at=16 cue="pane-bee-cloud-descends" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The bees stream down the warm lane at the fighter nearest the vent.
+    ability "pane-bee-warm-draught" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "beset" ticks=36
+            }
+        }
+        telegraph at=8 cue="pane-bee-warm-draught" specificity=2
+        telegraph at=12 cue="pane-bee-warm-draught-drops" specificity=3
+        interrupt by="stagger"
+        cooldown 180
+    }
+
+    equipment "pane-bee-crowd" slot="natural" natural=#true {
+        weapon family="crowd-bites" power=3 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "pane-bee-sting-cloud"
+        grants "pane-bee-warm-draught"
+    }
+
+    equipment "pane-bee-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // A pane's hum stops when its swarm lifts from the flowers; follow the louvre cord to send the bees out, then endure the cold lane it opens.
+    species "pane-bee" body="swarm" doctrine="mob" bulk=350 tags="insect swarm swarm" mirrors-monster="Pane Bee" {
+        attribute "might" 8
+        attribute "agility" 17
+        attribute "endurance" 8
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pane-bee-crowd"
+        natural "pane-bee-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "pane-bee-cloud-gathers" "the swarm tightening into a dark knot"
+    term "cue" "pane-bee-cloud-descends" "the knot dropping toward the warmest fighter"
+    term "cue" "pane-bee-warm-draught" "the swarm bending toward a flue or open louvre"
+    term "cue" "pane-bee-warm-draught-drops" "a black stream driving down the vent lane"
+    term "ability" "pane-bee-sting-cloud" "needling sting"
+    term "ability" "pane-bee-warm-draught" "rush the warm draught"
+    term "equipment" "pane-bee-crowd" "crowd"
+    term "species" "pane-bee" "pane bee" plural="pane bees"
+}

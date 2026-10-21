@@ -1,0 +1,52 @@
+// Imported from content cards.
+// Plum Hornet. The large hornet feeds on windfall juice and raises its grubs on flies in six hollow nests. Its cloud follows the fighter who has just drunk or eaten and stings no one else.
+
+world {
+    monster "Plum Hornet" {
+        level 96
+        col-min 946116
+        col-max 1044197
+    }
+}
+
+battle {
+    cue "plum-hornet-hum-falls"
+
+    // The Plum Hornet stings the fighter who has just eaten or drunk.
+    ability "plum-hornet-sweet-sting" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=25 resolve=3 recovery=18
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=3 channel="pierce"
+        telegraph at=0 cue="plum-hornet-hum-falls" specificity=3
+        interrupt by="stagger"
+        cooldown 70
+    }
+
+    equipment "plum-hornet-sting" slot="natural" natural=#true {
+        weapon family="hornet-sting" power=4 channel="pierce" penetration=70 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "plum-hornet-sweet-sting"
+    }
+
+    // The hum drops a tone toward a stopper drawn or a pack unwrapped, and the cloud lifts before the cork is out.
+    species "plum-hornet" body="swarm" doctrine="mob" bulk=260 tags="hornet swarm swarm" mirrors-monster="Plum Hornet" {
+        attribute "might" 11
+        attribute "agility" 17
+        attribute "endurance" 10
+        attribute "perception" 15
+        attribute "experience" 18
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "plum-hornet-sting"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "plum-hornet-hum-falls" "the cloud's hum dropping a tone"
+    term "ability" "plum-hornet-sweet-sting" "sweetness-following sting"
+    term "equipment" "plum-hornet-sting" "sting"
+    term "species" "plum-hornet" "plum hornet" plural="plum hornets"
+}

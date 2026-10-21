@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Bridge Turtle. A sea turtle of the brine channels under the plank bridges, with a back as wide as a door. It lies under the middle of a span, and the plank bridges of the Reach are laid across its water.
+
+world {
+    monster "Bridge Turtle" {
+        level 74
+        col-min 249100
+        col-max 251000
+        drop "Bridge Turtle Hide" chance=540 quantity=1
+        drop "Bridge Turtle Scute Plate" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "bridge-turtle-gulp-under-the-span-stopping"
+    cue "bridge-turtle-planks-lifting-in-the-middle"
+    cue "bridge-turtle-swell-moving-on-to-the-next-span"
+
+    // The turtle comes up under the middle of the span with its back as wide as a door, and every fighter on the planks goes into the water.
+    ability "bridge-turtle-span-tip" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=108
+                effect "apply-status" "soaked" ticks=160
+            }
+        }
+        telegraph at=0 cue="bridge-turtle-gulp-under-the-span-stopping" specificity=2
+        telegraph at=14 cue="bridge-turtle-planks-lifting-in-the-middle" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // It dives, and a long swell runs under the planks to the next span, and it rises there against the fighters who have climbed back on.
+    ability "bridge-turtle-next-span-rise" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "soaked" ticks=98
+            }
+        }
+        telegraph at=0 cue="bridge-turtle-swell-moving-on-to-the-next-span" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "bridge-turtle-beak" slot="jaws" natural=#true {
+        weapon family="turtle-neck" power=5 channel="blunt" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "bridge-turtle-span-tip"
+        grants "bridge-turtle-next-span-rise"
+    }
+
+    equipment "bridge-turtle-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 7
+            protection "blunt" 5
+            protection "fire" 2
+        }
+    }
+
+    // The gulp of the water under a span stops for a breath when a turtle is beneath it, and then the planks lift in the middle. Everyone on the span goes into the lane, and it dives and rises under the next; the scutes of the shell are the part.
+    species "bridge-turtle" body="turtle" doctrine="lurk" bulk=3600 tags="turtle ambusher" mirrors-monster="Bridge Turtle" {
+        attribute "might" 17
+        attribute "agility" 7
+        attribute "endurance" 18
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bridge-turtle-beak"
+        natural "bridge-turtle-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "bridge-turtle-gulp-under-the-span-stopping" "the gulp of the water under the span stopping for a breath"
+    term "cue" "bridge-turtle-planks-lifting-in-the-middle" "the planks lifting in the middle of the span"
+    term "cue" "bridge-turtle-swell-moving-on-to-the-next-span" "the swell moving off toward the next span"
+    term "ability" "bridge-turtle-span-tip" "span tip"
+    term "ability" "bridge-turtle-next-span-rise" "next span rise"
+    term "equipment" "bridge-turtle-beak" "beak"
+    term "species" "bridge-turtle" "bridge turtle" plural="bridge turtles"
+}

@@ -1,0 +1,66 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 97 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "acanthus-leaf-poultice" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Acanthus Leaf Poultice" qty=2
+    difficulty 430
+    minutes 40
+    fuel "wood" 1
+}
+
+recipe "basin-mint-water" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Basin Mint Water" qty=2
+    difficulty 430
+    minutes 40
+    fuel "wood" 1
+}
+
+recipe "bay-cold-water" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Bay Cold Water" qty=2
+    difficulty 430
+    minutes 40
+    fuel "wood" 1
+}
+
+recipe "flower-seed-pinch" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Flower Seed Pinch" qty=2
+    difficulty 430
+    minutes 40
+    fuel "wood" 1
+}
+
+recipe "slit-mask" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Slit-Mask" qty=1
+    difficulty 420
+    minutes 60
+    fuel "wood" 2
+}
+
+recipe "cutters-dust-veil" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Cutters' Dust Veil" qty=1
+    difficulty 420
+    minutes 60
+    fuel "wood" 2
+}
+

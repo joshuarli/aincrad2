@@ -1,0 +1,228 @@
+world {
+    item "Steam Bear Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 23659
+    }
+
+    item "Lean Bear Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 24484
+    }
+
+    item "Rut Bull Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 25309
+    }
+
+    item "Basin Hind Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 26134
+    }
+
+    item "Steam Adder Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 26959
+    }
+
+    item "Pool Coil Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 27784
+    }
+
+    item "Basin Snapper Scute" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 28609
+    }
+
+    item "Sinter Shell Chip" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 29434
+    }
+
+    item "Spring Newt Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 30259
+    }
+
+    item "Mat Frog Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 31084
+    }
+
+    item "Pot Clay Cake" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 31909
+    }
+
+    item "Steam Bear Claw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 37457
+    }
+
+    item "Lean Bear Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 38830
+    }
+
+    item "Rut Bull Antler" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 40203
+    }
+
+    item "Pool Coil Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 41576
+    }
+
+    item "Basin Snapper Beak" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 42949
+    }
+
+    item "Sinter Crab Plate" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 44322
+    }
+
+    item "Pot Crust Flake" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 45695
+    }
+
+    item "Sinter Bear's Crust Plate" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 158400
+    }
+
+    item "Throat Serpent's Throat Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 295500
+    }
+
+    item "Pool Coil's Scale" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Basin Snapper's Shell" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Sinter Crab's Claw" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Rut Bull's Tine" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Lime Spring Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 59100
+        sell-price 19700
+    }
+    remedy "Lime Spring Draught" {
+        kind "quick-draught"
+        heals 2190
+    }
+
+    item "Turn Pudding" {
+        rarity "common"
+        kind "food"
+        buy-price 26800
+        sell-price 6700
+    }
+    dish "Turn Pudding" {
+        savour "sweet"
+        price 26800
+    }
+
+    item "Soaked Tench" {
+        rarity "common"
+        kind "food"
+        buy-price 26200
+        sell-price 6550
+    }
+    dish "Soaked Tench" {
+        savour "fish"
+        price 26200
+    }
+
+    item "Bilberry Wine" {
+        rarity "common"
+        kind "drink"
+        buy-price 4960
+        sell-price 1240
+    }
+    drink "Bilberry Wine" {
+        kind "wine"
+        strength 240
+    }
+
+    item "Cut Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 240
+        sell-price 60
+    }
+    drink "Cut Water" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "lime-spring-draught" ability="drink-draught" mirrors-item="Lime Spring Draught"
+}

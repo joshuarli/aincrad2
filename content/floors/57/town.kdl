@@ -1,0 +1,202 @@
+pack "world"
+
+floor-life "57" {
+    weather "overcast" 330
+    weather "rain" 200
+    weather "clear" 170
+    weather "fog" 130
+    weather "snow" 100
+    weather "wind" 70
+    weather-note "The roof is the underside of the fjord, grey and wet, and the spray of the Pail hazes the whole bowl under it: the Alp is lit at first light, Marten not until the sun clears the west Spur, and the Wall puts out the Low Meadow at evening like a lamp. The rain is the haze come down, soft and steady, and in the cold half snow lies on the Alp while the grass of the Low Meadow stays green under it."
+    scarce "wood"
+    tempering-key "Queen Cow's Horn"
+    tempering-key "Old Horn's Ring"
+    tempering-key "Dairy Bull's Nose Ring"
+}
+
+location "Marten" {
+    kind "town"
+    safe #true
+    level-min 66
+    level-max 66
+    inn-price 17018
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Cellarside" {
+    kind "village"
+    safe #true
+    level-min 66
+    level-max 66
+    inn-price 17018
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1260
+}
+
+edge "floor-57-stair" {
+    from "The Spring Chamber"
+    to "Marten"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-57-rap-walk" {
+    from "Marten"
+    to "Cellarside"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+town "Marten" {
+    tavern "The Kettle Room"
+    describe "The make-house of the first kettler, with the evening kettle kept hot on its hearth for those who have none, and the day's make still in the air of it: curd, dung smoke and juniper. The regulars sit along the kettle's wall for the heat of the stone, and the one who comes last has the bench by the door."
+    house-dish "The Scrape"
+    house-drink "Buttermilk"
+    kitchen-fee 9
+    market-day 2
+    grocer-lacks "Eggs"
+    grocer-lacks "Cream"
+}
+
+town "Cellarside" {
+    tavern "The Chestnut Ramp"
+    describe "A room at the foot of a wheel-ramp of riven chestnut on the Rap Walk, the cellarers' own, with benches cut from the same planks and a floor of wet flags. The cellarers come in from the cave doors along the Walk at the end of the day, with salt dried white on their sleeves."
+    house-dish "Rind Soup"
+    house-drink "Hay Flower Tea"
+    kitchen-fee 9
+    market-day 5
+    grocer-lacks "Eggs"
+    grocer-lacks "Cream"
+}
+
+vendor "marten-tavern" {
+    location "Marten"
+    smith #false
+    stock "Small Beer" price=26
+    stock "Table Wine" price=300
+    stock "Buttermilk" price=2300
+}
+
+vendor "marten-grocer" {
+    location "Marten"
+    smith #false
+    stock "Flour" price=260
+    stock "Salt" price=640
+    stock "Young Wheel" price=3400
+    stock "Soft Curd" price=1100
+    stock "Whey Brown" price=900
+    stock "Byre Spinach Seed" price=4
+    stock "Cellar Beet Sets" price=5
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "marten-smith" {
+    location "Marten"
+    smith #true
+}
+
+vendor "marten-armorer" {
+    location "Marten"
+    smith #false
+}
+
+vendor "marten-general" {
+    location "Marten"
+    smith #false
+    stock "Warm Whey Draught" price=51054
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Pail Midge Bait" price=1500
+    stock "Wall Juniper and Hay" price=48000
+    stock "Bell Iron and Brash" price=68600
+    stock "Tawed and Horned" price=48000
+    stock "The Kettle Wall" price=41100
+    stock "Whey and Hay" price=48000
+    stock "Churn, Runs and Sink" price=27500
+}
+
+vendor "marten-apothecary" {
+    location "Marten"
+    smith #false
+}
+
+vendor "cellarside-tavern" {
+    location "Cellarside"
+    smith #false
+    stock "Small Beer" price=27
+    stock "Table Wine" price=310
+    stock "Hay Flower Tea" price=520
+}
+
+vendor "cellarside-grocer" {
+    location "Cellarside"
+    smith #false
+    stock "Flour" price=268
+    stock "Salt" price=660
+    stock "Cellar Wheel" price=7600
+    stock "Young Wheel" price=3500
+    stock "Whey Curd Bait" price=1500
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "The Pail at First Light" {
+    location "The Alp"
+    describe "From the bench along the wall of the Top Dairy the Alp lies behind and the cloud-floor a hundred metres below, with the castle's flank going down into it, and the sun reaches the lip before it reaches anything else on the floor. Half a mile along the rim the Pail hangs white into the Churn, the milkers are already on their stools, and the herd stands to the fold wall with its breath going up."
+    best-at "dawn"
+}
+
+vista "The Wall Putting Out the Low Meadow" {
+    location "The Sorting Yard"
+    describe "From the gateway of the yard the Low Meadow runs green to the foot of the Wall, and in the evening the shadow of the Wall comes across it from the top like a lid, cow by cow, until only the cobbles of the yard are in the light. The feral herd stands along the drystone in that last light with its horns lit white at the base and black at the points."
+    best-at "sunset"
+}
+
+errand "hair-for-the-pan-cords" {
+    title "Hair for the Pan Cords"
+    giver "Marten"
+    summary "The great beam in the Weigh House hangs its pans on cords plaited of goat hair, soaked in brine like every cord in the town, and the pair that parted last winter was parted by a rat that took the one cord a wheel was riding on. The weigh-master pays for the combings of the Ledges by the hank and for the pelts of the rats that were at the cords, and hands over the hook the old beam hung from."
+    needs "High Goat Hair" 6
+    needs "Cellar Rat Pelt" 4
+    reward-key "Weigh-Beam Hook"
+    reward-col 29000
+}
+
+errand "pelts-for-the-deep-cave-watch" {
+    title "Pelts for the Deep Cave Watch"
+    giver "Cellarside"
+    summary "The cellarer who keeps the Deep Cave sits its door through the dark half of the night, and the cave is cold enough that a man stiffens in a coat. The Rap Walk pays for wolf pelts by the five to line the watch-cloaks and for the pelts of the martens that get at the three-year wheels, and gives the book of the rapper's board to whoever brings them."
+    needs "Alp Wolf Pelt" 5
+    needs "Cave Marten Pelt" 3
+    reward-book "The Rapper and the Beam"
+    reward-col 31000
+}
+
+errand "flakes-for-the-rapping-bench" {
+    title "Flakes for the Rapping Bench"
+    giver "Marten"
+    summary "An apprentice cellarer learns the rap on a cod head and then on a wheel with a fault, and the surest way to teach what a hollow rind sounds like is a flake of one that a mite has eaten. The cellar-master pays for rind flakes by the five and for the fangs of the martens that take the cheese from the Young Cave, and gives a wheel of three winters from the Deep Cave."
+    needs "Rind Mite Rind Flake" 5
+    needs "Barn Marten Fang" 3
+    reward-ingredient "Three-Year Wheel"
+    reward-col 27000
+}

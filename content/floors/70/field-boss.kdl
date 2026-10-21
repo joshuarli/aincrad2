@@ -1,0 +1,201 @@
+// Imported from content cards.
+// The Old Porcupine, the field boss of floor 70, whose fall opens the way into its labyrinth. A crested porcupine as big as a bullock, black with date-gum, that has gnawed the dead palms of the Reeve's Garden for so long that its quills are as long as spears and its den is the door of the Wind Tower. The gum weeps from the wounds it makes and hardens on its back, and the quills stand in it like spears in pitch.
+
+world {
+    pattern "Back First" {
+    }
+
+    pattern "The Quill Spray" {
+    }
+
+    pattern "The Soft Face" {
+    }
+
+    boss "The Old Porcupine" {
+        location "The Mother Well"
+        sentinel "Wall Hornet"
+        reward "Gum-Quilled Cloak"
+        recommended-power 13280
+        xp 27439750
+        col 860710
+        raid-min-level 82
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Back First" hp=2367
+        phase 2 below-hp=450 pattern="The Quill Spray" hp=1937
+    }
+}
+
+battle {
+    cue "porcupine-quill-bundle-rattling-like-a-pod"
+    cue "porcupine-rump-swinging-toward-the-door"
+    cue "porcupine-fast-dry-hiss-from-the-tail"
+    cue "porcupine-quills-lifting-off-the-gum"
+
+    // Having rattled, the porcupine reverses into the raid a pace at a time, quills first, and drives them into whoever will not leave the doorway.
+    ability "porcupine-back-first-reverse" tags="melee heavy pointed natural back-first" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=56
+            }
+        }
+        telegraph at=0 cue="porcupine-quill-bundle-rattling-like-a-pod" specificity=2
+        telegraph at=15 cue="porcupine-rump-swinging-toward-the-door" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A flick of the tail sends the loosest quills a short way, and no farther.
+    ability "porcupine-loose-quill-flick" tags="melee skill pointed natural back-first" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=40
+            }
+        }
+        telegraph at=0 cue="porcupine-quill-bundle-rattling-like-a-pod" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The quills come out of the gum in a spray at everyone within a band, and the fast dry hiss that comes before it is the tell.
+    ability "porcupine-quill-spray" tags="melee area pointed natural the-quill-spray" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=112
+            }
+        }
+        telegraph at=0 cue="porcupine-fast-dry-hiss-from-the-tail" specificity=2
+        telegraph at=11 cue="porcupine-quills-lifting-off-the-gum" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The longest quills, long as spears, swept across the nearest fighter with the turn of the tail.
+    ability "porcupine-spear-quill-rake" tags="melee skill pointed natural the-quill-spray" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="porcupine-fast-dry-hiss-from-the-tail" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The raid goes round to the soft face, and the porcupine turns as they go and puts its quills toward them again.
+    ability "porcupine-face-about" tags="melee heavy pointed natural the-soft-face" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=56
+            }
+        }
+        telegraph at=0 cue="porcupine-quill-bundle-rattling-like-a-pod" specificity=2
+        telegraph at=15 cue="porcupine-rump-swinging-toward-the-door" specificity=3
+        cooldown 340
+    }
+
+    equipment "the-old-porcupine-tail" slot="tail" natural=#true {
+        weapon family="tail" power=6 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "porcupine-back-first-reverse"
+        grants "porcupine-loose-quill-flick"
+        grants "porcupine-quill-spray"
+        grants "porcupine-spear-quill-rake"
+        grants "porcupine-face-about"
+    }
+
+    equipment "the-old-porcupine-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 8
+            protection "blunt" 4
+        }
+    }
+
+    // It never begins: it rattles first, a bundle of hollow quills at the base of the tail shaken like a seed pod, and it backs into a raid that will not leave the doorway, a pace at a time. When it is hurt the quills come away in a spray at everyone within a band, with a fast dry hiss before it; a raid that has heard the hiss has stood too close. Going round to the face gains nothing, for it turns as they go. The rattle is the tail, and the tail carries every blow it has: break it and the spray never comes.
+    species "the-old-porcupine" body="tailed-quadruped" doctrine="warden" bulk=3600 tags="beast tailed-quadruped boss fieldboss" {
+        attribute "might" 17
+        attribute "agility" 8
+        attribute "endurance" 18
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "the-old-porcupine-tail"
+        natural "the-old-porcupine-hide"
+        ability "advance"
+    }
+
+    // Rattles at whoever stands in the door of the tower and, when the raid will not leave it, reverses into the raid quills first a pace at a time, flicking loose quills between reversals.
+    doctrine "the-old-porcupine-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="porcupine-back-first-reverse" target="highest(threat)"
+        rule do="porcupine-loose-quill-flick" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Throws its quills in a spray at everyone within a band, a fast dry hiss before each, and rakes with the spear-long quills between sprays, while the gum weeps from the places the quills have left and two hornets come for the sweet.
+    doctrine "the-old-porcupine-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="porcupine-spear-quill-rake" target="highest(threat)"
+        rule do="porcupine-quill-spray"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Old Porcupine" species="the-old-porcupine" sentinel="wall-hornet" {
+        phase below=1000 doctrine="the-old-porcupine-phase-1" {
+        }
+        phase below=450 doctrine="the-old-porcupine-phase-2" {
+            reinforcement species="wall-hornet" count=2
+        }
+        pattern "Back First" tag="back-first"
+        pattern "The Quill Spray" tag="the-quill-spray"
+        pattern "The Soft Face" tag="the-soft-face"
+        drop part="tail" item="Old Porcupine's Rattle"
+    }
+}
+
+text {
+    term "cue" "porcupine-quill-bundle-rattling-like-a-pod" "the bundle of quills at the base of the tail rattling like a seed pod"
+    term "cue" "porcupine-rump-swinging-toward-the-door" "the rump swinging round toward the door"
+    term "cue" "porcupine-fast-dry-hiss-from-the-tail" "the rattle gone to a fast dry hiss"
+    term "cue" "porcupine-quills-lifting-off-the-gum" "the quills lifting out of the hardened gum"
+    term "ability" "porcupine-back-first-reverse" "back-first reverse"
+    term "ability" "porcupine-loose-quill-flick" "loose-quill flick"
+    term "ability" "porcupine-quill-spray" "quill spray"
+    term "ability" "porcupine-spear-quill-rake" "spear-quill rake"
+    term "ability" "porcupine-face-about" "face about"
+    term "equipment" "the-old-porcupine-tail" "quill tail"
+    term "species" "the-old-porcupine" "the old porcupine" plural="old porcupines"
+}

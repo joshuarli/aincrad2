@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The spit, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Resin, venom or acid thrown from the mouth or a gland at the face of someone out of a spear's reach: it does little harm of its own and leaves its mark where it lands.
+    family "spit" {
+        ability "spit-glob"
+    }
+
+    // A mouthful thrown in a short hard jet at the face, aimed by the eye and not by the mouth.
+    ability "spit-glob" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=16
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=700 accuracy=6 channel="blunt"
+    }
+}
+
+text {
+    term "family" "spit" "spit"
+    term "ability" "spit-glob" "glob of spit"
+    verbs "spit" family="spit" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "spat at" "threw a glob at" "spattered"
+        tier 2 "spat at" "threw a glob at" "spattered"
+        tier 3 "spat at" "threw a glob at" "spattered"
+        finisher "struck down" "felled"
+    }
+}

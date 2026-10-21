@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Ring Lizard. A spined and armoured lizard of the hill's warm rock that takes its tail in its mouth and becomes a ring no one can get round. At dawn the rings lie on the scree like beads, and the diggers step round them.
+
+world {
+    monster "Ring Lizard" {
+        level 55
+        col-min 107200
+        col-max 109500
+        drop "Ring Lizard Scute" chance=600 quantity=1
+        drop "Ring Lizard Spine" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "ring-lizard-tail-in-the-mouth"
+    cue "ring-lizard-ring-tipping-over"
+    cue "ring-lizard-ring-opening"
+
+    // The closed ring tips onto its edge and rolls down on the party as a wheel, the spines turning in the sand, and carries a fighter before it.
+    ability "ring-lizard-wheel-roll" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=98
+            }
+        }
+        telegraph at=0 cue="ring-lizard-tail-in-the-mouth" specificity=2
+        telegraph at=14 cue="ring-lizard-ring-tipping-over" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The ring comes open at the tail and the head snaps out of it into the nearest leg, and the body is curling closed again before the answer lands.
+    ability "ring-lizard-unrolled-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="ring-lizard-ring-opening" specificity=2
+        cooldown 150
+    }
+
+    equipment "ring-lizard-tail" slot="jaws" natural=#true {
+        weapon family="newt-tail" power=5 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "ring-lizard-wheel-roll"
+        grants "ring-lizard-unrolled-bite"
+    }
+
+    equipment "ring-lizard-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    // The tail going into the mouth means a wheel is coming; when the ring tips onto its edge it rolls at you down the slope, so be out of the line. It opens to bite afterwards, and that is the time to hit it. Its plates turn a cut and a thrust well and a hammer a little less, and the tail is the part to break.
+    species "ring-lizard" body="lizard" doctrine="warden" bulk=650 tags="lizard guardian" mirrors-monster="Ring Lizard" {
+        attribute "might" 14
+        attribute "agility" 7
+        attribute "endurance" 18
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "ring-lizard-tail"
+        natural "ring-lizard-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "ring-lizard-tail-in-the-mouth" "the tail curled round into the mouth"
+    term "cue" "ring-lizard-ring-tipping-over" "the closed ring tipping onto its edge"
+    term "cue" "ring-lizard-ring-opening" "the ring coming open at the tail"
+    term "ability" "ring-lizard-wheel-roll" "wheel roll"
+    term "ability" "ring-lizard-unrolled-bite" "unrolled bite"
+    term "equipment" "ring-lizard-tail" "tail"
+    term "species" "ring-lizard" "ring lizard" plural="ring lizards"
+}

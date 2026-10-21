@@ -1,0 +1,179 @@
+pack "world"
+
+trap "kerb-edge-sand" {
+    location "The Meadow Lip"
+    kind "pit"
+    difficulty 500
+    describe "The last yard of sand past the slag kerb, glazed by the dawn draught into a crust that bears a hare and gives under a boot to the knee, with the loose red sand under it running toward the drop."
+}
+
+trap "scale-drift-slide" {
+    location "Bluefall"
+    kind "pit"
+    difficulty 550
+    describe "A bank of blue-black hammer scale heaped against the catch pit, dry on the face and wet beneath, that slides away under a boot like loose slate and carries the walker down it into the cold water of the pond."
+}
+
+trap "glass-mat-sink" {
+    location "Daisy Meadows"
+    kind "pit"
+    difficulty 550
+    describe "A mat of swollen glassy leaves laid over a hollow of damp sand, that pops under a heel and lets the leg through to the thigh into the sheet of water the surface never shows."
+}
+
+trap "spoil-fan-shift" {
+    location "Copper Hill"
+    kind "snare"
+    difficulty 600
+    describe "A fan of green spoil on the slope of the diggings, loose to the depth of a forearm over bare rock, that moves all together when a boot is set on it and takes the legs from under the walker with the whole fan after him."
+}
+
+trap "bed-kerb-roll" {
+    location "The Sample Ground"
+    kind "snare"
+    difficulty 600
+    describe "A kerb of grey pebbles along a bed of the walk, laid loose on soft soil, that rolls under a heel and throws the walker sideways across the bed beyond, where the plant in it is a body wide and no more."
+}
+
+trap "pitcher-hollow-crust" {
+    location "The Bowers"
+    kind "gas"
+    difficulty 650
+    describe "A hollow in the dim between two stalks where a scent hangs where it was made, sweet and warm and thick enough to lean on, so that the walker who breathes it is bending toward the ground before he has decided to."
+}
+
+trap "sawdust-drift" {
+    location "Stem Foot"
+    kind "pit"
+    difficulty 650
+    describe "A drift of pale bee sawdust piled to the knee across the mouth of a gallery, that hides a step of the floor and gives under a boot to the hip, and rises in a fine cloud when it is disturbed."
+}
+
+trap "pith-hollow" {
+    location "The Pith"
+    kind "alarm"
+    difficulty 700
+    describe "A dry shell of pith across a tunnel mouth, thin as an eggshell and strung with a hair of cane, that crackles on the lightest touch and carries the sound down the whole honeycomb to whatever lives in it."
+}
+
+trap "crown-soil-bog" {
+    location "Stem Crown"
+    kind "pit"
+    difficulty 750
+    describe "The black soil of rotted petal in the bowl at the head of the stalk, warm and wet under a crust that holds a hand, that takes a boot to the knee and keeps it while the crust closes over the leg."
+}
+
+hidden-room "verdigris-hole" {
+    location "Copper Hill"
+    difficulty 1250
+    describe "The first working of the hill, an open pit on the far side that the water came into, fenced with cane gone grey, its walls hung with a low plant whose petals are the blue-green of verdigris and its water so clear that the green of the rock shows through it to the bottom. Something pale rises in it once in a long while and goes down again."
+    quiet
+}
+
+hidden-room "bat-cut" {
+    location "Copper Hill"
+    difficulty 1350
+    describe "A cleft in the north face of the hill, floored with guano a man deep and hung from end to end with sleeping bats, in thousands, that go up in one dark sheet at a sound. The gardeners of Floria dig the floor by lamplight."
+    lair "Bloom Bat" count=2
+}
+
+hidden-room "lip-keepers-hut" {
+    location "The Meadow Lip"
+    difficulty 1200
+    describe "The low hut behind the black kerb where the keeper of the Lip sleeps, one room of slag block and cane with a hearth in the corner, a bench along the wall and a window cut to the east, and a pot of cold tea on the sill. Six can lie in it out of the wind."
+    rest
+}
+
+hidden-room "sluice-keepers-cabin" {
+    location "Bluefall"
+    difficulty 1300
+    describe "A turf cabin on the black drift beside the sluice, thatched with cane and weighted against the wind with blocks of slag, where the keepers hang the sieves, with a tin of coin left in the roof by whoever swept the drift last and never came back for it."
+    cache col=7400
+}
+
+chance-at "The Meadow Lip" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=25
+}
+
+chance-at "Bluefall" {
+    happens "cache" odds=40
+    happens "met-in-the-dark" odds=25
+}
+
+chance-at "Daisy Meadows" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "Copper Hill" {
+    happens "cache" odds=40
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Sample Ground" {
+    happens "cache" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Bowers" {
+    happens "met-in-the-dark" odds=40
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "Stem Foot" {
+    happens "met-in-the-dark" odds=60
+    happens "spring" odds=30
+}
+
+chance-at "The Pith" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+    happens "spring" odds=30
+}
+
+chance-at "Stem Crown" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "wounded-stranger" odds=30
+}
+
+chest "the-meadow-lip-slag-cache" {
+    location "The Meadow Lip"
+    describe "A hollow under the black slag kerb, closed with a block of slag and a rag of oiled cloth, where a smith of Copperbed once left a book for whoever sat longest on the bench."
+    searching-min 700
+    book "The Guard and the Edge"
+    col 21400
+}
+
+chest "copper-hill-letter-box" {
+    location "Copper Hill"
+    describe "A tin box in a niche of the green spoil above the camp, tied with dyed cord, holding a letter folded small and gone brown at the edges, with a blue-green petal pressed in its fold that has stayed as bright as the day it was laid there."
+    searching-min 820
+    key "Pressed Green Petal"
+    col 41100
+}
+
+chest "the-bowers-cutters-box" {
+    location "The Bowers"
+    describe "A box of cane lashed into the fork of a dead stalk on the west bank, at the height of a cutter's shoulder, with a surveyor's brass ferrule lying on the lid among the shards of a cane rod that was snapped off short."
+    searching-min 900
+    key "Copper Rod Ferrule"
+    col 60400
+}
+
+chest "the-pith-scale-tread-box" {
+    location "The Pith"
+    describe "In the passage where the blue-black scale lies glittering in the angles of the treads, a box of cane and copper wedged under the fourth step, with a sliver of scale stuck to its lid by the damp."
+    searching-min 1000
+    book "Veil, Plate and Scale"
+    col 77400
+}
+
+chest "the-stem-crown-petal-cache" {
+    location "Stem Crown"
+    describe "A cache in the ring of broken stalk at the rim of the bowl, under a drift of dry petal, with a cap of cane and chitin lying on top of a box tied with dyed cord."
+    searching-min 1100
+    gear "Chitin-Plated Hood"
+    col 94500
+}

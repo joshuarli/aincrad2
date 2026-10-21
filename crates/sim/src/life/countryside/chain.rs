@@ -62,7 +62,7 @@ fn a_dangerous_find_taken_for_a_harmless_one_is_held_so_acted_on_and_corrected()
     let grade = world.players[P.index()].larder.pantry.iter().find(|held| held.kind == double).unwrap().grade;
     let report = turn(&mut world, P, vec![Act::Consume { kind: double, grade }]);
     assert!(report.act_failures.is_empty(), "{report:?}");
-    let harm = world.content.countryside.finds.iter().find_map(|find| find.lookalike.as_ref().filter(|row| row.item == double)).unwrap().harm.unwrap();
+    let harm = world.content.countryside.finds.iter().find_map(|find| find.lookalike.as_ref().filter(|row| row.item == double)).unwrap().harm;
     assert!(world.holds(P, harm), "they fall ill");
     assert_eq!(world.players[P.index()].larder.countryside.tally.harmed, 1);
     // They know now, and the belief that was false is a belief that is true.
@@ -241,7 +241,7 @@ fn a_double_whose_harm_sours_the_table_is_not_eaten_knowingly_in_company() {
         let worn = scene.world.content.conditions.iter().find(|condition| condition.name == "worn-down").expect("the table-souring harm").id;
         let double = scene.double;
         let content = std::sync::Arc::make_mut(&mut scene.world.content);
-        content.countryside.finds.iter_mut().filter_map(|find| find.lookalike.as_mut()).find(|row| row.item == double).unwrap().harm = Some(worn);
+        content.countryside.finds.iter_mut().filter_map(|find| find.lookalike.as_mut()).find(|row| row.item == double).unwrap().harm = worn;
         give(&mut scene.world, P, "Wet Cap", 2, 1);
         scene.world.join_party(P, Q).unwrap();
     }

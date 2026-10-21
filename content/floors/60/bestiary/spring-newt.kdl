@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Spring Newt. A bright orange newt of the coloured mats, as slow as it is bright, that eats the flies at the edge of a pool. Its skin is wet, and the wet is poison.
+
+world {
+    monster "Spring Newt" {
+        level 70
+        col-min 198800
+        col-max 200300
+        drop "Spring Newt Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "spring-newt-orange-back-arching"
+    cue "spring-newt-head-sinking-to-the-mat"
+    cue "spring-newt-skin-glistening"
+
+    // The newt heaves its wet body forward off the mat, slowly enough that a fighter can see it all the way, and lands on whatever is in reach.
+    ability "spring-newt-orange-lunge" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=-4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=80
+            }
+        }
+        telegraph at=0 cue="spring-newt-orange-back-arching" specificity=1
+        telegraph at=20 cue="spring-newt-head-sinking-to-the-mat" specificity=2
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // The newt drags its wet flank across the fighter nearest it, and the poison of the skin comes off on whatever it touches.
+    ability "spring-newt-wet-skin-smear" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=30
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=112
+            }
+        }
+        telegraph at=0 cue="spring-newt-skin-glistening" specificity=1
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "spring-newt-tail" slot="jaws" natural=#true {
+        weapon family="newt-tail" power=2 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "spring-newt-orange-lunge"
+        grants "spring-newt-wet-skin-smear"
+    }
+
+    equipment "spring-newt-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+            protection "fire" 1
+        }
+    }
+
+    // A party that leaves a newt alone loses nothing. It is slow all the way through, so every blow of it can be watched coming, but the smear of its skin poisons whoever it touches, and a poisoned fighter wants an antidote before he wants anything else.
+    species "spring-newt" body="amphibian" doctrine="warden" bulk=150 tags="amphibian fodder" mirrors-monster="Spring Newt" {
+        attribute "might" 6
+        attribute "agility" 6
+        attribute "endurance" 10
+        attribute "perception" 7
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "spring-newt-tail"
+        natural "spring-newt-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "spring-newt-orange-back-arching" "the orange back arching"
+    term "cue" "spring-newt-head-sinking-to-the-mat" "the head sinking to the mat"
+    term "cue" "spring-newt-skin-glistening" "the skin glistening wet"
+    term "ability" "spring-newt-orange-lunge" "orange lunge"
+    term "ability" "spring-newt-wet-skin-smear" "wet skin smear"
+    term "equipment" "spring-newt-tail" "tail"
+    term "species" "spring-newt" "spring newt" plural="spring newts"
+}

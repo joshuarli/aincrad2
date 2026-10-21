@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The elder staff, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A reed staff bound with dried herbs: the elder does not fight with it, but he will rap a knuckle with it.
+    family "elder-staff" {
+        ability "staff-rap"
+    }
+
+    // A short sharp rap of the herb-staff on the knuckles of whoever is nearest.
+    ability "staff-rap" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=850 channel="blunt"
+    }
+}
+
+text {
+    term "family" "elder-staff" "elder staff"
+    term "ability" "staff-rap" "staff rap"
+    verbs "elder-staff" family="elder-staff" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "rapped" "struck" "cracked"
+        tier 2 "rapped" "struck" "cracked"
+        tier 3 "rapped" "struck" "cracked"
+        finisher "struck down" "felled"
+    }
+}

@@ -1,0 +1,87 @@
+pack "world"
+
+plot "The Steelyard House" {
+    dwelling "The Steelyard House"
+    area 3
+    soil "stony"
+}
+
+plot "The Fleece-Weigher's House" {
+    dwelling "The Fleece-Weigher's House"
+    area 4
+    soil "stony"
+}
+
+plot "Giltstein allotment 1" {
+    location "Giltstein"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Giltstein allotment 2" {
+    location "Giltstein"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Giltstein allotment 3" {
+    location "Giltstein"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Stooping Ground allotment 1" {
+    location "Stooping Ground"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Stooping Ground allotment 2" {
+    location "Stooping Ground"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Stooping Ground allotment 3" {
+    location "Stooping Ground"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Dyke Kale Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Dyke Kale" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 6
+    sell-price 1
+}
+
+ingredient "Dyke Kale" {
+    group "greens"
+    from how="garden"
+}
+
+crop "Dyke Kale" {
+    seed "Dyke Kale Seed"
+    days 60
+    yield 3
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=1000
+    season "winter" yield=600
+    hardy #true
+    thirst 5
+    blight 6
+}

@@ -1,0 +1,187 @@
+pack "world"
+
+floor-life "61" {
+    weather "clear" 380
+    weather "overcast" 240
+    weather "wind" 160
+    weather "rain" 130
+    weather "fog" 90
+    weather-note "The weather is the light on the water and the Fall's mood. A clear day sets the lake's ripples dancing on the underside of the floor above, quick in a wind and slow in a calm, and the white fronts of the city throw them back; in the wet months the cloud at the north end spreads down the lake by noon and the Landing is gone from the quay, though the small bell on the far shore can still be heard six heartbeats after the long third stroke; in the dry months the sky is bare and the lake stands a fathom down."
+    scarce "wood"
+    tempering-key "Chancery Lion's Mane Tuft"
+    tempering-key "Chancellor's Seal Matrix"
+    tempering-key "Peregrine's Flight Feather"
+}
+
+location "Selmburg" {
+    kind "town"
+    safe #true
+    level-min 71
+    level-max 71
+    inn-price 20686
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 660 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Almoner's Landing" {
+    kind "village"
+    safe #true
+    level-min 71
+    level-max 71
+    inn-price 20686
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 600 720
+    tavern-session 1080 1260
+}
+
+edge "floor-61-stair" {
+    from "Throat Court"
+    to "Selmburg"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-61-ferry" {
+    from "Selmburg"
+    to "Almoner's Landing"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+town "Selmburg" {
+    tavern "Cofferer's Table"
+    describe "A long marble slab down the middle of a vault, the counting-table of an office nobody holds, with its edge worn into pans where coin was counted and a bench along either side; the cooks bake the lake's char in butter and walnut oil at the vault's end and carry it down the slab on boards, and a pot of lime-flower tea follows it hot."
+    house-dish "Char Baked in Butter and Walnut Oil"
+    house-drink "Lime-Flower Tea"
+    kitchen-fee 10
+    market-day 4
+}
+
+town "Almoner's Landing" {
+    tavern "The Almonry"
+    describe "A long hall on the far shore with a hearth at one end and a pot as big as a cask on it, which whoever is up first fills from the quarrymen's bin; whoever crosses the water from the Laver is given a bowl of the stew and a cot for three nights, and the quarrymen eat at the same board."
+    house-dish "Char-Head Stew"
+    house-drink "Clear Lake Water"
+    kitchen-fee 10
+    market-day 1
+}
+
+vendor "selmburg-tavern" {
+    location "Selmburg"
+    smith #false
+    stock "Small Beer" price=31
+    stock "Table Wine" price=362
+    stock "Lime-Flower Tea" price=4120
+    stock "Terrace Perry" price=4180
+}
+
+vendor "selmburg-grocer" {
+    location "Selmburg"
+    smith #false
+    stock "Flour" price=51
+    stock "Salt" price=106
+    stock "Butter" price=520
+    stock "Leaven" price=82
+    stock "Walnut Oil" price=770
+    stock "Terrace Onion Sets" price=5
+    stock "Terrace Pea Seed" price=4
+    stock "Terrace Cardoon Seed" price=4
+}
+
+vendor "selmburg-smith" {
+    location "Selmburg"
+    smith #true
+}
+
+vendor "selmburg-armorer" {
+    location "Selmburg"
+    smith #false
+}
+
+vendor "selmburg-general" {
+    location "Selmburg"
+    smith #false
+    stock "Cardoon Draught" price=62058
+    stock "Lamp Midge Bait" price=1890
+    stock "Alder and Brass" price=57800
+    stock "Salvage and Leaf" price=82500
+    stock "Brocade and Gilt" price=57800
+    stock "The Cofferer's Board" price=49500
+    stock "Lime and Marl" price=57800
+    stock "Lake, Cut and Race" price=33000
+}
+
+vendor "selmburg-apothecary" {
+    location "Selmburg"
+    smith #false
+}
+
+vendor "almoners-landing-tavern" {
+    location "Almoner's Landing"
+    smith #false
+    stock "Small Beer" price=33
+    stock "Table Wine" price=378
+    stock "Clear Lake Water" price=670
+}
+
+vendor "almoners-landing-grocer" {
+    location "Almoner's Landing"
+    smith #false
+    stock "Flour" price=52
+    stock "Salt" price=108
+    stock "Goat Cheese" price=5400
+    stock "Marl Snail Bait" price=1890
+    stock "Terrace Onion Sets" price=5
+    stock "Terrace Pea Seed" price=4
+    stock "Terrace Cardoon Seed" price=4
+}
+
+vista "The Sheet from the Lip" {
+    location "Cut Quay"
+    describe "At the rail set in the lip the Sheet goes over smooth and glassy a hand deep and makes no sound, and the roar comes up late, a long soft breath, from a hundred metres of cloud with the hot ground under it. Behind the rail the lamps of the Walk come on one after another up the hill a little faster than a man walks, the lake goes slate and the east shore rose, and the pale steam standing up out of the cloud goes the colour of a shell."
+    best-at "dusk"
+}
+
+vista "The City from the Hill" {
+    location "Castle Hill"
+    describe "From the top of the Petitioners' Stair the roof of the floor lies close and grey over the castle slabs, which are gold under it, and below them the white city runs down its rise to the Gate with the lake spread blue and milk-green to the far shore. The light thrown back off the water moves on the roof overhead in a net of ripples, quick where the wind is on the lake and slow where it is calm."
+    best-at "midday"
+}
+
+errand "pegs-for-the-barge-builders" {
+    title "Pegs for the Barge Builders"
+    giver "Selmburg"
+    summary "The barges that carry the quarry's blocks across the lake from the Hard are low in the water and hard on their fittings, and the yard on the quay is always short of alder pegs and iron for the hooks. It buys the Tollmen's pegs by the six and the Ferrymen's boat-hook iron by the four, and pays in coin and in the book of the long rod and the ferry hook."
+    needs "Pile Alder Peg" 6
+    needs "Boat-Hook Iron" 4
+    reward-book "The Float Rod"
+    reward-col 36200
+}
+
+errand "skin-for-the-pattern-cards" {
+    title "Skin for the Pattern Cards"
+    giver "Selmburg"
+    summary "A drawboy on Wardrobe Row lifts the cords of a pattern while the weaver throws, and the Row's keeper buys what the Chancery's keepers shed: the thin wing-skin of the channel bats by the four and the scraps of the Herald's tabard brocade by the four. He pays in coin and in the last pattern card of a loom that is not worked any more."
+    needs "Channel Bat Wing-Skin" 4
+    needs "Tabard Brocade Scrap" 4
+    reward-key "Drawboy's Pattern Card"
+    reward-col 33800
+}
+
+errand "cord-and-skin-for-the-salt-boats" {
+    title "Cord and Skin for the Salt Boats"
+    giver "Almoner's Landing"
+    summary "The salt that comes down from the Reach is landed at the Hard in damp grey sacks, and the bargemen who carry it across the lake are short of cord and covers for the next trip. The Landing buys whipping cord by the four and lizard skin by the five, and pays in coin and in a sack of the grey salt, which is right for potting char."
+    needs "Pole Whipping Cord" 4
+    needs "Landing Lizard Skin" 5
+    reward-ingredient "Grey Potting Salt"
+    reward-col 34600
+}

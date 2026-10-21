@@ -1,0 +1,103 @@
+pack "world"
+
+item "Roof Pheasant Feather" {
+    rarity "common"
+    kind "material"
+    buy-price 0
+    sell-price 266255
+}
+
+item "Hutch Rabbit Hide" {
+    rarity "common"
+    kind "material"
+    buy-price 0
+    sell-price 269195
+}
+
+item "Bath Shrimp Shell" {
+    rarity "common"
+    kind "material"
+    buy-price 0
+    sell-price 272135
+}
+
+item "Lure Falcon's Leg-Bell" {
+    rarity "rare"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Perch Gull's Primary" {
+    rarity "rare"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Roof Tortoise's Scute" {
+    rarity "rare"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Roof Runner's Spur" {
+    rarity "rare"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Roof Albatross's Wing-Quill" {
+    rarity "epic"
+    kind "key"
+    buy-price 0
+    sell-price 1981350
+}
+
+item "Falconer's Hood" {
+    rarity "common"
+    kind "armor"
+    armor-slot "head"
+    defense 21
+    durability 430
+    buy-price 0
+    sell-price 0
+}
+
+item "Deer-Hide Gauntlets" {
+    rarity "uncommon"
+    kind "armor"
+    armor-slot "arms"
+    defense 26
+    durability 440
+    buy-price 0
+    sell-price 0
+}
+
+item "The Peeling Carp's Red Scale" {
+    rarity "rare"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "The Pipe Carp's Silver Scale" {
+    rarity "rare"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Pheasant Pie" {
+    rarity "common"
+    kind "food"
+    buy-price 660450
+    sell-price 165112
+}
+
+dish "Pheasant Pie" {
+    savour "red-meat"
+    price 660450
+}

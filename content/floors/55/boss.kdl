@@ -1,0 +1,311 @@
+// Imported from content cards.
+// The Dragon, lord of floor 55. The old wyvern of the West Mountain that the city calls the dragon and nothing else, grown on one food until its crest, its scales and the long bones of its wings are crystal. It sleeps in the Upper Vein and hatches nothing; the Spar Wyverns of the tips are of its line and not its young.
+
+world {
+    pattern "Perched" {
+    }
+
+    pattern "Shard Breath" {
+    }
+
+    pattern "Stoop" {
+    }
+
+    pattern "The Wing Shelter" {
+    }
+
+    boss "The Dragon" {
+        location "Vein Mouth"
+        sentinel "Spar Wyvern"
+        reward "Crystal Wing-Bone Spear"
+        recommended-power 26000
+        xp 2217250
+        col 1035050
+        raid-min-level 65
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Perched" hp=4914
+        phase 2 below-hp=650 pattern="Shard Breath" hp=4914
+        phase 3 below-hp=300 pattern="Stoop" hp=4212
+    }
+}
+
+battle {
+    cue "the-dragon-tail-lifting-off-the-stone"
+    cue "the-dragon-tail-curling-over-the-spine"
+    cue "the-dragon-forefoot-lifting-on-the-lip"
+    cue "the-dragon-wings-lifting-off-the-ledge"
+    cue "the-dragon-wings-spread-wide-and-level"
+    cue "the-dragon-grit-fanning-along-the-ledge"
+    cue "the-dragon-haunches-gathering-on-the-lip"
+    cue "the-dragon-wings-snapping-open-over-the-drop"
+    cue "the-dragon-shadow-falling-across-the-ledge"
+    cue "the-dragon-coat-shedding-glitter-off-the-wings"
+
+    // Perched at the Mouth, the dragon lifts its tail and brings the tip down on the rock of the ledge, and the stone breaks up under the raid and throws the nearest of it back.
+    ability "the-dragon-tail-break" tags="melee heavy blunt natural perched" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "stunned" ticks=40
+            }
+        }
+        telegraph at=0 cue="the-dragon-tail-lifting-off-the-stone" specificity=1
+        telegraph at=16 cue="the-dragon-tail-curling-over-the-spine" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // Between the blows of the tail the dragon strikes with a forefoot at whoever stands under its head, without leaving the Mouth.
+    ability "the-dragon-perch-claw-snap" tags="melee skill edged natural perched" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1600 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=48
+            }
+        }
+        telegraph at=0 cue="the-dragon-forefoot-lifting-on-the-lip" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // The wings spread wide and level and sweep along the ledge, and the whole front of the raid is driven toward the rim by the beat.
+    ability "the-dragon-wing-sweep" tags="melee area blunt natural perched" {
+        intent "damage" "area"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "drain" gauge="poise" amount=100
+            }
+        }
+        telegraph at=0 cue="the-dragon-wings-lifting-off-the-ledge" specificity=1
+        telegraph at=14 cue="the-dragon-wings-spread-wide-and-level" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The dragon draws its neck back and spits one mouthful of splinters at a single mark, and every one goes in.
+    ability "the-dragon-throat-blast" tags="melee heavy pointed natural shard-breath" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "splintered" ticks=160
+            }
+        }
+        telegraph at=0 cue="throat-glittering" specificity=1
+        telegraph at=16 cue="neck-drawn-back-and-throat-lit" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // Between the great breaths the dragon spits a mouthful of grit at the nearest of the raid, which stings and does not kill.
+    ability "the-dragon-grit-spit" tags="melee skill pointed natural shard-breath" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "splintered" ticks=50
+            }
+        }
+        telegraph at=0 cue="throat-glittering" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // With the wings folded it breathes a cone of crystal grit low along the ledge, which fans over the whole width of the raid.
+    ability "the-dragon-cone-breath" tags="melee area pointed natural shard-breath" {
+        intent "damage" "area"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "splintered" ticks=140
+                effect "drain" gauge="poise" amount=80
+            }
+        }
+        telegraph at=0 cue="throat-glittering" specificity=1
+        telegraph at=14 cue="wings-folded-and-neck-lowered" specificity=2
+        telegraph at=22 cue="the-dragon-grit-fanning-along-the-ledge" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The dragon launches from the lip of the ledge, falls away over the drop, and comes back up the face onto the fighter it marked.
+    ability "the-dragon-ledge-stoop" tags="melee heavy pointed natural stoop" {
+        intent "damage" "control" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3600 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "stunned" ticks=60
+            }
+        }
+        telegraph at=0 cue="the-dragon-haunches-gathering-on-the-lip" specificity=1
+        telegraph at=20 cue="the-dragon-wings-snapping-open-over-the-drop" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // As it passes back over the ledge the dragon rakes at whoever is nearest with the claws of both forefeet.
+    ability "the-dragon-stoop-rake" tags="melee skill edged natural stoop" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1700 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=70
+            }
+        }
+        telegraph at=0 cue="the-dragon-shadow-falling-across-the-ledge" specificity=2
+        interrupt by="stagger"
+    }
+
+    // The rain of shards the old story gives to the spread wings, falling over the raid standing under them; the dragon has never shed it.
+    ability "the-dragon-shard-rain" tags="melee heavy pointed natural the-wing-shelter" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3200 channel="pierce" {
+            on-hit {
+                effect "apply-status" "splintered" ticks=200
+            }
+        }
+        telegraph at=0 cue="the-dragon-wings-lifting-off-the-ledge" specificity=1
+        telegraph at=16 cue="the-dragon-coat-shedding-glitter-off-the-wings" specificity=2
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    equipment "the-dragon-breath" slot="jaws" natural=#true {
+        weapon family="shard-breath" power=7 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-dragon-tail-break"
+        grants "the-dragon-perch-claw-snap"
+        grants "the-dragon-wing-sweep"
+        grants "the-dragon-throat-blast"
+        grants "the-dragon-grit-spit"
+        grants "the-dragon-cone-breath"
+        grants "the-dragon-ledge-stoop"
+        grants "the-dragon-stoop-rake"
+        grants "the-dragon-shard-rain"
+    }
+
+    equipment "the-dragon-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+
+    // The throat glitters a count before the breath, and the wings are folded when it comes: they spread for the sweep and not for the breath, so there is no shelter under them. A wing broken grounds it, and the crest, broken whole, is the key the smith wants.
+    species "the-dragon" body="dragon" doctrine="bold" bulk=12500 tags="dragon boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 14
+        attribute "endurance" 19
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 17
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "the-dragon-breath"
+        natural "the-dragon-hide"
+        ability "advance"
+    }
+
+    // Holds the Mouth, breaks the stone of the ledge with its tail and strikes with a forefoot at whoever stands under its head, and now and again spreads its wings and sweeps the ledge clear of the raid.
+    doctrine "the-dragon-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-dragon-tail-break" target="highest(threat)"
+        rule do="the-dragon-perch-claw-snap" target="highest(threat)"
+        rule do="the-dragon-wing-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Folds its wings and lowers its neck along the ground; the throat glitters a count before every breath, a mouthful at one mark or a cone across the whole width of the raid.
+    doctrine "the-dragon-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-dragon-throat-blast" target="highest(threat)"
+        rule do="the-dragon-grit-spit" target="highest(threat)"
+        rule do="the-dragon-cone-breath"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Launches from the lip of the ledge and comes back up the face onto the fighter it marked, while two Spar Wyverns of its line come out of the side chambers of the vein.
+    doctrine "the-dragon-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-dragon-ledge-stoop" target="highest(threat)"
+        rule do="the-dragon-stoop-rake" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Dragon" species="the-dragon" sentinel="spar-wyvern" {
+        phase below=1000 doctrine="the-dragon-phase-1" {
+        }
+        phase below=650 doctrine="the-dragon-phase-2" {
+        }
+        phase below=300 doctrine="the-dragon-phase-3" {
+            reinforcement species="spar-wyvern" count=2
+        }
+        pattern "Perched" tag="perched"
+        pattern "Shard Breath" tag="shard-breath"
+        pattern "Stoop" tag="stoop"
+        pattern "The Wing Shelter" tag="the-wing-shelter"
+        drop part="crest" item="Dragon's Crest"
+    }
+}
+
+text {
+    term "cue" "the-dragon-tail-lifting-off-the-stone" "the tail lifting off the stone behind it"
+    term "cue" "the-dragon-tail-curling-over-the-spine" "the tail curling over the spine"
+    term "cue" "the-dragon-forefoot-lifting-on-the-lip" "the forefoot lifting on the lip of the ledge"
+    term "cue" "the-dragon-wings-lifting-off-the-ledge" "the wings lifting off the ledge"
+    term "cue" "the-dragon-wings-spread-wide-and-level" "the wings spread wide and level"
+    term "cue" "the-dragon-grit-fanning-along-the-ledge" "the grit fanning out along the ledge"
+    term "cue" "the-dragon-haunches-gathering-on-the-lip" "the haunches gathering on the lip of the ledge"
+    term "cue" "the-dragon-wings-snapping-open-over-the-drop" "the wings snapping open over the drop"
+    term "cue" "the-dragon-shadow-falling-across-the-ledge" "the shadow of the wings falling across the ledge"
+    term "cue" "the-dragon-coat-shedding-glitter-off-the-wings" "the coat shedding glitter off the wings"
+    term "ability" "the-dragon-tail-break" "tail breaking the stone"
+    term "ability" "the-dragon-perch-claw-snap" "claw from the perch"
+    term "ability" "the-dragon-wing-sweep" "sweep of the spread wings"
+    term "ability" "the-dragon-throat-blast" "mouthful of crystal shards"
+    term "ability" "the-dragon-grit-spit" "spit of crystal grit"
+    term "ability" "the-dragon-cone-breath" "cone of crystal grit along the ledge"
+    term "ability" "the-dragon-ledge-stoop" "stoop from the ledge"
+    term "ability" "the-dragon-stoop-rake" "rake after the stoop"
+    term "ability" "the-dragon-shard-rain" "shards shed off the spread wings"
+    term "equipment" "the-dragon-breath" "breath"
+    term "species" "the-dragon" "the dragon" plural="dragons"
+}

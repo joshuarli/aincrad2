@@ -1,0 +1,16 @@
+pack "world"
+
+dwelling "Header-Side House" {
+    location "Streamfoot"
+    rung "lease"
+    rent-weekly 2780000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A stone house near the Header, its felt roof weighted against the Outbreath and a narrow kitchen opening toward the troughs where Stream Mat grows. The overflow from the tank feeds the plots."
+    drawback "When the first water comes, every household comes to the Header and the channel runs past the door day and night."
+}

@@ -1,0 +1,213 @@
+// Imported from content cards.
+// Troop King, the field boss of floor 67, whose fall opens the way into its labyrinth. The oldest male of the store courts' langurs, a grey ape as big as an ox, black-faced and grey at the mouth, who sits on a heap of fallen cornice at the foot of the Muniment Tower with the Pantler's chain of office round his neck. The heap rests on the one slab that was the lintel of the tower's door.
+
+world {
+    pattern "The Heap (Troop King)" {
+    }
+
+    pattern "The Beam" {
+    }
+
+    pattern "The Long Climb Down" {
+    }
+
+    boss "Troop King" {
+        location "The Cornice Heap"
+        sentinel "Store Ape"
+        reward "Pantler's Chain Hauberk"
+        recommended-power 12640
+        xp 15688750
+        col 743530
+        raid-min-level 78
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Heap (Troop King)" hp=2252
+        phase 2 below-hp=450 pattern="The Beam" hp=1842
+    }
+}
+
+battle {
+    cue "troop-king-arm-going-back-over-the-heap"
+    cue "troop-king-chain-disc-swinging-forward"
+    cue "troop-king-both-hands-sweeping-the-heap"
+    cue "troop-king-roof-beam-going-back"
+    cue "troop-king-bronze-disc-at-the-end-of-the-chain"
+    cue "troop-king-foot-set-against-the-lintel-slab"
+    cue "troop-king-heap-shifting-on-its-slab"
+
+    // The king takes a block of carved cornice off the heap, leaf-cut and as big as a child, and throws it with his whole back.
+    ability "troop-king-cornice-hurl" tags="melee heavy blunt natural the-heap-troop-king" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "stunned" ticks=30
+            }
+        }
+        telegraph at=0 cue="troop-king-arm-going-back-over-the-heap" specificity=2
+        telegraph at=14 cue="troop-king-chain-disc-swinging-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // He sweeps up the small stones of the heap in a double armful and throws them across the whole front of the party.
+    ability "troop-king-leaf-stone-volley" tags="melee area blunt natural the-heap-troop-king" {
+        intent "damage" "area"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=120
+            }
+        }
+        telegraph at=0 cue="troop-king-arm-going-back-over-the-heap" specificity=1
+        telegraph at=10 cue="troop-king-both-hands-sweeping-the-heap" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // With the heap gone he comes down with a roof beam and swings the Pantler's chain, the bronze disc for its head.
+    ability "troop-king-chain-disc-swing" tags="melee heavy blunt natural the-beam" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "stunned" ticks=54
+            }
+        }
+        telegraph at=0 cue="troop-king-roof-beam-going-back" specificity=2
+        telegraph at=16 cue="troop-king-bronze-disc-at-the-end-of-the-chain" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The ape heaves a squared beam of teak round on his haunches in a long flat arc, and the end of it clears the ground in front of the line at the height of an ankle.
+    ability "troop-king-beam-sweep" tags="melee area blunt natural the-beam" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="troop-king-roof-beam-going-back" specificity=1
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The king kicks out the one slab the heap rests on, and the heap comes down with him on whoever has been waiting at its foot.
+    ability "troop-king-slab-kick" tags="melee heavy blunt natural the-long-climb-down" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=84
+                effect "apply-status" "stunned" ticks=40
+            }
+        }
+        telegraph at=0 cue="troop-king-roof-beam-going-back" specificity=1
+        telegraph at=8 cue="troop-king-foot-set-against-the-lintel-slab" specificity=2
+        telegraph at=14 cue="troop-king-heap-shifting-on-its-slab" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    equipment "troop-king-stones" slot="jaws" natural=#true {
+        weapon family="thrown-stone" power=6 channel="blunt" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "troop-king-cornice-hurl"
+        grants "troop-king-leaf-stone-volley"
+        grants "troop-king-chain-disc-swing"
+        grants "troop-king-beam-sweep"
+        grants "troop-king-slab-kick"
+    }
+
+    equipment "troop-king-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 6
+        }
+    }
+
+    // He throws first, and everything he throws is on the heap, so a fighter who stands out of the arc of the arm is only watched; when the heap is gone he comes down with a roof beam and swings the chain, and a party that waits at the foot of the heap for him to climb down stands in front of the slab the heap rests on.
+    species "troop-king" body="giant" doctrine="thrower" bulk=5200 tags="beast giant boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 12
+        attribute "endurance" 19
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "troop-king-stones"
+        natural "troop-king-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+
+    // Sits above the party on the heap and throws cut stone off it, a block at a time at the fighter who matters most and the small stones in handfuls across the rank, until the heap is thrown out.
+    doctrine "troop-king-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="troop-king-cornice-hurl" target="highest(threat)"
+        rule do="troop-king-leaf-stone-volley"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Comes down off the empty heap with a roof beam out of the ruined arcade and swings the Pantler's chain with the disc for its head, while two apes of his troop come in off the jars.
+    doctrine "troop-king-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="troop-king-chain-disc-swing" target="highest(threat)"
+        rule do="troop-king-beam-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Troop King" species="troop-king" sentinel="store-ape" {
+        phase below=1000 doctrine="troop-king-phase-1" {
+        }
+        phase below=450 doctrine="troop-king-phase-2" {
+            reinforcement species="store-ape" count=2
+        }
+        pattern "The Heap (Troop King)" tag="the-heap-troop-king"
+        pattern "The Beam" tag="the-beam"
+        pattern "The Long Climb Down" tag="the-long-climb-down"
+        drop part="torso" item="Troop King's Chain Disc"
+    }
+}
+
+text {
+    term "cue" "troop-king-arm-going-back-over-the-heap" "an arm going back over a heap of carved stone with a stone in the hand"
+    term "cue" "troop-king-chain-disc-swinging-forward" "the bronze disc on his chest swinging forward as the arm comes over"
+    term "cue" "troop-king-both-hands-sweeping-the-heap" "the arms sweeping a handful of small carved stones off the heap"
+    term "cue" "troop-king-roof-beam-going-back" "a roof beam going back over his shoulder with the chain wound round his fist"
+    term "cue" "troop-king-bronze-disc-at-the-end-of-the-chain" "the bronze disc hanging from the chain at the end of the beam"
+    term "cue" "troop-king-foot-set-against-the-lintel-slab" "a foot set against the slab the heap rests on"
+    term "cue" "troop-king-heap-shifting-on-its-slab" "the whole heap shifting on its slab"
+    term "ability" "troop-king-cornice-hurl" "cornice hurl"
+    term "ability" "troop-king-leaf-stone-volley" "leaf-stone volley"
+    term "ability" "troop-king-chain-disc-swing" "chain disc swing"
+    term "ability" "troop-king-beam-sweep" "beam sweep"
+    term "ability" "troop-king-slab-kick" "slab kick"
+    term "equipment" "troop-king-stones" "stones"
+    term "species" "troop-king" "troop king" plural="troop kings"
+}

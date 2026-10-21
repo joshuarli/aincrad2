@@ -1,0 +1,301 @@
+// Imported from content cards.
+// Black Claw, lord of floor 48. A signal crayfish as long as a boat, in the top loft of the Great Mill where the shaft comes up through the floor, with claws as black as the iron of the shaft's collar. It climbed from the pit by the shaft's sleeve and lives in the trough the roof's seep fills.
+
+world {
+    pattern "Axle" {
+    }
+
+    pattern "Wheel" {
+    }
+
+    pattern "Soft Shell" {
+    }
+
+    pattern "The Empty Shell" {
+    }
+
+    boss "Black Claw" {
+        location "The Crank Loft"
+        sentinel "Mill Wasp"
+        reward "Shaft Collar Hammer"
+        recommended-power 22400
+        xp 630300
+        col 735590
+        raid-min-level 56
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Axle" hp=4233
+        phase 2 below-hp=650 pattern="Wheel" hp=4233
+        phase 3 below-hp=300 pattern="Soft Shell" hp=3628
+    }
+}
+
+battle {
+    cue "black-claw-planks-lifting-round-the-shaft-hole"
+    cue "black-claw-black-tip-in-the-gap-between-planks"
+    cue "black-claw-tail-sweeping-the-sleeve"
+    cue "black-claw-crank-head-taken-in-both-claws"
+    cue "black-claw-beams-beginning-to-shake"
+    cue "black-claw-claws-rising-over-the-shaft-collar"
+    cue "black-claw-old-shell-standing-still-by-the-trough"
+    cue "black-claw-clack-of-claws-behind-the-raid"
+
+    // A claw comes up through a gap in the loft planks, gapped by the years of the mill's shake, and takes whoever stands over it.
+    ability "black-claw-gap-strike" tags="melee heavy pointed natural axle" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=96
+            }
+        }
+        telegraph at=0 cue="black-claw-planks-lifting-round-the-shaft-hole" specificity=2
+        telegraph at=14 cue="black-claw-black-tip-in-the-gap-between-planks" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A claw dragged along the underside of the planks, that rakes the boards and the legs above them.
+    ability "black-claw-plank-rake" tags="melee skill edged natural axle" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="black-claw-planks-lifting-round-the-shaft-hole" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The tail is swept round the sleeve of the shaft under the boards, and the loft heaves under everyone standing round the hole.
+    ability "black-claw-shaft-sleeve-sweep" tags="melee area blunt natural axle" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=50
+            }
+        }
+        telegraph at=0 cue="black-claw-planks-lifting-round-the-shaft-hole" specificity=2
+        telegraph at=11 cue="black-claw-tail-sweeping-the-sleeve" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // Both claws grip the crank-head and drive the shaft round, and the whole loft heaves under the raid with the grind of the wheel below.
+    ability "black-claw-crank-turn" tags="melee area blunt natural wheel" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=84
+            }
+        }
+        telegraph at=0 cue="black-claw-crank-head-taken-in-both-claws" specificity=2
+        telegraph at=11 cue="black-claw-beams-beginning-to-shake" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // Both claws are brought down on the iron collar of the shaft and the blow runs through the planks to the feet of the raid.
+    ability "black-claw-collar-slam" tags="melee heavy blunt natural wheel" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=60
+            }
+        }
+        telegraph at=0 cue="black-claw-crank-head-taken-in-both-claws" specificity=2
+        telegraph at=15 cue="black-claw-claws-rising-over-the-shaft-collar" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A pinch with one claw while the other keeps the crank going.
+    ability "black-claw-turning-pinch" tags="melee skill pointed natural wheel" {
+        intent "damage" "control" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=50
+            }
+        }
+        telegraph at=0 cue="black-claw-crank-head-taken-in-both-claws" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // The soft animal, out of its shell and quick, closes both claws on a fighter from behind the raid while the old shell stands where it was left.
+    ability "black-claw-behind-pinch" tags="melee heavy pointed natural soft-shell" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=126
+            }
+        }
+        telegraph at=0 cue="black-claw-old-shell-standing-still-by-the-trough" specificity=2
+        telegraph at=15 cue="black-claw-clack-of-claws-behind-the-raid" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A dart on the soft tail that carries it the length of the loft in a moment and a claw into the nearest fighter's side.
+    ability "black-claw-soft-dart" tags="melee skill pointed natural soft-shell" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="black-claw-old-shell-standing-still-by-the-trough" specificity=1
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    // The old shell the raid believes is helpless, that tips over onto the fighter who rushes it.
+    ability "black-claw-shell-tip" tags="melee heavy pointed natural the-empty-shell" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=126
+            }
+        }
+        telegraph at=0 cue="black-claw-old-shell-standing-still-by-the-trough" specificity=2
+        telegraph at=15 cue="black-claw-clack-of-claws-behind-the-raid" specificity=3
+        cooldown 320
+    }
+
+    equipment "black-claw-claws" slot="jaws" natural=#true {
+        weapon family="crayfish-claws" power=7 channel="pierce" penetration=300 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "black-claw-gap-strike"
+        grants "black-claw-plank-rake"
+        grants "black-claw-shaft-sleeve-sweep"
+        grants "black-claw-crank-turn"
+        grants "black-claw-collar-slam"
+        grants "black-claw-turning-pinch"
+        grants "black-claw-behind-pinch"
+        grants "black-claw-soft-dart"
+        grants "black-claw-shell-tip"
+    }
+
+    equipment "black-claw-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 9
+            protection "pierce" 7
+            protection "blunt" 3
+        }
+    }
+
+    // In its first phase it strikes up through the gaps in the planks, in its second it turns the shaft and the beams shake and the wasps in them wake, and in its third it moults and fights soft from behind; a claw broken off comes away whole, and takes the crank from it.
+    species "black-claw" body="turtle" doctrine="bold" bulk=11000 tags="turtle boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 12
+        attribute "endurance" 20
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "black-claw-claws"
+        natural "black-claw-hide"
+        ability "advance"
+    }
+
+    // Lies under the loft planks round the shaft hole, gapped by the years of the mill's shake, and strikes up through the gaps at whoever stands over them.
+    doctrine "black-claw-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="black-claw-gap-strike" target="highest(threat)"
+        rule do="black-claw-plank-rake" target="highest(threat)"
+        rule do="black-claw-shaft-sleeve-sweep" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The crank-head is in both claws and the shaft turns under the loft, and with the mill running on no water the beams shake, the wasps in them wake and they come down on the raid.
+    doctrine "black-claw-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="black-claw-collar-slam" target="highest(threat)"
+        rule do="black-claw-turning-pinch" target="highest(threat)"
+        rule do="black-claw-crank-turn" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Moults, soft and quick, and leaves its old shell standing where it was by the trough; the animal itself fights from behind the raid.
+    doctrine "black-claw-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="black-claw-behind-pinch" target="highest(threat)"
+        rule do="black-claw-soft-dart" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Black Claw" species="black-claw" sentinel="mill-wasp" {
+        phase below=1000 doctrine="black-claw-phase-1" {
+        }
+        phase below=650 doctrine="black-claw-phase-2" {
+            reinforcement species="mill-wasp" count=2
+        }
+        phase below=300 doctrine="black-claw-phase-3" {
+        }
+        pattern "Axle" tag="axle"
+        pattern "Wheel" tag="wheel"
+        pattern "Soft Shell" tag="soft-shell"
+        pattern "The Empty Shell" tag="the-empty-shell"
+        drop part="forelegs" item="Black Claw's Crank Claw"
+    }
+}
+
+text {
+    term "cue" "black-claw-planks-lifting-round-the-shaft-hole" "the planks lifting a finger round the shaft hole"
+    term "cue" "black-claw-black-tip-in-the-gap-between-planks" "a black claw-tip showing in the gap between two planks"
+    term "cue" "black-claw-tail-sweeping-the-sleeve" "the tail sweeping round the shaft's sleeve"
+    term "cue" "black-claw-crank-head-taken-in-both-claws" "the crank-head taken in both black claws"
+    term "cue" "black-claw-beams-beginning-to-shake" "the beams beginning to shake along the loft"
+    term "cue" "black-claw-claws-rising-over-the-shaft-collar" "the claws rising over the iron collar of the shaft"
+    term "cue" "black-claw-old-shell-standing-still-by-the-trough" "the old shell standing still by the trough"
+    term "cue" "black-claw-clack-of-claws-behind-the-raid" "a clack of claws behind the raid"
+    term "ability" "black-claw-gap-strike" "gap strike"
+    term "ability" "black-claw-plank-rake" "plank rake"
+    term "ability" "black-claw-shaft-sleeve-sweep" "shaft-sleeve sweep"
+    term "ability" "black-claw-crank-turn" "crank turn"
+    term "ability" "black-claw-collar-slam" "collar slam"
+    term "ability" "black-claw-turning-pinch" "turning pinch"
+    term "ability" "black-claw-behind-pinch" "behind pinch"
+    term "ability" "black-claw-soft-dart" "soft dart"
+    term "ability" "black-claw-shell-tip" "shell tip"
+    term "equipment" "black-claw-claws" "claws"
+    term "species" "black-claw" "black claw" plural="black claws"
+}

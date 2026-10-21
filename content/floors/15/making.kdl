@@ -1,0 +1,75 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 15 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "copper-posset" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Copper Posset" qty=2
+    difficulty 430
+    minutes 90
+    ingredient-of "sweet" 1
+    ingredient-of "grain" 2
+    fuel "wood" 1
+}
+
+recipe "tormentil-sting-salve" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Tormentil Sting Salve" qty=2
+    difficulty 400
+    minutes 60
+    ingredient-of "greens" 1
+    ingredient-of "sweet" 1
+    fuel "wood" 1
+}
+
+recipe "sphagnum-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Sphagnum Dressing" qty=3
+    difficulty 380
+    minutes 50
+    ingredient-of "greens" 2
+    fuel "fibre" 4
+}
+
+recipe "keepers-eye-wash" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Keeper's Eye-Wash" qty=2
+    difficulty 450
+    minutes 40
+    ingredient-of "greens" 2
+    fuel "wood" 1
+}
+
+recipe "skep-smoke-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Skep Smoke Pot" qty=2
+    difficulty 380
+    minutes 40
+    ingredient-of "greens" 1
+    fuel "fibre" 4
+    part "pot" 1
+}
+
+recipe "ling-rope-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Ling-Rope Net" qty=1
+    difficulty 420
+    minutes 90
+    fuel "fibre" 8
+    fuel "metal" 2
+}
+

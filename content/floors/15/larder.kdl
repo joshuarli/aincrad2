@@ -1,0 +1,333 @@
+world {
+    item "Bran Paste Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 263
+        sell-price 66
+    }
+
+    ingredient "Bran Paste Bait" {
+        group "bait"
+        from how="shop" id="jessops-green-general"
+    }
+
+    item "Mere Fry Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 263
+        sell-price 66
+    }
+
+    ingredient "Mere Fry Bait" {
+        group "bait"
+        from how="forage" id="The Stone Row"
+    }
+
+    recipe "green-juniper-hare" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Green Juniper Hare" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient-of "spice" 1
+        ingredient "Garden Cabbage" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Straw Barn Table"
+    }
+
+    recipe "fenwick-smoked-eel" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Fenwick Smoked Eel" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Beck Eel" 2
+        ingredient-of "spice" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Straw Barn Table"
+    }
+
+    item "Honeyed Burn Grouse" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 10330
+        sell-price 2582
+    }
+
+    dish "Honeyed Burn Grouse" {
+        savour "red-meat"
+        price 10330
+    }
+
+    recipe "honeyed-burn-grouse" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Honeyed Burn Grouse" qty=1
+        difficulty 648
+        minutes 60
+        ingredient "Game Bird" 2
+        ingredient "Skep Honey" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Straw Barn Table"
+    }
+
+    item "Smoked Hind Haunch" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 11060
+        sell-price 2765
+    }
+
+    dish "Smoked Hind Haunch" {
+        savour "red-meat"
+        price 11060
+    }
+
+    recipe "smoked-hind-haunch" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Smoked Hind Haunch" qty=1
+        difficulty 655
+        minutes 90
+        ingredient "Venison" 2
+        ingredient-of "spice" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Straw Barn Table"
+    }
+
+    item "Tea Trout in Juniper Smoke" {
+        rarity "common"
+        kind "food"
+        buy-price 3340
+        sell-price 835
+    }
+
+    dish "Tea Trout in Juniper Smoke" {
+        savour "fish"
+        price 3340
+    }
+
+    recipe "tea-trout-in-juniper-smoke" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Tea Trout in Juniper Smoke" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Tea Trout" 2
+        ingredient-of "spice" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Straw Barn Table"
+    }
+
+    item "Mere Perch and Crucian Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 3160
+        sell-price 790
+    }
+
+    dish "Mere Perch and Crucian Pot" {
+        savour "fish"
+        price 3160
+    }
+
+    recipe "mere-perch-and-crucian-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Mere Perch and Crucian Pot" qty=1
+        difficulty 459
+        minutes 70
+        ingredient "Mere Perch" 1
+        ingredient "Mere Crucian" 1
+        ingredient "Garden Cabbage" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Straw Barn Table"
+    }
+
+    item "Carlin Pea Pottage" {
+        rarity "common"
+        kind "food"
+        buy-price 630
+        sell-price 157
+    }
+
+    dish "Carlin Pea Pottage" {
+        savour "grain"
+        price 630
+    }
+
+    recipe "carlin-pea-pottage" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Carlin Pea Pottage" qty=1
+        difficulty 454
+        minutes 60
+        ingredient "Carlin Pea" 2
+        ingredient "Garden Cabbage" 2
+        ingredient "Garden Sage" 1
+        ingredient "Salt" 1
+        step "soak"
+        servings 4
+        in-book "The Straw Barn Table"
+    }
+
+    item "Cep and Cabbage Pan" {
+        rarity "common"
+        kind "food"
+        buy-price 3160
+        sell-price 790
+    }
+
+    dish "Cep and Cabbage Pan" {
+        savour "greens"
+        price 3160
+    }
+
+    recipe "cep-and-cabbage-pan" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Cep and Cabbage Pan" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Pine Cep" 1
+        ingredient "Garden Cabbage" 2
+        ingredient "Cooking Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Straw Barn Table"
+    }
+
+    item "Lamprey Pasty" {
+        rarity "rare"
+        kind "food"
+        buy-price 17500
+        sell-price 4375
+    }
+
+    dish "Lamprey Pasty" {
+        savour "fish"
+        price 17500
+    }
+
+    recipe "lamprey-pasty" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Lamprey Pasty" qty=1
+        difficulty 838
+        minutes 100
+        ingredient "Beck Lamprey" 2
+        ingredient "Flour" 3
+        ingredient "Skep Honey" 1
+        ingredient "Vinegar" 1
+        ingredient "Salt" 1
+        servings 6
+        in-book "The Straw Barn Table"
+    }
+
+    item "The Copper Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 17500
+        sell-price 4375
+    }
+
+    dish "The Copper Table" {
+        savour "fish"
+        price 17500
+    }
+
+    recipe "the-copper-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Copper Table" qty=1
+        difficulty 950
+        minutes 90
+        ingredient "Bran Trout" 1
+        ingredient "Heathcote's Pike" 1
+        ingredient "Game Bird" 2
+        ingredient "Venison" 1
+        ingredient "Garden Cabbage" 4
+        ingredient "Carlin Pea" 3
+        ingredient-of "spice" 2
+        step "soak"
+        servings 12
+        in-book "The Straw Barn Table"
+    }
+
+    recipe "heather-copper-ale" {
+        craft "mixing"
+        station "cellar"
+        tier "common"
+        makes "Heather Copper Ale" qty=1
+        difficulty 452
+        minutes 60
+        ingredient "Barley" 3
+        ingredient "Ling Bells" 2
+        ingredient "Leaven" 1
+        batch-days 4
+        ages #true
+        needs-cask #true
+        in-book "Bells, Bran and Honey"
+    }
+
+    recipe "fenwick-birch-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Fenwick Birch Wine" qty=1
+        difficulty 640
+        minutes 60
+        ingredient "Hollow Birch Sap" 6
+        ingredient "Sugar" 2
+        ingredient "Leaven" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Bells, Bran and Honey"
+    }
+
+    item "Gorse Blossom Wine" {
+        rarity "common"
+        kind "drink"
+        buy-price 754
+        sell-price 188
+    }
+
+    drink "Gorse Blossom Wine" {
+        kind "wine"
+        strength 350
+    }
+
+    recipe "gorse-blossom-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Gorse Blossom Wine" qty=1
+        difficulty 640
+        minutes 60
+        ingredient "Gorse Blossom" 6
+        ingredient "Sugar" 2
+        ingredient "Leaven" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Bells, Bran and Honey"
+    }
+}

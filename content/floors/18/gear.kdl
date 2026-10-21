@@ -1,0 +1,243 @@
+// Imported from content cards.
+// The weapons and armor of floor 18: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A rapier whose blade is the barb of a Pan Scorpion's tail, pale and grained like horn, ground to a point at one end and set in a hilt of tamarisk; it is brittle across the grain and sure along it.
+    item "Tail-Spine Rapier" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "rapier"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 0
+        sell-price 22000
+    }
+
+    // A knife ground from the iron of Kemble and blacked with pitch against the salt, oiled each night with the oil of Orsley Terraces; it cuts reed, crust and cord, and goes to scale in a season if the oiling is missed.
+    item "Pan Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 348
+        buy-price 15228
+        sell-price 5076
+    }
+
+    // A short hooked blade on a pegged tamarisk haft, made for cutting the standing reed of Plumley's Reed at the root; the hook draws a stem to the edge and the same stroke takes it.
+    item "Reed Bill" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 16176
+        sell-price 5392
+    }
+
+    // A pole of tamarisk with a rake's toothed head, the tool that lifts a plate of crust off a table; the head is hardened a year in the brine pit and the hook at its back is ground to an edge.
+    item "Salt Rake" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 362
+        buy-price 16650
+        sell-price 5550
+    }
+
+    // A three-tined spear on a long tamarisk shaft, each tine barbed on its inner side, made for the eels of the Skin; the shaft is long enough to reach through the sweet water to the brine below.
+    item "Eel Leister" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 17124
+        sell-price 5708
+    }
+
+    // A maul with a head of salted oak banded in iron, carried down from Lorimer's Corkyard and not replaced twice, that breaks the crust at the edge of a table and breaks a good deal else as easily.
+    item "Crust Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 17598
+        sell-price 5866
+    }
+
+    // A stone weight of the Tryhouse's pattern set on a haft of salt-seasoned wood, the same weight as sits on the horn-panned beam, and as honest in a fight as it is on the beam.
+    item "Weigh-Stone Mace" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 18072
+        sell-price 6024
+    }
+
+    // A pick with a narrow head of Kemble iron, made for opening clay; it goes into the core of the Wall as a rake goes into crust, and through a good deal that is harder.
+    item "Dyke Pick" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 376
+        buy-price 18546
+        sell-price 6182
+    }
+
+    // A carter's sword of Kemble iron, blacked with pitch to the guard, that rides in a sheath of grey-salted hide on the near side of a wagon seat against whatever comes out of the Wall's cracks after dark.
+    item "Carter's Pitch-Blade" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 19020
+        sell-price 6340
+    }
+
+    // A flail whose swingle is the knob of bone at the end of the Noon Monitor's tail, glazed grey by the salt it lay on, hung from a tamarisk haft by a chain of Kemble iron; it swings flat across a floor and comes back round.
+    item "Glaze-Tail Flail" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "flail"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 0
+        sell-price 28400
+    }
+
+    // Sleeves of hide cured in the grey salt raked from the foot of the crust, the only tanning the floor has; the leather comes out hard and pale and slow to take a dye, and keeps its shape on the arm through a season's raking.
+    item "Salt-Hide Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 55200
+        sell-price 18400
+    }
+
+    // Gaiters cut from the carters' harness leather, the best on the floor, blacked with pitch and stitched with withy; the scorpions of the Wall are what they are worn against, and the leather takes the sting where the shin would.
+    item "Harness-Leather Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 398
+        buy-price 61500
+        sell-price 20500
+    }
+
+}
+
+battle {
+    equipment "tail-spine-rapier" slot="main-hand" integrity=360 encumbrance=3 tags="able-to-parry" mirrors-item="Tail-Spine Rapier" {
+        weapon family="rapier" power=31 channel="pierce" penetration=340 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "pan-knife" slot="main-hand" integrity=348 encumbrance=2 tags="able-to-parry" mirrors-item="Pan Knife" {
+        weapon family="knife" power=31 channel="slash" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "reed-bill" slot="main-hand" integrity=358 encumbrance=4 mirrors-item="Reed Bill" {
+        weapon family="billhook" power=30 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "salt-rake" slot="main-hand" integrity=362 encumbrance=9 tags="able-to-parry" mirrors-item="Salt Rake" {
+        weapon family="halberd" power=32 channel="slash" penetration=100 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "eel-leister" slot="main-hand" integrity=350 encumbrance=6 tags="able-to-parry" mirrors-item="Eel Leister" {
+        weapon family="spear" power=31 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "crust-maul" slot="main-hand" integrity=372 encumbrance=9 tags="able-to-parry" mirrors-item="Crust Maul" {
+        weapon family="hammer" power=31 channel="blunt" penetration=90 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-3
+    }
+
+    equipment "weigh-stone-mace" slot="main-hand" integrity=366 encumbrance=8 tags="able-to-parry" mirrors-item="Weigh-Stone Mace" {
+        weapon family="mace" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "dyke-pick" slot="main-hand" integrity=376 encumbrance=7 tags="able-to-parry" mirrors-item="Dyke Pick" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=310 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "carters-pitch-blade" slot="main-hand" integrity=352 encumbrance=5 tags="able-to-parry" mirrors-item="Carter's Pitch-Blade" {
+        weapon family="sword" power=31 channel="slash" penetration=115 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "glaze-tail-flail" slot="main-hand" integrity=352 encumbrance=11 mirrors-item="Glaze-Tail Flail" {
+        weapon family="flail" power=35 channel="blunt" penetration=130 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-4
+    }
+
+    equipment "salt-hide-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Salt-Hide Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "harness-leather-gaiters" slot="legs" integrity=398 encumbrance=5 mirrors-item="Harness-Leather Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+}
+
+text {
+    term "equipment" "tail-spine-rapier" "Tail-Spine Rapier"
+    term "equipment" "pan-knife" "Pan Knife"
+    term "equipment" "reed-bill" "Reed Bill"
+    term "equipment" "salt-rake" "Salt Rake"
+    term "equipment" "eel-leister" "Eel Leister"
+    term "equipment" "crust-maul" "Crust Maul"
+    term "equipment" "weigh-stone-mace" "Weigh-Stone Mace"
+    term "equipment" "dyke-pick" "Dyke Pick"
+    term "equipment" "carters-pitch-blade" "Carter's Pitch-Blade"
+    term "equipment" "glaze-tail-flail" "Glaze-Tail Flail"
+    term "equipment" "salt-hide-sleeves" "Salt-Hide Sleeves"
+    term "equipment" "harness-leather-gaiters" "Harness-Leather Gaiters"
+}

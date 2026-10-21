@@ -1,0 +1,207 @@
+// Imported from content cards.
+// The weapons and armor of floor 65: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A bow stayed out of a stave from one of the nine Wall Yews, cut from the dead limb outward by the Yew-wrights and worked wet in the open with a cloth over the mouth, because the dust is a sickness. The heartwood is red and the sapwood white, and the two lie together in the limb as a bow wants them.
+    item "Wall Yew Bow" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "bow"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 157500
+        sell-price 52500
+    }
+
+    // A yew pole cut to the height of the man who will carry it and shod at the foot in a ring of iron that came up from Selmburg, with a grip of tawed sheepskin worn dark by the hand. The Row's shepherds lean on it at the fold and swing it at what comes into the Ward after the ring.
+    item "Iron-Shod Yew Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 160500
+        sell-price 53500
+    }
+
+    // A short mace of yew, its head weighted with lead stripped from the Court's gutters and run into a socket of Selmburg iron, carried by a Row shepherd for the hound at the fold. The lead gives and the blow stays in the target.
+    item "Shepherd's Lead Mace" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 163500
+        sell-price 54500
+    }
+
+    // A maul made on the model of the porter's bar, a length of yew as long as a man's reach with an iron-bound head at one end and an iron shoe at the other, swung with both hands. It is slow to come round, and it takes a shield off a body that a blade would only scratch.
+    item "Gate-Bar Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "maul"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 168000
+        sell-price 56000
+    }
+
+    // One of the swords that come up the stair from Selmburg and stay scarce, a plain steel blade a forearm and a half long on a grip bound in tawed sheepskin, with the Selmburg mark struck into the tang. The Lodge sells the few it can get and the Row does not make them.
+    item "Selmburg Short Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 172500
+        sell-price 57500
+    }
+
+    // The short hatchet of the Yew-wrights, a broad head of Granzam steel on a haft of yew, ground for the green wood of the one tree cut each year and carried on the belt to the Walk. The poll is flat and worn from being used as a wedge-driver.
+    item "Yew-Wright's Hatchet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 165000
+        sell-price 55000
+    }
+
+    // The white rod of the household's steward, a length of pale wood bound at each end in iron and worn smooth where the hand called the rounds, with a ferrule that rings on the flags like a bell struck once. It is lighter than it looks and carries the blow to the end of its length.
+    item "The Seneschal's White Rod" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 380
+        buy-price 0
+        sell-price 301800
+    }
+
+    // A cloak cut from the hide of the Lychgate Grim, which hung on its bones like a coat on a peg and is cut as loose as it hung, lined with the household's grey wool and hemmed with the links of the iron collar's chain. It turns a bite and a cut, and it swings with the walker as the hide swung with the hound.
+    item "Grim's Loose-Hide Cloak" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 27
+        durability 410
+        buy-price 0
+        sell-price 189600
+    }
+
+    // Sleeves of Pani grey wool quilted three-fold with tallow-greased thread, laced to the shoulder and stitched at the wrist with a ridge of studs. The Row's shepherds wear them against the hound, and the wool takes a bite and holds the teeth from the arm.
+    item "Quilted Wool Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 528000
+        sell-price 176000
+    }
+
+    // Leggings of sheepskin limed and tawed in tallow, laced down the outside of each leg and studded with nails at the shin. The tallow keeps them supple in the cold of the yews, and they smell of it.
+    item "Tawed Sheepskin Leggings" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 405
+        buy-price 573000
+        sell-price 191000
+    }
+
+}
+
+battle {
+    equipment "wall-yew-bow" slot="main-hand" integrity=352 encumbrance=6 mirrors-item="Wall Yew Bow" {
+        weapon family="bow" power=33 channel="pierce" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "iron-shod-yew-staff" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Iron-Shod Yew Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "shepherds-lead-mace" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Shepherd's Lead Mace" {
+        weapon family="mace" power=31 channel="blunt" penetration=150 reach=0 hands=1 block=4
+    }
+
+    equipment "gate-bar-maul" slot="main-hand" integrity=366 encumbrance=9 mirrors-item="Gate-Bar Maul" {
+        weapon family="maul" power=33 channel="blunt" penetration=120 reach=0 hands=2 block=4
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "selmburg-short-sword" slot="main-hand" integrity=350 encumbrance=4 tags="able-to-parry" mirrors-item="Selmburg Short Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "yew-wrights-hatchet" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Yew-Wright's Hatchet" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "the-seneschals-white-rod" slot="main-hand" integrity=380 encumbrance=5 tags="able-to-parry" mirrors-item="The Seneschal's White Rod" {
+        weapon family="staff" power=33 channel="blunt" penetration=200 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "grims-loose-hide-cloak" slot="torso" integrity=410 encumbrance=5 mirrors-item="Grim's Loose-Hide Cloak" {
+        armor layer=1 {
+            covers "torso" 546
+            covers "arm" 312
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 9
+        }
+    }
+
+    equipment "quilted-wool-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Quilted Wool Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "tawed-sheepskin-leggings" slot="legs" integrity=405 encumbrance=5 mirrors-item="Tawed Sheepskin Leggings" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+}
+
+text {
+    term "equipment" "wall-yew-bow" "Wall Yew Bow"
+    term "equipment" "iron-shod-yew-staff" "Iron-Shod Yew Staff"
+    term "equipment" "shepherds-lead-mace" "Shepherd's Lead Mace"
+    term "equipment" "gate-bar-maul" "Gate-Bar Maul"
+    term "equipment" "selmburg-short-sword" "Selmburg Short Sword"
+    term "equipment" "yew-wrights-hatchet" "Yew-Wright's Hatchet"
+    term "equipment" "the-seneschals-white-rod" "The Seneschal's White Rod"
+    term "equipment" "grims-loose-hide-cloak" "Grim's Loose-Hide Cloak"
+    term "equipment" "quilted-wool-sleeves" "Quilted Wool Sleeves"
+    term "equipment" "tawed-sheepskin-leggings" "Tawed Sheepskin Leggings"
+}

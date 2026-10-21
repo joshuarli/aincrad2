@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Peat Adder. A black adder with a zigzag down its back, lying in plain sight on a peat bank because it is too cold to be anywhere else. It is sluggish everywhere on the moss except against a hearth or on the sun side of a stack, where it is as quick as any viper.
+
+world {
+    monster "Peat Adder" {
+        level 14
+        col-min 21600
+        col-max 22700
+        drop "Peat Adder Skin" chance=520 quantity=1
+        drop "Peat Adder Fang" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "peat-adder-zigzag-drawing-back"
+    cue "peat-adder-head-lifting"
+    cue "peat-adder-mouth-opening"
+
+    // On a cold bank the adder lifts its head so slowly that a fighter could count it, and strikes once, deeply, and the venom is in him before the head is back on the coil.
+    ability "peat-adder-cold-strike" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=2 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=-2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=140
+            }
+        }
+        telegraph at=0 cue="peat-adder-zigzag-drawing-back" specificity=1
+        telegraph at=16 cue="peat-adder-head-lifting" specificity=2
+        telegraph at=26 cue="peat-adder-mouth-opening" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A flat sidelong snap at the ankle of whoever walks past the bank, short and unhurried, and then the head is laid back on the peat as though nothing had happened.
+    ability "peat-adder-slow-snap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=30
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=42
+            }
+        }
+        telegraph at=0 cue="peat-adder-zigzag-drawing-back" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "peat-adder-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "peat-adder-cold-strike"
+        grants "peat-adder-slow-snap"
+    }
+
+    equipment "peat-adder-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // In the cold it gives a party two blows to its one, so fight it on a cold bank and draw it off the sun side of a stack or the lee of a hearth first.
+    species "peat-adder" body="serpent" doctrine="lurk" bulk=250 tags="serpent ambusher" mirrors-monster="Peat Adder" {
+        attribute "might" 8
+        attribute "agility" 10
+        attribute "endurance" 8
+        attribute "perception" 10
+        attribute "experience" 14
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "peat-adder-fangs"
+        natural "peat-adder-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "peat-adder-zigzag-drawing-back" "the black zigzag drawing back into a coil on the bank"
+    term "cue" "peat-adder-head-lifting" "the head lifting slowly off the peat"
+    term "cue" "peat-adder-mouth-opening" "the mouth opening white"
+    term "ability" "peat-adder-cold-strike" "cold strike"
+    term "ability" "peat-adder-slow-snap" "slow snap"
+    term "equipment" "peat-adder-fangs" "fangs"
+    term "species" "peat-adder" "peat adder" plural="peat adders"
+}

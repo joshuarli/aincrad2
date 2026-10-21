@@ -1,0 +1,32 @@
+pack "world"
+
+game "Step Hare" {
+    location "The Foldmaster's Steps"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 160
+    hide 1
+}
+
+game "Step Quail" {
+    location "The Foldmaster's Steps"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 230
+    season "spring"
+    from-hour 5
+    to-hour 10
+}
+
+game "Kermes Boar" {
+    location "The Sacred Way"
+    meat "Wild Pork"
+    stock 6
+    regrow 1
+    wariness 430
+    hide 3
+    bone 2
+    season "autumn"
+}

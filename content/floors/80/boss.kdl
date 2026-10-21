@@ -1,0 +1,333 @@
+// Imported from content cards.
+// The Elder Tortoise, lord of floor 80. A tortoise as long as a boat in the Nesting Bowl at the head of the Cone, the oldest thing on the floor, her dome gone smooth as a stone in a stream and the sand of the bowl warm under her where the lava cooled round her. Nothing on the floor is fast, and she is slowest.
+
+world {
+    pattern "Drawn In" {
+    }
+
+    pattern "Walking" {
+    }
+
+    pattern "On the Nests" {
+    }
+
+    pattern "The Drawn Head" {
+    }
+
+    boss "The Elder Tortoise" {
+        location "Nesting Bowl"
+        sentinel "Blood Finch"
+        reward "Nest-Pit Maul"
+        recommended-power 36400
+        xp 83938750
+        col 3505080
+        raid-min-level 91
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Drawn In" hp=6879
+        phase 2 below-hp=650 pattern="Walking" hp=6879
+        phase 3 below-hp=300 pattern="On the Nests" hp=5896
+    }
+}
+
+battle {
+    cue "elder-tortoise-foreleg-planting"
+    cue "elder-tortoise-hiss-of-the-head-going-in"
+    cue "elder-tortoise-dome-tilting"
+    cue "elder-tortoise-forelegs-shifting"
+    cue "elder-tortoise-dome-rocking-forward"
+    cue "elder-tortoise-head-coming-out"
+    cue "elder-tortoise-foreleg-lifting"
+    cue "elder-tortoise-foot-over-the-raid"
+    cue "elder-tortoise-sand-trembling"
+    cue "elder-tortoise-hindfoot-planting"
+    cue "elder-tortoise-sand-heaving"
+    cue "elder-tortoise-neck-stretching"
+    cue "elder-tortoise-foreleg-swinging-low"
+    cue "elder-tortoise-head-turning-to-the-pits"
+    cue "elder-tortoise-forebody-lifting"
+    cue "elder-tortoise-dome-hanging-over"
+    cue "elder-tortoise-sand-lifting-at-the-rim"
+    cue "elder-tortoise-forelegs-coming-together"
+    cue "elder-tortoise-neck-drawing-back"
+    cue "elder-tortoise-head-darting"
+    cue "elder-tortoise-flank-settling"
+
+    // Drawn in, she leans her whole weight on whoever is nearest and does not move off him.
+    ability "the-elder-tortoise-lean" tags="melee heavy blunt natural drawn-in" {
+        intent "damage" "control" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=128
+            }
+        }
+        telegraph at=0 cue="elder-tortoise-foreleg-planting" specificity=1
+        telegraph at=14 cue="elder-tortoise-hiss-of-the-head-going-in" specificity=2
+        telegraph at=26 cue="elder-tortoise-dome-tilting" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The dome rocks forward against the front of the raid and shoves it back a step.
+    ability "the-elder-tortoise-dome-press" tags="melee skill blunt natural drawn-in" {
+        intent "damage" "single"
+        phases startup=18 resolve=3 recovery=32
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1700 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=56
+            }
+        }
+        telegraph at=0 cue="elder-tortoise-forelegs-shifting" specificity=1
+        telegraph at=10 cue="elder-tortoise-dome-rocking-forward" specificity=2
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // A foreleg comes down out of the walk onto the fighter beneath it, and the weight follows.
+    ability "the-elder-tortoise-crushing-step" tags="melee heavy blunt natural walking" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=54
+            }
+        }
+        telegraph at=0 cue="elder-tortoise-head-coming-out" specificity=1
+        telegraph at=16 cue="elder-tortoise-foreleg-lifting" specificity=2
+        telegraph at=26 cue="elder-tortoise-foot-over-the-raid" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Every step of the walk heaves the sand of the bowl out across the raid.
+    ability "the-elder-tortoise-bowl-tread" tags="melee area blunt natural walking" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=56
+            }
+        }
+        telegraph at=0 cue="elder-tortoise-sand-trembling" specificity=1
+        telegraph at=12 cue="elder-tortoise-hindfoot-planting" specificity=2
+        telegraph at=18 cue="elder-tortoise-sand-heaving" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // A foreleg comes round low across the bowl and takes the legs of whoever is in line.
+    ability "the-elder-tortoise-foreleg-sweep" tags="melee skill blunt natural walking" {
+        intent "damage" "single"
+        phases startup=18 resolve=3 recovery=32
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1700 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=25
+            }
+        }
+        telegraph at=0 cue="elder-tortoise-neck-stretching" specificity=1
+        telegraph at=10 cue="elder-tortoise-foreleg-swinging-low" specificity=3
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // She rears when anything comes near the pits of the nests along the bowl's rim and comes down on it with both forelegs.
+    ability "the-elder-tortoise-rear-and-strike" tags="melee heavy blunt natural on-the-nests" {
+        intent "damage" "single"
+        phases startup=36 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=54
+            }
+        }
+        telegraph at=0 cue="elder-tortoise-head-turning-to-the-pits" specificity=1
+        telegraph at=18 cue="elder-tortoise-forebody-lifting" specificity=2
+        telegraph at=30 cue="elder-tortoise-dome-hanging-over" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // Both forelegs come down together and the sand of the nests leaps out across the raid.
+    ability "the-elder-tortoise-nest-ring-slam" tags="melee area blunt natural on-the-nests" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=80
+            }
+        }
+        telegraph at=0 cue="elder-tortoise-sand-lifting-at-the-rim" specificity=1
+        telegraph at=14 cue="elder-tortoise-forelegs-coming-together" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The long neck comes out of the shell like a whip at the fighter closest to the nests.
+    ability "the-elder-tortoise-neck-lash" tags="melee skill pointed natural on-the-nests" {
+        intent "damage" "single"
+        phases startup=16 resolve=3 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=84
+            }
+        }
+        telegraph at=0 cue="elder-tortoise-neck-drawing-back" specificity=1
+        telegraph at=8 cue="elder-tortoise-head-darting" specificity=3
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // She settles her flank on the sand beside the nearest fighter with her head drawn in, and the weight comes down a pace short of him.
+    ability "the-elder-tortoise-flank-settle" tags="melee heavy blunt natural the-drawn-head" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt"
+        telegraph at=0 cue="elder-tortoise-foreleg-planting" specificity=1
+        telegraph at=14 cue="elder-tortoise-hiss-of-the-head-going-in" specificity=2
+        telegraph at=26 cue="elder-tortoise-flank-settling" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    equipment "the-elder-tortoise-neck" slot="jaws" natural=#true {
+        weapon family="turtle-neck" power=7 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-elder-tortoise-lean"
+        grants "the-elder-tortoise-dome-press"
+        grants "the-elder-tortoise-crushing-step"
+        grants "the-elder-tortoise-bowl-tread"
+        grants "the-elder-tortoise-foreleg-sweep"
+        grants "the-elder-tortoise-rear-and-strike"
+        grants "the-elder-tortoise-nest-ring-slam"
+        grants "the-elder-tortoise-neck-lash"
+        grants "the-elder-tortoise-flank-settle"
+    }
+
+    equipment "the-elder-tortoise-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 9
+            protection "pierce" 9
+            protection "blunt" 5
+            protection "fire" 2
+        }
+    }
+
+    // A foreleg planting in the sand is the first sign of a lean or a rear, and the hiss of the head going in follows it. Drawn in she leans on the nearest fighter, walking she crushes, and at the nests she rears while two flocks of finches settle on the cuts. A broken foreleg gives up its plate.
+    species "the-elder-tortoise" body="turtle" doctrine="unafraid" bulk=14000 tags="turtle boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 4
+        attribute "endurance" 20
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "the-elder-tortoise-neck"
+        natural "the-elder-tortoise-hide"
+        ability "advance"
+    }
+
+    // Draws in against the nearest fighter and is a wall that leans, and the foreleg that leans is out before the head is in.
+    doctrine "the-elder-tortoise-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-elder-tortoise-lean" target="highest(threat)"
+        rule do="the-elder-tortoise-dome-press" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Walks the bowl, and each step crushes whoever is under it.
+    doctrine "the-elder-tortoise-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-elder-tortoise-crushing-step" target="highest(threat)"
+        rule do="the-elder-tortoise-foreleg-sweep" target="highest(threat)"
+        rule do="the-elder-tortoise-bowl-tread" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Rears and strikes down when anything comes near the pits of the nests along the rim, while two flocks of finches settle on the raid's cuts.
+    doctrine "the-elder-tortoise-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-elder-tortoise-rear-and-strike" target="highest(threat)"
+        rule do="the-elder-tortoise-neck-lash" target="highest(threat)"
+        rule do="the-elder-tortoise-nest-ring-slam" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Elder Tortoise" species="the-elder-tortoise" sentinel="blood-finch" {
+        phase below=1000 doctrine="the-elder-tortoise-phase-1" {
+        }
+        phase below=650 doctrine="the-elder-tortoise-phase-2" {
+        }
+        phase below=300 doctrine="the-elder-tortoise-phase-3" {
+            reinforcement species="blood-finch" count=2
+        }
+        pattern "Drawn In" tag="drawn-in"
+        pattern "Walking" tag="walking"
+        pattern "On the Nests" tag="on-the-nests"
+        pattern "The Drawn Head" tag="the-drawn-head"
+        drop part="forelegs" item="The Elder Tortoise's Foreleg Plate"
+    }
+}
+
+text {
+    term "cue" "elder-tortoise-foreleg-planting" "a foreleg planting in the sand"
+    term "cue" "elder-tortoise-hiss-of-the-head-going-in" "a hiss as the head goes in"
+    term "cue" "elder-tortoise-dome-tilting" "the smooth dome tilting toward the nearest fighter"
+    term "cue" "elder-tortoise-forelegs-shifting" "the forelegs shifting in the sand"
+    term "cue" "elder-tortoise-dome-rocking-forward" "the dome rocking forward"
+    term "cue" "elder-tortoise-head-coming-out" "the head coming out of the shell"
+    term "cue" "elder-tortoise-foreleg-lifting" "a foreleg lifting out of the sand"
+    term "cue" "elder-tortoise-foot-over-the-raid" "the great foot hanging over the raid"
+    term "cue" "elder-tortoise-sand-trembling" "the warm sand trembling"
+    term "cue" "elder-tortoise-hindfoot-planting" "a hindfoot planting wide"
+    term "cue" "elder-tortoise-sand-heaving" "the sand heaving out from under her"
+    term "cue" "elder-tortoise-neck-stretching" "the neck stretching along the sand"
+    term "cue" "elder-tortoise-foreleg-swinging-low" "a foreleg swinging low across the bowl"
+    term "cue" "elder-tortoise-head-turning-to-the-pits" "the head turning toward the pits of the nests"
+    term "cue" "elder-tortoise-forebody-lifting" "the forebody lifting off the sand"
+    term "cue" "elder-tortoise-dome-hanging-over" "the dome hanging over the nearest fighter"
+    term "cue" "elder-tortoise-sand-lifting-at-the-rim" "the sand lifting along the rim of the bowl"
+    term "cue" "elder-tortoise-forelegs-coming-together" "both forelegs coming together"
+    term "cue" "elder-tortoise-neck-drawing-back" "the long neck drawing back along the shell"
+    term "cue" "elder-tortoise-head-darting" "the head darting out"
+    term "cue" "elder-tortoise-flank-settling" "the flank settling slowly on the sand"
+    term "ability" "the-elder-tortoise-lean" "lean"
+    term "ability" "the-elder-tortoise-dome-press" "dome press"
+    term "ability" "the-elder-tortoise-crushing-step" "crushing step"
+    term "ability" "the-elder-tortoise-bowl-tread" "bowl tread"
+    term "ability" "the-elder-tortoise-foreleg-sweep" "foreleg sweep"
+    term "ability" "the-elder-tortoise-rear-and-strike" "rear and strike"
+    term "ability" "the-elder-tortoise-nest-ring-slam" "nest-ring slam"
+    term "ability" "the-elder-tortoise-neck-lash" "neck lash"
+    term "ability" "the-elder-tortoise-flank-settle" "flank settle"
+    term "equipment" "the-elder-tortoise-neck" "neck"
+    term "species" "the-elder-tortoise" "the elder tortoise" plural="elder tortoises"
+}

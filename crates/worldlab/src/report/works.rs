@@ -666,6 +666,7 @@ impl<'a> Ctx<'a> {
         match from {
             Origin::Drop(monster)=>self.say_plain("works-origin-taken",&[("{from}",self.mention(Ref::Monster(monster)))]),
             Origin::BossPart(boss)=>self.say_plain("works-origin-taken",&[("{from}",self.mention(Ref::Boss(boss)))]),
+            Origin::BossReward(boss)=>self.say_plain("works-origin-boss-reward",&[("{boss}",self.mention(Ref::Boss(boss)))]),
             Origin::Forage(place)=>self.say_plain("works-origin-foraged",&[("{place}",self.mention(Ref::Location(place)))]),
             Origin::Find(place)=>self.say_plain("works-origin-found",&[("{place}",self.mention(Ref::Location(place)))]),
             Origin::Fish(water)=>self.say_plain("works-origin-fish",&[("{water}",escape(&content.waters[water.index()].name))]),

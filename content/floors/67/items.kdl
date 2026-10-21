@@ -1,0 +1,255 @@
+world {
+    item "Pillar Root-Bark" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 33265
+    }
+
+    item "Store Ape Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 34426
+    }
+
+    item "Cobra Shed" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 35587
+    }
+
+    item "Python Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 36748
+    }
+
+    item "Curtain Thread" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 37909
+    }
+
+    item "Reader Palm-Leaf" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 39070
+    }
+
+    item "Naga Sandstone Chip" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 40231
+    }
+
+    item "Eaglet Down" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 41392
+    }
+
+    item "Viper Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 42554
+    }
+
+    item "Parakeet Wing Feather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 43715
+    }
+
+    item "Pillar Roof-Flake" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 52705
+    }
+
+    item "Store Ape Knuckle" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 54639
+    }
+
+    item "Hall Cobra Rib" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 56573
+    }
+
+    item "Root Python Rib" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 58507
+    }
+
+    item "Reader Nape-Pin" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 60441
+    }
+
+    item "Naga Hood-Stone" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 62375
+    }
+
+    item "Eaglet Talon" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 64308
+    }
+
+    item "Parakeet Beak Hook" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 66242
+    }
+
+    item "Troop King's Chain Disc" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 222832
+    }
+
+    item "Fig Steward's Chair Knot" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 415815
+    }
+
+    item "Roll Reader's Pointer" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hall Cobra's Fang" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Root Python's Shed Skin" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Root Curtain's Thread Hank" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Fig Pillar's Heart-Root" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Rail Naga's Head" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Store Ape's Jar-Neck" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hall Fig Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 83163
+        sell-price 27721
+    }
+
+    remedy "Hall Fig Draught" {
+        kind "quick-draught"
+        heals 2435
+    }
+
+    item "Pork in Fig and Laurel" {
+        rarity "common"
+        kind "food"
+        buy-price 37708
+        sell-price 9427
+    }
+
+    dish "Pork in Fig and Laurel" {
+        savour "red-meat"
+        price 37708
+    }
+
+    item "Fig-Paste Flatbread" {
+        rarity "common"
+        kind "food"
+        buy-price 36774
+        sell-price 9191
+    }
+
+    dish "Fig-Paste Flatbread" {
+        savour "sweet"
+        price 36774
+        keeps #true
+    }
+
+    item "Fig Wine" {
+        rarity "common"
+        kind "drink"
+        buy-price 5525
+        sell-price 1381
+    }
+
+    drink "Fig Wine" {
+        kind "wine"
+        strength 110
+    }
+
+    item "Laurel Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 896
+        sell-price 224
+    }
+
+    drink "Laurel Water" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "hall-fig-draught" ability="drink-draught" mirrors-item="Hall Fig Draught"
+}

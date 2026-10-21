@@ -1,0 +1,82 @@
+// Imported from content cards.
+// Mill Wasp. A wasp that nests in the beam of a mill, in grey paper chewed from the old timber, six clumps in the thickness of the wood. It feeds on the mill moth and the meal fly and drinks the sweet from the bins.
+
+world {
+    monster "Mill Wasp" {
+        level 55
+        col-min 111600
+        col-max 114000
+        drop "Mill Wasp Paper" chance=650 quantity=1
+        drop "Mill Wasp Sting" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "mill-wasp-old-beam-humming-with-the-wheel"
+    cue "mill-wasp-nest-mouths-boiling-over"
+    cue "mill-wasp-dust-falling-from-the-beam"
+
+    // The six clumps pour out of the paper nest in the beam over the fighters and sting where they settle.
+    ability "mill-wasp-beam-boil" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "wasp-venom" ticks=120
+            }
+        }
+        telegraph at=0 cue="mill-wasp-old-beam-humming-with-the-wheel" specificity=2
+        telegraph at=11 cue="mill-wasp-nest-mouths-boiling-over" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A shake of the beam brings the wasps down over everyone beneath it, each sting small and the count of them the harm.
+    ability "mill-wasp-shake-sting" tags="melee area pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=32
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "wasp-venom" ticks=80
+            }
+        }
+        telegraph at=0 cue="mill-wasp-old-beam-humming-with-the-wheel" specificity=1
+        telegraph at=10 cue="mill-wasp-dust-falling-from-the-beam" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "mill-wasp-stings" slot="natural" natural=#true {
+        weapon family="hornet-sting" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "mill-wasp-beam-boil"
+        grants "mill-wasp-shake-sting"
+    }
+
+    // The beam hums with the shake of the wheel before the nest boils, and the sting leaves wasp-venom on a fighter; the dust that falls from the beam over a group is the warning of the shake sting, which takes everyone beneath it.
+    species "mill-wasp" body="swarm" doctrine="warden" bulk=250 tags="insect swarm guardian" mirrors-monster="Mill Wasp" {
+        attribute "might" 8
+        attribute "agility" 15
+        attribute "endurance" 9
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "mill-wasp-stings"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "mill-wasp-old-beam-humming-with-the-wheel" "the old beam humming with the wheel's shake"
+    term "cue" "mill-wasp-nest-mouths-boiling-over" "the mouths of the nest boiling over"
+    term "cue" "mill-wasp-dust-falling-from-the-beam" "dust falling from the beam over the fighters"
+    term "ability" "mill-wasp-beam-boil" "beam boil"
+    term "ability" "mill-wasp-shake-sting" "shake sting"
+    term "equipment" "mill-wasp-stings" "stings"
+    term "species" "mill-wasp" "mill wasp" plural="mill wasps"
+}

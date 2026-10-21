@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Drift Scorpion. A scorpion the size of a thumb and the colour of the red sand, a stray of the floor above that has come down the stair and lives badly on its last flights. It eats the dung beetles that blunder into the drift.
+
+world {
+    monster "Drift Scorpion" {
+        level 79
+        col-min 293500
+        col-max 297500
+        drop "Drift Chitin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "drift-scorpion-sand-sliding-from-a-hollow"
+    cue "drift-scorpion-tail-rising-from-the-red-sand"
+    cue "drift-scorpion-claws-lifting-from-the-sand"
+    cue "drift-scorpion-body-flattening-to-the-step"
+
+    // The tail comes up out of the red sand without a sound and drives down into the foot that has sunk into the drift, and the foot is slow to come out.
+    ability "drift-scorpion-drift-sting" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=136
+            }
+        }
+        telegraph at=0 cue="drift-scorpion-sand-sliding-from-a-hollow" specificity=1
+        telegraph at=11 cue="drift-scorpion-tail-rising-from-the-red-sand" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A quick nip with the small claws at a boot or an ankle, the scorpion no bigger than a thumb and already half under the sand again.
+    ability "drift-scorpion-claw-nip" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=40
+            }
+        }
+        telegraph at=0 cue="drift-scorpion-claws-lifting-from-the-sand" specificity=1
+        telegraph at=5 cue="drift-scorpion-body-flattening-to-the-step" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "drift-scorpion-sting" slot="jaws" natural=#true {
+        weapon family="scorpion-sting" power=5 channel="pierce" penetration=240 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "drift-scorpion-drift-sting"
+        grants "drift-scorpion-claw-nip"
+    }
+
+    equipment "drift-scorpion-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // It is nothing out of the sand, and a veteran of a scorpion under a balanced stone looks for the stone and finds only the drift. The sting is slow to arrive and slows the foot it lands in, and the claws come out after it at an ankle.
+    species "drift-scorpion" body="scorpion" doctrine="lurk" bulk=90 tags="insect scorpion ambusher" mirrors-monster="Drift Scorpion" {
+        attribute "might" 9
+        attribute "agility" 15
+        attribute "endurance" 10
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "drift-scorpion-sting"
+        natural "drift-scorpion-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "drift-scorpion-sand-sliding-from-a-hollow" "the sand sliding in a small hollow of the drift"
+    term "cue" "drift-scorpion-tail-rising-from-the-red-sand" "a tail the colour of the sand rising from it"
+    term "cue" "drift-scorpion-claws-lifting-from-the-sand" "the small claws lifting from the sand"
+    term "cue" "drift-scorpion-body-flattening-to-the-step" "the body flattening against the step"
+    term "ability" "drift-scorpion-drift-sting" "drift sting"
+    term "ability" "drift-scorpion-claw-nip" "claw nip"
+    term "equipment" "drift-scorpion-sting" "sting"
+    term "species" "drift-scorpion" "drift scorpion" plural="drift scorpions"
+}

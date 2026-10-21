@@ -1,0 +1,75 @@
+// Imported from content cards.
+// Seep Newt. A black newt an arm long that sits in the seep on the stair and makes no move at anyone who walks by. The skin beads grey on it a moment before it weeps, and a party that has been warned goes round it at a pace.
+
+world {
+    monster "Seep Newt" {
+        level 13
+        col-min 20100
+        col-max 20900
+        drop "Black Newt Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "seep-newt-skin-beading"
+
+    // The skin of the newt beads and runs at a touch, and everyone within a hand's breadth of it has the seep on them.
+    ability "seep-newt-skin-weep" tags="melee area blunt natural" {
+        intent "control" "area"
+        phases startup=10 resolve=2 recovery=26
+        cost stamina=4
+        selector "enemy" shape="row(front)"
+        effect "apply-status" "poisoned" ticks=180
+        telegraph at=0 cue="seep-newt-skin-beading" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The newt draws its head in under its shoulders and sits as a stone sits, the way it sits through the water when nothing comes.
+    ability "seep-newt-hunch" tags="melee skill blunt natural" {
+        intent "defense"
+        phases startup=8 resolve=1 recovery=20
+        cost stamina=2
+        effect "apply-status" "braced" ticks=100 who="actor"
+        interrupt by="stagger"
+    }
+
+    equipment "seep-newt-tail" slot="jaws" natural=#true {
+        weapon family="newt-tail" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "seep-newt-skin-weep"
+        grants "seep-newt-hunch"
+    }
+
+    equipment "seep-newt-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // Do not strike it and do not stand close to it: the weep poisons everyone in reach, and a fighter who goes at it quickly is the one who takes it first.
+    species "seep-newt" body="amphibian" doctrine="lurk" bulk=80 tags="amphibian guardian" mirrors-monster="Seep Newt" {
+        attribute "might" 4
+        attribute "agility" 6
+        attribute "endurance" 12
+        attribute "perception" 6
+        attribute "experience" 13
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "seep-newt-tail"
+        natural "seep-newt-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "seep-newt-skin-beading" "the black skin beading with a grey seep"
+    term "ability" "seep-newt-skin-weep" "skin weep"
+    term "ability" "seep-newt-hunch" "hunch"
+    term "equipment" "seep-newt-tail" "tail"
+    term "species" "seep-newt" "seep newt" plural="seep newts"
+}

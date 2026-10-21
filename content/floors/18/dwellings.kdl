@@ -1,0 +1,107 @@
+pack "world"
+
+dwelling "The Pipe-Walker's Room" {
+    location "Garrard's Wich"
+    rung "let-room"
+    rent-weekly 23500
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A loft room over a household's door with a window cut square on the pipe, so that the length that goes with the house can be seen from the bed, the pitch rings pale at either end and the trestle feet standing white in the glare."
+    drawback "The tenant is woken at first light by the household below going out to walk its length, and the door at the foot of the stair is not made to be shut quietly."
+}
+
+dwelling "The Hen-Run Room" {
+    location "Garrard's Wich"
+    rung "let-room"
+    rent-weekly 19700
+    beds 1
+    comfort 2
+    feature "larder"
+    furnish-slots 3
+    describe "A back room behind the hen-runs, with a clay shelf cut into the north wall for eggs and a salting crock let into the floor, and the hens' feed of dried shrimp sacked along one side."
+    drawback "The shrimp sacks give the whole room the smell of low tide, and the hens begin before light."
+}
+
+dwelling "The Reed-Cutter's Lean-To" {
+    location "Garrard's Wich"
+    rung "let-room"
+    rent-weekly 27300
+    beds 2
+    comfort 3
+    feature "loom"
+    furnish-slots 4
+    describe "A lean-to against a reed-cutter's stack at the north edge of the town, with a frame for weaving matting along one wall and the new year's cut standing in sheaves to the eaves."
+    drawback "Reed dust works into the bedding and the stack whistles in the afternoon draught."
+}
+
+dwelling "The Tryhouse Row House" {
+    location "Garrard's Wich"
+    rung "lease"
+    rent-weekly 134200
+    beds 5
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A clay-block house in the row behind the Tryhouse with a kitchen on the cistern side, a cellar cut down to the dry clay under the crust a long bench in the back room where the household sorts its plates by the tongue, and a yard of tubs of earth carried up from Kemble, with glasswort in one and sage by the door."
+    drawback "The Tryhouse door is across the lane, and everyone on the street knows whose length is stained from who is waiting at it."
+}
+
+dwelling "The Tryer's House" {
+    location "Garrard's Wich"
+    rung "deed"
+    price 11977000
+    beds 6
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "The house of whoever's length has stood white the longest, built of salt block mortared with clay beside the cistern, with a kitchen, a dry cellar, a bench along the south window and the standard egg in its jar on the sill."
+    drawback "The house is the town's steward's while its length stands white, and the neighbours measure the owner's mornings by it."
+}
+
+dwelling "The Harness Loft" {
+    location "Ingram's Dyke"
+    rung "let-room"
+    rent-weekly 17200
+    beds 2
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 3
+    describe "A loft over the carters' harness-room, hung with collars and traces on pegs and a rack for the grey-salted hides they are mended from, with a hatch in the floor that opens on the harness."
+    drawback "The oxen in the fold below wake at dawn and the whole loft hears the yokes go on."
+}
+
+dwelling "The Ox-Fold Lean-To" {
+    location "Ingram's Dyke"
+    rung "let-room"
+    rent-weekly 21200
+    beds 2
+    comfort 2
+    feature "stable"
+    furnish-slots 3
+    describe "A lean-to against the lee of the Wall at the head of the ox fold, with a stall at one end for a beast of the tenant's own and a stack of cut reed and glasswort to bed it on."
+    drawback "The fold is bedded in the afternoon and the wind blows its dust straight into the lean-to."
+}
+
+dwelling "The Wheelwright's House" {
+    location "Ingram's Dyke"
+    rung "lease"
+    rent-weekly 158100
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "shopfront"
+    feature "bench"
+    feature "garden"
+    furnish-slots 7
+    describe "A house of clay block on the crest road with a shopfront where the carts are brought in to be shod, a kitchen behind it, a cellar for the felloes a bench of tamarisk along the lee wall, and a row of tubs of carried earth against it with beet and plantain growing in them."
+    drawback "Carts come in at all hours of the night and the sleeper hears every wheel on the crest road."
+}

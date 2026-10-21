@@ -1,0 +1,324 @@
+// Imported from content cards.
+// Sootwick The Lamp Lord, lord of floor 27. A kobold lord, black to the elbow with soot, who keeps the Lamp Gallery at the top of the Needle and puts out its lamps one at a time with a long pole. In the full light he stays at the back and lets his guard fight; as the lamps go the dark takes the room and he comes forward, and in the last dark he fights by touch and knows the stair.
+
+world {
+    pattern "Full Lamps" {
+    }
+
+    pattern "Snuffing" {
+    }
+
+    pattern "Dark Gallery" {
+    }
+
+    pattern "The Counted Lamps" {
+    }
+
+    boss "Sootwick The Lamp Lord" {
+        location "The Lamp Gallery"
+        sentinel "Door Kobold"
+        reward "Snuffer's Pole"
+        recommended-power 12400
+        xp 19150
+        col 263990
+        raid-min-level 31
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Full Lamps" hp=2343
+        phase 2 below-hp=650 pattern="Snuffing" hp=2343
+        phase 3 below-hp=300 pattern="Dark Gallery" hp=2008
+    }
+}
+
+battle {
+    cue "sootwick-lamp-lit-at-the-back"
+    cue "sootwick-lanyard-whirling-in-lamplight"
+    cue "sootwick-lamp-leaving-the-back"
+    cue "sootwick-trimming-blade-lifting"
+    cue "sootwick-black-hand-raised"
+    cue "sootwick-wick-smell"
+    cue "sootwick-pole-lifting"
+    cue "sootwick-pole-cup-closing"
+    cue "sootwick-pole-swinging-wide"
+    cue "sootwick-black-hand-opening"
+    cue "sootwick-breath-in-the-dark"
+    cue "sootwick-hand-reaching-by-feel"
+    cue "sootwick-hand-closing-on-fighter"
+    cue "sootwick-feet-moving-sure-on-stone"
+    cue "sootwick-pole-cup-rising-to-last-lit"
+
+    // From the back of the lit gallery, over the heads of his guard, a pot of oil from his own niches is thrown into the front of the raid, and the oil goes on burning.
+    ability "sootwick-back-room-lob" tags="melee heavy fire natural full-lamps" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=4 channel="fire" {
+            on-hit {
+                effect "apply-status" "burning" ticks=80
+            }
+        }
+        telegraph at=0 cue="sootwick-lamp-lit-at-the-back" specificity=1
+        telegraph at=14 cue="sootwick-lanyard-whirling-in-lamplight" specificity=2
+        telegraph at=22 cue="sootwick-lamp-leaving-the-back" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // He trims a fighter as he trims a wick, a short cut with the blade he keeps for the lamps.
+    ability "sootwick-wick-trim" tags="melee skill edged natural full-lamps" {
+        intent "damage" "single"
+        phases startup=11 resolve=1 recovery=22
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=48
+            }
+        }
+        telegraph at=0 cue="sootwick-trimming-blade-lifting" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // A raised hand and one word, and his own hands go quicker for it while the guard in front of him fights; he does not leave the back.
+    ability "sootwick-guard-word" tags="melee skill blunt natural full-lamps" {
+        intent "defense"
+        phases startup=14 resolve=1 recovery=24
+        cost stamina=6
+        effect "apply-status" "hasted" ticks=100 who="actor"
+        telegraph at=0 cue="sootwick-black-hand-raised" specificity=2
+        interrupt by="stagger"
+        cooldown 420
+    }
+
+    // The long pole comes down on the flame of the niche nearest the raid and the light goes with a smell of burnt wick; the dark that falls on the fighters beside it is thick with soot, and the pole's reverse end drives the nearest of them back.
+    ability "sootwick-pole-snuff" tags="melee heavy blunt natural snuffing" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "smoke-blind" ticks=200
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="sootwick-wick-smell" specificity=1
+        telegraph at=16 cue="sootwick-pole-lifting" specificity=2
+        telegraph at=26 cue="sootwick-pole-cup-closing" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // He swings the pole along the wall at the height of a lamp niche, and everyone standing at the wall is swept from it.
+    ability "sootwick-niche-sweep" tags="melee area blunt natural snuffing" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1250 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=130
+            }
+        }
+        telegraph at=0 cue="sootwick-pole-swinging-wide" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A black hand closes on a fighter's face and drags down it, leaving soot in the eyes and mouth.
+    ability "sootwick-soot-grip" tags="melee skill edged natural snuffing" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=98
+            }
+        }
+        telegraph at=0 cue="sootwick-black-hand-opening" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // In the dark he does not search: the hand finds a fighter's collar the first time and holds him against the wall.
+    ability "sootwick-touch-grip" tags="melee heavy pointed natural dark-gallery" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3400 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=100
+            }
+        }
+        telegraph at=0 cue="sootwick-breath-in-the-dark" specificity=1
+        telegraph at=14 cue="sootwick-hand-reaching-by-feel" specificity=2
+        telegraph at=20 cue="sootwick-hand-closing-on-fighter" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // He knows the stair that climbs behind the clean niche, and he drives the whole front of the raid back along the gallery as if sweeping it.
+    ability "sootwick-stair-shove" tags="melee area blunt natural dark-gallery" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="sootwick-feet-moving-sure-on-stone" specificity=2
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The pole goes to the lamp that was lit last, as the story has it, and then, since the raid has stood by it, to the next beside it.
+    ability "sootwick-counted-snuff" tags="melee heavy blunt natural the-counted-lamps" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "smoke-blind" ticks=200
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="sootwick-wick-smell" specificity=1
+        telegraph at=16 cue="sootwick-pole-lifting" specificity=2
+        telegraph at=26 cue="sootwick-pole-cup-rising-to-last-lit" specificity=3
+        cooldown 400
+    }
+
+    equipment "sootwick-the-lamp-lord-pole" slot="natural" natural=#true {
+        weapon family="slam" power=6 channel="blunt" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "sootwick-back-room-lob"
+        grants "sootwick-wick-trim"
+        grants "sootwick-guard-word"
+        grants "sootwick-pole-snuff"
+        grants "sootwick-niche-sweep"
+        grants "sootwick-soot-grip"
+        grants "sootwick-touch-grip"
+        grants "sootwick-stair-shove"
+        grants "sootwick-counted-snuff"
+    }
+
+    equipment "sootwick-the-lamp-lord-hands" slot="torso" natural=#true {
+        weapon family="claw" power=5 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+    }
+
+    equipment "sootwick-the-lamp-lord-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 3
+            protection "fire" 2
+        }
+    }
+
+    // The smell of a snuffed wick is the tell, and it comes before the pole does. He does not snuff the lamps in the order they were lit, so standing by the last lit is no shelter: he puts out the one nearest the raid. The hand that holds the pole breaks, and the pole comes away whole.
+    species "sootwick-the-lamp-lord" body="humanoid" doctrine="warden" bulk=10000 tags="humanoid boss fieldboss" {
+        attribute "might" 16
+        attribute "agility" 13
+        attribute "endurance" 17
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "sootwick-the-lamp-lord-pole"
+        natural "sootwick-the-lamp-lord-hands"
+        natural "sootwick-the-lamp-lord-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+
+    // Stands at the back of a gallery lit to the roof and lets his guard take the front, throwing lit oil over their heads and trimming whoever reaches him; he gives a word and his own hands quicken.
+    doctrine "sootwick-the-lamp-lord-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="sootwick-back-room-lob" target="highest(threat)"
+        rule do="sootwick-wick-trim" target="highest(threat)"
+        rule do="sootwick-guard-word" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Comes forward along the ring of niches and puts out a lamp at a time with the long pole, the nearest to the raid first; the dark takes more of the room with each one and the soot of the snuffed wicks hangs in what is left.
+    doctrine "sootwick-the-lamp-lord-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="sootwick-pole-snuff" target="highest(threat)"
+        rule do="sootwick-soot-grip" target="highest(threat)"
+        rule do="sootwick-niche-sweep" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Every lamp is out and he fights by touch, sure of every stone of the gallery and of the stair behind the clean niche, taking hold of the first fighter he reaches and driving the raid back along the wall.
+    doctrine "sootwick-the-lamp-lord-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="sootwick-touch-grip" target="highest(threat)"
+        rule do="sootwick-stair-shove" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Sootwick The Lamp Lord" species="sootwick-the-lamp-lord" sentinel="door-kobold" {
+        phase below=1000 doctrine="sootwick-the-lamp-lord-phase-1" {
+            reinforcement species="door-kobold" count=1 per=6
+        }
+        phase below=650 doctrine="sootwick-the-lamp-lord-phase-2" {
+        }
+        phase below=300 doctrine="sootwick-the-lamp-lord-phase-3" {
+        }
+        pattern "Full Lamps" tag="full-lamps"
+        pattern "Snuffing" tag="snuffing"
+        pattern "Dark Gallery" tag="dark-gallery"
+        pattern "The Counted Lamps" tag="the-counted-lamps"
+        drop part="right-hand" item="Sootwick's Snuffing Pole"
+    }
+}
+
+text {
+    term "cue" "sootwick-lamp-lit-at-the-back" "a lamp being lit from a niche at the back of the gallery"
+    term "cue" "sootwick-lanyard-whirling-in-lamplight" "a lanyard whirling a lamp in the light of the full niches"
+    term "cue" "sootwick-lamp-leaving-the-back" "a lit lamp leaving the back of the gallery in a long arc over the guard"
+    term "cue" "sootwick-trimming-blade-lifting" "a trimming blade lifted off a belt thick with soot"
+    term "cue" "sootwick-black-hand-raised" "a hand black to the elbow raised once over the guard"
+    term "cue" "sootwick-wick-smell" "the smell of a snuffed wick rising from the gallery's nearest niche"
+    term "cue" "sootwick-pole-lifting" "a long pole lifting toward the niche nearest the raid"
+    term "cue" "sootwick-pole-cup-closing" "the cup at the head of the pole closing over a flame"
+    term "cue" "sootwick-pole-swinging-wide" "the long pole swinging wide along the ring of niches"
+    term "cue" "sootwick-black-hand-opening" "a hand black to the elbow opening, its fingers spread"
+    term "cue" "sootwick-breath-in-the-dark" "a breath drawn close in a gallery with every lamp out"
+    term "cue" "sootwick-hand-reaching-by-feel" "a black hand reaching the way a hand reaches along a wall in the dark"
+    term "cue" "sootwick-hand-closing-on-fighter" "the hand closing on a fighter's collar without searching for it"
+    term "cue" "sootwick-feet-moving-sure-on-stone" "feet moving in the dark without a stumble, as feet do on a stair they have climbed ten thousand times"
+    term "cue" "sootwick-pole-cup-rising-to-last-lit" "the cup at the head of the pole rising toward the niche that was lit last"
+    term "ability" "sootwick-back-room-lob" "back room lob"
+    term "ability" "sootwick-wick-trim" "wick trim"
+    term "ability" "sootwick-guard-word" "guard word"
+    term "ability" "sootwick-pole-snuff" "pole snuff"
+    term "ability" "sootwick-niche-sweep" "niche sweep"
+    term "ability" "sootwick-soot-grip" "soot grip"
+    term "ability" "sootwick-touch-grip" "touch grip"
+    term "ability" "sootwick-stair-shove" "stair shove"
+    term "ability" "sootwick-counted-snuff" "counted snuff"
+    term "equipment" "sootwick-the-lamp-lord-pole" "snuffing pole"
+    term "equipment" "sootwick-the-lamp-lord-hands" "black hands"
+    term "species" "sootwick-the-lamp-lord" "sootwick the lamp lord" plural="lamp lords"
+}

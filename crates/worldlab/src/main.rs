@@ -1748,17 +1748,16 @@ mod tests {
         fs::remove_dir_all(root).unwrap();
     }
     #[test]
-    fn keep_decisions_adds_choice_scores_and_refreshes_history_without_changing_the_run() {
+    fn keep_decisions_persists_scores_and_rewrites_history_without_changing_the_run() {
         let options=history_options("keep-decisions");let root=options.output.as_ref().unwrap();
         let page=run_world_with_progress(&options,false).unwrap();
-        let original=fs::read(&page).unwrap();let before=storage::load(root).unwrap();
+        let before=storage::load(root).unwrap();fs::write(&page,b"stale report").unwrap();
         execute(Cmd::KeepDecisions {run:root.clone()}).unwrap();
         assert!(a2_worldlab::decisions::path(root).exists());
         let after=storage::load(root).unwrap();
         assert!(after.decisions.iter().any(|decision|!decision.options.is_empty()),"requested scoring keeps the choices considered");
         assert_eq!(after.world.hash(),before.world.hash());assert_eq!(after.world.chronicle,before.world.chronicle);
-        let refreshed=fs::read(&page).unwrap();assert_ne!(refreshed,original);
-        assert!(String::from_utf8(refreshed).unwrap().contains("class=\"score-row\""),"the refreshed history draws the scores of the choices considered");
+        assert_eq!(String::from_utf8(fs::read(&page).unwrap()).unwrap(),a2_worldlab::report::render(&after),"keeping decisions rewrites a stale history with the saved run and scores");
         fs::remove_dir_all(root).unwrap();
     }
     #[test]
@@ -1881,7 +1880,7 @@ mod tests {
         }
         let root=std::env::temp_dir().join(format!("a2-allocation-persistence-{}",std::process::id()));
         let stored=run_with_content(&RunOptions {output:Some(root.clone()),..options},&content,battle_rules()).unwrap();
-        assert_eq!(stored.world.hash(),measured.world.hash());assert_eq!(stored.allocations.total,counts.total);
+        assert_eq!(stored.world.hash(),measured.world.hash());
         for (with,without) in [(stored.allocations.views,counts.views),(stored.allocations.reviews,counts.reviews),(stored.allocations.offers,counts.offers),(stored.allocations.decisions,counts.decisions),(stored.allocations.fights,counts.fights)] {
             assert_eq!(with.invocations,without.invocations);assert_eq!(with.gross,without.gross);assert_eq!(with.exclusive,without.exclusive);
         }

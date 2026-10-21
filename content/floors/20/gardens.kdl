@@ -1,0 +1,131 @@
+pack "world"
+
+plot "The Pound Shed House" {
+    dwelling "The Pound Shed House"
+    area 4
+    soil "loam"
+}
+
+plot "The Hallett House" {
+    dwelling "The Hallett House"
+    area 3
+    soil "stony"
+}
+
+plot "Dunstan's Glade allotment 1" {
+    location "Dunstan's Glade"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Dunstan's Glade allotment 2" {
+    location "Dunstan's Glade"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Dunstan's Glade allotment 3" {
+    location "Dunstan's Glade"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+plot "Lorimer's Corkyard allotment 1" {
+    location "Lorimer's Corkyard"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Lorimer's Corkyard allotment 2" {
+    location "Lorimer's Corkyard"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Lorimer's Corkyard allotment 3" {
+    location "Lorimer's Corkyard"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Leek Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Cardoon Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Strawberry Tree Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 8
+    sell-price 1
+}
+
+item "Asphodel Roots" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+
+crop "Glade Leek" {
+    seed "Leek Sets"
+    days 45
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=800
+    season "autumn" yield=1000
+    season "winter" yield=600
+    hardy #true
+    thirst 5
+    blight 6
+    stray "Star Bulb" chance=120
+}
+
+crop "Glade Cardoon" {
+    seed "Cardoon Seed"
+    days 70
+    yield 2
+    season "spring" yield=1000
+    season "summer" yield=700
+    season "autumn" yield=800
+    thirst 6
+    blight 9
+}
+
+crop "Scrub Strawberry" {
+    seed "Strawberry Tree Cuttings"
+    days 90
+    yield 2
+    season "autumn" yield=1000
+    season "winter" yield=400
+    thirst 4
+    blight 8
+}
+
+crop "Asphodel Tuber" {
+    seed "Asphodel Roots"
+    days 60
+    yield 3
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=900
+    hardy #true
+    thirst 3
+    blight 5
+}

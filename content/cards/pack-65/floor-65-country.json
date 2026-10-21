@@ -1,0 +1,459 @@
+{
+  "part": "floor-65-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-outer-ward",
+      "name": "The Outer Ward",
+      "floor": 65,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 76,
+      "level_max": 77,
+      "description": "The strip inside the limestone wall from the Lodge round to the Cote, cropped turf over thin soil with the nine Wall Yews standing against the stones and the Warren Bank under the wall, rabbit-earth in its slope. It is bright and windy and outside the household's reach; pennywort grows in the joints of the stone, a grit of old mortar lies on the turf in the dry weeks, and the Lower Gate is an arch in the inner wall forty paces from the Lodge.",
+      "connects": [
+        {
+          "to": "porter-s-lodge",
+          "minutes": 10
+        },
+        {
+          "to": "the-lower-court",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "postern-porter",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 45
+        },
+        {
+          "monster": "yard-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 55
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-yew-walk",
+      "name": "The Yew Walk",
+      "floor": 65,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 76,
+      "level_max": 77,
+      "description": "The road from the Lodge Gate to the Lychgate, six hundred paces between two lines of old yews so close that it is a tunnel with a green roof and a floor of red needles, wide enough for a bier and not for two. Glades have opened in the wood where the turf found light, the Stews lie off the road under the trees, and the Row stands where the Walk ends.",
+      "connects": [
+        {
+          "to": "porter-s-lodge",
+          "minutes": 15
+        },
+        {
+          "to": "verger-s-row",
+          "minutes": 25
+        },
+        {
+          "to": "the-lower-court",
+          "minutes": 20
+        },
+        {
+          "to": "the-chapel-yard",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "yard-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        },
+        {
+          "monster": "vent-bat",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 55
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-lower-court",
+      "name": "The Lower Court",
+      "floor": 65,
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 76,
+      "level_max": 77,
+      "description": "The household's working court behind the Lower Gate, paved in white slab laid over drains and cellars, with the Guardroom and the cells under it, the Kennels, and the way down to the Butler's Vaults behind a door that looks like wall. A stretch of wall on the yew side has fallen, which the household never noticed because no office covered it, and the hounds go out by that Kennel Breach.",
+      "connects": [
+        {
+          "to": "the-outer-ward",
+          "minutes": 15
+        },
+        {
+          "to": "the-yew-walk",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "turnkey",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 55
+        },
+        {
+          "monster": "yard-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-chapel-yard",
+      "name": "The Chapel Yard",
+      "floor": 65,
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 76,
+      "level_max": 77,
+      "description": "Everything inside the Lychgate, a roof of yew shingle on four posts over a stone coffin-rest with an iron gate hung open. A path runs straight between the graves to the chapel door with the six Sighs standing along it, low stone cowls with slotted sides and white fans of droppings on the flags beneath, and the chapel stands at the foot of the keep wall with the household's eleven chest-tombs in its aisles.",
+      "connects": [
+        {
+          "to": "the-yew-walk",
+          "minutes": 25
+        },
+        {
+          "to": "the-long-charnel",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "bier-bearers",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "thurifer",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "tomb-knight",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "vent-bat",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-long-charnel",
+      "name": "The Long Charnel",
+      "floor": 65,
+      "kind": "dungeon",
+      "safe": false,
+      "hidden": false,
+      "level_min": 76,
+      "level_max": 77,
+      "description": "The vault under the yard, down the crypt stair of the chapel and through the Charnel Gate, an iron grille rusted open. It runs the length of the yard under a vault of white stone with a row of niches at the height of a standing man's face down each side, a skull in every niche and long bones stacked above and below; yew roots come through the vault in red ropes and hang among the bones. The first niche on each side inside the gate is tall and shallow and has nothing in it.",
+      "connects": [
+        {
+          "to": "the-chapel-yard",
+          "minutes": 20
+        },
+        {
+          "to": "the-ossuary",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "niche-spider",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 50
+        },
+        {
+          "monster": "bier-bearers",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "vent-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "seneschals-landing",
+      "name": "Seneschal's Landing",
+      "floor": 65,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 77,
+      "level_max": 77,
+      "description": "The landing at the head of the Charnel Stair, a flagged floor wide enough for a raid in front of an iron door, with the head of the last flight behind and a long side along the wall. The steward of the household stands before the door with a white rod in one hand and a ring of keys on its chain in the other.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "wall-yew-bow",
+      "name": "Wall Yew Bow",
+      "type": "bow",
+      "floor": 65,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 190,
+      "durability": 352,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 157500,
+      "sell_price": 52500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "porters-lodge-smith"
+        }
+      ],
+      "flavor": "A bow stayed out of a stave from one of the nine Wall Yews, cut from the dead limb outward by the Yew-wrights and worked wet in the open with a cloth over the mouth, because the dust is a sickness. The heartwood is red and the sapwood white, and the two lie together in the limb as a bow wants them."
+    },
+    {
+      "card": "weapon",
+      "id": "iron-shod-yew-staff",
+      "name": "Iron-Shod Yew Staff",
+      "type": "staff",
+      "floor": 65,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 358,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 160500,
+      "sell_price": 53500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "porters-lodge-smith"
+        }
+      ],
+      "flavor": "A yew pole cut to the height of the man who will carry it and shod at the foot in a ring of iron that came up from Selmburg, with a grip of tawed sheepskin worn dark by the hand. The Row's shepherds lean on it at the fold and swing it at what comes into the Ward after the ring."
+    },
+    {
+      "card": "weapon",
+      "id": "shepherds-lead-mace",
+      "name": "Shepherd's Lead Mace",
+      "type": "mace",
+      "floor": 65,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 150,
+      "durability": 372,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 163500,
+      "sell_price": 54500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "porters-lodge-smith"
+        }
+      ],
+      "flavor": "A short mace of yew, its head weighted with lead stripped from the Court's gutters and run into a socket of Selmburg iron, carried by a Row shepherd for the hound at the fold. The lead gives and the blow stays in the target."
+    },
+    {
+      "card": "weapon",
+      "id": "gate-bar-maul",
+      "name": "Gate-Bar Maul",
+      "type": "maul",
+      "floor": 65,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -2,
+      "penetration": 120,
+      "durability": 366,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 168000,
+      "sell_price": 56000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "porters-lodge-smith"
+        }
+      ],
+      "flavor": "A maul made on the model of the porter's bar, a length of yew as long as a man's reach with an iron-bound head at one end and an iron shoe at the other, swung with both hands. It is slow to come round, and it takes a shield off a body that a blade would only scratch."
+    },
+    {
+      "card": "weapon",
+      "id": "selmburg-short-sword",
+      "name": "Selmburg Short Sword",
+      "type": "sword",
+      "floor": 65,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 3,
+      "penetration": 150,
+      "durability": 350,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 172500,
+      "sell_price": 57500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "porters-lodge-smith"
+        }
+      ],
+      "flavor": "One of the swords that come up the stair from Selmburg and stay scarce, a plain steel blade a forearm and a half long on a grip bound in tawed sheepskin, with the Selmburg mark struck into the tang. The Lodge sells the few it can get and the Row does not make them."
+    },
+    {
+      "card": "weapon",
+      "id": "yew-wrights-hatchet",
+      "name": "Yew-Wright's Hatchet",
+      "type": "hand-axe",
+      "floor": 65,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 165000,
+      "sell_price": 55000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "porters-lodge-smith"
+        }
+      ],
+      "flavor": "The short hatchet of the Yew-wrights, a broad head of Granzam steel on a haft of yew, ground for the green wood of the one tree cut each year and carried on the belt to the Walk. The poll is flat and worn from being used as a wedge-driver."
+    },
+    {
+      "card": "weapon",
+      "id": "the-seneschals-white-rod",
+      "name": "The Seneschal's White Rod",
+      "type": "staff",
+      "floor": 65,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 3,
+      "penetration": 200,
+      "durability": 380,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 301800,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-seneschal"
+        }
+      ],
+      "flavor": "The white rod of the household's steward, a length of pale wood bound at each end in iron and worn smooth where the hand called the rounds, with a ferrule that rings on the flags like a bell struck once. It is lighter than it looks and carries the blow to the end of its length."
+    },
+    {
+      "card": "armor",
+      "id": "quilted-wool-sleeves",
+      "name": "Quilted Wool Sleeves",
+      "floor": 65,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "cloth",
+      "protection": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 528000,
+      "sell_price": 176000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "porters-lodge-armorer"
+        }
+      ],
+      "flavor": "Sleeves of Pani grey wool quilted three-fold with tallow-greased thread, laced to the shoulder and stitched at the wrist with a ridge of studs. The Row's shepherds wear them against the hound, and the wool takes a bite and holds the teeth from the arm."
+    },
+    {
+      "card": "armor",
+      "id": "tawed-sheepskin-leggings",
+      "name": "Tawed Sheepskin Leggings",
+      "floor": 65,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 405,
+      "buy_price": 573000,
+      "sell_price": 191000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "porters-lodge-armorer"
+        }
+      ],
+      "flavor": "Leggings of sheepskin limed and tawed in tallow, laced down the outside of each leg and studded with nails at the shin. The tallow keeps them supple in the cold of the yews, and they smell of it."
+    }
+  ]
+}

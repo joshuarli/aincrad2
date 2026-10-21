@@ -1,0 +1,275 @@
+pack "world"
+
+item "Ward Carp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 14700
+    sell-price 14700
+}
+
+fish "Ward Carp" {
+}
+
+item "Cistern Bleak" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 12900
+    sell-price 12900
+}
+
+fish "Cistern Bleak" {
+}
+
+item "Trough Minnow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 12500
+    sell-price 12500
+}
+
+fish "Trough Minnow" {
+}
+
+item "Trough Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 14100
+    sell-price 14100
+}
+
+fish "Trough Loach" {
+}
+
+item "Well Cavefish" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 55700
+    sell-price 55700
+}
+
+fish "Well Cavefish" {
+}
+
+item "The Drain Eel" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1559600
+    sell-price 1559600
+}
+
+fish "The Drain Eel" {
+    named #true
+    strength 950
+    lore "Said to lie where the Drain goes down in the lowest point of the sand, an eel the length of a spear, and to come up at the cold springs at the foot of the plateau on the floor below; the Keepers' children hear the lid of a well knock when the Drain runs, and nobody has landed it."
+}
+
+item "The First Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1559600
+    sell-price 1559600
+}
+
+fish "The First Carp" {
+    named #true
+    strength 950
+    lore "Said to lie in the first cistern, a gold carp older than the first ward, that rises under the lid when the stone steps are wet; the Keepers' children say the water goes still round it, and nobody has landed it."
+}
+
+water "The Well Shafts" {
+    location "The Sand"
+    describe "The seven shafts under the lids in the middle of the sand, black and cold and let down to on a line from a lid, each lined in white stone and furred with shed scale. The Well Cavefish lies pale and blind on the bottom and takes a crumb of barley on a hook; the water goes down the Drain at the lowest point of the oval and nobody has seen where."
+    stock-per-day 60
+    named-fish "The Drain Eel"
+    catch "Well Cavefish" weight=999 min-proficiency=480
+    catch "The Drain Eel" weight=1 min-proficiency=950 from-hour=0 to-hour=4 weather="rain" bait="Trough Larva Bait"
+}
+
+water "The Wall Cisterns" {
+    location "Collinia"
+    describe "The stone tanks of the wall and the steps at the sand's rim, green and still under their lids, fed from the wells by the treadwheels and drawn on by the wards. The Ward Carp is kept in them for the wards' tables and the Cistern Bleak shoals under the lamp, and the weed is cut and fed back to the carp."
+    stock-per-day 100
+    named-fish "The First Carp"
+    catch "Ward Carp" weight=520 min-proficiency=0
+    catch "Cistern Bleak" weight=479 min-proficiency=380
+    catch "The First Carp" weight=1 min-proficiency=950 from-hour=4 to-hour=7 weather="clear" bait="Cistern Weed Bait"
+}
+
+water "The Rim Trough" {
+    location "The White Rim"
+    describe "The open gutter cut in the stone of the north rim, forty paces long with a wall along its outer side, where the four threads of the fall land and the water runs cold and bright and never still to the Swallow at its end. The Trough Minnow takes the midge larvae and the Trough Loach turns the grit for them."
+    stock-per-day 110
+    catch "Trough Minnow" weight=560 min-proficiency=0
+    catch "Trough Loach" weight=440 min-proficiency=350
+}
+
+battle {
+
+    cue "drain-eel-mouths-the-bait-in-the-dark"
+    status "work-the-drain-eel-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-drain-eel-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="drain-eel-mouths-the-bait-in-the-dark" specificity=1
+        telegraph at=12 cue="drain-eel-mouths-the-bait-in-the-dark" specificity=2
+        telegraph at=24 cue="drain-eel-mouths-the-bait-in-the-dark" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-drain-eel-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "drain-eel-pours-along-the-shaft-wall"
+    status "work-the-drain-eel-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-drain-eel-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="drain-eel-pours-along-the-shaft-wall" specificity=1
+        telegraph at=12 cue="drain-eel-pours-along-the-shaft-wall" specificity=2
+        telegraph at=24 cue="drain-eel-pours-along-the-shaft-wall" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-drain-eel-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "drain-eel-rolls-up-grey-into-the-lamp"
+    status "work-the-drain-eel-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-drain-eel-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="drain-eel-rolls-up-grey-into-the-lamp" specificity=1
+        telegraph at=12 cue="drain-eel-rolls-up-grey-into-the-lamp" specificity=2
+        telegraph at=24 cue="drain-eel-rolls-up-grey-into-the-lamp" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-drain-eel-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-drain-eel" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-drain-eel-phase-1"
+        ability "work-the-drain-eel-phase-2"
+        ability "work-the-drain-eel-phase-3"
+    }
+    work-bout "work-the-drain-eel" kind="line" title="The Drain Eel" worker="work-worker" challenge="work-the-drain-eel" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Drain Eel" {
+        grades 30 50 70 90
+        phase "the eel taking the bait down into the dark of the shaft" ability="work-the-drain-eel-phase-1" response="work-give-line" cue="drain-eel-mouths-the-bait-in-the-dark" mishap="work-the-drain-eel-line-fouled"
+        phase "the eel pouring itself along the shaft wall toward the Drain" ability="work-the-drain-eel-phase-2" response="work-turn-the-fish" cue="drain-eel-pours-along-the-shaft-wall" mishap="work-the-drain-eel-line-snagged"
+        phase "the long grey body rolling up into the light of the lamp" ability="work-the-drain-eel-phase-3" response="work-strike" cue="drain-eel-rolls-up-grey-into-the-lamp" mishap="work-the-drain-eel-hook-slipped"
+    }
+
+
+    cue "first-carp-mouths-the-weed-under-the-step"
+    status "work-the-first-carp-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-first-carp-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="first-carp-mouths-the-weed-under-the-step" specificity=1
+        telegraph at=12 cue="first-carp-mouths-the-weed-under-the-step" specificity=2
+        telegraph at=24 cue="first-carp-mouths-the-weed-under-the-step" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-first-carp-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "first-carp-turns-gold-under-the-lid"
+    status "work-the-first-carp-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-first-carp-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="first-carp-turns-gold-under-the-lid" specificity=1
+        telegraph at=12 cue="first-carp-turns-gold-under-the-lid" specificity=2
+        telegraph at=24 cue="first-carp-turns-gold-under-the-lid" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-first-carp-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "first-carp-breaks-the-green-skin-of-the-water"
+    status "work-the-first-carp-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-first-carp-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="first-carp-breaks-the-green-skin-of-the-water" specificity=1
+        telegraph at=12 cue="first-carp-breaks-the-green-skin-of-the-water" specificity=2
+        telegraph at=24 cue="first-carp-breaks-the-green-skin-of-the-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-first-carp-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-first-carp" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-first-carp-phase-1"
+        ability "work-the-first-carp-phase-2"
+        ability "work-the-first-carp-phase-3"
+    }
+    work-bout "work-the-first-carp" kind="line" title="The First Carp" worker="work-worker" challenge="work-the-first-carp" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The First Carp" {
+        grades 30 50 70 90
+        phase "the carp mouthing the weed under the first step" ability="work-the-first-carp-phase-1" response="work-give-line" cue="first-carp-mouths-the-weed-under-the-step" mishap="work-the-first-carp-line-fouled"
+        phase "the carp turning gold under the lid of the cistern" ability="work-the-first-carp-phase-2" response="work-turn-the-fish" cue="first-carp-turns-gold-under-the-lid" mishap="work-the-first-carp-line-snagged"
+        phase "the carp breaking the green skin of the water" ability="work-the-first-carp-phase-3" response="work-strike" cue="first-carp-breaks-the-green-skin-of-the-water" mishap="work-the-first-carp-hook-slipped"
+    }
+
+}

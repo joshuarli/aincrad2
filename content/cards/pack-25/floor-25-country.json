@@ -1,0 +1,587 @@
+{
+  "part": "floor-25-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "cleft-steps",
+      "name": "Cleft Steps",
+      "floor": 25,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 28,
+      "level_max": 29,
+      "description": "The tops of one great bundle of columns that slipped in stages and left a stair for someone twice a man's height, climbed on hands and boots and the iron stirrups let into the risers; the Burn falls in the cleft beside it, the spray keeps every tread wet, and goats stand on the tops above.",
+      "connects": [
+        {
+          "to": "giltstein",
+          "minutes": 35
+        },
+        {
+          "to": "peat-flat",
+          "minutes": 40
+        },
+        {
+          "to": "lamb-cave",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "basalt-goat",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 45
+        },
+        {
+          "monster": "moor-skua",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "yearling-giant",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "fold-ewe",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 10
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "peat-flat",
+      "name": "Peat Flat",
+      "floor": 25,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 28,
+      "level_max": 29,
+      "description": "The near pasture, a belt of moor and turf between the head of the Steps and the Dyke: cotton-grass and sedge over peat, a little heather, and a boundary stone at every rise with a heap at its foot; the town cuts peat here in the warm weeks and the fog lies on it for hours.",
+      "connects": [
+        {
+          "to": "cleft-steps",
+          "minutes": 40
+        },
+        {
+          "to": "stooping-ground",
+          "minutes": 20
+        },
+        {
+          "to": "dyke-gap",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "yearling-giant",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "moor-skua",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "hill-mole",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "dyke-gap",
+      "name": "Dyke Gap",
+      "floor": 25,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 28,
+      "level_max": 29,
+      "description": "Where the Dyke, three men high and built of column-ends and turf courses, is cut by a lane through its thickness: an upright slab set across the near mouth with a body's width open either side, a niche in the wall of the Throat beyond it, and a low arch where the Fold Burn goes under. The air behind the Dyke is dead still and the mist lies.",
+      "connects": [
+        {
+          "to": "peat-flat",
+          "minutes": 35
+        },
+        {
+          "to": "stooping-ground",
+          "minutes": 20
+        },
+        {
+          "to": "the-folds",
+          "minutes": 30
+        },
+        {
+          "to": "needle-drift",
+          "minutes": 20
+        },
+        {
+          "to": "the-joint-stair",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "wall-giant",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "fold-dog",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 25
+        },
+        {
+          "monster": "hound-keeper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "keepers-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-folds",
+      "name": "The Folds",
+      "floor": 25,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 28,
+      "level_max": 29,
+      "description": "The great stone rings behind the Dyke where the flocks gather, each wall as high as the Dyke and a hollowed column top at every gate for salt; beyond them lie a pavement of cut tops under the wool barn and, along the far band, cairns of boulders sorted by size.",
+      "connects": [
+        {
+          "to": "dyke-gap",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "fold-giant",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "fold-ewe",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "cairn-thrower",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "shearer-giant",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "lamb-cave",
+      "name": "Lamb Cave",
+      "floor": 25,
+      "kind": "cave",
+      "safe": false,
+      "hidden": true,
+      "level_min": 28,
+      "level_max": 29,
+      "description": "A cave behind the fall of the Fold Burn where it leaves the colonnade, roofed in column-ends that hang like organ pipes; the ledge is dry, and the drone of the wind in the gaps is so loud there that the note is a pressure on the chest.",
+      "connects": [
+        {
+          "to": "cleft-steps",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "fold-ewe",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "basalt-goat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "fleece-ram",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "fold-dog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "needle-drift",
+      "name": "Needle Drift",
+      "floor": 25,
+      "kind": "field",
+      "safe": false,
+      "hidden": true,
+      "level_min": 28,
+      "level_max": 29,
+      "description": "The hollow in the lee of the Last Column where the gold needles pile in the weeks of the frost, a foot deep and dry; the peat-cutters sleep in it when the fog shuts the Flat, and the turf under the drift is worked in lines by moles.",
+      "connects": [
+        {
+          "to": "dyke-gap",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "moor-skua",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "hill-mole",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "yearling-giant",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-tops",
+      "name": "The Tops",
+      "floor": 25,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 29,
+      "level_max": 29,
+      "description": "A hall at the top of the Measuring Stair: a ring of column tops cut flat, each at a stride's difference of height where a giant once stood against it, running up like a stair to the highest, which touches the roof; a heap of stones as big as calves lies beside it, and the ring is open on the side toward the Dyke.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "spliced-cedar-crook",
+      "name": "Spliced Cedar Crook",
+      "type": "staff",
+      "floor": 25,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 40,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 21560,
+      "sell_price": 7186,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "giltstein-smith"
+        }
+      ],
+      "flavor": "A shepherd's crook on a shaft of cedar spliced from three short lengths, because no cedar comes up the stair longer; the hook is a bent bar of iron, and the splices are served with goat-hair cord that has gone black with handling."
+    },
+    {
+      "card": "weapon",
+      "id": "dyke-course-pick",
+      "name": "Dyke-Course Pick",
+      "type": "war-pick",
+      "floor": 25,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 210,
+      "durability": 372,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 22020,
+      "sell_price": 7340,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "giltstein-smith"
+        }
+      ],
+      "flavor": "An iron pick with a basalt weight lashed on the back of the head, made for prising column-ends out of the Dyke's courses where the turf has heaved them; the point has been ground thinner every year, and the weight is a column-end chipped to fit."
+    },
+    {
+      "card": "weapon",
+      "id": "basalt-headed-maul",
+      "name": "Basalt-Headed Maul",
+      "type": "hammer",
+      "floor": 25,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -2,
+      "penetration": 90,
+      "durability": 380,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 22480,
+      "sell_price": 7493,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "giltstein-smith"
+        }
+      ],
+      "flavor": "A maul with a head of column-end the size of a loaf, bound to a cedar haft with wet hide that dries to iron, kept for driving the stakes of a hurdle into a pasture that is rock an arm's length down."
+    },
+    {
+      "card": "weapon",
+      "id": "shear-blade-knife",
+      "name": "Shear-Blade Knife",
+      "type": "knife",
+      "floor": 25,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 22940,
+      "sell_price": 7646,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "giltstein-smith"
+        }
+      ],
+      "flavor": "A knife ground from the broken half of a giant's shear-blade, long enough in the hand to be a short sword, with a hilt of goat horn; the steel is Holdweir's, thinned by every year on the wheel, and it takes an edge from basalt."
+    },
+    {
+      "card": "weapon",
+      "id": "gate-post-mace",
+      "name": "Gate-Post Mace",
+      "type": "mace",
+      "floor": 25,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 366,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 23400,
+      "sell_price": 7800,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "giltstein-smith"
+        }
+      ],
+      "flavor": "The knob end of a worn-out fold-gate post, sawn off and bound with iron rings, heavy enough to turn a ewe and carried by the porters of the Steps against the goats; the cedar has gone grey, and the post was a gate's before it was a mace."
+    },
+    {
+      "card": "weapon",
+      "id": "hound-spear",
+      "name": "Hound Spear",
+      "type": "spear",
+      "floor": 25,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 346,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 23860,
+      "sell_price": 7953,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "giltstein-smith"
+        }
+      ],
+      "flavor": "A cedar shaft with a leaf-shaped head of Holdweir iron and a crossbar below it, made to hold a dog off a ewe by the chest rather than to kill it; the smith sells it to those who walk the Flat at dusk."
+    },
+    {
+      "card": "weapon",
+      "id": "peat-cutters-axe",
+      "name": "Peat-Cutter's Axe",
+      "type": "hand-axe",
+      "floor": 25,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 24320,
+      "sell_price": 8106,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "giltstein-smith"
+        }
+      ],
+      "flavor": "A broad single-edged axe on a short cedar helve, with a flat for squaring the bank and a spur on the back for lifting a sod; it cuts peat and a rope in the same stroke, and the Flat's cutters take it up the Steps with their sacks."
+    },
+    {
+      "card": "weapon",
+      "id": "holdweir-sword",
+      "name": "Holdweir Sword",
+      "type": "sword",
+      "floor": 25,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 2,
+      "penetration": 90,
+      "durability": 352,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 24780,
+      "sell_price": 8260,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "giltstein-smith"
+        }
+      ],
+      "flavor": "A plain straight sword of the hard steel that comes up two stairs from Holdweir in bars, forged on the Shelf into a blade that is a little shorter than the bar was; the giants want that steel as they want salt, so the smith here wastes none of it."
+    },
+    {
+      "card": "weapon",
+      "id": "honed-shear-greatsword",
+      "name": "Honed Shear Greatsword",
+      "type": "greatsword",
+      "floor": 25,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 230,
+      "durability": 372,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 48500,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "dunrach-the-tallest"
+        }
+      ],
+      "flavor": "A giant's shear-blade honed down on the Honing Floor over thirty folding days until it was a sword for a man, the back left thick and black from the basalt wheel; it keeps an edge that iron loses on the wheel, and it hums in the wind across the gaps."
+    },
+    {
+      "card": "armor",
+      "id": "whey-tawed-bracers",
+      "name": "Whey-Tawed Bracers",
+      "floor": 25,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 760,
+      "encumbrance": 3,
+      "durability": 400,
+      "buy_price": 78100,
+      "sell_price": 26033,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "giltstein-armorer"
+        }
+      ],
+      "flavor": "Bracers cut from the hide of an old wether and tawed in salt and whey until they are grey and stiff as board, laced at the forearm with goat-hair cord; they turn the spray and a hook better than they turn a boulder, and a porter wears them for the rope of the Lowering Line."
+    },
+    {
+      "card": "armor",
+      "id": "salt-tawed-gaiters",
+      "name": "Salt-Tawed Gaiters",
+      "floor": 25,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 4,
+      "durability": 396,
+      "buy_price": 87300,
+      "sell_price": 29100,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "giltstein-armorer"
+        }
+      ],
+      "flavor": "Gaiters of mutton hide cured in a bath of Garrard's salt and left to dry in the wind-houses for a season, grey and hard to the knee and laced with a thong; they are made for the black tops of the Shelf, where the film of the spray would take the edge off any smoother sole."
+    }
+  ]
+}

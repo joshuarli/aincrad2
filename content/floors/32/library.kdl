@@ -1,0 +1,176 @@
+pack "world"
+
+item "The Hafter's Rule" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 14080
+    sell-price 3520
+}
+book "The Hafter's Rule" {
+    craft "carpentry"
+    teaches "shape-redpeel-haft"
+    teaches "make-cane-shoot-spear"
+    teaches "make-knocking-cane"
+    teaches "make-peeled-bark-sling"
+    teaches "make-pod-knife"
+    teaches "make-cane-slab-table"
+    teaches "make-trout-line-rod"
+    min-proficiency 0
+    from how="shop" id="skyless-general"
+    price 14080
+}
+
+item "Hooks and Wedges" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 20100
+    sell-price 5025
+}
+book "Hooks and Wedges" {
+    craft "smithing"
+    teaches "fit-hafter-steel-fittings"
+    teaches "make-cane-splitting-hatchet"
+    teaches "make-hooded-bark-lamp"
+    min-proficiency 0
+    from how="shop" id="skyless-general"
+    price 20100
+}
+
+item "Bark Cloth and Felt" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 14080
+    sell-price 3520
+}
+book "Bark Cloth and Felt" {
+    craft "tailoring"
+    teaches "make-moss-felt-jerkin"
+    teaches "make-dusk-veil-hood"
+    teaches "make-moss-felt-mitts"
+    teaches "make-resin-waxed-cap"
+    min-proficiency 0
+    from how="shop" id="skyless-general"
+    price 14080
+}
+
+item "The Answer's Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 12060
+    sell-price 3015
+}
+book "The Answer's Board" {
+    craft "cooking"
+    teaches "quail-in-leaf"
+    teaches "boiled-tuber-with-squash"
+    teaches "cane-shoot-broth"
+    teaches "pod-pulp-sweets"
+    teaches "bramble-jam"
+    teaches "trout-baked-in-bark"
+    teaches "loach-and-tuber"
+    teaches "wall-catfish-stew"
+    teaches "hearth-cavy-on-a-spit"
+    teaches "brocket-with-bramble"
+    teaches "ridge-pupfish-pot"
+    teaches "the-red-morning-table"
+    min-proficiency 0
+    from how="shop" id="skyless-general"
+    price 12060
+}
+
+item "Roast and Cherry" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 14070
+    sell-price 3517
+}
+book "Roast and Cherry" {
+    craft "mixing"
+    teaches "steeped-roast"
+    teaches "cherry-wine"
+    teaches "make-post-whisker-salve"
+    min-proficiency 0
+    from how="shop" id="skyless-general"
+    price 14070
+}
+
+item "The Gorge and the Tarn" {
+    rarity "common"
+    kind "book"
+    buy-price 8050
+    sell-price 2012
+}
+book "The Gorge and the Tarn" {
+    fact "The Gorge is fished from the Bridge and begins a fresh day with ninety catches."
+    fact "Wall catfish take any bait at any hour, and gorge trout are taken only by an angler who knows the gorge."
+    fact "The Post Catfish takes moth gut bait in a fog between hours 22 and 3."
+    fact "The Rills begin a fresh day with one hundred catches, and rill minnow takes any bait at any hour."
+    fact "Rill loach is taken only by an angler who knows the rills."
+    fact "The Ridge Tarn is at the Noon Racks and begins a fresh day with eighty catches, and ridge pupfish takes any bait at any hour."
+    fact "The Snow Pupfish takes felt grub bait under a clear sky between hours 11 and 13."
+    fact "Neither The Post Catfish nor The Snow Pupfish can be held on any rod but the Gorge-Line Rod."
+    fact "Hill cavy lies out on the terraces of Ridgeless all year, and pod quail keeps to the pod trees there in autumn."
+    fact "Cloud brocket browses the forest edge on the Long Line at first light, all year, and only a hunting bow takes it."
+    min-proficiency 0
+    from how="shop" id="skyless-general"
+    price 8050
+}
+
+item "The Pelt and the Hump" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Pelt and the Hump" {
+    craft "tailoring"
+    teaches "make-cut-pelt-coat"
+    teaches "make-hump-padded-sleeves"
+    teaches "make-bat-wing-veil-hood"
+    min-proficiency 760
+    from how="chest" id="noon-racks-lid-box"
+    copies 2
+}
+
+item "The Beaded Strand" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Beaded Strand" {
+    craft "carpentry"
+    teaches "make-strand-strung-bow"
+    min-proficiency 760
+    from how="chest" id="long-line-post-box"
+    copies 1
+}
+
+item "The Hollow Cane Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Hollow Cane Rod" {
+    craft "carpentry"
+    teaches "make-gorge-line-rod"
+    teaches "make-knock-post-board"
+    teaches "make-knot-cord-board"
+    min-proficiency 760
+    from how="quest" id="canes-for-the-pegs"
+}
+
+item "The Plate-Faced Maul" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Plate-Faced Maul" {
+    craft "smithing"
+    teaches "make-plate-faced-post-maul"
+    min-proficiency 890
+    from how="find" id="Top Hall"
+    copies 1
+}

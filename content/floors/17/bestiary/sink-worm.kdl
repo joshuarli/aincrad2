@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Sink Worm. A pale worm as long as the sink is deep, lying in the soft black floors of the sinks and fed on the skins the presses throw down. It comes up under the whole party at once and is slow to bury itself again.
+
+world {
+    monster "Sink Worm" {
+        level 19
+        col-min 24800
+        col-max 25800
+        drop "Worm Casing" chance=550 quantity=1
+    }
+}
+
+battle {
+    cue "sink-worm-black-soil-trembling"
+    cue "sink-worm-floor-bulging-under-the-party"
+    cue "sink-worm-pale-ring-lifting-from-the-soil"
+
+    // The floor of the sink heaves and the worm comes up through it under the whole party at once, and is slow to settle back.
+    ability "sink-worm-floor-burst" tags="melee area blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=44
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=150
+                effect "apply-status" "off-balance" ticks=100
+            }
+        }
+        telegraph at=0 cue="sink-worm-black-soil-trembling" specificity=1
+        telegraph at=16 cue="sink-worm-floor-bulging-under-the-party" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A ring of the body thrown round the nearest fighter and drawn tight, white and cold and wet.
+    ability "sink-worm-ring-coil" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1450 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=40
+            }
+        }
+        telegraph at=0 cue="sink-worm-pale-ring-lifting-from-the-soil" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "sink-worm-rings" slot="jaws" natural=#true {
+        weapon family="pseudopod" power=4 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "sink-worm-floor-burst"
+        grants "sink-worm-ring-coil"
+    }
+
+    equipment "sink-worm-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // The danger is the surprise: walk a sink floor with the party spread out, and when it has come up use the breath it takes to settle, with a blade at its head.
+    species "sink-worm" body="serpent" doctrine="lurk" bulk=2600 tags="burrower serpent ambusher" mirrors-monster="Sink Worm" {
+        attribute "might" 14
+        attribute "agility" 4
+        attribute "endurance" 16
+        attribute "perception" 5
+        attribute "experience" 19
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "sink-worm-rings"
+        natural "sink-worm-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "sink-worm-black-soil-trembling" "the soft black soil of the sink floor trembling underfoot"
+    term "cue" "sink-worm-floor-bulging-under-the-party" "the whole floor bulging up under the party"
+    term "cue" "sink-worm-pale-ring-lifting-from-the-soil" "a pale ring of the body lifting from the soil"
+    term "ability" "sink-worm-floor-burst" "floor burst"
+    term "ability" "sink-worm-ring-coil" "ring coil"
+    term "equipment" "sink-worm-rings" "soft rings"
+    term "species" "sink-worm" "sink worm" plural="sink worms"
+}

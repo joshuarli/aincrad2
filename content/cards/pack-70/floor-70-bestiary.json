@@ -1,0 +1,2807 @@
+{
+  "part": "floor-70-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "bowl-keeper",
+      "name": "Bowl Keeper",
+      "plural": "Bowl Keepers",
+      "floor": 70,
+      "zones": [
+        "the-mother-well"
+      ],
+      "level": 83,
+      "role": "guardian",
+      "body": "statue",
+      "bulk": 2200,
+      "attributes": {
+        "might": 17,
+        "agility": 8,
+        "endurance": 18,
+        "perception": 10,
+        "will": 15,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "bowl-keeper-forearm",
+          "name": "forearm",
+          "type": "tallyman-mace",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 5,
+        "blunt": 2,
+        "fire": 3
+      },
+      "moves": [
+        "bowl-keeper-ring-blow",
+        "bowl-keeper-forearm-rap"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Kneels at the vessel and keeps it: the ring blow comes down on the note of the sinking bowl and the crossed forearms rap between, and it follows no one out of the court."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-arm",
+          "drop": "bowl-keeper-s-bowl",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "green-glaze-flake",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "bowl-rim-copper",
+          "chance": 300,
+          "quantity": 1
+        }
+      ],
+      "col_min": 338000,
+      "col_max": 346000,
+      "world": {
+        "hp": 3984,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A clay figure of a kneeling man, glazed green where the damp has found it, at the stone vessel in the middle of the Mother Well, with a copper bowl bored through its base afloat before it. After every ring the bowl is set afloat again by a hand that nobody sees, and the figure goes on kneeling.",
+      "tell": "Count the bowl down: it sinks, rings against the jar, and the arm comes down on the note, a slow blow with the whole figure behind it, so the answer is to be out of the arc before the copper touches. Between rings the crossed forearms only rap. The left arm carries the bowl; break it and the bowl comes away whole, and the figure fights as before.",
+      "verbs": [
+        "struck down on",
+        "rapped",
+        "brought the arm down on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "channel-keeper",
+      "name": "Channel Keeper",
+      "plural": "Channel Keepers",
+      "floor": 70,
+      "zones": [
+        "the-garden-walls",
+        "the-channel",
+        "the-orchard-wall",
+        "cooling-hall"
+      ],
+      "level": 82,
+      "role": "guardian",
+      "body": "statue",
+      "bulk": 2000,
+      "attributes": {
+        "might": 17,
+        "agility": 9,
+        "endurance": 17,
+        "perception": 9,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "channel-keeper-gate-pole",
+          "name": "gate-pole",
+          "type": "sluice-board",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 5,
+        "blunt": 2,
+        "fire": 3
+      },
+      "moves": [
+        "channel-keeper-board-lift",
+        "channel-keeper-gate-pole-swing"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Holds the board of a gate and fights from it: the pole swing at the fighter it has marked, and the board lifted to send the water through the bed over the whole party when two or more stand in reach."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": "channel-keeper-s-pole-shoe",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "silt-clay-chip",
+          "chance": 550,
+          "quantity": 1
+        }
+      ],
+      "col_min": 336000,
+      "col_max": 344000,
+      "world": {
+        "hp": 3936,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A clay figure with a gate-pole in its fist, standing at the board of a channel where the water is dry on the garden side and wet on the other, at a socket in the sill with a bright worn lip. It lifts the board, lets it down again and waits.",
+      "tell": "The water talks in the bed before the board is half up, and then the channel comes through all at once and soaks and unbalances everyone it reaches. The pole swing comes between lifts, a heavy blow at the one it has picked. The right arm holds the pole; break it and the shoe comes away whole, and the figure fights as before.",
+      "verbs": [
+        "swung the gate-pole at",
+        "sent the channel over",
+        "carried down the bed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "louver-keeper",
+      "name": "Louver Keeper",
+      "plural": "Louver Keepers",
+      "floor": 70,
+      "zones": [
+        "cooling-hall"
+      ],
+      "level": 83,
+      "role": "guardian",
+      "body": "statue",
+      "bulk": 2000,
+      "attributes": {
+        "might": 16,
+        "agility": 9,
+        "endurance": 17,
+        "perception": 10,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "louver-keeper-fist",
+          "name": "fist",
+          "type": "door-bar",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 5,
+        "blunt": 2,
+        "fire": 3
+      },
+      "moves": [
+        "louver-keeper-louvre-gust",
+        "louver-keeper-louvres-shut"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Works the louvres from the ring under the roof: the shut and its fist at the fighter it has marked, and the gust through the dry-side louvres over the front rank when two or more stand in reach."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": "louver-keeper-s-palm-cords",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "baked-louvre-shard",
+          "chance": 550,
+          "quantity": 1
+        }
+      ],
+      "col_min": 338000,
+      "col_max": 346000,
+      "world": {
+        "hp": 3984,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A clay figure in the ring under the roof of the Wind Tower, with a cord of palm fibre in each fist, that draws the clay louvres open on one side and lets them down on the other. The louvres clap on their pivots at every change, and the dust of the ring lies in ridges where the draught has swept it.",
+      "tell": "The louvres clap before either blow. Open on the dry side, the gust comes through in a rank of dust that throws the front off their feet and fills their breath; shut, the air stands still and hot, and the heavy blow follows on whoever the Keeper has picked. The right arm holds a cord; break it and the cord comes away whole, and the Keeper fights on.",
+      "verbs": [
+        "shut in",
+        "blew dust over",
+        "brought the fist down on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "cover-snake",
+      "name": "Cover Snake",
+      "plural": "Cover Snakes",
+      "floor": 70,
+      "zones": [
+        "the-sinkers-line",
+        "the-mother-well"
+      ],
+      "level": 82,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 900,
+      "attributes": {
+        "might": 15,
+        "agility": 8,
+        "endurance": 15,
+        "perception": 14,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "cover-snake-bite",
+          "name": "bite",
+          "type": "bite",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "cover-snake-coil-drop",
+        "cover-snake-tightening-turn"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 400,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies flat across the mouth of a shaft and takes the nearest fighter through the coil in one heavy gather, then tightens on him between gathers."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": "sand-grey-coil-skin",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "cover-snake-slough",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "cover-snake-fang",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 334000,
+      "col_max": 342000,
+      "world": {
+        "hp": 3936,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A snake as thick as a thigh that lies flat across the mouth of a shaft in a coil the width of the cover, grey-buff as the stone, and waits for weight. Sand blown over the true covers of the Sinker's Line lies on them in ripples and will not lie on it.",
+      "tell": "Bare stone on a shaft mouth, with no rippled sand on it, is the snake, for sand slides off a coil as it breathes. The heavy gather takes the nearest fighter down and coils him where he lies, and it is slow to draw in: be out of it before it closes. The coil's skin is cut whole from the tail.",
+      "verbs": [
+        "dropped through the coil",
+        "squeezed",
+        "coiled"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "channel-skimmer",
+      "name": "Channel Skimmer",
+      "plural": "Channel Skimmers",
+      "floor": 70,
+      "zones": [
+        "the-sinkers-line",
+        "the-channel",
+        "the-orchard-wall",
+        "the-mother-well",
+        "cooling-hall"
+      ],
+      "level": 82,
+      "role": "skirmisher",
+      "body": "bat",
+      "bulk": 40,
+      "attributes": {
+        "might": 6,
+        "agility": 20,
+        "endurance": 8,
+        "perception": 17,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "channel-skimmer-fangs",
+          "name": "fangs",
+          "type": "gallery-bat-fangs",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "channel-skimmer-shin-pass",
+        "channel-skimmer-second-pass"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "Comes in low along the line of the water, cuts at the shin and wheels off, and returns when the pass is ready; it breaks away after a hit and does not stay to be struck."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": "skimmer-s-long-wing",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "skimmer-wing-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "skimmer-finger-bone",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 332000,
+      "col_max": 340000,
+      "world": {
+        "hp": 3936,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A long-winged bat the colour of dry clay that roosts in the dark of the Gallery and comes out of the Mouth at dusk, drinking on the wing along the channel at the height of a wader's shin. A column of midges standing over a shoal is what it takes a body in the water for.",
+      "tell": "A click like a nail on a plate comes before each pass, and the water dimples in a line where the bat has drunk. The pass cuts at the shin and hamstrings, with a lighter second and third to follow, and then it wheels off and comes again when it is ready. The long wing comes away whole from a broken one.",
+      "verbs": [
+        "cut across the shins of",
+        "skimmed past",
+        "clipped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "wall-hornet",
+      "name": "Wall Hornet",
+      "plural": "Wall Hornets",
+      "floor": 70,
+      "zones": [
+        "the-garden-walls",
+        "the-channel",
+        "the-orchard-wall",
+        "cooling-hall"
+      ],
+      "level": 82,
+      "role": "ambusher",
+      "body": "insect",
+      "bulk": 12,
+      "attributes": {
+        "might": 5,
+        "agility": 17,
+        "endurance": 7,
+        "perception": 12,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "wall-hornet-sting",
+          "name": "sting",
+          "type": "hornet-sting",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "wall-hornet-wall-sting",
+        "wall-hornet-hole-jab"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Fights from its hole in the brick: the whole wall stings everyone within reach, and a single jab comes between."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": "hornet-s-comb-paper",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "wall-hornet-husk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "wall-hornet-sting",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 330000,
+      "col_max": 338000,
+      "world": {
+        "hp": 3936,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A thumb-long hornet, black and brown, that keeps a comb in a hole in the mud brick the size of a thumb and darker round the rim; every wall on the floor is pitted with them. Its stripes drink the sun, so that a wall in shade is dull and a wall in the sun sings.",
+      "tell": "The holes are darker round the rim and the wall sings in the sun. The wall sting poisons everyone within reach at once, and a lone jab follows it, so the brick is a poor place to stand and fight. The comb-paper is chewed by the head, and it comes off whole with a hornet's head.",
+      "verbs": [
+        "stung from the brick",
+        "pricked",
+        "jabbed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "palm-squirrel",
+      "name": "Palm Squirrel",
+      "plural": "Palm Squirrels",
+      "floor": 70,
+      "zones": [
+        "the-garden-walls",
+        "the-channel",
+        "the-orchard-wall"
+      ],
+      "level": 82,
+      "role": "skirmisher",
+      "body": "tailed-quadruped",
+      "bulk": 120,
+      "attributes": {
+        "might": 8,
+        "agility": 16,
+        "endurance": 9,
+        "perception": 15,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "palm-squirrel-incisors",
+          "name": "incisors",
+          "type": "chisel-teeth",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "palm-squirrel-stone-volley",
+        "palm-squirrel-stone-spit"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 400,
+        "retreat_below": 250,
+        "focus": "threat",
+        "notes": "Keeps to its crown and throws date stones at the fighter it counts the greatest threat: the volley first, and a single spit between volleys."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": "squirrel-s-banded-tail",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "palm-squirrel-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "squirrel-incisor",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 332000,
+      "col_max": 340000,
+      "world": {
+        "hp": 3936,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A striped squirrel the size of a loaf that lives in one crown and never comes down, eating the dates green and ripe and spitting the stones. The stones lie in a heap beneath the crown, and the larger the heap, the longer the squirrel has held the crown.",
+      "tell": "The heap beneath a crown is the sign of the squirrel above it, and a crown with no heap has none. It empties its cheeks in a volley, hard, brown and small, that dazes, and spits single stones between volleys. Its tail comes away whole from a broken one.",
+      "verbs": [
+        "volleyed at",
+        "pelted",
+        "spat a stone at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "teak-cub",
+      "name": "Teak Cub",
+      "plural": "Teak Cubs",
+      "floor": 70,
+      "zones": [
+        "cooling-hall"
+      ],
+      "level": 83,
+      "role": "ambusher",
+      "body": "quadruped",
+      "bulk": 500,
+      "attributes": {
+        "might": 14,
+        "agility": 15,
+        "endurance": 11,
+        "perception": 13,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "teak-cub-claws",
+          "name": "claws",
+          "type": "hut-cat-claws",
+          "power": 6,
+          "channel": "slash",
+          "accuracy": 3,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "teak-cub-leaf-pounce",
+        "teak-cub-soft-claw"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 450,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Waits under its leaf and springs on the fighter in the poorest health in one leap, then breaks away; between leaps it claws."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-foreleg",
+          "drop": "teak-cub-s-hooked-claw",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "teak-cub-fur",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "cub-milk-tooth",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 340000,
+      "col_max": 348000,
+      "world": {
+        "hp": 3984,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A cub of the striped cats of the floor above, fallen down the stair among the teak leaves, the size of a hound, with its stripes still soft and its feet too large. It has no ledge to climb back to and no mother to go to, and it lies under a door-sized leaf with the edge raised a finger.",
+      "tell": "The one leaf on a landing that is held up by its back is the cub; the others lie flat and curl as they dry. It springs once on the weakest of the party and throws him, then breaks away, and a leaf lifted with a spear butt shows it before it springs. A claw comes away whole from a broken forefoot.",
+      "verbs": [
+        "pounced on",
+        "clawed",
+        "raked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lintel-leech",
+      "name": "Lintel Leech",
+      "plural": "Lintel Leeches",
+      "floor": 70,
+      "zones": [
+        "cooling-hall"
+      ],
+      "level": 83,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 10,
+      "attributes": {
+        "might": 6,
+        "agility": 9,
+        "endurance": 10,
+        "perception": 11,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lintel-leech-sucker",
+          "name": "sucker",
+          "type": "leech-sucker",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "lintel-leech-neck-drop",
+        "lintel-leech-second-drink"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 450,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hangs in the drip under a lintel and drops on the nearest fighter, then drinks again from the same place while the first bleed runs."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "lintel-leech-hide",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 340000,
+      "col_max": 348000,
+      "world": {
+        "hp": 3984,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A land leech as long as a finger, from the flooded flats of the floor above, that has found on this dry stair the one drip that falls from a lintel. It hangs in the drip and drops on whatever breaks it.",
+      "tell": "Look at the lintel: the drip shines on a stair that is dark below, and the leech hangs in it. It drops on the neck and drinks without pain, and the bleeding it leaves goes on after the leech is gone. A second drink follows from the same place.",
+      "verbs": [
+        "dropped on",
+        "fastened on",
+        "drained"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "shaft-gerbil",
+      "name": "Shaft Gerbil",
+      "plural": "Shaft Gerbils",
+      "floor": 70,
+      "zones": [
+        "the-sinkers-line",
+        "the-garden-walls",
+        "the-mother-well",
+        "cooling-hall"
+      ],
+      "level": 82,
+      "role": "swarm",
+      "body": "tailed-quadruped",
+      "bulk": 60,
+      "attributes": {
+        "might": 7,
+        "agility": 14,
+        "endurance": 8,
+        "perception": 13,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "shaft-gerbil-incisors",
+          "name": "incisors",
+          "type": "gnawer-teeth",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "shaft-gerbil-mound-burst",
+        "shaft-gerbil-spoil-flick"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Comes out of the spoil of a mound all at once, a burst under the nearest fighter's feet first and a flick of grit between bursts."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "shaft-gerbil-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "gerbil-hind-bone",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 330000,
+      "col_max": 338000,
+      "world": {
+        "hp": 3936,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale desert rodent with a long tufted tail that lives in the spoil the sinkers threw up round the shafts and eats seed, fallen dates and the cocoons of the date moth. The mounds of the Sinker's Line are riddled with its holes.",
+      "tell": "Holes in the spoil mean a colony, and a colony comes out together. The burst from the holes is heavy and takes a fighter's footing; the flick that follows fills the eyes with grit.",
+      "verbs": [
+        "burst out under",
+        "flicked grit at",
+        "gnawed"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-old-porcupine",
+      "title": "The Old Porcupine",
+      "floor": 70,
+      "room": "the-mother-well",
+      "creature": {
+        "id": "the-old-porcupine",
+        "name": "The Old Porcupine",
+        "plural": "Old Porcupines",
+        "floor": 70,
+        "zones": [
+          "the-mother-well"
+        ],
+        "level": 82,
+        "role": "field-boss",
+        "body": "tailed-quadruped",
+        "bulk": 3600,
+        "attributes": {
+          "might": 17,
+          "agility": 8,
+          "endurance": 18,
+          "perception": 12,
+          "will": 14,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-old-porcupine-tail",
+            "name": "quill tail",
+            "type": "tail",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 7,
+          "pierce": 8,
+          "blunt": 4,
+          "fire": 0
+        },
+        "moves": [
+          "porcupine-back-first-reverse",
+          "porcupine-loose-quill-flick",
+          "porcupine-quill-spray",
+          "porcupine-spear-quill-rake",
+          "porcupine-face-about"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 700,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Holds the door of the Wind Tower and never begins: it rattles at whoever stands in it and backs into the raid, and, hurt, it sprays its quills over everyone near while the gum weeps."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "tail",
+            "drop": "old-porcupine-s-rattle",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 13776,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A crested porcupine as big as a bullock, black with date-gum, that has gnawed the dead palms of the Reeve's Garden for so long that its quills are as long as spears and its den is the door of the Wind Tower. The gum weeps from the wounds it makes and hardens on its back, and the quills stand in it like spears in pitch.",
+        "tell": "It never begins: it rattles first, a bundle of hollow quills at the base of the tail shaken like a seed pod, and it backs into a raid that will not leave the doorway, a pace at a time. When it is hurt the quills come away in a spray at everyone within a band, with a fast dry hiss before it; a raid that has heard the hiss has stood too close. Going round to the face gains nothing, for it turns as they go. The rattle is the tail, and the tail carries every blow it has: break it and the spray never comes.",
+        "verbs": [
+          "backed into",
+          "sprayed quills over",
+          "raked with the quills"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Back First",
+          "moves": [
+            "porcupine-back-first-reverse",
+            "porcupine-loose-quill-flick"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Rattles at whoever stands in the door of the tower and, when the raid will not leave it, reverses into the raid quills first a pace at a time, flicking loose quills between reversals."
+        },
+        {
+          "below": 450,
+          "pattern": "The Quill Spray",
+          "moves": [
+            "porcupine-quill-spray",
+            "porcupine-spear-quill-rake"
+          ],
+          "adds": {
+            "monster": "wall-hornet",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Throws its quills in a spray at everyone within a band, a fast dry hiss before each, and rakes with the spear-long quills between sprays, while the gum weeps from the places the quills have left and two hornets come for the sweet."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Soft Face",
+        "moves": [
+          "porcupine-face-about"
+        ]
+      },
+      "reward": "gum-quilled-cloak",
+      "recommended_party": 8,
+      "recommended_level": 83
+    },
+    {
+      "card": "boss",
+      "id": "the-water-reeve",
+      "title": "The Water-Reeve",
+      "floor": 70,
+      "room": "turn-room",
+      "creature": {
+        "id": "the-water-reeve",
+        "name": "The Water-Reeve",
+        "plural": "Water-Reeves",
+        "floor": 70,
+        "zones": [
+          "turn-room"
+        ],
+        "level": 83,
+        "role": "field-boss",
+        "body": "statue",
+        "bulk": 11000,
+        "attributes": {
+          "might": 20,
+          "agility": 10,
+          "endurance": 19,
+          "perception": 15,
+          "will": 18,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-water-reeve-rod",
+            "name": "bronze rod",
+            "type": "slam",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 230
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 7,
+          "blunt": 4,
+          "fire": 3
+        },
+        "moves": [
+          "reeve-first-ring-tap",
+          "reeve-rod-rap",
+          "reeve-round-sweep",
+          "reeve-turn-tap",
+          "reeve-glaze-flick",
+          "reeve-reversed-sweep",
+          "reeve-last-tap",
+          "reeve-rod-rap-back",
+          "reeve-first-door-tap"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Stands in the Turn Room under the louvres and gives the raid its turns: a heavy tap on a drip of the master bowl at the fighter he has marked, a sweep of the whole ring on the round, and the rod between."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "right-arm",
+            "drop": "water-reeve-s-rod",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 35856,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A clay figure taller than a man, glazed green where it has stood in the damp, with a bronze rod in one hand and a copper bowl bored through its base in the other, in the Turn Room at the top of the Wind Tower, where the master bowl stands in its jar and the whole oasis lies below the louvres. Every fighter who comes through the door is tapped once on the shoulder with the rod.",
+        "tell": "Watch the bowl: the glaze at its lip drips in time with the master bowl, and every heavy blow comes on a drip. His three turns have three shapes, a tap, a sweep round the ring and a harder tap, and the oasis story that he strikes the raid in the order it came through the door is only a story: he strikes the fighter he has marked. The right arm carries the rod; break it and the rod comes away whole.",
+        "verbs": [
+          "tapped down",
+          "swept round",
+          "rang the rod on"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Oldest First",
+          "moves": [
+            "reeve-first-ring-tap",
+            "reeve-rod-rap"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Taps the raid down on the drip of the master bowl, a heavy tap at the fighter he has marked and the rod between, as the oasis gives the oldest garden its turn."
+        },
+        {
+          "below": 640,
+          "pattern": "Turn and Turn",
+          "moves": [
+            "reeve-round-sweep",
+            "reeve-turn-tap",
+            "reeve-glaze-flick"
+          ],
+          "adds": {
+            "monster": "channel-keeper",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Sends the rod once round the whole ring of the raid and follows it with a heavy tap, the glaze flicking from the bowl between, while two keepers of the oldest gates lift their boards in the room beside him."
+        },
+        {
+          "below": 300,
+          "pattern": "Youngest First",
+          "moves": [
+            "reeve-reversed-sweep",
+            "reeve-last-tap",
+            "reeve-rod-rap-back"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Turns the round back the way it came, a reversed sweep of the ring and a last tap harder than the first, the glaze dripping faster than the master bowl."
+        }
+      ],
+      "rumor": {
+        "phase": 3,
+        "believed": "The Oldest First",
+        "moves": [
+          "reeve-first-door-tap"
+        ]
+      },
+      "reward": "water-reeves-bronze-rod",
+      "recommended_party": 20,
+      "recommended_level": 83
+    },
+    {
+      "card": "armor",
+      "id": "gum-quilled-cloak",
+      "name": "Gum-Quilled Cloak",
+      "floor": 70,
+      "rarity": "rare",
+      "slot": "cloak",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 10,
+        "blunt": 8,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 5,
+      "durability": 420,
+      "buy_price": null,
+      "sell_price": 258000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-old-porcupine"
+        }
+      ],
+      "flavor": "A cloak of rind-tanned gazelle hide with the shed quills of the Old Porcupine set in rows in their own date-gum, as spears stand in pitch, that turns a blade the way the porcupine's back does and rattles on the shoulders when the wearer turns."
+    },
+    {
+      "card": "move",
+      "id": "bowl-keeper-ring-blow",
+      "name": "ring blow",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 36,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bowl-keeper-bowl-tilting-as-it-sinks",
+          "looks_like": "the copper bowl tilting as it sinks",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "bowl-keeper-arm-rising-in-the-last-of-the-sink",
+          "looks_like": "the arm rising in the last of the sink",
+          "specificity": 2
+        },
+        {
+          "at": 28,
+          "cue": "bowl-keeper-bowl-about-to-touch-the-jar",
+          "looks_like": "the bowl about to touch the floor of the jar",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck down on",
+        "brought the arm down on",
+        "rang the note on"
+      ],
+      "description": "The bowl touches the floor of the jar and rings, and the arm that has been rising through the last of the sink comes down on the note with the weight of the whole figure behind it."
+    },
+    {
+      "card": "move",
+      "id": "bowl-keeper-forearm-rap",
+      "name": "forearm rap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bowl-keeper-crossed-forearms-shifting",
+          "looks_like": "the crossed forearms shifting over the bowl",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rapped",
+        "knocked aside",
+        "struck with the forearm"
+      ],
+      "description": "The crossed forearms, held up over the bowl, rap whatever comes against them and fall back into the guard."
+    },
+    {
+      "card": "move",
+      "id": "channel-keeper-board-lift",
+      "name": "board lift",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "soaked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "channel-keeper-water-talking-in-the-bed",
+          "looks_like": "the water talking in the bed before the board moves",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "channel-keeper-board-half-up-in-its-groove",
+          "looks_like": "the board half up in its groove",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "carried down the bed",
+        "swept off their feet",
+        "sent the channel over"
+      ],
+      "description": "The board goes up a hand and then all the way, and the channel comes through the gate in a body, soaking everyone in the bed and taking their feet."
+    },
+    {
+      "card": "move",
+      "id": "channel-keeper-gate-pole-swing",
+      "name": "gate-pole swing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "channel-keeper-pole-shoe-lifting-from-the-socket",
+          "looks_like": "the shoe of the pole lifting from its socket in the sill",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "channel-keeper-pole-drawn-back-to-the-shoulder",
+          "looks_like": "the pole drawn back to the shoulder",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung the gate-pole at",
+        "struck with the pole shoe",
+        "felled"
+      ],
+      "description": "The gate-pole comes round in both fists from the shoulder, shoe first, at the fighter the Keeper has marked."
+    },
+    {
+      "card": "move",
+      "id": "louver-keeper-louvre-gust",
+      "name": "louvre gust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "louver-keeper-dry-side-louvres-clapping-open",
+          "looks_like": "the louvres of the dry side clapping open",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "louver-keeper-dust-lifting-off-the-ridges",
+          "looks_like": "the dust lifting off the ridges of the floor",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "threw back",
+        "blew dust over",
+        "took the footing from"
+      ],
+      "description": "The louvres of the dry side are drawn open and the gust of the plain comes through the ring in a rank of dust, thick enough to take the front rank off its feet and its breath."
+    },
+    {
+      "card": "move",
+      "id": "louver-keeper-louvres-shut",
+      "name": "louvres shut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "winded",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "louver-keeper-louvres-clapping-shut",
+          "looks_like": "the louvres clapping shut",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "louver-keeper-cord-let-go-through-the-fingers",
+          "looks_like": "the cord let go through the fingers",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shut in",
+        "struck down in the still air",
+        "brought the fist down on"
+      ],
+      "description": "The cord is let go and the louvres drop shut, so that the air stands still and hot over the ring, and the fist comes down on the fighter the Keeper has marked."
+    },
+    {
+      "card": "move",
+      "id": "cover-snake-coil-drop",
+      "name": "coil drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cover-snake-sand-sliding-off-the-cover",
+          "looks_like": "sand sliding off a stone cover",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "cover-snake-grey-coil-drawing-in",
+          "looks_like": "the grey coil drawing in",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped through the coil",
+        "coiled",
+        "pulled under"
+      ],
+      "description": "The coil draws in under the nearest fighter and he goes through it to the first ledge of the shaft, and it closes round him where he lies."
+    },
+    {
+      "card": "move",
+      "id": "cover-snake-tightening-turn",
+      "name": "tightening turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cover-snake-grey-coil-drawing-in",
+          "looks_like": "the grey coil drawing in",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tightened on",
+        "squeezed",
+        "took the breath of"
+      ],
+      "description": "The coil takes another turn round a fighter it already holds, and the breath goes out of him."
+    },
+    {
+      "card": "move",
+      "id": "channel-skimmer-shin-pass",
+      "name": "shin pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2600,
+      "accuracy": 3,
+      "startup": 24,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "channel-skimmer-click-like-a-nail-on-a-plate",
+          "looks_like": "a click like a nail on a plate",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "channel-skimmer-water-dimpling-in-a-line",
+          "looks_like": "the water dimpling in a line where it has drunk",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut across the shins of",
+        "skimmed past",
+        "hamstrung"
+      ],
+      "description": "The bat comes down the line of the channel at the height of a wader's shin and cuts across the backs of the legs in passing."
+    },
+    {
+      "card": "move",
+      "id": "channel-skimmer-second-pass",
+      "name": "second pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "channel-skimmer-click-like-a-nail-on-a-plate",
+          "looks_like": "a click like a nail on a plate",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut again across",
+        "passed over",
+        "clipped"
+      ],
+      "description": "A second and a third pass follow the first along the same line, lighter, each cutting at the shin it has already marked."
+    },
+    {
+      "card": "move",
+      "id": "wall-hornet-wall-sting",
+      "name": "wall sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1200,
+      "accuracy": 3,
+      "startup": 18,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wall-hornet-comb-holes-dark-round-the-rim",
+          "looks_like": "the comb holes dark round the rim",
+          "specificity": 2
+        },
+        {
+          "at": 9,
+          "cue": "wall-hornet-wall-beginning-to-sing",
+          "looks_like": "the wall beginning to sing",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung from the brick",
+        "poisoned",
+        "swarmed out of the wall over"
+      ],
+      "description": "Every hole in the brick empties at once and the hornets of the wall sting everyone within reach of it."
+    },
+    {
+      "card": "move",
+      "id": "wall-hornet-hole-jab",
+      "name": "hole jab",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wall-hornet-comb-holes-dark-round-the-rim",
+          "looks_like": "the comb holes dark round the rim",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "jabbed",
+        "pricked",
+        "stung"
+      ],
+      "description": "A single hornet comes out of its hole and drives its sting into the nearest hand or neck before it goes back in."
+    },
+    {
+      "card": "move",
+      "id": "palm-squirrel-stone-volley",
+      "name": "stone volley",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "palm-squirrel-cheeks-full-of-stones",
+          "looks_like": "the cheeks full of date stones",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "palm-squirrel-head-drawn-back-in-the-fronds",
+          "looks_like": "the head drawn back in the fronds",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "volleyed at",
+        "pelted",
+        "spat a handful of stones at"
+      ],
+      "description": "The squirrel empties its cheeks in a volley of date stones, hard, brown and small, at a fighter's face from the height of the crown."
+    },
+    {
+      "card": "move",
+      "id": "palm-squirrel-stone-spit",
+      "name": "stone spit",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "palm-squirrel-cheeks-full-of-stones",
+          "looks_like": "the cheeks full of date stones",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "spat a stone at",
+        "pelted",
+        "cracked a stone off"
+      ],
+      "description": "One stone, spat as hard as the squirrel can spit it, between volleys."
+    },
+    {
+      "card": "move",
+      "id": "teak-cub-leaf-pounce",
+      "name": "leaf pounce",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2800,
+      "accuracy": 3,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "teak-cub-leaf-edge-held-up-a-finger",
+          "looks_like": "the edge of a leaf held up a finger's breadth",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "teak-cub-haunches-gathering-under-the-leaf",
+          "looks_like": "the haunches gathering under the leaf",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pounced on",
+        "bore down",
+        "sprang at"
+      ],
+      "description": "The cub comes out from under its leaf in one leap, with feet too large for it, and puts the fighter it has picked on the stair."
+    },
+    {
+      "card": "move",
+      "id": "teak-cub-soft-claw",
+      "name": "soft claw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "teak-cub-leaf-edge-held-up-a-finger",
+          "looks_like": "the edge of a leaf held up a finger's breadth",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clawed",
+        "raked",
+        "scratched"
+      ],
+      "description": "A swipe with the soft claws of a cub that has not yet learned to spare itself the blow."
+    },
+    {
+      "card": "move",
+      "id": "lintel-leech-neck-drop",
+      "name": "neck drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 3,
+      "startup": 24,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lintel-leech-drip-shining-on-the-lintel",
+          "looks_like": "the drip shining on the lintel over a dark stair",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "lintel-leech-drip-breaking-over-the-leech",
+          "looks_like": "the drip breaking over a dark body",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "fastened on the neck of",
+        "drained"
+      ],
+      "description": "The leech lets go of the lintel and falls on the neck of the fighter passing under it, and drinks without pain."
+    },
+    {
+      "card": "move",
+      "id": "lintel-leech-second-drink",
+      "name": "second drink",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lintel-leech-drip-shining-on-the-lintel",
+          "looks_like": "the drip shining on the lintel over a dark stair",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drank from",
+        "fastened on",
+        "drained"
+      ],
+      "description": "The leech shifts its sucker a finger's breadth on the same neck and drinks again."
+    },
+    {
+      "card": "move",
+      "id": "shaft-gerbil-mound-burst",
+      "name": "mound burst",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 3,
+      "startup": 20,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "shaft-gerbil-spoil-trembling-over-a-hole",
+          "looks_like": "the spoil trembling over a hole",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "shaft-gerbil-grit-spilling-from-the-hole-mouth",
+          "looks_like": "grit spilling from the mouth of the hole",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "burst out under",
+        "came up through the spoil at",
+        "knocked the footing from"
+      ],
+      "description": "The gerbils of a mound come up out of their holes together, under a fighter's feet, and take the footing from him."
+    },
+    {
+      "card": "move",
+      "id": "shaft-gerbil-spoil-flick",
+      "name": "spoil flick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "shaft-gerbil-spoil-trembling-over-a-hole",
+          "looks_like": "the spoil trembling over a hole",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flicked grit at",
+        "threw spoil at",
+        "kicked up"
+      ],
+      "description": "The hind feet kick the loose spoil of the mound into a fighter's eyes and mouth."
+    },
+    {
+      "card": "move",
+      "id": "porcupine-back-first-reverse",
+      "name": "back-first reverse",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "porcupine-quill-bundle-rattling-like-a-pod",
+          "looks_like": "the bundle of quills at the base of the tail rattling like a seed pod",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "porcupine-rump-swinging-toward-the-door",
+          "looks_like": "the rump swinging round toward the door",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "backed into",
+        "drove the quills into",
+        "reversed over"
+      ],
+      "description": "Having rattled, the porcupine reverses into the raid a pace at a time, quills first, and drives them into whoever will not leave the doorway."
+    },
+    {
+      "card": "move",
+      "id": "porcupine-loose-quill-flick",
+      "name": "loose-quill flick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "porcupine-quill-bundle-rattling-like-a-pod",
+          "looks_like": "the bundle of quills at the base of the tail rattling like a seed pod",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flicked quills at",
+        "raked",
+        "pricked"
+      ],
+      "description": "A flick of the tail sends the loosest quills a short way, and no farther."
+    },
+    {
+      "card": "move",
+      "id": "porcupine-quill-spray",
+      "name": "quill spray",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "porcupine-fast-dry-hiss-from-the-tail",
+          "looks_like": "the rattle gone to a fast dry hiss",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "porcupine-quills-lifting-off-the-gum",
+          "looks_like": "the quills lifting out of the hardened gum",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sprayed quills over",
+        "stuck with quills",
+        "threw the quills at"
+      ],
+      "description": "The quills come out of the gum in a spray at everyone within a band, and the fast dry hiss that comes before it is the tell."
+    },
+    {
+      "card": "move",
+      "id": "porcupine-spear-quill-rake",
+      "name": "spear-quill rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "porcupine-fast-dry-hiss-from-the-tail",
+          "looks_like": "the rattle gone to a fast dry hiss",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked with the quills",
+        "speared",
+        "pricked"
+      ],
+      "description": "The longest quills, long as spears, swept across the nearest fighter with the turn of the tail."
+    },
+    {
+      "card": "move",
+      "id": "porcupine-face-about",
+      "name": "face about",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "porcupine-quill-bundle-rattling-like-a-pod",
+          "looks_like": "the bundle of quills at the base of the tail rattling like a seed pod",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "porcupine-rump-swinging-toward-the-door",
+          "looks_like": "the rump swinging round toward the door",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "porcupine-back-first-reverse",
+      "verbs": [
+        "swung round on",
+        "turned the quills on",
+        "backed into"
+      ],
+      "description": "The raid goes round to the soft face, and the porcupine turns as they go and puts its quills toward them again."
+    },
+    {
+      "card": "move",
+      "id": "reeve-first-ring-tap",
+      "name": "first ring tap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "reeve-glaze-dripping-at-the-bowl-lip",
+          "looks_like": "the glaze at the lip of his bowl dripping in time with the master bowl",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "reeve-rod-lifting-from-the-shoulder",
+          "looks_like": "the bronze rod lifting from the shoulder it tapped",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tapped down",
+        "struck with the rod",
+        "rang the rod on"
+      ],
+      "description": "On a drip of the master bowl the rod comes down on the fighter the Water-Reeve has marked, with the weight of his whole figure behind it."
+    },
+    {
+      "card": "move",
+      "id": "reeve-rod-rap",
+      "name": "rod rap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "reeve-glaze-dripping-at-the-bowl-lip",
+          "looks_like": "the glaze at the lip of his bowl dripping in time with the master bowl",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rapped",
+        "tapped",
+        "struck with the rod"
+      ],
+      "description": "A shorter stroke of the rod between drips, at the nearest."
+    },
+    {
+      "card": "move",
+      "id": "reeve-round-sweep",
+      "name": "round sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "reeve-bowl-turning-in-the-hand-once-round",
+          "looks_like": "the copper bowl turned once round in the hand",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "reeve-rod-swung-out-in-a-ring",
+          "looks_like": "the rod swung out level in a ring",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept round",
+        "struck down the ring of",
+        "turned the rod over"
+      ],
+      "description": "The rod swings out level and goes once round the whole ring of the raid, tapping each in turn."
+    },
+    {
+      "card": "move",
+      "id": "reeve-turn-tap",
+      "name": "turn tap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "reeve-glaze-dripping-at-the-bowl-lip",
+          "looks_like": "the glaze at the lip of his bowl dripping in time with the master bowl",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "reeve-rod-lifting-from-the-shoulder",
+          "looks_like": "the bronze rod lifting from the shoulder it tapped",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tapped down",
+        "brought the rod down on",
+        "rang the rod on"
+      ],
+      "description": "As the round comes to the next in it, the rod comes down on the fighter the Water-Reeve has marked."
+    },
+    {
+      "card": "move",
+      "id": "reeve-glaze-flick",
+      "name": "glaze flick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "reeve-bowl-turning-in-the-hand-once-round",
+          "looks_like": "the copper bowl turned once round in the hand",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flicked the glaze at",
+        "rapped",
+        "struck with the bowl"
+      ],
+      "description": "The green glaze of the bowl's lip flicks off in a spatter, and the bowl strikes with it."
+    },
+    {
+      "card": "move",
+      "id": "reeve-reversed-sweep",
+      "name": "reversed sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "reeve-rod-swung-out-backwards-in-a-ring",
+          "looks_like": "the rod swung out and back round the ring",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "reeve-bowl-lifted-and-tilted",
+          "looks_like": "the bowl lifted and tilted over",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept back round",
+        "struck down the ring of",
+        "turned the rod on"
+      ],
+      "description": "The rod goes back round the ring the way it came, tapping each of the raid in reverse."
+    },
+    {
+      "card": "move",
+      "id": "reeve-last-tap",
+      "name": "last tap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "reeve-glaze-dripping-faster-at-the-lip",
+          "looks_like": "the glaze at the lip of his bowl dripping faster than the master bowl",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "reeve-rod-lifting-from-the-far-shoulder",
+          "looks_like": "the rod lifting from the far shoulder",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tapped down",
+        "brought the rod down on",
+        "rang the rod on"
+      ],
+      "description": "At the last turn the rod comes down on the fighter the Water-Reeve has marked, harder than at the first, and does not wait for any order."
+    },
+    {
+      "card": "move",
+      "id": "reeve-rod-rap-back",
+      "name": "rod rap back",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "reeve-glaze-dripping-faster-at-the-lip",
+          "looks_like": "the glaze at the lip of his bowl dripping faster than the master bowl",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rapped",
+        "tapped back",
+        "struck with the rod"
+      ],
+      "description": "A short stroke of the rod back across the nearest, between the heavy taps."
+    },
+    {
+      "card": "move",
+      "id": "reeve-first-door-tap",
+      "name": "first door tap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "reeve-glaze-dripping-faster-at-the-lip",
+          "looks_like": "the glaze at the lip of his bowl dripping faster than the master bowl",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "reeve-rod-lifting-from-the-far-shoulder",
+          "looks_like": "the rod lifting from the far shoulder",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "reeve-last-tap",
+      "verbs": [
+        "tapped down",
+        "brought the rod down on",
+        "rang the rod on"
+      ],
+      "description": "The tap the raid expects, struck at the first through the door, with the same lift of the rod as the last tap."
+    }
+  ]
+}

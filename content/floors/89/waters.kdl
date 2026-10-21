@@ -1,0 +1,283 @@
+pack "world"
+
+item "Thaw Killifish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 17800
+    sell-price 17800
+}
+
+fish "Thaw Killifish" {
+}
+
+item "Thaw Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18400
+    sell-price 18400
+}
+
+fish "Thaw Loach" {
+}
+
+item "Lid Char" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 23600
+    sell-price 23600
+}
+
+fish "Lid Char" {
+}
+
+item "Lid Minnow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19900
+    sell-price 19900
+}
+
+fish "Lid Minnow" {
+}
+
+item "Brine Pupfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18700
+    sell-price 18700
+}
+
+fish "Brine Pupfish" {
+}
+
+item "Brine Goby" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19200
+    sell-price 19200
+}
+
+fish "Brine Goby" {
+}
+
+item "The Bottom Char" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 2668000
+    sell-price 2668000
+}
+
+fish "The Bottom Char" {
+    named #true
+    strength 950
+    lore "A black, eyeless char said to live under the brine below the Lake's clear layer, and to rise to the Sight on a still day at low sun. Nobody at Streamfoot has landed it."
+}
+
+item "The Ice Fry" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 2668000
+    sell-price 2668000
+}
+
+fish "The Ice Fry" {
+    named #true
+    strength 950
+    lore "A killifish said to hatch from the Lee Bank's ice and not from the gravel, seen only as a silver flash in the first thread. Nobody at Streamfoot has landed it."
+}
+
+water "The Gravels' Pools" {
+    location "The Net Valley"
+    describe "Pools left in the gravel bars as the stream shrinks, fished with a hooked wire from the bank for the killifish that hatch in the first hour and the loaches that bury themselves as the water falls."
+    stock-per-day 80
+    named-fish "The Ice Fry"
+    catch "Thaw Killifish" weight=540 min-proficiency=0
+    catch "Thaw Loach" weight=459 min-proficiency=400
+    catch "The Ice Fry" weight=1 min-proficiency=950 from-hour=5 to-hour=7 weather="clear"
+}
+
+water "The Hole" {
+    location "The Net Valley"
+    describe "A cut through the Lid at the Lake's near end, where the stream's mouth thins the ice. A short line on a stick is fished while sitting on a felt, for the char in the fresh layer and the minnow where fresh meets brine."
+    stock-per-day 70
+    named-fish "The Bottom Char"
+    catch "Lid Char" weight=520 min-proficiency=0
+    catch "Lid Minnow" weight=479 min-proficiency=400
+    catch "The Bottom Char" weight=1 min-proficiency=950 from-hour=11 to-hour=13 weather="clear"
+}
+
+water "The Brine Pool" {
+    location "The Net Valley"
+    describe "The pool at the Lip where brine finds the sandstone, too salty for the other fish and too cold to freeze. A stone weights the line that is lowered from the ledge."
+    stock-per-day 60
+    catch "Brine Pupfish" weight=550 min-proficiency=0
+    catch "Brine Goby" weight=450 min-proficiency=400
+}
+battle {
+    cue "bottom-char-turns-under-the-ice"
+    status "work-the-bottom-char-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-bottom-char-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bottom-char-turns-under-the-ice" specificity=1
+        telegraph at=12 cue="bottom-char-turns-under-the-ice" specificity=2
+        telegraph at=24 cue="bottom-char-turns-under-the-ice" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-bottom-char-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "bottom-char-rolls-along-the-pool-wall"
+    status "work-the-bottom-char-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-bottom-char-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bottom-char-rolls-along-the-pool-wall" specificity=1
+        telegraph at=12 cue="bottom-char-rolls-along-the-pool-wall" specificity=2
+        telegraph at=24 cue="bottom-char-rolls-along-the-pool-wall" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-bottom-char-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "bottom-char-breaks-the-ice"
+    status "work-the-bottom-char-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-bottom-char-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bottom-char-breaks-the-ice" specificity=1
+        telegraph at=12 cue="bottom-char-breaks-the-ice" specificity=2
+        telegraph at=24 cue="bottom-char-breaks-the-ice" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-bottom-char-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-bottom-char" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-bottom-char-phase-1"
+        ability "work-the-bottom-char-phase-2"
+        ability "work-the-bottom-char-phase-3"
+    }
+    work-bout "work-the-bottom-char" kind="line" title="The Bottom Char" worker="work-worker" challenge="work-the-bottom-char" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Bottom Char" {
+        grades 30 50 70 90
+        phase "the Bottom Char turning beneath the lake's ice" ability="work-the-bottom-char-phase-1" response="work-give-line" cue="bottom-char-turns-under-the-ice" mishap="work-the-bottom-char-line-fouled"
+        phase "the Bottom Char rolling against the lip of the hole" ability="work-the-bottom-char-phase-2" response="work-turn-the-fish" cue="bottom-char-rolls-along-the-pool-wall" mishap="work-the-bottom-char-line-snagged"
+        phase "the black back rising through the ice hole" ability="work-the-bottom-char-phase-3" response="work-strike" cue="bottom-char-breaks-the-ice" mishap="work-the-bottom-char-hook-slipped"
+    }
+
+    cue "ice-fry-takes-the-hook-at-the-pool-floor"
+    status "work-the-ice-fry-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-ice-fry-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="ice-fry-takes-the-hook-at-the-pool-floor" specificity=1
+        telegraph at=12 cue="ice-fry-takes-the-hook-at-the-pool-floor" specificity=2
+        telegraph at=24 cue="ice-fry-takes-the-hook-at-the-pool-floor" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-ice-fry-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "ice-fry-runs-under-the-ice"
+    status "work-the-ice-fry-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-ice-fry-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="ice-fry-runs-under-the-ice" specificity=1
+        telegraph at=12 cue="ice-fry-runs-under-the-ice" specificity=2
+        telegraph at=24 cue="ice-fry-runs-under-the-ice" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-ice-fry-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "ice-fry-breaks-the-melt-channel"
+    status "work-the-ice-fry-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-ice-fry-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="ice-fry-breaks-the-melt-channel" specificity=1
+        telegraph at=12 cue="ice-fry-breaks-the-melt-channel" specificity=2
+        telegraph at=24 cue="ice-fry-breaks-the-melt-channel" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-ice-fry-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-ice-fry" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-ice-fry-phase-1"
+        ability "work-the-ice-fry-phase-2"
+        ability "work-the-ice-fry-phase-3"
+    }
+    work-bout "work-the-ice-fry" kind="line" title="The Ice Fry" worker="work-worker" challenge="work-the-ice-fry" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Ice Fry" {
+        grades 30 50 70 90
+        phase "the Ice Fry taking the hook at the pool floor" ability="work-the-ice-fry-phase-1" response="work-give-line" cue="ice-fry-takes-the-hook-at-the-pool-floor" mishap="work-the-ice-fry-line-fouled"
+        phase "the Ice Fry running under the ice" ability="work-the-ice-fry-phase-2" response="work-turn-the-fish" cue="ice-fry-runs-under-the-ice" mishap="work-the-ice-fry-line-snagged"
+        phase "the silver flash at the melt channel" ability="work-the-ice-fry-phase-3" response="work-strike" cue="ice-fry-breaks-the-melt-channel" mishap="work-the-ice-fry-hook-slipped"
+    }
+
+}

@@ -1,0 +1,228 @@
+pack "world"
+
+plot "The Quarters" {
+    location "The Still-Room"
+    commons #true
+    area 4
+    soil "loam"
+}
+
+item "Pole Bean Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 50
+    sell-price 12
+}
+
+item "Rope Onion Set" {
+    rarity "common"
+    kind "seed"
+    buy-price 50
+    sell-price 12
+}
+
+item "Rope Garlic Set" {
+    rarity "common"
+    kind "seed"
+    buy-price 50
+    sell-price 12
+}
+
+item "Quarter Leek Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 50
+    sell-price 12
+}
+
+item "Quarter Beet Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 50
+    sell-price 12
+}
+
+item "Quarter Kale Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 50
+    sell-price 12
+}
+
+item "Quarter Marrow Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 50
+    sell-price 12
+}
+
+item "Frame Cucumber Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 50
+    sell-price 12
+}
+
+item "Forced Rhubarb Root" {
+    rarity "common"
+    kind "seed"
+    buy-price 50
+    sell-price 12
+}
+
+item "Rill Mint Cutting" {
+    rarity "common"
+    kind "seed"
+    buy-price 50
+    sell-price 12
+}
+
+item "Still Balm Cutting" {
+    rarity "common"
+    kind "seed"
+    buy-price 50
+    sell-price 12
+}
+
+item "Quarter Gooseberry Cutting" {
+    rarity "common"
+    kind "seed"
+    buy-price 50
+    sell-price 12
+}
+
+crop "Pole Bean" {
+    seed "Pole Bean Seed"
+    days 60
+    yield 4
+    season "spring" yield=1000
+    season "summer" yield=1000
+    thirst 5
+    blight 4
+    stray "Spotted Bean" chance=100
+}
+
+crop "Rope Onion" {
+    seed "Rope Onion Set"
+    days 90
+    yield 4
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=1000
+    thirst 3
+    blight 3
+}
+
+crop "Rope Garlic" {
+    seed "Rope Garlic Set"
+    days 90
+    yield 4
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=1000
+    thirst 3
+    blight 3
+}
+
+crop "Quarter Leek" {
+    seed "Quarter Leek Seed"
+    days 80
+    yield 4
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=1000
+    season "winter" yield=700
+    hardy #true
+    thirst 4
+    blight 4
+}
+
+crop "Quarter Beet" {
+    seed "Quarter Beet Seed"
+    days 75
+    yield 4
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=1000
+    season "winter" yield=700
+    hardy #true
+    thirst 4
+    blight 4
+}
+
+crop "Quarter Kale" {
+    seed "Quarter Kale Seed"
+    days 70
+    yield 4
+    season "spring" yield=900
+    season "summer" yield=900
+    season "autumn" yield=1000
+    season "winter" yield=1000
+    hardy #true
+    thirst 4
+    blight 4
+}
+
+crop "Quarter Marrow" {
+    seed "Quarter Marrow Seed"
+    days 70
+    yield 4
+    season "spring" yield=800
+    season "summer" yield=1000
+    thirst 6
+    blight 5
+}
+
+crop "Frame Cucumber" {
+    seed "Frame Cucumber Seed"
+    days 65
+    yield 4
+    season "spring" yield=800
+    season "summer" yield=1000
+    thirst 6
+    blight 5
+}
+
+crop "Forced Rhubarb" {
+    seed "Forced Rhubarb Root"
+    days 75
+    yield 4
+    season "spring" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=900
+    hardy #true
+    thirst 5
+    blight 4
+}
+
+crop "Rill Mint" {
+    seed "Rill Mint Cutting"
+    days 55
+    yield 4
+    season "spring" yield=1000
+    season "summer" yield=1000
+    season "autumn" yield=900
+    thirst 6
+    blight 4
+}
+
+crop "Still Balm" {
+    seed "Still Balm Cutting"
+    days 60
+    yield 4
+    season "spring" yield=1000
+    season "summer" yield=1000
+    season "autumn" yield=900
+    thirst 5
+    blight 4
+}
+
+crop "Quarter Gooseberry" {
+    seed "Quarter Gooseberry Cutting"
+    days 80
+    yield 4
+    season "spring" yield=1000
+    season "summer" yield=1000
+    thirst 5
+    blight 4
+}

@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Stair Wasp. Five small wasps that hold a window of the Gallery Stair in grey-green paper, strays of some orchard above that have found a stair to build in. They are one thing while they are in the nest: touch any of them and all five come.
+
+world {
+    monster "Stair Wasp" {
+        level 13
+        col-min 20200
+        col-max 21000
+        drop "Window Paper" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "stair-wasp-light-crossing-the-nest"
+    cue "stair-wasp-paper-humming"
+    cue "stair-wasp-one-wasp-at-the-mouth"
+
+    // The five come out of the nest at once and sting along the whole line of fighters, one wasp to a fighter, and are back in the paper before the line has turned.
+    ability "stair-wasp-window-volley" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=20 resolve=3 recovery=32
+        cost stamina=10
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=50
+            }
+        }
+        telegraph at=0 cue="stair-wasp-light-crossing-the-nest" specificity=1
+        telegraph at=10 cue="stair-wasp-paper-humming" specificity=3
+        cooldown 300
+    }
+
+    // One wasp stays out at the mouth of the nest and stings the fighter nearest the window again and again, and does not follow him from it.
+    ability "stair-wasp-paper-sting" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=16
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1350 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=24
+            }
+        }
+        telegraph at=0 cue="stair-wasp-one-wasp-at-the-mouth" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "stair-wasp-stings" slot="natural" natural=#true {
+        weapon family="sting" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "stair-wasp-window-volley"
+        grants "stair-wasp-paper-sting"
+    }
+
+    equipment "stair-wasp-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // Do not cross the light of the window, or all five come together and the stings land all along the line. Hurt them and they go back into the paper.
+    species "stair-wasp" body="swarm" doctrine="lurk" bulk=220 tags="insect swarm swarm" mirrors-monster="Stair Wasp" {
+        attribute "might" 6
+        attribute "agility" 12
+        attribute "endurance" 8
+        attribute "perception" 12
+        attribute "experience" 13
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stair-wasp-stings"
+        natural "stair-wasp-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "stair-wasp-light-crossing-the-nest" "the window's light crossing the paper of the nest"
+    term "cue" "stair-wasp-paper-humming" "the paper of the nest beginning to hum"
+    term "cue" "stair-wasp-one-wasp-at-the-mouth" "one wasp standing out at the mouth of the nest"
+    term "ability" "stair-wasp-window-volley" "window volley"
+    term "ability" "stair-wasp-paper-sting" "paper sting"
+    term "equipment" "stair-wasp-stings" "stings"
+    term "species" "stair-wasp" "stair wasp" plural="stair wasps"
+}

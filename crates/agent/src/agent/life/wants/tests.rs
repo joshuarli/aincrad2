@@ -21,7 +21,7 @@ fn brook() -> Brook {
     fixture::lay(&mut content);
     content.skills.push(SkillDef { id: COOKING, name: "cooking".into() });
     content.skills.push(SkillDef { id: FISHING, name: "fishing".into() });
-    let add = |content: &mut Content, name: &str, kind: ItemKind, rarity: ItemRarity, sell: u16| {
+    let add = |content: &mut Content, name: &str, kind: ItemKind, rarity: ItemRarity, sell: u32| {
         let id = ItemKindId(u16::try_from(content.items.len()).unwrap());
         content.items.push(ItemKindDef { id, name: name.into(), kind, rarity, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: sell, sell_price: sell, weapon_type: None, armor_slot: None });
         id
@@ -30,7 +30,7 @@ fn brook() -> Brook {
     let salt = add(&mut content, "Salt", ItemKind::Ingredient, ItemRarity::Common, 1);
     let supper = add(&mut content, "Trout Supper", ItemKind::Food, ItemRarity::Uncommon, 0);
     content.fish.push(FishDef { item: trout, named: false, strength: None, lore: None });
-    content.ingredients.push(IngredientDef { item: salt, group: FoodGroup::Spice, from: Origin::Shop(None) });
+    content.ingredients.push(IngredientDef { item: salt, group: Some(FoodGroup::Spice), from: Origin::Shop(None) });
     content.dishes.push(DishDef { item: supper, savour: FoodGroup::Fish, price: None, home_food: None, genuine: false, keeps: false });
     content.waters.push(WaterDef { id: WaterId(0), name: "The Brook".into(), location: BROOK, hidden: false, describe: String::new(), stock_per_day: 100, named_fish: None,
         catches: vec![CatchDef { fish: trout, weight: 1000, min_proficiency: 0, hours: None, weather: None, bait: None }] });

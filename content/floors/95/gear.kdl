@@ -1,0 +1,151 @@
+// Imported from content cards.
+// The weapons and armor of floor 95: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A long iron hook is bound to a straw-wrapped shaft with bramble cord, for drawing a louvre down from the path.
+    item "Straw-Bound Vent Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 370
+        buy-price 652020
+        sell-price 217340
+    }
+
+    // A cast-lead head sits on a short ash handle, heavy enough to crack putty from a sash bar.
+    item "Glazier's Lead Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 370
+        buy-price 710000
+        sell-price 236667
+    }
+
+    // A narrow knife with a short hook at its point, made for cutting a bud clean from a branch.
+    item "Budding Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 652020
+        sell-price 217340
+    }
+
+    // A flat board with a short handle, brought up from the Rack at Ashgreen.
+    item "Beater" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "beater"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 680000
+        sell-price 226667
+    }
+
+    // Flax canvas quilted with skep straw, closed at the wrist so a bee cannot reach the skin.
+    item "Skep-Straw Smock" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 15
+        durability 400
+        buy-price 2147276
+        sell-price 715759
+    }
+
+    // Silk gauze hangs from a deep straw hat and keeps the face behind a mesh.
+    item "Straw-Hackled Veil" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 15
+        durability 400
+        buy-price 2147276
+        sell-price 715759
+    }
+
+    // A skep lid bound at its rim with lead, held across the forearm against stings and falling glass.
+    item "Skep-Lid Shield" {
+        rarity "common"
+        kind "armor"
+        armor-slot "shield"
+        defense 18
+        durability 400
+        buy-price 2147276
+        sell-price 715759
+    }
+
+}
+
+battle {
+    equipment "straw-bound-vent-pole" slot="main-hand" integrity=370 encumbrance=5 tags="able-to-parry" mirrors-item="Straw-Bound Vent Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=100 reach=1 hands=2 block=5
+    }
+
+    equipment "glaziers-lead-hammer" slot="main-hand" integrity=370 encumbrance=7 tags="able-to-parry" mirrors-item="Glazier's Lead Hammer" {
+        weapon family="hammer" power=31 channel="blunt" penetration=150 reach=0 hands=1 block=7
+    }
+
+    equipment "budding-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Budding Knife" {
+        weapon family="knife" power=31 channel="slash" penetration=100 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "stove-house-beater" slot="main-hand" integrity=360 encumbrance=3 mirrors-item="Beater" {
+        weapon family="beater" power=30 channel="blunt" penetration=100 reach=0 hands=1 block=4
+    }
+
+    equipment "skep-straw-smock" slot="torso" integrity=400 encumbrance=5 mirrors-item="Skep-Straw Smock" {
+        armor layer=1 {
+            covers "torso" 800
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+
+    equipment "straw-hackled-veil" slot="head" integrity=400 encumbrance=3 mirrors-item="Straw-Hackled Veil" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+
+    equipment "skep-lid-shield" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Skep-Lid Shield" {
+        armor layer=1 {
+            covers "arm" 400
+            covers "torso" 320
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "straw-bound-vent-pole" "Straw-Bound Vent Pole"
+    term "equipment" "glaziers-lead-hammer" "Glazier's Lead Hammer"
+    term "equipment" "budding-knife" "Budding Knife"
+    term "equipment" "stove-house-beater" "Beater"
+    term "equipment" "skep-straw-smock" "Skep-Straw Smock"
+    term "equipment" "straw-hackled-veil" "Straw-Hackled Veil"
+    term "equipment" "skep-lid-shield" "Skep-Lid Shield"
+}

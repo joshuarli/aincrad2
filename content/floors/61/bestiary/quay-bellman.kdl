@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Quay Bellman. A marble man hung on the rope of the hour bell in the roofed frame on the quay, grey at the vein and green at the foot with the lake's damp. He rings the lake's hour and no other, and the Landing sets its small bell by him.
+
+world {
+    monster "Quay Bellman" {
+        level 71
+        col-min 214800
+        col-max 218900
+        drop "Bell Rope Strand" chance=600 quantity=1
+        drop "Bell-Metal Flake" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "quay-bellman-two-light-strokes"
+    cue "quay-bellman-rope-hauled-to-the-chest"
+    cue "quay-bellman-rope-hand-closing-on-the-rope"
+
+    // Two light strokes and a long third, and the third is the one that rings in the yard of the house and leaves everyone in it with the sound in their heads.
+    ability "quay-bellman-long-third-stroke" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=80
+            }
+        }
+        telegraph at=0 cue="quay-bellman-two-light-strokes" specificity=2
+        telegraph at=12 cue="quay-bellman-rope-hauled-to-the-chest" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The rope-hand takes the bell rope and hauls, and the weight at the end of it comes round on whoever is in the way.
+    ability "quay-bellman-rope-haul" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=14
+            }
+        }
+        telegraph at=0 cue="quay-bellman-rope-hand-closing-on-the-rope" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "quay-bellman-bell-rope" slot="jaws" natural=#true {
+        weapon family="weighted-cord" power=5 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "quay-bellman-long-third-stroke"
+        grants "quay-bellman-rope-haul"
+    }
+
+    equipment "quay-bellman-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 3
+            protection "fire" 4
+        }
+    }
+
+    // He rings in threes: two light strokes and a long third that dazes everyone in the yard of the house, so the two light strokes are the time to be out of the yard or ready for the third. A stroke of the bell with no note from the bowl before it is his sign. His hide is poorest against weight that comes down on it. The rope-hand is the part to break, and a broken hand may yield the rope-hand whole.
+    species "quay-bellman" body="statue" doctrine="warden" bulk=3600 tags="statue guardian" mirrors-monster="Quay Bellman" {
+        attribute "might" 16
+        attribute "agility" 8
+        attribute "endurance" 19
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "quay-bellman-bell-rope"
+        natural "quay-bellman-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "quay-bellman-two-light-strokes" "two light strokes of the bell, close together"
+    term "cue" "quay-bellman-rope-hauled-to-the-chest" "the rope hauled hand over hand to the chest for the long pull"
+    term "cue" "quay-bellman-rope-hand-closing-on-the-rope" "the rope-hand closing on the bell rope"
+    term "ability" "quay-bellman-long-third-stroke" "long third stroke"
+    term "ability" "quay-bellman-rope-haul" "rope haul"
+    term "equipment" "quay-bellman-bell-rope" "bell rope"
+    term "species" "quay-bellman" "quay bellman" plural="quay bellmen"
+}

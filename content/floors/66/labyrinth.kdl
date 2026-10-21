@@ -1,0 +1,156 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 66 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// A passage dim and long and climbing inside the Cross Wall, the arched wall as thick as a room that runs in across the courts from the Cross Tower to the foot of the Standard Tower. Slits in the walls look out on both courts, and doors open off it into cells and into branches that end blind.
+location "Mural Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 77
+    level-max 78
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Mural Stair"
+}
+
+// The round hall at the foot of the Standard Tower where the household's harness was drawn up, with pike racks on every wall and eight doors to eight stairs.
+location "Muster Floor" {
+    kind "labyrinth"
+    safe #false
+    level-min 77
+    level-max 78
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Muster Floor"
+}
+
+// A stair winding up in the thickness of the tower wall from the Muster Floor to the Banner Room, in flights that turn on landings lit from slits, with moss on the north faces and ferns standing in the lead gutters of the walls.
+location "Colour Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 77
+    level-max 78
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Colour Stair"
+}
+
+edge "floor-66-level-1-stair" {
+    from "Mural Stair"
+    to "Muster Floor"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-66-level-2-stair" {
+    from "Muster Floor"
+    to "Colour Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-66-level-3-stair" {
+    from "Colour Stair"
+    to "The Banner Room"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Mural Stair" {
+    group "Stair Macaque" count=1 weight=36
+    group "Stair Macaque" count=2 weight=18
+    group "Wall Raven" count=1 weight=30
+    group "Wall Raven" count=2 weight=15
+}
+
+encounter-table "Muster Floor" {
+    group "Stair Macaque" count=1 weight=25
+    group "Stair Macaque" count=2 weight=16
+    group "Stair Macaque" count=3 weight=8
+    group "Banner Harness" count=1 weight=33
+    group "Banner Harness" count=2 weight=16
+}
+
+encounter-table "Colour Stair" {
+    group "Root Snake" count=1 weight=40
+    group "Stair Macaque" count=1 weight=17
+    group "Stair Macaque" count=2 weight=11
+    group "Stair Macaque" count=3 weight=5
+    group "Wall Raven" count=1 weight=16
+    group "Wall Raven" count=2 weight=8
+}
+
+labyrinth "Mural Stair" {
+    entrance "floor-66-labyrinth-door"
+    level "Mural Stair" stair="floor-66-level-1-stair" difficulty=540 barred-by="The Wall Rider" {
+        describe "A passage dim and long and climbing inside the Cross Wall, the arched wall as thick as a room that runs in across the courts from the Cross Tower to the foot of the Standard Tower. Slits in the walls look out on both courts, and doors open off it into cells and into branches that end blind."
+        holds "The way on is the passage whose flags are split lengthwise by a crack with a thread of green in it; the flags of the dead branches are whole."
+    }
+    level "Muster Floor" stair="floor-66-level-2-stair" difficulty=580 {
+        describe "The round hall at the foot of the Standard Tower where the household's harness was drawn up, with pike racks on every wall and eight doors to eight stairs."
+        holds "The way on is the door with a root hanging into it, a root as thick as a thigh that comes through a crack in the vault and down that one stairwell and no other."
+    }
+    level "Colour Stair" stair="floor-66-level-3-stair" difficulty=620 {
+        describe "A stair winding up in the thickness of the tower wall from the Muster Floor to the Banner Room, in flights that turn on landings lit from slits, with moss on the north faces and ferns standing in the lead gutters of the walls."
+        holds "The way on is the flight smeared red with trodden fig; the flights that end blind are clean."
+    }
+}
+
+ground "The Walk" {
+    is "narrow"
+    is "heights"
+    is "open"
+    note "The Walk is a pace and a half of flag with a parapet on one hand and the air of the cloud on the other, so a fighter driven back across it goes over the edge or into the merlons, and nothing on it breaks the wind."
+}
+
+ground "Rider's Reach" {
+    is "narrow"
+    is "heights"
+    note "The two rows of hollows trodden with fig are slick in the wet, and the reach has no room to step aside from anything that comes down it except an embrasure."
+}
+
+ground "Armoury Court" {
+    is "open"
+    is "overlooked"
+    note "The court is flagged and open, with posts and stands standing about it in rows and the wall's merlons looking down on all of it."
+}
+
+ground "Hall Court" {
+    is "open"
+    is "overlooked"
+    is "loose-footing"
+    note "The pavement is slick with the fine rain and the lead gutters drip on it, and the Chase Head lies open at the foot of the Keep."
+}
+
+ground "Marshal's Hall" {
+    is "dark"
+    is "narrow"
+    note "Between the long tables and the benches there is room to pass one at a time, the roofless end is open to the drip, and the dais end is dim under its beams."
+}
+
+ground "Mural Stair" {
+    is "narrow"
+    is "dark"
+}
+
+ground "Muster Floor" {
+    is "open"
+    is "overlooked"
+}
+
+ground "Colour Stair" {
+    is "narrow"
+    is "loose-footing"
+}
+

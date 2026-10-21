@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Beacon Rat. A grey rat of the grain plain above, fat on stolen wheat and living badly in the furze faggots of the Beacon, which comes at a party in a pack of eight and scatters from a lantern. The Old Adder and his mate live on what comes into the Beacon, and it is mostly these.
+
+world {
+    monster "Beacon Rat" {
+        level 17
+        col-min 22100
+        col-max 22900
+        drop "Beacon Pelt" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "beacon-rat-pack-bunching"
+    cue "beacon-rat-backs-to-the-faggots"
+    cue "beacon-rat-eight-heads-up"
+
+    // The pack runs up a fighter's legs like water finding a crack and takes a mouthful from each foot of him, gnawing as it goes, and is back down and apart before he can cut at one.
+    ability "beacon-rat-faggot-gnaw" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=98
+            }
+        }
+        telegraph at=0 cue="beacon-rat-pack-bunching" specificity=1
+        interrupt by="stagger"
+        cooldown 60
+    }
+
+    // A pack with nowhere left to run does not scatter: it goes for the throat in one rush with eight mouths at once.
+    ability "beacon-rat-cornered-rush" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=-2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=160
+            }
+        }
+        telegraph at=0 cue="beacon-rat-backs-to-the-faggots" specificity=1
+        telegraph at=12 cue="beacon-rat-eight-heads-up" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "beacon-rat-teeth" slot="natural" natural=#true {
+        weapon family="bite" power=2 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "beacon-rat-faggot-gnaw"
+        grants "beacon-rat-cornered-rush"
+    }
+
+    equipment "beacon-rat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+        }
+    }
+
+    // Each rat is weak and the pack is not: its gnawing makes a fighter bleed, a pack that has no other at its side does not run but rushes, and two packs together bolt when one of them has fallen.
+    species "beacon-rat" body="swarm" doctrine="herd" bulk=360 tags="beast swarm swarm" mirrors-monster="Beacon Rat" {
+        attribute "might" 6
+        attribute "agility" 12
+        attribute "endurance" 7
+        attribute "perception" 10
+        attribute "experience" 17
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "beacon-rat-teeth"
+        natural "beacon-rat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "beacon-rat-pack-bunching" "the pack bunching on the floor, eight backs to a heap"
+    term "cue" "beacon-rat-backs-to-the-faggots" "the pack pressed back against the faggots"
+    term "cue" "beacon-rat-eight-heads-up" "eight heads coming up together"
+    term "ability" "beacon-rat-faggot-gnaw" "faggot gnaw"
+    term "ability" "beacon-rat-cornered-rush" "cornered rush"
+    term "equipment" "beacon-rat-teeth" "teeth"
+    term "species" "beacon-rat" "beacon rat" plural="beacon rats"
+}

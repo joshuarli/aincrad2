@@ -1,0 +1,30 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 15 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "jessops-green-apothecary" {
+    stock "Copper Posset" price=9120
+    stock "Tormentil Sting Salve" price=7660
+    stock "Sphagnum Dressing" price=4860
+    stock "Keeper's Eye-Wash" price=8460
+    stock "Skep Smoke Pot" price=4960
+    stock "Ling-Rope Net" price=6040
+}
+
+shelf "jessops-green-armorer" {
+    stock "Tormentil-Tanned Sleeves" price=43800
+    stock "Hind-Hide Gaiters" price=47400
+}
+
+shelf "jessops-green-smith" {
+    stock "Juniper Stave" price=13152
+    stock "Skep Knife" price=13500
+    stock "Sod Hoe" price=13980
+    stock "Furze Hook" price=14400
+    stock "Hind Spear" price=14760
+    stock "Pan-Stone Mace" price=15120
+    stock "Ling Sickle" price=15480
+    stock "Stairhead Sword" price=16320
+}
+

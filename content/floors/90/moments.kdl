@@ -1,0 +1,76 @@
+pack "world"
+
+moment "The wind over the rim" {
+    title "The wind over the rim"
+    describe "One current of wind crosses the Windward Rim and runs down every ridge in the same direction. Fine clay dust travels ahead of it through the slits of the Last Ridge, while the reed mats at Claypit's doors stay tied flat against their frames."
+    location "The Windward Rim"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 17
+    days 0 65535
+    notice 420
+    weather "wind"
+}
+
+moment "The listener at the back wall" {
+    title "The listener at the back wall"
+    describe "At dusk a household member sets a fired pot against the back of a hollow and holds its rim still. A low note comes through the clay. The listener moves the pot a hand's breadth and listens again, then marks the door before the household carries it to another ridge."
+    location "The Three Ridges"
+    occasion "evening"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 17 20
+    days 0 65535
+    notice 460
+}
+
+moment "The rain on the first hollow" {
+    title "The rain on the first hollow"
+    describe "The first rain runs over the crust and gathers in the long hollow in the lee of the Old Ridge. Children come with cups and drink from its clear surface. The doors' length of clay around it stays bare, with the potters' sweepings tipped beyond the cleared ground."
+    location "The Three Ridges"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 9
+    days 0 65535
+    notice 500
+    weather "overcast"
+}
+
+moment "A pot left on the shelf" {
+    title "A pot left on the shelf"
+    describe "A plain fired pot stands alone on the Pot Shelf, its clay still grey and its foot clean of ash. The households pass it on their way between the Kiln Flat and the Down Stair. No one lifts it, prices it, or sets another beside it."
+    location "Claypit"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 16
+    days 0 65535
+    notice 450
+}
+
+moment "Dust at the Ridge End" {
+    title "Dust at the Ridge End"
+    describe "At the lee lip, the Wash's thin threads of water and the pink dust cross the same black edge and leave together. A gust carries the dust beyond the Ridge End, out over the cloud below, while the wet line sinks beneath the crust behind it."
+    location "The Clay Wash"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 16 19
+    days 0 65535
+    notice 430
+    weather "wind"
+}
+
+moment "The apple above the stair" {
+    title "The apple above the stair"
+    describe "A whole red apple rests on the top step of the Rolling Stair. In the Straw Gallery, hay wisps point toward one branch, and a close warm animal smell hangs in the air. The apple is the only thing on the stair that has come down from above."
+    location "The Last Ridge"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 10
+    days 0 65535
+    notice 480
+}

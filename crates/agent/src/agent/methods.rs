@@ -280,7 +280,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                                 if !can_propose(view, content, to, &proposal) { return None; }
                                 return Some(vec![BoundStep::Act(Act::Propose { to, proposal, via: None })]);
                             } else if let Some(item) = material {
-                                (Good::Items { kind: item.kind, qty: item.qty }, u32::from(content.items[item.kind.index()].sell_price) * u32::from(item.qty))
+                                (Good::Items { kind: item.kind, qty: item.qty }, content.items[item.kind.index()].sell_price.checked_mul(u32::from(item.qty)).expect("material price overflow"))
                             } else if let Some(bulk) = spare_bulk(view, content) {
                                 bulk
                             } else {

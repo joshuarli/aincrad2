@@ -1,0 +1,22 @@
+pack "world"
+
+game "Clint Hare" {
+    location "The Silver Ground"
+    meat "Field Hare"
+    stock 9
+    regrow 2
+    wariness 260
+    hide 1
+}
+
+game "Seed Grouse" {
+    location "The Silver Ground"
+    meat "Game Bird"
+    stock 8
+    regrow 2
+    wariness 320
+    season "autumn"
+    season "winter"
+    from-hour 5
+    to-hour 9
+}

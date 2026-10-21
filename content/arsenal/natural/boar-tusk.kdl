@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The boar's tusks, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Tusks swung up from low on the head: a plain gore and nothing else, so what a boar does beyond it is its own.
+    family "boar-tusk" {
+        ability "boar-gore"
+    }
+
+    // The head dips and comes up, and the tusks open whatever stood in the line of it.
+    ability "boar-gore" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=16
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1050 channel="pierce"
+    }
+}
+
+text {
+    term "family" "boar-tusk" "boar's tusks"
+    term "ability" "boar-gore" "gore with the tusks"
+    verbs "boar-tusk" family="boar-tusk" {
+        tier 0 "pricked" "grazed"
+        tier 1 "gored" "ripped at" "hooked"
+        tier 2 "gored" "ripped at" "hooked"
+        tier 3 "gored" "ripped at" "hooked"
+        finisher "ran through" "felled"
+    }
+}

@@ -1,0 +1,159 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 54 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// A lattice of narrow slots where the dead ice that the Pillar holds meets the fall, with the stair doubling back on itself between them, the treads worn hollow in the middle as a stair is by boots. The walls of every slot but one are dirt bands folded and slanting, because that ice flows; in the one the bands run level.
+location "The Rifts" {
+    kind "labyrinth"
+    safe #false
+    level-min 62
+    level-max 63
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Rifts"
+}
+
+// Tunnels bored by the Grit Worms in the dead ice and joined, round in section with a floor of fine grit, the ice of their walls the clear blue of the Wall. On the last flights the walls are set with glints, needles standing in the ice at every angle like frozen sparks, the treads are streaked orange, and the iron rail along the second flight is eaten to bright stumps with a fine grey grit under them.
+location "The Worm Halls" {
+    kind "labyrinth"
+    safe #false
+    level-min 62
+    level-max 63
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Worm Halls"
+}
+
+// The lanes between the towers of dead ice in the wide hall below the Court, open to the roof by a shaft, with glints standing in every tower and a draught coming down the shaft with a few flakes of dry snow in it. A ring of the roof is rimed white and the marks of a claw made for rock are scored in the ice.
+location "Tower Lanes" {
+    kind "labyrinth"
+    safe #false
+    level-min 62
+    level-max 63
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Tower Lanes"
+}
+
+edge "floor-54-level-1-stair" {
+    from "The Rifts"
+    to "The Worm Halls"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-54-level-2-stair" {
+    from "The Worm Halls"
+    to "Tower Lanes"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-54-level-3-stair" {
+    from "Tower Lanes"
+    to "Court of Towers"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Rifts" {
+    group "Snow Lid" count=1 weight=30
+    group "Lip Caller" count=1 weight=30
+    group "Blue Bat" count=2 weight=13
+    group "Blue Bat" count=3 weight=6
+    group "Rime Moth" count=2 weight=13
+    group "Rime Moth" count=3 weight=6
+}
+
+encounter-table "The Worm Halls" {
+    group "Grit Worm" count=1 weight=40
+    group "Blue Bat" count=2 weight=20
+    group "Blue Bat" count=3 weight=10
+    group "Rime Moth" count=2 weight=15
+    group "Rime Moth" count=3 weight=10
+    group "Rime Moth" count=4 weight=5
+}
+
+encounter-table "Tower Lanes" {
+    group "Helm Dropper" count=1 weight=25
+    group "Rime Moth" count=2 weight=16
+    group "Rime Moth" count=3 weight=8
+    group "Blue Bat" count=2 weight=16
+    group "Blue Bat" count=3 weight=8
+    group "Dirt Cone" count=1 weight=16
+    group "Dirt Cone" count=2 weight=8
+}
+
+labyrinth "The Rifts" {
+    entrance "floor-54-labyrinth-door"
+    level "The Rifts" stair="floor-54-level-1-stair" difficulty=520 barred-by="The Long Lid" {
+        describe "A lattice of narrow slots where the dead ice that the Pillar holds meets the fall, with the stair doubling back on itself between them, the treads worn hollow in the middle as a stair is by boots. The walls of every slot but one are dirt bands folded and slanting, because that ice flows; in the one the bands run level."
+        holds "The way on is the slot where the dirt bands run level, the only level lines on the floor."
+    }
+    level "The Worm Halls" stair="floor-54-level-2-stair" difficulty=560 {
+        describe "Tunnels bored by the Grit Worms in the dead ice and joined, round in section with a floor of fine grit, the ice of their walls the clear blue of the Wall. On the last flights the walls are set with glints, needles standing in the ice at every angle like frozen sparks, the treads are streaked orange, and the iron rail along the second flight is eaten to bright stumps with a fine grey grit under them."
+        holds "Take the tunnel with square walls: a worm bores round, and the castle did not."
+    }
+    level "Tower Lanes" stair="floor-54-level-3-stair" difficulty=600 {
+        describe "The lanes between the towers of dead ice in the wide hall below the Court, open to the roof by a shaft, with glints standing in every tower and a draught coming down the shaft with a few flakes of dry snow in it. A ring of the roof is rimed white and the marks of a claw made for rock are scored in the ice."
+        holds "The way on is toward the one tower that has no glint in it."
+    }
+}
+
+ground "The Gleanings" {
+    is "open"
+    is "loose-footing"
+    note "Grit, cobbles and boulders spread at the foot of the cliff, the ground soft where the melt runs through it and loose where the sieves have turned it, with nothing to stand behind but a boulder and the whole of the party in sight of the cliff above."
+}
+
+ground "The Blue Wall" {
+    is "dark"
+    is "narrow"
+    note "A floor of fine grit under a wall of blue glass, the worm tunnels no wider than two abreast and dark but for the light of the ice and whatever lamp the party has brought, so that a lamp lost is a fight lost in the blue."
+}
+
+ground "The Terrace Way" {
+    is "narrow"
+    is "heights"
+    note "A ledge a cart wide with the wall of the Buttress on one side and the ice and a long drop on the other, trodden and wet on the line and cupped and ridged with old snow off it, with the scree above and nothing to turn into."
+}
+
+ground "The Bank" {
+    is "open"
+    is "loose-footing"
+    note "Black boulders in turf and lichen under a wind that never stops, the footing broken and cupped and the sky open on every side, so that anything that stoops from the cliffs of the Nose has the whole party in view."
+}
+
+ground "The Great Slot" {
+    is "narrow"
+    is "heights"
+    is "overlooked"
+    note "A bridge of snow forty paces long over the lowest slot of the fall, the ice booming under it, with the north lip behind and the Pillar's wall ahead and no room on it for more than a rank or two to stand."
+}
+
+ground "The Rifts" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Worm Halls" {
+    is "dark"
+    is "loose-footing"
+}
+
+ground "Tower Lanes" {
+    is "open"
+    is "overlooked"
+}
+

@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Carver. A dead carver in a clean apron, with a long knife in one hand and a two-tined fork in the other, standing at the Carving Table along the south wall of the Marshal's Hall to serve the noon meal. He whets the knife on the steel at his belt before each cut.
+
+world {
+    monster "Carver" {
+        level 78
+        col-min 269000
+        col-max 274800
+        drop "Apron Linen" chance=600 quantity=1
+        drop "Whetted Steel Sliver" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "carver-knife-whetted-on-the-steel"
+    cue "carver-knife-held-level-at-the-sword-arm"
+    cue "carver-fork-lifted-at-the-shield-arm"
+
+    // After the whet the long knife goes in at the sword arm of the fighter nearest the Carving Table and the blade is knocked from the hand.
+    ability "carver-knife-carve" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "reeling" ticks=60
+            }
+        }
+        telegraph at=0 cue="carver-knife-whetted-on-the-steel" specificity=2
+        telegraph at=8 cue="carver-knife-held-level-at-the-sword-arm" specificity=3
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // The two-tined fork is driven down through the shield arm and into whatever is behind it, and the arm is held there.
+    ability "carver-fork-pin" tags="melee skill pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=60
+            }
+        }
+        telegraph at=0 cue="carver-fork-lifted-at-the-shield-arm" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "carver-knife" slot="jaws" natural=#true {
+        weapon family="shearer-knife" power=5 channel="slash" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "carver-knife-carve"
+        grants "carver-fork-pin"
+    }
+
+    equipment "carver-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // The whet on the steel is the sign that the knife is coming, and it comes first at the sword arm; the fork follows at the shield arm and holds it. He works through a party fighter by fighter and leaves one he has taken for the next. He is dry bone in an apron and falls to any steady blade, and the fork, from a broken left hand, may come away whole.
+    species "carver" body="skeletal-humanoid" doctrine="skilled" bulk=900 tags="skeletal-humanoid skirmisher" mirrors-monster="Carver" {
+        attribute "might" 13
+        attribute "agility" 15
+        attribute "endurance" 12
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "carver-knife"
+        natural "carver-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "carver-knife-whetted-on-the-steel" "the long knife drawn along the steel at the belt"
+    term "cue" "carver-knife-held-level-at-the-sword-arm" "the knife held level at a sword arm"
+    term "cue" "carver-fork-lifted-at-the-shield-arm" "the two-tined fork lifted at a shield arm"
+    term "ability" "carver-knife-carve" "knife carve"
+    term "ability" "carver-fork-pin" "fork pin"
+    term "equipment" "carver-knife" "knife and fork"
+    term "species" "carver" "carver" plural="carvers"
+}

@@ -1,0 +1,34 @@
+pack "battle"
+
+body-plan "statue" engage=3 {
+    part "torso" weight=40 integrity=140 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "head" source=0 parent="torso" weight=9 integrity=60 tags="vital head sense" severable=#true vital-share=1300 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "left-arm" parent="torso" weight=12 integrity=55 tags="limb arm" severable=#true vital-share=300 side="left" {
+        capacity "grip" 500
+        slot "main-hand"
+        slot "off-hand"
+    }
+    part "right-arm" parent="torso" weight=12 integrity=55 tags="limb arm" severable=#true vital-share=300 side="right" {
+        capacity "grip" 500
+        slot "main-hand"
+        slot "off-hand"
+    }
+    part "left-leg" parent="torso" weight=11 integrity=65 tags="limb leg" severable=#true vital-share=450 side="left" {
+        capacity "mobility" 500
+        capacity "balance" 500
+        slot "claws"
+    }
+    part "right-leg" parent="torso" weight=11 integrity=65 tags="limb leg" severable=#true vital-share=450 side="right" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+    part "pin" parent="torso" weight=3 integrity=30 tags="vital" vital-share=2000 {
+    }
+}

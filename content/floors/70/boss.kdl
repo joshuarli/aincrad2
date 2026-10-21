@@ -1,0 +1,293 @@
+// Imported from content cards.
+// The Water-Reeve, lord of floor 70. A clay figure taller than a man, glazed green where it has stood in the damp, with a bronze rod in one hand and a copper bowl bored through its base in the other, in the Turn Room at the top of the Wind Tower, where the master bowl stands in its jar and the whole oasis lies below the louvres. Every fighter who comes through the door is tapped once on the shoulder with the rod.
+
+world {
+    pattern "Oldest First" {
+    }
+
+    pattern "Turn and Turn" {
+    }
+
+    pattern "Youngest First" {
+    }
+
+    pattern "The Oldest First" {
+    }
+
+    boss "The Water-Reeve" {
+        location "Turn Room"
+        sentinel "Channel Keeper"
+        reward "Water-Reeve's Bronze Rod"
+        recommended-power 33200
+        xp 27439750
+        col 2151780
+        raid-min-level 83
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Oldest First" hp=6454
+        phase 2 below-hp=640 pattern="Turn and Turn" hp=6095
+        phase 3 below-hp=300 pattern="Youngest First" hp=5378
+    }
+}
+
+battle {
+    cue "reeve-glaze-dripping-at-the-bowl-lip"
+    cue "reeve-rod-lifting-from-the-shoulder"
+    cue "reeve-bowl-turning-in-the-hand-once-round"
+    cue "reeve-rod-swung-out-in-a-ring"
+    cue "reeve-rod-swung-out-backwards-in-a-ring"
+    cue "reeve-bowl-lifted-and-tilted"
+    cue "reeve-glaze-dripping-faster-at-the-lip"
+    cue "reeve-rod-lifting-from-the-far-shoulder"
+
+    // On a drip of the master bowl the rod comes down on the fighter the Water-Reeve has marked, with the weight of his whole figure behind it.
+    ability "reeve-first-ring-tap" tags="melee heavy blunt natural oldest-first" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "dazed" ticks=60
+            }
+        }
+        telegraph at=0 cue="reeve-glaze-dripping-at-the-bowl-lip" specificity=2
+        telegraph at=15 cue="reeve-rod-lifting-from-the-shoulder" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A shorter stroke of the rod between drips, at the nearest.
+    ability "reeve-rod-rap" tags="melee skill blunt natural oldest-first" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="blunt"
+        telegraph at=0 cue="reeve-glaze-dripping-at-the-bowl-lip" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The rod swings out level and goes once round the whole ring of the raid, tapping each in turn.
+    ability "reeve-round-sweep" tags="melee area blunt natural turn-and-turn" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=56
+            }
+        }
+        telegraph at=0 cue="reeve-bowl-turning-in-the-hand-once-round" specificity=2
+        telegraph at=11 cue="reeve-rod-swung-out-in-a-ring" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // As the round comes to the next in it, the rod comes down on the fighter the Water-Reeve has marked.
+    ability "reeve-turn-tap" tags="melee heavy blunt natural turn-and-turn" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=45
+            }
+        }
+        telegraph at=0 cue="reeve-glaze-dripping-at-the-bowl-lip" specificity=2
+        telegraph at=15 cue="reeve-rod-lifting-from-the-shoulder" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The green glaze of the bowl's lip flicks off in a spatter, and the bowl strikes with it.
+    ability "reeve-glaze-flick" tags="melee skill blunt natural turn-and-turn" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="blunt"
+        telegraph at=0 cue="reeve-bowl-turning-in-the-hand-once-round" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The rod goes back round the ring the way it came, tapping each of the raid in reverse.
+    ability "reeve-reversed-sweep" tags="melee area blunt natural youngest-first" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="reeve-rod-swung-out-backwards-in-a-ring" specificity=2
+        telegraph at=11 cue="reeve-bowl-lifted-and-tilted" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // At the last turn the rod comes down on the fighter the Water-Reeve has marked, harder than at the first, and does not wait for any order.
+    ability "reeve-last-tap" tags="melee heavy blunt natural youngest-first" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "stunned" ticks=70
+            }
+        }
+        telegraph at=0 cue="reeve-glaze-dripping-faster-at-the-lip" specificity=2
+        telegraph at=15 cue="reeve-rod-lifting-from-the-far-shoulder" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A short stroke of the rod back across the nearest, between the heavy taps.
+    ability "reeve-rod-rap-back" tags="melee skill blunt natural youngest-first" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="blunt"
+        telegraph at=0 cue="reeve-glaze-dripping-faster-at-the-lip" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The tap the raid expects, struck at the first through the door, with the same lift of the rod as the last tap.
+    ability "reeve-first-door-tap" tags="melee heavy blunt natural the-oldest-first" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "stunned" ticks=70
+            }
+        }
+        telegraph at=0 cue="reeve-glaze-dripping-faster-at-the-lip" specificity=2
+        telegraph at=15 cue="reeve-rod-lifting-from-the-far-shoulder" specificity=3
+        cooldown 340
+    }
+
+    equipment "the-water-reeve-rod" slot="natural" natural=#true {
+        weapon family="slam" power=7 channel="blunt" penetration=230 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "reeve-first-ring-tap"
+        grants "reeve-rod-rap"
+        grants "reeve-round-sweep"
+        grants "reeve-turn-tap"
+        grants "reeve-glaze-flick"
+        grants "reeve-reversed-sweep"
+        grants "reeve-last-tap"
+        grants "reeve-rod-rap-back"
+        grants "reeve-first-door-tap"
+    }
+
+    equipment "the-water-reeve-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 7
+            protection "blunt" 4
+            protection "fire" 3
+        }
+    }
+
+    // Watch the bowl: the glaze at its lip drips in time with the master bowl, and every heavy blow comes on a drip. His three turns have three shapes, a tap, a sweep round the ring and a harder tap, and the oasis story that he strikes the raid in the order it came through the door is only a story: he strikes the fighter he has marked. The right arm carries the rod; break it and the rod comes away whole.
+    species "the-water-reeve" body="statue" doctrine="bold" bulk=11000 tags="statue boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 10
+        attribute "endurance" 19
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "the-water-reeve-rod"
+        natural "the-water-reeve-hide"
+        ability "advance"
+    }
+
+    // Taps the raid down on the drip of the master bowl, a heavy tap at the fighter he has marked and the rod between, as the oasis gives the oldest garden its turn.
+    doctrine "the-water-reeve-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="reeve-first-ring-tap" target="highest(threat)"
+        rule do="reeve-rod-rap" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Sends the rod once round the whole ring of the raid and follows it with a heavy tap, the glaze flicking from the bowl between, while two keepers of the oldest gates lift their boards in the room beside him.
+    doctrine "the-water-reeve-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="reeve-turn-tap" target="highest(threat)"
+        rule do="reeve-glaze-flick" target="highest(threat)"
+        rule do="reeve-round-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Turns the round back the way it came, a reversed sweep of the ring and a last tap harder than the first, the glaze dripping faster than the master bowl.
+    doctrine "the-water-reeve-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="reeve-last-tap" target="highest(threat)"
+        rule do="reeve-rod-rap-back" target="highest(threat)"
+        rule do="reeve-reversed-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Water-Reeve" species="the-water-reeve" sentinel="channel-keeper" {
+        phase below=1000 doctrine="the-water-reeve-phase-1" {
+        }
+        phase below=640 doctrine="the-water-reeve-phase-2" {
+            reinforcement species="channel-keeper" count=2
+        }
+        phase below=300 doctrine="the-water-reeve-phase-3" {
+        }
+        pattern "Oldest First" tag="oldest-first"
+        pattern "Turn and Turn" tag="turn-and-turn"
+        pattern "Youngest First" tag="youngest-first"
+        pattern "The Oldest First" tag="the-oldest-first"
+        drop part="right-arm" item="Water-Reeve's Rod"
+    }
+}
+
+text {
+    term "cue" "reeve-glaze-dripping-at-the-bowl-lip" "the glaze at the lip of his bowl dripping in time with the master bowl"
+    term "cue" "reeve-rod-lifting-from-the-shoulder" "the bronze rod lifting from the shoulder it tapped"
+    term "cue" "reeve-bowl-turning-in-the-hand-once-round" "the copper bowl turned once round in the hand"
+    term "cue" "reeve-rod-swung-out-in-a-ring" "the rod swung out level in a ring"
+    term "cue" "reeve-rod-swung-out-backwards-in-a-ring" "the rod swung out and back round the ring"
+    term "cue" "reeve-bowl-lifted-and-tilted" "the bowl lifted and tilted over"
+    term "cue" "reeve-glaze-dripping-faster-at-the-lip" "the glaze at the lip of his bowl dripping faster than the master bowl"
+    term "cue" "reeve-rod-lifting-from-the-far-shoulder" "the rod lifting from the far shoulder"
+    term "ability" "reeve-first-ring-tap" "first ring tap"
+    term "ability" "reeve-rod-rap" "rod rap"
+    term "ability" "reeve-round-sweep" "round sweep"
+    term "ability" "reeve-turn-tap" "turn tap"
+    term "ability" "reeve-glaze-flick" "glaze flick"
+    term "ability" "reeve-reversed-sweep" "reversed sweep"
+    term "ability" "reeve-last-tap" "last tap"
+    term "ability" "reeve-rod-rap-back" "rod rap back"
+    term "ability" "reeve-first-door-tap" "first door tap"
+    term "equipment" "the-water-reeve-rod" "bronze rod"
+    term "species" "the-water-reeve" "the water-reeve" plural="water-reeves"
+}

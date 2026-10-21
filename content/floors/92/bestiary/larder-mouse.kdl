@@ -1,0 +1,52 @@
+// Imported from content cards.
+// Larder Mouse. A thousand fat grey-brown mice move through the Fruit Store racks and gnaw the cords around what hangs there. A severed cord lets a ham or a netted cheese fall on whoever stands below it.
+
+world {
+    monster "Larder Mouse" {
+        level 96
+        col-min 946116
+        col-max 1044197
+    }
+}
+
+battle {
+    cue "larder-cord-sways"
+
+    // A ham or netted cheese falls when its gnawed cord parts.
+    ability "larder-mouse-load-fall" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=26
+        cost stamina=24
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=1 channel="blunt"
+        telegraph at=0 cue="larder-cord-sways" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "larder-mouse-teeth" slot="natural" natural=#true {
+        weapon family="gnawer-teeth" power=3 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "larder-mouse-load-fall"
+    }
+
+    // A cord sways on a still day, and the scratch in the beams stops just before the strand parts.
+    species "larder-mouse" body="swarm" doctrine="lurk" bulk=220 tags="gnawer swarm swarm" mirrors-monster="Larder Mouse" {
+        attribute "might" 10
+        attribute "agility" 16
+        attribute "endurance" 12
+        attribute "perception" 15
+        attribute "experience" 18
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "larder-mouse-teeth"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "larder-cord-sways" "a store cord swaying on a still day"
+    term "ability" "larder-mouse-load-fall" "falling load"
+    term "equipment" "larder-mouse-teeth" "small teeth"
+    term "species" "larder-mouse" "larder mouse" plural="larder mice"
+}

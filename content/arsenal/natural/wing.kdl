@@ -1,0 +1,89 @@
+// Imported from content cards.
+// The wing, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    cue "wings-half-opening"
+    cue "wings-lifting-forward"
+    cue "wing-clout-drive"
+    cue "wing-flurry-both-wide"
+
+    // What the big birds that do not fly from a fight use: a beating wing with a bone at its edge, a buffet across the forearm that rocks a grip, and a flurry of both wings across the front rank.
+    family "wing" {
+        ability "wing-beat"
+        ability "wing-clout"
+        ability "wing-flurry"
+    }
+
+    // A single wing swung hard at the nearest body, the bony wrist leading.
+    ability "wing-beat" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=13
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=900 accuracy=3 channel="blunt"
+    }
+
+    // The wing brought round flat across the arm that holds the weapon: it hurts less than it rocks, and for a moment the grip is not sure.
+    ability "wing-clout" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=160
+                effect "apply-status" "staggered" ticks=10
+            }
+        }
+        telegraph at=0 cue="wings-half-opening" specificity=1
+        telegraph at=5 cue="wings-lifting-forward" specificity=2
+        telegraph at=8 cue="wing-clout-drive" specificity=3
+        interrupt by="stagger"
+    }
+
+    // Both wings beaten together across the whole front rank: a storm of feathers and bone that blinds and unbalances more than it wounds.
+    ability "wing-flurry" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=14 resolve=3 recovery=26
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1000 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=30
+            }
+        }
+        telegraph at=0 cue="wings-half-opening" specificity=1
+        telegraph at=8 cue="wing-flurry-both-wide" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+}
+
+text {
+    term "family" "wing" "wing"
+    term "ability" "wing-beat" "beat of the wing"
+    term "ability" "wing-clout" "buffet across the forearm"
+    term "ability" "wing-flurry" "flurry of both wings"
+    term "cue" "wings-half-opening" "the wings half opening"
+    term "cue" "wings-lifting-forward" "the wings lifting forward over the head"
+    term "cue" "wing-clout-drive" "the wing driving flat across the forearm"
+    term "cue" "wing-flurry-both-wide" "both wings flung wide and beating"
+    verbs "wing" family="wing" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "beat" "buffeted" "thrashed"
+        tier 2 "beat" "buffeted" "thrashed"
+        tier 3 "buffeted" "rocked" "beat across the arm"
+        finisher "struck down" "felled"
+    }
+    verbs "wing-clout" ability="wing-clout" {
+        tier 1 "buffeted" "rocked" "beat across the arm"
+        tier 2 "buffeted" "rocked" "beat across the arm"
+        tier 3 "buffeted" "rocked" "beat across the arm"
+    }
+    verbs "wing-flurry" ability="wing-flurry" {
+        tier 1 "thrashed at" "flogged" "beat back"
+        tier 2 "thrashed at" "flogged" "beat back"
+        tier 3 "thrashed at" "flogged" "beat back"
+    }
+}

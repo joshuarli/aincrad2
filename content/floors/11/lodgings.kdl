@@ -1,0 +1,158 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 11 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Strap House Loft" {
+    location "Taft"
+    rung "let-room"
+    rent-weekly 10900
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A loft over the far end of the Strap Room, up a ladder from the corner of the long board, where the year's straps hang from the roof beside the bed and smell of tallow and old leather. One window looks down the winterbourne valley, where the posts of the wet years stand in the bed."
+    drawback "The new strap is cut at the board below on the first dry morning of the year, and the knife is loud through the floor."
+}
+
+dwelling "Pit Face Room" {
+    location "Taft"
+    rung "let-room"
+    rent-weekly 14600
+    beds 2
+    comfort 2
+    feature "larder"
+    furnish-slots 4
+    describe "A room cut back into the face of the town's chalk pit and fronted with flint, white-walled, dry in the wettest month and cool in the hottest, with a shelf cut into the wall to keep food on."
+    drawback "Every house in Taft was built out of this pit, and when a wall is wanted the cutters work the face outside the door, and the white dust comes in under it."
+}
+
+dwelling "Sedge Eaves Room" {
+    location "Taft"
+    rung "let-room"
+    rent-weekly 19200
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A back room under bourne-sedge thatch, the eaves low enough to touch from the bed, with a hearth that burns dung-cake and thorn and a bench along the wall to work at."
+    drawback "Dung-cake smoke stays under the thatch and gets into the blankets."
+}
+
+dwelling "Washpool Room" {
+    location "Taft"
+    rung "let-room"
+    rent-weekly 24500
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room on the downhill side of the town wall with a shutter on the Washpool, where the flocks are washed before shearing and the clay-lined water holds the last of the bourne through the dry months."
+    drawback "On the morning the flocks come in to be shorn they are washed below the window all forenoon, and the whole slope bleats."
+}
+
+dwelling "Wool Loft Room" {
+    location "Ferrar's Fold"
+    rung "let-room"
+    rent-weekly 11400
+    beds 2
+    comfort 3
+    feature "loom"
+    furnish-slots 4
+    describe "A room over the end of the wool barn, floored with fleece boards and warm all year from the sorted wool stacked below, with a loom set under the roof window."
+    drawback "In the shearing week fleeces go up and down the ladder beside the bed all night."
+}
+
+dwelling "Pen Wall Room" {
+    location "Ferrar's Fold"
+    rung "let-room"
+    rent-weekly 15600
+    beds 2
+    comfort 2
+    furnish-slots 4
+    describe "A low room in the street of houses that backs onto the flint wall of the pens, and the wall keeps the day's heat into the night."
+    drawback "In the shearing week the pens on the other side are full, and the penned flocks lean on the wall and cough all night."
+}
+
+dwelling "Horn Cutter's Room" {
+    location "Ferrar's Fold"
+    rung "let-room"
+    rent-weekly 20800
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room over the horn-cutter's shed, with a bench under the window where spoons and combs are scraped and a pot of shavings at every door."
+    drawback "Horn dust hangs in the air and works into the bedding, and the scraping starts at dawn."
+}
+
+dwelling "Chalked Beam Room" {
+    location "Ferrar's Fold"
+    rung "let-room"
+    rent-weekly 26300
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A room off the landing of the Wool Beam, under the old weighing beam, with the weighers' chalk tallies still on the rafters and a window on Ferrar's Pond."
+    drawback "The tavern below sings until the last bell and the beam hums with it."
+}
+
+dwelling "Fold Ring House" {
+    location "Taft"
+    rung "lease"
+    rent-weekly 78400
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "Two of the old pens round the stair mouth knocked into one, walled in flint and roofed over, with a hearth, a cellar dug down into the chalk, and floor enough for a company of six to lie in a row."
+    drawback "The house stands over the way in from below, and everyone who climbs the stair passes under its window."
+}
+
+dwelling "Hurdle Yard House" {
+    location "Taft"
+    rung "lease"
+    rent-weekly 118600
+    beds 5
+    comfort 3
+    feature "bench"
+    feature "loom"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A hurdle-cutter's house and yard at the edge of the town, hazel stacked to season along one wall, a long bench for splitting, a loom in the back room and a rack under the eaves for hare and mutton."
+    drawback "Cut hazel is dropped from the cart at all hours, and the stacks are turned over by lantern."
+}
+
+dwelling "Wool Barn House" {
+    location "Ferrar's Fold"
+    rung "lease"
+    rent-weekly 71500
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "forge"
+    feature "cellar"
+    furnish-slots 6
+    describe "Half the wool barn let as a house: the long floor where fleeces were sorted is a hall for six, with a forge at one end that a shearer built rather than carry his blades to Taft, and a cellar under the weighing floor."
+    drawback "The other half is still a wool barn, and in the shearing week the carts come through the hall."
+}
+
+dwelling "Pond Street House" {
+    location "Ferrar's Fold"
+    rung "lease"
+    rent-weekly 132000
+    beds 5
+    comfort 4
+    feature "shopfront"
+    feature "loom"
+    feature "curing-rack"
+    feature "view"
+    furnish-slots 7
+    describe "A street house with a shopfront where the fleece is bought, a loom and a curing rack inside, and a bench under the window that looks over Ferrar's Pond."
+    drawback "The pond side faces the weather, and the whole house smells of wet wool whenever the wind comes off the water."
+}
+

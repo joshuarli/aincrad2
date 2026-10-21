@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The fisher claws, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Curved claws that turn inward, made for a trunk and as good for a back: once they are in, they hold.
+    family "fisher-claws" {
+        ability "ledge-hold-claws"
+    }
+
+    // The curved claws sunk into the back of the last in the file from above, and held.
+    ability "ledge-hold-claws" tags="melee basic edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=18
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="slash"
+    }
+}
+
+text {
+    term "family" "fisher-claws" "fisher claws"
+    term "ability" "ledge-hold-claws" "claws from the ledge"
+    verbs "fisher-claws" family="fisher-claws" {
+        tier 0 "nicked" "grazed" "scored"
+        tier 1 "clawed" "hung on and raked" "raked"
+        tier 2 "clawed" "hung on and raked" "raked"
+        tier 3 "clawed" "hung on and raked" "raked"
+        finisher "cut down" "felled"
+    }
+}

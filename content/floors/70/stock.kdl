@@ -1,0 +1,28 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 70 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "boardkeeper-apothecary" {
+    stock "Rind-Tanned Dressing" price=67425
+    stock "Syrup Posset" price=77366
+    stock "Rind Decoction" price=114103
+    stock "Pomegranate Cooler" price=96383
+    stock "Date-Stone Smoke Jar" price=73043
+    stock "Palm-Rope Throw Net" price=79527
+}
+
+shelf "boardkeeper-armorer" {
+    stock "Hide-Faced Bast Sleeves" price=706500
+    stock "Rind-Tanned Gaiters" price=759000
+}
+
+shelf "boardkeeper-smith" {
+    stock "Shod Gate-Pole" price=195000
+    stock "Silt Hoe" price=201000
+    stock "Palm Picker's Knife" price=207000
+    stock "Frond-Plait Sling" price=214500
+    stock "Climber's Crown Axe" price=221400
+    stock "Board-Notching Knife" price=229500
+}
+

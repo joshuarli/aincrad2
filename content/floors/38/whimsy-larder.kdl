@@ -1,0 +1,414 @@
+pack "world"
+
+item "Peat Bay" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Peat Bay" {
+    group "spice"
+    from how="forage" id="Moss Islands"
+}
+
+find "Peat Bay" {
+    location "Moss Islands"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+item "Dome Gum" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Dome Gum" {
+    group "fruit"
+    from how="forage" id="The Domes"
+    season "autumn"
+}
+
+find "Dome Gum" {
+    location "The Domes"
+    hours 8 20
+    rule "wakes" amount=180 condition="alert"
+}
+
+item "Mat Cattail" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Mat Cattail" {
+    group "greens"
+    from how="forage" id="Moss Islands"
+}
+
+find "Mat Cattail" {
+    location "Moss Islands"
+    hours 0 23
+    rule "no-kitchen"
+}
+
+item "Lane Heart" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Stake Arum" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Lane Heart" {
+    group "greens"
+    from how="forage" id="The Two-Tine"
+    season "spring"
+}
+
+ingredient "Stake Arum" {
+    group "greens"
+    from how="forage" id="The Two-Tine"
+    season "spring"
+}
+
+find "Lane Heart" {
+    location "The Two-Tine"
+    hours 0 23
+    rule "settles-stomach"
+    look-alike "Stake Arum" cooked-as="Stake Arum Stew" difficulty=560 chance=350 harm="food-poisoned" trained="Lane Heart has a broad round leaf with a blue spike of flower standing over it, and grows in the open lily; Stake Arum has an arrow-headed leaf folded round a pale hooded flower, and grows in the shade at the foot of a stake."
+}
+
+item "Landing Grape" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Landing Moonseed" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Landing Grape" {
+    group "fruit"
+    from how="forage" id="The Slipwater"
+    season "autumn"
+}
+
+ingredient "Landing Moonseed" {
+    group "fruit"
+    from how="forage" id="The Slipwater"
+    season "autumn"
+}
+
+find "Landing Grape" {
+    location "The Slipwater"
+    hours 8 18
+    rule "eases-homesick"
+    look-alike "Landing Moonseed" cooked-as="Moonseed Syrup" difficulty=580 chance=350 harm="poisoning" trained="Landing Grape climbs by forked tendrils and hangs its dusky blue clusters in a point, each berry holding small round pips; Landing Moonseed has no tendrils, hangs its smooth black berries loose, and each berry holds one flat stone bent like a crescent."
+}
+
+item "Lane Lily" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Lane Lily" {
+    group "grain"
+    from how="forage" id="The Two-Tine"
+    raw-risk "food-poisoned"
+    season "autumn"
+}
+
+find "Lane Lily" {
+    location "The Two-Tine"
+    hours 6 18
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+item "Parched Lily Seed" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Parched Lily Seed" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Parched Lily Seed" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "parched-lily-seed" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Parched Lily Seed" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Lane Lily" 2
+    servings 2
+}
+
+item "Lane Heart Greens" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Lane Heart Greens" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Lane Heart Greens" {
+    rule "settles-stomach"
+}
+
+recipe "lane-heart-greens" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Lane Heart Greens" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Lane Heart" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Pressed Grape Cup" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Pressed Grape Cup" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Pressed Grape Cup" {
+    rule "eases-homesick"
+}
+
+recipe "pressed-grape-cup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pressed Grape Cup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Landing Grape" 3
+}
+
+item "Bay Leaf Steep" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Bay Leaf Steep" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Bay Leaf Steep" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "bay-leaf-steep" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bay Leaf Steep" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Peat Bay" 2
+}
+
+item "Gum Fruit Relish" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Gum Fruit Relish" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Gum Fruit Relish" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "gum-fruit-relish" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Gum Fruit Relish" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Dome Gum" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Cattail Shoots with Salt" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Cattail Shoots with Salt" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Cattail Shoots with Salt" {
+    rule "no-kitchen"
+}
+
+recipe "cattail-shoots-with-salt" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Cattail Shoots with Salt" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Mat Cattail" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Stake Arum Stew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Stake Arum Stew" {
+    savour "greens"
+    price 18
+}
+
+recipe "stake-arum-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Stake Arum Stew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Stake Arum" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Moonseed Syrup" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Moonseed Syrup" {
+    savour "sweet"
+    price 18
+}
+
+recipe "moonseed-syrup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Moonseed Syrup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Landing Moonseed" 2
+    servings 2
+}
+
+creature-taste "Moss Gator" {
+    loves "Plank Turtle" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A gator under its mat of moss will take a turtle thrown on the water short of it and eat it where it floats, though the whole lane lies before it. The sour of vinegar on the water sends it down under the moss and away."
+}
+
+creature-taste "Hull Gator" {
+    loves "Wild Pork" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A gator at the keel of a moored hull will leave the planks for a haunch of pork cast astern, and follow the haunch. Pepper on the wind makes it sink and slide off toward the boom."
+}
+
+creature-taste "Whitemouth" {
+    loves "Peat Bream" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A viper in its fork will lower its head to a bream hung from a forked stick under the bough, whoever stands under it. Vinegar on the air shuts the white mouth and sends it along the limb out of reach."
+}
+
+creature-taste "Drowner Python" {
+    loves "Wild Pork" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A python among the knees will uncoil from a leg to take a hog's flank thrown into the water beside it. Pepper in the water makes it roll over and glide away from the hand that held it."
+}
+
+creature-taste "Stump Turtle" {
+    loves "Sink Catfish" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A turtle at its landing will put its head out for a catfish laid on the board and eat it without looking up. Pepper shaken on the board sends it back under the moss on its shell."
+}
+
+creature-taste "Hull Leech" {
+    loves "Wild Pork" does="stops-to-eat"
+    hates "Salt" does="driven-off"
+    note "A leech at the waterline will go for a scrap of pork trailed from the gunwale before it goes for a leg. Salt thrown on the waterline curls it off the planks."
+}
+
+creature-taste "Marsh Fly" {
+    loves "Plank Turtle" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A column of flies will settle on a strip of turtle meat set out on the thwart and stay on it, whoever sits beside. Vinegar on the cloth thins the column and turns it down the wind."
+}
+
+creature-taste "Black Bullfrog" {
+    loves "Peat Midge Bait" does="stops-to-eat"
+    hates "Salt" does="driven-off"
+    note "A bullfrog at the reed margin will leap for a pinch of midge bait held out on a stick and swallow it with its throat going. Salt on the rushes drives it from the margin into the open water."
+}
+
+creature-taste "Mud Roe" {
+    loves "Pollard Withy" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A roe in the mud of the landing will put its head down for a pollard withy held out low, and stand to eat it with its ears turned. Pepper in the draught sends it bolting up the stair."
+}
+
+gift-rule "Landing Grape" {
+    welcome "sociability" 0
+}
+
+gift-rule "Landing Moonseed" {
+    slight "sociability" 0
+}

@@ -1,0 +1,314 @@
+// Imported from content cards.
+// The Long Coat, lord of floor 50. A merchant's long coat and a flat hat behind the counter of the Weighing Room, and under them the Tower's own crowd, rats from the Vault and crows from the cote and mynahs from the figs of Cold Court, standing on one another in the shape of a man with a mynah's learned voice for a mouth. The coat is the weighman's, hung on its peg since the Tower was shut, and the crowd has found that what stands behind a counter in a coat is taken for a man.
+
+world {
+    pattern "The Counter" {
+    }
+
+    pattern "The Walk (The Long Coat)" {
+    }
+
+    pattern "The Ledger Shut" {
+    }
+
+    pattern "The Toll" {
+    }
+
+    boss "The Long Coat" {
+        location "Counter Bay"
+        sentinel "Drain Tide"
+        reward "Crane-Beam Halberd"
+        recommended-power 23600
+        xp 958600
+        col 810960
+        raid-min-level 59
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Counter" hp=4956
+        phase 2 below-hp=650 pattern="The Walk (The Long Coat)" hp=4956
+        phase 3 below-hp=300 pattern="The Ledger Shut" hp=4248
+    }
+}
+
+battle {
+    cue "the-long-coat-mynah-voice-calling-a-price"
+    cue "the-long-coat-coin-held-over-the-counter"
+    cue "the-long-coat-sleeve-lifting-toward-the-coin"
+    cue "the-long-coat-cuff-opening-over-the-counter"
+    cue "the-long-coat-shoulders-heaving-as-the-stack-shifts"
+    cue "the-long-coat-hem-lifting-off-the-boards"
+    cue "the-long-coat-cuffs-hanging-open-over-the-party"
+    cue "the-long-coat-clumps-pouring-from-the-sleeves"
+    cue "the-long-coat-prices-coming-faster"
+    cue "the-long-coat-coat-slipping-from-the-shoulders"
+    cue "the-long-coat-whole-crowd-shifting-under-the-cloth"
+    cue "the-long-coat-clumps-breaking-apart-on-the-boards"
+    cue "the-long-coat-floor-going-grey-from-wall-to-wall"
+    cue "the-long-coat-empty-sleeve-swinging-up"
+
+    // The coat holds a coin out over the counter in a sleeve, and the fighter who looks at it is drawn on toward the coin, slower and open, with his guard and evasion down.
+    ability "the-long-coat-coin-held-out" tags="melee skill pointed natural the-counter" {
+        intent "control" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "apply-status" "drawn" ticks=60
+        telegraph at=0 cue="the-long-coat-mynah-voice-calling-a-price" specificity=1
+        telegraph at=8 cue="the-long-coat-coin-held-over-the-counter" specificity=2
+        interrupt by="stagger"
+    }
+
+    // The fighter who reaches across the counter for the coin is bitten at the hand by whatever is waiting in the sleeve, and the hand does not close well afterward.
+    ability "the-long-coat-counter-bite" tags="melee heavy pointed natural the-counter" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=140
+                effect "apply-status" "shaken" ticks=72
+            }
+        }
+        telegraph at=0 cue="the-long-coat-sleeve-lifting-toward-the-coin" specificity=2
+        telegraph at=13 cue="the-long-coat-cuff-opening-over-the-counter" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // The whole stack of birds and rats beneath the cloth leans at the raid together and comes on a pace, and the coat rides on it.
+    ability "the-long-coat-stack-lurch" tags="melee heavy blunt natural the-walk-the-long-coat" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="the-long-coat-shoulders-heaving-as-the-stack-shifts" specificity=2
+        telegraph at=15 cue="the-long-coat-hem-lifting-off-the-boards" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The sleeves shake out their clumps over the front of the raid, and each clump goes to a different fighter.
+    ability "the-long-coat-sleeve-spill" tags="melee area pointed natural the-walk-the-long-coat" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "beset" ticks=108
+            }
+        }
+        telegraph at=0 cue="the-long-coat-cuffs-hanging-open-over-the-party" specificity=1
+        telegraph at=11 cue="the-long-coat-clumps-pouring-from-the-sleeves" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // Every price the Long Street has called, in the order it called them, said so fast that the words pile up on the ear.
+    ability "the-long-coat-price-patter" tags="melee skill blunt natural the-walk-the-long-coat" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "shaken" ticks=60
+            }
+        }
+        telegraph at=0 cue="the-long-coat-prices-coming-faster" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The coat falls from the shape and the crowd that was holding it up comes down across the boards at the raid in one piece.
+    ability "the-long-coat-ledger-fall" tags="melee heavy blunt natural the-ledger-shut" {
+        intent "damage" "control" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=50
+                effect "apply-status" "beset" ticks=96
+            }
+        }
+        telegraph at=0 cue="the-long-coat-coat-slipping-from-the-shoulders" specificity=2
+        telegraph at=15 cue="the-long-coat-whole-crowd-shifting-under-the-cloth" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // Each clump fights on alone, and between them they cover the room.
+    ability "the-long-coat-room-swarm" tags="melee area pointed natural the-ledger-shut" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "beset" ticks=108
+                effect "apply-status" "bleeding" ticks=64
+            }
+        }
+        telegraph at=0 cue="the-long-coat-clumps-breaking-apart-on-the-boards" specificity=1
+        telegraph at=11 cue="the-long-coat-floor-going-grey-from-wall-to-wall" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A single mouth out of the heap, at the nearest fingers.
+    ability "the-long-coat-every-sleeve-bite" tags="melee skill pointed natural the-ledger-shut" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=120
+            }
+        }
+        telegraph at=0 cue="the-long-coat-empty-sleeve-swinging-up" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // The bite the raid believes a coin has paid off, coming all the same at the hand that set the coin down.
+    ability "the-long-coat-toll-bite" tags="melee heavy pointed natural the-toll" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=140
+                effect "apply-status" "shaken" ticks=72
+            }
+        }
+        telegraph at=0 cue="the-long-coat-sleeve-lifting-toward-the-coin" specificity=2
+        telegraph at=13 cue="the-long-coat-cuff-opening-over-the-counter" specificity=3
+        cooldown 200
+    }
+
+    equipment "the-long-coat-mouths" slot="natural" natural=#true {
+        weapon family="bite" power=7 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-long-coat-coin-held-out"
+        grants "the-long-coat-counter-bite"
+        grants "the-long-coat-stack-lurch"
+        grants "the-long-coat-sleeve-spill"
+        grants "the-long-coat-price-patter"
+        grants "the-long-coat-ledger-fall"
+        grants "the-long-coat-room-swarm"
+        grants "the-long-coat-every-sleeve-bite"
+        grants "the-long-coat-toll-bite"
+    }
+
+    equipment "the-long-coat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    // At the counter he speaks in prices and holds a coin out; the fighter who reaches across for it is bitten at the hand, and the coin buys nothing. When he comes out from behind the counter the crowd spills from the sleeves, and when the coat falls each clump of it fights on. The coat is the part to break: it is the stuffing of the figure, and a broken coat comes away whole.
+    species "the-long-coat" body="effigy" doctrine="bold" bulk=9000 tags="effigy boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 12
+        attribute "endurance" 19
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 5000
+        scale "blood" 3750
+        scale "shock" 2500
+        scale "poise" 2500
+        natural "the-long-coat-mouths"
+        natural "the-long-coat-hide"
+        ability "advance"
+    }
+
+    // Stands behind the counter and speaks in prices, every price the Long Street has called in the life of the oldest mynah, and holds a coin out over the boards for whoever will reach for it.
+    doctrine "the-long-coat-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-long-coat-counter-bite" target="highest(threat)"
+        rule do="the-long-coat-coin-held-out" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Comes out from behind the counter and walks the room, and the clumps spill from the sleeves in waves, a wave of rats to every five of the raid.
+    doctrine "the-long-coat-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-long-coat-stack-lurch" target="highest(threat)"
+        rule do="the-long-coat-sleeve-spill"
+        rule do="the-long-coat-price-patter" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The coat falls from the shape and the crowd that was holding it up comes apart, every clump fighting on its own, so that the whole room is a swarm.
+    doctrine "the-long-coat-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-long-coat-ledger-fall" target="highest(threat)"
+        rule do="the-long-coat-every-sleeve-bite" target="highest(threat)"
+        rule do="the-long-coat-room-swarm"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Long Coat" species="the-long-coat" sentinel="drain-tide" {
+        phase below=1000 doctrine="the-long-coat-phase-1" {
+        }
+        phase below=650 doctrine="the-long-coat-phase-2" {
+            reinforcement species="drain-tide" count=1 per=5
+        }
+        phase below=300 doctrine="the-long-coat-phase-3" {
+        }
+        pattern "The Counter" tag="the-counter"
+        pattern "The Walk (The Long Coat)" tag="the-walk-the-long-coat"
+        pattern "The Ledger Shut" tag="the-ledger-shut"
+        pattern "The Toll" tag="the-toll"
+        drop part="straw" item="Long Coat's Coat"
+    }
+}
+
+text {
+    term "cue" "the-long-coat-mynah-voice-calling-a-price" "a mynah's voice calling a price from under the hat"
+    term "cue" "the-long-coat-coin-held-over-the-counter" "a coin held out over the counter"
+    term "cue" "the-long-coat-sleeve-lifting-toward-the-coin" "the sleeve lifting toward the coin"
+    term "cue" "the-long-coat-cuff-opening-over-the-counter" "the cuff opening over the counter"
+    term "cue" "the-long-coat-shoulders-heaving-as-the-stack-shifts" "the coat's shoulders heaving as the stack shifts"
+    term "cue" "the-long-coat-hem-lifting-off-the-boards" "the hem lifting off the boards on a wave of feet"
+    term "cue" "the-long-coat-cuffs-hanging-open-over-the-party" "the cuffs hanging open over the party"
+    term "cue" "the-long-coat-clumps-pouring-from-the-sleeves" "clumps pouring out of the sleeves"
+    term "cue" "the-long-coat-prices-coming-faster" "the prices coming faster, in the order the oldest mynah heard them"
+    term "cue" "the-long-coat-coat-slipping-from-the-shoulders" "the coat slipping off the shoulders"
+    term "cue" "the-long-coat-whole-crowd-shifting-under-the-cloth" "the whole crowd shifting at once under the cloth"
+    term "cue" "the-long-coat-clumps-breaking-apart-on-the-boards" "the clumps breaking apart on the boards"
+    term "cue" "the-long-coat-floor-going-grey-from-wall-to-wall" "the floor going grey from wall to wall"
+    term "cue" "the-long-coat-empty-sleeve-swinging-up" "an empty sleeve swinging up from the floor"
+    term "ability" "the-long-coat-coin-held-out" "coin held out"
+    term "ability" "the-long-coat-counter-bite" "counter bite"
+    term "ability" "the-long-coat-stack-lurch" "stack lurch"
+    term "ability" "the-long-coat-sleeve-spill" "sleeve spill"
+    term "ability" "the-long-coat-price-patter" "price patter"
+    term "ability" "the-long-coat-ledger-fall" "ledger fall"
+    term "ability" "the-long-coat-room-swarm" "room swarm"
+    term "ability" "the-long-coat-every-sleeve-bite" "every-sleeve bite"
+    term "ability" "the-long-coat-toll-bite" "toll bite"
+    term "equipment" "the-long-coat-mouths" "mouths"
+    term "species" "the-long-coat" "the long coat" plural="long coats"
+}

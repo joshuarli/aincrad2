@@ -1,0 +1,84 @@
+// Imported from content cards.
+// Stair Guard. A keeper of red lacquer over cedar and iron, standing one step above the climber with a cedar shield and spear. Every step of the Ruby Stair has one except the worn first step at the foot.
+
+world {
+    monster "Stair Guard" {
+        level 100
+        col-min 1397838
+        col-max 1542748
+    }
+}
+
+battle {
+    cue "stair-guard-shield-lifts-on-step"
+    cue "stair-guard-spear-passes-shield"
+
+    // the cedar shield rising above the next step.
+    ability "stair-guard-shield-shove" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=56
+            }
+        }
+        telegraph at=0 cue="stair-guard-shield-lifts-on-step" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // the spear passing above the shield rim.
+    ability "stair-guard-spear-over-shield" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="pierce"
+        telegraph at=0 cue="stair-guard-spear-passes-shield" specificity=3
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    equipment "stair-guard-weapon" slot="jaws" natural=#true {
+        weapon family="bone-spear" power=5 channel="pierce" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "stair-guard-shield-shove"
+        grants "stair-guard-spear-over-shield"
+    }
+
+    equipment "stair-guard-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+
+    // The shield rises before the shove, which sends a climber a band back down the stair and off balance. A spear comes over it between shoves. The front guard is the fight and the line behind is its answer.
+    species "stair-guard" body="statue" doctrine="warden" bulk=1000 tags="statue guardian" mirrors-monster="Stair Guard" {
+        attribute "might" 18
+        attribute "agility" 8
+        attribute "endurance" 17
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stair-guard-weapon"
+        natural "stair-guard-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "stair-guard-shield-lifts-on-step" "the cedar shield rising above the next step"
+    term "cue" "stair-guard-spear-passes-shield" "the spear passing above the shield rim"
+    term "ability" "stair-guard-shield-shove" "shield shove"
+    term "ability" "stair-guard-spear-over-shield" "spear over the shield"
+    term "equipment" "stair-guard-weapon" "spear"
+    term "species" "stair-guard" "stair guard" plural="stair guards"
+}

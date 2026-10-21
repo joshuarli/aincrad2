@@ -1,0 +1,1557 @@
+{
+  "part": "floor-86-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "grike-root",
+      "name": "Grike Root",
+      "plural": "Grike Roots",
+      "floor": 86,
+      "zones": [
+        "gorge-foot",
+        "the-wet-rim"
+      ],
+      "level": 93,
+      "role": "ambusher",
+      "body": "plant",
+      "bulk": 1800,
+      "attributes": {
+        "might": 18,
+        "agility": 5,
+        "endurance": 18,
+        "perception": 9,
+        "will": 7,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "grike-root-cable",
+          "name": "cable",
+          "type": "plant-lash",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "grike-root-take-the-ankle",
+        "grike-root-lash-from-the-crack"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Lies in its crack and strikes whoever stands over it, throwing the take as soon as it is ready and the lash in between."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "bulb",
+          "drop": "grike-root-s-knot",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "grike-cable-strand",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "polished-root-wood",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 735000,
+      "col_max": 755000,
+      "world": {
+        "hp": 4464,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The surface root of a bristlecone, running under the white stone toward the water and showing in the grikes as a grey cable as thick as a wrist, with a skin worn smooth as the rail of a stair. It lies in the crack it grows in and takes the ankle of whoever's weight rests across it.",
+      "tell": "Look at the lips of a crack before putting a foot over it: where a Grike Root lies they are worn bright on both sides at the width of the cable, and no moss grows in that crack when every other is furred. Its heavy blow is the take, which pins the fighter standing over it, and a lighter lash from the crack comes from the same stance. The knot at the cable's end carries both of them, and a root whose knot is broken has no move left.",
+      "verbs": [
+        "took by the ankle",
+        "lashed from the crack",
+        "held in the grike"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "grike-root-take-the-ankle",
+      "name": "take the ankle",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grike-root-bright-polish-on-the-lips",
+          "looks_like": "the lips of the crack worn bright on both sides",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "grike-root-grey-cable-lifting-under-the-boot",
+          "looks_like": "a grey cable lifting under the boot",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "took by the ankle",
+        "drew down into the crack",
+        "held in the grike"
+      ],
+      "description": "The cable rises under the foot that rests across its crack, closes on the ankle and holds, and the fighter stands where he is."
+    },
+    {
+      "card": "move",
+      "id": "grike-root-lash-from-the-crack",
+      "name": "lash from the crack",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grike-root-bright-polish-on-the-lips",
+          "looks_like": "the lips of the crack worn bright on both sides",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "grike-root-take-the-ankle",
+      "verbs": [
+        "lashed",
+        "whipped from the crack",
+        "struck low at"
+      ],
+      "description": "The free length of the cable whips out of the crack at the knee, with none of the grip behind it."
+    },
+    {
+      "card": "monster",
+      "id": "cache-raven",
+      "name": "Cache Raven",
+      "plural": "Cache Ravens",
+      "floor": 86,
+      "zones": [
+        "the-silver-ground"
+      ],
+      "level": 93,
+      "role": "guardian",
+      "body": "bird",
+      "bulk": 80,
+      "attributes": {
+        "might": 11,
+        "agility": 17,
+        "endurance": 12,
+        "perception": 18,
+        "will": 13,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "cache-raven-bill",
+          "name": "heavy bill",
+          "type": "raven-bill",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "cache-raven-stone-from-above",
+        "cache-raven-bill-at-the-plug"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 550,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Holds its stretch of the pavement and drops its stone on the fighter nearest the crack, then pecks until the stone is ready again."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": "cache-raven-s-pinion",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "raven-pinion-down",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "raven-bill-horn",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 740000,
+      "col_max": 760000,
+      "world": {
+        "hp": 4464,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A black raven the weight of a hare that buries pine seed and whole cones in the grikes across one stretch of the pavement, a stretch to a bird, and plugs each cache with a flake of bark. A fighter who puts a hand into a plugged crack finds it standing over him with a flat stone in its beak.",
+      "tell": "A raven at the edge of its stretch with a flat stone in its beak, looking at nothing, is about to throw it. Its heavy blow is the stone, dropped from three paces up on whoever stands over the crack, and it dazes; the bill in between is the lighter blow from the same stance. The pinion is the part worth breaking, and nothing the raven throws is lost with it.",
+      "verbs": [
+        "dropped a stone on",
+        "hammered down on",
+        "pecked at the head of"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "cache-raven-stone-from-above",
+      "name": "stone from above",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cache-raven-flat-stone-in-the-beak",
+          "looks_like": "a flat stone held in the beak",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "cache-raven-hop-up-over-the-crack",
+          "looks_like": "the raven hopping up over the plugged crack",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped a stone on",
+        "cracked down on",
+        "struck from above"
+      ],
+      "description": "The raven carries a flake of the pavement up three paces and lets it go on the head of whoever has a hand in the crack beneath."
+    },
+    {
+      "card": "move",
+      "id": "cache-raven-bill-at-the-plug",
+      "name": "bill at the plug",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 6,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cache-raven-flat-stone-in-the-beak",
+          "looks_like": "a flat stone held in the beak",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "cache-raven-stone-from-above",
+      "verbs": [
+        "pecked at",
+        "stabbed at the hand of",
+        "struck with the bill"
+      ],
+      "description": "A quick stab with the heavy bill at the hand that is nearest the plug, from the same stance as the stone."
+    },
+    {
+      "card": "monster",
+      "id": "stair-swiftlet",
+      "name": "Stair Swiftlet",
+      "plural": "Stair Swiftlets",
+      "floor": 86,
+      "zones": [
+        "gorge-foot"
+      ],
+      "level": 94,
+      "role": "swarm",
+      "body": "bird",
+      "bulk": 40,
+      "attributes": {
+        "might": 8,
+        "agility": 19,
+        "endurance": 9,
+        "perception": 16,
+        "will": 9,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "stair-swiftlet-wings",
+          "name": "wing-claws",
+          "type": "wing-buffet",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 4,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "stair-swiftlet-flurry-down-the-file",
+        "stair-swiftlet-turn-at-the-tail"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Comes down the stair in a flock and flies at the file, throwing its flurry and its turn in turn."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": "stair-swiftlet-s-wing-claw",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "swiftlet-dark-down",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "swiftlet-click-bone",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 745000,
+      "col_max": 765000,
+      "world": {
+        "hp": 4512,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A dark swiftlet of the cave floor above, nesting in the niches of the Turning Well where the draught from the cave reaches the Cleft, and flying by sound: its click goes ahead of it down the stair. It comes at the file in a quick flurry, cutting at whoever is in reach, and turns at the tail to come again.",
+      "tell": "The clicking comes down the stair a breath before the birds do, and stops. Its two heavy blows are the flurry down the file and the turn at the tail, thrown in turn at the fighter who is the greatest threat, with a plain flap of the wings between. The wing-claw is the part worth breaking, and nothing the swiftlet throws is lost with it.",
+      "verbs": [
+        "flew down the file at",
+        "cut with a wing-claw",
+        "turned back on"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "stair-swiftlet-flurry-down-the-file",
+      "name": "flurry down the file",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2500,
+      "accuracy": 4,
+      "startup": 14,
+      "active": 3,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-swiftlet-clicks-coming-down-the-stair",
+          "looks_like": "the clicking coming down the stair",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "stair-swiftlet-clicking-stopping",
+          "looks_like": "the clicking stopping dead",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flew down the file at",
+        "cut at",
+        "raked with a wing-claw"
+      ],
+      "description": "The bird runs the length of the file in one low flurry, and a wing-claw opens the fighter it passes."
+    },
+    {
+      "card": "move",
+      "id": "stair-swiftlet-turn-at-the-tail",
+      "name": "turn at the tail",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2400,
+      "accuracy": 4,
+      "startup": 16,
+      "active": 3,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-swiftlet-clicks-coming-down-the-stair",
+          "looks_like": "the clicking coming down the stair",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "stair-swiftlet-dark-wings-wheeling-at-the-tail",
+          "looks_like": "dark wings wheeling at the tail of the file",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "turned back on",
+        "wheeled onto",
+        "struck at the tail of"
+      ],
+      "description": "At the end of the file the bird wheels in the air of the stair and comes back at the last fighter, who feels the wing-claw before the beat of the wings."
+    },
+    {
+      "card": "move",
+      "id": "keening-raven-footfalls-behind",
+      "name": "footfalls behind",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "surprised",
+          "ticks": 40,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "keening-raven-step-with-no-weight",
+          "looks_like": "a footstep with no weight behind it on the bare stone",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "keening-raven-step-falling-a-beat-late",
+          "looks_like": "the step falling a beat behind the party's own",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "threw a step behind",
+        "turned the rear rank with a step",
+        "struck the turned fighter"
+      ],
+      "description": "The raven throws the sound of the party's own steps back behind its rear rank, a beat late, and strikes the fighter who turns to meet them."
+    },
+    {
+      "card": "move",
+      "id": "keening-raven-cry-from-the-crown",
+      "name": "cry from the crown",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 130,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "keening-raven-hollow-trunks-taking-up-a-note",
+          "looks_like": "the hollow trunks round the crown taking up one note",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "keened at",
+        "dropped on",
+        "struck while he looked"
+      ],
+      "description": "A high keen out of the hollow crown comes back from the ring of dead trunks round it, and the raven drops on the nearest fighter while he is looking for the voice."
+    },
+    {
+      "card": "move",
+      "id": "keening-raven-leaders-call-late",
+      "name": "leader's call, late",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 22,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "drain",
+          "gauge": "morale",
+          "amount": 40
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "keening-raven-call-answered-from-the-far-side",
+          "looks_like": "the leader's own call coming back from the far side of the party",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "keening-raven-one-order-in-two-places",
+          "looks_like": "one order heard in two places",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "answered the leader from behind",
+        "split the call",
+        "shook the file"
+      ],
+      "description": "The raven repeats the leader's call a beat late from the other side, and an order is heard in two places and the file stands undecided between them."
+    },
+    {
+      "card": "move",
+      "id": "keening-raven-bill-at-the-turn",
+      "name": "bill at the turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "keening-raven-call-answered-from-the-far-side",
+          "looks_like": "the leader's own call coming back from the far side of the party",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stabbed at",
+        "struck at the back of",
+        "opened"
+      ],
+      "description": "While the file turns between the two voices the raven comes down and opens whoever has turned his back."
+    },
+    {
+      "card": "move",
+      "id": "keening-raven-hushed-copy",
+      "name": "hushed copy",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 130,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "keening-raven-step-with-no-weight",
+          "looks_like": "a footstep with no weight behind it on the bare stone",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "keening-raven-footfalls-behind",
+      "verbs": [
+        "cocked its head at",
+        "pecked at",
+        "listened to"
+      ],
+      "description": "The raven cocks its head at a hush that gives it no step to throw, and pecks at the nearest fighter."
+    },
+    {
+      "card": "boss",
+      "id": "the-keening-raven",
+      "title": "The Keening Raven",
+      "floor": 86,
+      "room": "the-silver-ground",
+      "creature": {
+        "id": "the-keening-raven",
+        "name": "The Keening Raven",
+        "plural": "Keening Ravens",
+        "floor": 86,
+        "zones": [
+          "the-silver-ground"
+        ],
+        "level": 93,
+        "role": "field-boss",
+        "body": "bird",
+        "bulk": 2800,
+        "attributes": {
+          "might": 14,
+          "agility": 17,
+          "endurance": 15,
+          "perception": 20,
+          "will": 17,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-keening-raven-bill",
+            "name": "heavy bill",
+            "type": "beak",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 2,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 3,
+          "pierce": 2,
+          "blunt": 1,
+          "fire": 0
+        },
+        "moves": [
+          "keening-raven-footfalls-behind",
+          "keening-raven-cry-from-the-crown",
+          "keening-raven-leaders-call-late",
+          "keening-raven-bill-at-the-turn",
+          "keening-raven-hushed-copy"
+        ],
+        "behavior": {
+          "doctrine": "opportunist",
+          "boldness": 700,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Perches on the dead crown of the Pipe Tree and throws the sound of the party's steps behind its rear rank; below half its vitality it repeats the leader's call from the other side, and two Cache Ravens come in to the second voice."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "keening-raven-s-throat-feather",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 15624,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A raven as big as a hound on the dead crown of the Pipe Tree in the middle of the Silver Ground, the oldest of its kind on the floor, which has learnt every sound the Grove makes and the one the wind makes in the dead wood. It repeats what it hears and does not understand what it repeats; it has found that it works.",
+        "tell": "A footstep with no weight behind it: on the bare white stone, one that keeps the party's pace, falls a beat behind and stops when they stop. In the first part it throws that step behind the rear rank and strikes the one who turns; in the second it repeats the leader's call from the other side. A raid that fights without a word still has its own feet to be copied, and the raven copies those. The head carries the bill and every move the raven has; break it and it throws nothing.",
+        "verbs": [
+          "threw a step behind",
+          "answered the leader from the far side",
+          "struck the turned fighter"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Footfalls",
+          "moves": [
+            "keening-raven-footfalls-behind",
+            "keening-raven-cry-from-the-crown"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "From the crown it throws the party's own steps back behind its rear rank, a beat late, and strikes whoever turns to meet them, with a keen from the hollow trunks between throws."
+        },
+        {
+          "below": 450,
+          "pattern": "Two Voices",
+          "moves": [
+            "keening-raven-leaders-call-late",
+            "keening-raven-bill-at-the-turn"
+          ],
+          "adds": {
+            "monster": "cache-raven",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Below half, it repeats the leader's call from the far side so that an order is heard in two places, and two Cache Ravens of the nearest stretches come in to the second voice."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Silent Raid",
+        "moves": [
+          "keening-raven-hushed-copy"
+        ]
+      },
+      "reward": "quill-ringed-hood",
+      "recommended_party": 8,
+      "recommended_level": 94
+    },
+    {
+      "card": "armor",
+      "id": "quill-ringed-hood",
+      "name": "Quill-Ringed Hood",
+      "floor": 86,
+      "rarity": "rare",
+      "slot": "head",
+      "class": "scale",
+      "protection": {
+        "slash": 9,
+        "pierce": 9,
+        "blunt": 8,
+        "fire": 0
+      },
+      "coverage": 820,
+      "encumbrance": 5,
+      "durability": 400,
+      "buy_price": null,
+      "sell_price": 562950,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-keening-raven"
+        }
+      ],
+      "flavor": "A hood of black felt sewn over with plates of bark from a dead strip, and round the opening a ring of the Keening Raven's own quills laid like scales, so that a blow slides off the crown of the head the way the wind slides off the silver trunks."
+    },
+    {
+      "card": "move",
+      "id": "taproot-grip-the-steps",
+      "name": "grip the steps",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 20,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "taproot-bead-of-resin-at-a-root-end",
+          "looks_like": "a bead of resin forming at the end of a root",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "taproot-root-lifting-from-the-wall",
+          "looks_like": "a root lifting from the wall toward the steps",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gripped the steps under",
+        "held fast",
+        "closed on the feet of"
+      ],
+      "description": "A root comes off the wall and closes on the steps and the feet that stand on them, and the pull runs back through the walls."
+    },
+    {
+      "card": "move",
+      "id": "taproot-bead-and-pull",
+      "name": "bead and pull",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 130,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 500
+        },
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 40
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "taproot-bead-of-resin-at-a-root-end",
+          "looks_like": "a bead of resin forming at the end of a root",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dragged at",
+        "pulled at the legs of",
+        "tugged down"
+      ],
+      "description": "A bead forms and the root pulls once, short of the grip, and drags the fighter off his footing."
+    },
+    {
+      "card": "move",
+      "id": "taproot-wall-root-lash",
+      "name": "wall root lash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "taproot-bead-of-resin-at-a-root-end",
+          "looks_like": "a bead of resin forming at the end of a root",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lashed",
+        "swung a root at",
+        "struck from the wall"
+      ],
+      "description": "A root that was lying against the wall swings out across the stair, at the height of a knee."
+    },
+    {
+      "card": "move",
+      "id": "taproot-walls-draw-in",
+      "name": "walls draw in",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 24,
+      "cooldown": 320,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "taproot-sap-beat-in-the-walls",
+          "looks_like": "a beat in the walls like a pulse",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "taproot-walls-leaning-inward",
+          "looks_like": "the walls of root leaning in over the stair",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drew the walls in on",
+        "pressed from both sides",
+        "crowded"
+      ],
+      "description": "On the beat of the sap the walls of root lean in over the stair together, and everyone on it is pressed between them."
+    },
+    {
+      "card": "move",
+      "id": "taproot-closing-squeeze",
+      "name": "closing squeeze",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 24,
+      "cooldown": 380,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        },
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 60
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "taproot-sap-beat-in-the-walls",
+          "looks_like": "a beat in the walls like a pulse",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "taproot-roots-drawing-tight-round-the-steps",
+          "looks_like": "roots drawing tight round the steps",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "squeezed",
+        "closed on",
+        "crushed between the walls"
+      ],
+      "description": "The roots round the steps draw tight at the top of the beat and hold one fighter between them until the beat lets go."
+    },
+    {
+      "card": "move",
+      "id": "taproot-every-root-at-once",
+      "name": "every root at once",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 26,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "drain",
+          "gauge": "morale",
+          "amount": 40
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "taproot-gall-swelling-in-the-roof",
+          "looks_like": "the swelling in the roof of the Hold swelling and slackening",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "taproot-every-root-lifting",
+          "looks_like": "every root of the walls lifting together",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "worked every root against",
+        "swept the stair with",
+        "shook"
+      ],
+      "description": "Every root of the walls works at once, and the stair is swept from one side to the other."
+    },
+    {
+      "card": "move",
+      "id": "taproot-gall-throb",
+      "name": "gall throb",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 26,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "taproot-gall-swelling-in-the-roof",
+          "looks_like": "the swelling in the roof of the Hold swelling and slackening",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "taproot-resin-running-down-the-roots",
+          "looks_like": "resin running down the roots toward the steps",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hammered with a throb",
+        "struck from the roof",
+        "stunned"
+      ],
+      "description": "The Gall in the roof swells and gives its beat to every root at once, and the force comes down the stair as one blow."
+    },
+    {
+      "card": "move",
+      "id": "taproot-resin-drop",
+      "name": "resin drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "tarred",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "taproot-gall-swelling-in-the-roof",
+          "looks_like": "the swelling in the roof of the Hold swelling and slackening",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped resin on",
+        "dripped on",
+        "smeared"
+      ],
+      "description": "A bead of resin lets go from the end of a root overhead and spreads on the shoulders of the fighter beneath."
+    },
+    {
+      "card": "move",
+      "id": "taproot-strip-cut-slack",
+      "name": "strip cut slack",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 130,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "taproot-bead-of-resin-at-a-root-end",
+          "looks_like": "a bead of resin forming at the end of a root",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "taproot-grip-the-steps",
+      "verbs": [
+        "went slack against",
+        "drooped over",
+        "brushed"
+      ],
+      "description": "A root droops where it was cut and the others do not follow, and a bead forms at the nearest end just the same."
+    },
+    {
+      "card": "boss",
+      "id": "the-taproot",
+      "title": "The Taproot",
+      "floor": 86,
+      "room": "the-hold",
+      "creature": {
+        "id": "the-taproot",
+        "name": "The Taproot",
+        "plural": "Taproots",
+        "floor": 86,
+        "zones": [
+          "the-hold"
+        ],
+        "level": 94,
+        "role": "field-boss",
+        "body": "plant",
+        "bulk": 12000,
+        "attributes": {
+          "might": 20,
+          "agility": 6,
+          "endurance": 20,
+          "perception": 14,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-taproot-limbs",
+            "name": "roots",
+            "type": "treant-limbs",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 160
+          },
+          {
+            "id": "the-taproot-walls",
+            "name": "walls of root",
+            "type": "slam",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 120
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 5,
+          "blunt": 4,
+          "fire": 0
+        },
+        "moves": [
+          "taproot-grip-the-steps",
+          "taproot-bead-and-pull",
+          "taproot-wall-root-lash",
+          "taproot-walls-draw-in",
+          "taproot-closing-squeeze",
+          "taproot-every-root-at-once",
+          "taproot-gall-throb",
+          "taproot-resin-drop",
+          "taproot-strip-cut-slack"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 600,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Holds the stair as a root holds a crack: a grip on the steps first, then the walls drawing in on the beat of the sap, and in its last part every root at once with two Grike Roots coming down the walls."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "bulb",
+            "drop": "taproot-s-gall-resin",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 40608,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The root the whole Grove shares, filling the Hold at the head of the Cleft where the stair ends: the living strip of every tree that has died by strips has grown down through the cracks into it, and it comes into the chamber from every side and holds the stair as a root holds a crack. It hunts nothing and has never taken what it was not given.",
+        "tell": "A bead of resin forms at the end of a root a breath before it pulls. In the first part it grips the steps and the fighters on them; in the second the walls draw in on the beat of the sap; in the third every root works at once and two Grike Roots come down the walls to join them. The Gall, a swelling of resin and root as big as a cask in the roof above the last step, is the part: it carries every move the Taproot has of its own, and with it broken only the plain shove and crush of the walls are left.",
+        "verbs": [
+          "gripped the steps under",
+          "drew the walls in on",
+          "squeezed"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Grip",
+          "moves": [
+            "taproot-grip-the-steps",
+            "taproot-bead-and-pull",
+            "taproot-wall-root-lash"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The roots lift from the walls and take the steps and the fighters on them, a bead of resin at the end of each a breath before it pulls."
+        },
+        {
+          "below": 640,
+          "pattern": "Close",
+          "moves": [
+            "taproot-walls-draw-in",
+            "taproot-closing-squeeze"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The walls draw in on the beat of the sap and the roots round the steps draw tight, and fighters are held between them until the beat lets go."
+        },
+        {
+          "below": 300,
+          "pattern": "The Sap Beat",
+          "moves": [
+            "taproot-every-root-at-once",
+            "taproot-gall-throb",
+            "taproot-resin-drop"
+          ],
+          "adds": {
+            "monster": "grike-root",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Every root works at once, the Gall throbs in the roof and drips resin on the stair, and two Grike Roots come down the walls to join it."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Living Strip",
+        "moves": [
+          "taproot-strip-cut-slack"
+        ]
+      },
+      "reward": "hold-root-maul",
+      "recommended_party": 20,
+      "recommended_level": 94
+    },
+    {
+      "card": "material-source",
+      "item": "midge-wing-gauze",
+      "floor": 86,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-wet-rim"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "pale-shrimp-shell",
+      "floor": 86,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-cold-grike"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "midge-brood-pearl",
+      "floor": 86,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-wet-rim"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "cleft-tail-spine",
+      "floor": 86,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-cold-grike"
+        }
+      ]
+    }
+  ]
+}

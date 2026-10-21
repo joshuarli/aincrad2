@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Barn Owl. The night bird of the mills and granaries, for which the plain keeps its gable-holes open. It sits in the dark of the rafters with its pale face turned to the floor and drops onto whoever stands nearest the dark.
+
+world {
+    monster "Barn Owl" {
+        level 18
+        col-min 24200
+        col-max 25400
+        drop "Owl Pinion" chance=600 quantity=1
+        drop "Owl Talon" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "barn-owl-pale-face-turning"
+    cue "barn-owl-wings-half-open"
+    cue "barn-owl-feet-forward"
+
+    // It lets go of the rafter without a sound and comes down on one fighter with its feet forward, the whole of its weight behind the talons.
+    ability "barn-owl-rafter-drop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=11 cue="barn-owl-pale-face-turning" specificity=1
+        cooldown 380
+    }
+
+    // Once down it grips and beats: a clamp of the talons on a shoulder or an arm and a flurry of the wings that throws the fighter off his balance.
+    ability "barn-owl-talon-clamp" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="poise" amount=120
+            }
+        }
+        telegraph at=0 cue="barn-owl-wings-half-open" specificity=1
+        telegraph at=8 cue="barn-owl-feet-forward" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "barn-owl-talons" slot="jaws" natural=#true {
+        weapon family="raptor-talon" power=4 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "barn-owl-rafter-drop"
+        grants "barn-owl-talon-clamp"
+    }
+
+    equipment "barn-owl-beak" slot="natural" natural=#true {
+        weapon family="pecking-beak" power=2 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+    }
+
+    equipment "barn-owl-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // The first blow has no warning but the pale face turning, so stand where the light is and keep out from under the rafters. After it has come down it is a heavy bird that wants its rafter back: put a fighter between it and the roof, and break a wing.
+    species "barn-owl" body="bird" doctrine="lurk" bulk=150 tags="bird ambusher" mirrors-monster="Barn Owl" {
+        attribute "might" 8
+        attribute "agility" 17
+        attribute "endurance" 8
+        attribute "perception" 19
+        attribute "experience" 18
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "barn-owl-talons"
+        natural "barn-owl-beak"
+        natural "barn-owl-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "barn-owl-pale-face-turning" "a pale face turning in the dark of the rafter"
+    term "cue" "barn-owl-wings-half-open" "the wings half open as it settles its weight"
+    term "cue" "barn-owl-feet-forward" "both feet swinging forward under the breast"
+    term "ability" "barn-owl-rafter-drop" "rafter drop"
+    term "ability" "barn-owl-talon-clamp" "talon clamp"
+    term "equipment" "barn-owl-talons" "talons"
+    term "equipment" "barn-owl-beak" "hooked beak"
+    term "species" "barn-owl" "barn owl" plural="barn owls"
+}

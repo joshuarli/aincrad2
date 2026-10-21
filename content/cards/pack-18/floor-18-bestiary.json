@@ -1,0 +1,3342 @@
+{
+  "part": "floor-18-bestiary",
+  "cards": [
+    {
+      "card": "boss",
+      "id": "pan-scorpion",
+      "title": "Pan Scorpion",
+      "floor": 18,
+      "room": "the-rakers-wall",
+      "creature": {
+        "id": "pan-scorpion",
+        "name": "Pan Scorpion",
+        "plural": "Pan Scorpions",
+        "floor": 18,
+        "zones": [
+          "the-rakers-wall"
+        ],
+        "level": 19,
+        "role": "field-boss",
+        "body": "scorpion",
+        "bulk": 2600,
+        "attributes": {
+          "might": 17,
+          "agility": 13,
+          "endurance": 16,
+          "perception": 14,
+          "will": 12,
+          "experience": 19
+        },
+        "natural_weapons": [
+          {
+            "id": "pan-scorpion-claws",
+            "name": "claws",
+            "type": "claw",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": -2,
+            "penetration": 120
+          },
+          {
+            "id": "pan-scorpion-sting",
+            "name": "sting",
+            "type": "bite",
+            "power": 7,
+            "channel": "pierce",
+            "accuracy": 3,
+            "penetration": 260
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 6,
+          "blunt": 4,
+          "fire": 0
+        },
+        "moves": [
+          "pan-scorpion-mouth-pin",
+          "pan-scorpion-back-sting",
+          "pan-scorpion-ramp-overrun",
+          "pan-scorpion-running-sting",
+          "pan-scorpion-wet-line-halt"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 900,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Keeps to the mouth of its crack and pins a fighter against the facing with the claws, the sting coming over its back after them; hurt, it comes out of the crack and runs across the crust at the ramp's foot, pinning whoever it overruns."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-claw",
+            "drop": "pan-scorpion-s-left-claw",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 3040,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A pale scorpion as long as a cart in the widest of the Old Cracks beside the ramp of Prewitt's Causeway, with the brine that weeps from the clay on the floor of its crack. It is the door of the causeway, and nobody gets onto the planks past it.",
+        "tell": "Watch the wall, not the animal: the white face shows nothing but the tail, and the glare throws it up the stone before the back shows it. The left claw is the part to break, and it comes away whole, pale and grained like horn.",
+        "verbs": [
+          "pinned",
+          "stung",
+          "overran"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Crack Mouth",
+          "moves": [
+            "pan-scorpion-mouth-pin",
+            "pan-scorpion-back-sting"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Keeps to the mouth of its crack and works the claws across it, pinning the nearest fighter against the facing, with the sting coming over its back after them."
+        },
+        {
+          "below": 450,
+          "pattern": "The Open Salt",
+          "moves": [
+            "pan-scorpion-ramp-overrun",
+            "pan-scorpion-running-sting"
+          ],
+          "adds": {
+            "monster": "dyke-scorpion",
+            "count": 1,
+            "per_raiders": 4
+          },
+          "status": "hasted",
+          "behavior": "Comes out of the crack, hurt, and runs across the crust at the foot of the ramp, pinning whoever it overruns and driving the scorpions of the Wall's cracks out before it."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Wet Crust",
+        "moves": [
+          "pan-scorpion-wet-line-halt"
+        ]
+      },
+      "reward": "tail-spine-rapier",
+      "recommended_party": 8,
+      "recommended_level": 20
+    },
+    {
+      "card": "boss",
+      "id": "noon-monitor",
+      "title": "Noon Monitor",
+      "floor": 18,
+      "room": "the-drying-floor",
+      "creature": {
+        "id": "noon-monitor",
+        "name": "Noon Monitor",
+        "plural": "Noon Monitors",
+        "floor": 18,
+        "zones": [
+          "the-drying-floor"
+        ],
+        "level": 20,
+        "role": "field-boss",
+        "body": "lizard",
+        "bulk": 11000,
+        "attributes": {
+          "might": 18,
+          "agility": 14,
+          "endurance": 17,
+          "perception": 12,
+          "will": 14,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "noon-monitor-tail",
+            "name": "tail",
+            "type": "tail",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": -3,
+            "penetration": 80
+          },
+          {
+            "id": "noon-monitor-claws",
+            "name": "foreclaws",
+            "type": "claw",
+            "power": 8,
+            "channel": "slash",
+            "accuracy": 0,
+            "penetration": 160
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 7,
+          "pierce": 6,
+          "blunt": 6,
+          "fire": 0
+        },
+        "moves": [
+          "noon-monitor-ankle-sweep",
+          "noon-monitor-slow-bite",
+          "noon-monitor-slab-drag",
+          "noon-monitor-first-stroke",
+          "noon-monitor-second-stroke",
+          "noon-monitor-long-turn",
+          "noon-monitor-glaze-slide",
+          "noon-monitor-tail-lash",
+          "noon-monitor-shade-slowing"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 900,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Lies low and slow on the cold tiles until it is hurt, then drags itself into the lit slab of the room and fights twice to a fighter's once; its tail takes the line behind the party when it turns."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "forelegs",
+            "drop": "noon-monitor-s-right-foreclaw",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 8400,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A monitor as long as three men in the Drying Floor of Prewitt Saltery, grey as the salt glaze of the tiles it lies on, with the gulls of the floor roosting along the parapet above it. The glaze is slick as ice and the monitor walks it on its claws.",
+        "tell": "It lies low on the cold tiles until it is hurt, then drags itself into the lit slab and strikes twice running. A shimmer off its back means the next blow is the second. The right foreclaw is the part to break: the claw comes away whole, and the monitor walks the glaze less surely without it.",
+        "verbs": [
+          "swept",
+          "dragged itself over",
+          "raked"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Cold Tiles",
+          "moves": [
+            "noon-monitor-ankle-sweep",
+            "noon-monitor-slow-bite"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Fights low and slow on the cold tiles, the tail sweeping the glaze at ankle height and the head coming up only to bite what is nearest."
+        },
+        {
+          "below": 650,
+          "pattern": "The Lit Slab",
+          "moves": [
+            "noon-monitor-slab-drag",
+            "noon-monitor-second-stroke",
+            "noon-monitor-first-stroke"
+          ],
+          "adds": {
+            "monster": "salt-gull",
+            "count": 1,
+            "per_raiders": 5
+          },
+          "status": "hasted",
+          "behavior": "Drags itself, hurt, into the lit slab of the room and acts twice for every blow of the raid's, the gulls of the parapet dropping on the wounded as it fights."
+        },
+        {
+          "below": 300,
+          "pattern": "The Long Turn",
+          "moves": [
+            "noon-monitor-glaze-slide",
+            "noon-monitor-long-turn",
+            "noon-monitor-tail-lash"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Swings its whole length round on the glaze with the tail, taking the line behind the party, and slides across the tiles on its claws between turns."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Shade",
+        "moves": [
+          "noon-monitor-shade-slowing"
+        ]
+      },
+      "reward": "glaze-tail-flail",
+      "recommended_party": 20,
+      "recommended_level": 20
+    },
+    {
+      "card": "monster",
+      "id": "pool-crab",
+      "name": "Pool Crab",
+      "plural": "Pool Crabs",
+      "floor": 18,
+      "zones": [
+        "lawtons-pans"
+      ],
+      "level": 19,
+      "role": "guardian",
+      "body": "turtle",
+      "bulk": 1100,
+      "attributes": {
+        "might": 12,
+        "agility": 9,
+        "endurance": 13,
+        "perception": 8,
+        "will": 9,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "pool-crab-claws",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 140
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 5,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "pool-crab-edge-on-snap",
+        "pool-crab-flank-clamp"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 450,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Holds one green pan and fights whatever comes into it and nothing else; it goes only sideways, keeping its shell edge-on to a fighter, and it follows nobody out of its pan."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "forelegs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "pan-crab-shell",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "salt-pincer",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 25600,
+      "col_max": 26300,
+      "world": {
+        "hp": 912,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The crab of the green pans, one to a pan, its back dried white with salt like frost on a roof. It eats the fly larvae of its pan and the beetles that fall in, and it will not leave the pan it holds.",
+      "tell": "Keep it in front of you and step along the bank as it steps, and it never reaches you; let it come round your flank and both claws close at once and hold. The banks are a boot wide, so the fight is whether all of you can stand on one side of it.",
+      "verbs": [
+        "snapped at",
+        "pinched",
+        "clamped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "fiddler-crab",
+      "name": "Fiddler Crab",
+      "plural": "Fiddler Crabs",
+      "floor": 18,
+      "zones": [
+        "lawtons-pans",
+        "plumleys-reed"
+      ],
+      "level": 19,
+      "role": "skirmisher",
+      "body": "turtle",
+      "bulk": 650,
+      "attributes": {
+        "might": 14,
+        "agility": 10,
+        "endurance": 9,
+        "perception": 10,
+        "will": 9,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "fiddler-crab-great-claw",
+          "name": "great claw",
+          "type": "claw",
+          "power": 8,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 150
+        },
+        {
+          "id": "fiddler-crab-pick",
+          "name": "pick claw",
+          "type": "claw",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 300
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "fiddler-crab-answering-wave",
+        "fiddler-crab-claw-crash"
+      ],
+      "behavior": {
+        "doctrine": "duelist",
+        "boldness": 600,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Waves the great claw at the party and fights only the first fighter who answers it, one to one; it leaves everyone else alone and does not follow when he is gone. Struck off, the claw grows back small."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "forelegs",
+          "drop": "fiddler-s-great-claw",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "fiddler-shell",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "fiddler-s-pick",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 25800,
+      "col_max": 26500,
+      "world": {
+        "hp": 912,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A crab of the lake mud and the banks of the Lead with one claw as big as its body and one a pick, which it waves from the mouth of its burrow at anything that passes. It combs the mud for algal film and fly grubs and will fight one thing at a time.",
+      "tell": "One of you answers the wave and the rest stand back: it fights only the fighter who answered, and it will not turn on the others. The great claw is the part to break, and it grows back small, so a claw taken whole is worth more than the crab.",
+      "verbs": [
+        "cracked",
+        "pinched",
+        "jabbed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "marsh-terrapin",
+      "name": "Marsh Terrapin",
+      "plural": "Marsh Terrapins",
+      "floor": 18,
+      "zones": [
+        "plumleys-reed"
+      ],
+      "level": 19,
+      "role": "guardian",
+      "body": "turtle",
+      "bulk": 1700,
+      "attributes": {
+        "might": 11,
+        "agility": 4,
+        "endurance": 17,
+        "perception": 7,
+        "will": 12,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "marsh-terrapin-jaws",
+          "name": "horny jaws",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 200
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 6,
+        "fire": 0
+      },
+      "moves": [
+        "marsh-terrapin-head-strike",
+        "marsh-terrapin-shell-heave"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 150,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies at the reed edge of the Skin and never begins; it strikes only a fighter who struck it first, the shell turns what follows, and the head comes out only to bite and goes back, so the fight lasts as long as the fighter lets it."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "terrapin-scute",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "terrapin-plastron",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 25700,
+      "col_max": 26400,
+      "world": {
+        "hp": 912,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A terrapin of the Skin that lies at the reed edge with its shell awash and the sweet water over its back. It eats the reed snails and any small perch it can reach, and it does not begin a quarrel.",
+      "tell": "Leave it alone and it leaves you alone. Strike it and it draws in: the shell turns almost everything, the head is the only part that can hurt you, and a party can walk away from the fight at any time.",
+      "verbs": [
+        "bit",
+        "snapped at",
+        "butted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "pot-crab",
+      "name": "Pot Crab",
+      "plural": "Pot Crabs",
+      "floor": 18,
+      "zones": [
+        "leftwichs-redheaps"
+      ],
+      "level": 19,
+      "role": "ambusher",
+      "body": "turtle",
+      "bulk": 520,
+      "attributes": {
+        "might": 9,
+        "agility": 12,
+        "endurance": 12,
+        "perception": 11,
+        "will": 8,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "pot-crab-claws",
+          "name": "claws",
+          "type": "claw",
+          "power": 4,
+          "channel": "slash",
+          "accuracy": 3,
+          "penetration": 220
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 8,
+        "pierce": 8,
+        "blunt": 6,
+        "fire": 4
+      },
+      "moves": [
+        "pot-crab-lifted-pot-swing",
+        "pot-crab-bare-scuttle"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits among the discarded pots of the Redheaps as one more pot, and the fight begins when the pot is lifted; the pot is its armour and rings under every blow, and a hard one breaks it away from a soft crab that is quicker than the pot was."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "shell",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "salt-pot-sherd",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "red-pot-rim",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 25800,
+      "col_max": 26500,
+      "world": {
+        "hp": 912,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A hermit crab in a clay salt-pot from the Redheaps, one more pot among the discards that the households threw there. It eats what the heaps shed and sits so still that the pot is left where it lies.",
+      "tell": "A pot that is not on its side is a crab. The pot is the armour and rings under every blow; a hard one breaks it away from a soft crab that is quicker than the pot was, and a pot taken whole is worth keeping.",
+      "verbs": [
+        "swung at",
+        "pinched",
+        "struck"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "pan-beetle",
+      "name": "Pan Beetle",
+      "plural": "Pan Beetles",
+      "floor": 18,
+      "zones": [
+        "the-rakers-wall",
+        "lawtons-pans",
+        "andertons-pans",
+        "leftwichs-redheaps",
+        "duttons-drift",
+        "the-brine-cellars"
+      ],
+      "level": 19,
+      "role": "bruiser",
+      "body": "insect",
+      "bulk": 280,
+      "attributes": {
+        "might": 10,
+        "agility": 9,
+        "endurance": 14,
+        "perception": 8,
+        "will": 8,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "pan-beetle-mandibles",
+          "name": "crusted jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "pan-beetle-brine-spray",
+        "pan-beetle-head-down-charge"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands on its head on the damp crust with its back to the wind and sprays brine from its tail into the eyes of the lead fighter, then drops and charges; the spray is its whole art and the charge is plain."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "abdomen",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "beetle-wing-case",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "brine-gland",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 25700,
+      "col_max": 26400,
+      "world": {
+        "hp": 912,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The darkling beetle of the pan banks, white-crusted on its back, that comes up out of the bank-foot at dusk and stands on its head to drink the dew as it runs down its shell. It eats the dead flies on the crust and the kernels of split burrs.",
+      "tell": "Carry sweet water: the spray goes into the eyes of the front fighter, and what takes it out is a skin of the pipe's water, which is why every raker has one. The charge after it is plain, so mend the eyes and the rest is a beetle.",
+      "verbs": [
+        "butted",
+        "charged",
+        "rammed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "dyke-scorpion",
+      "name": "Dyke Scorpion",
+      "plural": "Dyke Scorpions",
+      "floor": 18,
+      "zones": [
+        "the-rakers-wall"
+      ],
+      "level": 20,
+      "role": "ambusher",
+      "body": "insect",
+      "bulk": 420,
+      "attributes": {
+        "might": 11,
+        "agility": 13,
+        "endurance": 10,
+        "perception": 14,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "dyke-scorpion-sting",
+          "name": "sting and pincers",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 220
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "dyke-scorpion-crack-sting",
+        "dyke-scorpion-pincer-nip"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 750,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lives in the cracks of the Wall's face and hunts at night; its one sting comes out of the crack at whoever walks nearest the wall, and nothing follows, so a party on the far side of the road is not touched. By day it is deep in the clay."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "abdomen",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "scorpion-husk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "dyke-sting",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 26200,
+      "col_max": 27000,
+      "world": {
+        "hp": 960,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale scorpion of the cracks in the face of the Wall that comes out at night to eat crickets and the beetles that come for the dew. Its sting has put down more carters than the oxen have.",
+      "tell": "Walk the far side of the road after dark and it cannot reach you. If you must go by the wall, expect one sting out of a crack at the nearest fighter and carry an antidote: the venom is the whole of its danger.",
+      "verbs": [
+        "stung",
+        "speared",
+        "jabbed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "heap-centipede",
+      "name": "Heap Centipede",
+      "plural": "Heap Centipedes",
+      "floor": 18,
+      "zones": [
+        "andertons-pans"
+      ],
+      "level": 20,
+      "role": "skirmisher",
+      "body": "insect",
+      "bulk": 360,
+      "attributes": {
+        "might": 9,
+        "agility": 14,
+        "endurance": 9,
+        "perception": 10,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "heap-centipede-forcipules",
+          "name": "forcipules",
+          "type": "bite",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 180
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "heap-centipede-foot-flurry",
+        "heap-centipede-boot-pull"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies inside a bitter heap and comes open when a fighter passes within an arm's length, strikes a flurry of small bites at the feet and goes back in; give the heap room and it stays shut."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "centipede-plate",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "centipede-forcipule",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 26300,
+      "col_max": 27100,
+      "world": {
+        "hp": 960,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale centipede as long as a forearm that lives in the bitter heaps at the lake's edge, where the salt draws damp and never dries. It eats the flies and the beetle grubs of the heaps.",
+      "tell": "A heap walked past within an arm's length comes open. A scorpion strikes once and hard; this strikes many times and lightly, at the feet, and goes back in, so give the heap room instead of giving the centipede a fight.",
+      "verbs": [
+        "bit at",
+        "nipped",
+        "raked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "glare-lizard",
+      "name": "Glare Lizard",
+      "plural": "Glare Lizards",
+      "floor": 18,
+      "zones": [
+        "the-rakers-wall",
+        "andertons-pans",
+        "duttons-drift",
+        "the-brine-cellars"
+      ],
+      "level": 20,
+      "role": "bruiser",
+      "body": "lizard",
+      "bulk": 900,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 11,
+        "perception": 9,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "glare-lizard-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "glare-lizard-lying-bite",
+        "glare-lizard-noon-dart"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 550,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies flat on the crust the colour of the crust until a fighter is close, then stands up on straight legs for one long bite; once warm it darts in short runs, and each dart can quicken the next."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "glare-lizard-hide",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 26400,
+      "col_max": 27200,
+      "world": {
+        "hp": 960,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A lizard of the white salt that lies out on the crust in the glare and eats the flies and beetles that settle on it. The salt throws the noon back at it, and it is quicker for the warmth.",
+      "tell": "Watch the legs: it stands up off the salt on straight legs just before the long bite. After that it darts, and a shimmer of heat on its back means another dart is coming quicker than the last.",
+      "verbs": [
+        "bit",
+        "snapped at",
+        "raked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "crust-skink",
+      "name": "Crust Skink",
+      "plural": "Crust Skinks",
+      "floor": 18,
+      "zones": [
+        "duttons-drift"
+      ],
+      "level": 20,
+      "role": "ambusher",
+      "body": "lizard",
+      "bulk": 420,
+      "attributes": {
+        "might": 9,
+        "agility": 15,
+        "endurance": 8,
+        "perception": 11,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "crust-skink-jaws",
+          "name": "small jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "crust-skink-first-strike",
+        "crust-skink-parting-crust"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies in the loose salt of the Drift with its legs folded and surfaces under a fighter's foot for the first blow, then goes under again; the planks of a walk are the one ground it cannot take from under a fighter."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "skink-scale-hide",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 26400,
+      "col_max": 27100,
+      "world": {
+        "hp": 960,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A long-bodied skink that swims through the loose salt of Dutton's Drift with its legs folded to its sides. It eats the grubs and the cast eggs of the drift and comes up for nothing else.",
+      "tell": "Keep to the plank-walks: it can swim under loose salt but not under a plank. Where there are no planks, expect the first blow from under a boot, and do not stand still on a drift.",
+      "verbs": [
+        "struck from below",
+        "bit",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "salt-gull",
+      "name": "Salt Gull",
+      "plural": "Salt Gulls",
+      "floor": 18,
+      "zones": [
+        "andertons-pans",
+        "plumleys-reed",
+        "the-brine-cellars"
+      ],
+      "level": 19,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 170,
+      "attributes": {
+        "might": 6,
+        "agility": 14,
+        "endurance": 7,
+        "perception": 13,
+        "will": 9,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "salt-gull-bill",
+          "name": "hooked bill",
+          "type": "bite",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "salt-gull-wounded-stoop",
+        "salt-gull-bill-snatch"
+      ],
+      "behavior": {
+        "doctrine": "carrion",
+        "boldness": 400,
+        "retreat_below": 350,
+        "focus": "weakest",
+        "notes": "Does nothing to a whole man. It stands at the shore among the others, and when a fighter is wounded it comes only for him and goes when the rest turn on it."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "gull-feather",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "gull-bill",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 25700,
+      "col_max": 26400,
+      "world": {
+        "hp": 912,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The grey-backed gull of the dead lake's shore, standing in hundreds on the dyke and the reed bank. It takes shrimp, flies and killifish and anything wounded at the shore, and it roosts on the parapet of the Drying Floor.",
+      "tell": "It does nothing to a man who is whole. Bind a wound before you cross its shore: it comes only for the one who is bleeding, and it goes when the others turn on it.",
+      "verbs": [
+        "stooped on",
+        "pecked",
+        "tore at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lake-raven",
+      "name": "Lake Raven",
+      "plural": "Lake Ravens",
+      "floor": 18,
+      "zones": [
+        "plumleys-reed",
+        "leftwichs-redheaps",
+        "the-brine-cellars"
+      ],
+      "level": 20,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 150,
+      "attributes": {
+        "might": 7,
+        "agility": 15,
+        "endurance": 7,
+        "perception": 15,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lake-raven-bill",
+          "name": "heavy bill",
+          "type": "bite",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 140
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "lake-raven-weapon-snatch",
+        "lake-raven-glint-dive"
+      ],
+      "behavior": {
+        "doctrine": "opportunist",
+        "boldness": 550,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Strikes at the hand that holds the weapon rather than at the body, and dives at the brightest thing in reach. It eats what the lake kills."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "raven-quill",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "raven-s-iron-scrap",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 26300,
+      "col_max": 27000,
+      "world": {
+        "hp": 960,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The black bird of the lake's edge, that eats what the lake kills: a bird that drank the brine, a fish carried out of the Skin. It carries what shines to a bitter heap and lays it on the shell.",
+      "tell": "Keep your weapon in your hand: what falls it takes to a bitter heap, and it stands over it with the centipede beneath. Kill the raven or search the heap and the weapon is yours again.",
+      "verbs": [
+        "snatched at",
+        "struck",
+        "pecked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "pallid-bat",
+      "name": "Pallid Bat",
+      "plural": "Pallid Bats",
+      "floor": 18,
+      "zones": [
+        "the-brine-cellars"
+      ],
+      "level": 19,
+      "role": "ambusher",
+      "body": "bat",
+      "bulk": 90,
+      "attributes": {
+        "might": 5,
+        "agility": 15,
+        "endurance": 6,
+        "perception": 14,
+        "will": 7,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "pallid-bat-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 5,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "pallid-bat-unlit-side-drop",
+        "pallid-bat-wing-buffet"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hangs on the unlit side of a landing and drops on the fighter nearest the dark, then beats its wings in the face."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "pallid-wing-skin",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 25800,
+      "col_max": 26500,
+      "world": {
+        "hp": 912,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The pale bat of the Brine Cellars, come down from the dusk floor above, hanging in white-furred rows from the vaults. It takes the flies of the cellars and the pan beetles that stray in.",
+      "tell": "It drops from the unlit side of a landing onto whoever stands nearest the dark. An open shutter shows the pale shape hanging there before it lets go.",
+      "verbs": [
+        "dropped on",
+        "bit",
+        "buffeted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "litter-spider",
+      "name": "Litter Spider",
+      "plural": "Litter Spiders",
+      "floor": 18,
+      "zones": [
+        "the-brine-cellars"
+      ],
+      "level": 20,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 110,
+      "attributes": {
+        "might": 6,
+        "agility": 14,
+        "endurance": 7,
+        "perception": 12,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "litter-spider-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "litter-spider-face-leap",
+        "litter-spider-silk-drop"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits in the wet beech leaves the wind has packed on the landings; a bank of leaves that shifts when no wind is on the stair is the spider, and it leaps at the face."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "spinnerets",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "litter-spider-silk",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 26200,
+      "col_max": 27000,
+      "world": {
+        "hp": 960,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small brown spider of the wet beech litter above, brought down on the stairs of the Saltery in the leaves the draught packs on every landing. It eats the springtails of the litter and leaps at anything that walks past its bank.",
+      "tell": "Watch a bank of leaves that moves when there is no wind on the stair. It leaps at the face and leaves a fighter dazed, so keep a hand up and sweep the leaves before you climb.",
+      "verbs": [
+        "leapt at",
+        "bit",
+        "landed on"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "pool-crab-edge-on-snap",
+      "name": "edge-on snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1350,
+      "accuracy": 0,
+      "startup": 9,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 7,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pool-crab-shell-edge-on",
+          "looks_like": "the shell turned edge-on to a fighter",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "nipped",
+        "cut at"
+      ],
+      "description": "The near claw shoots out sideways from under the edge of the shell, short and hard, at whoever stands in front of the crab."
+    },
+    {
+      "card": "move",
+      "id": "pool-crab-flank-clamp",
+      "name": "flank clamp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1250,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pool-crab-shell-edge-on",
+          "looks_like": "the shell turned edge-on to a fighter",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "pool-crab-claws-opening-wide",
+          "looks_like": "both claws opening wide to one side",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "pool-crab-body-swinging-round",
+          "looks_like": "the body swinging round toward a fighter's flank",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "pool-crab-edge-on-snap",
+      "verbs": [
+        "clamped",
+        "pinned",
+        "closed on"
+      ],
+      "description": "A fighter who lets the crab come round his flank is taken by both claws at once and held against the bank while the shell turns the rest of the party."
+    },
+    {
+      "card": "move",
+      "id": "fiddler-crab-answering-wave",
+      "name": "answering wave",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fiddler-crab-great-claw-waving",
+          "looks_like": "the great claw waving slowly from side to side",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "fiddler-crab-claw-stilling",
+          "looks_like": "the great claw stopping dead over the mud",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cracked",
+        "jabbed at",
+        "pinched"
+      ],
+      "description": "The big claw rises and waves, slow and wide, and the crab comes in on whoever raised a hand or a weapon to answer it, the claw dropping across him."
+    },
+    {
+      "card": "move",
+      "id": "fiddler-crab-claw-crash",
+      "name": "claw crash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1800,
+      "accuracy": -2,
+      "startup": 16,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 200
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fiddler-crab-great-claw-waving",
+          "looks_like": "the great claw waving slowly from side to side",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "fiddler-crab-claw-lifting-high",
+          "looks_like": "the great claw lifting high over its back",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "fiddler-crab-answering-wave",
+      "verbs": [
+        "crashed down on",
+        "smashed",
+        "cracked"
+      ],
+      "description": "The same wave, and then the claw goes up over the back and comes down with the whole weight of the crab behind it."
+    },
+    {
+      "card": "move",
+      "id": "marsh-terrapin-head-strike",
+      "name": "head strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "marsh-terrapin-head-drawn-in",
+          "looks_like": "the head drawn back into the shell",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "marsh-terrapin-neck-lengthening",
+          "looks_like": "the neck lengthening out of the shell",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped at",
+        "bit through"
+      ],
+      "description": "The neck comes out of the shell as fast as a whip and the beak closes on the first thing it meets, and the head is back in the shell before the fighter has drawn breath."
+    },
+    {
+      "card": "move",
+      "id": "marsh-terrapin-shell-heave",
+      "name": "shell heave",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": -2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 9,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "marsh-terrapin-shell-tilting",
+          "looks_like": "the shell tilting up on the side toward a fighter",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "heaved",
+        "shouldered",
+        "knocked back"
+      ],
+      "description": "The terrapin rolls its shell up on the side toward a fighter and shoves, and whatever was following the blow is turned off the reed bank by it."
+    },
+    {
+      "card": "move",
+      "id": "pot-crab-lifted-pot-swing",
+      "name": "lifted pot swing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1650,
+      "accuracy": -3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 140
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pot-crab-pot-lifting",
+          "looks_like": "the pot lifting off the heap on thin legs",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "pot-crab-pot-ringing",
+          "looks_like": "the pot ringing against a sherd as it swings",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung the pot at",
+        "struck with the pot",
+        "rang the pot off"
+      ],
+      "description": "The crab lifts the pot clear of the heap and swings the whole of it rim first, with the weight of the clay behind a body that has no business being that quick."
+    },
+    {
+      "card": "move",
+      "id": "pot-crab-bare-scuttle",
+      "name": "bare scuttle",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 7,
+      "active": 1,
+      "recovery": 13,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pot-crab-pot-lifting",
+          "looks_like": "the pot lifting off the heap on thin legs",
+          "specificity": 1
+        },
+        {
+          "at": 4,
+          "cue": "pot-crab-soft-body-showing",
+          "looks_like": "a soft pale body showing at the mouth of the pot",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "pot-crab-lifted-pot-swing",
+      "verbs": [
+        "snapped at",
+        "nipped",
+        "pinched"
+      ],
+      "description": "With the pot broken away the crab is soft and fast and fights bare: a short quick snap of the claw and back, with none of the clay's weight behind it."
+    },
+    {
+      "card": "move",
+      "id": "pan-beetle-brine-spray",
+      "name": "brine spray",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 4,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 8,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pan-beetle-standing-on-its-head",
+          "looks_like": "the beetle standing on its head with its tail to the wind",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "pan-beetle-tail-tip-glistening",
+          "looks_like": "the tip of the tail glistening wet",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sprayed",
+        "spattered",
+        "drenched"
+      ],
+      "description": "Head down and tail raised to the wind, the beetle throws a fine jet of brine from the tip of its tail, and it goes into the eyes of the fighter in front."
+    },
+    {
+      "card": "move",
+      "id": "pan-beetle-head-down-charge",
+      "name": "head-down charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 80
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pan-beetle-head-lowering",
+          "looks_like": "the head lowering over the forelegs",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "charged",
+        "rammed",
+        "butted"
+      ],
+      "description": "Down on all six legs it comes in head first with its crusted back level, the plain charge of a heavy beetle."
+    },
+    {
+      "card": "move",
+      "id": "dyke-scorpion-crack-sting",
+      "name": "crack sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 3,
+      "startup": 20,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 13,
+      "cooldown": 380,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dyke-scorpion-tail-showing-in-the-crack",
+          "looks_like": "a pale tail showing over the lip of a crack",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "dyke-scorpion-tail-arching",
+          "looks_like": "the tail arching out over the road",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "speared",
+        "drove its sting into"
+      ],
+      "description": "The tail comes out of the crack in the face of the Wall and arches over the road to whoever is nearest, and the sting goes in the first time it strikes."
+    },
+    {
+      "card": "move",
+      "id": "dyke-scorpion-pincer-nip",
+      "name": "pincer nip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1350,
+      "accuracy": 0,
+      "startup": 9,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 7,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dyke-scorpion-claws-feeling-out",
+          "looks_like": "the small claws feeling out of the crack",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "nipped",
+        "pinched",
+        "caught"
+      ],
+      "description": "Having struck once it has little left to do but nip with the small claws, short quick pinches at the hand nearest the crack, until it draws back into the clay."
+    },
+    {
+      "card": "move",
+      "id": "heap-centipede-foot-flurry",
+      "name": "foot flurry",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1100,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 3,
+      "recovery": 22,
+      "stamina": 9,
+      "cooldown": 240,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heap-centipede-heap-shell-cracking",
+          "looks_like": "the grey shell of the heap cracking open",
+          "specificity": 2
+        },
+        {
+          "at": 5,
+          "cue": "heap-centipede-pale-legs-showing",
+          "looks_like": "pale legs pouring out of the heap",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit at",
+        "nipped",
+        "raked"
+      ],
+      "description": "The shell of the heap breaks and the centipede comes out along the ground in one pale run, a score of small bites at the feet of everyone within an arm's length."
+    },
+    {
+      "card": "move",
+      "id": "heap-centipede-boot-pull",
+      "name": "boot pull",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 8,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 7,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heap-centipede-heap-shell-cracking",
+          "looks_like": "the grey shell of the heap cracking open",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "heap-centipede-foot-flurry",
+      "verbs": [
+        "pulled at",
+        "bit",
+        "dragged"
+      ],
+      "description": "Sometimes only the front of it comes out, takes a boot in its jaws and pulls the foot toward the heap."
+    },
+    {
+      "card": "move",
+      "id": "glare-lizard-lying-bite",
+      "name": "lying bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 13,
+      "cooldown": 380,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "glare-lizard-lying-flat",
+          "looks_like": "the body lying flat on the crust, the colour of the crust",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "glare-lizard-legs-straightening",
+          "looks_like": "the legs straightening under the body",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped at",
+        "savaged"
+      ],
+      "description": "It rises off the salt on straight legs and the jaws come across the crust low, one long bite from a lizard that has lain in the sun."
+    },
+    {
+      "card": "move",
+      "id": "glare-lizard-noon-dart",
+      "name": "noon dart",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1350,
+      "accuracy": 2,
+      "startup": 6,
+      "active": 1,
+      "recovery": 12,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hasted",
+          "ticks": 80,
+          "on_self": true,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "glare-lizard-heat-shimmer-on-the-back",
+          "looks_like": "a shimmer of heat on the lizard's back",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "darted at",
+        "raked",
+        "nipped"
+      ],
+      "description": "Warm, it is on the next blow before the first has finished, a short run and a snap at a fighter's hand, and a dart can make the next quicker."
+    },
+    {
+      "card": "move",
+      "id": "crust-skink-first-strike",
+      "name": "first strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 4,
+      "startup": 16,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "crust-skink-salt-trembling",
+          "looks_like": "the loose salt trembling under a boot",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "crust-skink-ridge-rising",
+          "looks_like": "a small ridge of salt rising under the foot",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck from below",
+        "bit",
+        "surfaced under"
+      ],
+      "description": "The salt under a fighter's foot parts and the skink is there with its jaws open, the first blow its own, and it is under again before the second."
+    },
+    {
+      "card": "move",
+      "id": "crust-skink-parting-crust",
+      "name": "parting crust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bogged",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "crust-skink-salt-trembling",
+          "looks_like": "the loose salt trembling under a boot",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "crust-skink-first-strike",
+      "verbs": [
+        "dragged down",
+        "swept under",
+        "pulled under"
+      ],
+      "description": "As it goes under it takes the ground with it, and a fighter who was standing on a crust finds himself in loose salt to the knee."
+    },
+    {
+      "card": "move",
+      "id": "salt-gull-wounded-stoop",
+      "name": "wounded stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 5,
+      "startup": 18,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "salt-gull-eye-on-the-wounded",
+          "looks_like": "one gull's head turning toward a fighter who is bleeding",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "salt-gull-wings-folding",
+          "looks_like": "the wings folding back for the stoop",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped on",
+        "dropped on",
+        "stabbed at"
+      ],
+      "description": "The gull has marked the one who is bleeding, and it folds its wings and comes down on him alone with the bill forward."
+    },
+    {
+      "card": "move",
+      "id": "salt-gull-bill-snatch",
+      "name": "bill snatch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 8,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "salt-gull-eye-on-the-wounded",
+          "looks_like": "one gull's head turning toward a fighter who is bleeding",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "salt-gull-wounded-stoop",
+      "verbs": [
+        "tore at",
+        "pecked",
+        "plucked at"
+      ],
+      "description": "It lands on a wound and goes at the edge of it with the hooked bill, tearing small and quick, and is off the ground again when the others turn."
+    },
+    {
+      "card": "move",
+      "id": "lake-raven-weapon-snatch",
+      "name": "weapon snatch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "basic",
+      "channel": "pierce",
+      "damage": 1000,
+      "accuracy": 6,
+      "startup": 8,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 50,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lake-raven-eye-on-the-hilt",
+          "looks_like": "a dark eye fixed on a hilt or a bare blade",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snatched at",
+        "tore at",
+        "grabbed"
+      ],
+      "description": "The dark eye fixes on the hilt, and then the bill is at the knuckles and the weapon turns in the grip."
+    },
+    {
+      "card": "move",
+      "id": "lake-raven-glint-dive",
+      "name": "glint dive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 7,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lake-raven-wings-half-closed",
+          "looks_like": "the wings half closed over something bright",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dived at",
+        "struck",
+        "stabbed"
+      ],
+      "description": "It dives at the brightest thing in reach, a buckle or a helm-plate or a lamp, and a fighter wearing one takes the bill with it."
+    },
+    {
+      "card": "move",
+      "id": "pallid-bat-unlit-side-drop",
+      "name": "unlit-side drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 5,
+      "startup": 16,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pallid-bat-shadow-edge-shifting",
+          "looks_like": "a pale shape shifting on the unlit side of the landing",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "pallid-bat-wings-closing",
+          "looks_like": "the wings closing as it lets go",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "bit",
+        "fell on"
+      ],
+      "description": "It lets go from the dark side of the landing and falls on the fighter nearest the dark with the fangs forward."
+    },
+    {
+      "card": "move",
+      "id": "pallid-bat-wing-buffet",
+      "name": "wing buffet",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 9,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 100
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pallid-bat-shadow-edge-shifting",
+          "looks_like": "a pale shape shifting on the unlit side of the landing",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "pallid-bat-unlit-side-drop",
+      "verbs": [
+        "buffeted",
+        "beat at",
+        "flapped at"
+      ],
+      "description": "Having come down it beats its wings in the fighter's face, and the pale leathery edge across the eyes is as bad as the bite."
+    },
+    {
+      "card": "move",
+      "id": "litter-spider-face-leap",
+      "name": "face leap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 4,
+      "startup": 18,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "litter-spider-leaf-bank-shifting",
+          "looks_like": "a bank of wet leaves shifting with no wind on the stair",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "litter-spider-legs-gathering",
+          "looks_like": "eight legs drawing together under the leaves",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "leapt at",
+        "sprang at",
+        "struck the face of"
+      ],
+      "description": "The bank of leaves goes up in a leap at the face, and the fangs and the weight of the body come with it together."
+    },
+    {
+      "card": "move",
+      "id": "litter-spider-silk-drop",
+      "name": "silk drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1350,
+      "accuracy": 2,
+      "startup": 8,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "litter-spider-leaf-bank-shifting",
+          "looks_like": "a bank of wet leaves shifting with no wind on the stair",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "litter-spider-face-leap",
+      "verbs": [
+        "bit",
+        "dropped on",
+        "caught"
+      ],
+      "description": "From the leaves it throws a strand of silk across a fighter's arm and bites along it, a smaller thing than the leap and a quicker."
+    },
+    {
+      "card": "move",
+      "id": "pan-scorpion-mouth-pin",
+      "name": "mouth pin",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": -2,
+      "startup": 26,
+      "active": 2,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 150
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pan-scorpion-tail-shadow-rising",
+          "looks_like": "the shadow of a tail rising up the white face of the Wall",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "pan-scorpion-claw-drawing-back",
+          "looks_like": "the near claw drawing back out of the crack",
+          "specificity": 2
+        },
+        {
+          "at": 21,
+          "cue": "pan-scorpion-claws-opening",
+          "looks_like": "both claws opening wide across the mouth",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pinned",
+        "crushed against the wall",
+        "clamped"
+      ],
+      "description": "The claws close across the mouth of the crack on the fighter nearest it and drive him back against the facing, and he is held there while the sting comes."
+    },
+    {
+      "card": "move",
+      "id": "pan-scorpion-back-sting",
+      "name": "back sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1750,
+      "accuracy": 3,
+      "startup": 16,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 11,
+      "cooldown": 130,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 220,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pan-scorpion-tail-shadow-rising",
+          "looks_like": "the shadow of a tail rising up the white face of the Wall",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "pan-scorpion-tail-arching-over",
+          "looks_like": "the tail arching over the back",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "pan-scorpion-mouth-pin",
+      "verbs": [
+        "stung",
+        "speared",
+        "drove its sting into"
+      ],
+      "description": "The sting comes over the scorpion's back after the claws and goes into whoever they hold, and the venom is in him before the claws let go."
+    },
+    {
+      "card": "move",
+      "id": "pan-scorpion-ramp-overrun",
+      "name": "ramp overrun",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pan-scorpion-salt-dust-rising",
+          "looks_like": "a plume of salt dust rising at the mouth of the crack",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "pan-scorpion-body-flattening",
+          "looks_like": "the body flattening along the crust",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "pan-scorpion-claws-sweeping-wide",
+          "looks_like": "both claws sweeping wide to catch a line",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "overran",
+        "ran down",
+        "pinned"
+      ],
+      "description": "Hurt, the scorpion comes out of the crack at a run across the crust at the foot of the ramp and the claws sweep a whole line of fighters under it, pinning whoever it overruns."
+    },
+    {
+      "card": "move",
+      "id": "pan-scorpion-running-sting",
+      "name": "running sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1800,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 11,
+      "cooldown": 130,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 220,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pan-scorpion-salt-dust-rising",
+          "looks_like": "a plume of salt dust rising at the mouth of the crack",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "pan-scorpion-tail-high-over-the-run",
+          "looks_like": "the tail held high over the running body",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "pan-scorpion-ramp-overrun",
+      "verbs": [
+        "stung",
+        "speared",
+        "drove its sting into"
+      ],
+      "description": "It stings as it runs, the tail coming forward over the back at the end of a stride, and a fighter who has stepped out of the claws is not out of the sting."
+    },
+    {
+      "card": "move",
+      "id": "pan-scorpion-wet-line-halt",
+      "name": "wet-line halt",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 1,
+      "recovery": 30,
+      "stamina": 4,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pan-scorpion-salt-dust-rising",
+          "looks_like": "a plume of salt dust rising at the mouth of the crack",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "pan-scorpion-halting-at-the-wet",
+          "looks_like": "the body stopping dead at the edge of wet crust",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "pan-scorpion-ramp-overrun",
+      "verbs": [
+        "stopped short at",
+        "balked at",
+        "drew back from"
+      ],
+      "description": "The Wet Crust as the Wich tells it: the scorpion runs to the edge of the brine the raid has thrown on the crust and stops, as a dyke scorpion stops at damp. It does not."
+    },
+    {
+      "card": "move",
+      "id": "noon-monitor-ankle-sweep",
+      "name": "ankle sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 13,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "noon-monitor-tail-low-on-the-glaze",
+          "looks_like": "the tail lying low along the glaze",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "noon-monitor-tail-drawing-back",
+          "looks_like": "the tail drawing back along the tiles",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "noon-monitor-tail-skimming",
+          "looks_like": "the tail skimming the glaze at ankle height",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "cut the legs from",
+        "skimmed"
+      ],
+      "description": "The tail goes round along the glaze at the height of an ankle and takes the feet from every fighter in the line."
+    },
+    {
+      "card": "move",
+      "id": "noon-monitor-slow-bite",
+      "name": "slow bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 10,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "noon-monitor-head-lifting-off-the-tiles",
+          "looks_like": "the head lifting slowly off the tiles",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped at",
+        "savaged"
+      ],
+      "description": "The head comes up off the tiles slowly and the jaws close on whatever is nearest, with the weight of three men's length behind them."
+    },
+    {
+      "card": "move",
+      "id": "noon-monitor-slab-drag",
+      "name": "slab drag",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": -3,
+      "startup": 28,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 160
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "noon-monitor-claws-biting-the-glaze",
+          "looks_like": "the claws biting into the glaze",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "noon-monitor-body-hauling-forward",
+          "looks_like": "the whole body hauling forward on its forelegs",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "noon-monitor-shimmer-off-the-back",
+          "looks_like": "a shimmer rising off the back",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dragged itself over",
+        "crushed",
+        "bore down on"
+      ],
+      "description": "Hurt, it hauls itself across the tiles into the lit slab on its forelegs, and whatever is in the way goes under the length of it."
+    },
+    {
+      "card": "move",
+      "id": "noon-monitor-first-stroke",
+      "name": "first stroke",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1450,
+      "accuracy": 2,
+      "startup": 7,
+      "active": 1,
+      "recovery": 13,
+      "stamina": 6,
+      "cooldown": 45,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "noon-monitor-claws-biting-the-glaze",
+          "looks_like": "the claws biting into the glaze",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "struck",
+        "clawed"
+      ],
+      "description": "In the lit slab it strikes with the near foreclaw before the raid's blow has finished, a short rake across the front of the line."
+    },
+    {
+      "card": "move",
+      "id": "noon-monitor-second-stroke",
+      "name": "second stroke",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1550,
+      "accuracy": 2,
+      "startup": 6,
+      "active": 1,
+      "recovery": 12,
+      "stamina": 6,
+      "cooldown": 45,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "noon-monitor-shimmer-off-the-back",
+          "looks_like": "a shimmer rising off the back",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "struck twice at",
+        "clawed"
+      ],
+      "description": "The shimmer rises off its back and the next blow is the second, on the heels of the first, before a fighter has brought his guard back."
+    },
+    {
+      "card": "move",
+      "id": "noon-monitor-shade-slowing",
+      "name": "shade slowing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 1,
+      "recovery": 34,
+      "stamina": 4,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "noon-monitor-claws-biting-the-glaze",
+          "looks_like": "the claws biting into the glaze",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "noon-monitor-body-settling-in-shade",
+          "looks_like": "the body settling and cooling in the shade of the hood",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "noon-monitor-slab-drag",
+      "verbs": [
+        "settled in",
+        "slowed in",
+        "cooled in"
+      ],
+      "description": "The Shade as the raiders tell it: the monitor is drawn into the shadow of the stair-hood and slows there, drawing its speed from the sun. It carries the heat of the salt in its body and does not."
+    },
+    {
+      "card": "move",
+      "id": "noon-monitor-long-turn",
+      "name": "long turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": -2,
+      "startup": 32,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 200
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "noon-monitor-claws-biting-the-glaze",
+          "looks_like": "the claws biting into the glaze",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "noon-monitor-body-swinging-on-the-tiles",
+          "looks_like": "the whole body swinging round on the tiles",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "noon-monitor-tail-coming-round",
+          "looks_like": "the tail coming round behind the line",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung round on",
+        "swept",
+        "knocked down"
+      ],
+      "description": "The monitor swings its whole length round on the glaze with the tail out, and the tail takes the line of fighters standing behind the front rank, who had thought themselves out of it."
+    },
+    {
+      "card": "move",
+      "id": "noon-monitor-glaze-slide",
+      "name": "glaze slide",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3100,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 15,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "noon-monitor-head-lifting-off-the-tiles",
+          "looks_like": "the head lifting slowly off the tiles",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "noon-monitor-claws-skating",
+          "looks_like": "the claws skating flat across the glaze",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slid into",
+        "raked",
+        "ripped"
+      ],
+      "description": "It runs across the glaze on its claws as a skater runs, slick as the tiles, and goes through a fighter with the whole of its length behind the foreclaw."
+    },
+    {
+      "card": "move",
+      "id": "noon-monitor-tail-lash",
+      "name": "tail lash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1750,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "noon-monitor-tail-low-on-the-glaze",
+          "looks_like": "the tail lying low along the glaze",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "noon-monitor-tail-lifting",
+          "looks_like": "the tail lifting clear of the tiles",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "noon-monitor-ankle-sweep",
+      "verbs": [
+        "lashed",
+        "whipped",
+        "struck"
+      ],
+      "description": "The tail comes up from the glaze and across in one stroke at the nearest fighter, a quicker thing than the sweep and with no gap to step into."
+    },
+    {
+      "card": "weapon",
+      "id": "tail-spine-rapier",
+      "name": "Tail-Spine Rapier",
+      "type": "rapier",
+      "floor": 18,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 340,
+      "durability": 360,
+      "encumbrance": 3,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 22000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "pan-scorpion"
+        }
+      ],
+      "flavor": "A rapier whose blade is the barb of a Pan Scorpion's tail, pale and grained like horn, ground to a point at one end and set in a hilt of tamarisk; it is brittle across the grain and sure along it."
+    }
+  ]
+}

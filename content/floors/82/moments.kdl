@@ -1,0 +1,63 @@
+pack "world"
+
+moment "The grass before dawn" {
+    title "The grass before dawn"
+    describe "Rasp Grass rasps across itself in the dark while the Brown Deer comes out of the Long Stand to graze. On the rise the old doe stands apart, watching the Mud."
+    location "The Brown"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 4 6
+    days 0 65535
+    notice 430
+}
+
+moment "The herd drinks" {
+    title "The herd drinks"
+    describe "The herd comes down in four lots to the middle of the Mud. On the sill-bank between the Cup and the Mud, a black fan-palm post stands in a collar of red stones. Its top is cut with a broad slot whose lip is worn smooth and round."
+    location "The Brown"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 7
+    days 0 65535
+    notice 450
+}
+
+moment "Nest Day's passage" {
+    title "Nest Day's passage"
+    describe "The females walk the lanes toward the Nests while the households sit on the first shelf and eat cold Nest Bread. Children count the diggers aloud as they pass below."
+    location "The Nests"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 8
+    days 0 65535
+    notice 480
+}
+
+moment "The Dry Rim at noon" {
+    title "The Dry Rim at noon"
+    describe "The row of Brown Monitors lies chin-down along the bare red lip, their tongues moving together in the cool air rising from the cloud. The children count them from the grass thirty paces back."
+    location "The Brown"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Kelp on the grass" {
+    title "Kelp on the grass"
+    describe "A gale strap comes over the rim and clatters onto the grass. More lie stiff and salt-brown along the north plain, and the air takes the smell of the sea."
+    location "The Brown"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 16
+    days 0 65535
+    notice 440
+    weather "wind"
+}

@@ -1,0 +1,912 @@
+world {
+    material "Pit Bat Wing-Skin" {
+        stock "fibre"
+        worth 76
+    }
+
+    material "Pit Ape Hide" {
+        stock "hide"
+        worth 78
+    }
+
+    material "Rope Ape Hair" {
+        stock "fibre"
+        worth 80
+    }
+
+    material "Sump Crab Shell" {
+        stock "bone"
+        worth 82
+    }
+
+    material "Pavement Snail Shell" {
+        stock "bone"
+        worth 84
+    }
+
+    material "Dart Snail Shell" {
+        stock "bone"
+        worth 86
+    }
+
+    material "Shaft Weaver Silk" {
+        stock "fibre"
+        worth 88
+    }
+
+    material "Pale Frog Skin" {
+        stock "hide"
+        worth 90
+    }
+
+    material "False Rope Bast" {
+        stock "fibre"
+        worth 92
+    }
+
+    material "Cliff Pitcher Leaf" {
+        stock "fibre"
+        worth 94
+    }
+
+    material "Puddle Leech Skin" {
+        stock "hide"
+        worth 96
+    }
+
+    material "Puddle Bullfrog Skin" {
+        stock "hide"
+        worth 98
+    }
+
+    material "Pit Bat Fang" {
+        stock "bone"
+        worth 140
+    }
+
+    material "Pit Ape Canine" {
+        stock "bone"
+        worth 154
+    }
+
+    material "Sump Crab Claw" {
+        stock "bone"
+        worth 168
+    }
+
+    material "Pavement Snail Rasp" {
+        stock "bone"
+        worth 182
+    }
+
+    material "Shaft Weaver Fang" {
+        stock "bone"
+        worth 196
+    }
+
+    material "Ledge Box Splint" {
+        stock "wood"
+        worth 210
+    }
+
+    item "Box-Shafted Pit Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Shell-Edged Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Fall Bamboo Longbow" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "bow"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Peg-Iron Climbing Pick" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Box-Head Mallet" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Muntjac Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Duck-Hide Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Shell-Plate Gloves" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Shell Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Shell Jacket" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "torso"
+        defense 26
+        durability 430
+        buy-price 0
+        sell-price 0
+    }
+
+
+    key "Long Rope's Heart Coil" {
+        from how="boss-part" id="The Long Rope"
+        harvest part="bulb" state="broken"
+        chance 1000
+    }
+
+    key "Great Roost's Mother-Skin" {
+        from how="boss-part" id="The Great Roost"
+        harvest part="left-wing" state="broken"
+        chance 1000
+    }
+
+    key "Pit Bat's Thumb-Hook" {
+        from how="drop" id="Pit Bat"
+        harvest part="front" state="broken"
+        chance 300
+    }
+
+    key "Pavement Snail's Chalk Door" {
+        from how="drop" id="Pavement Snail"
+        harvest part="shell" state="broken"
+        chance 300
+    }
+
+    key "Dart Snail's Tooth" {
+        from how="drop" id="Dart Snail"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Shaft Weaver's Bead Thread" {
+        from how="drop" id="Shaft Weaver"
+        harvest part="spinnerets" state="broken"
+        chance 300
+    }
+
+    item "Shaft Carp Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Shaft Carp Scale" {
+        from how="fish" id="The Floor Pool"
+        chance 1000
+    }
+
+    item "Lime Sucker Crust" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Lime Sucker Crust" {
+        from how="fish" id="The Tufa"
+        chance 1000
+    }
+
+    item "Polished Rung" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Polished Rung" {
+        from how="chest" id="cracks-wing-rubbed-box"
+        chance 1000
+    }
+
+    item "Drowned Limb Knot" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Drowned Limb Knot" {
+        from how="chest" id="seep-flights-limb-cache"
+        chance 1000
+    }
+
+    item "Hauler's Tally" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Hauler's Tally" {
+        from how="quest" id="ropes-for-the-haul"
+        chance 1000
+    }
+
+    item "Box Slab Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Box Slab Table" {
+        kind "table"
+        comfort 2
+    }
+
+    item "Foxfire Jar Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Foxfire Jar Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    item "Pit Hook Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Pit Hook Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    item "Coil-Hafted Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tooth-Headed Harpoon" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "harpoon"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Thumb-Hook Billhook" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Chalk-Door Jacket" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bead-Thread Hood" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 28
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pit-Hung Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Pit-Hung Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Shaft Carp"
+        opens "The Lime Sucker"
+    }
+
+    item "Seep-Wood Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Seep-Wood Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    item "Tally Knock Board" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Tally Knock Board" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    item "Tufa Crust Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Tufa Crust Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    item "Mother-Skin Cloak" {
+        rarity "epic"
+        kind "armor"
+        armor-slot "torso"
+        defense 38
+        durability 460
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "shape-box-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Box and Bamboo Work"
+    }
+
+    recipe "fit-peg-iron-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Peg and Pick"
+    }
+
+    recipe "make-box-shafted-pit-spear" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Box-Shafted Pit Spear" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "fibre" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Box and Bamboo Work"
+    }
+
+    recipe "make-shell-edged-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Shell-Edged Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Box and Bamboo Work"
+    }
+
+    recipe "make-fall-bamboo-longbow" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Fall Bamboo Longbow" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 614
+        fuel "wood" 214
+        part "fittings" 1
+        in-book "Box and Bamboo Work"
+    }
+
+    recipe "make-peg-iron-climbing-pick" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Peg-Iron Climbing Pick" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "wood" 214
+        part "grip" 1
+        in-book "Peg and Pick"
+    }
+
+    recipe "make-box-head-mallet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Box-Head Mallet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "wood" 214
+        part "grip" 1
+        in-book "Peg and Pick"
+    }
+
+    recipe "make-muntjac-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Muntjac Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Limed Leather and Shell"
+    }
+
+    recipe "make-duck-hide-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Duck-Hide Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Limed Leather and Shell"
+    }
+
+    recipe "make-shell-plate-gloves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Shell-Plate Gloves" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Limed Leather and Shell"
+    }
+
+    recipe "make-shell-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Shell Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Limed Leather and Shell"
+    }
+
+    recipe "make-shell-jacket" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "uncommon"
+        makes "Shell Jacket" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 760
+        fuel "bone" 300
+        part "fittings" 1
+        in-book "Limed Leather and Shell"
+    }
+
+    recipe "make-box-slab-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Box Slab Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Box and Bamboo Work"
+    }
+
+    recipe "make-foxfire-jar-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Foxfire Jar Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 823
+        fuel "metal" 118
+        part "fittings" 1
+        in-book "Peg and Pick"
+    }
+
+    recipe "make-pit-hook-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Pit Hook Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Box and Bamboo Work"
+    }
+
+    recipe "make-coil-hafted-pick" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Coil-Hafted Pick" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "wood" 215
+        part "grip" 1
+        key "Long Rope's Heart Coil" 1
+        in-book "Under the Heart Coil"
+    }
+
+    recipe "make-tooth-headed-harpoon" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Tooth-Headed Harpoon" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Dart Snail's Tooth" 1
+        in-book "Under the Heart Coil"
+    }
+
+    recipe "make-thumb-hook-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Thumb-Hook Billhook" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Pit Bat's Thumb-Hook" 1
+        in-book "Under the Heart Coil"
+    }
+
+    recipe "make-chalk-door-jacket" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Chalk-Door Jacket" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "bone" 353
+        part "fittings" 1
+        key "Pavement Snail's Chalk Door" 1
+        in-book "The Chalk Door and the Bead"
+    }
+
+    recipe "make-bead-thread-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Bead-Thread Hood" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 1411
+        fuel "hide" 353
+        part "fittings" 1
+        key "Shaft Weaver's Bead Thread" 1
+        in-book "The Chalk Door and the Bead"
+    }
+
+    recipe "make-pit-hung-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Pit-Hung Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Polished Rung" 1
+        in-book "The Rung and the Rope"
+    }
+
+    recipe "make-seep-wood-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Seep-Wood Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Drowned Limb Knot" 1
+        in-book "The Rung and the Rope"
+    }
+
+    recipe "make-tally-knock-board" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Tally Knock Board" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Hauler's Tally" 1
+        in-book "The Rung and the Rope"
+    }
+
+    recipe "make-tufa-crust-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Tufa Crust Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Lime Sucker Crust" 1
+        ingredient "Lip Heartleaf" 2
+        ingredient-of "greens" 3
+        in-book "Loquat and Star"
+    }
+
+    recipe "make-mother-skin-cloak" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "epic"
+        makes "Mother-Skin Cloak" qty=1
+        difficulty 950
+        minutes 480
+        fuel "hide" 1700
+        fuel "fibre" 400
+        part "fittings" 1
+        key "Great Roost's Mother-Skin" 1
+        key "Shaft Carp Scale" 1
+        in-book "The Mother-Skin"
+    }
+
+}
+
+battle {
+    equipment "box-shafted-pit-spear" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Box-Shafted Pit Spear" {
+        weapon family="spear" power=32 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "shell-edged-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Shell-Edged Knife" {
+        weapon family="knife" power=31 channel="slash" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "fall-bamboo-longbow" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Fall Bamboo Longbow" {
+        weapon family="bow" power=32 channel="pierce" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "peg-iron-climbing-pick" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Peg-Iron Climbing Pick" {
+        weapon family="war-pick" power=32 channel="pierce" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "box-head-mallet" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Box-Head Mallet" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "muntjac-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Muntjac Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "duck-hide-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Duck-Hide Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "shell-plate-gloves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Shell-Plate Gloves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "shell-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Shell Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+    equipment "shell-jacket" slot="torso" integrity=430 encumbrance=7 mirrors-item="Shell Jacket" {
+        armor layer=2 {
+            covers "torso" 660
+            covers "arm" 300
+            protection "slash" 9
+            protection "pierce" 6
+            protection "blunt" 7
+            protection "fire" 1
+        }
+    }
+    equipment "coil-hafted-pick" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Coil-Hafted Pick" {
+        weapon family="war-pick" power=34 channel="pierce" penetration=260 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "tooth-headed-harpoon" slot="main-hand" integrity=360 encumbrance=6 mirrors-item="Tooth-Headed Harpoon" {
+        weapon family="harpoon" power=34 channel="pierce" penetration=220 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "thumb-hook-billhook" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Thumb-Hook Billhook" {
+        weapon family="billhook" power=34 channel="slash" penetration=230 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "chalk-door-jacket" slot="torso" integrity=440 encumbrance=8 mirrors-item="Chalk-Door Jacket" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+    equipment "bead-thread-hood" slot="head" integrity=410 encumbrance=4 mirrors-item="Bead-Thread Hood" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 2
+        }
+    }
+    equipment "mother-skin-cloak" slot="torso" integrity=460 encumbrance=9 mirrors-item="Mother-Skin Cloak" {
+        armor layer=2 {
+            covers "torso" 600
+            covers "arm" 330
+            protection "slash" 11
+            protection "pierce" 9
+            protection "blunt" 12
+            protection "fire" 2
+        }
+    }
+}
+
+text {
+    term "equipment" "box-shafted-pit-spear" "Box-Shafted Pit Spear"
+    term "equipment" "shell-edged-knife" "Shell-Edged Knife"
+    term "equipment" "fall-bamboo-longbow" "Fall Bamboo Longbow"
+    term "equipment" "peg-iron-climbing-pick" "Peg-Iron Climbing Pick"
+    term "equipment" "box-head-mallet" "Box-Head Mallet"
+    term "equipment" "muntjac-jerkin" "Muntjac Jerkin"
+    term "equipment" "duck-hide-cap" "Duck-Hide Cap"
+    term "equipment" "shell-plate-gloves" "Shell-Plate Gloves"
+    term "equipment" "shell-cap" "Shell Cap"
+    term "equipment" "shell-jacket" "Shell Jacket"
+    term "equipment" "coil-hafted-pick" "Coil-Hafted Pick"
+    term "equipment" "tooth-headed-harpoon" "Tooth-Headed Harpoon"
+    term "equipment" "thumb-hook-billhook" "Thumb-Hook Billhook"
+    term "equipment" "chalk-door-jacket" "Chalk-Door Jacket"
+    term "equipment" "bead-thread-hood" "Bead-Thread Hood"
+    term "equipment" "mother-skin-cloak" "Mother-Skin Cloak"
+}

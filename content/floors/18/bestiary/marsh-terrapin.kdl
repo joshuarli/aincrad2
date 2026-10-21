@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Marsh Terrapin. A terrapin of the Skin that lies at the reed edge with its shell awash and the sweet water over its back. It eats the reed snails and any small perch it can reach, and it does not begin a quarrel.
+
+world {
+    monster "Marsh Terrapin" {
+        level 19
+        col-min 25700
+        col-max 26400
+        drop "Terrapin Scute" chance=600 quantity=1
+        drop "Terrapin Plastron" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "marsh-terrapin-head-drawn-in"
+    cue "marsh-terrapin-neck-lengthening"
+    cue "marsh-terrapin-shell-tilting"
+
+    // The neck comes out of the shell as fast as a whip and the beak closes on the first thing it meets, and the head is back in the shell before the fighter has drawn breath.
+    ability "marsh-terrapin-head-strike" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=84
+            }
+        }
+        telegraph at=0 cue="marsh-terrapin-head-drawn-in" specificity=1
+        telegraph at=14 cue="marsh-terrapin-neck-lengthening" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // The terrapin rolls its shell up on the side toward a fighter and shoves, and whatever was following the blow is turned off the reed bank by it.
+    ability "marsh-terrapin-shell-heave" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="marsh-terrapin-shell-tilting" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "marsh-terrapin-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "marsh-terrapin-head-strike"
+        grants "marsh-terrapin-shell-heave"
+    }
+
+    equipment "marsh-terrapin-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 6
+        }
+    }
+
+    // Leave it alone and it leaves you alone. Strike it and it draws in: the shell turns almost everything, the head is the only part that can hurt you, and a party can walk away from the fight at any time.
+    species "marsh-terrapin" body="turtle" doctrine="lurk" bulk=1700 tags="turtle guardian" mirrors-monster="Marsh Terrapin" {
+        attribute "might" 11
+        attribute "agility" 4
+        attribute "endurance" 17
+        attribute "perception" 7
+        attribute "experience" 19
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "marsh-terrapin-jaws"
+        natural "marsh-terrapin-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "marsh-terrapin-head-drawn-in" "the head drawn back into the shell"
+    term "cue" "marsh-terrapin-neck-lengthening" "the neck lengthening out of the shell"
+    term "cue" "marsh-terrapin-shell-tilting" "the shell tilting up on the side toward a fighter"
+    term "ability" "marsh-terrapin-head-strike" "head strike"
+    term "ability" "marsh-terrapin-shell-heave" "shell heave"
+    term "equipment" "marsh-terrapin-jaws" "horny jaws"
+    term "species" "marsh-terrapin" "marsh terrapin" plural="marsh terrapins"
+}

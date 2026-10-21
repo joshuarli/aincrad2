@@ -1,0 +1,3354 @@
+{
+ "part": "floor-23-bestiary",
+ "cards": [
+  {
+   "card": "monster",
+   "id": "rack-bear",
+   "name": "Rack Bear",
+   "plural": "Rack Bears",
+   "floor": 23,
+   "zones": [
+    "cracked-helve"
+   ],
+   "level": 26,
+   "role": "bruiser",
+   "body": "quadruped",
+   "bulk": 3200,
+   "attributes": {
+    "might": 18,
+    "agility": 9,
+    "endurance": 17,
+    "perception": 12,
+    "will": 11,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "rack-bear-forepaws",
+     "name": "forepaws",
+     "type": "rack-bear-paws",
+     "power": 7,
+     "channel": "blunt",
+     "accuracy": -2,
+     "penetration": 80
+    },
+    {
+     "id": "rack-bear-jaws",
+     "name": "jaws",
+     "type": "bite",
+     "power": 5,
+     "channel": "pierce",
+     "accuracy": 0,
+     "penetration": 100
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 4,
+    "pierce": 3,
+    "blunt": 4,
+    "fire": 0
+   },
+   "moves": [
+    "rack-bear-rail-swat",
+    "rack-bear-slow-turn"
+   ],
+   "behavior": {
+    "doctrine": "mob",
+    "boldness": 600,
+    "retreat_below": 400,
+    "focus": "nearest",
+    "notes": "Comes to a rack for the fish and fights whoever is at the rack; the swat comes round wide and the turn after it is slow, and hurt it breaks off with whatever is in its mouth."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "rack-bear-hide",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "rack-bear-claw",
+     "chance": 220,
+     "quantity": 1
+    }
+   ],
+   "col_min": 33600,
+   "col_max": 34800,
+   "world": {
+    "hp": 1248,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A brown bear of the gorge, deep through the shoulder and humped, that comes to the drying racks of Holdweir and the Fourth Weir after dark for the split salmon and not for the people asleep under them. Meeting one is meeting a bear at its work, and the fish are the reason it is there.",
+   "tell": "It sets both forepaws on the rail of the rack before it takes anything, and that is the beat to watch: the swat follows, coming round wide. Take the slow turn after it on a raised shield and strike in the turn; a bear hurt breaks off with the fish in its mouth, and nobody need follow it.",
+   "verbs": [
+    "swatted",
+    "cuffed",
+    "knocked down"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "cub-sow",
+   "name": "Cub Sow",
+   "plural": "Cub Sows",
+   "floor": 23,
+   "zones": [
+    "the-head"
+   ],
+   "level": 26,
+   "role": "guardian",
+   "body": "quadruped",
+   "bulk": 2800,
+   "attributes": {
+    "might": 19,
+    "agility": 8,
+    "endurance": 18,
+    "perception": 13,
+    "will": 15,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "cub-sow-forepaws",
+     "name": "forepaws",
+     "type": "sow-paws",
+     "power": 9,
+     "channel": "slash",
+     "accuracy": -2,
+     "penetration": 120
+    },
+    {
+     "id": "cub-sow-jaws",
+     "name": "jaws",
+     "type": "bite",
+     "power": 5,
+     "channel": "pierce",
+     "accuracy": 0,
+     "penetration": 100
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 4,
+    "pierce": 4,
+    "blunt": 4,
+    "fire": 0
+   },
+   "moves": [
+    "cub-sow-guarding-blow",
+    "cub-sow-jaw-snap"
+   ],
+   "behavior": {
+    "doctrine": "warden",
+    "boldness": 700,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Fights only to stand between the party and the cedar where her cubs sit; once the cubs are out of her sight, or the party has stopped walking toward her cedar, she goes back to them and does not follow."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "cub-sow-hide",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "sow-canine",
+     "chance": 200,
+     "quantity": 1
+    }
+   ],
+   "col_min": 34000,
+   "col_max": 35400,
+   "world": {
+    "hp": 1248,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A sow of the gorge bears with two cubs in the crown of a cedar above her, who sit there and do nothing else. She gives a long warning of huffs and jaw-snaps first, and her blows are the hardest on the floor.",
+   "tell": "She means to be in front of the cedar and nothing more, so the fight is over the moment a party stops walking toward it. If it must be fought, take the huffing as the whole of the warning; the guarding blow is the hardest on the floor and drives a fighter back, and she does not follow, and the cubs in the tree do not come down.",
+   "verbs": [
+    "struck",
+    "swept off",
+    "drove back"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "creel-otter",
+   "name": "Creel Otter",
+   "plural": "Creel Otters",
+   "floor": 23,
+   "zones": [
+    "the-lip",
+    "cracked-helve",
+    "the-fish-stair"
+   ],
+   "level": 25,
+   "role": "skirmisher",
+   "body": "tailed-quadruped",
+   "bulk": 380,
+   "attributes": {
+    "might": 9,
+    "agility": 17,
+    "endurance": 10,
+    "perception": 14,
+    "will": 10,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "creel-otter-teeth",
+     "name": "teeth",
+     "type": "creel-otter-teeth",
+     "power": 5,
+     "channel": "pierce",
+     "accuracy": 3,
+     "penetration": 90
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "creel-otter-sill-bite",
+    "creel-otter-mate-cut-in"
+   ],
+   "behavior": {
+    "doctrine": "harry",
+    "boldness": 700,
+    "retreat_below": 350,
+    "focus": "weakest",
+    "notes": "Works the weirs in pairs: one bites and rolls off the lip of the sill and the mate comes in from the side the first left."
+   },
+   "group_min": 2,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "creel-otter-pelt",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "creel-twine",
+     "chance": 220,
+     "quantity": 1
+    }
+   ],
+   "col_min": 32700,
+   "col_max": 33800,
+   "world": {
+    "hp": 1200,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "An otter of the weirs, dark and slick, that works the creels hung on the sill stones and has found the keepers' creels as good as a stream. They come as a pair, and meeting them is meeting the same bite twice.",
+   "tell": "Watch the lip of the sill, not the otter in front: the first bites and rolls off, and the second comes in on the side the first left. Put the shield on that side as the first goes.",
+   "verbs": [
+    "bit",
+    "nipped",
+    "tore at"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "gorge-fisher",
+   "name": "Gorge Fisher",
+   "plural": "Gorge Fishers",
+   "floor": 23,
+   "zones": [
+    "the-stand",
+    "firstword",
+    "the-fish-stair"
+   ],
+   "level": 25,
+   "role": "ambusher",
+   "body": "tailed-quadruped",
+   "bulk": 900,
+   "attributes": {
+    "might": 15,
+    "agility": 15,
+    "endurance": 12,
+    "perception": 16,
+    "will": 11,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "gorge-fisher-claws",
+     "name": "claws",
+     "type": "fisher-claws",
+     "power": 7,
+     "channel": "slash",
+     "accuracy": 4,
+     "penetration": 140
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 2,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "gorge-fisher-ledge-drop",
+    "gorge-fisher-hang-on"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 600,
+    "retreat_below": 300,
+    "focus": "weakest",
+    "notes": "Lies on a ledge over the road and drops on the last of a file, and once it has dropped its claws stay in."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "fisher-fur",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "fisher-claw",
+     "chance": 220,
+     "quantity": 1
+    }
+   ],
+   "col_min": 32800,
+   "col_max": 34000,
+   "world": {
+    "hp": 1200,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A marten grown to the size of a hound, black and long in the body, that waits on a ledge over the road and lives on cedar squirrels, bench hares and the fledglings of the swifts behind the spray. Where a ledge's lip is bare of moss, its claws have been.",
+   "tell": "It takes the last of a file, so the last of a file should be the one with a shield on the back. A ledge with its lip rubbed bare of moss has it above; walk the stretch under such a ledge with the file closed up and the rear looking up.",
+   "verbs": [
+    "dropped on",
+    "raked",
+    "landed on"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "gaff-hand",
+   "name": "Gaff Hand",
+   "plural": "Gaff Hands",
+   "floor": 23,
+   "zones": [
+    "the-lip",
+    "the-pool",
+    "the-fish-stair"
+   ],
+   "level": 26,
+   "role": "skirmisher",
+   "body": "humanoid",
+   "bulk": 1000,
+   "attributes": {
+    "might": 14,
+    "agility": 14,
+    "endurance": 13,
+    "perception": 13,
+    "will": 12,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "gaff-hand-gaff",
+     "name": "gaff",
+     "type": "gaff-hook",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 2,
+     "penetration": 120
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 2,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "gaff-hand-belt-throw",
+    "gaff-hand-pole-butt"
+   ],
+   "behavior": {
+    "doctrine": "harry",
+    "boldness": 700,
+    "retreat_below": 350,
+    "focus": "weakest",
+    "notes": "Fights on the weir tops and the stones beside them, where a fighter thrown into the race comes out soaked and slow."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "gaff-hand-scale",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "bone-gaff-tine",
+     "chance": 220,
+     "quantity": 1
+    }
+   ],
+   "col_min": 34000,
+   "col_max": 35200,
+   "world": {
+    "hp": 1248,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "One of the river people: grey-green and flecked along the flank like a trout, long in the arm and webbed to the first knuckle, leaning into a current rather than standing in it. He keeps the weir tops for a stone fence older than any weir, and he hooks anyone who stands on them with a belt to hold.",
+   "tell": "The butt of the pole goes down on the stone before the throw, so brace on that beat and not the next; a fighter taken by the belt comes out of the race soaked and slow, and the Gaff Hand is already hooking the next.",
+   "verbs": [
+    "hooked",
+    "hauled",
+    "dragged"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "race-harpooner",
+   "name": "Race Harpooner",
+   "plural": "Race Harpooners",
+   "floor": 23,
+   "zones": [
+    "the-pool",
+    "the-stand"
+   ],
+   "level": 26,
+   "role": "skirmisher",
+   "body": "humanoid",
+   "bulk": 1050,
+   "attributes": {
+    "might": 15,
+    "agility": 13,
+    "endurance": 12,
+    "perception": 15,
+    "will": 12,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "race-harpooner-harpoon",
+     "name": "harpoon",
+     "type": "harpoon-cast",
+     "power": 8,
+     "channel": "pierce",
+     "accuracy": 4,
+     "penetration": 160
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 2,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "race-harpooner-barbed-cast",
+    "race-harpooner-line-snub"
+   ],
+   "behavior": {
+    "doctrine": "thrower",
+    "boldness": 500,
+    "retreat_below": 400,
+    "focus": "weakest",
+    "notes": "Fights from the far bank at the end of a cedar-root line pegged to the bank; he throws, hauls on the line, and comes no closer."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "left-hand",
+     "drop": "harpooner-s-cut-line",
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "cedar-root-line",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "barbed-harpoon-head",
+     "chance": 220,
+     "quantity": 1
+    }
+   ],
+   "col_min": 34200,
+   "col_max": 35400,
+   "world": {
+    "hp": 1248,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A river man who works the far bank by torchlight with a barbed harpoon on a cedar-root line, a line of small red lights going along under the cliff, stopping, going on. Meeting one is a harpoon out of the dark from a bank a party cannot reach.",
+   "tell": "The coil in his off hand lifts before the throw, so raise the shield on that beat. The off hand that holds the coil is the part to break, and the cut line comes away whole.",
+   "verbs": [
+    "speared",
+    "pinned",
+    "hauled"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "sluice-warden",
+   "name": "Sluice Warden",
+   "plural": "Sluice Wardens",
+   "floor": 23,
+   "zones": [
+    "the-stand",
+    "the-fish-stair"
+   ],
+   "level": 26,
+   "role": "guardian",
+   "body": "humanoid",
+   "bulk": 1500,
+   "attributes": {
+    "might": 17,
+    "agility": 9,
+    "endurance": 17,
+    "perception": 12,
+    "will": 14,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "sluice-warden-board",
+     "name": "board",
+     "type": "sluice-board",
+     "power": 7,
+     "channel": "blunt",
+     "accuracy": -2,
+     "penetration": 80
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 5,
+    "pierce": 5,
+    "blunt": 3,
+    "fire": 0
+   },
+   "moves": [
+    "sluice-warden-board-ram",
+    "sluice-warden-lifted-rush"
+   ],
+   "behavior": {
+    "doctrine": "warden",
+    "boldness": 650,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Holds the sluice itself, behind the board; he lifts it for the rush, sets it down again, and does not leave the lane."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "left-arm",
+     "drop": "sluice-warden-s-whole-board",
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "board-splinter",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "webbed-hand-skin",
+     "chance": 200,
+     "quantity": 1
+    }
+   ],
+   "col_min": 34400,
+   "col_max": 35600,
+   "world": {
+    "hp": 1248,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "One of the river people who keeps a sluice, standing behind a cedar board in a slot as a man stands behind a shield, in a lane of rock so narrow that the water he lets through takes all of it. Blows go into his board, and meeting him is meeting a wall that lets the river through.",
+   "tell": "When he lifts the board, the water above it goes dark, and the rush follows a breath later: it soaks and drives back everyone in reach of it, so be braced when the water darkens. The arm that holds the board is the one to break, and the board comes away whole.",
+   "verbs": [
+    "rammed",
+    "swept",
+    "bore down on"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "gorge-eagle",
+   "name": "Gorge Eagle",
+   "plural": "Gorge Eagles",
+   "floor": 23,
+   "zones": [
+    "the-lip",
+    "the-head"
+   ],
+   "level": 26,
+   "role": "skirmisher",
+   "body": "bird",
+   "bulk": 300,
+   "attributes": {
+    "might": 12,
+    "agility": 18,
+    "endurance": 10,
+    "perception": 18,
+    "will": 10,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "gorge-eagle-talons",
+     "name": "talons",
+     "type": "gorge-eagle-talons",
+     "power": 7,
+     "channel": "pierce",
+     "accuracy": 6,
+     "penetration": 180
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "gorge-eagle-weir-stoop",
+    "gorge-eagle-basket-snatch"
+   ],
+   "behavior": {
+    "doctrine": "harry",
+    "boldness": 700,
+    "retreat_below": 350,
+    "focus": "weakest",
+    "notes": "Hangs on the warm air up the gorge wall, drops on a fighter in the open on a weir, is carried away on the same current and comes again from the other side."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "left-wing",
+     "drop": "updraught-pinion",
+     "disables": []
+    },
+    {
+     "part": "right-wing",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "eagle-pinion",
+     "chance": 550,
+     "quantity": 1
+    },
+    {
+     "item": "gorge-eagle-talon",
+     "chance": 220,
+     "quantity": 1
+    }
+   ],
+   "col_min": 34000,
+   "col_max": 35400,
+   "world": {
+    "hp": 1248,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A brown eagle that lives on the broken fish below the fall and has learned to stoop at a person with a basket. It rides the warm air that comes up the gorge wall by day.",
+   "tell": "Its shadow crosses the water a breath before it comes, and under a rack roof there is no water to show it; the stoop is the first beat and the snatch at the pack the second, so a fighter who has taken the stoop on his shield should look for the snatch.",
+   "verbs": [
+    "stooped on",
+    "struck",
+    "raked"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "weir-crayfish",
+   "name": "Weir Crayfish",
+   "plural": "Weir Crayfish",
+   "floor": 23,
+   "zones": [
+    "the-stand",
+    "cracked-helve",
+    "the-fish-stair"
+   ],
+   "level": 25,
+   "role": "ambusher",
+   "body": "turtle",
+   "bulk": 500,
+   "attributes": {
+    "might": 15,
+    "agility": 8,
+    "endurance": 16,
+    "perception": 10,
+    "will": 8,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "weir-crayfish-claws",
+     "name": "claws",
+     "type": "crayfish-claws",
+     "power": 6,
+     "channel": "blunt",
+     "accuracy": 0,
+     "penetration": 100
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 5,
+    "pierce": 4,
+    "blunt": 3,
+    "fire": 0
+   },
+   "moves": [
+    "weir-crayfish-sill-clamp",
+    "weir-crayfish-stone-crush"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 450,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Lies under a sill stone with one claw out in the race and closes only on what comes down within reach; it does not leave its stone."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "forelegs",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "crayfish-carapace",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "crayfish-pincer",
+     "chance": 220,
+     "quantity": 1
+    }
+   ],
+   "col_min": 32800,
+   "col_max": 34000,
+   "world": {
+    "hp": 1200,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A crayfish the length of a forearm that lives under the sill stones and eats weed, nymphs and what has died. One claw lies out in the race, and a stone with its weed rubbed off is the stone it lives under.",
+   "tell": "The stone over it has had its weed rubbed off by the claw, so a stone rubbed bare is a stone to go round. The claw is the part that breaks; a fighter held by it strikes it and not the shell.",
+   "verbs": [
+    "clamped",
+    "closed on",
+    "crushed"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "gorge-terrapin",
+   "name": "Gorge Terrapin",
+   "plural": "Gorge Terrapins",
+   "floor": 23,
+   "zones": [
+    "the-lip",
+    "cracked-helve"
+   ],
+   "level": 26,
+   "role": "guardian",
+   "body": "turtle",
+   "bulk": 1600,
+   "attributes": {
+    "might": 15,
+    "agility": 6,
+    "endurance": 20,
+    "perception": 11,
+    "will": 12,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "gorge-terrapin-head",
+     "name": "head",
+     "type": "terrapin-head",
+     "power": 7,
+     "channel": "pierce",
+     "accuracy": 2,
+     "penetration": 140
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 8,
+    "pierce": 7,
+    "blunt": 4,
+    "fire": 0
+   },
+   "moves": [
+    "gorge-terrapin-stone-snap",
+    "gorge-terrapin-sill-bite"
+   ],
+   "behavior": {
+    "doctrine": "warden",
+    "boldness": 400,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Lies still on its sill stone in the sun-blade and strikes only at whoever steps on that stone; it does not leave it."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "shell",
+     "drop": "terrapin-shell-plate",
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "gorge-scute",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "basking-plate",
+     "chance": 200,
+     "quantity": 1
+    }
+   ],
+   "col_min": 34000,
+   "col_max": 35400,
+   "world": {
+    "hp": 1248,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A terrapin the size of a shield that lies on a sill stone in the sun-blade at noon, warm and grey and so like the stone that the keepers sweep round it. Its shell turns blades, and its head strikes from under it at whoever steps on its stone.",
+   "tell": "It looks like the stone and is warm, which the stone is not at that hour: if a sill stone is warm and has a ridge, go round. Blunt weight does what a blade cannot; the shell plate comes away whole when it is broken.",
+   "verbs": [
+    "snapped at",
+    "struck from under",
+    "bit"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "weir-lamprey",
+   "name": "Weir Lamprey",
+   "plural": "Weir Lampreys",
+   "floor": 23,
+   "zones": [
+    "the-head",
+    "firstword",
+    "the-fish-stair"
+   ],
+   "level": 25,
+   "role": "ambusher",
+   "body": "serpent",
+   "bulk": 300,
+   "attributes": {
+    "might": 10,
+    "agility": 13,
+    "endurance": 11,
+    "perception": 11,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "weir-lamprey-mouth",
+     "name": "mouth",
+     "type": "lamprey-mouth",
+     "power": 5,
+     "channel": "pierce",
+     "accuracy": 2,
+     "penetration": 40
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "weir-lamprey-sill-drop",
+    "weir-lamprey-leg-cling"
+   ],
+   "behavior": {
+    "doctrine": "skilled",
+    "boldness": 550,
+    "retreat_below": 300,
+    "focus": "weakest",
+    "notes": "Clings to a leg in the race and rasps; by night it climbs the wet face of a sill and hangs there like rope, and the one that sways toward a lamp is about to let go."
+   },
+   "group_min": 1,
+   "group_max": 3,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "lamprey-skin",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "lamprey-tooth-ring",
+     "chance": 200,
+     "quantity": 1
+    }
+   ],
+   "col_min": 32700,
+   "col_max": 33800,
+   "world": {
+    "hp": 1200,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A long grey eel-shaped fish with a round mouth full of teeth in rings, that lives on the salmon of the Pool and on a leg when it can get one. It climbs the wet face of a sill by night and hangs there like rope.",
+   "tell": "The one that sways toward a lamp is about to let go and take the leg; step out of the line under it. Its slick hide stops a blade and has nothing against fire.",
+   "verbs": [
+    "rasped",
+    "fastened on",
+    "clung to"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "run-salmon",
+   "name": "Run Salmon",
+   "plural": "Run Salmon",
+   "floor": 23,
+   "zones": [
+    "the-pool",
+    "the-head"
+   ],
+   "level": 25,
+   "role": "swarm",
+   "body": "fish",
+   "bulk": 450,
+   "attributes": {
+    "might": 13,
+    "agility": 12,
+    "endurance": 14,
+    "perception": 8,
+    "will": 6,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "run-salmon-bodies",
+     "name": "bodies",
+     "type": "salmon-bodies",
+     "power": 4,
+     "channel": "blunt",
+     "accuracy": 0,
+     "penetration": 20
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 0,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "run-salmon-weir-leap",
+    "run-salmon-tail-slap"
+   ],
+   "behavior": {
+    "doctrine": "mob",
+    "boldness": 600,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Comes up the weir in a line across the party's path, each fish a knock that puts a fighter on the stones and none of them a wound."
+   },
+   "group_min": 3,
+   "group_max": 4,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "run-salmon-skin",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "cock-salmon-kype",
+     "chance": 200,
+     "quantity": 1
+    }
+   ],
+   "col_min": 32700,
+   "col_max": 33800,
+   "world": {
+    "hp": 1200,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A cock salmon of the Pool with the hooked jaw of the season, a few at the foot of every sill in the year and a river of them in the run. It eats nothing in the run and has no quarrel with anyone, and a fighter who stands in its way is moved.",
+   "tell": "The water at a sill goes dark in a line before they come. Each fish is a knock that puts a fighter on the stones, and one that is down should be on his feet before the next arrives.",
+   "verbs": [
+    "knocked down",
+    "slammed into",
+    "thrashed against"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "pearl-mussel",
+   "name": "Pearl Mussel",
+   "plural": "Pearl Mussels",
+   "floor": 23,
+   "zones": [
+    "the-pool",
+    "firstword",
+    "the-fish-stair"
+   ],
+   "level": 25,
+   "role": "ambusher",
+   "body": "turtle",
+   "bulk": 200,
+   "attributes": {
+    "might": 8,
+    "agility": 3,
+    "endurance": 18,
+    "perception": 6,
+    "will": 6,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "pearl-mussel-valves",
+     "name": "valves",
+     "type": "mussel-valves",
+     "power": 4,
+     "channel": "blunt",
+     "accuracy": 0,
+     "penetration": 40
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 6,
+    "pierce": 5,
+    "blunt": 4,
+    "fire": 0
+   },
+   "moves": [
+    "pearl-mussel-pair-grip",
+    "pearl-mussel-bed-shut"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 300,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "A bed of them lines the race floor like slates set on end; it does not move, and it shuts on whatever comes down between the shells."
+   },
+   "group_min": 2,
+   "group_max": 4,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "mussel-shell",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "river-pearl",
+     "chance": 220,
+     "quantity": 1
+    }
+   ],
+   "col_min": 32700,
+   "col_max": 33800,
+   "world": {
+    "hp": 1200,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A freshwater mussel as long as a hand, in beds on the race floor like slates set on end, that filters the river and carries its young on the gills of the salmon and the trout. A bed does not let go of a boot.",
+   "tell": "The water runs smooth over a bed and ripples over bare cobble, and that is the whole warning: wade the rippling water. A foot that comes down between two shells is held by both for a time.",
+   "verbs": [
+    "clapped on",
+    "gripped",
+    "held"
+   ]
+  },
+  {
+   "card": "boss",
+   "id": "the-old-stand-bear",
+   "title": "The Old Stand Bear",
+   "floor": 23,
+   "room": "the-stand",
+   "creature": {
+    "id": "the-old-stand-bear",
+    "name": "The Old Stand Bear",
+    "plural": "Old Stand Bears",
+    "floor": 23,
+    "zones": [
+     "the-stand"
+    ],
+    "level": 25,
+    "role": "field-boss",
+    "body": "tailed-quadruped",
+    "bulk": 5000,
+    "attributes": {
+     "might": 20,
+     "agility": 9,
+     "endurance": 19,
+     "perception": 12,
+     "will": 17,
+     "experience": 20
+    },
+    "natural_weapons": [
+     {
+      "id": "the-old-stand-bear-forepaw",
+      "name": "forepaw",
+      "type": "claw",
+      "power": 9,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 120
+     },
+     {
+      "id": "the-old-stand-bear-jaws",
+      "name": "jaws",
+      "type": "bite",
+      "power": 6,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 120
+     }
+    ],
+    "wears": [],
+    "hide": {
+     "slash": 6,
+     "pierce": 5,
+     "blunt": 6,
+     "fire": 0
+    },
+    "moves": [
+     "the-old-stand-bear-paws-down",
+     "the-old-stand-bear-ledge-swat",
+     "the-old-stand-bear-bank-drive",
+     "the-old-stand-bear-shoulder-wheel",
+     "the-old-stand-bear-bluff-rear"
+    ],
+    "behavior": {
+     "doctrine": "bold",
+     "boldness": 900,
+     "retreat_below": 0,
+     "focus": "threat",
+     "notes": "Holds the best stand on the gorge, a ledge a pace above the Second Weir's gate; he swats from it while the party is in the water, and leaves it to drive along the bank when it is hurt."
+    },
+    "group_min": 1,
+    "group_max": 1,
+    "resists": [],
+    "weak_to": [],
+    "breakable": [
+     {
+      "part": "left-foreleg",
+      "drop": "old-stand-bear-s-long-claw",
+      "disables": []
+     }
+    ],
+    "drops": [],
+    "col_min": 0,
+    "col_max": 0,
+    "world": {
+     "hp": 4200,
+     "attack": 0,
+     "defense": 0
+    },
+    "lore": "A bear that has held the best stand on the gorge for as long as the Second Weir has stood, brown going grey over the hump and as big as an ox. He fishes from a ledge a pace above the water on the far bank, and he has taken the first of every run there for longer than the keepers have counted.",
+    "tell": "His head going low over the water is the tell of the bank drive, and the rise on his hind legs is the tell of both paws coming down, which every child on the benches has been taught is a bluff. Break the left forepaw, the swat arm, and the long claw comes away whole.",
+    "verbs": [
+     "swatted",
+     "brought down on",
+     "ran down"
+    ]
+   },
+   "phases": [
+    {
+     "below": 1000,
+     "pattern": "Stand",
+     "moves": [
+      "the-old-stand-bear-paws-down",
+      "the-old-stand-bear-ledge-swat"
+     ],
+     "adds": {
+      "monster": "run-salmon",
+      "count": 3,
+      "per_raiders": 0
+     },
+     "status": null,
+     "behavior": "Stays on the ledge a pace above the gate and swats whatever swims or wades within reach, so that the party goes into the race wet and cold; now and then he rises to his full height on the ledge."
+    },
+    {
+     "below": 450,
+     "pattern": "Out of the Water",
+     "moves": [
+      "the-old-stand-bear-bank-drive",
+      "the-old-stand-bear-shoulder-wheel"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Comes off the ledge and drives along the bank on all fours with a weight that does not turn; his head going low over the water is the tell."
+    }
+   ],
+   "rumor": {
+    "phase": 1,
+    "believed": "The Bluff Rear",
+    "moves": [
+     "the-old-stand-bear-bluff-rear"
+    ]
+   },
+   "reward": "stand-hide-mantle",
+   "recommended_party": 8,
+   "recommended_level": 26
+  },
+  {
+   "card": "boss",
+   "id": "sillgate-the-weir-lord",
+   "title": "Sillgate The Weir Lord",
+   "floor": 23,
+   "room": "the-sillgate",
+   "creature": {
+    "id": "sillgate-the-weir-lord",
+    "name": "Sillgate The Weir Lord",
+    "plural": "Weir Lords",
+    "floor": 23,
+    "zones": [
+     "the-sillgate"
+    ],
+    "level": 26,
+    "role": "field-boss",
+    "body": "humanoid",
+    "bulk": 9500,
+    "attributes": {
+     "might": 19,
+     "agility": 14,
+     "endurance": 17,
+     "perception": 16,
+     "will": 18,
+     "experience": 20
+    },
+    "natural_weapons": [
+     {
+      "id": "sillgate-the-weir-lord-harpoon",
+      "name": "harpoon",
+      "type": "harpoon-cast",
+      "power": 9,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 200
+     },
+     {
+      "id": "sillgate-the-weir-lord-gaff",
+      "name": "gaff",
+      "type": "gaff-hook",
+      "power": 8,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 180
+     }
+    ],
+    "wears": [],
+    "hide": {
+     "slash": 5,
+     "pierce": 5,
+     "blunt": 4,
+     "fire": 0
+    },
+    "moves": [
+     "sillgate-harpoon-over-the-board",
+     "sillgate-board-shove",
+     "sillgate-gate-lift",
+     "sillgate-flood-cast",
+     "sillgate-ankle-sweep",
+     "sillgate-feint-gaff",
+     "sillgate-gaff-sweep",
+     "sillgate-gaff-jerk",
+     "sillgate-open-hand-tithe"
+    ],
+    "behavior": {
+     "doctrine": "lurk",
+     "boldness": 800,
+     "retreat_below": 0,
+     "focus": "threat",
+     "notes": "Sits in the round room at the top of the Old Weir with the gate set in its floor; he begins behind the lowered board, lifts it when he is hurt, and leaves the gate to fight in the flood."
+    },
+    "group_min": 1,
+    "group_max": 1,
+    "resists": [],
+    "weak_to": [],
+    "breakable": [
+     {
+      "part": "right-arm",
+      "drop": "weir-lord-s-barbed-head",
+      "disables": []
+     }
+    ],
+    "drops": [],
+    "col_min": 0,
+    "col_max": 0,
+    "world": {
+     "hp": 11232,
+     "attack": 0,
+     "defense": 0
+    },
+    "lore": "The lord of the river people, taller than any of his people, silver along the back, with a ridge of fin from the crown of the skull. He sits in the round room at the top of the Old Weir with the gate of the whole gorge set in its floor, and the keepers name him for the room.",
+    "tell": "The gaff's hook turning outward is the tell, and the hand held open before it is the setup, not the offer. Break the harpoon arm and the barbed head comes away whole.",
+    "verbs": [
+     "speared",
+     "gaffed",
+     "flooded"
+    ]
+   },
+   "phases": [
+    {
+     "below": 1000,
+     "pattern": "Gate Shut",
+     "moves": [
+      "sillgate-harpoon-over-the-board",
+      "sillgate-board-shove"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Stands behind the lowered board in its stone slot and throws the harpoon over it; the board takes what is thrown at him."
+    },
+    {
+     "below": 650,
+     "pattern": "Gate Lifted",
+     "moves": [
+      "sillgate-gate-lift",
+      "sillgate-flood-cast",
+      "sillgate-ankle-sweep"
+     ],
+     "adds": null,
+     "status": "braced",
+     "behavior": "Lifts the gate and the round room fills to the ankle, which slows a raid and does not slow him; he fights with the harpoon over the flood."
+    },
+    {
+     "below": 300,
+     "pattern": "Lord in the Race",
+     "moves": [
+      "sillgate-feint-gaff",
+      "sillgate-gaff-sweep",
+      "sillgate-gaff-jerk"
+     ],
+     "adds": {
+      "monster": "gaff-hand",
+      "count": 1,
+      "per_raiders": 8
+     },
+     "status": null,
+     "behavior": "Leaves the gate and fights with the gaff in the flood; he holds out an open hand, and the gaff's hook turning outward is the tell."
+    }
+   ],
+   "rumor": {
+    "phase": 3,
+    "believed": "The Open Hand",
+    "moves": [
+     "sillgate-open-hand-tithe"
+    ]
+   },
+   "reward": "tithe-harpoon",
+   "recommended_party": 20,
+   "recommended_level": 26
+  },
+  {
+   "card": "armor",
+   "id": "stand-hide-mantle",
+   "name": "Stand Hide Mantle",
+   "floor": 23,
+   "rarity": "rare",
+   "slot": "cloak",
+   "class": "hide",
+   "protection": {
+    "slash": 9,
+    "pierce": 8,
+    "blunt": 10,
+    "fire": 1
+   },
+   "coverage": 840,
+   "encumbrance": 7,
+   "durability": 440,
+   "buy_price": null,
+   "sell_price": 28350,
+   "sources": [
+    {
+     "how": "boss-reward",
+     "from": "the-old-stand-bear"
+    }
+   ],
+   "flavor": "The shoulder hide of the bear who held the Second Weir's ledge, smoked over alder until it was a board and worked soft again, cut to hang from the shoulders to the heel; a blade slides off it as it slid off him, and it smells of fish for as long as the wool lasts."
+  },
+  {
+   "card": "move",
+   "id": "rack-bear-rail-swat",
+   "name": "rail swat",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2700,
+   "accuracy": 0,
+   "startup": 26,
+   "active": 3,
+   "recovery": 38,
+   "stamina": 16,
+   "cooldown": 200,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rack-bear-forepaws-on-the-rail",
+     "looks_like": "both forepaws coming up onto the rail of the rack",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "rack-bear-weight-over-the-near-paw",
+     "looks_like": "the weight going over the near forepaw",
+     "specificity": 2
+    },
+    {
+     "at": 20,
+     "cue": "rack-bear-near-paw-drawn-wide",
+     "looks_like": "the near paw drawn out wide to the side",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swatted",
+    "swept aside",
+    "cuffed"
+   ],
+   "description": "With its forepaws on the rail of the rack it swings the near one round wide, flat and heavy, as it would knock a fish out of a race, and whoever is at the rack goes with the swing."
+  },
+  {
+   "card": "move",
+   "id": "rack-bear-slow-turn",
+   "name": "slow turn",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2400,
+   "accuracy": -2,
+   "startup": 30,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 14,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 140
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rack-bear-hump-rolling",
+     "looks_like": "the hump rolling as the bear starts to come about",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "rack-bear-rump-swinging-round",
+     "looks_like": "the rump swinging round toward the party",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "shouldered",
+    "turned into",
+    "bowled over"
+   ],
+   "description": "After the swat the whole weight of the bear comes round after it, a shoulder and a flank in no hurry, and the fighter who stood to strike the swat is in the way of the turn."
+  },
+  {
+   "card": "move",
+   "id": "cub-sow-guarding-blow",
+   "name": "guarding blow",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "slash",
+   "damage": 3500,
+   "accuracy": -2,
+   "startup": 30,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 2
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "cub-sow-low-huffs",
+     "looks_like": "a run of low huffs from the foot of the cedar",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "cub-sow-jaws-clapping",
+     "looks_like": "the jaws clapping shut again and again",
+     "specificity": 2
+    },
+    {
+     "at": 22,
+     "cue": "cub-sow-forepaw-over-her-head",
+     "looks_like": "the near forepaw rising over her head",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "struck",
+    "swept off",
+    "drove back"
+   ],
+   "description": "One blow swung as hard as a bear can swing it, to drive the party back from the cedar where her cubs sit."
+  },
+  {
+   "card": "move",
+   "id": "cub-sow-jaw-snap",
+   "name": "jaw-snap",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1500,
+   "accuracy": 2,
+   "startup": 10,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 9,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dazed",
+     "ticks": 30,
+     "on_self": false,
+     "chance": 300
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "cub-sow-head-dropping-to-snap",
+     "looks_like": "her head dropping low to the snap",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "snapped at",
+    "clapped",
+    "bit"
+   ],
+   "description": "The jaws close on the air a hand's breadth from a fighter, loud enough to ring his ears, and sometimes they close on him."
+  },
+  {
+   "card": "move",
+   "id": "creel-otter-sill-bite",
+   "name": "sill bite",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1500,
+   "accuracy": 6,
+   "startup": 12,
+   "active": 2,
+   "recovery": 14,
+   "stamina": 9,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 350
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "creel-otter-head-low-at-the-sill-lip",
+     "looks_like": "the head dropping to the lip of the sill beside a creel",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "bit",
+    "nipped",
+    "tore at"
+   ],
+   "description": "A bite at whatever hangs from the lip of the sill, creel or hand, and a roll off the edge before the answer comes."
+  },
+  {
+   "card": "move",
+   "id": "creel-otter-mate-cut-in",
+   "name": "mate's cut-in",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2400,
+   "accuracy": 2,
+   "startup": 20,
+   "active": 2,
+   "recovery": 30,
+   "stamina": 12,
+   "cooldown": 200,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 40,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "creel-otter-first-rolling-off-the-lip",
+     "looks_like": "the first otter rolling off the lip of the sill",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "creel-otter-mate-low-on-the-first-ones-side",
+     "looks_like": "the mate coming in low on the side the first one left",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "ran in on",
+    "came in under",
+    "tore"
+   ],
+   "description": "As the first goes out over the lip the second comes in from the side the first left, low and fast, and the guard that turned the first bite is on the wrong side for the second."
+  },
+  {
+   "card": "move",
+   "id": "gorge-fisher-ledge-drop",
+   "name": "ledge drop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "slash",
+   "damage": 3000,
+   "accuracy": 6,
+   "startup": 24,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 14,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "gorge-fisher-dark-length-on-the-ledge",
+     "looks_like": "a long dark shape lying along the lip of the ledge",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "gorge-fisher-haunches-gathering",
+     "looks_like": "the haunches gathering under it",
+     "specificity": 2
+    },
+    {
+     "at": 20,
+     "cue": "gorge-fisher-forepaws-leaving-the-ledge",
+     "looks_like": "the forepaws leaving the ledge",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dropped on",
+    "raked",
+    "landed on"
+   ],
+   "description": "From the ledge over the road it drops on the last of a file with its claws already set, and the weight of the drop is the blow."
+  },
+  {
+   "card": "move",
+   "id": "gorge-fisher-hang-on",
+   "name": "hang-on",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1400,
+   "accuracy": 4,
+   "startup": 8,
+   "active": 2,
+   "recovery": 22,
+   "stamina": 8,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 50,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "gorge-fisher-claws-set-in-the-shoulder",
+     "looks_like": "the claws set in a fighter's shoulder and not drawn",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "clung to",
+    "raked",
+    "held on to"
+   ],
+   "description": "Having dropped, it does not let go: the claws stay in and the body hangs from them, and the fighter who tries to walk on carries it."
+  },
+  {
+   "card": "move",
+   "id": "gaff-hand-belt-throw",
+   "name": "belt throw",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2600,
+   "accuracy": 4,
+   "startup": 22,
+   "active": 3,
+   "recovery": 38,
+   "stamina": 14,
+   "cooldown": 220,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "soaked",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 900
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "gaff-hand-pole-butt-on-the-stone",
+     "looks_like": "the butt of the gaff pole coming down on the stone",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "gaff-hand-hook-reaching-for-the-belt",
+     "looks_like": "the iron hook reaching out for a fighter's belt",
+     "specificity": 2
+    },
+    {
+     "at": 18,
+     "cue": "gaff-hand-hook-closing-on-the-belt",
+     "looks_like": "the hook closing on the belt",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "hooked",
+    "flung",
+    "threw down"
+   ],
+   "description": "The pole's butt goes down on the stone, the hook takes the belt or the shield arm, and the fighter is thrown off the weir stones and into the race."
+  },
+  {
+   "card": "move",
+   "id": "gaff-hand-pole-butt",
+   "name": "pole butt",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1300,
+   "accuracy": 2,
+   "startup": 10,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 8,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 100
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "gaff-hand-pole-turning-end-for-end",
+     "looks_like": "the gaff pole turning end for end",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "thumped",
+    "struck",
+    "jabbed"
+   ],
+   "description": "The pole is turned and the butt driven into a fighter's ribs, enough to take his feet from under him for a moment."
+  },
+  {
+   "card": "move",
+   "id": "race-harpooner-barbed-cast",
+   "name": "barbed cast",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2900,
+   "accuracy": 6,
+   "startup": 28,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 16,
+   "cooldown": 240,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 70,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "race-harpooner-coil-lifting",
+     "looks_like": "the coil in his off hand lifting clear of the rock",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "race-harpooner-arm-drawn-back",
+     "looks_like": "the throwing arm drawn back past the shoulder",
+     "specificity": 2
+    },
+    {
+     "at": 22,
+     "cue": "race-harpooner-barb-level-with-the-chest",
+     "looks_like": "the barb coming level with a fighter's chest",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "speared",
+    "pinned",
+    "cast at"
+   ],
+   "description": "He throws from the far bank with the line coiled in his off hand, and the barb sticks where it lands and holds the fighter to the line."
+  },
+  {
+   "card": "move",
+   "id": "race-harpooner-line-snub",
+   "name": "line snub",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1500,
+   "accuracy": 2,
+   "startup": 14,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 9,
+   "cooldown": 140,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 40,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "race-harpooner-line-going-taut",
+     "looks_like": "the cedar-root line going taut from the bank",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "hauled",
+    "jerked",
+    "snubbed"
+   ],
+   "description": "He takes a turn of the line round his wrist and hauls, and a fighter with the barb in him is jerked off his stance."
+  },
+  {
+   "card": "move",
+   "id": "sluice-warden-board-ram",
+   "name": "board ram",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2800,
+   "accuracy": 0,
+   "startup": 24,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 16,
+   "cooldown": 200,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 140
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sluice-warden-board-tilting-forward",
+     "looks_like": "the sluice board tilting forward from the shoulder",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "sluice-warden-weight-behind-the-board",
+     "looks_like": "his weight settling in behind the board",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "rammed",
+    "drove the board into",
+    "bore down"
+   ],
+   "description": "The board is shouldered forward at a fighter with all of the warden behind it."
+  },
+  {
+   "card": "move",
+   "id": "sluice-warden-lifted-rush",
+   "name": "lifted rush",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1400,
+   "accuracy": 0,
+   "startup": 26,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 14,
+   "cooldown": 280,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "soaked",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 900
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sluice-warden-water-above-the-board-dark",
+     "looks_like": "the water above the board going dark",
+     "specificity": 2
+    },
+    {
+     "at": 10,
+     "cue": "sluice-warden-board-rising-in-its-slot",
+     "looks_like": "the board rising in its slot",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swept",
+    "washed over",
+    "knocked down"
+   ],
+   "description": "He lifts the board and the water behind it comes down the lane a breath later, and whatever stands in the lane is soaked and swept back; the bank beside the lane is not touched."
+  },
+  {
+   "card": "move",
+   "id": "gorge-eagle-weir-stoop",
+   "name": "weir stoop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2500,
+   "accuracy": 8,
+   "startup": 20,
+   "active": 2,
+   "recovery": 30,
+   "stamina": 13,
+   "cooldown": 220,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "gorge-eagle-shadow-on-the-water",
+     "looks_like": "its shadow crossing the water a breath ahead of it",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "gorge-eagle-wings-folding-on-the-wall-air",
+     "looks_like": "the wings folding on the air off the gorge wall",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "stooped on",
+    "struck",
+    "dropped onto"
+   ],
+   "description": "The eagle folds its wings on the air coming up the gorge wall and drops on a fighter standing in the open, strikes once with both feet, and is carried up again by the draught it fell through."
+  },
+  {
+   "card": "move",
+   "id": "gorge-eagle-basket-snatch",
+   "name": "basket snatch",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1400,
+   "accuracy": 4,
+   "startup": 10,
+   "active": 2,
+   "recovery": 22,
+   "stamina": 8,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "stamina",
+     "amount": 120
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "gorge-eagle-eye-on-the-pack",
+     "looks_like": "the eagle's head turning to the basket on a fighter's back",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "snatched at",
+    "tore at",
+    "raked"
+   ],
+   "description": "The talons go for the basket and the pack on a fighter's back, and the grab drags him off his stride and knocks the wind from him."
+  },
+  {
+   "card": "move",
+   "id": "weir-crayfish-sill-clamp",
+   "name": "sill clamp",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1500,
+   "accuracy": 4,
+   "startup": 10,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 9,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "weir-crayfish-claw-out-of-the-race",
+     "looks_like": "one claw held out of the water beside a sill stone",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "clamped",
+    "gripped",
+    "closed on"
+   ],
+   "description": "One claw lies open in the race at the foot of a sill stone, and a foot that comes down inside it is closed on and held."
+  },
+  {
+   "card": "move",
+   "id": "weir-crayfish-stone-crush",
+   "name": "stone crush",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2800,
+   "accuracy": 0,
+   "startup": 26,
+   "active": 3,
+   "recovery": 42,
+   "stamina": 16,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "weir-crayfish-weed-rubbed-off-the-stone",
+     "looks_like": "the stone over it with the weed rubbed off",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "weir-crayfish-both-claws-rising",
+     "looks_like": "both claws rising out of the race together",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "crushed",
+    "pinched",
+    "mashed"
+   ],
+   "description": "Both claws come up out of the race together and shut on whatever is between them, with the whole weight of the sill stone as a lever."
+  },
+  {
+   "card": "move",
+   "id": "gorge-terrapin-stone-snap",
+   "name": "stone snap",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3000,
+   "accuracy": 4,
+   "startup": 18,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 16,
+   "cooldown": 240,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "gorge-terrapin-warm-stone-that-is-a-shell",
+     "looks_like": "the warm stone in the sun-blade that is a shell",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "gorge-terrapin-shell-lifting-a-finger",
+     "looks_like": "the shell lifting a finger's breadth off the sill",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "snapped at",
+    "struck from under",
+    "bit"
+   ],
+   "description": "The head comes out from under the shell at whoever has stepped on the stone, long and fast, and goes back as it came."
+  },
+  {
+   "card": "move",
+   "id": "gorge-terrapin-sill-bite",
+   "name": "sill bite",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1500,
+   "accuracy": 2,
+   "startup": 10,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 9,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "gorge-terrapin-neck-stretching-from-the-shell",
+     "looks_like": "the neck stretching from under the lip of the shell",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "bit",
+    "tore at",
+    "gashed"
+   ],
+   "description": "A shorter bite at a fighter who has stood his ground on the stone, the beak taking a strip out of him."
+  },
+  {
+   "card": "move",
+   "id": "weir-lamprey-sill-drop",
+   "name": "sill drop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1700,
+   "accuracy": 6,
+   "startup": 14,
+   "active": 2,
+   "recovery": 22,
+   "stamina": 10,
+   "cooldown": 160,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "weir-lamprey-body-swaying-toward-the-lamp",
+     "looks_like": "the hanging body swaying toward the lamp",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "weir-lamprey-round-mouth-opening",
+     "looks_like": "the round mouth opening full of teeth",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dropped on",
+    "fastened on",
+    "rasped"
+   ],
+   "description": "It lets go of the wet face of the sill and takes the leg under it with its round mouth, and the rasp begins at once."
+  },
+  {
+   "card": "move",
+   "id": "weir-lamprey-leg-cling",
+   "name": "leg cling",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1300,
+   "accuracy": 2,
+   "startup": 8,
+   "active": 2,
+   "recovery": 20,
+   "stamina": 7,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "stamina",
+     "amount": 100
+    },
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "weir-lamprey-mouth-fastened-on-the-calf",
+     "looks_like": "the round mouth fastened on a fighter's calf",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "rasped",
+    "clung to",
+    "fed on"
+   ],
+   "description": "Fastened to a leg in the race it rasps and draws, and the cold and the loss of blood do the rest."
+  },
+  {
+   "card": "move",
+   "id": "run-salmon-weir-leap",
+   "name": "weir leap",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2400,
+   "accuracy": 0,
+   "startup": 18,
+   "active": 3,
+   "recovery": 32,
+   "stamina": 12,
+   "cooldown": 200,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 900
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "run-salmon-water-dark-in-a-line",
+     "looks_like": "the water at the foot of the sill going dark in a line",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "run-salmon-tail-bent-for-the-leap",
+     "looks_like": "a fish's tail bending for the leap",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "knocked down",
+    "slammed into",
+    "threw"
+   ],
+   "description": "A salmon comes up the weir in the party's path and meets a fighter at the chest, hard enough to put him on the stones and not hard enough to wound him."
+  },
+  {
+   "card": "move",
+   "id": "run-salmon-tail-slap",
+   "name": "tail slap",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2400,
+   "accuracy": 0,
+   "startup": 14,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 10,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "stamina",
+     "amount": 100
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "run-salmon-hooked-jaw-rising",
+     "looks_like": "a hooked jaw rising out of the white water",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "slapped",
+    "thrashed against",
+    "struck"
+   ],
+   "description": "Wedged against a sill the fish thrashes its whole length at the legs of whoever is wading past."
+  },
+  {
+   "card": "move",
+   "id": "pearl-mussel-pair-grip",
+   "name": "pair grip",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1300,
+   "accuracy": 2,
+   "startup": 8,
+   "active": 2,
+   "recovery": 30,
+   "stamina": 8,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 900
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "pearl-mussel-smooth-water-over-the-bed",
+     "looks_like": "the water running smooth over a bed where the cobble beside it ripples",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "clapped on",
+    "gripped",
+    "held"
+   ],
+   "description": "A boot that comes down between two shells is held by both, and the shells do not open for the leg that pulls."
+  },
+  {
+   "card": "move",
+   "id": "pearl-mussel-bed-shut",
+   "name": "bed shut",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1000,
+   "accuracy": 0,
+   "startup": 20,
+   "active": 3,
+   "recovery": 34,
+   "stamina": 12,
+   "cooldown": 240,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "pearl-mussel-whole-bed-gaping",
+     "looks_like": "the whole bed gaping together along the race floor",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "shut on",
+    "clapped on",
+    "closed over"
+   ],
+   "description": "The whole bed shuts at once along the race floor, shell after shell, on every foot in it."
+  },
+  {
+   "card": "move",
+   "id": "the-old-stand-bear-paws-down",
+   "name": "both paws down",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3600,
+   "accuracy": 0,
+   "startup": 36,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 20,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 2
+    },
+    {
+     "effect": "apply-status",
+     "status": "soaked",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-old-stand-bear-rising-on-hind-legs",
+     "looks_like": "the bear rising on his hind legs on the ledge",
+     "specificity": 1
+    },
+    {
+     "at": 18,
+     "cue": "the-old-stand-bear-both-paws-high",
+     "looks_like": "both forepaws held high over his head",
+     "specificity": 2
+    },
+    {
+     "at": 28,
+     "cue": "the-old-stand-bear-weight-tipping-forward",
+     "looks_like": "the whole weight tipping forward over the paws",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "brought down on",
+    "crushed",
+    "drove into the race"
+   ],
+   "description": "He rises on his hind legs on the ledge to the height of the cedar above it and brings both paws down together on whatever swims or wades below, and the fighter goes into the race."
+  },
+  {
+   "card": "move",
+   "id": "the-old-stand-bear-ledge-swat",
+   "name": "ledge swat",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2600,
+   "accuracy": 2,
+   "startup": 28,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 16,
+   "cooldown": 200,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "soaked",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 900
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-old-stand-bear-left-paw-lifting",
+     "looks_like": "the left forepaw lifting off the ledge",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "the-old-stand-bear-shoulder-dropping",
+     "looks_like": "the shoulder dropping behind the paw",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swatted",
+    "knocked into the race",
+    "swept off"
+   ],
+   "description": "From the ledge he swats whatever stands in the water within reach, and the party goes into the race wet and cold."
+  },
+  {
+   "card": "move",
+   "id": "the-old-stand-bear-bank-drive",
+   "name": "bank drive",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3400,
+   "accuracy": 0,
+   "startup": 34,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 2
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-old-stand-bear-head-low-over-the-water",
+     "looks_like": "his head going low over the water",
+     "specificity": 2
+    },
+    {
+     "at": 16,
+     "cue": "the-old-stand-bear-shoulders-bunching",
+     "looks_like": "the hump bunching over the forepaws",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "drove through",
+    "ran down",
+    "bore down on"
+   ],
+   "description": "Off the ledge and down on all fours he drives along the bank with a weight that does not turn, and what is on the bank is under it."
+  },
+  {
+   "card": "move",
+   "id": "the-old-stand-bear-shoulder-wheel",
+   "name": "shoulder wheel",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1500,
+   "accuracy": -2,
+   "startup": 26,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 14,
+   "cooldown": 300,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 140
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-old-stand-bear-hindquarters-swinging",
+     "looks_like": "the hindquarters swinging out wide behind him",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swept",
+    "wheeled through",
+    "shouldered"
+   ],
+   "description": "He comes round on the bank with his shoulder low, and the circle of it takes everyone close enough to strike him."
+  },
+  {
+   "card": "move",
+   "id": "the-old-stand-bear-bluff-rear",
+   "name": "bluff rear",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 36,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 10,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-old-stand-bear-rising-on-hind-legs",
+     "looks_like": "the bear rising on his hind legs on the ledge",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "the-old-stand-bear-dropping-to-all-fours",
+     "looks_like": "the bear dropping to all fours with nothing done",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "the-old-stand-bear-paws-down",
+   "verbs": [
+    "reared at",
+    "stood over",
+    "looked down on"
+   ],
+   "description": "The rear the old story promises: the bear stands, looks, and drops again, and nothing comes down. He does not do this."
+  },
+  {
+   "card": "move",
+   "id": "sillgate-harpoon-over-the-board",
+   "name": "harpoon over the board",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3300,
+   "accuracy": 4,
+   "startup": 30,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sillgate-harpoon-rising-over-the-board",
+     "looks_like": "the harpoon rising over the top of the lowered board",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "sillgate-line-coil-lifting",
+     "looks_like": "the coil of the line lifting in his off hand",
+     "specificity": 2
+    },
+    {
+     "at": 24,
+     "cue": "sillgate-barb-turning-toward-the-chest",
+     "looks_like": "the barb turning toward a fighter's chest",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "speared",
+    "pinned",
+    "cast over the board at"
+   ],
+   "description": "From behind the lowered board he throws the harpoon over its top, and a fighter struck is held to the line."
+  },
+  {
+   "card": "move",
+   "id": "sillgate-board-shove",
+   "name": "board shove",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1700,
+   "accuracy": 0,
+   "startup": 16,
+   "active": 2,
+   "recovery": 30,
+   "stamina": 10,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 120
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sillgate-black-board-leaning",
+     "looks_like": "the black board leaning in its stone slot",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "shoved",
+    "drove the board into",
+    "knocked back"
+   ],
+   "description": "He leans on the board in its slot and the whole thickness of it comes forward over the sill at the front rank."
+  },
+  {
+   "card": "move",
+   "id": "sillgate-gate-lift",
+   "name": "gate lifted",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1400,
+   "accuracy": 0,
+   "startup": 32,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 14,
+   "cooldown": 340,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "soaked",
+     "ticks": 200,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sillgate-gate-board-rising",
+     "looks_like": "the black board rising out of its slot in the floor",
+     "specificity": 2
+    },
+    {
+     "at": 12,
+     "cue": "sillgate-water-climbing-the-ankle",
+     "looks_like": "the water climbing past the ankle across the chamber floor",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "flooded",
+    "washed over",
+    "swept off"
+   ],
+   "description": "He lifts the gate and the gorge's water comes into the round room, and the raid is soaked and standing in a flood that is to the ankle and does not slow him."
+  },
+  {
+   "card": "move",
+   "id": "sillgate-flood-cast",
+   "name": "cast in the flood",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3300,
+   "accuracy": 4,
+   "startup": 28,
+   "active": 3,
+   "recovery": 42,
+   "stamina": 18,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sillgate-harpoon-level-in-the-flood",
+     "looks_like": "the harpoon brought level across the flooded floor",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "sillgate-line-hand-opening",
+     "looks_like": "the line hand opening",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "speared",
+    "pinned",
+    "cast through the flood at"
+   ],
+   "description": "With the gate up he throws without the board in the way, low across the water."
+  },
+  {
+   "card": "move",
+   "id": "sillgate-ankle-sweep",
+   "name": "ankle sweep",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1700,
+   "accuracy": 2,
+   "startup": 14,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 10,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "hamstrung",
+     "ticks": 40,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sillgate-haft-low-in-the-flood",
+     "looks_like": "the harpoon haft held low in the water",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swept",
+    "caught",
+    "cut at"
+   ],
+   "description": "The haft is swept low through the water at the legs of the rank."
+  },
+  {
+   "card": "move",
+   "id": "sillgate-feint-gaff",
+   "name": "gaff behind the hand",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3600,
+   "accuracy": 4,
+   "startup": 36,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 20,
+   "cooldown": 340,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sillgate-open-hand-held-out",
+     "looks_like": "his open hand held out in front of him",
+     "specificity": 1
+    },
+    {
+     "at": 20,
+     "cue": "sillgate-gaff-behind-the-hand",
+     "looks_like": "the gaff held low and back behind the open hand",
+     "specificity": 2
+    },
+    {
+     "at": 30,
+     "cue": "sillgate-gaff-hook-turning-outward",
+     "looks_like": "the gaff's hook turning outward",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "gaffed",
+    "hooked",
+    "tore open"
+   ],
+   "description": "He holds out an open hand as the keepers do at the Tenth Stone, and the gaff comes from behind it with the hook turned outward, and a fish laid down is taken."
+  },
+  {
+   "card": "move",
+   "id": "sillgate-gaff-sweep",
+   "name": "gaff sweep",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "pierce",
+   "damage": 1500,
+   "accuracy": 0,
+   "startup": 28,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 14,
+   "cooldown": 300,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sillgate-gaff-drawn-across-the-flood",
+     "looks_like": "the gaff drawn across the flood at the height of a knee",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swept",
+    "gaffed",
+    "dragged through"
+   ],
+   "description": "The gaff goes round him in a circle through the flood, and the hook takes whatever stands in the circle."
+  },
+  {
+   "card": "move",
+   "id": "sillgate-gaff-jerk",
+   "name": "gaff jerk",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1600,
+   "accuracy": 2,
+   "startup": 12,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 9,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 120
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sillgate-hook-reaching-for-the-belt",
+     "looks_like": "the hook reaching for a fighter's belt",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "hooked",
+    "jerked",
+    "unbalanced"
+   ],
+   "description": "A short jerk on the hook at a fighter's belt that takes the footing from under him before the gaff's next stroke."
+  },
+  {
+   "card": "move",
+   "id": "sillgate-open-hand-tithe",
+   "name": "open hand",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 36,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 10,
+   "cooldown": 340,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sillgate-open-hand-held-out",
+     "looks_like": "his open hand held out in front of him",
+     "specificity": 1
+    },
+    {
+     "at": 20,
+     "cue": "sillgate-hand-staying-open",
+     "looks_like": "the hand staying open and empty",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "sillgate-feint-gaff",
+   "verbs": [
+    "held out his hand to",
+    "waited on",
+    "stood open before"
+   ],
+   "description": "The hand the keepers' custom promises: held out, a fish laid in it, and the matter ended. He does not do this."
+  }
+ ]
+}

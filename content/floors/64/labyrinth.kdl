@@ -1,0 +1,151 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 64 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// The round room at the foot of the Fountainier's Tower, ringed with brass cocks, each with a key on a nail below it; the keys hang green with age, and the drum that the wire turns stands in the middle of the hall and is the only thing in it that moves.
+location "Valve Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 74
+    level-max 75
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Valve Hall"
+}
+
+// A stair winding up round the pump shaft with a niche cut in the wall at every turn at the height of a head, and in each a fountainier's man laid on a slab with his pruning knife on the sill. The cracks of the treads are full of yew, seedlings and saplings as thick as a wrist, and the breath shows on every landing.
+location "Gardeners' Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 74
+    level-max 75
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Gardeners' Stair"
+}
+
+// The ring under the dry lead tank, whose underside is its ceiling. Yew roots from the roof garden above have come through every seam and hang in curtains, and the red slime of arils trodden on lies on the floor.
+location "Reservoir Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 74
+    level-max 75
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Reservoir Gallery"
+}
+
+edge "floor-64-level-1-stair" {
+    from "Valve Hall"
+    to "Gardeners' Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-64-level-2-stair" {
+    from "Gardeners' Stair"
+    to "Reservoir Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-64-level-3-stair" {
+    from "Reservoir Gallery"
+    to "Roof Garden"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Valve Hall" {
+    group "Yew Whelp" count=1 weight=26
+    group "Yew Whelp" count=2 weight=13
+    group "Dead-End Weaver" count=1 weight=30
+    group "Parterre Peacock" count=1 weight=20
+    group "Parterre Peacock" count=2 weight=10
+}
+
+encounter-table "Gardeners' Stair" {
+    group "Bone Spider" count=1 weight=50
+    group "Yew Whelp" count=1 weight=33
+    group "Yew Whelp" count=2 weight=16
+}
+
+encounter-table "Reservoir Gallery" {
+    group "Yew Whelp" count=1 weight=26
+    group "Yew Whelp" count=2 weight=13
+    group "Bone Spider" count=1 weight=35
+    group "Dead-End Weaver" count=1 weight=25
+}
+
+labyrinth "Valve Hall" {
+    entrance "floor-64-labyrinth-door"
+    level "Valve Hall" stair="floor-64-level-1-stair" difficulty=540 barred-by="The Pleached Gate" {
+        describe "The round room at the foot of the Fountainier's Tower, ringed with brass cocks, each with a key on a nail below it; the keys hang green with age, and the drum that the wire turns stands in the middle of the hall and is the only thing in it that moves."
+        holds "The way on is the door behind the pillar of the one cock that stands turned a quarter in its seat with a thread of water at the spout, where every other key hangs on its nail."
+    }
+    level "Gardeners' Stair" stair="floor-64-level-2-stair" difficulty=580 {
+        describe "A stair winding up round the pump shaft with a niche cut in the wall at every turn at the height of a head, and in each a fountainier's man laid on a slab with his pruning knife on the sill. The cracks of the treads are full of yew, seedlings and saplings as thick as a wrist, and the breath shows on every landing."
+        holds "The way on is behind the one niche whose knife lies pointing at the wall, where every other knife lies with its blade up the stair."
+    }
+    level "Reservoir Gallery" stair="floor-64-level-3-stair" difficulty=620 {
+        describe "The ring under the dry lead tank, whose underside is its ceiling. Yew roots from the roof garden above have come through every seam and hang in curtains, and the red slime of arils trodden on lies on the floor."
+        holds "The way on is the strip laid on a stone beam, where no root hangs, and it runs to the stair door."
+    }
+}
+
+ground "The Great Avenue" {
+    is "open"
+    is "overlooked"
+    note "The ride and the lawns are open to the eye from end to end and the light slants level along them, so that every walk is lit on one wall and black on the other; the gravel is limed by the water to a crust that crunches and keeps a print for an hour."
+}
+
+ground "Knot-Gardener's Parterre" {
+    is "narrow"
+    is "wooded"
+    note "The box scrolls have grown to a thicket the height of a man and the paths between them have closed to a stride, with a deep litter of small glossy box leaf underfoot that is slippery and smells bitter at the back of the throat."
+}
+
+ground "Head Court" {
+    is "open"
+    is "loose-footing"
+    note "Flags of pale limestone, black and slick where a jet has been and dry as paper where it has not, with moss green in the cuts of the dial; nothing grows to cover a fighter in the court."
+}
+
+ground "The Statuary" {
+    is "heights"
+    is "overlooked"
+    note "Terraces of marble stand up in flights toward the rim between walls of yew, the figures giving cover that is cover for a statue, and the last terrace has no rail where the Cascade's channel goes over."
+}
+
+ground "The Maze" {
+    is "narrow"
+    is "dark"
+    note "The hedges are twice a man's height and the paths a pace wide, with a strip of roof for a sky and no wall that is not box; the light under them has been through leaves and is the colour of the inside of a pod."
+}
+
+ground "Valve Hall" {
+    is "narrow"
+    is "dark"
+}
+
+ground "Gardeners' Stair" {
+    is "narrow"
+    is "dark"
+}
+
+ground "Reservoir Gallery" {
+    is "dark"
+    is "loose-footing"
+}
+

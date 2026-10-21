@@ -1,0 +1,37 @@
+pack "world"
+
+floor-life "93" {
+    weather "wind" 520
+    weather "clear" 280
+    weather "overcast" 200
+    weather-note "The wind off the open rim carries the cold across the park and keeps the Brook's warmth down to its banks. Steam freezes on the roof and falls as fine snow, thickest over the core; on the one day the wind drops, the thaw bares the rides and lawns until evening."
+    scarce "wood"
+}
+
+town "Park Lodge" {
+    tavern "Dog Kitchen"
+    describe "Inside the Gate, the Lodge stands beside the Dog Yard on the Brook's last reach. The Track Room keeps the Book of Tracks on its lectern; the Dog Kitchen heats the broth, the Beaters' Loft holds the inn beds, and the Tack Room sells what the park still provides."
+    house-dish "Steam Cress Soup"
+    house-drink "Hot Plum Cordial"
+    kitchen-fee 8
+}
+
+vendor "park-lodge-dog-kitchen" {
+    location "Park Lodge"
+    smith #false
+    stock "Hot Plum Cordial" price=24000
+    stock "Stockfish and Cheese" price=58000
+}
+
+vendor "park-lodge-tack-room" {
+    location "Park Lodge"
+    smith #true
+    stock "Hunting Bow" price=140
+    stock "Pale-Bill" price=665000
+    stock "Park Antler Knife" price=665000
+    stock "Hay-Fork" price=665000
+    stock "Keeper's Staff" price=665000
+    stock "Felt-Lined Hide Coat" price=2400000
+    stock "Park Felt Hood" price=2400000
+    stock "Felt Gaiters" price=2400000
+}

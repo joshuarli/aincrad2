@@ -1,0 +1,78 @@
+// Imported from content cards.
+// Rag Bat. One bat in a funeral banner hung on the Wall Stair, rotted to a rag of black. It comes out when the cloth is brushed in a single dash at the face and goes back to its rag; its cousin in the hall of the floor above comes out as a cloak of wings, and this one is only one bat.
+
+world {
+    monster "Rag Bat" {
+        level 76
+        col-min 253600
+        col-max 260400
+        drop "Rotted Banner Rag" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "rag-bat-banner-cloth-brushed"
+    cue "rag-bat-rag-swelling-at-the-fold"
+
+    // The bat comes out of the fold of the banner straight at a fighter's face, and the wings beat across his eyes.
+    ability "rag-bat-banner-dash" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=64
+            }
+        }
+        telegraph at=0 cue="rag-bat-banner-cloth-brushed" specificity=1
+        telegraph at=9 cue="rag-bat-rag-swelling-at-the-fold" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // On its way back into the cloth the bat rakes at whatever is nearest with its claws.
+    ability "rag-bat-back-to-the-rag" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=16
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=30
+            }
+        }
+        telegraph at=0 cue="rag-bat-banner-cloth-brushed" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "rag-bat-fangs" slot="jaws" natural=#true {
+        weapon family="gallery-bat-fangs" power=3 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "rag-bat-banner-dash"
+        grants "rag-bat-back-to-the-rag"
+    }
+
+    // Brush the banner and it comes out once at the face and dazes, then goes back; go round the rags and it stays where it hangs.
+    species "rag-bat" body="bat" doctrine="lurk" bulk=45 tags="bat skirmisher" mirrors-monster="Rag Bat" {
+        attribute "might" 8
+        attribute "agility" 19
+        attribute "endurance" 7
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rag-bat-fangs"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "rag-bat-banner-cloth-brushed" "the black cloth of the banner stirring where it was brushed"
+    term "cue" "rag-bat-rag-swelling-at-the-fold" "the rag swelling at its fold"
+    term "ability" "rag-bat-banner-dash" "banner dash"
+    term "ability" "rag-bat-back-to-the-rag" "back to the rag"
+    term "equipment" "rag-bat-fangs" "fangs"
+    term "species" "rag-bat" "rag bat" plural="rag bats"
+}

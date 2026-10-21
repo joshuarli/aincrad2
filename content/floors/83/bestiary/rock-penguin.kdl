@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Rock Penguin. A crested penguin knee-high with a red eye and a yellow brow, that lives in the colony on the slope and in the file that runs from the colony to the water. Eight of them make a line shoulder to shoulder.
+
+world {
+    monster "Rock Penguin" {
+        level 91
+        col-min 630000
+        col-max 645000
+        drop "Penguin Breast-Down" chance=600 quantity=1
+        drop "Penguin Bill-Horn" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "rock-penguin-line-closing-shoulder-to-shoulder"
+    cue "rock-penguin-eight-red-eyes-levelled"
+
+    // Eight birds shoulder to shoulder lean in together and walk the front fighter back a pace toward the wrack.
+    ability "rock-penguin-line-shove" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "netted" ticks=40
+            }
+        }
+        telegraph at=0 cue="rock-penguin-line-closing-shoulder-to-shoulder" specificity=2
+        telegraph at=10 cue="rock-penguin-eight-red-eyes-levelled" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // Each bird of the line stabs low with its short bill, one after another, and none of them hard.
+    ability "rock-penguin-file-jab" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=16
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=3 channel="pierce"
+        telegraph at=0 cue="rock-penguin-line-closing-shoulder-to-shoulder" specificity=1
+        interrupt by="stagger"
+        cooldown 60
+    }
+
+    equipment "rock-penguin-bills" slot="natural" natural=#true {
+        weapon family="grebe-bills" power=2 channel="pierce" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "rock-penguin-line-shove"
+        grants "rock-penguin-file-jab"
+    }
+
+    equipment "rock-penguin-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // Each jab is low and weak and the shove is the danger: the line closes, leans, and the front fighter is walked back a pace toward the kelp, where the wrack can hold him. The crest feather is taken from a broken front.
+    species "rock-penguin" body="swarm" doctrine="herd" bulk=2400 tags="bird swarm swarm" mirrors-monster="Rock Penguin" {
+        attribute "might" 10
+        attribute "agility" 12
+        attribute "endurance" 14
+        attribute "perception" 9
+        attribute "experience" 14
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rock-penguin-bills"
+        natural "rock-penguin-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "rock-penguin-line-closing-shoulder-to-shoulder" "the file closing up shoulder to shoulder"
+    term "cue" "rock-penguin-eight-red-eyes-levelled" "eight red eyes coming level"
+    term "ability" "rock-penguin-line-shove" "shove of the line"
+    term "ability" "rock-penguin-file-jab" "jab of the file"
+    term "equipment" "rock-penguin-bills" "bills"
+    term "species" "rock-penguin" "rock penguin" plural="rock penguins"
+}

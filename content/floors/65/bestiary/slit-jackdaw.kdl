@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Slit Jackdaw. A jackdaw of the battlements of the floor above that nests in an arrow slit of the Wall Stair, one of the deep splayed slits built for an archer who stood in them. Anywhere else it is a crow; its cousin on the wall goes for the bareheaded.
+
+world {
+    monster "Slit Jackdaw" {
+        level 76
+        col-min 253900
+        col-max 262300
+        drop "Slit Jackdaw Feather" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "slit-jackdaw-head-cocked-in-the-slit"
+    cue "slit-jackdaw-wings-half-open-in-the-slit"
+
+    // The jackdaw drives its bill at the face of the fighter who stands in the mouth of its slit.
+    ability "slit-jackdaw-slit-peck" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=112
+            }
+        }
+        telegraph at=0 cue="slit-jackdaw-head-cocked-in-the-slit" specificity=1
+        telegraph at=10 cue="slit-jackdaw-wings-half-open-in-the-slit" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A short jab from the sill at a fighter who leans to the slit to look out over the yard.
+    ability "slit-jackdaw-sill-jab" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=18
+            }
+        }
+        telegraph at=0 cue="slit-jackdaw-head-cocked-in-the-slit" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "slit-jackdaw-bill" slot="jaws" natural=#true {
+        weapon family="chough-bills" power=3 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "slit-jackdaw-slit-peck"
+        grants "slit-jackdaw-sill-jab"
+    }
+
+    equipment "slit-jackdaw-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // It strikes the fighter who stands in a slit or at it, and no one else; stepping back from the slit makes it a crow in a hole. The peck out of the slit is heavy and opens a wound.
+    species "slit-jackdaw" body="bird" doctrine="lurk" bulk=55 tags="bird ambusher" mirrors-monster="Slit Jackdaw" {
+        attribute "might" 8
+        attribute "agility" 18
+        attribute "endurance" 8
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "slit-jackdaw-bill"
+        natural "slit-jackdaw-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "slit-jackdaw-head-cocked-in-the-slit" "a head cocked in the splay of the slit"
+    term "cue" "slit-jackdaw-wings-half-open-in-the-slit" "the wings half open in the mouth of the slit"
+    term "ability" "slit-jackdaw-slit-peck" "slit peck"
+    term "ability" "slit-jackdaw-sill-jab" "sill jab"
+    term "equipment" "slit-jackdaw-bill" "bill"
+    term "species" "slit-jackdaw" "slit jackdaw" plural="slit jackdaws"
+}

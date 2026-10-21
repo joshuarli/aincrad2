@@ -1,0 +1,72 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 39 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "limed-hide-bandage" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Limed Hide Bandage" qty=2
+    difficulty 380
+    minutes 50
+    fuel "hide" 4
+    fuel "fibre" 3
+}
+
+recipe "bark-pith-poultice" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Bark Pith Poultice" qty=2
+    difficulty 420
+    minutes 90
+    ingredient-of "greens" 1
+    fuel "wood" 3
+}
+
+recipe "oak-bark-water" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Oak-Bark Water" qty=2
+    difficulty 440
+    minutes 65
+    ingredient-of "fruit" 1
+    fuel "wood" 3
+}
+
+recipe "ride-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Ride Tonic" qty=2
+    difficulty 480
+    minutes 70
+    ingredient-of "greens" 2
+    fuel "wood" 1
+}
+
+recipe "wet-bracken-smudge" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Wet-Bracken Smudge" qty=2
+    difficulty 380
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+}
+
+recipe "hazel-hurdle-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Hazel Hurdle Net" qty=1
+    difficulty 400
+    minutes 60
+    fuel "fibre" 10
+    fuel "wood" 2
+}
+

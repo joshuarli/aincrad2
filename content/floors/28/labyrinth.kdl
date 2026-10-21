@@ -1,0 +1,160 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 28 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// The wide spiral cut for horses round the inside of the cone, its packed floor pitted with fist-wide holes and drifted along one wall with blown awns; at each turn a side-passage runs off down toward the sound of water.
+location "The Horse Ramp" {
+    kind "labyrinth"
+    safe #false
+    level-min 31
+    level-max 32
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Horse Ramp"
+}
+
+// A ring of slit windows with the light lying along the floor in bars and a drift of blown seed in every corner, and at each turn of the true way a wooden peg set in the wall at the height of a horse's head, worn bright on top where a rein has hung.
+location "The Halter Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 31
+    level-max 32
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Halter Gallery"
+}
+
+// The last of the cone, climbing on a draught that sways strands of grey lichen hung from every lintel, with dark spruce needles strewn along the steps, a few flies at the windows, a skin of brown standing water in the hollows of the treads and a young marten sitting wet-coated in a corner.
+location "The Needle Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 31
+    level-max 32
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Needle Stair"
+}
+
+edge "floor-28-level-1-stair" {
+    from "The Horse Ramp"
+    to "The Halter Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-28-level-2-stair" {
+    from "The Halter Gallery"
+    to "The Needle Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-28-level-3-stair" {
+    from "The Needle Stair"
+    to "The Wind Court"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Horse Ramp" {
+    group "Plain Stallion" count=1 weight=30
+    group "Burrow Suslik" count=2 weight=26
+    group "Burrow Suslik" count=3 weight=13
+    group "Turf Worm" count=1 weight=30
+}
+
+encounter-table "The Halter Gallery" {
+    group "Dusk Jerboa" count=3 weight=26
+    group "Dusk Jerboa" count=4 weight=13
+    group "Saker Falcon" count=1 weight=20
+    group "Saker Falcon" count=2 weight=10
+    group "Turf Wasp" count=2 weight=20
+    group "Turf Wasp" count=3 weight=10
+}
+
+encounter-table "The Needle Stair" {
+    group "Cull Wolf" count=2 weight=26
+    group "Cull Wolf" count=3 weight=13
+    group "Steppe Eagle" count=1 weight=30
+    group "Turf Wasp" count=2 weight=20
+    group "Turf Wasp" count=3 weight=10
+}
+
+labyrinth "The Horse Ramp" {
+    entrance "floor-28-labyrinth-door"
+    level "The Horse Ramp" stair="floor-28-level-1-stair" difficulty=520 barred-by="The Sod Worm" {
+        describe "The wide spiral cut for horses round the inside of the cone, its packed floor pitted with fist-wide holes and drifted along one wall with blown awns; at each turn a side-passage runs off down toward the sound of water."
+        holds "The way on is the passage with a dry floor and a drift of awns along its wall at every turn; the ones that go down toward the water are wet underfoot."
+    }
+    level "The Halter Gallery" stair="floor-28-level-2-stair" difficulty=560 {
+        describe "A ring of slit windows with the light lying along the floor in bars and a drift of blown seed in every corner, and at each turn of the true way a wooden peg set in the wall at the height of a horse's head, worn bright on top where a rein has hung."
+        holds "The way on is the turn with a peg in the wall; the wrong turns have none."
+    }
+    level "The Needle Stair" stair="floor-28-level-3-stair" difficulty=600 {
+        describe "The last of the cone, climbing on a draught that sways strands of grey lichen hung from every lintel, with dark spruce needles strewn along the steps, a few flies at the windows, a skin of brown standing water in the hollows of the treads and a young marten sitting wet-coated in a corner."
+        holds "The way on is the turn where the strands of lichen lean into the draught; at the wrong ones they hang straight."
+    }
+}
+
+ground "The Spread" {
+    is "loose-footing"
+    is "deep-water"
+    note "Sedge hummocks stand in brown water of every depth, and a boot that misses one goes in to the knee or the waist; there is no bank to fight from, and the willow stands are the only cover."
+}
+
+ground "The Bends" {
+    is "open"
+    is "loose-footing"
+    note "The hollows are salt crust over soft silt that cracks under a heel, and between them the sod is pitted with holes that take a foot to the knee."
+}
+
+ground "The East Grass" {
+    is "open"
+    is "heights"
+    note "Tussock and wiry sod give a finger's depth under every step and nothing stands higher than a shin; at the far end the sod stops at a lip over the cloud, and a fighter knocked back along the grass goes on over it."
+}
+
+ground "The Shoulder" {
+    is "overlooked"
+    is "dark"
+    note "The ridge shows a person over the whole plain, and below it the light is dim and still, with drifts of old awns in the hollows and the pale rock bare and soft under the hands."
+}
+
+ground "Foal Bank" {
+    is "narrow"
+    is "dark"
+    note "The bank is cut by the old bend into a ledge a body wide, with the earth dark behind it and the trodden bones at its mouth underfoot."
+}
+
+ground "Night Camp" {
+    is "open"
+    is "loose-footing"
+    note "The ring of ash-grey ground is soft and bare, with three flat stones to stand on and nothing growing in the circle but the iron pin."
+}
+
+ground "The Horse Ramp" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Halter Gallery" {
+    is "narrow"
+    is "overlooked"
+}
+
+ground "The Needle Stair" {
+    is "heights"
+    is "narrow"
+}
+

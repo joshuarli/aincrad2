@@ -1,0 +1,892 @@
+world {
+    material "Moose Hair" {
+        stock "fibre"
+        worth 57
+    }
+
+    material "Holt Fur" {
+        stock "hide"
+        worth 58
+    }
+
+    material "Badger Bristle" {
+        stock "fibre"
+        worth 60
+    }
+
+    material "Polecat Pelt" {
+        stock "hide"
+        worth 61
+    }
+
+    material "Newt Skin" {
+        stock "hide"
+        worth 63
+    }
+
+    material "Toad Skin" {
+        stock "hide"
+        worth 64
+    }
+
+    material "Adder Skin" {
+        stock "hide"
+        worth 66
+    }
+
+    material "Osprey Feather" {
+        stock "fibre"
+        worth 67
+    }
+
+    material "Loon Down" {
+        stock "fibre"
+        worth 69
+    }
+
+    material "Swan Quill" {
+        stock "fibre"
+        worth 70
+    }
+
+    material "Crane Feather" {
+        stock "fibre"
+        worth 72
+    }
+
+    material "Skerry Feather" {
+        stock "fibre"
+        worth 73
+    }
+
+    material "Tiger Jaw" {
+        stock "bone"
+        worth 75
+    }
+
+    material "Cow Moose Hide" {
+        stock "hide"
+        worth 112
+    }
+
+    material "Holt Otter Tooth" {
+        stock "bone"
+        worth 122
+    }
+
+    material "Badger Claw" {
+        stock "bone"
+        worth 132
+    }
+
+    material "Esker Fang" {
+        stock "bone"
+        worth 142
+    }
+
+    material "Osprey Talon" {
+        stock "bone"
+        worth 152
+    }
+
+    material "Loon Dagger Bill" {
+        stock "bone"
+        worth 162
+    }
+
+    material "Swan Wing Bone" {
+        stock "bone"
+        worth 172
+    }
+
+    material "Crane Leg Bone" {
+        stock "bone"
+        worth 182
+    }
+
+
+    key "Causeway Otter's Tail" {
+        from how="boss-part" id="The Causeway Otter"
+        harvest part="tail" state="broken"
+        chance 1000
+    }
+
+    key "Lakecoil's Long Fang" {
+        from how="boss-part" id="Lakecoil The Mere Serpent"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "Holt Otter Door Pelt" {
+        from how="drop" id="Holt Otter"
+        harvest part="head" state="intact"
+        chance 300
+    }
+
+    key "Osprey's Hanging Pinion" {
+        from how="drop" id="Lake Osprey"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    item "Old Stranger's Silver Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Old Stranger's Silver Scale" {
+        from how="fish" id="The First Lake"
+        chance 1000
+    }
+
+    item "Seine Pike's Jaw Twine" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Seine Pike's Jaw Twine" {
+        from how="fish" id="Lostnet Bay"
+        chance 1000
+    }
+
+    item "Spruce Root Coil" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Spruce Root Coil" {
+        from how="chest" id="floodline-dry-step-cache"
+        chance 1000
+    }
+
+    item "Drowned Pine Knot" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Drowned Pine Knot" {
+        from how="chest" id="hearing-stair-wall-cache"
+        chance 1000
+    }
+
+    item "Loft Twine Hank" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Loft Twine Hank" {
+        from how="quest" id="hands-from-the-weed"
+        chance 1000
+    }
+
+    item "Boat-Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-boat-hook" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Boat-Hook" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "wood" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "A Needle from the Bloom"
+    }
+
+    item "Net-Needle Rapier" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "rapier"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-net-needle-rapier" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Net-Needle Rapier" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "bone" 107
+        part "grip" 1
+        in-book "A Needle from the Bloom"
+    }
+
+    item "Alder-Smoked Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-alder-smoked-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Alder-Smoked Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Smoked Leather"
+    }
+
+    item "Pine-Bark Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pine-bark-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Pine-Bark Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 440
+        fuel "hide" 120
+        in-book "Smoked Leather"
+    }
+
+    item "Bloom-Iron Fish Spear" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "spear"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-bloom-iron-fish-spear" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Bloom-Iron Fish Spear" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "wood" 214
+        part "haft" 1
+        part "grip" 1
+        in-book "A Needle from the Bloom"
+    }
+
+    item "Bark Hatchet" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-bark-hatchet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Bark Hatchet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "wood" 214
+        part "grip" 1
+        in-book "A Needle from the Bloom"
+    }
+
+    item "Roller Maul" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-roller-maul" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Roller Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "bone" 107
+        part "fittings" 1
+        in-book "Sewn with Spruce Root"
+    }
+
+    item "Peeling Knife" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "knife"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-peeling-knife" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Peeling Knife" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "A Needle from the Bloom"
+    }
+
+    item "Smokehouse Mitts" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-smokehouse-mitts" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Smokehouse Mitts" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 823
+        fuel "fibre" 353
+        part "fittings" 1
+        in-book "Smoked Leather"
+    }
+
+    item "Felt Hood" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-felt-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Felt Hood" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Smoked Leather"
+    }
+
+    item "Hull-Rib Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Hull-Rib Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-hull-rib-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Hull-Rib Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Sewn with Spruce Root"
+    }
+
+    item "Light-Iron Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Light-Iron Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-light-iron-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Light-Iron Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 823
+        fuel "metal" 118
+        part "fittings" 1
+        in-book "A Needle from the Bloom"
+    }
+
+    item "Spruce-Root Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Spruce-Root Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-spruce-root-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Spruce-Root Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Sewn with Spruce Root"
+    }
+
+    item "Rudder Gaff" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-rudder-gaff" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Rudder Gaff" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Causeway Otter's Tail" 1
+        in-book "The Rudder and the Gaff"
+    }
+
+    item "Carry Draw-Knife" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-carry-draw-knife" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Carry Draw-Knife" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        in-book "A Draw-Knife for the Carry"
+    }
+
+    item "Door-Pelt Jerkin" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-door-pelt-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Door-Pelt Jerkin" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Holt Otter Door Pelt" 1
+        in-book "Door Pelt and Pinion"
+    }
+
+    item "Hanging-Pinion Hood" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hanging-pinion-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Hanging-Pinion Hood" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 1011
+        fuel "hide" 353
+        part "fittings" 1
+        key "Osprey's Hanging Pinion" 1
+        in-book "Door Pelt and Pinion"
+    }
+
+    item "Drowned-Pine Mantel" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Drowned-Pine Mantel" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-drowned-pine-mantel" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Drowned-Pine Mantel" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Drowned Pine Knot" 1
+        in-book "Sewn with Spruce Root"
+    }
+
+    item "Net-Loft Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Net-Loft Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-net-loft-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Net-Loft Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Loft Twine Hank" 1
+        in-book "Sewn with Spruce Root"
+    }
+
+    item "Jetty Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Jetty Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Old Stranger"
+        opens "The Seine Pike"
+    }
+
+    recipe "make-jetty-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Jetty Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Spruce Root Coil" 1
+        in-book "Sewn with Spruce Root"
+    }
+
+    item "Long-Fang Leister" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "spear"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-long-fang-leister" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Long-Fang Leister" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Lakecoil's Long Fang" 1
+        key "Seine Pike's Jaw Twine" 1
+        in-book "The Serpent in the Brimful Hall"
+    }
+
+
+    item "Stranger Scale Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Stranger Scale Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-stranger-scale-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Stranger Scale Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Old Stranger's Silver Scale" 1
+        ingredient "Door Dill" 2
+        ingredient-of "greens" 3
+        in-book "Spruce and Cranberry"
+    }
+
+    recipe "shape-pine-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Sewn with Spruce Root"
+    }
+
+    recipe "fit-needle-iron-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "A Needle from the Bloom"
+    }
+}
+
+battle {
+    equipment "boat-hook" slot="main-hand" integrity=358 encumbrance=9 tags="able-to-parry" mirrors-item="Boat-Hook" {
+        weapon family="halberd" power=32 channel="slash" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "net-needle-rapier" slot="main-hand" integrity=352 encumbrance=3 tags="able-to-parry" mirrors-item="Net-Needle Rapier" {
+        weapon family="rapier" power=33 channel="pierce" penetration=390 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "alder-smoked-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Alder-Smoked Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    equipment "pine-bark-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Pine-Bark Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+
+    equipment "bloom-iron-fish-spear" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Bloom-Iron Fish Spear" {
+        weapon family="spear" power=32 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "bark-hatchet" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Bark Hatchet" {
+        weapon family="hand-axe" power=32 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+
+    equipment "roller-maul" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Roller Maul" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "peeling-knife" slot="main-hand" integrity=372 encumbrance=3 tags="able-to-parry" mirrors-item="Peeling Knife" {
+        weapon family="knife" power=32 channel="slash" penetration=200 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "smokehouse-mitts" slot="arms" integrity=410 encumbrance=4 mirrors-item="Smokehouse Mitts" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "felt-hood" slot="head" integrity=400 encumbrance=4 mirrors-item="Felt Hood" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    equipment "rudder-gaff" slot="main-hand" integrity=360 encumbrance=9 tags="able-to-parry" mirrors-item="Rudder Gaff" {
+        weapon family="halberd" power=35 channel="slash" penetration=200 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "carry-draw-knife" slot="main-hand" integrity=360 encumbrance=3 tags="able-to-parry" mirrors-item="Carry Draw-Knife" {
+        weapon family="knife" power=34 channel="slash" penetration=290 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "door-pelt-jerkin" slot="torso" integrity=440 encumbrance=8 mirrors-item="Door-Pelt Jerkin" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "hanging-pinion-hood" slot="head" integrity=420 encumbrance=4 mirrors-item="Hanging-Pinion Hood" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "long-fang-leister" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Long-Fang Leister" {
+        weapon family="spear" power=37 channel="pierce" penetration=300 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+}
+
+text {
+    term "equipment" "boat-hook" "Boat-Hook"
+    term "equipment" "net-needle-rapier" "Net-Needle Rapier"
+    term "equipment" "alder-smoked-jerkin" "Alder-Smoked Jerkin"
+    term "equipment" "pine-bark-cap" "Pine-Bark Cap"
+    term "equipment" "bloom-iron-fish-spear" "Bloom-Iron Fish Spear"
+    term "equipment" "bark-hatchet" "Bark Hatchet"
+    term "equipment" "roller-maul" "Roller Maul"
+    term "equipment" "peeling-knife" "Peeling Knife"
+    term "equipment" "smokehouse-mitts" "Smokehouse Mitts"
+    term "equipment" "felt-hood" "Felt Hood"
+    term "equipment" "rudder-gaff" "Rudder Gaff"
+    term "equipment" "carry-draw-knife" "Carry Draw-Knife"
+    term "equipment" "door-pelt-jerkin" "Door-Pelt Jerkin"
+    term "equipment" "hanging-pinion-hood" "Hanging-Pinion Hood"
+    term "equipment" "long-fang-leister" "Long-Fang Leister"
+}

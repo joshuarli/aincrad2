@@ -1,0 +1,118 @@
+pack "world"
+
+// Imported from content cards.
+
+// A belt of pink-white dunes in crescents with their horns pointing east, the sand of the shards that fall over the Reef's rim ground to grain by wind and by the dunes' own travelling. The Net House stands on their inner side, and the Tall Dune, the biggest thing on the floor, looks down the road to the rim with its slip face; the sand is soft and dry on the crest and firm and damp in the lee, where it keeps a print for an hour.
+location "The Dunes" {
+    kind "field"
+    safe #false
+    level-min 92
+    level-max 93
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Dunes"
+}
+
+// The lichen plain of the west, dark gravel the size of a thumb furred grey-green and rolling underfoot, with the nets of the Line standing at the stones that drip and the Fog Line at its far end. The wind rustles the dry lichen over the whole plain at once, and in the fog hours it goes silent and wet and a party that leaves the stones may not find them again.
+location "The Fields" {
+    kind "field"
+    safe #false
+    level-min 92
+    level-max 93
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Fields"
+}
+
+// The top storey of the Net House, roofless on its west face and open in a row of arches to the fog, with the sand of the dunes drifted in and heaped against the east wall to the foot of the stair that goes up through the roof. Dead nets hang from its beams, thicker than anywhere below, and the Standing Beetle stands head down on the sand with the water running off its back.
+location "The Loft" {
+    kind "boss"
+    safe #false
+    level-min 93
+    level-max 93
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The lee of the second dune from the west is a bowl in its horn. The wind misses it and the fog thins above it; shells of dead Fog Beetles drift to the knee, and larks nest there while the households leave the place alone.
+location "The Bone Lee" {
+    kind "field"
+    safe #false
+    level-min 92
+    level-max 93
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The bowl in the east Gravel catches the Cold Slip before it spills. Frost coats its lichen in the cold weeks, and on frosted mornings hares sit in rows where the lichen stays wet.
+location "The Rime Hollow" {
+    kind "field"
+    safe #false
+    level-min 92
+    level-max 93
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-84-route-0" {
+    from "Netline"
+    to "The Dunes"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-84-route-1" {
+    from "The Dunes"
+    to "The Fields"
+    minutes 60
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-84-labyrinth-door" {
+    from "The Net Floor"
+    to "The Dunes"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-84-route-2" {
+    from "The Bone Lee"
+    to "The Dunes"
+    minutes 25
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-84-route-3" {
+    from "The Rime Hollow"
+    to "The Fields"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Dunes" {
+    group "Sidewinder" count=1 weight=36
+    group "Sidewinder" count=2 weight=18
+    group "Dune Scorpion" count=1 weight=46
+}
+
+encounter-table "The Fields" {
+    group "Sidewinder" count=1 weight=100
+}
+

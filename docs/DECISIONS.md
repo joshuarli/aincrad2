@@ -1189,7 +1189,32 @@ No unsafe code, new
 dependency or production contract changes. *Reversed by* an independently reviewed
 reservation mechanism or target audit, not a numeric-ID fallback or implicit retry.
 
-### D133 — Local SDK commands and episode outcomes share the authoritative session
+### D133 — One ladder sets the levels and money of floors 1 to 100
+Ascent content campaign, 2026-10-16. `a2_content::ladder` is the one source of what a floor's creatures are
+worth and what its shops and rooms ask, and [LADDER.md](LADDER.md) prints it (a test fails when they differ).
+Floors 1 to 10 are the shipped tree's own levels and inn beds; floor 10 is the anchor. After it the least
+level rises 1.2 a floor to level 88 on floor 75, then 0.48 a floor to 100 on floor 100, and nothing is above
+105, which keeps `xp_to_next` inside `u32`. An inn bed (1,718 Col on floor 10) is the unit every price follows,
+growing 1.05 a floor to 138,694 on floor 100; kill pay, shop weapons and armor, the shelf, trophy sales and
+rents are floor 10's ranges scaled by it. Floor 100's kill pay is 1.54 million, 0.04% of a `u32` wallet. The
+tree, not the old `bounds` table of `crates/cards` or the scale of the pack prompt, is the reference: floor 10's
+least kill pay is 5 times that table's. Floors 1 to 9 get levels and a bed price only, because the tree priced them
+by hand. This adds the module and no format change. *Reversed by* an owner decision to pace money or levels
+differently; the rates are the constants of `ladder.rs`.
+
+### D134 — The money a floor writes is `u32`, and a pack refuses money past a transaction
+Ascent content campaign, 2026-10-16. Floor 10 already prices armor at 50,660 Col, beside the `u16` ceiling of 65,535, and the
+ladder of D133 takes a bed to 138,694 and a kill to 1.5 million by floor
+100. Monster `col_min` and `col_max`, item `buy_price` and `sell_price`, vendor stock `price`, location `inn_price`, dish and book `price` and town
+`bathhouse_fee` are `u32`, and `PACK_FORMAT` is 86. `Content::validate_integrity` refuses any of them above `i32::MAX`, the width
+of a recorded transaction, so a price that loads can be recorded; sites that multiplied a price by a count in `u32` are checked or
+`i64`. Fees the floors do not scale (`kitchen_fee`, station, pastime and medicine fees, cask hire, material `worth`) stay `u16`; dwelling rents and
+prices were `u32` already. Postcard writes a `u16` and a `u32` below 65,536 as the same bytes, so the world pack of floors 1 to 10 is
+byte for byte the same apart from its format number, and `RELEASE_FORMAT`, `SAVE_FORMAT` and `RUN_FORMAT` do not change: a release or run
+of an older pack is refused by the pack's version, as before. This changes the content schema and the release's world payload. *Reversed
+by* an owner decision to cap a floor's money at `u16`, which would end the ladder at floor 10.
+
+### D135 — Local SDK commands and episode outcomes share the authoritative session
 SDK/server campaign, 2026-10-18. A loopback gateway forwards bounded requests to the
 durable writer over a private Unix socket. Caller-selected profiles have no
 authentication; durable profile ownership, authority generations and subjective
@@ -1205,7 +1230,7 @@ automatic migration is provided. *Reversed by* an owner-selected transport or
 migration contract that preserves authority, subjective knowledge and deterministic
 replay.
 
-### D134 — A local profile admits one ordinary lifetime character
+### D136 — A local profile admits one ordinary lifetime character
 SDK/server campaign, 2026-10-18. Fresh enrollment is an ordered session input that
 appends a dense actor ID and uses the ordinary entrant constructor at current world
 time. Keyed draws retain the seed and assigned ID; existing actors keep their IDs and
@@ -1219,7 +1244,7 @@ original receipt. Refusal changes no actor-indexed state. No credentials, invita
 system or name editing is introduced. *Reversed by* an owner-selected population or
 lifetime policy recorded in authoritative inputs and preserving deterministic replay.
 
-### D135 — A live decision reads one committed observation and opportunity set
+### D137 — A live decision reads one committed observation and opportunity set
 SDK/server campaign, 2026-10-18. Sequential observation and opportunity requests can
 span successive paced commits and prevent a controller from finding a matching pair.
 Protocol 45 requires the observation payload to include its offered opportunities under
@@ -1229,7 +1254,7 @@ expiry, with optional wall-clock cancellation. Session format 3 and save format 
 unchanged by the read contract. *Reversed by* an atomic decision-read contract that
 preserves subjective views and lets a controller act while the realm advances.
 
-### D136 — Asynchronous battle controllers submit advance intentions
+### D138 — Asynchronous battle controllers submit advance intentions
 SDK/server campaign, 2026-10-18. The owner selected advance intentions because an
 exact-ready battle request has no positive HTTP response window. A controller chooses
 from its current subjective view before its scheduled readiness. The intention binds
@@ -1244,4 +1269,378 @@ deadline. Session format 4 owns canonical queued intentions, and save format 79 
 the superseded world-level queue. Older formats are explicitly incompatible, with
 initialized realms and their matching artifacts preserved. *Reversed by* an
 owner-selected combat timing contract with
-deterministic replay and explicit treatment of world events during encounter pauses.
+ deterministic replay and explicit treatment of world events during encounter pauses.
+
+### D139 — Harvest origins and battle terrain stay typed by domain
+The ascent card contract names forage, game and garden origins directly. Forage references a field, game references a compiled game animal, and garden has no id because the crop defines its yield. A boss phase's soft ground maps to `a2_battle::tempo::Ground`, separate from the world's zone `Ground`. *Reversed by* an owner-selected source or terrain contract that preserves those reference checks and the world/battle boundary.
+
+### D140 — Price the reusable binding below a steel weapon
+Ascent content campaign, 2026-10-20. The Brown sells imported flax cloth as a
+reusable Binding Roll used with the existing bind-wound action. Price the roll
+at 180,000 Col: below the floor's steel weapon stock, but dear enough to reflect
+cloth carried up to the Brown. Its resale value is one quarter of the purchase
+price. *Reversed by* a book-backed trade price or a change to the binding's
+material and trade route.
+
+### D141 — Keep Floor 81's fifth ordinary creature in the volume check
+Ascent content campaign, 2026-10-20. The detailed Stacks book and authored cards
+include the Wall Guillemot as Floor 81's fifth ordinary creature. Keep that
+content and set Floor 81's volume to five creatures, which yields 24 moves. The
+Islands stratum holds twenty-eight ordinary creatures across floors 81 to 90.
+*Reversed by* an owner decision that changes the Floor 81 roster or the authored
+cards.
+
+### D142 — Keep Floor 93's noncombat residents out of the monster count
+Ascent content campaign, 2026-10-20. Floor 93's Ride Giant, Bay Hound and Brook
+Otter do not begin fights, so the ordinary monster-card count is zero. The book
+classifies them as noncombat game species, but does not supply harvest outputs;
+the current game source requires stalkable animals with a meat ingredient and a
+stalking work-bout. Keep their descriptions in the book and do not invent harvest
+records. The three separate harvested species remain the Bank Hare, Pine Roe and
+Belt Grouse. *Reversed by* an owner-approved representation for non-harvestable
+game species or a change to the book-backed roster.
+
+### D143 — Give Floor 94's grafted tree a dedicated body plan
+Ascent content campaign, 2026-10-20. The Scion Tree has one stock, one collar and
+nine named grafted limbs, a shape the existing `plant` plan cannot express. Add a
+floor-scoped `scion-tree` body plan and allow floor bestiary parts to define one;
+the Crown stratum's no-new-plan rule has this one exception. *Reversed by* a
+book-backed change to the tree's grafted structure.
+
+### D144 — Catalog Floor 93's noncombat game species
+Ascent content campaign, 2026-10-20. Reverse D142's unrepresented classification:
+Ride Giant, Bay Hound and Brook Otter receive `game-species` cards, with zero
+ordinary monster cards and no invented harvest records. The cards preserve their
+species identities without adding combat or stalking behavior. The Bank Hare,
+Pine Roe and Belt Grouse remain the floor's three harvestable game records.
+
+### D145 — Keep Floor 88's utility tools out of battle
+Ascent content campaign, 2026-10-20. The Eye Veil and Eye-Ring Probe are tools
+for the world, not combat items with timed statuses. Add a `utility-tool` card
+that imports each as an ordinary tool item with its recipe and shop stock, with
+no battle item or game action. Floors whose books name combat field tools keep
+using `field-tool` cards.
+
+### D146 — Model poisonous non-edible look-alikes
+Ascent content campaign, 2026-10-20. A look-alike has either a cooked dish
+counterpart or a poisonous outcome with no edible cooked form. A poisonous
+outcome is refused by any food or drink recipe that accepts the ingredient
+directly or through its food group. Floor 87's Slope Cap uses this outcome and
+harms when eaten; the current recipe does not accept it. Replace the optional
+harm and cooked-dish fields with the outcome enum and required harm condition.
+Bump `PACK_FORMAT` to 87 because the serialized world-pack layout changed; old
+packs remain rejected and must be rebuilt from KDL. *Reversed by* a book-backed
+change that gives Slope Cap an edible cooked form.
+
+### D147 — Keep explicitly quiet labyrinth levels encounter-free
+Ascent content campaign, 2026-10-20. Floor 87's Pegged Wall, Seven Ladders and
+Crust Flight have no combat encounters in the book. A field or labyrinth place
+with no encounter table and zero encounter, spawn and respawn values is a quiet
+location; the importer writes these values when its card has no encounters.
+This extends the same explicit quiet-place rule already used by country cards.
+*Reversed by* a book-backed encounter roster for those levels.
+
+### D148 — Represent location-bound common garden plots
+Ascent content campaign, 2026-10-20. Floor 87 grows crops in guano boxes on the
+Shelf and figs trained along the hamlet windows. These plots belong neither to a
+dwelling nor to a rented town allotment. Add `PlotHolder::Commons` and the
+`commons #true` plot form; anyone at that location may sow it without rent. Keep
+town allotments rent-bearing and dwelling gardens private. Bump `PACK_FORMAT` as
+part of the existing pending pack-format change. *Reversed by* a book-backed
+change to who holds these plots or how they are used.
+
+### D149 — Record thorough cooking as a preparation step
+Ascent content campaign, 2026-10-20. Floor 88's ingredient judgements require
+wild game and fish to be cooked through, and its recipes name that step. Add
+`Preparation::CookThrough` and `cook-through` to hazard and recipe-step KDL so a
+recipe can explicitly meet that requirement. Bump `PACK_FORMAT` to 88 because
+the serialized preparation enum changed; old packs remain rejected and must be
+rebuilt from KDL. *Reversed by* a book-backed change that no longer distinguishes
+thorough cooking from ordinary cooking.
+
+### D150 — Link garden strays to their crop's look-alike
+Ascent content campaign, 2026-10-20. Floor 88's Fringe Aconite grows as a stray
+among Frost Potatoes in the Wool Camp beds; it is poisonous raw and its cooked
+dish remains poisonous. Allow a garden crop to have a no-rule `find` record at
+its plot's location, and allow garden-origin look-alikes carried by a crop's
+`stray` field. The record describes the pair for identification and harm; the
+crop still yields only through gardening. *Reversed by* a book-backed change to
+the crop or its poisonous stray.
+
+### D151 — Name broken ground in world content
+Ascent content campaign, 2026-10-20. Floors 89 and 90 describe split pavement
+and thin flags over galleries as broken ground. Add `broken` to the world's
+ground enum and frontier card validation. Bump `PACK_FORMAT` to 89 because the
+serialized world-ground enum changed; old packs remain rejected and must be
+rebuilt from KDL. *Reversed by* a book-backed change to those surfaces.
+
+### D152 — Let errands request named material items
+Ascent content campaign, 2026-10-20. Floor 89 trades grit and whetstones as
+individual goods with no bulk-stock equivalent. Accept any item of kind
+`material` in an errand requirement; a `MaterialDef` remains necessary only for
+bulk stock. Runtime delivery already works with item quantities, so this changes
+only compiler validation. *Reversed by* a book-backed change to these goods or
+the settlement's trade.
+
+### D153 — Match Floor 88 armor cards to the book
+Ascent content campaign, 2026-10-20. Lipside's felt coat and bone-hoop shield
+are shop armor, alongside the mittens and boots. Accept torso and shield on
+plain frontier armor cards and request all four slots on Floor 88. The battle
+importer already maps both slots to equipment. *Reversed by* a book-backed
+change to the shop's armor.
+
+### D154 — Name a direct boss-reward source
+Ascent content campaign, 2026-10-20. Floor 92's Store Hall Key is awarded by the
+Larder Hob, but is not a body-part harvest. Add `boss-reward` as an origin for an
+item directly named in a boss's reward field; such a key is guaranteed and has
+no harvest condition. Append the serialized `Origin` variant and bump
+`PACK_FORMAT` to 90; old packs remain rejected and must be rebuilt from KDL.
+*Reversed by* a book-backed change to the Larder Hob's reward.
+
+### D155 — Follow Floor 97's book for card counts
+Ascent content campaign, 2026-10-20. The Tomb-Warden's Court names five shop
+weapons, no trophy weapon or armor, and an inn without rent or lease offers.
+Set Floor 97's frontier request to five weapons and zero trophies or dwellings;
+the generic creature-scaled count would contradict those entries. *Reversed by*
+a book-backed change to its shop or lodging.
+
+### D156 — Source Floor 97's stockfish from Stockfish Sound
+Ascent content campaign, 2026-10-20. Floor 97 named stockfish from Haulout on
+83, but Haulout's book neither sells nor buys stockfish. Reuse Floor 58's
+`Hung Stockfish` item and its existing food judgement; the 39-floor route agrees
+with the authored product and avoids a duplicate world item. *Reversed by* a
+book-backed trade change on either floor.
+
+### D157 — Distinguish Floor 97's dust veil
+Ascent content campaign, 2026-10-20. The Floor 97 cutters' dust veil shared the
+world item name `Dust Veil` with Floor 5. Call the shop tool `Cutters' Dust
+Veil`, preserving the book's item while keeping world names unique. *Reversed
+by* a book-backed rename on either floor.
+
+### D158 — Name slick ground in world content
+Ascent content campaign, 2026-10-20. Floors 97 and 99 describe slippery
+surfaces; `loose-footing` describes unstable ground and loses that distinction.
+Append `slick` to the world's ground enum and frontier card validation. Bump
+`PACK_FORMAT` to 91 because the serialized enum changed; old packs remain
+rejected and must be rebuilt from KDL. *Reversed by* a book-backed change to
+those surfaces.
+
+### D159 — Name nuts as a food group
+Ascent content campaign, 2026-10-20. Floor 98's Walk Walnut is authored as a
+nut, not a fruit. Append `nut` to the serialized food-group enum and the life
+and frontier card checks; it is not a dish savour. Bump `PACK_FORMAT` to 92
+because the serialized enum changed; old packs remain rejected and must be
+rebuilt from KDL. *Reversed by* a book-backed change to the walnut's identity.
+
+### D160 — Give chests counted material rewards
+Ascent content campaign, 2026-10-20. Floor 99's Feather Box yields Roof
+Pheasant Feather ×2, and the field is an authored chest location. Add distinct,
+positive-quantity material rewards to `ChestDef`, deliver them through ordinary
+inventory handling, and accept chests in open field zones. Keep books, keys,
+gear and money in their existing reward fields. Bump `PACK_FORMAT` to 93 for
+the serialized `ChestDef` change; old packs must be rebuilt from KDL. *Reversed
+by* a book-backed change to the chest's reward or location.
+
+### D161 — Allow material fishing bait
+Ascent content campaign, 2026-10-20. Floor 99 uses Roof Pheasant Feather as
+fishing bait. Allow a catch to name either a bait-group ingredient or a material;
+the existing fishing resolver consumes one held item per baited attempt. This
+changes authoring validation, not the serialized pack shape. *Reversed by* a
+book-backed change to the bait or catch.
+
+### D162 — Stock preserved food named by a floor book
+Ascent content campaign, 2026-10-20. Floor 92's Still-Room sells preserves as
+goods, while the general food rule rejects every dish in vendor stock. Permit a
+shop to stock non-genuine food that keeps; cooked meals remain made for a
+sitting, and only genuine favourites may be found in chests. This narrows D83's
+shop-stock prohibition without changing the serialized pack shape. *Reversed
+by* a book-backed change to preserved-food trade.
+
+### D163 — Allow one encounter group in a sparse habitat
+Ascent content campaign, 2026-10-20. Floors 96 and 97 have book-authored places
+where one species is the only combat encounter. Allow one to four encounter
+groups in a country zone or labyrinth level; an empty place remains quiet only
+with zero encounter rate. This changes card validation, not the serialized pack
+shape. *Reversed by* a book-backed change that adds another encounter group to
+those places.
+
+### D164 — Allow dim ground in a boss phase
+Ascent content campaign, 2026-10-20. The Floor 97 boss puts down its lamp and dims the arena.
+Accept `dim` alongside `soft` in the battle phase parser, matching the battle engine and
+frontier card format. The phase clears its ground when a later phase omits it.
+
+### D165 — Require line bouts only for catchable named fish
+Ascent content campaign, 2026-10-20. A line bout is required for a named fish only when at
+least one water catch table can yield it. A named fish that appears only as lore or as a
+water's unattainable marker has no fishing action to resolve and needs no battle work profile.
+This narrows release linkage, not the serialized pack shape.
+
+### D166 — Add wood as a public armor class
+Ascent content campaign, 2026-10-21. Floor 91's Ash Board Shield is wood. Add `wood` to the
+frontier armor-card class enum and accept it for plain armor. This changes card authoring
+validation, not the compiled pack format. *Reversed by* a book-backed change to the shield.
+
+### D167 — Record noncombat material sources
+Ascent content campaign, 2026-10-21. Floors 83 to 86, 90, 92, 94, 96, 98 and 99 name floor
+materials gathered from fields, gardens, game animals or shops instead of combat drops. Add a
+`material-source` frontier card with closed `shop`, `forage`, `game` and `garden` origins. The
+checker validates each source on that floor or below and leaves combat drops on creature cards.
+This changes card authoring validation, not the compiled pack format. *Reversed by* book-backed
+changes that remove these noncombat material sources.
+
+### D168 — Record trade material sources
+Ascent content campaign, 2026-10-21. Floors 92 and 94 name flax canvas from Ruhtara on 79 and
+goose down from Byre End on 91, but these wholesale goods are not retail stock. Add `trade` to
+`material-source` origins and validate the named supplier against compiled vendors. The card remains
+validation metadata and does not change the compiled pack format. *Reversed by* book-backed changes
+that remove either trade flow.
+
+### D169 — Record boss-part material sources
+Ascent content campaign, 2026-10-21. Floor 90's Ridge Worm Belt and Clay Wright Comb-Spur are
+bulk materials from broken boss parts, separate from the named key rewards. Add `boss-part` to
+`material-source` origins so those materials have a source without treating a boss as an ordinary
+creature drop. The card remains validation metadata and does not change the compiled pack format.
+*Reversed by* book-backed changes that remove either material or its part harvest.
+
+### D170 — Match remedies to their booked treatment
+Ascent content campaign, 2026-10-21. Floor 88's book calls for wet felt to treat glare-blindness
+and for several different remedies sold under the same broad item kinds. Allow book-backed remedy
+cards to share a kind and let bandages or antidotes treat any harmful status the battle model
+recognizes. Keep each remedy's effect fields and ladder scale constrained by its kind. This changes
+card validation, not the compiled pack format. *Reversed by* a book-backed change to these remedies.
+
+### D171 — Allow named floor materials as creature drops
+Ascent content campaign, 2026-10-21. Floor 89's Sandstone Grub leaves named Grub-Cast Grit, which is
+an ordinary material item on the floor but is not a bulk-stock definition. Accept any material item
+available on the creature's floor as its drop, while retaining the three-kind limit, rarity-based
+chance and quantity rules. This changes card validation, not the compiled pack format. *Reversed by*
+a book-backed change to the drop or its material kind.
+
+### D172 — Exclude a fresh floor's boss room from its ground-card count
+Ascent content campaign, 2026-10-21. The frontier request counts grounds for authored country zones,
+excluding the existing boss room on a fresh floor. Apply that same exclusion when checking ground
+coverage; keep requiring a ground card for a boss room that is rewritten from an existing arsenal
+floor. This changes card validation, not the serialized pack shape. *Reversed by* a book-backed
+change that adds boss-room ground cards to fresh-floor requests.
+
+### D173 — Mark interaction-triggered creatures
+Ascent content campaign, 2026-10-21. Floor 87's Nest Swiftlets surround a hand reaching for a nest
+and leave when it is withdrawn; they do not wander into fights. Add optional `behavior.trigger =
+"interaction"` metadata so the card check can require a local interaction zone without a random
+encounter or a second invented move. This changes the public card format, not the compiled pack
+shape. *Reversed by* a book-backed change that makes the swiftlets ordinary wandering encounters.
+
+### D174 — Give the Roof Centipede its own hind-hook body plan
+Ascent content campaign, 2026-10-21. Floor 87's Roof Centipede hangs by its last pair of hooks, which
+can be broken for its key; the shared insect plan has no hind legs. Add a centipede plan with
+severable hindlegs and use it for that boss. This adds a battle body plan and changes the compiled
+battle content. *Reversed by* a book-backed change to the hook harvest or the centipede's body.
+
+### D175 — Count only Floor 87's new card content
+Ascent content campaign, 2026-10-21. Floor 87 already keeps its game species and shop weapons and
+armor in hand-authored KDL, so frontier cards must not duplicate those ids. The book gives thirteen
+ordinary and boss actions plus two false-story look-alikes; ask for fifteen moves and five on
+the Roof Centipede. This changes Floor 87's card counts, not the compiled pack shape. *Reversed
+by* a book-backed change to its hand-authored gear, game species, or boss actions.
+
+### D176 — Keep Floor 90's two Clay Wright phases
+Ascent content campaign, 2026-10-21. Floor 90's book gives the Clay Wright two phases, the Roll and
+the Wetting. Keep both phases and accept two phases for this floor's floor boss. Other floor bosses
+still need three phases. This changes card validation, not the public card format or compiled pack.
+*Reversed by* a book-backed third phase for the Clay Wright.
+
+### D177 — Let Floor 90's tower share the Last Ridge id
+Ascent content campaign, 2026-10-21. The Last Ridge is both a country place and the tower's first
+level. Let the first level share that id with the country zone and count the shared place as the
+single labyrinth entrance. This changes card validation, not the public card format or compiled
+pack. *Reversed by* a book-backed separate tower entrance.
+
+### D178 — Keep all five Home Ground encounters on Floor 91
+Ascent content campaign, 2026-10-21. Floor 91's Home Ground covers the Ploughland, Byre Yard,
+Kitchen Yard, Fold and Barn. Keep its five book-named encounter groups in one zone card and allow
+five groups there. Other country zones still allow at most four. This changes card validation, not
+the public card format or compiled pack. *Reversed by* separate, book-backed zone cards for the
+Home Ground's five places.
+
+### D179 — Keep the Floor 91 Windlass Room quiet
+Ascent content campaign, 2026-10-21. The Windlass Room is a hidden cell beside the Sluice, while the
+book places the Sluice Crocodile at the bridge and says it does not range around the moat. Keep the
+room's encounter table empty. The approach remains inside the crocodile's reach. This changes floor
+content, not the public card format. *Reversed by* a book-backed encounter inside the room.
+
+### D180 — Keep Floor 92's false stories out of boss phases
+Ascent content campaign, 2026-10-21. The Hollow Knock and The Garlic are wrong readings of real
+phase moves, not attacks the bosses use. Give each a separate look-alike move sharing its true move's
+first cue, keep those aliases out of the phases, and count one authored move for each ordinary
+species and four for each boss. This changes floor card content and scale checks, not the compiled
+pack. *Reversed by* a book-backed change to either false story.
+
+### D181 — Model the Still-Room Apron as outer torso armor
+Ascent content campaign, 2026-10-21. Floor 92's waxed apron is worn over its quilted torso coat,
+covers only part of the torso, and is still cloth. Add an `outer-torso` card slot that remains torso
+armor in the world, imports on battle layer 2, and permits the apron book's 450 coverage and
+one-lower protection. This changes the public card format, not the compiled pack schema.
+*Reversed by* a book-backed change to the apron or its layering.
+
+### D182 — Harvest the Larder Hob's belt key from its torso
+Ascent content campaign, 2026-10-21. The book says breaking the Larder Hob's key ring yields the
+Store Hall Key. Record a torso breakable on the boss and retain the key as its boss reward. This
+changes floor cards and battle content, not the public card format. *Reversed by* a book-backed
+change to the key ring harvest.
+
+### D183 — Give Floor 96's ice-coated bear a dedicated body plan
+Ascent content campaign, 2026-10-21. The Straw Bear's ice coat is a breakable key source, but the
+shared quadruped plan has no outer coat. Add a floor-scoped `straw-bear` plan with a severable
+`ice-coat` part and use it for that boss. This adds a battle body plan and changes compiled battle
+content. *Reversed by* a book-backed change to the coat or its harvest.
+
+### D184 — Gate Floor 98's shortcut through the Tiger Gate
+Ascent content campaign, 2026-10-21. The Keeper's Gallery reaches the Winch Loft through the Tiger
+Gate, while the Long Hundred is beyond the tower. Connect the Gallery to the third level and make
+the Gallery Tiger open that shortcut after its defeat. This adds optional `barred_by` metadata to a
+country connection; an unbarred connection stays open. *Reversed by* a book-backed change to the route.
+
+### D185 — Give Floor 98's breakable parts their own body plans
+Ascent content campaign, 2026-10-21. The Cage Leopard and Gallery Tiger have distinct book-named
+claw and paw harvests, and the Lamp Handler, Basket Cobra and Coated Ape each carry a different
+breakable tool or body part. Add four floor-specific plans: one cat plan shared by both cats, and
+one each for the handler, cobra and ape. This adds battle content without changing the public pack
+format. *Reversed by* a book-backed change to these harvests.
+
+### D186 — Allow recipes to use ingredients from lower floors
+Ascent content campaign, 2026-10-21. A recipe may use an ingredient named on its own floor or any
+lower floor, as well as an unplaced staple. This lets Floor 98 use the Lemon Pane Honey it receives
+from Floor 95. This changes card validation, not the serialized pack format. *Reversed by* a
+book-backed change to the recipe sources.
+
+### D187 — Keep the Key Room as Floor 98's second hidden place
+Ascent content campaign, 2026-10-21. The book names both the Drop Vault and the Key Room as hidden
+places. Add the Key Room as a quiet hidden country place behind the rack in the Key Yard, with a
+ground card and a hidden route. This corrects floor content without changing a schema. *Reversed by*
+a book-backed change to the hidden-room count or its location.
+
+### D188 — Recognize compiled labyrinth locations as level rewrites
+Ascent content campaign, 2026-10-21. Some legacy level cards reuse the id of a compiled labyrinth
+location even when that place is absent from the arsenal pack's zone cards. Treat a same-floor
+`LocationKind::Labyrinth` location with the matching id as a rewrite. This fixes card validation
+without changing the card contract. *Reversed by* a change to the legacy labyrinth locations.
+
+### D189 — Match the Weathering Ground to the Roof Tortoise
+Ascent content campaign, 2026-10-21. The book places the level-100 Roof Tortoise in the Weathering
+Ground on floor 99. Set that zone's level band to 99–100 so the imported encounter stays within it.
+This corrects floor content without changing a schema. *Reversed by* a book-backed change to the
+tortoise's level or habitat.
+
+### D190 — Rebuild battle packs for the BossPhase layout
+Ascent content campaign, 2026-10-21. `BossPhase` now stores a species-specific reinforcement list
+and optional battle ground, replacing the prior reinforcement-count fields and adding serialized
+data. Format 17 packs cannot be decoded as the new layout, so rebuild them using battle pack format
+18. The format constant remains code-owned. *Reversed by* a new compatible `BossPhase` layout.
+
+### D191 — Mark poisonous look-alikes as non-food ingredients
+Ascent content campaign, 2026-10-21. An ingredient may omit its food group only when it is the
+poisonous double of a countryside find; an ordinary ingredient still requires a group. This keeps
+poisonous look-alikes out of every `AnyOf` food recipe without misclassifying them as bait or spice.
+The ingredient layout changes, so `PACK_FORMAT` is 94 and format 93 packs must be rebuilt from KDL.
+The format constant remains code-owned. *Reversed by* a content model that represents non-food
+look-alikes without an ingredient group.

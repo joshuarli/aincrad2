@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Twig Mantis. Six young mantises of one hatching, thin as a finger and a forearm long, lying along a fruiting twig of the cork oak under the green acorns in the colour of the twig: the six that were left together at the first moult when the rest were eaten. They fight as one body, and a fighter who shakes the branch has all six.
+
+world {
+    monster "Twig Mantis" {
+        level 22
+        col-min 28300
+        col-max 29200
+        drop "Twig Husk" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "twig-mantis-branch-shaking"
+    cue "twig-mantis-six-lifting"
+    cue "twig-mantis-spray-fanning"
+
+    // All six come off the twig in one moment and each makes its small cut at the same fighter, so that the cuts land on one buckle, one lacing and one strap together until the armour hangs loose.
+    ability "twig-mantis-six-at-once" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=160
+            }
+        }
+        telegraph at=0 cue="twig-mantis-branch-shaking" specificity=1
+        telegraph at=8 cue="twig-mantis-six-lifting" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // A bough is pushed through and a shower of green acorns comes down, and the six come down with it across everyone under the branch, one cut each.
+    ability "twig-mantis-shaken-spray" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=14 resolve=3 recovery=28
+        cost stamina=10
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1000 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=30
+            }
+        }
+        telegraph at=0 cue="twig-mantis-branch-shaking" specificity=1
+        telegraph at=10 cue="twig-mantis-spray-fanning" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "twig-mantis-forelimbs" slot="natural" natural=#true {
+        weapon family="bite" power=2 channel="slash" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "twig-mantis-six-at-once"
+        grants "twig-mantis-shaken-spray"
+    }
+
+    equipment "twig-mantis-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // Twigs grow at no common angle, and six on one branch at the same angle are not twigs, so look up before reaching for an acorn and do not shake a bough. Armour that turns one cut does not turn six; take them on a shield, and break the front of the six, which leads the rest.
+    species "twig-mantis" body="swarm" doctrine="lurk" bulk=350 tags="insect swarm swarm" mirrors-monster="Twig Mantis" {
+        attribute "might" 8
+        attribute "agility" 17
+        attribute "endurance" 8
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "twig-mantis-forelimbs"
+        natural "twig-mantis-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "twig-mantis-branch-shaking" "the branch shaking under a fighter's hand"
+    term "cue" "twig-mantis-six-lifting" "six thin limbs lifting off the twig at one angle"
+    term "cue" "twig-mantis-spray-fanning" "the six limbs fanning across the width of the front rank"
+    term "ability" "twig-mantis-six-at-once" "six at once"
+    term "ability" "twig-mantis-shaken-spray" "shaken spray"
+    term "equipment" "twig-mantis-forelimbs" "forelimbs"
+    term "species" "twig-mantis" "twig mantis" plural="twig mantises"
+}

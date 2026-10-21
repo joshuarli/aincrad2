@@ -1,0 +1,35 @@
+// Imported from content cards.
+// The shoal spines, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A stiff spine on a spined fish's back: a hundred of them pricking at once is a bleed.
+    family "shoal-spines" {
+        ability "spine-prick"
+    }
+
+    // A dorsal spine driven into a calf or a wrist, small and sharp and bleeding.
+    ability "spine-prick" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=7 resolve=2 recovery=12
+        cost stamina=4
+        overdraw
+        selector "enemy"
+        effect "damage" scale=800 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=40
+            }
+        }
+    }
+}
+
+text {
+    term "family" "shoal-spines" "shoal spines"
+    term "ability" "spine-prick" "spine prick"
+    verbs "shoal-spines" family="shoal-spines" {
+        tier 0 "pricked" "grazed"
+        tier 1 "pricked" "spined" "nicked"
+        tier 2 "pricked" "spined" "nicked"
+        tier 3 "pricked" "spined" "nicked"
+        finisher "ran through" "felled"
+    }
+}

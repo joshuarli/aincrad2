@@ -1,0 +1,71 @@
+// Imported from content cards.
+
+world {
+    item "Cushion Resin Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 180000
+        sell-price 45000
+    }
+
+    remedy "Cushion Resin Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Llama Fat Rub" {
+        rarity "common"
+        kind "consumable"
+        buy-price 195000
+        sell-price 48750
+    }
+
+    remedy "Llama Fat Rub" {
+        kind "tonic"
+    }
+
+    item "Wet Felt Eye Wrap" {
+        rarity "common"
+        kind "consumable"
+        buy-price 210000
+        sell-price 52500
+    }
+
+    remedy "Wet Felt Eye Wrap" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Hot Brine Chilblain Soak" {
+        rarity "common"
+        kind "consumable"
+        buy-price 240000
+        sell-price 60000
+    }
+
+    remedy "Hot Brine Chilblain Soak" {
+        kind "slow-draught"
+        heals 6340
+    }
+
+    item "Felt Eye Veil" {
+        rarity "common"
+        kind "tool"
+        buy-price 162000
+        sell-price 40500
+    }
+
+    item "Bone Eye Hook" {
+        rarity "common"
+        kind "tool"
+        buy-price 175000
+        sell-price 43750
+    }
+
+}
+battle {
+    item "cushion-resin-dressing" ability="bind-wound" mirrors-item="Cushion Resin Dressing"
+    item "llama-fat-rub" ability="drink-tonic" mirrors-item="Llama Fat Rub"
+    item "wet-felt-eye-wrap" ability="bind-wound" mirrors-item="Wet Felt Eye Wrap"
+    item "hot-brine-chilblain-soak" ability="drink-slow-draught" mirrors-item="Hot Brine Chilblain Soak"
+}

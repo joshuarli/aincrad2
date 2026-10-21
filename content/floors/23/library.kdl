@@ -1,0 +1,188 @@
+pack "world"
+
+item "Hard Steel at the Helve" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 12950
+    sell-price 3237
+}
+
+book "Hard Steel at the Helve" {
+    craft "smithing"
+    teaches "make-race-hook"
+    teaches "make-bloom-iron-sword"
+    teaches "make-helve-drawn-hatchet"
+    teaches "make-kype-tipped-spear"
+    teaches "make-post-lamp"
+    teaches "fit-hard-steel-fittings"
+    min-proficiency 0
+    from how="shop" id="holdweir-general"
+    price 12950
+}
+
+item "Smoke and Hide" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 9070
+    sell-price 2267
+}
+
+book "Smoke and Hide" {
+    craft "tailoring"
+    teaches "make-nettle-cord-vest"
+    teaches "make-cedar-bark-cap"
+    teaches "make-otter-hide-gloves"
+    teaches "make-nettle-crested-cap"
+    min-proficiency 0
+    from how="shop" id="holdweir-general"
+    price 9070
+}
+
+item "Salmon at the Tenth Fish" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 7770
+    sell-price 1942
+}
+
+book "Salmon at the Tenth Fish" {
+    craft "cooking"
+    teaches "earth-oven-salmon"
+    teaches "lastfish-camas-cake"
+    teaches "alder-smoked-trout"
+    teaches "whitefish-and-camas-porridge"
+    teaches "lamprey-on-a-stick"
+    teaches "keepers-nettle-pottage"
+    teaches "berry-fat-road-cake"
+    teaches "blacktail-with-run-berries"
+    teaches "grouse-in-seep-leaf"
+    teaches "salmon-under-cinnamon-caps"
+    teaches "the-first-fish"
+    min-proficiency 0
+    from how="shop" id="holdweir-general"
+    price 7770
+}
+
+item "Spruce and Camas" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 9070
+    sell-price 2267
+}
+
+book "Spruce and Camas" {
+    craft "mixing"
+    teaches "camas-beer"
+    teaches "run-berry-cordial"
+    teaches "make-keepers-scute-salve"
+    min-proficiency 0
+    from how="shop" id="holdweir-general"
+    price 9070
+}
+
+item "The Three Waters of Holdweir" {
+    rarity "common"
+    kind "book"
+    buy-price 5180
+    sell-price 1295
+}
+
+book "The Three Waters of Holdweir" {
+    fact "Holdweir Pond is in Holdweir and begins a fresh day with one hundred catches."
+    fact "Pond chub lies under the piles of the town side of Holdweir Pond, and pond sucker grazes the silt at the far end."
+    fact "The Race is in Cracked Helve and begins a fresh day with eighty catches."
+    fact "Cobble sculpin takes any bait at any hour, and slash trout bites between hours 5 and 10."
+    fact "Gorge lamprey climbs the sills between hours 20 and 23, and is never taken by day."
+    fact "Hookbearer takes roe bait in rain between hours 6 and 9."
+    fact "The Pool is in The Pool and begins a fresh day with ninety catches, and gorge salmon takes roe bait and no other."
+    fact "The Pool Keeper takes crayfish bait in overcast between hours 21 and 23."
+    fact "Neither Hookbearer nor The Pool Keeper can be held on any rod but the Weirkeeper's Rod."
+    fact "Bench hare lies out in Cracked Helve all year, and ledge grouse keeps to the benches there in autumn."
+    fact "Cedar blacktail grazes the balds of The Lip at any hour of day, all year, and only a hunting bow takes it."
+    min-proficiency 0
+    from how="shop" id="holdweir-general"
+    price 5180
+}
+
+item "Barb and Gaff" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Barb and Gaff" {
+    craft "smithing"
+    teaches "make-hard-barb-harpoon"
+    min-proficiency 760
+    from how="quest" id="gaffs-for-the-tenth"
+}
+
+item "The Long Claw" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Long Claw" {
+    craft "smithing"
+    teaches "make-long-claw-gaff"
+    min-proficiency 760
+    from how="chest" id="gauge-gallery-notch-box"
+    copies 2
+}
+
+item "The Sluice Board" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Sluice Board" {
+    craft "carpentry"
+    teaches "shape-weir-haft"
+    teaches "make-weir-pin-mallet"
+    teaches "make-cedar-table"
+    teaches "make-race-rod"
+    teaches "make-cut-line-yew-bow"
+    teaches "make-whole-board-targe"
+    teaches "make-flood-mark-board"
+    teaches "make-tally-shelf"
+    teaches "make-weirkeepers-rod"
+    min-proficiency 760
+    from how="chest" id="stand-gate-niche-box"
+    copies 1
+}
+
+item "Plate and Pinion" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Plate and Pinion" {
+    craft "tailoring"
+    teaches "make-shell-plate-cuirass"
+    teaches "make-updraught-cloak"
+    min-proficiency 760
+    from how="chest" id="lip-rail-post-box"
+    copies 1
+}
+
+item "The Barb and the Spur" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Barb and the Spur" {
+    craft "smithing"
+    teaches "make-barbed-head-harpoon"
+    min-proficiency 890
+    from how="find" id="The Sillgate"
+    copies 1
+}

@@ -1,0 +1,80 @@
+// Imported from content cards.
+// Thicket Moth. A brown and cream moth the size of a palm that lives on the sweet sap of the keepers' fresh cuts and on the flowers of the thicket, so that the tunnel is its table and a party meets it at every turn. It wants the salt of a sweating arm, and settles on the shield rim or the wrist and beats there.
+
+world {
+    monster "Thicket Moth" {
+        level 41
+        col-min 61559
+        col-max 62500
+        drop "Thicket Moth Wing Scale" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "thicket-moth-wings-shut-at-the-cut"
+    cue "thicket-moth-settling-on-the-rim"
+    cue "thicket-moth-tongue-out-at-the-wrist"
+
+    // The moth drops onto the rim of a shield, or the wrist behind it, and beats there with its tongue working at the sweat, until the arm under it tires.
+    ability "thicket-moth-guard-rim-beat" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "winded" ticks=96
+            }
+        }
+        telegraph at=0 cue="thicket-moth-wings-shut-at-the-cut" specificity=1
+        telegraph at=10 cue="thicket-moth-settling-on-the-rim" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // A second moth settles on the wrist of the arm that is already tiring and beats there, so that the guard on it begins to give.
+    ability "thicket-moth-wrist-beat" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "reeling" ticks=60
+            }
+        }
+        telegraph at=0 cue="thicket-moth-tongue-out-at-the-wrist" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "thicket-moth-wings" slot="jaws" natural=#true {
+        weapon family="wing-buffet" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "thicket-moth-guard-rim-beat"
+        grants "thicket-moth-wrist-beat"
+    }
+
+    // Moths sit in dozens on a face cut this morning with their wings shut and their tongues out, and on none cut last week; the cut face is where to expect them. The arm under a moth tires and the guard on it gives out sooner, so watch what stands beside them.
+    species "thicket-moth" body="insect" doctrine="mob" bulk=20 tags="insect fodder" mirrors-monster="Thicket Moth" {
+        attribute "might" 6
+        attribute "agility" 15
+        attribute "endurance" 8
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "thicket-moth-wings"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "thicket-moth-wings-shut-at-the-cut" "the wings shut flat and the tongue out at a cut face"
+    term "cue" "thicket-moth-settling-on-the-rim" "the body settling on the rim of the raised shield"
+    term "cue" "thicket-moth-tongue-out-at-the-wrist" "the tongue unrolling toward the wrist"
+    term "ability" "thicket-moth-guard-rim-beat" "guard-rim beat"
+    term "ability" "thicket-moth-wrist-beat" "wrist beat"
+    term "equipment" "thicket-moth-wings" "wings"
+    term "species" "thicket-moth" "thicket moth" plural="thicket moths"
+}

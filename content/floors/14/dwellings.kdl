@@ -1,0 +1,117 @@
+pack "world"
+
+dwelling "The Long Hearth Room" {
+    location "Wyke's Landing"
+    rung "let-room"
+    rent-weekly 14100
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room built against the back of the Landing's long hearth, where the first sod of every cutting is set to smoulder, so that the bed wall is warm from the turf all winter and smells of it."
+    drawback "The cold store where the two the moss gave up lie on hurdles is behind the hearth too, and the back corner of the room is never warm."
+}
+
+dwelling "The Barn Stair Room" {
+    location "Wyke's Landing"
+    rung "let-room"
+    rent-weekly 19900
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A room over the door of Wyke's old barn, where the stair from the floor below comes up through the floor, so that whoever arrives on the moss passes under the bed on the way to the quay."
+    drawback "The trapdoor at the stair head is shut behind every party that climbs, and it comes down on its frame like a dropped plank, at every hour."
+}
+
+dwelling "The Quay Room" {
+    location "Wyke's Landing"
+    rung "let-room"
+    rent-weekly 27700
+    beds 2
+    comfort 3
+    feature "view"
+    feature "dock"
+    furnish-slots 4
+    describe "A room over the quay, with a window on the drain and the first span of the Planks crossing it as a leaf, and the sluice boards stacked in the passage outside to be lowered in a flood."
+    drawback "When the drain rises the boards go down at any hour, with a shout from the whole quay, and the room stands over the noise of it."
+}
+
+dwelling "The Scraw Loft" {
+    location "Carew's Stack"
+    rung "let-room"
+    rent-weekly 12900
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A loft under scraw thatch in the lee of the oldest stack, close enough to the black wall of it that the rafters are dry in the wettest spring and the thatch smells of peat from inside."
+    drawback "The stack is the adders' south wall, and the thatch ridge is where they come in the evening, so the loft is beaten before the tenant sleeps."
+}
+
+dwelling "The Yoke Room" {
+    location "Carew's Stack"
+    rung "let-room"
+    rent-weekly 18100
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room beside the rack where the water-yokes of Wyke's Well are hung when the carriers come in, with a window on the one lane of the village and a floor of split bog deal."
+    drawback "The carriers take their yokes down before light, and the rack is against the bed wall."
+}
+
+dwelling "The Sagged Stack Room" {
+    location "Carew's Stack"
+    rung "let-room"
+    rent-weekly 24300
+    beds 2
+    comfort 3
+    feature "curing-rack"
+    furnish-slots 4
+    describe "A room let into the lower side of a stack that sagged against its neighbour, walled and floored with black turf and warm all round, with a rack of dried reed across the ceiling for hanging eel."
+    drawback "The stack leans a hand's breadth more each wet year, and the door has been planed twice."
+}
+
+dwelling "The Weigher's House" {
+    location "Wyke's Landing"
+    rung "lease"
+    rent-weekly 126400
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "shopfront"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "The house of the keeper of the weighing hall, on the quay side of the Landing, with a counter in its front room where turf and ore were weighed and raised lazy beds of scraw and hearth ash behind it for kale and turnip."
+    drawback "The weights are still hung from the counter beam and they swing whenever the quay door opens, one against another."
+}
+
+dwelling "The Stacker's House" {
+    location "Carew's Stack"
+    rung "lease"
+    rent-weekly 92300
+    beds 4
+    comfort 3
+    feature "bench"
+    feature "curing-rack"
+    feature "larder"
+    furnish-slots 6
+    describe "A house of turf blocks on gravel footings under reed thatch, built in the shelter of two stacks, with a bench along the chimney wall and eels hung to smoke from the rafters over lazy beds of scraw."
+    drawback "The stacks on either side take the sun, and the house is dim at noon, and damp wherever the turf is not."
+}
+
+dwelling "The Barge-Master's House" {
+    location "Wyke's Landing"
+    rung "deed"
+    price 9855000
+    beds 5
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "dock"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The house at the head of the quay where the barge-master lived when barges still tied up there, with its own steps down to the drain, a cellar dug into the gravel of the ridge, a kitchen, and lazy beds of scraw and hearth ash behind it, drowned at one end for moss berries."
+    drawback "The barge-master's name is cut over the door and the Landing still takes the house for his, and a visitor is told so at every turn."
+}

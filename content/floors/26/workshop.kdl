@@ -1,0 +1,900 @@
+world {
+    material "Scree Cat Pelt" {
+        stock "hide"
+        worth 54
+    }
+
+    material "Rafter Fur" {
+        stock "fibre"
+        worth 56
+    }
+
+    material "Marmot Pelt" {
+        stock "hide"
+        worth 58
+    }
+
+    material "Marmot Jawbone" {
+        stock "bone"
+        worth 60
+    }
+
+    material "Ibex Hair" {
+        stock "fibre"
+        worth 62
+    }
+
+    material "Chamois Leather" {
+        stock "hide"
+        worth 64
+    }
+
+    material "Brown Cow Hide" {
+        stock "hide"
+        worth 66
+    }
+
+    material "Eagle Quill" {
+        stock "fibre"
+        worth 68
+    }
+
+    material "Chough Feather" {
+        stock "fibre"
+        worth 70
+    }
+
+    material "Ptarmigan Down" {
+        stock "fibre"
+        worth 72
+    }
+
+    material "Herd-Dog Hide" {
+        stock "hide"
+        worth 74
+    }
+
+    material "Gaunt Hound Pelt" {
+        stock "hide"
+        worth 76
+    }
+
+    material "Scree Wolf Pelt" {
+        stock "hide"
+        worth 78
+    }
+
+    material "Ledge Claw" {
+        stock "bone"
+        worth 112
+    }
+
+    material "Ibex Horn Splinter" {
+        stock "bone"
+        worth 122
+    }
+
+    material "Beaten Bell Plate" {
+        stock "metal"
+        worth 132
+    }
+
+    material "Larch Eagle Talon" {
+        stock "bone"
+        worth 142
+    }
+
+    material "Red Chough Bill" {
+        stock "bone"
+        worth 152
+    }
+
+    material "Hound Collar Ring" {
+        stock "metal"
+        worth 162
+    }
+
+    material "Scree Wolf Fang" {
+        stock "bone"
+        worth 172
+    }
+
+    item "Leat-Gate Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-leat-gate-hook" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Leat-Gate Hook" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "wood" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Bell-Iron and Kettle-Iron"
+    }
+
+    item "Kettle-Iron Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 350
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-kettle-iron-knife" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Kettle-Iron Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 560
+        fuel "bone" 107
+        part "grip" 1
+        in-book "Bell-Iron and Kettle-Iron"
+    }
+
+    item "Rope-Cord Sling" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sling"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 346
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-rope-cord-sling" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Rope-Cord Sling" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 649
+        fuel "hide" 107
+        in-book "Goat-Hair and Cowhide"
+    }
+
+    item "Bell-Metal Hammer" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-bell-metal-hammer" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Bell-Metal Hammer" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "wood" 214
+        part "grip" 1
+        in-book "Bell-Iron and Kettle-Iron"
+    }
+
+    item "Horn-Hafted Crook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "staff"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 368
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-horn-hafted-crook" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Horn-Hafted Crook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "bone" 107
+        part "fittings" 1
+        in-book "The Larch Stint"
+    }
+
+    item "Quilted Hair Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-quilted-hair-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Quilted Hair Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 740
+        fuel "hide" 120
+        part "fittings" 1
+        in-book "Goat-Hair and Cowhide"
+    }
+
+    item "Larch-Bark Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-larch-bark-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Larch-Bark Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 440
+        fuel "hide" 120
+        in-book "Goat-Hair and Cowhide"
+    }
+
+    item "Chamois Gloves" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-chamois-gloves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Chamois Gloves" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 823
+        fuel "fibre" 353
+        part "fittings" 1
+        in-book "Goat-Hair and Cowhide"
+    }
+
+    item "Horn-Laced Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-horn-laced-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Horn-Laced Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Goat-Hair and Cowhide"
+    }
+
+    item "Cheese Hall Shelf" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Cheese Hall Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-cheese-hall-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Cheese Hall Shelf" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "The Larch Stint"
+    }
+
+    item "Dung-Cake Stove" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Dung-Cake Stove" {
+        kind "stove"
+        comfort 2
+    }
+
+    recipe "make-dung-cake-stove" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Dung-Cake Stove" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 823
+        fuel "metal" 118
+        part "fittings" 1
+        in-book "Bell-Iron and Kettle-Iron"
+    }
+
+    item "Pass Pole Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Pass Pole Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-pass-pole-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Pass Pole Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "The Larch Stint"
+    }
+
+    key "Bonedropper's Flight Feather" {
+        from how="boss-part" id="Bonedropper"
+        harvest part="left-wing" state="broken"
+        chance 1000
+    }
+
+    key "Palemark's Pale Tuft" {
+        from how="boss-part" id="Palemark The Scree Cat"
+        harvest part="tail" state="broken"
+        chance 1000
+    }
+
+    key "Bell Cow's Bell" {
+        from how="drop" id="Bell Cow"
+        harvest part="horns" state="broken"
+        chance 300
+    }
+
+    key "Ibex Buck's Horn" {
+        from how="drop" id="Ibex Buck"
+        harvest part="horns" state="broken"
+        chance 300
+    }
+
+    key "Boulder Marmot's Tooth" {
+        from how="drop" id="Boulder Marmot"
+        harvest part="head" state="broken"
+        chance 250
+    }
+
+    item "Kettle Fish Barbel" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Kettle Fish Barbel" {
+        from how="fish" id="Kettle Tarn"
+        chance 1000
+    }
+
+    item "Stone Trout Kype" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Stone Trout Kype" {
+        from how="fish" id="The Pass Stream"
+        chance 1000
+    }
+
+    item "First Ring Rope" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "First Ring Rope" {
+        from how="chest" id="rope-ledges-first-ring-box"
+        chance 1000
+    }
+
+    item "Black Cheese Wheel" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Black Cheese Wheel" {
+        from how="chest" id="old-slide-buried-hut-chest"
+        chance 1000
+    }
+
+    item "Narrows Tally Stick" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Narrows Tally Stick" {
+        from how="quest" id="hair-for-the-rope-walk"
+        chance 1000
+    }
+
+    item "Feather-Corded Sling" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "sling"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-feather-corded-sling" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Feather-Corded Sling" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 919
+        fuel "hide" 215
+        key "Bonedropper's Flight Feather" 1
+        in-book "The Pale Cowl"
+    }
+
+    item "Bell-Mouth Hammer" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-bell-mouth-hammer" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Bell-Mouth Hammer" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "wood" 215
+        part "grip" 1
+        key "Bell Cow's Bell" 1
+        in-book "Under the Ledges"
+    }
+
+    item "Ibex-Horn Crook" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-ibex-horn-crook" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Ibex-Horn Crook" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "bone" 215
+        part "fittings" 1
+        key "Ibex Buck's Horn" 1
+        in-book "The Larch Stint"
+    }
+
+    item "Marmot-Tooth Knife" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-marmot-tooth-knife" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Marmot-Tooth Knife" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Boulder Marmot's Tooth" 1
+        in-book "Under the Ledges"
+    }
+
+    item "Brine-Edged Hay-Knife" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-brine-edged-hay-knife" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Brine-Edged Hay-Knife" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        in-book "A Hay-Knife Edge"
+    }
+
+    item "Pale Tuft Cap" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 430
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pale-tuft-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Pale Tuft Cap" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 800
+        fuel "hide" 215
+        part "fittings" 1
+        key "Palemark's Pale Tuft" 1
+        in-book "The Pale Cowl"
+    }
+
+    item "Black Rind Targe" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-black-rind-targe" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Black Rind Targe" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Black Cheese Wheel" 1
+        in-book "The Pale Cowl"
+    }
+
+    item "Tally Board" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Tally Board" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-tally-board" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Tally Board" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Narrows Tally Stick" 1
+        in-book "The Larch Stint"
+    }
+
+    item "Hair-Line Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Hair-Line Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Kettle Fish"
+        opens "The Stone Trout"
+    }
+
+    recipe "make-hair-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Hair-Line Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "First Ring Rope" 1
+        in-book "The Larch Stint"
+    }
+
+    item "Kettle Hook Stave" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-kettle-hook-stave" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Kettle Hook Stave" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Kettle Fish Barbel" 1
+        key "Stone Trout Kype" 1
+        in-book "The Kettle Hook"
+    }
+
+    recipe "shape-larch-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "The Larch Stint"
+    }
+
+    recipe "fit-bell-iron-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Bell-Iron and Kettle-Iron"
+    }
+}
+
+battle {
+    equipment "leat-gate-hook" slot="main-hand" integrity=358 encumbrance=9 tags="able-to-parry" mirrors-item="Leat-Gate Hook" {
+        weapon family="halberd" power=32 channel="slash" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "kettle-iron-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Kettle-Iron Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=260 reach=0 hands=1 block=2
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "rope-cord-sling" slot="main-hand" integrity=346 encumbrance=2 tags="able-to-parry" mirrors-item="Rope-Cord Sling" {
+        weapon family="sling" power=31 channel="blunt" penetration=110 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "bell-metal-hammer" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Bell-Metal Hammer" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "horn-hafted-crook" slot="main-hand" integrity=368 encumbrance=6 tags="able-to-parry" mirrors-item="Horn-Hafted Crook" {
+        weapon family="staff" power=32 channel="blunt" penetration=120 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "quilted-hair-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Quilted Hair Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    equipment "larch-bark-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Larch-Bark Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+
+    equipment "chamois-gloves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Chamois Gloves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "horn-laced-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Horn-Laced Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    equipment "feather-corded-sling" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Feather-Corded Sling" {
+        weapon family="sling" power=34 channel="blunt" penetration=150 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "bell-mouth-hammer" slot="main-hand" integrity=360 encumbrance=8 tags="able-to-parry" mirrors-item="Bell-Mouth Hammer" {
+        weapon family="hammer" power=34 channel="blunt" penetration=180 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "ibex-horn-crook" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Ibex-Horn Crook" {
+        weapon family="staff" power=33 channel="blunt" penetration=150 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "marmot-tooth-knife" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Marmot-Tooth Knife" {
+        weapon family="knife" power=33 channel="pierce" penetration=330 reach=0 hands=1 block=2
+        modifier stat="accuracy" kind="flat" amount=5
+    }
+
+    equipment "brine-edged-hay-knife" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Brine-Edged Hay-Knife" {
+        weapon family="curved-sword" power=33 channel="slash" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "kettle-hook-stave" slot="main-hand" integrity=380 encumbrance=9 tags="able-to-parry" mirrors-item="Kettle Hook Stave" {
+        weapon family="halberd" power=37 channel="slash" penetration=180 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "pale-tuft-cap" slot="head" integrity=430 encumbrance=4 mirrors-item="Pale Tuft Cap" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 9
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "black-rind-targe" slot="off-hand" integrity=440 encumbrance=7 mirrors-item="Black Rind Targe" {
+        armor layer=1 {
+            covers "arm" 420
+            covers "torso" 336
+            protection "slash" 10
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+}
+
+text {
+    term "equipment" "leat-gate-hook" "Leat-Gate Hook"
+    term "equipment" "kettle-iron-knife" "Kettle-Iron Knife"
+    term "equipment" "rope-cord-sling" "Rope-Cord Sling"
+    term "equipment" "bell-metal-hammer" "Bell-Metal Hammer"
+    term "equipment" "horn-hafted-crook" "Horn-Hafted Crook"
+    term "equipment" "quilted-hair-jerkin" "Quilted Hair Jerkin"
+    term "equipment" "larch-bark-cap" "Larch-Bark Cap"
+    term "equipment" "chamois-gloves" "Chamois Gloves"
+    term "equipment" "horn-laced-cap" "Horn-Laced Cap"
+    term "equipment" "feather-corded-sling" "Feather-Corded Sling"
+    term "equipment" "bell-mouth-hammer" "Bell-Mouth Hammer"
+    term "equipment" "ibex-horn-crook" "Ibex-Horn Crook"
+    term "equipment" "marmot-tooth-knife" "Marmot-Tooth Knife"
+    term "equipment" "brine-edged-hay-knife" "Brine-Edged Hay-Knife"
+    term "equipment" "kettle-hook-stave" "Kettle Hook Stave"
+    term "equipment" "pale-tuft-cap" "Pale Tuft Cap"
+    term "equipment" "black-rind-targe" "Black Rind Targe"
+}

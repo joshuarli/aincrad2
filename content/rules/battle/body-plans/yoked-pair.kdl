@@ -1,0 +1,30 @@
+pack "battle"
+
+// Imported from content cards.
+
+// Two draught animals under one yoke, met as a single creature: a shared body, a yoke-bar that is a part of its own and carries the charge, two heads that see and two sets of legs. The yoke is listed before the heads so that the creature's blows ride it: a yoke-bar struck away takes the charge with it and leaves two animals that can only pull, while the heads and legs are what kill it.
+body-plan "yoked-pair" engage=3 {
+    part "body" weight=80 integrity=220 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "yoke-bar" source=0 parent="body" weight=8 integrity=60 tags="head" severable=#true vital-share=200 {
+        slot "jaws"
+    }
+    part "near-head" parent="body" weight=9 integrity=75 tags="vital sense" vital-share=1300 {
+        capacity "vision" 500
+    }
+    part "off-head" parent="body" weight=9 integrity=75 tags="vital sense" vital-share=1300 {
+        capacity "vision" 500
+    }
+    part "forelegs" parent="body" weight=24 integrity=65 tags="leg limb" vital-share=450 {
+        capacity "mobility" 500
+        capacity "balance" 500
+        slot "claws"
+    }
+    part "hindlegs" parent="body" weight=24 integrity=70 tags="leg limb" vital-share=450 {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+}

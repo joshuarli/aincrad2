@@ -1,0 +1,96 @@
+pack "world"
+
+plot "The Pondback House" {
+    dwelling "The Pondback House"
+    area 3
+    soil "clay"
+}
+
+plot "The Bay House" {
+    dwelling "The Bay House"
+    area 3
+    soil "clay"
+}
+
+plot "Hammerpond allotment 1" {
+    location "Hammerpond"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Hammerpond allotment 2" {
+    location "Hammerpond"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+plot "Hammerpond allotment 3" {
+    location "Hammerpond"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+plot "Burners' Green allotment 1" {
+    location "Burners' Green"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Burners' Green allotment 2" {
+    location "Burners' Green"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+plot "Burners' Green allotment 3" {
+    location "Burners' Green"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+item "Gill Garlic Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 8
+    sell-price 1
+}
+
+item "Pitstead Sorrel Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+crop "Gill Garlic" {
+    seed "Gill Garlic Sets"
+    days 70
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=500
+    season "autumn" yield=700
+    season "winter" yield=300
+    hardy #true
+    thirst 3
+    blight 4
+    stray "Gill Bluebell" chance=120
+}
+
+crop "Pitstead Sorrel" {
+    seed "Pitstead Sorrel Seed"
+    days 50
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=800
+    season "winter" yield=200
+    hardy #true
+    thirst 2
+    blight 4
+}

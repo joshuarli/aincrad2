@@ -1,0 +1,70 @@
+// Imported from content cards.
+// Pruner Hob. A grey hob with hairy hands keeps one length of the espaliers or a row of old trees. It cuts back whatever grows past the top wire, then measures a party by the longest reach it carries.
+
+world {
+    monster "Pruner Hob" {
+        level 96
+        col-min 946116
+        col-max 1044197
+    }
+}
+
+battle {
+    cue "pruner-hook-rings-on-wire"
+
+    // Iron hum runs ahead of the hook along the top wire, then the hob cuts toward the widest reach.
+    ability "pruner-hob-hook-cut" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=36 resolve=3 recovery=24
+        cost stamina=30
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "disarmed" ticks=60
+            }
+        }
+        telegraph at=0 cue="pruner-hook-rings-on-wire" specificity=3
+        interrupt by="stagger"
+        cooldown 120
+        aimable
+    }
+
+    equipment "pruner-hob-hook" slot="jaws" natural=#true {
+        weapon family="hedger-billhook" power=6 channel="slash" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "pruner-hob-hook-cut"
+    }
+
+    equipment "pruner-hob-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Iron rings along the top wire as the hook is drawn down the wall before a cut.
+    species "pruner-hob" body="humanoid" doctrine="warden" bulk=650 tags="hob humanoid guardian" mirrors-monster="Pruner Hob" {
+        attribute "might" 15
+        attribute "agility" 14
+        attribute "endurance" 13
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pruner-hob-hook"
+        natural "pruner-hob-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "pruner-hook-rings-on-wire" "the hook drawn down the top wire"
+    term "ability" "pruner-hob-hook-cut" "hook cut"
+    term "equipment" "pruner-hob-hook" "pruning hook"
+    term "species" "pruner-hob" "pruner hob" plural="pruner hobs"
+}

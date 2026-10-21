@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Creel Bearer. He went into the moss under the creel he was carrying and has walked the baulks between the stacks ever since, at a pace that has not changed in a hundred wet summers, taking turf to a stack that is not there. The creel still holds the last of it.
+
+world {
+    monster "Creel Bearer" {
+        level 14
+        col-min 21900
+        col-max 23000
+        drop "Creel Withy" chance=560 quantity=1
+    }
+}
+
+battle {
+    cue "creel-bearer-strap-creaking"
+    cue "creel-bearer-creel-swinging-out"
+
+    // The creel comes off his back on its strap and round in a wide arc, and where it hits it bursts: the dried peat inside goes up as a brown dust that fills every mouth near it.
+    ability "creel-bearer-creel-swing" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=119
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="creel-bearer-strap-creaking" specificity=1
+        telegraph at=14 cue="creel-bearer-creel-swinging-out" specificity=3
+        interrupt by="stagger"
+        cooldown 150
+    }
+
+    // A sod from the top of the load is pitched underhand at the nearest fighter's chest, with the slow, patient swing he has used to lay turf on a stack that is not there.
+    ability "creel-bearer-turf-strike" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt"
+        telegraph at=0 cue="creel-bearer-strap-creaking" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "creel-bearer-creel" slot="natural" natural=#true {
+        weapon family="slam" power=5 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "creel-bearer-creel-swing"
+        grants "creel-bearer-turf-strike"
+    }
+
+    equipment "creel-bearer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // Break the creel before it bursts on you, because a burst creel fills everyone near with peat dust that blinds and chokes, and a fighter who cannot see cannot read the next stroke.
+    species "creel-bearer" body="humanoid" doctrine="skilled" bulk=800 tags="humanoid guardian" mirrors-monster="Creel Bearer" {
+        attribute "might" 13
+        attribute "agility" 6
+        attribute "endurance" 13
+        attribute "perception" 7
+        attribute "experience" 14
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "creel-bearer-creel"
+        natural "creel-bearer-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "creel-bearer-strap-creaking" "the creel strap creaking as he shifts the load"
+    term "cue" "creel-bearer-creel-swinging-out" "the creel swinging out from his back on its strap"
+    term "ability" "creel-bearer-creel-swing" "creel swing"
+    term "ability" "creel-bearer-turf-strike" "turf strike"
+    term "equipment" "creel-bearer-creel" "creel"
+    term "species" "creel-bearer" "creel bearer" plural="creel bearers"
+}

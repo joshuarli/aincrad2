@@ -1,0 +1,193 @@
+pack "world"
+
+trap "sill-sweepings-slick" {
+    location "The Face"
+    kind "pit"
+    difficulty 450
+    describe "The ledge of a gallery under a row of lofts, where the dung is swept out over the lip and lies in a skin on the cream stone; it takes a heel and sends it on over the edge, and the cliff below it has no end that a person sees."
+}
+
+trap "web-skinned-shaft" {
+    location "The Crown"
+    kind "pit"
+    difficulty 550
+    describe "The mouth of a cistern shaft in a seam of the crust, webbed over as thin as a skin and dusted pale with the crust's own dust, so that it reads as floor; the first foot through it is in the cold water below."
+}
+
+trap "seam-lip-crumble" {
+    location "The Crown"
+    kind "pit"
+    difficulty 600
+    describe "The edge of a seam a pace wide where the crust has been undercut by the Drip, with a shelf of dust over nothing along it; the shelf takes a boot to the knee and drops it into the seam."
+}
+
+trap "thin-floor-cell" {
+    location "The Long Stair"
+    kind "pit"
+    difficulty 500
+    describe "A cell cut so thin over the room below that a heel sounds hollow on it; the dust lies on the floor like the rest, and the floor breaks across the middle."
+}
+
+trap "worm-run-floor" {
+    location "The Long Stair"
+    kind "snare"
+    difficulty 550
+    describe "A bare floor in a street whose neighbours are dusty, warm to the palm, laid over the run of a tuff worm; the floor holds a step and then closes round a leg."
+}
+
+trap "groove-stone-ready" {
+    location "The Lower City"
+    kind "snare"
+    difficulty 650
+    describe "A passage-stone set on edge in its groove with the pin out, and the lever hole on the wrong side; a fighter who passes it may find it rolled behind him, and he is alone on the near side."
+}
+
+trap "round-hole-drop" {
+    location "The Draught Room"
+    kind "pit"
+    difficulty 600
+    describe "The round hole in the east wall of the room, lipped with clean stone and big enough for a body, that a dropped pebble never answers; the draught that runs through it makes a lamp lean toward it."
+}
+
+trap "deep-dung-sink" {
+    location "The Fallen Loft"
+    kind "pit"
+    difficulty 550
+    describe "A floor of guano five paces deep and warm, crusted over like bread, that takes a fighter to the waist and holds him as it sets; the cliff doves walk on it without a mark."
+}
+
+trap "blocked-hole-stair" {
+    location "The Dung Stair"
+    kind "alarm"
+    difficulty 650
+    describe "A stair that ends a few flights up in a hole blocked with fitted stone, where a heavy step on the last tread sets a loose block sounding down the shaft; the Guano Beetles of the hall come at the sound."
+}
+
+trap "pocked-wall-cell" {
+    location "The Cell Rooms"
+    kind "pit"
+    difficulty 700
+    describe "A cell whose wall is pocked with the round holes of a Tuff Worm, with a floor that has been undermined from one hole to the next; it bears a step and gives under the next."
+}
+
+trap "snuffed-niche-air" {
+    location "The Soot Stair"
+    kind "gas"
+    difficulty 750
+    describe "A stair landing with a niche whose lamp was snuffed and never lit again, where the soot hangs in the dead air and the air itself is thick and sweet; a fighter who breathes it deeply loses his feet."
+}
+
+hidden-room "face-ledge-sleeping-cell" {
+    location "The Face"
+    difficulty 1250
+    describe "A cell cut into a ledge of the Face behind a stone that rolls only from the inside, with a hook for a pin and a bed-niche a body long for each of six; the lever hole is on the gallery side, which no house in Ronbaru would cut."
+    rest
+}
+
+hidden-room "cutting-yard-cash-niche" {
+    location "The Crown"
+    difficulty 1300
+    describe "A niche cut in the side of a block left to set in the Cutting Yard, closed by a slab of the same tuff, where a carter put his week's takings under a loose stone; the stone is hollowed to the shape of a purse."
+    cache col=2960
+}
+
+hidden-room "shut-cell-quiet" {
+    location "The Cell Rooms"
+    difficulty 1200
+    describe "A cell whose stone has been rolled shut from the outside and rolled back, with its pin lying in the groove; inside, the dust is thick on the floor and the walls take every sound, so that a person can hear their own breath."
+    quiet
+}
+
+hidden-room "dung-stair-moth-hollow" {
+    location "The Dung Stair"
+    difficulty 1400
+    describe "A hollow behind a drift of guano in the wall of the hall, its roof furred white with the dust of moths and its floor with their wings; the powder hangs in the air in a drift and the flutter fills the room."
+    lair "Lantern Moth" count=3
+}
+
+chance-at "The Face" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Crown" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Long Stair" {
+    happens "met-in-the-dark" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Lower City" {
+    happens "met-in-the-dark" odds=50
+    happens "cache" odds=30
+}
+
+chance-at "The Draught Room" {
+    happens "met-in-the-dark" odds=50
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Fallen Loft" {
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chance-at "The Dung Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Cell Rooms" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Soot Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "pigeon-gallery-sill-box" {
+    location "The Face"
+    describe "In the Pigeon Gallery, behind the polished ledge, a loose block in the sill has been pushed back to take a box of apricot plank, tied with goat-hair cord and furred with the dust of a hundred summers of sitting."
+    searching-min 700
+    book "Cut and Set"
+    col 12500
+}
+
+chest "crown-cone-loft-cache" {
+    location "The Crown"
+    describe "At the foot of a loft cone, inside a dove hole too small for a bird's nest, a roll of felt is wedged in beside a plank case sealed with resin."
+    searching-min 860
+    book "Beetle Plates"
+    col 23600
+}
+
+chest "dung-stair-guano-cache" {
+    location "The Dung Stair"
+    describe "Under a drift of guano against the wall of the hall, a long stave of apricot wood lies wrapped in a felt scrap, as long as a door-lever and notched at one end for a hook."
+    searching-min 880
+    key "Pin Stave"
+    col 34600
+}
+
+chest "cell-rooms-lever-box" {
+    location "The Cell Rooms"
+    describe "Behind the one stone that has never been rolled, in a niche cut in the cell wall, a box of plank sits on a kobold's lever-stand, tied shut with a thong of goat hide."
+    searching-min 940
+    book "What the Door Kobold Keeps"
+    col 45600
+}
+
+chest "lampsout-niche-cache" {
+    location "The Lower City"
+    describe "In the sixth lamp niche of the corridor at Lampsout, under a plug of soot-blackened tuff set in the back, a block of cut stone the size of a loaf has been left, with a lamp niche cut in one face of it."
+    searching-min 1080
+    key "Niche Block"
+    col 56600
+}

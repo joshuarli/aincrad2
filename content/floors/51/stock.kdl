@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 51 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "hammerpond-apothecary" {
+    stock "Waste-Wool Lint Dressing" price=26700
+    stock "Eel Liquor Broth" price=30600
+    stock "Charcoal Slurry Antidote" price=45100
+    stock "Cinder Wash Tonic" price=38100
+    stock "Withy Throw Net" price=31500
+    stock "Clinker Fire Flask" price=28900
+}
+
+shelf "hammerpond-armorer" {
+    stock "Black Deerskin Bracers" price=262800
+    stock "Waste-Wool Leggings" price=285600
+}
+
+shelf "hammerpond-smith" {
+    stock "Founder's Sledge" price=78000
+    stock "Woodman's Axe" price=80100
+    stock "Coppice Billhook" price=82200
+    stock "Faced Forge Sword" price=84300
+    stock "Iron-Hooped Beetle" price=86400
+    stock "Cleaving Wedge Pick" price=88500
+    stock "Vent Pole" price=90600
+}
+

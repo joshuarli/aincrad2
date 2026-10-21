@@ -1,0 +1,169 @@
+{
+  "part": "floor-94-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "herbarium",
+      "name": "The Press Room",
+      "floor": 94,
+      "labyrinth": "herbarium",
+      "order": 1,
+      "level_min": 97,
+      "level_max": 98,
+      "stair_difficulty": 590,
+      "barred_by": "treetop-ape",
+      "describe": "Six aisles run between tall presses of drawers, and five end at walls of drawers. The true aisle is worn into a shallow trough where feet and folio carts turned for the stair.",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "chests": [],
+      "holds": "Only the aisle worn into a shallow trough runs on to the next room; the other five end at the drawers."
+    },
+    {
+      "card": "level",
+      "id": "spirit-room",
+      "name": "The Spirit Room",
+      "floor": 94,
+      "labyrinth": "herbarium",
+      "order": 2,
+      "level_min": 97,
+      "level_max": 98,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "Shelves of old jars line the long room, each reduced to a ring of brown residue. Five doors break the far wall; the warm damp from the pipe beads on the shelf beside the true stair door.",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "pane-bee",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 1,
+      "chests": [],
+      "holds": "The next stair lies behind the one door whose shelf and glass are wet with condensation; the other four shelves are dry."
+    },
+    {
+      "card": "level",
+      "id": "pressing-loft",
+      "name": "The Pressing Loft",
+      "floor": 94,
+      "labyrinth": "herbarium",
+      "order": 3,
+      "level_min": 97,
+      "level_max": 98,
+      "stair_difficulty": 650,
+      "barred_by": null,
+      "describe": "Cord lines cross the loft beneath the slates where herbarium sheets once dried. Three stairs rise at the far end; green light shows through a pane set into the wall beside the true one.",
+      "ground": [
+        "dark",
+        "overlooked"
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "chests": [],
+      "holds": "The stair beside the pane of green light opens onto the gallery around the yard; the other two are blank brick."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "walk-of-nine-woods",
+      "ground": [
+        "wooded",
+        "narrow"
+      ],
+      "note": "The brick path runs beneath touching crowns and crosses the brook on slick planks. The lawns between woods are open, but encounters follow the walk."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 94,
+      "of": [
+        {
+          "creature": "label-conk",
+          "kinds": [
+            "fungus"
+          ]
+        },
+        {
+          "creature": "seed-ape",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "lawn-ring",
+          "kinds": [
+            "fungus"
+          ]
+        },
+        {
+          "creature": "walk-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+      {
+        "creature": "pane-bee",
+        "kinds": [
+          "insect"
+        ]
+      },
+        {
+          "creature": "treetop-ape",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "scion-tree",
+          "kinds": [
+            "plant"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-burr-ground",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "note": "The rim belt is rough grass at the edge of the drop, with open ground under the crowns of the Lookout Tree."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-frame-lawn",
+      "ground": [
+        "open",
+        "wooded"
+      ],
+      "note": "Glazed boxes stand across the mown lawn, with leaf mould banked around their frames and trees along its edge."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-spare-row",
+      "ground": [
+        "wooded",
+        "narrow"
+      ],
+      "note": "Clay pots and tight sapling rows fill the narrow strip behind the Cedar Glade; the Frame-keepers leave every rooted pot where it stands."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-brook-tunnel",
+      "ground": [
+        "dark",
+        "narrow",
+        "deep-water"
+      ],
+      "note": "The low brick tunnel runs beneath the Cypress Pool causeway beside a ledge worn smooth by the brook; the Stake-menders clear leaves from its entrance after the turning."
+    }
+  ]
+}

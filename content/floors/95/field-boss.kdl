@@ -1,0 +1,201 @@
+// Imported from content cards.
+// The Pot-Bound Nepent, the field boss of floor 95, whose fall opens the way into its labyrinth. A pitcher plant has outgrown its tub in the Palm Court, and its roots have gone through the drain under every bed. Long pitchers hang from the lantern and swing low enough to cover one fighter.
+
+world {
+    pattern "The Lowered Pitcher" {
+    }
+
+    pattern "The Floor Drain" {
+    }
+
+    pattern "The Watering" {
+    }
+
+    boss "The Pot-Bound Nepent" {
+        location "The Palm Court"
+        sentinel "Pane Bee"
+        reward "Nepent Lid"
+        recommended-power 15680
+        xp 223278800
+        col 2914730
+        raid-min-level 97
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Lowered Pitcher" hp=2437
+        phase 2 below-hp=500 pattern="The Floor Drain" hp=2437
+    }
+}
+
+battle {
+    cue "nepent-vine-bows"
+    cue "nepent-pitcher-lowers"
+    cue "nepent-drain-cracks"
+    cue "nepent-roots-rise"
+    cue "nepent-lantern-shakes"
+    cue "nepent-pitcher-tips"
+    cue "nepent-vines-tighten"
+    cue "nepent-vine-turn"
+    cue "nepent-roof-drop"
+
+    // A heavy pitcher drops over one fighter and draws him toward the rim.
+    ability "nepent-lowered-pitcher" tags="melee heavy blunt natural the-lowered-pitcher" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=2 recovery=40
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=70
+            }
+        }
+        telegraph at=12 cue="nepent-vine-bows" specificity=2
+        telegraph at=24 cue="nepent-pitcher-lowers" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+        aimable
+    }
+
+    // Runners spread beneath the iron grating and yank upward at the legs of anyone crossing it.
+    ability "nepent-floor-drain" tags="melee heavy blunt area natural the-floor-drain" {
+        intent "damage" "control" "area"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=48
+            }
+        }
+        telegraph at=12 cue="nepent-drain-cracks" specificity=1
+        telegraph at=25 cue="nepent-roots-rise" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    // The pitcher tips its load over the fighter below it.
+    ability "nepent-full-vessel" tags="melee area blunt natural the-watering" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt"
+        telegraph at=10 cue="nepent-lantern-shakes" specificity=2
+        telegraph at=20 cue="nepent-pitcher-tips" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A hanging vine lashes down across one rank.
+    ability "nepent-vine-turn" tags="melee skill edged natural the-lowered-pitcher the-floor-drain" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=27
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=1 channel="slash"
+        telegraph at=8 cue="nepent-vines-tighten" specificity=1
+        telegraph at=14 cue="nepent-vine-turn" specificity=3
+        interrupt by="stagger"
+        cooldown 210
+    }
+
+    // Hanging pitchers fall across the Palm Court floor.
+    ability "nepent-roof-drop" tags="melee area blunt natural the-lowered-pitcher" {
+        intent "damage" "area"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="blunt"
+        telegraph at=9 cue="nepent-lantern-shakes" specificity=1
+        telegraph at=17 cue="nepent-roof-drop" specificity=3
+        interrupt by="stagger"
+        cooldown 250
+    }
+
+    equipment "the-pot-bound-nepent-pitchers" slot="jaws" natural=#true {
+        weapon family="pitcher-leaves" power=6 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "nepent-lowered-pitcher"
+        grants "nepent-floor-drain"
+        grants "nepent-full-vessel"
+        grants "nepent-vine-turn"
+        grants "nepent-roof-drop"
+    }
+
+    equipment "the-pot-bound-nepent-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // A pitcher swinging heavy bows its vine before it falls; breaking one brings away its lid whole.
+    species "the-pot-bound-nepent" body="fungus" doctrine="warden" bulk=4500 tags="plant fungus boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 7
+        attribute "endurance" 20
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1047
+        scale "blood" 785
+        scale "shock" 523
+        scale "poise" 523
+        natural "the-pot-bound-nepent-pitchers"
+        natural "the-pot-bound-nepent-hide"
+        ability "advance"
+    }
+
+    // A lowered pitcher covers one fighter at a time and draws that fighter up to the rim.
+    doctrine "the-pot-bound-nepent-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="nepent-lowered-pitcher" target="highest(threat)"
+        rule do="nepent-vine-turn" target="highest(threat)"
+        rule do="nepent-roof-drop"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The roots take the floor and the ankles, so the fight is the ground.
+    doctrine "the-pot-bound-nepent-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="nepent-floor-drain"
+        rule do="nepent-vine-turn" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Pot-Bound Nepent" species="the-pot-bound-nepent" sentinel="pane-bee" {
+        phase below=1000 doctrine="the-pot-bound-nepent-phase-1" {
+        }
+        phase below=500 doctrine="the-pot-bound-nepent-phase-2" {
+        }
+        pattern "The Lowered Pitcher" tag="the-lowered-pitcher"
+        pattern "The Floor Drain" tag="the-floor-drain"
+        pattern "The Watering" tag="the-watering"
+        drop part="cap" item="Nepent Lid"
+    }
+}
+
+text {
+    term "cue" "nepent-vine-bows" "a hanging vine bowing under its pitcher"
+    term "cue" "nepent-pitcher-lowers" "the pitcher dropping over one fighter"
+    term "cue" "nepent-drain-cracks" "the tub's drain shuddering under the flags"
+    term "cue" "nepent-roots-rise" "roots lifting the floor around the party's ankles"
+    term "cue" "nepent-lantern-shakes" "a pitcher bowing its vine as it swings"
+    term "cue" "nepent-pitcher-tips" "the full mouth turning down over the ranks"
+    term "cue" "nepent-vines-tighten" "the vines drawing tight above the tubs"
+    term "cue" "nepent-vine-turn" "a long vine cutting down across one rank"
+    term "cue" "nepent-roof-drop" "pitchers plunging from the lantern together"
+    term "ability" "nepent-lowered-pitcher" "lower a pitcher"
+    term "ability" "nepent-floor-drain" "take the floor"
+    term "ability" "nepent-full-vessel" "tip the full pitcher"
+    term "ability" "nepent-vine-turn" "vine turns"
+    term "ability" "nepent-roof-drop" "roof drop"
+    term "equipment" "the-pot-bound-nepent-pitchers" "pitchers"
+    term "species" "the-pot-bound-nepent" "the pot-bound nepent" plural="the pot-bound nepents"
+}

@@ -1,0 +1,81 @@
+// Imported from content cards.
+// Well Bat. A bat of the date gardens, come down the stair to hang by its feet in the shaft of the Well Gallery. Its cousin on the floor above skims a channel at the shin of a wader, and a shaft has no wader, only the lamp-bearer at the top of it.
+
+world {
+    monster "Well Bat" {
+        level 81
+        col-min 309000
+        col-max 312000
+        drop "Well Bat Wing-Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "well-bat-hanging-by-its-feet-in-the-shaft"
+    cue "well-bat-throat-swelling"
+    cue "well-bat-wings-closing-to-fall"
+
+    // The shriek goes down the shaft and comes back off the curb of it, and the fighter at the top is shaken by his own head.
+    ability "well-bat-shaft-shriek" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "shaken" ticks=144
+            }
+        }
+        telegraph at=0 cue="well-bat-hanging-by-its-feet-in-the-shaft" specificity=1
+        telegraph at=8 cue="well-bat-throat-swelling" specificity=3
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // It lets go of the shaft wall and falls upon the lamp-bearer at the top, biting on the way down.
+    ability "well-bat-lamp-drop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="well-bat-hanging-by-its-feet-in-the-shaft" specificity=1
+        telegraph at=14 cue="well-bat-wings-closing-to-fall" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "well-bat-fangs" slot="jaws" natural=#true {
+        weapon family="gallery-bat-fangs" power=4 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "well-bat-shaft-shriek"
+        grants "well-bat-lamp-drop"
+    }
+
+    // It hangs still until its throat swells, and then the shriek comes up the shaft and shakes whoever is at the top. The stones it drops are the date stones on the true treads of the stair above the ladder.
+    species "well-bat" body="bat" doctrine="lurk" bulk=45 tags="bat ambusher" mirrors-monster="Well Bat" {
+        attribute "might" 8
+        attribute "agility" 18
+        attribute "endurance" 8
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "well-bat-fangs"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "well-bat-hanging-by-its-feet-in-the-shaft" "a bat hanging by its feet in the dark of the shaft"
+    term "cue" "well-bat-throat-swelling" "the small throat swelling under the chin"
+    term "cue" "well-bat-wings-closing-to-fall" "the wings closing close against the body to fall"
+    term "ability" "well-bat-shaft-shriek" "shaft shriek"
+    term "ability" "well-bat-lamp-drop" "lamp drop"
+    term "equipment" "well-bat-fangs" "fangs"
+    term "species" "well-bat" "well bat" plural="well bats"
+}

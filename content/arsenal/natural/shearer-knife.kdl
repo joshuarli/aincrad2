@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The shearer's knife, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A short knife in a dead hand: a plain cut and none of a shearer's skill.
+    family "shearer-knife" {
+        ability "shear-cut"
+    }
+
+    // The knife is drawn across the nearest wrist or throat in one short cut.
+    ability "shear-cut" tags="melee basic edged natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=15
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 channel="slash"
+    }
+}
+
+text {
+    term "family" "shearer-knife" "shearer's knife"
+    term "ability" "shear-cut" "short cut with the knife"
+    verbs "shearer-knife" family="shearer-knife" {
+        tier 0 "nicked" "grazed" "scored"
+        tier 1 "cut" "slit" "sliced"
+        tier 2 "cut" "slit" "sliced"
+        tier 3 "cut" "slit" "sliced"
+        finisher "cut down" "felled"
+    }
+}

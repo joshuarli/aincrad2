@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 31 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "farbank-apothecary" {
+    stock "Kneeler Dressing" price=10900
+    stock "Willow-Bark Decoction" price=10400
+    stock "Sorrel and Cranberry Antidote" price=19700
+    stock "Rose-Hip Tonic" price=23500
+    stock "Bast Drag-Net" price=11900
+    stock "Charcoal Mist-Pot" price=10500
+}
+
+shelf "farbank-armorer" {
+    stock "Tarred Moose-Hide Bracers" price=104100
+    stock "Wader's Hide Leggings" price=118200
+}
+
+shelf "farbank-smith" {
+    stock "Iron-Shod Ferry Pole" price=32400
+    stock "Barbed Pike Harpoon" price=33300
+    stock "Salvager's Hand-Axe" price=30600
+    stock "Ferryman's Fish Knife" price=29700
+    stock "Horn-Tipped Willow Bow" price=31500
+    stock "Gravel-Bar Fish-Spear" price=31050
+    stock "Iron Boat-Hook" price=34500
+}
+

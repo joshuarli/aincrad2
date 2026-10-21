@@ -1,0 +1,964 @@
+world {
+    material "Rack Bear Hide" {
+        stock "hide"
+        worth 62
+    }
+
+    material "Cub Sow Hide" {
+        stock "hide"
+        worth 64
+    }
+
+    material "Creel Otter Pelt" {
+        stock "hide"
+        worth 66
+    }
+
+    material "Fisher Fur" {
+        stock "hide"
+        worth 68
+    }
+
+    material "Gaff Hand Scale" {
+        stock "bone"
+        worth 70
+    }
+
+    material "Cedar-Root Line" {
+        stock "fibre"
+        worth 72
+    }
+
+    material "Board Splinter" {
+        stock "wood"
+        worth 74
+    }
+
+    material "Eagle Pinion" {
+        stock "fibre"
+        worth 76
+    }
+
+    material "Crayfish Carapace" {
+        stock "bone"
+        worth 78
+    }
+
+    material "Gorge Scute" {
+        stock "bone"
+        worth 80
+    }
+
+    material "Lamprey Skin" {
+        stock "hide"
+        worth 82
+    }
+
+    material "Run Salmon Skin" {
+        stock "hide"
+        worth 84
+    }
+
+    material "Mussel Shell" {
+        stock "bone"
+        worth 86
+    }
+
+    material "Rack Bear Claw" {
+        stock "bone"
+        worth 123
+    }
+
+    material "Sow Canine" {
+        stock "bone"
+        worth 129
+    }
+
+    material "Creel Twine" {
+        stock "fibre"
+        worth 135
+    }
+
+    material "Fisher Claw" {
+        stock "bone"
+        worth 141
+    }
+
+    material "Bone Gaff Tine" {
+        stock "bone"
+        worth 147
+    }
+
+    material "Barbed Harpoon Head" {
+        stock "bone"
+        worth 153
+    }
+
+    material "Webbed Hand Skin" {
+        stock "hide"
+        worth 159
+    }
+
+    material "Gorge Eagle Talon" {
+        stock "bone"
+        worth 165
+    }
+
+    material "Crayfish Pincer" {
+        stock "bone"
+        worth 171
+    }
+
+    material "Basking Plate" {
+        stock "bone"
+        worth 177
+    }
+
+    material "Lamprey Tooth Ring" {
+        stock "bone"
+        worth 183
+    }
+
+    material "Cock Salmon Kype" {
+        stock "bone"
+        worth 189
+    }
+
+    material "River Pearl" {
+        stock "bone"
+        worth 195
+    }
+
+    key "Old Stand Bear's Long Claw" {
+        from how="boss-part" id="The Old Stand Bear"
+        harvest part="left-foreleg" state="broken"
+        chance 1000
+    }
+
+    key "Weir Lord's Barbed Head" {
+        from how="boss-part" id="Sillgate The Weir Lord"
+        harvest part="right-arm" state="broken"
+        chance 1000
+    }
+
+    key "Sluice Warden's Whole Board" {
+        from how="drop" id="Sluice Warden"
+        harvest part="left-arm" state="broken"
+        chance 350
+    }
+
+    key "Harpooner's Cut Line" {
+        from how="drop" id="Race Harpooner"
+        harvest part="left-hand" state="broken"
+        chance 350
+    }
+
+    key "Terrapin Shell Plate" {
+        from how="drop" id="Gorge Terrapin"
+        harvest part="shell" state="broken"
+        chance 350
+    }
+
+    key "Updraught Pinion" {
+        from how="drop" id="Gorge Eagle"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    item "Hookbearer's Gaff Iron" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Hookbearer's Gaff Iron" {
+        from how="fish" id="The Race"
+        chance 1000
+    }
+
+    item "Pool Keeper's Scute" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Pool Keeper's Scute" {
+        from how="fish" id="The Pool"
+        chance 1000
+    }
+
+    item "Yew Stave" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Yew Stave" {
+        from how="chest" id="fish-stair-dry-pool-cache"
+        chance 1000
+    }
+
+    item "Flood Mark Stone" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Flood Mark Stone" {
+        from how="chest" id="firstword-slot-cache"
+        chance 1000
+    }
+
+    item "Tenth Stone Tally" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Tenth Stone Tally" {
+        from how="quest" id="skins-for-the-count"
+        chance 1000
+    }
+
+    item "Nettle-Cord Vest" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Cedar-Bark Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Race Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 355
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-race-hook" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Race Hook" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "wood" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Hard Steel at the Helve"
+    }
+
+    item "Bloom-Iron Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 355
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-bloom-iron-sword" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Bloom-Iron Sword" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "bone" 107
+        part "grip" 1
+        in-book "Hard Steel at the Helve"
+    }
+
+    item "Helve-Drawn Hatchet" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-helve-drawn-hatchet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Helve-Drawn Hatchet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "wood" 214
+        part "grip" 1
+        in-book "Hard Steel at the Helve"
+    }
+
+    item "Weir Pin Mallet" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-weir-pin-mallet" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Weir Pin Mallet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "bone" 107
+        part "fittings" 1
+        in-book "The Sluice Board"
+    }
+
+    item "Kype-Tipped Spear" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "spear"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-kype-tipped-spear" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Kype-Tipped Spear" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 880
+        fuel "metal" 118
+        part "haft" 1
+        part "grip" 1
+        in-book "Hard Steel at the Helve"
+    }
+
+    item "Otter-Hide Gloves" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-otter-hide-gloves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Otter-Hide Gloves" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 823
+        fuel "fibre" 353
+        part "fittings" 1
+        in-book "Smoke and Hide"
+    }
+
+    item "Nettle-Crested Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-nettle-crested-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Nettle-Crested Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Smoke and Hide"
+    }
+
+    item "Cedar Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Cedar Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-cedar-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Cedar Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "The Sluice Board"
+    }
+
+    item "Post Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Post Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-post-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Post Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 823
+        fuel "metal" 118
+        part "fittings" 1
+        in-book "Hard Steel at the Helve"
+    }
+
+    item "Race Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Race Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-race-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Race Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "The Sluice Board"
+    }
+
+    item "Long-Claw Gaff" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-long-claw-gaff" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Long-Claw Gaff" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Old Stand Bear's Long Claw" 1
+        in-book "The Long Claw"
+    }
+
+    item "Hard-Barb Harpoon" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "harpoon"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hard-barb-harpoon" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Hard-Barb Harpoon" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        in-book "Barb and Gaff"
+    }
+
+    item "Cut-Line Yew Bow" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "bow"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-cut-line-yew-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Cut-Line Yew Bow" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "fibre" 215
+        part "fittings" 1
+        key "Harpooner's Cut Line" 1
+        in-book "The Sluice Board"
+    }
+
+    item "Whole-Board Targe" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-whole-board-targe" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Whole-Board Targe" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Sluice Warden's Whole Board" 1
+        in-book "The Sluice Board"
+    }
+
+    item "Shell-Plate Cuirass" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-shell-plate-cuirass" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Shell-Plate Cuirass" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "bone" 353
+        part "fittings" 1
+        key "Terrapin Shell Plate" 1
+        in-book "Plate and Pinion"
+    }
+
+    item "Updraught Cloak" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-updraught-cloak" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Updraught Cloak" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Updraught Pinion" 1
+        in-book "Plate and Pinion"
+    }
+
+    item "Flood Mark Board" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Flood Mark Board" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-flood-mark-board" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Flood Mark Board" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Flood Mark Stone" 1
+        in-book "The Sluice Board"
+    }
+
+    item "Tally Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Tally Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-tally-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Tally Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Tenth Stone Tally" 1
+        in-book "The Sluice Board"
+    }
+
+    item "Weirkeeper's Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Weirkeeper's Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Pool Keeper"
+        opens "Hookbearer"
+    }
+
+    recipe "make-weirkeepers-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Weirkeeper's Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Yew Stave" 1
+        in-book "The Sluice Board"
+    }
+
+    item "Keeper's Scute Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Keeper's Scute Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-keepers-scute-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Keeper's Scute Salve" qty=3
+        difficulty 840
+        minutes 90
+        ingredient "Salmon Fat" 2
+        key "Pool Keeper's Scute" 1
+        ingredient-of "greens" 3
+        in-book "Spruce and Camas"
+    }
+
+    item "Barbed-Head Harpoon" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "harpoon"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-barbed-head-harpoon" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Barbed-Head Harpoon" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Weir Lord's Barbed Head" 1
+        key "Hookbearer's Gaff Iron" 1
+        in-book "The Barb and the Spur"
+    }
+
+    recipe "make-nettle-cord-vest" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Nettle-Cord Vest" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 740
+        fuel "hide" 120
+        part "fittings" 1
+        in-book "Smoke and Hide"
+    }
+
+    recipe "make-cedar-bark-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Cedar-Bark Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 440
+        fuel "hide" 120
+        in-book "Smoke and Hide"
+    }
+
+    recipe "shape-weir-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "The Sluice Board"
+    }
+
+    recipe "fit-hard-steel-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Hard Steel at the Helve"
+    }
+}
+
+battle {
+    equipment "nettle-cord-vest" slot="torso" integrity=420 encumbrance=6 mirrors-item="Nettle-Cord Vest" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    equipment "cedar-bark-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Cedar-Bark Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+
+    equipment "race-hook" slot="main-hand" integrity=355 encumbrance=9 tags="able-to-parry" mirrors-item="Race Hook" {
+        weapon family="halberd" power=31 channel="slash" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "bloom-iron-sword" slot="main-hand" integrity=355 encumbrance=5 tags="able-to-parry" mirrors-item="Bloom-Iron Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=110 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "helve-drawn-hatchet" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Helve-Drawn Hatchet" {
+        weapon family="hand-axe" power=32 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+
+    equipment "weir-pin-mallet" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Weir Pin Mallet" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "kype-tipped-spear" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Kype-Tipped Spear" {
+        weapon family="spear" power=32 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "otter-hide-gloves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Otter-Hide Gloves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "nettle-crested-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Nettle-Crested Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    equipment "long-claw-gaff" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Long-Claw Gaff" {
+        weapon family="billhook" power=34 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "hard-barb-harpoon" slot="main-hand" integrity=360 encumbrance=8 mirrors-item="Hard-Barb Harpoon" {
+        weapon family="harpoon" power=34 channel="pierce" penetration=200 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "cut-line-yew-bow" slot="main-hand" integrity=360 encumbrance=5 mirrors-item="Cut-Line Yew Bow" {
+        weapon family="bow" power=34 channel="pierce" penetration=160 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "whole-board-targe" slot="off-hand" integrity=440 encumbrance=9 mirrors-item="Whole-Board Targe" {
+        armor layer=2 {
+            covers "arm" 430
+            covers "torso" 340
+            protection "slash" 11
+            protection "pierce" 9
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "shell-plate-cuirass" slot="torso" integrity=440 encumbrance=8 mirrors-item="Shell-Plate Cuirass" {
+        armor layer=2 {
+            covers "torso" 760
+            covers "arm" 380
+            protection "slash" 10
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "updraught-cloak" slot="torso" integrity=440 encumbrance=8 mirrors-item="Updraught Cloak" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "barbed-head-harpoon" slot="main-hand" integrity=380 encumbrance=8 mirrors-item="Barbed-Head Harpoon" {
+        weapon family="harpoon" power=37 channel="pierce" penetration=240 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+}
+
+text {
+    term "equipment" "nettle-cord-vest" "Nettle-Cord Vest"
+    term "equipment" "cedar-bark-cap" "Cedar-Bark Cap"
+    term "equipment" "race-hook" "Race Hook"
+    term "equipment" "bloom-iron-sword" "Bloom-Iron Sword"
+    term "equipment" "helve-drawn-hatchet" "Helve-Drawn Hatchet"
+    term "equipment" "weir-pin-mallet" "Weir Pin Mallet"
+    term "equipment" "kype-tipped-spear" "Kype-Tipped Spear"
+    term "equipment" "otter-hide-gloves" "Otter-Hide Gloves"
+    term "equipment" "nettle-crested-cap" "Nettle-Crested Cap"
+    term "equipment" "long-claw-gaff" "Long-Claw Gaff"
+    term "equipment" "hard-barb-harpoon" "Hard-Barb Harpoon"
+    term "equipment" "cut-line-yew-bow" "Cut-Line Yew Bow"
+    term "equipment" "whole-board-targe" "Whole-Board Targe"
+    term "equipment" "shell-plate-cuirass" "Shell-Plate Cuirass"
+    term "equipment" "updraught-cloak" "Updraught Cloak"
+    term "equipment" "barbed-head-harpoon" "Barbed-Head Harpoon"
+}

@@ -1,0 +1,1131 @@
+world {
+    material "Pikeman Rivet" {
+        stock "metal"
+        worth 96
+    }
+
+    material "Brocade Rag" {
+        stock "fibre"
+        worth 98
+    }
+
+    material "Gate Plate Scrap" {
+        stock "metal"
+        worth 100
+    }
+
+    material "Livery Net" {
+        stock "fibre"
+        worth 102
+    }
+
+    material "Apron Linen" {
+        stock "fibre"
+        worth 104
+    }
+
+    material "Drum Skin" {
+        stock "hide"
+        worth 106
+    }
+
+    material "Wall Raven Feather" {
+        stock "fibre"
+        worth 108
+    }
+
+    material "Banner Bat Wing-Skin" {
+        stock "hide"
+        worth 110
+    }
+
+    material "Stair Macaque Pelt" {
+        stock "hide"
+        worth 112
+    }
+
+    material "Root Snake Skin" {
+        stock "hide"
+        worth 114
+    }
+
+    material "Pike Socket" {
+        stock "metal"
+        worth 170
+    }
+
+    material "Harness Brass" {
+        stock "metal"
+        worth 186
+    }
+
+    material "Whetted Steel Sliver" {
+        stock "metal"
+        worth 202
+    }
+
+    material "Pipe Bone Joint" {
+        stock "bone"
+        worth 218
+    }
+
+    material "Wall Raven Bill" {
+        stock "bone"
+        worth 234
+    }
+
+    material "Banner Bat Fang" {
+        stock "bone"
+        worth 250
+    }
+
+    material "Stair Macaque Tooth" {
+        stock "bone"
+        worth 266
+    }
+
+    material "Root Snake Fang" {
+        stock "bone"
+        worth 282
+    }
+
+    item "Merlon Fig Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Rivet Lifter's Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Weft-Cord Sling" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "sling"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Joint Raker's Maul" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Parapet Hook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Quilted Brocade Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Banner-Lined Helm" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Rewoven Cloth Mitts" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Brass-Riveted Helm" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pikeman's Pike-Head" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Pikeman's Pike-Head" {
+        from how="drop" id="Embrasure Pikeman"
+        harvest part="right-arm" state="broken"
+        chance 300
+    }
+
+    item "Banner Harness's Ferrule" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Banner Harness's Ferrule" {
+        from how="drop" id="Banner Harness"
+        harvest part="right-arm" state="broken"
+        chance 300
+    }
+
+    item "Drop-Hole Harness's Pulley" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Drop-Hole Harness's Pulley" {
+        from how="drop" id="Drop-Hole Harness"
+        harvest part="left-arm" state="broken"
+        chance 300
+    }
+
+    item "Cupbearer's Ewer" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Cupbearer's Ewer" {
+        from how="drop" id="Cupbearer"
+        harvest part="right-hand" state="broken"
+        chance 300
+    }
+
+    item "Carver's Fork" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Carver's Fork" {
+        from how="drop" id="Carver"
+        harvest part="left-hand" state="broken"
+        chance 300
+    }
+
+    item "Gallery Minstrel's Drum" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Gallery Minstrel's Drum" {
+        from how="drop" id="Gallery Minstrel"
+        harvest part="left-hand" state="broken"
+        chance 300
+    }
+
+    item "Wall Raven's Pinion" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Wall Raven's Pinion" {
+        from how="drop" id="Wall Raven"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    item "Banner Bat's Wing" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Banner Bat's Wing" {
+        from how="drop" id="Banner Bat"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Wall Rider's Girth" {
+        from how="boss-part" id="The Wall Rider"
+        harvest part="body" state="broken"
+        chance 1000
+    }
+
+    key "Castellan's Pin" {
+        from how="boss-part" id="The Castellan"
+        harvest part="pin" state="broken"
+        chance 1000
+    }
+
+    item "Horn Carp Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Horn Carp Scale" {
+        from how="fish" id="The Stank"
+        chance 1000
+    }
+
+    item "Well Pike Tooth" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Well Pike Tooth" {
+        from how="fish" id="The Solar Well"
+        chance 1000
+    }
+
+    item "Cell Door Latch" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Cell Door Latch" {
+        from how="chest" id="mural-stair-cell-box"
+        chance 1000
+    }
+
+    item "Pike Rack Peg" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Pike Rack Peg" {
+        from how="chest" id="muster-floor-pike-rack-box"
+        chance 1000
+    }
+
+    item "Red Flight Rung" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Red Flight Rung" {
+        from how="chest" id="colour-stair-red-flight-box"
+        chance 1000
+    }
+
+    item "Tally Stick" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Tally Stick" {
+        from how="quest" id="rags-for-the-banner-book"
+        chance 1000
+    }
+
+    recipe "shape-fig-whip-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Fig Whip Work"
+    }
+
+    recipe "fit-rivet-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Rivet and Hook"
+    }
+
+    recipe "make-merlon-fig-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Merlon Fig Staff" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Fig Whip Work"
+    }
+
+    recipe "make-rivet-lifters-knife" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Rivet Lifter's Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Rivet and Hook"
+    }
+
+    recipe "make-weft-cord-sling" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Weft-Cord Sling" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 214
+        fuel "fibre" 614
+        part "fittings" 1
+        in-book "Fig Whip Work"
+    }
+
+    recipe "make-joint-rakers-maul" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Joint Raker's Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Rivet and Hook"
+    }
+
+    recipe "make-parapet-hook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Parapet Hook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Rivet and Hook"
+    }
+
+    recipe "make-quilted-brocade-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Quilted Brocade Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 740
+        fuel "hide" 120
+        part "fittings" 1
+        in-book "Quilt and Brocade"
+    }
+
+    recipe "make-banner-lined-helm" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Banner-Lined Helm" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Quilt and Brocade"
+    }
+
+    recipe "make-rewoven-cloth-mitts" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Rewoven Cloth Mitts" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "fibre" 260
+        part "fittings" 1
+        in-book "Quilt and Brocade"
+    }
+
+    recipe "make-brass-riveted-helm" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Brass-Riveted Helm" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Rivet and Hook"
+    }
+
+    item "Fig-Wood Trestle Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Fig-Wood Trestle Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-fig-wood-trestle-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Fig-Wood Trestle Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Fig Whip Work"
+    }
+
+    item "Tower Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Tower Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-tower-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Tower Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Rivet and Hook"
+    }
+
+    item "Pike-Rack Lamp-Stand" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Pike-Rack Lamp-Stand" {
+        kind "lamp"
+        comfort 2
+    }
+
+    recipe "make-pike-rack-lamp-stand" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Pike-Rack Lamp-Stand" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Pike Rack Peg" 1
+        in-book "Pin and Plate"
+    }
+
+    item "Latch-Hung Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Latch-Hung Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-latch-hung-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Latch-Hung Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Cell Door Latch" 1
+        in-book "Rod and Rope"
+    }
+
+    item "Tally Stand" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Tally Stand" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-tally-stand" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Tally Stand" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Tally Stick" 1
+        in-book "Rod and Rope"
+    }
+
+    item "Stank Line Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Stank Line Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-stank-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Stank Line Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Fig Whip Work"
+    }
+
+    item "Horn-Line Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Horn-Line Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Horn Carp"
+        opens "The Well Pike"
+    }
+
+    recipe "make-horn-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Horn-Line Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Red Flight Rung" 1
+        in-book "Rod and Rope"
+    }
+
+    item "Notch-Seat Pike" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-notch-seat-pike" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Notch-Seat Pike" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Pikeman's Pike-Head" 1
+        in-book "Pin and Plate"
+    }
+
+    item "Ferrule Standard" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-ferrule-standard" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Ferrule Standard" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Banner Harness's Ferrule" 1
+        in-book "Rod and Rope"
+    }
+
+    item "Hauling Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hauling-maul" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Hauling Maul" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Drop-Hole Harness's Pulley" 1
+        in-book "Pin and Plate"
+    }
+
+    item "Two-Tine Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-two-tine-pick" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Two-Tine Pick" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Carver's Fork" 1
+        in-book "Pin and Plate"
+    }
+
+    item "Pinion Sling" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "sling"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pinion-sling" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Pinion Sling" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 300
+        fuel "fibre" 619
+        part "grip" 1
+        key "Wall Raven's Pinion" 1
+        in-book "Rod and Rope"
+    }
+
+    item "Unbuckled Halberd" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-unbuckled-halberd" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Unbuckled Halberd" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "Castellan's Pin" 1
+        key "Well Pike Tooth" 1
+        in-book "The Castellan's Keyring"
+    }
+
+    item "Ewer-Lip Cap" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-ewer-lip-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Ewer-Lip Cap" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 1411
+        fuel "hide" 353
+        part "fittings" 1
+        key "Cupbearer's Ewer" 1
+        in-book "Rag and Ring"
+    }
+
+    item "Drumskin Bracers" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 30
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-drumskin-bracers" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Drumskin Bracers" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Gallery Minstrel's Drum" 1
+        in-book "Rag and Ring"
+    }
+
+    item "Cloak-Wing Leggings" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "legs"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-cloak-wing-leggings" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Cloak-Wing Leggings" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Banner Bat's Wing" 1
+        in-book "Rag and Ring"
+    }
+
+    item "Girth-Quilted Coat" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-girth-quilted-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Girth-Quilted Coat" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Wall Rider's Girth" 1
+        in-book "Rag and Ring"
+    }
+
+    item "Horn Carp Scale Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Horn Carp Scale Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-horn-carp-scale-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Horn Carp Scale Salve" qty=3
+        difficulty 840
+        minutes 90
+        ingredient "Gutter Cress" 2
+        ingredient-of "greens" 3
+        key "Horn Carp Scale" 1
+        in-book "Fig and Cress"
+    }
+
+}
+
+battle {
+    equipment "merlon-fig-staff" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Merlon Fig Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "rivet-lifters-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Rivet Lifter's Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "weft-cord-sling" slot="main-hand" integrity=372 encumbrance=2 tags="able-to-parry" mirrors-item="Weft-Cord Sling" {
+        weapon family="sling" power=31 channel="blunt" penetration=110 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "joint-rakers-maul" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Joint Raker's Maul" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "parapet-hook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Parapet Hook" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "quilted-brocade-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Quilted Brocade Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "banner-lined-helm" slot="head" integrity=380 encumbrance=3 mirrors-item="Banner-Lined Helm" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "rewoven-cloth-mitts" slot="arms" integrity=410 encumbrance=4 mirrors-item="Rewoven Cloth Mitts" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "brass-riveted-helm" slot="head" integrity=400 encumbrance=4 mirrors-item="Brass-Riveted Helm" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    equipment "notch-seat-pike" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Notch-Seat Pike" {
+        weapon family="spear" power=34 channel="pierce" penetration=200 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "ferrule-standard" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Ferrule Standard" {
+        weapon family="staff" power=34 channel="blunt" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "hauling-maul" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Hauling Maul" {
+        weapon family="hammer" power=34 channel="blunt" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "two-tine-pick" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Two-Tine Pick" {
+        weapon family="war-pick" power=34 channel="pierce" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "pinion-sling" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Pinion Sling" {
+        weapon family="sling" power=34 channel="blunt" penetration=150 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "unbuckled-halberd" slot="main-hand" integrity=380 encumbrance=8 tags="able-to-parry" mirrors-item="Unbuckled Halberd" {
+        weapon family="halberd" power=37 channel="slash" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "ewer-lip-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Ewer-Lip Cap" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "drumskin-bracers" slot="arms" integrity=410 encumbrance=5 mirrors-item="Drumskin Bracers" {
+        armor layer=2 {
+            covers "arm" 820
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "cloak-wing-leggings" slot="legs" integrity=420 encumbrance=6 mirrors-item="Cloak-Wing Leggings" {
+        armor layer=2 {
+            covers "leg" 840
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "girth-quilted-coat" slot="torso" integrity=440 encumbrance=8 mirrors-item="Girth-Quilted Coat" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+}
+
+text {
+    term "equipment" "merlon-fig-staff" "Merlon Fig Staff"
+    term "equipment" "rivet-lifters-knife" "Rivet Lifter's Knife"
+    term "equipment" "weft-cord-sling" "Weft-Cord Sling"
+    term "equipment" "joint-rakers-maul" "Joint Raker's Maul"
+    term "equipment" "parapet-hook" "Parapet Hook"
+    term "equipment" "quilted-brocade-jerkin" "Quilted Brocade Jerkin"
+    term "equipment" "banner-lined-helm" "Banner-Lined Helm"
+    term "equipment" "rewoven-cloth-mitts" "Rewoven Cloth Mitts"
+    term "equipment" "brass-riveted-helm" "Brass-Riveted Helm"
+    term "equipment" "notch-seat-pike" "Notch-Seat Pike"
+    term "equipment" "ferrule-standard" "Ferrule Standard"
+    term "equipment" "hauling-maul" "Hauling Maul"
+    term "equipment" "two-tine-pick" "Two-Tine Pick"
+    term "equipment" "pinion-sling" "Pinion Sling"
+    term "equipment" "unbuckled-halberd" "Unbuckled Halberd"
+    term "equipment" "ewer-lip-cap" "Ewer-Lip Cap"
+    term "equipment" "drumskin-bracers" "Drumskin Bracers"
+    term "equipment" "cloak-wing-leggings" "Cloak-Wing Leggings"
+    term "equipment" "girth-quilted-coat" "Girth-Quilted Coat"
+}

@@ -1,0 +1,161 @@
+pack "world"
+
+// Imported from content cards.
+
+// Ropes and slabs of old basalt cracked into plates and furred with lichen so close that the plain looks mown, grey-green after the dawn fog and the colour of ash by noon. The Shell Road runs across it as a groove a shell wide, and the one sound of the place is shell drawn over stone with a pause between each stroke.
+location "Grey Flats" {
+    kind "field"
+    safe #false
+    level-min 90
+    level-max 91
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Grey Flats"
+}
+
+// The belt of lichen behind the rim where the fog from the castle's flank lies thickest, bright and windy and the only damp ground on the floor. Threads of gold glass off the last flow ride the wind along the Lava Brink and catch the light, and feathers lie in every crack.
+location "Lichen Reach" {
+    kind "field"
+    safe #false
+    level-min 90
+    level-max 91
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Lichen Reach"
+}
+
+// The younger flows between the Grey Flats and the Cone, glassy and bare, broken in places into clinker in ridges of black cinder-glass that rolls under a boot and cuts through hide. Nothing grows on it, and at dusk it is covered with red crabs grazing the film.
+location "Black Rock" {
+    kind "field"
+    safe #false
+    level-min 90
+    level-max 91
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Black Rock"
+}
+
+// A pan round the Cone's north foot, thigh-deep at its middle and rimmed with crusted salt, grey-green over the ledges and milk-white where the White Gullies come in. Three stacks of lava stand in it, white with droppings, and the Long Sand lies below the Cone's north door.
+location "Lagoon" {
+    kind "field"
+    safe #false
+    level-min 90
+    level-max 91
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Lagoon"
+}
+
+// The crater of the Cone, a bowl of warm sand where the lava cooled round the oldest thing on the floor, with the pits of the nests dug along its rim and three old pads standing at its lip. The sky above the bowl is the roof, black and close, and the draught that comes up the stair ends here.
+location "Nesting Bowl" {
+    kind "boss"
+    safe #false
+    level-min 91
+    level-max 91
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-80-route-0" {
+    from "Grey Flats"
+    to "Kamapar"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-80-route-1" {
+    from "Black Rock"
+    to "Grey Flats"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-80-route-2" {
+    from "Grey Flats"
+    to "Lichen Reach"
+    minutes 60
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-80-route-3" {
+    from "Lichen Reach"
+    to "Paruka"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-80-route-4" {
+    from "Black Rock"
+    to "Lagoon"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-80-route-5" {
+    from "Kamapar"
+    to "Lagoon"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-80-labyrinth-door" {
+    from "Cinder Foot"
+    to "Lagoon"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "Grey Flats" {
+    group "Dome Tortoise" count=1 weight=40
+    group "Brink Hawk" count=1 weight=25
+    group "Lava Crab" count=1 weight=10
+    group "Lava Crab" count=2 weight=6
+    group "Lava Crab" count=3 weight=3
+    group "Blood Finch" count=1 weight=10
+    group "Blood Finch" count=2 weight=5
+}
+
+encounter-table "Lichen Reach" {
+    group "Dome Tortoise" count=1 weight=26
+    group "Dome Tortoise" count=2 weight=13
+    group "Brink Hawk" count=1 weight=23
+    group "Brink Hawk" count=2 weight=11
+    group "Blood Finch" count=1 weight=25
+}
+
+encounter-table "Black Rock" {
+    group "Lava Crab" count=1 weight=22
+    group "Lava Crab" count=2 weight=15
+    group "Lava Crab" count=3 weight=7
+    group "Blood Finch" count=1 weight=20
+    group "Blood Finch" count=2 weight=10
+    group "Brink Hawk" count=1 weight=25
+}
+
+encounter-table "Lagoon" {
+    group "Bachelor Sea Lion" count=3 weight=35
+    group "Lava Iguana" count=1 weight=20
+    group "Lava Iguana" count=2 weight=10
+    group "Roost Gannet" count=1 weight=13
+    group "Roost Gannet" count=2 weight=6
+    group "Blood Finch" count=1 weight=10
+    group "Blood Finch" count=2 weight=5
+}
+

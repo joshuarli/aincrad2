@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Lantern-Hole Room" {
+    location "Overseer's Cistern"
+    rung "let-room"
+    rent-weekly 169070
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A tufa room one deep on the Cistern's paved roof, with a round lantern hole in its floor through which a rope goes down into the vault, so that the lodger lowers his lamp to the cellar and hauls up his water on the same cord."
+    drawback "The hole is open to the cellar below, and what is said in the cellar is heard in the bed."
+}
+
+dwelling "The Draw-Room Wall Room" {
+    location "Overseer's Cistern"
+    rung "let-room"
+    rent-weekly 228150
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room built against the back wall of the draw-room, where the pipe runs past on the other side of the stone, with a window on the Settling Hall's stair and the grey spigots of the households in sight from the bed."
+    drawback "The line is heard through the wall at every hour, a low breath with no beginning, and the lodger learns it is not the wind only when it stops."
+}
+
+dwelling "The Gatekeepers' House" {
+    location "Overseer's Cistern"
+    rung "lease"
+    rent-weekly 1148940
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "The house of a gatekeeping household on the Cistern roof, tufa in a single storey round a yard, with a kitchen under a lime-washed hood, a rack for the hares and doves under the eaves, a bench by the door where the gate key is kept on its hook, and the lantern hole in the vault of the room where the household sleeps."
+    drawback "The gate is opened on the morning of the Filling whoever is ill, and the household is up before the grating is cleared."
+}
+
+dwelling "The Fourth Hall House" {
+    location "Overseer's Cistern"
+    rung "deed"
+    price 102490000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "A house on the roof over the fourth of the five halls, the deepest of the dry ones, with a cellar cut down into the vault where the store keeps the same cool in every month, a kitchen under a stone hood, a bench in the window that looks north along the line toward the Castellum, and a lantern hole in every room."
+    drawback "The house stands over the store of the fourth hall, and whoever owns it is asked for the key by every household at the carrying-up."
+}
+
+dwelling "The Plumb Cord Room" {
+    location "Leveller's Row"
+    rung "let-room"
+    rent-weekly 145370
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A single room in the ring of houses, built the width of a hand outside the length of the plumb's cord, with a reed roof, a lime-washed wall and a slit that looks along the line at the Leveller on his mark."
+    drawback "The Leveller does not move, and the room is not let to anyone who minds being watched by a figure that does not blink."
+}
+
+dwelling "The Sifters' House" {
+    location "Leveller's Row"
+    rung "lease"
+    rent-weekly 978120
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house of a household who sift the Basin shallows, reed-roofed and lime-washed, with a kitchen that cooks the day's fish, a cellar dug below the reach of the damp, and a bench by the door where the long poles and their sieves are racked."
+    drawback "The poles are taken down at first light and put up wet, and the floor by the door is never dry."
+}

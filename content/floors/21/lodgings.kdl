@@ -1,0 +1,156 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 21 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Bark Tier Room" {
+    location "Pitchfall"
+    rung "let-room"
+    rent-weekly 18900
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room made by the floor of one tier of seasoning bark over the head of another, with sheets laid flat in courses on both sides of the bed and a gap at the end for the door."
+    drawback "The tiers are turned at first light and the whole loft shakes with every sheet that moves."
+}
+
+dwelling "Pit Niche Room" {
+    location "Pitchfall"
+    rung "let-room"
+    rent-weekly 23800
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room cut into the granite beside the Pit's store, cool through the wall from the racked casks, with a niche for a lamp and a shelf for a tar-stained book."
+    drawback "The Pit is topped up from the rafts at all hours, and the casks knock on the wall as they are set down."
+}
+
+dwelling "Skinned Pond Room" {
+    location "Pitchfall"
+    rung "let-room"
+    rent-weekly 30400
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room at the top of a log house on the shore, with its window on the Skinned Pond and the sheen the tar left on it, which has the colours of oil at low sun."
+    drawback "The pond is skinned over for half the year and the ice booms in the night when it takes the cold."
+}
+
+dwelling "Plate Gallows Room" {
+    location "Pitchfall"
+    rung "let-room"
+    rent-weekly 37200
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room under the gallows frame where the iron kiln-door plate hangs, dry, with a bench under the window to work at and the black beams tarred a hand thick."
+    drawback "The Plate is struck for the sap-run and for a kiln that blows, and the beams carry the note into the bed."
+}
+
+dwelling "Watcher's House" {
+    location "Pitchfall"
+    rung "lease"
+    rent-weekly 154000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The watcher's own house, within call of his kiln's vent, with the kitchen on the flue of his fire, a cellar in the till and a bench for mending hooks."
+    drawback "The kiln is lit when it is lit, and the household sleeps in shifts for the length of the burn."
+}
+
+dwelling "Tar Cooper's House" {
+    location "Pitchfall"
+    rung "lease"
+    rent-weekly 186000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "The cooper's house on the street above the Pit, with the shopfront in front and the cask yard behind, where staves are steamed, a hoop is set on a cask and a rack under the roof-tree holds the hoops till they are wanted."
+    drawback "The cooperage runs from before light, and the tar that seeps from the new casks gets into the bedding."
+}
+
+dwelling "Pole Stack Room" {
+    location "Third Dam"
+    rung "let-room"
+    rent-weekly 19400
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room made inside the end of the Pole Shed's stack, aspen poles crossed on three sides and a door on the fourth."
+    drawback "Every autumn the poles are drawn out by the household and the room is open to the wind until the stack is built again."
+}
+
+dwelling "Crown Road Room" {
+    location "Third Dam"
+    rung "let-room"
+    rent-weekly 24200
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room on the crown of the dam itself, with a window on the road and, past the road, on the Held Water lying flat to the foot of the Tall Kiln."
+    drawback "The crown is a street, and the beavers' work at dusk can be heard through the shutter."
+}
+
+dwelling "Held Water Room" {
+    location "Third Dam"
+    rung "let-room"
+    rent-weekly 29800
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room on the pond side of the dam with the drip falling in the water outside and the alder carr dim and green beyond it, and a shutter that closes on the lodge."
+    drawback "The drip falls all day and all night, and the damp comes in with it."
+}
+
+dwelling "Peeler's Loft" {
+    location "Third Dam"
+    rung "let-room"
+    rent-weekly 36000
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A loft over the peelers' shed where the sheets are laid in tiers after the sap-run, with a bench under the roof window and the smell of the season's bark in every board."
+    drawback "The sheets are carried in by the armful in the weeks after the sap-run and the stairs are never clear."
+}
+
+dwelling "Dam Keeper's House" {
+    location "Third Dam"
+    rung "lease"
+    rent-weekly 148000
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of the household that keeps the crown in repair: kitchen to the road, a cellar dug into the dam's clay, and a bench by the door where posts are trued."
+    drawback "The beavers mend the dam at night and the keeper's household mends it by day, and the house is awake for both."
+}
+
+dwelling "Bark Boxer's House" {
+    location "Third Dam"
+    rung "lease"
+    rent-weekly 170000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "shopfront"
+    furnish-slots 6
+    describe "A dam-road house whose front room is a shop, with a bench behind where sheets of bark are cut, bent and stitched into boxes and net floats for the lakes above."
+    drawback "The stitching goes on from first light and the shopfront is open to every wagon that crosses the dam."
+}
+

@@ -1,0 +1,245 @@
+// Imported from content cards.
+// The weapons and armor of floor 13: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // The mallet the pressmen drove their wedges with, a head of almond wood, the hardest on the floor, on an olive haft pegged through it; it is the heaviest thing the Yard makes and it drives a stake as readily as a wedge.
+    item "Olive Press Mallet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 12420
+        sell-price 4140
+    }
+
+    // A long cane cut from the channel banks with a leaf-point of Sedley iron bound on in hemp; cane is the one long straight thing on the floor, and it whips in the hand like a rod.
+    item "Cane-Shafted Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 12060
+        sell-price 4020
+    }
+
+    // A hooked blade of the kind the pickers used on the crowns before the crowns grew past reaching, kept sharp on the lip of a spout stone, with a fig-wood handle worn to the shape of three fingers.
+    item "Pruning Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 11940
+        sell-price 3980
+    }
+
+    // A billhook with a short hooked blade and a haft of olive, bought to clear the strips of the suckers that come up from every stump; it opens a way through shoots and takes the footing from a boar.
+    item "Orchard Billhook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 12300
+        sell-price 4100
+    }
+
+    // A mender's mattock, one end a pick for prising a coping stone out of its bed, the other flat for tamping it back, with a haft long enough to lean on while the wall is read.
+    item "Terrace Mattock" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 368
+        buy-price 12660
+        sell-price 4220
+    }
+
+    // A club of olive burr studded with the almond pegs the press-beam was pinned with, driven in at the head and left standing; almond is the hardest wood on the floor and the pegs never worked loose.
+    item "Almond-Peg Club" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 374
+        buy-price 12540
+        sell-price 4180
+    }
+
+    // The cane and wire hook the Yard's pickers take a false fig down with, never a hand, long enough to stand clear of the stinging and light enough to turn a bat.
+    item "Picker's Cane Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 356
+        buy-price 12180
+        sell-price 4060
+    }
+
+    // A plain sword of the lowland pattern that came up the kiln-house stair from Sedley's Cross in a carter's bundle; iron is dear here and swords are scarce, so every one is kept oiled and carried by its owner.
+    item "Kiln-Stair Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 12780
+        sell-price 4260
+    }
+
+    // The long shaft is made of short things, billets of olive pinned and bound the way the press-beam was, so that it flexes in the hand like cane and does not split; the head is a pruning hook ground long, and nothing else on the floor that is long is made so.
+    item "Press-Beam Halberd" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 0
+        sell-price 21000
+    }
+
+    // Layers of the nest's own grey paper, glued with the queen's spit and pressed in the Press-House with olive oil until the sheet is stiff as horn, and cut and laced into a hood that covers the head to the jaw. It turns a sting as the nest turns the rain.
+    item "Paper Queen Cowl" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 27
+        durability 410
+        buy-price 0
+        sell-price 16000
+    }
+
+    // Leather dressed in olive oil, there being no oak on the floor to tan it with, and laced to the wrist: it turns an edge, and it keeps the milk of a green fig off the skin, which is what the pickers wear sleeves for.
+    item "Picker's Oil Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 41100
+        sell-price 13700
+    }
+
+    // Hide gaiters oiled black and laced to the knee, worn by the wall-menders at Lisle's Wall for standing on a loose coping and kneeling to a wall foot, and scored all over by the stones they have knelt on.
+    item "Mender's Wall Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 45300
+        sell-price 15100
+    }
+
+}
+
+battle {
+    equipment "olive-press-mallet" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Olive Press Mallet" {
+        weapon family="hammer" power=31 channel="blunt" penetration=90 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "cane-shafted-spear" slot="main-hand" integrity=350 encumbrance=5 tags="able-to-parry" mirrors-item="Cane-Shafted Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=200 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "pruning-knife" slot="main-hand" integrity=346 encumbrance=2 tags="able-to-parry" mirrors-item="Pruning Knife" {
+        weapon family="knife" power=31 channel="slash" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=6
+    }
+
+    equipment "orchard-billhook" slot="main-hand" integrity=366 encumbrance=6 mirrors-item="Orchard Billhook" {
+        weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
+    }
+
+    equipment "terrace-mattock" slot="main-hand" integrity=368 encumbrance=9 tags="able-to-parry" mirrors-item="Terrace Mattock" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=330 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "almond-peg-club" slot="main-hand" integrity=374 encumbrance=7 tags="able-to-parry" mirrors-item="Almond-Peg Club" {
+        weapon family="mace" power=31 channel="blunt" penetration=130 reach=0 hands=1 block=4
+    }
+
+    equipment "pickers-cane-hook" slot="main-hand" integrity=356 encumbrance=5 tags="able-to-parry" mirrors-item="Picker's Cane Hook" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "kiln-stair-sword" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Kiln-Stair Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=110 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "press-beam-halberd" slot="main-hand" integrity=360 encumbrance=11 tags="able-to-parry" mirrors-item="Press-Beam Halberd" {
+        weapon family="halberd" power=34 channel="slash" penetration=300 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "paper-queen-cowl" slot="head" integrity=410 encumbrance=5 mirrors-item="Paper Queen Cowl" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "pickers-oil-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Picker's Oil Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "menders-wall-gaiters" slot="legs" integrity=396 encumbrance=5 mirrors-item="Mender's Wall Gaiters" {
+        armor layer=1 {
+            covers "leg" 770
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "olive-press-mallet" "Olive Press Mallet"
+    term "equipment" "cane-shafted-spear" "Cane-Shafted Spear"
+    term "equipment" "pruning-knife" "Pruning Knife"
+    term "equipment" "orchard-billhook" "Orchard Billhook"
+    term "equipment" "terrace-mattock" "Terrace Mattock"
+    term "equipment" "almond-peg-club" "Almond-Peg Club"
+    term "equipment" "pickers-cane-hook" "Picker's Cane Hook"
+    term "equipment" "kiln-stair-sword" "Kiln-Stair Sword"
+    term "equipment" "press-beam-halberd" "Press-Beam Halberd"
+    term "equipment" "paper-queen-cowl" "Paper Queen Cowl"
+    term "equipment" "pickers-oil-sleeves" "Picker's Oil Sleeves"
+    term "equipment" "menders-wall-gaiters" "Mender's Wall Gaiters"
+}

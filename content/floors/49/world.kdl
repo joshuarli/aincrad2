@@ -1,0 +1,218 @@
+pack "world"
+
+// Imported from content cards.
+
+// The highest terrace on the floor, a strip of tea bushes on the lip with a low slate parapet on the outer side, standing above the mist in clear air. From the parapet the mist lies below like milk in a bowl with the hills standing out of it as dark islands combed in rows, and beyond it the cloud under the castle runs flat and lit from the far side; four hand-bells hang under the capstones, and Fireleaf is a short climb along the lip.
+location "Top Terrace" {
+    kind "field"
+    safe #false
+    level-min 56
+    level-max 57
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Top Terrace"
+}
+
+// The bare slate and tussock along the north rim where the Sheet lands in a grey curtain a mile long, gold at its edges where the light reaches it. Little of the water arrives as water; the slope is wet with spray and white in places with torn kites that came over the rim, and the ground between the rock ribs is gullied slate that goes to crumbs in the wet.
+location "Fall Slope" {
+    kind "field"
+    safe #false
+    level-min 56
+    level-max 57
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Fall Slope"
+}
+
+// The hills proper, flights of green tables a few paces deep held up by walls of grey slate laid dry, with the bushes pruned flat at the height of a picker's waist and a lane a foot wide between the rows. The mist beads on every leaf and drips from the shade trees along the edges, a weighing pole crosses the lane at the end of each terrace, and a terrace wall ticks before it goes.
+location "Picking Terraces" {
+    kind "field"
+    safe #false
+    level-min 56
+    level-max 57
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Picking Terraces"
+}
+
+// The wet clefts between the hills, floored in moss on a root mat that takes a step to the thigh in the wet months, and thick with thin pliable basket bamboo and the heavier pole bamboo whose shoots the deer eat. The terraces stop at the gully edge as a table stops at a wall, the mist hangs in it all the day, and the runs of the hills come down through it in stone gutters.
+location "Bamboo Gullies" {
+    kind "field"
+    safe #false
+    level-min 56
+    level-max 57
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Bamboo Gullies"
+}
+
+// The stone gutters at the foot of every terrace, a hand deep and an arm wide, shallow and quick and the colour of the day's mist, each ending in a chute into the run of the terrace below so that a hill is a stair of small falls. The weeps at the foot of the walls drip into them, the steps beside them are worn to hollows and furred green, and the sunny steps are where the cobras lie.
+location "The Terrace Runs" {
+    kind "field"
+    safe #false
+    level-min 56
+    level-max 57
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Terrace Runs"
+}
+
+// The hollow where the hills end, green-dark and still, where the mist never leaves and the water of every run stands as the Foot Pool under overhanging cane. The Mother Wall, a long bank of dry stone honeycombed with burrows, runs from the pool to the door of the old Firing House at the foot of the lowest terrace, and the only way to the door runs along it.
+location "Foot Hollow" {
+    kind "field"
+    safe #false
+    level-min 56
+    level-max 57
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Foot Hollow"
+}
+
+// The top of the old factory, a long brick hall under the hood of twelve ovens with a copper pan on each, green with damp, where the last firing is left banked on the twelfth: a pit of thorn charcoal burned down through its own ash. The pans over it stay as warm as a hearth at night, the soot on the others is unmarked, and the stair door stands at the end of a smooth dark road across the twelfth.
+location "The Twelfth Oven" {
+    kind "boss"
+    safe #false
+    level-min 57
+    level-max 57
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-49-route-0" {
+    from "Fireleaf"
+    to "Top Terrace"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-49-route-1" {
+    from "Fall Slope"
+    to "Top Terrace"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-49-route-2" {
+    from "Picking Terraces"
+    to "Top Terrace"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-49-route-3" {
+    from "Myujen"
+    to "Picking Terraces"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-49-route-4" {
+    from "Picking Terraces"
+    to "The Terrace Runs"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-49-route-5" {
+    from "Bamboo Gullies"
+    to "The Terrace Runs"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-49-route-6" {
+    from "Bamboo Gullies"
+    to "Foot Hollow"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-49-labyrinth-door" {
+    from "Foot Hollow"
+    to "Withering Loft"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "Top Terrace" {
+    group "Mist Langur" count=3 weight=20
+    group "Mist Langur" count=4 weight=10
+    group "Hood Cobra" count=1 weight=16
+    group "Hood Cobra" count=2 weight=8
+    group "Red Mite" count=1 weight=16
+    group "Red Mite" count=2 weight=8
+    group "Tea Tortrix" count=2 weight=13
+    group "Tea Tortrix" count=3 weight=6
+}
+
+encounter-table "Fall Slope" {
+    group "Leopard Cat" count=1 weight=20
+    group "Leopard Cat" count=2 weight=10
+    group "Hill Pit Viper" count=1 weight=23
+    group "Hill Pit Viper" count=2 weight=11
+    group "Hood Cobra" count=1 weight=23
+    group "Hood Cobra" count=2 weight=11
+}
+
+encounter-table "Picking Terraces" {
+    group "Leopard Cat" count=1 weight=16
+    group "Leopard Cat" count=2 weight=8
+    group "Hoolock" count=1 weight=16
+    group "Hoolock" count=2 weight=8
+    group "Tea Looper" count=2 weight=16
+    group "Tea Looper" count=3 weight=8
+    group "Net-Caster" count=1 weight=25
+}
+
+encounter-table "Bamboo Gullies" {
+    group "Cloud Leopard" count=1 weight=25
+    group "Hoolock" count=1 weight=20
+    group "Hoolock" count=2 weight=10
+    group "Hill Pit Viper" count=1 weight=16
+    group "Hill Pit Viper" count=2 weight=8
+    group "Tea Tortrix" count=2 weight=13
+    group "Tea Tortrix" count=3 weight=6
+}
+
+encounter-table "The Terrace Runs" {
+    group "Leopard Cat" count=1 weight=20
+    group "Leopard Cat" count=2 weight=10
+    group "Hood Cobra" count=1 weight=16
+    group "Hood Cobra" count=2 weight=8
+    group "Tea Looper" count=2 weight=16
+    group "Tea Looper" count=3 weight=8
+    group "Mist Langur" count=3 weight=13
+    group "Mist Langur" count=4 weight=6
+}
+
+encounter-table "Foot Hollow" {
+    group "Cloud Leopard" count=1 weight=25
+    group "Net-Caster" count=1 weight=25
+    group "Hill Pit Viper" count=1 weight=16
+    group "Hill Pit Viper" count=2 weight=8
+    group "Red Mite" count=1 weight=16
+    group "Red Mite" count=2 weight=8
+}
+

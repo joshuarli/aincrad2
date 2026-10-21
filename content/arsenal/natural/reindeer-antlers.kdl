@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The reindeer antlers, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A branched rack grown by both sexes: swung low it hooks, and it turns inside its own length.
+    family "reindeer-antlers" {
+        ability "antler-hook"
+    }
+
+    // A rack of branching antlers swung low and hooked up into a fighter's side.
+    ability "antler-hook" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=8
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1100 accuracy=-2 channel="pierce"
+    }
+}
+
+text {
+    term "family" "reindeer-antlers" "reindeer antlers"
+    term "ability" "antler-hook" "hook of the antlers"
+    verbs "reindeer-antlers" family="reindeer-antlers" {
+        tier 0 "pricked" "grazed"
+        tier 1 "hooked" "raked" "tossed"
+        tier 2 "hooked" "raked" "tossed"
+        tier 3 "hooked" "raked" "tossed"
+        finisher "ran through" "felled"
+    }
+}

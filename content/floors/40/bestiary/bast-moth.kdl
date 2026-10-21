@@ -1,0 +1,78 @@
+// Imported from content cards.
+// Bast Moth. A brown moth the size of a palm that lives in every rope store of the keeps; its grub is the reason every coil is tarred. The moth itself hooks out a stitch of bark cloth and then another with its feet.
+
+world {
+    monster "Bast Moth" {
+        level 46
+        col-min 74900
+        col-max 75800
+        drop "Bast Moth Cocoon" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "bast-moth-wings-tented-on-the-wall"
+    cue "bast-moth-feet-working-at-a-seam"
+
+    // The moth hooks its forefeet into a seam of the coat and draws out the stitch, and then the next one, so that the cloth opens down its length.
+    ability "bast-moth-seam-pick" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=32
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=180
+            }
+        }
+        telegraph at=0 cue="bast-moth-wings-tented-on-the-wall" specificity=1
+        telegraph at=9 cue="bast-moth-feet-working-at-a-seam" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A moth takes the hem of the coat in its feet and hangs from it, and the weight of one is nothing but a dozen fill the legs of a fighter with drag.
+    ability "bast-moth-hem-drag" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=30
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=50
+            }
+        }
+        telegraph at=0 cue="bast-moth-wings-tented-on-the-wall" specificity=1
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    equipment "bast-moth-feet" slot="jaws" natural=#true {
+        weapon family="mandible-grind" power=2 channel="pierce" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "bast-moth-seam-pick"
+        grants "bast-moth-hem-drag"
+    }
+
+    // A fine brown meal on the floor under the shelf and moths sitting on the wall with their wings tented: the store has them. Each sting cracks the armour a little more and the crack stays for the length of the fight, so the moths are killed before the coat is open.
+    species "bast-moth" body="insect" doctrine="mob" bulk=25 tags="insect fodder" mirrors-monster="Bast Moth" {
+        attribute "might" 5
+        attribute "agility" 13
+        attribute "endurance" 6
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 5
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bast-moth-feet"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "bast-moth-wings-tented-on-the-wall" "moths on the wall with their wings tented"
+    term "cue" "bast-moth-feet-working-at-a-seam" "the forefeet working at a seam"
+    term "ability" "bast-moth-seam-pick" "seam pick"
+    term "ability" "bast-moth-hem-drag" "hem drag"
+    term "equipment" "bast-moth-feet" "feet"
+    term "species" "bast-moth" "bast moth" plural="bast moths"
+}

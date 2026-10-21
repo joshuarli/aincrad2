@@ -1,0 +1,29 @@
+pack "world"
+
+game "Pass Hare" {
+    location "The Larch Belt"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+game "Rowan Grouse" {
+    location "The Larch Belt"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 230
+    season "autumn"
+}
+
+game "Belt Hind" {
+    location "The Larch Belt"
+    meat "Venison"
+    stock 6
+    regrow 1
+    wariness 420
+    hide 3
+    bone 2
+}

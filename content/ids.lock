@@ -34,6 +34,15 @@ item "Weighted Net" 15
 item "Fire Flask" 16
 item "Venom Phial" 17
 item "Queen's Venom" 18
+weapon-type "beater" 0
+weapon-type "billhook" 1
+weapon-type "bow" 2
+weapon-type "flail" 3
+weapon-type "harpoon" 4
+weapon-type "ice-axe" 5
+weapon-type "loop-pole" 6
+weapon-type "maul" 7
+weapon-type "sling" 8
 cast "agil" 0
 cast "argo" 1
 cast "asuna" 2
@@ -4666,6 +4675,7 @@ soil "loam" 0
 soil "clay" 1
 soil "sand" 2
 soil "stony" 3
+soil "peat" 4
 verb "garden" 23
 chronicle "crop-harvested" 240
 chronicle "crop-lost" 241
@@ -5378,21 +5388,21 @@ trait "scarred" 123
 trait "survivor" 124
 trait "oathkeeper" 125
 trait "oathbreaker" 126
-weapon-type "curved-sword" 0
-weapon-type "greataxe" 1
-weapon-type "greatsword" 2
-weapon-type "halberd" 3
-weapon-type "hammer" 4
-weapon-type "hand-axe" 5
-weapon-type "katana" 6
-weapon-type "knife" 7
-weapon-type "mace" 8
-weapon-type "rapier" 9
-weapon-type "spear" 10
-weapon-type "staff" 11
-weapon-type "sword" 12
-weapon-type "unarmed" 13
-weapon-type "war-pick" 14
+weapon-type "curved-sword" 9
+weapon-type "greataxe" 10
+weapon-type "greatsword" 11
+weapon-type "halberd" 12
+weapon-type "hammer" 13
+weapon-type "hand-axe" 14
+weapon-type "katana" 15
+weapon-type "knife" 16
+weapon-type "mace" 17
+weapon-type "rapier" 18
+weapon-type "spear" 19
+weapon-type "staff" 20
+weapon-type "sword" 21
+weapon-type "unarmed" 22
+weapon-type "war-pick" 23
 trait "cultured" 127
 trait "naturalist" 128
 trait "gourmand" 129

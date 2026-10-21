@@ -1,0 +1,236 @@
+pack "world"
+
+item "Tussock Pith" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Bank Cabbage" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Wallow Cabbage" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Kelp Frond" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Bay Limpet" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Penguin Egg" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Tussock Pith" {
+    group "greens"
+    from how="forage" id="The Tussock Bank"
+}
+
+ingredient "Bank Cabbage" {
+    group "greens"
+    from how="forage" id="The Tussock Bank"
+}
+
+ingredient "Wallow Cabbage" {
+    group "greens"
+    from how="forage" id="The Tussock Bank"
+    raw-risk "violent-sickness"
+}
+
+ingredient "Kelp Frond" {
+    group "greens"
+    from how="forage" id="The Leopard Pool"
+    raw-risk "food-poisoned"
+    prepare "soak"
+}
+
+ingredient "Bay Limpet" {
+    group "fish"
+    from how="forage" id="The Leopard Pool"
+    raw-risk "food-poisoned"
+}
+
+ingredient "Penguin Egg" {
+    group "fowl"
+    from how="forage" id="The Leopard Pool"
+    raw-risk "food-poisoned"
+}
+
+find "Tussock Pith" {
+    location "The Tussock Bank"
+    hours 6 18
+    rule "fills-more" amount=2
+}
+
+find "Bank Cabbage" {
+    location "The Tussock Bank"
+    hours 7 17
+    rule "settles-stomach"
+    look-alike "Wallow Cabbage" cooked-as="Wallow Cabbage Boil" difficulty=560 chance=350 harm="violent-sickness" trained="Bank Cabbage is the fat blue-green rosette of the south slope and the top of the shingle, bitter and hot at the heart; Wallow Cabbage grows in the warm peat of the wallows beside it with the same rosette, a shade glossier, and a leaf of it held on the tongue burns the mouth and the throat before it is swallowed."
+}
+
+find "Kelp Frond" {
+    location "The Leopard Pool"
+    hours 5 19
+    rule "warms" amount=180 condition="warmed-through"
+}
+
+find "Bay Limpet" {
+    location "The Leopard Pool"
+    hours 7 13
+    rule "fills-more" amount=2
+}
+
+find "Penguin Egg" {
+    location "The Leopard Pool"
+    hours 6 12
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+item "Pith Chew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pith Chew" {
+    savour "sweet"
+    price 18
+    keeps #true
+}
+
+fare-rule "Pith Chew" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "pith-chew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pith Chew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Tussock Pith" 3
+    servings 2
+}
+
+item "Cabbage Heart Boil" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Cabbage Heart Boil" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Cabbage Heart Boil" {
+    rule "settles-stomach"
+}
+
+recipe "cabbage-heart-boil" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cabbage Heart Boil" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Bank Cabbage" 3
+    servings 2
+}
+
+item "Soaked Kelp Frond" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Soaked Kelp Frond" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Soaked Kelp Frond" {
+    rule "warms" amount=180 condition="warmed-through"
+}
+
+recipe "soaked-kelp-frond" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Soaked Kelp Frond" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Kelp Frond" 3
+    step "soak"
+    servings 2
+}
+
+item "Wallow Cabbage Boil" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Wallow Cabbage Boil" {
+    savour "greens"
+    price 18
+}
+
+recipe "wallow-cabbage-boil" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wallow Cabbage Boil" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Wallow Cabbage" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+creature-taste "Tussock Skua" {
+    loves "Seal Meat" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A skua on its pedestal will leave a lure for a scrap of seal meat thrown down on the stones and stand over it for as long as it lasts. Vinegar splashed on the tussock turns the pair from that pedestal and sends them off along the Bank Walk."
+}
+
+creature-taste "Rock Penguin" {
+    loves "Bay Smelt" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A file will let go of a fight for a smelt thrown down on the peat and run to it in a stream. Black pepper in the air of the colony's edge turns the line from it."
+}
+
+gift-rule "Tussock Pith" {
+    welcome "sociability" 0
+}
+
+gift-rule "Wallow Cabbage" {
+    slight "curiosity" 0
+}

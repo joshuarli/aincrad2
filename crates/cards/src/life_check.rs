@@ -20,14 +20,16 @@ use std::fmt::Display;
 use crate::cards::{GoodKind, Ground, Inventory};
 use crate::life::{ArmorSlot, Background, Book, Brewing, Card, CastMember, CastTier, Chest, Condition, Dish, Drink, DrinkKind, Dwelling, Errand, Family, FeastDay, Fish, FloorLife, Furnishing, Gear, Habit, How, Ingredient, Key, Kind, Material, Modifier, ModifierKind, Part, Pastime, Portion, Rank, Recipe, Scale, Source, Tenure, Tool, Town, Trait, Vista, Water};
 
+fn life_food_group(name: &str) -> bool {
+    a2_content::FoodGroup::parse(name).is_some_and(|group| group != a2_content::FoodGroup::Game)
+}
+
 pub const STOCKS: [&str; 5] = ["hide", "metal", "wood", "fibre", "bone"];
 pub const CRAFTS: [&str; 5] = ["smithing", "tailoring", "carpentry", "cooking", "mixing"];
 pub const SKILLS: [&str; 12] = ["smithing", "tailoring", "carpentry", "cooking", "mixing", "fishing", "searching", "combat", "first-aid", "foraging", "stalking", "gardening"];
 /// The made parts other recipes ask for.
 pub const PARTS: [&str; 5] = ["haft", "grip", "fittings", "cask", "pot"];
 pub const RARITIES: [&str; 5] = ["poor", "common", "uncommon", "rare", "epic"];
-pub const FOOD_GROUPS: [&str; 11] = ["fish", "red-meat", "fowl", "greens", "mushroom", "grain", "dairy", "sweet", "fruit", "spice", "bait"];
-pub const SAVOURS: [&str; 6] = ["fish", "red-meat", "greens", "sweet", "grain", "dairy"];
 pub const CONDITION_SLOTS: [&str; 7] = ["meal", "drink", "stimulant", "mood", "sleep", "bleeding", "infection"];
 pub const FEATURES: [&str; 14] = ["bath", "kitchen", "larder", "cellar", "forge", "bench", "loom", "still", "curing-rack", "garden", "shopfront", "dock", "view", "stable"];
 pub const FURNISHING_KINDS: [&str; 12] = ["bed", "bedding", "table", "chairs", "lamp", "rug", "shelf", "stove", "tub", "curtains", "chest", "mantel-piece"];
@@ -284,10 +286,12 @@ impl<'a> Pack<'a> {
     }
 }
 
+const LIFE_FLOORS: std::ops::RangeInclusive<u8> = 1..=10;
+
 /// The floor a part is of: `floor-03` is 3. The shared parts are of none.
 pub(crate) fn floor_of(part: &str) -> Option<u8> {
     let floor: u8 = part.strip_prefix("floor-")?.parse().ok()?;
-    (crate::cards::FLOORS.contains(&floor) && part == format!("floor-{floor:02}")).then_some(floor)
+    (LIFE_FLOORS.contains(&floor) && part == format!("floor-{floor:02}")).then_some(floor)
 }
 
 /// How many floors above the first a part's scales sit. What belongs to no floor is
@@ -339,7 +343,7 @@ fn stat(spelling: &str, pack: &Pack<'_>) -> Result<bool, String> {
         "stress-gain" => (listed(&STRESS_CAUSES, argument), "a stress cause"),
         "proficiency-gain" | "reach" | "yield" | "speed" => (listed(&SKILLS, argument), "a skill"),
         "family-gain" => (listed(&WEAPON_TYPES, argument), "a weapon type"),
-        "enjoys" => (pack.pastimes.contains_key(argument) || listed(&FOOD_GROUPS, argument), "a pastime of the pack or a food group"),
+        "enjoys" => (pack.pastimes.contains_key(argument) || life_food_group(argument), "a pastime of the pack or a food group"),
         "habit-gain" => (pack.habits.contains_key(argument), "a habit of the pack"),
         _ => return Err(format!("there is no person stat `{spelling}`")),
     };
@@ -365,8 +369,11 @@ fn modifiers(at: At<'_>, modifiers: &[Modifier], pack: &Pack<'_>, report: &mut R
 fn source(at: At<'_>, source: &Source, pack: &Pack<'_>, have: &Inventory, report: &mut Report) {
     let how = source.how.name();
     let Some(id) = source.id.as_deref() else {
-        if source.how != How::Shop { report.at(at, format!("its source {how} names nothing")); }
-        else if floor_of(at.part).is_some() { report.at(at, "is of a floor and sold by no vendor: only what belongs to no floor is sold everywhere"); }
+        match source.how {
+            How::Garden => return,
+            How::Shop => if floor_of(at.part).is_some() { report.at(at, "is of a floor and sold by no vendor: only what belongs to no floor is sold everywhere"); },
+            _ => report.at(at, format!("its source {how} names nothing")),
+        }
         return;
     };
     let zone = |id: &str| have.zones.iter().find(|zone| zone.id == id);
@@ -379,6 +386,8 @@ fn source(at: At<'_>, source: &Source, pack: &Pack<'_>, have: &Inventory, report
         How::BossPart => (have.creatures.iter().any(|creature| creature.id == id && creature.boss), "a boss that exists"),
         How::Quest => (pack.errands.contains_key(id), "an errand of the pack"),
         How::Chest => (pack.chests.contains_key(id), "a chest of the pack"),
+        How::Game => (have.games.iter().any(|game| game.id == id), "a game animal that exists"),
+        How::Garden => (false, "a garden source without an id"),
     };
     if !found { report.at(at, format!("its source {how} `{id}` is not {what}")); }
 }
@@ -482,7 +491,7 @@ fn rarity(at: At<'_>, rarity: &str, report: &mut Report) -> bool {
 
 fn ingredient(at: At<'_>, card: &Ingredient, pack: &Pack<'_>, have: &Inventory, report: &mut Report) {
     rarity(at, &card.rarity, report);
-    if !listed(&FOOD_GROUPS, &card.group) { report.at(at, format!("food group `{}` is not on the list", card.group)); }
+    if !life_food_group(&card.group) { report.at(at, format!("food group `{}` is not on the list", card.group)); }
     source(at, &card.from, pack, have, report);
     if floor_of(at.part).is_none() && card.from != (Source { how: How::Shop, id: None }) { report.at(at, "belongs to no floor, so it is a staple: it comes from the shop and names no vendor"); }
     if card.price == 0 { report.at(at, "costs nothing"); }
@@ -524,7 +533,7 @@ fn water(at: At<'_>, card: &Water, pack: &Pack<'_>, have: &Inventory, report: &m
         if entry.weight == 0 { report.at(at, format!("`{}` has no weight in its table", entry.fish)); }
         if let Some((from, to)) = entry.hours && (from > 23 || to > 23) { report.at(at, format!("`{}` bites from {from} to {to}; hours run 0 to 23", entry.fish)); }
         if let Some(weather) = &entry.weather && !listed(&WEATHER, weather) { report.at(at, format!("weather `{weather}` is not on the list")); }
-        if let Some(bait) = &entry.bait && pack.ingredients.get(bait.as_str()).is_none_or(|found| found.card.group != "bait") { report.at(at, format!("bait `{bait}` is no ingredient of group bait")); }
+        if let Some(bait) = &entry.bait && pack.ingredients.get(bait.as_str()).is_none_or(|found| found.card.group != "bait") && !pack.materials.contains_key(bait.as_str()) { report.at(at, format!("bait `{bait}` is neither a bait ingredient nor a material")); }
         let Some(fish) = pack.fish.get(entry.fish.as_str()) else { report.at(at, format!("fish `{}` is no fish of the pack", entry.fish)); continue; };
         if fish.card.named { named.push(&entry.fish); }
         if let Some(range) = catching(&fish.card.rarity, above(at.part)) && !range.contains(&entry.min_proficiency) { report.at(at, format!("`{}` asks proficiency {}; a {} fish of its floor asks {}..{}", entry.fish, entry.min_proficiency, fish.card.rarity, range.start(), range.end())); }
@@ -542,7 +551,7 @@ fn portions(at: At<'_>, portions: &[Portion], pack: &Pack<'_>, report: &mut Repo
                 if !pack.ingredients.contains_key(id.as_str()) && !pack.fish.contains_key(id.as_str()) && !pack.keys.contains_key(id.as_str()) { report.at(at, format!("ingredient `{id}` is no ingredient, fish or key of the pack")); }
                 else if floor_of(at.part).is_none() && !pack.staple(id) { report.at(at, format!("belongs to no floor and names `{id}`, which is not a staple")); }
             }
-            (None, Some(group)) => if !listed(&FOOD_GROUPS, group) { report.at(at, format!("food group `{group}` is not on the list")); },
+            (None, Some(group)) => if !life_food_group(group) { report.at(at, format!("food group `{group}` is not on the list")); },
             _ => report.at(at, "an ingredient is one thing by id or any of one food group, never both and never neither"),
         }
     }
@@ -551,7 +560,7 @@ fn portions(at: At<'_>, portions: &[Portion], pack: &Pack<'_>, report: &mut Repo
 fn dish(at: At<'_>, card: &Dish, pack: &Pack<'_>, report: &mut Report) {
     let above = above(at.part);
     if rarity(at, &card.rarity, report) && let Some(range) = difficulty(&card.rarity, above) && !range.contains(&card.difficulty) { report.at(at, format!("difficulty {} is outside {}..{} for a {} dish of its floor", card.difficulty, range.start(), range.end(), card.rarity)); }
-    if !listed(&SAVOURS, &card.savour) { report.at(at, format!("savour `{}` is not on the list", card.savour)); }
+    if !a2_content::FoodGroup::parse(&card.savour).is_some_and(|group| group.is_savour()) { report.at(at, format!("savour `{}` is not on the list", card.savour)); }
     if !(20..=90).contains(&card.minutes) { report.at(at, format!("takes {} minutes; a dish takes 20 to 90", card.minutes)); }
     if !(1..=12).contains(&card.servings) { report.at(at, format!("serves {}; 1 to 12", card.servings)); }
     // From plain fare to a fine dish: what a tavern charges lies between the two.
@@ -603,7 +612,7 @@ fn key(at: At<'_>, card: &Key, pack: &Pack<'_>, have: &Inventory, report: &mut R
     match card.from.how {
         How::Drop => if !(40..=200).contains(&card.chance) { report.at(at, format!("chance {} is outside 40..200 for a key from a creature", card.chance)); },
         How::BossPart | How::Fish | How::Quest | How::Chest => if card.chance != 1000 { report.at(at, format!("chance {}: a key from a {} is certain, 1000", card.chance, card.from.how.name())); },
-        How::Find | How::Forage | How::Shop => report.at(at, format!("chance {} from a {}, which the scales give no chance for", card.chance, card.from.how.name())),
+        How::Find | How::Forage | How::Shop | How::Game | How::Garden => report.at(at, format!("chance {} from a {}, which the scales give no chance for", card.chance, card.from.how.name())),
     }
     let creature = card.from.id.as_deref().and_then(|id| have.creatures.iter().find(|creature| creature.id == id));
     if let Some(harvest) = &card.harvest {
@@ -776,7 +785,7 @@ fn book(at: At<'_>, card: &Book, pack: &Pack<'_>, have: &Inventory, report: &mut
             if card.copies != Some(1) || card.price.is_some() { report.at(at, "a boss's book is one copy and has no price"); }
             if let Some(zone) = card.source.id.as_deref().and_then(|id| have.zones.iter().find(|zone| zone.id == id)) && zone.ground != Ground::BossRoom { report.at(at, format!("is found in `{}`, which is not a boss's room", zone.id)); }
         }
-        How::Drop | How::Forage | How::Fish | How::BossPart => report.at(at, format!("comes by {}; a book is sold, found in a chest, given for an errand or found in the boss's room", how.name())),
+        How::Drop | How::Forage | How::Fish | How::BossPart | How::Game | How::Garden => report.at(at, format!("comes by {}; a book is sold, found in a chest, given for an errand or found in the boss's room", how.name())),
     }
     if tiers.contains("epic") && how != How::Find { report.at(at, "teaches an epic recipe; those are in the boss's book"); }
     if tiers.contains("rare") && !matches!(how, How::Chest | How::Quest) { report.at(at, "teaches a rare recipe; those are in a chest's or an errand's book"); }
@@ -786,13 +795,19 @@ fn book(at: At<'_>, card: &Book, pack: &Pack<'_>, have: &Inventory, report: &mut
 fn chest(at: At<'_>, card: &Chest, pack: &Pack<'_>, have: &Inventory, held: bool, report: &mut Report) {
     match have.zones.iter().find(|zone| zone.id == card.zone) {
         None => report.differs(held, at, format!("zone `{}` does not exist", card.zone)),
-        Some(zone) => if zone.ground != Ground::Labyrinth && !zone.hidden { report.differs(held, at, format!("zone `{}` is not a labyrinth or a hidden place", card.zone)); },
+        Some(zone) => if !zone.hidden && !matches!(zone.ground, Ground::Labyrinth | Ground::Field) { report.differs(held, at, format!("zone `{}` is not a labyrinth, field or hidden place", card.zone)); },
     }
     let deepest = 800 + 30 * above(at.part);
     if card.searching_min > deepest { report.at(at, format!("asks searching {}; 0 to {deepest} on its floor", card.searching_min)); }
     if let Some(book) = &card.loot.book && pack.books.get(book.as_str()).is_none_or(|found| found.card.source != (Source { how: How::Chest, id: Some(card.id.clone()) })) { report.at(at, format!("holds the book `{book}`, which does not say it comes from this chest")); }
     if let Some(key) = &card.loot.key && !pack.keys.contains_key(key.as_str()) { report.at(at, format!("holds `{key}`, which is no key of the pack")); }
     if let Some(gear) = &card.loot.gear && !pack.gear.contains_key(gear.as_str()) { report.at(at, format!("holds `{gear}`, which is no gear of the pack")); }
+    let mut items = BTreeSet::new();
+    for item in &card.loot.items {
+        if item.qty == 0 || item.qty > u32::from(u16::MAX) { report.at(at, format!("item `{}` has quantity {}; chest item rewards require 1..={}", item.id, item.qty, u16::MAX)); }
+        if !items.insert(item.id.as_str()) { report.at(at, format!("repeats item reward `{}`", item.id)); }
+        if !pack.materials.contains_key(item.id.as_str()) { report.at(at, format!("item `{}` is not a material", item.id)); }
+    }
 }
 
 fn floor_life(at: At<'_>, card: &FloorLife, pack: &Pack<'_>, report: &mut Report) {
@@ -1248,6 +1263,7 @@ pub fn check(parts: &[Part], have: &Inventory, kept: &[(String, String, String)]
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::life::{Catch, Loot, Need};
 
     /// What the shipped packs hold apart from what an import of this pack wrote into
     /// them: the pack is checked against that, as `check-cards` checks it.
@@ -1286,9 +1302,13 @@ mod tests {
     /// this pack wrote into it, and what it keeps by hand in files this pack writes: a floor
     /// the manifest leaves out is checked against all the same.
     fn every_floor() -> (Inventory, Vec<(String, String, String)>) {
-        let whole = crate::import::Reading::whole(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        let dir = crate::import::tests::tree("life-check-every-floor");
+        let whole = crate::import::Reading::whole(&dir).unwrap();
         let (world, battle) = (a2_cardinal::compile(whole.path()).unwrap(), a2_cardinal::battle::compile_battle_unlocked(whole.path()).unwrap().0);
-        (Inventory::of(&world, &battle).without(&crate::import::brought(whole.path(), crate::import_life::owns).unwrap()), crate::import::taken_over(whole.path(), crate::import_life::owns).unwrap())
+        let found = (Inventory::of(&world, &battle).without(&crate::import::brought(whole.path(), crate::import_life::owns).unwrap()), crate::import::taken_over(whole.path(), crate::import_life::owns).unwrap());
+        drop(whole);
+        std::fs::remove_dir_all(dir.parent().unwrap()).unwrap();
+        found
     }
 
     #[test]
@@ -1304,6 +1324,64 @@ mod tests {
         // Every allowance is still needed: one that matches nothing has outlived its reason.
         for allowance in ALLOWANCES { assert!(checked.allowed.iter().any(|allowed| allowed.starts_with(allowance.problem)), "nothing needs the allowance for `{}`", allowance.problem); }
         assert_eq!(checked.allowed.len(), ALLOWANCES.len());
+    }
+
+    #[test]
+    fn harvested_sources_use_compiled_fields_games_and_crop_output_rules() {
+        let at = At { part: "floor-91", kind: Kind::Ingredient, id: "harvest" };
+        let mut have = Inventory::default();
+        have.zones.push(crate::cards::Zone { id: "pack-field".to_owned(), name: "Pack Field".to_owned(), ground: crate::cards::Ground::Field, hidden: false });
+        have.games.push(crate::cards::GameAnimal { id: "pack-game".to_owned(), name: "Pack Game".to_owned() });
+        let pack = Pack::of(&[]);
+        let mut report = Report::default();
+        for source_card in [
+            Source { how: How::Forage, id: Some("pack-field".to_owned()) },
+            Source { how: How::Game, id: Some("pack-game".to_owned()) },
+            Source { how: How::Garden, id: None },
+        ] {
+            source(at, &source_card, &pack, &have, &mut report);
+        }
+        assert!(report.problems.is_empty(), "{:#?}", report.problems);
+
+        let mut report = Report::default();
+        source(at, &Source { how: How::Forage, id: Some("missing-field".to_owned()) }, &pack, &have, &mut report);
+        source(at, &Source { how: How::Game, id: Some("missing-game".to_owned()) }, &pack, &have, &mut report);
+        source(at, &Source { how: How::Garden, id: Some("named-garden".to_owned()) }, &pack, &have, &mut report);
+        assert_eq!(report.problems.len(), 3);
+        assert!(report.problems.iter().any(|problem| problem.contains("forage `missing-field` is not a field that exists")));
+        assert!(report.problems.iter().any(|problem| problem.contains("game `missing-game` is not a game animal that exists")));
+        assert!(report.problems.iter().any(|problem| problem.contains("garden `named-garden` is not a garden source without an id")));
+    }
+
+    #[test]
+    fn field_chests_can_hold_counted_material_rewards() {
+        let at = At { part: "floor-01", kind: Kind::Chest, id: "west-field-cache" };
+        let card = Chest { id: at.id.to_owned(), floor: 1, zone: "west-field".to_owned(), describe: "A box in the field.".to_owned(), searching_min: 0,
+            loot: Loot { book: None, key: None, gear: None, items: vec![Need { id: "boar-hide".to_owned(), qty: 2 }], col: 0 } };
+        let have = Inventory { zones: vec![crate::cards::Zone { id: card.zone.clone(), name: "West Field".to_owned(), ground: crate::cards::Ground::Field, hidden: false }], ..Inventory::default() };
+        let material = Material { id: "boar-hide".to_owned(), floor: 1, stock: "hide".to_owned(), worth: 1 };
+        let mut pack = Pack::default();
+        pack.materials.insert(material.id.as_str(), Found { part: at.part, card: &material });
+        let mut report = Report::default();
+        chest(at, &card, &pack, &have, false, &mut report);
+        assert!(report.problems.is_empty(), "{:#?}", report.problems);
+    }
+
+    #[test]
+    fn water_cards_can_use_a_material_as_bait() {
+        let at = At { part: "floor-99", kind: Kind::Water, id: "the-spout-pool" };
+        let material = Material { id: "roof-pheasant-feather".to_owned(), floor: 99, stock: "fibre".to_owned(), worth: 453 };
+        let fish = Fish { id: "spout-rudd".to_owned(), name: "Spout Rudd".to_owned(), floor: 99, rarity: "common".to_owned(), describe: "A rudd.".to_owned(), price: 1, named: false, strength: None, lore: None };
+        let mut pack = Pack::default();
+        pack.materials.insert(material.id.as_str(), Found { part: at.part, card: &material });
+        pack.fish.insert(fish.id.as_str(), Found { part: at.part, card: &fish });
+        let card = Water { id: at.id.to_owned(), name: "The Spout Pool".to_owned(), floor: 99, zone: "the-spout-court".to_owned(), hidden: false,
+            describe: "A roof pool.".to_owned(), stock_per_day: 100, named_fish: None,
+            catch: vec![Catch { fish: fish.id.clone(), weight: 1000, min_proficiency: 0, hours: None, weather: None, bait: Some(material.id.clone()) }] };
+        let have = Inventory { zones: vec![crate::cards::Zone { id: card.zone.clone(), name: "The Spout Court".to_owned(), ground: crate::cards::Ground::Field, hidden: false }], ..Inventory::default() };
+        let mut report = Report::default();
+        water(at, &card, &pack, &have, &mut report);
+        assert!(report.problems.is_empty(), "{:#?}", report.problems);
     }
 
     #[test]
@@ -1340,7 +1418,7 @@ mod tests {
             ("\"rent_weekly\": 420", "\"rent_weekly\": 4200", "floor-01 / dwelling the-dairy-loft: rent 4200 is outside 150..=450 for a let room of its floor"),
             ("\"rent_weekly\": 160", "\"rent_weekly\": 16", "floor-01: 4 let rooms nearly free, under the scale of rents where the request asks 1"),
             ("\"price\": 140, \"named\": false", "\"price\": 70000, \"named\": false", "price 70000 is more than 65535, the most the world holds a thing's price to be"),
-            ("\"id\": \"hollow-root-cache\", \"floor\": 1, \"zone\": \"hidden-hollow\"", "\"id\": \"hollow-root-cache\", \"floor\": 1, \"zone\": \"tolbana\"", "floor-01 / chest hollow-root-cache: zone `tolbana` is not a labyrinth or a hidden place"),
+            ("\"id\": \"hollow-root-cache\", \"floor\": 1, \"zone\": \"hidden-hollow\"", "\"id\": \"hollow-root-cache\", \"floor\": 1, \"zone\": \"tolbana\"", "floor-01 / chest hollow-root-cache: zone `tolbana` is not a labyrinth, field or hidden place"),
             ("\"house_dish\": \"sardines-on-toast\"", "\"house_dish\": \"black-bread\"", "floor-01 / town town-of-beginnings: house dish `black-bread` is no dish of this floor with a tavern's price"),
             ("\"named\": true, \"strength\": 620", "\"named\": true, \"strength\": 900", "strength 900 is outside 550..650 for a named fish of its floor"),
             ("\"reward\": {\"book\": null, \"ingredient\": \"cream\"", "\"reward\": {\"book\": null, \"ingredient\": \"flour\"", "rewards `flour`, which a grocer of the floor sells"),
@@ -1406,6 +1484,7 @@ mod tests {
         assert_eq!(have.exists("illfangs-chamber"), None);
         assert!(have.creatures.iter().any(|creature| creature.id == "illfang-the-kobold-lord" && creature.boss && creature.plan.as_deref() == Some("kobold-lord")));
         assert!(have.part_drops.iter().any(|drop| drop.boss == "illfang-the-kobold-lord" && drop.part == "tail" && drop.item == "lord-s-tail-spine"));
+        for group in a2_content::FoodGroup::ALL { assert_eq!(life_food_group(group.name()), *group != a2_content::FoodGroup::Game, "life cards follow a2_content::FoodGroup except game meat"); }
     }
 
     #[test]

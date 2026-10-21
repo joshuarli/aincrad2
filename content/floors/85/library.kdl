@@ -1,0 +1,179 @@
+pack "world"
+
+item "Pole and Skewer" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 187100
+    sell-price 46775
+}
+
+book "Pole and Skewer" {
+    craft "carpentry"
+    teaches "shape-pit-pole-haft"
+    teaches "make-dead-wood-pole"
+    teaches "make-cone-sling"
+    teaches "make-skewer-tipped-spear"
+    teaches "make-shell-top-trestle"
+    teaches "make-pit-line-rod"
+    min-proficiency 0
+    from how="shop" id="limeburn-general"
+    price 187100
+}
+
+item "Rake and Chisel" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 267400
+    sell-price 66850
+}
+
+book "Rake and Chisel" {
+    craft "smithing"
+    teaches "fit-rake-fittings"
+    teaches "make-chisel-head-knife"
+    teaches "make-peg-head-mace"
+    teaches "make-shell-cup-lamp"
+    min-proficiency 0
+    from how="shop" id="limeburn-general"
+    price 267400
+}
+
+item "Felt and Shell" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 187100
+    sell-price 46775
+}
+
+book "Felt and Shell" {
+    craft "tailoring"
+    teaches "make-shell-faced-felt-coat"
+    teaches "make-slit-shell-goggles"
+    teaches "make-monitor-soled-felt-boots"
+    teaches "make-dome-plate-round"
+    min-proficiency 0
+    from how="shop" id="limeburn-general"
+    price 187100
+}
+
+item "The Slaking Yard Slate" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 160400
+    sell-price 40100
+}
+
+book "The Slaking Yard Slate" {
+    craft "cooking"
+    teaches "kiln-stone-flatbread"
+    teaches "wall-baked-milkfish"
+    teaches "kiln-stone-rail"
+    teaches "roast-turf-nuts"
+    teaches "dried-pit-molly"
+    teaches "slaking-bed-eggs"
+    teaches "pot-boiled-claw"
+    min-proficiency 0
+    from how="shop" id="limeburn-general"
+    price 160400
+}
+
+item "Plum and Sweet Water" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 187100
+    sell-price 46775
+}
+
+book "Plum and Sweet Water" {
+    craft "mixing"
+    teaches "plum-beer"
+    min-proficiency 0
+    from how="shop" id="limeburn-general"
+    price 187100
+}
+
+item "Claw and Plate" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Claw and Plate" {
+    craft "smithing"
+    teaches "make-claw-tip-pick"
+    teaches "make-flake-shade-lamp-stand"
+    min-proficiency 760
+    from how="chest" id="blades-lee-bush-cache"
+    copies 2
+}
+
+item "Down and Dome" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Down and Dome" {
+    craft "tailoring"
+    teaches "make-streamer-plume-cap"
+    teaches "make-hind-plate-greaves"
+    min-proficiency 760
+    from how="chest" id="neck-road-mark-box"
+    copies 1
+}
+
+item "Streamer and Scale" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Streamer and Scale" {
+    craft "carpentry"
+    teaches "make-black-scale-knife"
+    teaches "make-amber-line-rod"
+    teaches "make-slab-face-shelf"
+    teaches "make-scoop-rack"
+    min-proficiency 760
+    from how="quest" id="quills-for-the-sewing-bench"
+}
+
+item "The Heave and the Hold" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Heave and the Hold" {
+    craft "smithing"
+    teaches "make-great-claw-greataxe"
+    min-proficiency 890
+    from how="find" id="The Wellhead"
+    copies 1
+}
+
+item "Pit, Trough and Flat" {
+    rarity "common"
+    kind "book"
+    buy-price 107200
+    sell-price 26800
+}
+
+book "Pit, Trough and Flat" {
+    fact "The Old Pits is in The Neck and begins a fresh day with ninety catches."
+    fact "Pit milkfish grazes the weed on the walls and pit molly holds under the shadow of the lip, and The Black Milkfish takes pit weed bait in overcast weather between hours 5 and 9."
+    fact "The Troughs is in The Neck and begins a fresh day with forty catches."
+    fact "Trough lungfish is the only fish of the Troughs."
+    fact "The Under-Flat is in The Neck and begins a fresh day with seventy catches."
+    fact "Brine cusk comes up to the lamp, and The Crown Cusk takes flat shrimp bait between hours 19 and 4."
+    fact "Neither The Black Milkfish nor The Crown Cusk can be held on any rod but the Amber-Line Rod."
+    fact "Reef rail keeps to The Blades all year."
+    fact "Reef noddy is in The Blades in spring and summer only."
+    min-proficiency 0
+    from how="shop" id="limeburn-general"
+    price 107200
+}

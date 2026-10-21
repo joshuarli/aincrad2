@@ -1,0 +1,155 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 64 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Garden-Line Peg Room" {
+    location "Under-Gardener's Lodge"
+    rung "let-room"
+    rent-weekly 148400
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A narrow room beside the tool-house with a bed against the wall where the garden-line pegs hang in rows, each wound with its cord, and a slit that looks along the barrow rack to the gate."
+    drawback "The pegs are taken down and put back at every shaping and every dusk, and the lodger is wakened by cord running off a peg."
+}
+
+dwelling "Seed Loft Garret" {
+    location "Under-Gardener's Lodge"
+    rung "let-room"
+    rent-weekly 175100
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A garret under the roof of the Seed Loft, with a bed between the beams from which the seed-heads hang, each bunch tagged with a twist of coloured bast, and a smell of dry seed that never leaves the blanket."
+    drawback "The seed is dried and sorted below from first light, and the lodger sleeps over the rattle of it being shaken from the heads."
+}
+
+dwelling "Faggot Store Room" {
+    location "Under-Gardener's Lodge"
+    rung "let-room"
+    rent-weekly 229600
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room beside the stack of box faggots that fire the Bothy's flues, with a window on the lawn before the gate and the bitter smell of the box coming through the wall."
+    drawback "The faggots are carried out at dusk to the flues, and the stack is built again in the morning against the wall the lodger sleeps behind."
+}
+
+dwelling "Hot Wall Bench Room" {
+    location "Under-Gardener's Lodge"
+    rung "let-room"
+    rent-weekly 285100
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room on the back of the Hot Wall with a bench along the brick where the seed boxes are set to warm, and a flue behind the bed that is fired at dusk."
+    drawback "The brick is warm to the hand in any month the flues are fired, and the lodger sleeps in a heat he cannot turn down."
+}
+
+dwelling "Tool-House Row House" {
+    location "Under-Gardener's Lodge"
+    rung "lease"
+    rent-weekly 954600
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house at the end of the lodge range with a kitchen under a brick hood, a cellar cut under the tool-house for the shears' whetstones and the lent twine, and a bench along the wall where billhooks are laid out to be ground."
+    drawback "The tool-house is opened at first light on the morning of the shaping and the whole parish comes through the yard for shears."
+}
+
+dwelling "Limestone Slab House" {
+    location "Under-Gardener's Lodge"
+    rung "lease"
+    rent-weekly 1069100
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A house of the lodge range roofed in limestone slabs, with a shopfront on the gate side where hare and pheasant skins are sold limed and flat, a rack under the beams, and a larder cut into the back wall."
+    drawback "The skins are limed in tubs of Head water at the back, and the smell of the lime hangs in the yard till noon."
+}
+
+dwelling "Valve Knock Room" {
+    location "Fountainier's Yard"
+    rung "let-room"
+    rent-weekly 145800
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room at the head of the stair that goes down to the manifold, with a plank bed and a wall through which the knock of the valves comes up, one knock for a main drawn and two for a main shut."
+    drawback "The valves are turned at every hour, and the lodger learns by the knock which of the five mains is being drawn."
+}
+
+dwelling "Lead Store Room" {
+    location "Fountainier's Yard"
+    rung "let-room"
+    rent-weekly 170300
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A dry room beside the store where the lead sheet and pipe from the Arcades are stacked, grey to the beams, with a bed on a platform above the damp and a window on the court."
+    drawback "The lead is cut and rolled in the store from first light, and the lodger leaves a mark of grey on everything he touches."
+}
+
+dwelling "Orangery Tub Room" {
+    location "Fountainier's Yard"
+    rung "let-room"
+    rent-weekly 240300
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room over the arcade of the Orangery with a window on the court where a dozen tubs of bitter orange have gone to bush, and the smell of the peel in the bedding."
+    drawback "The stills are lit under the arches for the attar, and the room is warm through the floor in the weeks the roses are in."
+}
+
+dwelling "Manifold Stair Room" {
+    location "Fountainier's Yard"
+    rung "let-room"
+    rent-weekly 277000
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room off the stair to the manifold with a bench worn by the lead-menders' mallets and a hook for the apron, warm from the brass cocks through the wall."
+    drawback "The cocks below are tried at dusk, and the room hums with the water for a count before it is quiet."
+}
+
+dwelling "Pipe-Menders' Row House" {
+    location "Fountainier's Yard"
+    rung "lease"
+    rent-weekly 930400
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of a household of pipe-menders, with a kitchen that cooks over box faggots, a cellar cut under the yard for the perry and the phials, and a bench in the yard where lead is mended with lead."
+    drawback "The solder pot is heated at the back door before light, and whoever sleeps nearest the door sleeps with the smell of hot lead."
+}
+
+dwelling "Attar Still Court House" {
+    location "Fountainier's Yard"
+    rung "lease"
+    rent-weekly 1000400
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A house on the court of the Orangery with a larder cut deep for the rose petals before they are stilled, a rack along the beams for drying them, and a kitchen on the faggot fire."
+    drawback "The petals are laid out to dry on the rack in the weeks the roses are in, and the house smells of nothing but roses."
+}
+

@@ -1,0 +1,228 @@
+// Imported from content cards.
+// The weapons and armor of floor 42: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A spear with a shaft of bitterbark as long as a man and a head of steel socketed on in an iron collar, the head come up nineteen stairs from Holdweir and ground to a leaf. The shaft is the one timber the wood nation will not eat, and the head is the part of it that is paid for.
+    item "Iron-Socketed Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 49116
+        sell-price 16372
+    }
+
+    // A staff cut from a single limb of bitterbark and shod at the foot with a ferrule of iron, black as the crust of the Ridge and heavy in the hand; it is leant on at the Beam and carried across the swales to try the clay ahead of the boot.
+    item "Bitterbark Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 51163
+        sell-price 17054
+    }
+
+    // A pole of bitterbark twice a man's height with a hook of iron at the head, made to pull a cut of clay down off the skirt of a mound without climbing it; it takes a straying carter by the belt as readily as a block.
+    item "Clay Hook Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "loop-pole"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 53209
+        sell-price 17736
+    }
+
+    // An adze with a head of finished steel on a short bitterbark haft, the edge of the cutter's trade; a cutter keeps it until the steel is a sliver, since steel comes up nineteen stairs and the cutter pays for it in bricks.
+    item "Brick-Cutter's Adze" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 55256
+        sell-price 18419
+    }
+
+    // A pick with a long point to get under the plaster at the foot of a mound and a flat back to knock a cut of clay loose, hafted in bitterbark and bound at the head with an iron strap that the kiln-hands renew each season.
+    item "Wedge Pick" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 370
+        buy-price 57302
+        sell-price 19101
+    }
+
+    // A narrow knife ground down out of a worn adze, with a hilt of bitterbark and a blade that has been through a hundred cuts of clay, kept for squaring a brick's corners and carried in the same sheath the rest of the day.
+    item "Clay Paring Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 59349
+        sell-price 19783
+    }
+
+    // A mallet with a head of clay fired as hard as brick and bound in two hoops of iron on a haft of bitterbark, the tool of the brick-setters of Redwash, as heavy in the hand as an anvil and swung with both shoulders.
+    item "Brick Mallet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 376
+        buy-price 61395
+        sell-price 20465
+    }
+
+    // A rapier whose blade is a fang of the python of the Cathedral drawn out long and straight along a core of iron, the point worn from the pale yellow of the tooth to the grey of the steel; the guard is a ring of dried shed skin laid over a bitterbark grip, and the blade is warm for an hour after it has been drawn.
+    item "Brooder's Fang Rapier" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "rapier"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 111000
+    }
+
+    // A cloak of bark-tanned hide from Bluestem that has taken the coat of wet ochre off the Warden's back and dried on the same peg as the clay, stiff and red to the hem; it hangs like a plank on the shoulders, and the clay that has dried into the hide gives under a blow and mends itself in the damp of a night.
+    item "Warden's Wet-Clay Cloak" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 71000
+    }
+
+    // Bracers of Bluestem hide tanned in bitterbark water until they come out the colour of the Ridge, stitched up the forearm with hemp from Kemble and faced along the outer edge with strips of fired clay that turn a blow and chip before the leather does.
+    item "Ridge-Red Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 190500
+        sell-price 63500
+    }
+
+    // Leggings of thick hide dried over the kilns at the rimward end of Redwash until they ring when struck, split at the knee for walking and laced at the shin with cord; the kiln-hands wear them to stand in the heat, and the dust of the swales comes off them in a clap.
+    item "Kiln-Hide Leggings" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 205800
+        sell-price 68600
+    }
+
+}
+
+battle {
+    equipment "iron-socketed-spear" slot="main-hand" integrity=346 encumbrance=5 tags="able-to-parry" mirrors-item="Iron-Socketed Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "bitterbark-staff" slot="main-hand" integrity=352 encumbrance=6 tags="able-to-parry" mirrors-item="Bitterbark Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "clay-hook-pole" slot="main-hand" integrity=358 encumbrance=7 mirrors-item="Clay Hook Pole" {
+        weapon family="loop-pole" power=32 channel="blunt" penetration=70 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "brick-cutters-adze" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Brick-Cutter's Adze" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "wedge-pick" slot="main-hand" integrity=370 encumbrance=6 tags="able-to-parry" mirrors-item="Wedge Pick" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=210 reach=0 hands=1 block=7
+    }
+
+    equipment "clay-paring-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Clay Paring Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "brick-mallet" slot="main-hand" integrity=376 encumbrance=7 tags="able-to-parry" mirrors-item="Brick Mallet" {
+        weapon family="mace" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "brooders-fang-rapier" slot="main-hand" integrity=372 encumbrance=4 tags="able-to-parry" mirrors-item="Brooder's Fang Rapier" {
+        weapon family="rapier" power=31 channel="pierce" penetration=300 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "wardens-wet-clay-cloak" slot="torso" integrity=440 encumbrance=7 mirrors-item="Warden's Wet-Clay Cloak" {
+        armor layer=1 {
+            covers "torso" 588
+            covers "arm" 336
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "ridge-red-bracers" slot="arms" integrity=400 encumbrance=4 mirrors-item="Ridge-Red Bracers" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "kiln-hide-leggings" slot="legs" integrity=396 encumbrance=5 mirrors-item="Kiln-Hide Leggings" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "iron-socketed-spear" "Iron-Socketed Spear"
+    term "equipment" "bitterbark-staff" "Bitterbark Staff"
+    term "equipment" "clay-hook-pole" "Clay Hook Pole"
+    term "equipment" "brick-cutters-adze" "Brick-Cutter's Adze"
+    term "equipment" "wedge-pick" "Wedge Pick"
+    term "equipment" "clay-paring-knife" "Clay Paring Knife"
+    term "equipment" "brick-mallet" "Brick Mallet"
+    term "equipment" "brooders-fang-rapier" "Brooder's Fang Rapier"
+    term "equipment" "wardens-wet-clay-cloak" "Warden's Wet-Clay Cloak"
+    term "equipment" "ridge-red-bracers" "Ridge-Red Bracers"
+    term "equipment" "kiln-hide-leggings" "Kiln-Hide Leggings"
+}

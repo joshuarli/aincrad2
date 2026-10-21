@@ -1,0 +1,145 @@
+// Imported from content cards.
+// The weapons and armor of floor 96: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A bill from the Rack Walk, burnished on the Shed's marble and set on a new Mound Yew haft. Its hooked point reaches past the hand that holds the haft.
+    item "Burnished Bill" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 380
+        buy-price 720000
+        sell-price 240000
+    }
+
+    // A long halberd from the Walk, its blade polished to the edge and its yew haft fitted to the carrier's reach.
+    item "Burnished Halberd" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 380
+        buy-price 780000
+        sell-price 260000
+    }
+
+    // A straight arming sword from the rack, rubbed to a clean edge on a marble bench and fitted with a grip of Mound Yew.
+    item "Burnished Arming Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 370
+        buy-price 690000
+        sell-price 230000
+    }
+
+    // A square-headed war hammer carried from the Rack Walk and refitted at the Fitting Rail, where its face is dressed flat against the whetstone.
+    item "Burnished War Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 380
+        buy-price 750000
+        sell-price 250000
+    }
+
+    // A long pike taken from its slot in the Walk and fitted with a straight Mound Yew haft; its point stays ahead of the fighter's reach.
+    item "Burnished Pike" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 800000
+        sell-price 266667
+    }
+
+    // A quarterstaff rubbed smooth on the Shed's bench, the old finish taken off and a fresh grip cut where the hands turn.
+    item "Burnished Quarterstaff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 684624
+        sell-price 228208
+    }
+
+    // Felt quilted over goose down, with a mail collar from the Rack Walk. The lining keeps the cold from the ice-house stair.
+    item "Straw-Quilted Arming Coat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 18
+        durability 400
+        buy-price 2600000
+        sell-price 866667
+    }
+
+}
+
+battle {
+    equipment "burnished-bill" slot="main-hand" integrity=380 encumbrance=7 mirrors-item="Burnished Bill" {
+        weapon family="billhook" power=30 channel="pierce" penetration=180 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "burnished-halberd" slot="main-hand" integrity=380 encumbrance=8 tags="able-to-parry" mirrors-item="Burnished Halberd" {
+        weapon family="halberd" power=32 channel="slash" penetration=150 reach=1 hands=2 block=5
+    }
+
+    equipment "burnished-arming-sword" slot="main-hand" integrity=370 encumbrance=4 tags="able-to-parry" mirrors-item="Burnished Arming Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "burnished-war-hammer" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Burnished War Hammer" {
+        weapon family="hammer" power=31 channel="blunt" penetration=80 reach=0 hands=1 block=7
+    }
+
+    equipment "burnished-pike" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Burnished Pike" {
+        weapon family="spear" power=31 channel="pierce" penetration=190 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "burnished-quarterstaff" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Burnished Quarterstaff" {
+        weapon family="staff" power=31 channel="blunt" penetration=30 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "straw-quilted-arming-coat" slot="torso" integrity=400 encumbrance=7 mirrors-item="Straw-Quilted Arming Coat" {
+        armor layer=1 {
+            covers "torso" 850
+            protection "slash" 6
+            protection "pierce" 4
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "burnished-bill" "Burnished Bill"
+    term "equipment" "burnished-halberd" "Burnished Halberd"
+    term "equipment" "burnished-arming-sword" "Burnished Arming Sword"
+    term "equipment" "burnished-war-hammer" "Burnished War Hammer"
+    term "equipment" "burnished-pike" "Burnished Pike"
+    term "equipment" "burnished-quarterstaff" "Burnished Quarterstaff"
+    term "equipment" "straw-quilted-arming-coat" "Straw-Quilted Arming Coat"
+}

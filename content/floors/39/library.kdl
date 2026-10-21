@@ -1,0 +1,177 @@
+pack "world"
+
+item "The Bell Table Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 16970
+    sell-price 4242
+}
+book "The Bell Table Board" {
+    craft "cooking"
+    teaches "bell-table-hind"
+    teaches "wallless-ham"
+    teaches "smoked-venison"
+    teaches "bacon-slab"
+    teaches "mast-cakes"
+    teaches "acorn-porridge-with-sloe"
+    teaches "hare-and-sorrel-stew"
+    teaches "rook-pasty"
+    teaches "woodcock-in-its-feathers"
+    teaches "carp-baked-in-clay"
+    teaches "the-lopping-table"
+    min-proficiency 0
+    from how="shop" id="nolfret-general"
+    price 16970
+}
+
+item "Pollard Pole Work" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 19810
+    sell-price 4952
+}
+book "Pollard Pole Work" {
+    craft "carpentry"
+    teaches "shape-lodge-haft"
+    teaches "make-tusk-headed-boar-spear"
+    teaches "make-hound-fang-skinning-knife"
+    teaches "make-stag-tine-hunting-bow"
+    teaches "make-pollard-slab-table"
+    teaches "make-ash-hook-rod"
+    min-proficiency 0
+    from how="shop" id="nolfret-general"
+    price 19810
+}
+
+item "Billhook and Spike" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 28280
+    sell-price 7070
+}
+book "Billhook and Spike" {
+    craft "smithing"
+    teaches "fit-lodge-iron-fittings"
+    teaches "make-rack-tine-pole-hook"
+    teaches "make-heartwood-billhook"
+    teaches "make-antler-peg-lamp"
+    min-proficiency 0
+    from how="shop" id="nolfret-general"
+    price 28280
+}
+
+item "Oak-Bark Tanning" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 19810
+    sell-price 4952
+}
+book "Oak-Bark Tanning" {
+    craft "tailoring"
+    teaches "make-oak-tanned-jerkin"
+    teaches "make-pig-hide-cap"
+    teaches "make-hound-proof-gloves"
+    teaches "make-tusk-turn-cap"
+    min-proficiency 0
+    from how="shop" id="nolfret-general"
+    price 19810
+}
+
+item "Acorn and Sloe" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 19795
+    sell-price 4948
+}
+book "Acorn and Sloe" {
+    craft "mixing"
+    teaches "acorn-roast"
+    teaches "sloe-cordial"
+    teaches "make-gold-scale-salve"
+    min-proficiency 0
+    from how="shop" id="nolfret-general"
+    price 19795
+}
+
+item "The Park and the Waters" {
+    rarity "common"
+    kind "book"
+    buy-price 11325
+    sell-price 2831
+}
+book "The Park and the Waters" {
+    fact "The Fall Pool is in Wallless and begins a fresh day with ninety catches."
+    fact "Fall grayling rise in the quick water at the tail of the pool, and fall bullhead lie under the stones."
+    fact "The Lawn Reach is in Treeless and begins a fresh day with one hundred catches."
+    fact "Reach roach take any bait at any hour, and reach chub is taken only by an angler who knows the banks."
+    fact "The Gate Pike takes stew offal bait under an overcast sky between hours 5 and 9."
+    fact "The Stew Ponds are in Nolfret and begin a fresh day with eighty catches."
+    fact "The Stew Mother takes pollard borer bait in clear weather between hours 16 and 20."
+    fact "Neither The Gate Pike nor The Stew Mother can be held on any rod but the Yew-Stave Rod."
+    fact "Park fallow grazes Treeless at dawn, all year, and only a hunting bow takes it."
+    fact "Lawn hare lies out on The Verge all year, and ride woodcock keeps to The Verge at dusk in autumn and winter."
+    min-proficiency 0
+    from how="shop" id="nolfret-general"
+    price 11325
+}
+
+item "Under the Brow Tine" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Under the Brow Tine" {
+    craft "smithing"
+    teaches "make-brow-tine-pike"
+    teaches "make-collar-iron-billhook"
+    teaches "make-rack-hooked-halberd"
+    teaches "make-knuckle-headed-maul"
+    min-proficiency 760
+    from how="chest" id="old-kennels-collar-nail-cache"
+    copies 2
+}
+
+item "The Quill and the Lip" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Quill and the Lip" {
+    craft "tailoring"
+    teaches "make-tawny-quill-hood"
+    teaches "make-lip-wood-bracers"
+    min-proficiency 760
+    from how="chest" id="the-verge-hurdle-stake-box"
+    copies 1
+}
+
+item "The Stinted Stave" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Stinted Stave" {
+    craft "carpentry"
+    teaches "make-yew-stave-rod"
+    teaches "make-cull-tally-board"
+    teaches "make-reader-panel"
+    min-proficiency 760
+    from how="quest" id="staves-for-the-stint"
+}
+
+item "The Cut Pole" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Cut Pole" {
+    craft "carpentry"
+    teaches "make-cut-pole-longbow"
+    min-proficiency 890
+    from how="find" id="Crown Hall"
+    copies 1
+}

@@ -1,0 +1,575 @@
+{
+  "part": "floor-40-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-cobbles",
+      "name": "The Cobbles",
+      "floor": 40,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 46,
+      "level_max": 47,
+      "description": "The bare tableland on the floor's top, an hour's walk across from Jaileum, a skin of turf in the hollows and thorn in the lee of the rises, with the round pebbles of the old river showing through everywhere like the heads of a crowd. The goat pens and the Laying Walk lie behind, the hares sit out on the turf, and ahead the ground runs east to the lip, where the Fall is a white thread hung from the roof.",
+      "connects": [
+        {
+          "to": "jaileum",
+          "minutes": 25
+        },
+        {
+          "to": "the-drumhead",
+          "minutes": 55
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "edge-eagle",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "keep-swift",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "rope-crow",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "bast-moth",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-drumhead",
+      "name": "The Drumhead",
+      "floor": 40,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 46,
+      "level_max": 47,
+      "description": "The round black basin under the Fall, where the creeks of the floor above come over the rim as one thread and the wind throws spray up the ravine, so that the air is wet and loud at the lip and the lowest pillars stand in cloud for most of the day. The net-keepers' keeps are the nearest roofs, and the water goes over the basin's lip and runs west under the pillars.",
+      "connects": [
+        {
+          "to": "the-cobbles",
+          "minutes": 55
+        },
+        {
+          "to": "goat-ledges",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "ravine-bat",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "keep-swift",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 25
+        },
+        {
+          "monster": "edge-eagle",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "rope-crow",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "goat-ledges",
+      "name": "Goat Ledges",
+      "floor": 40,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 46,
+      "level_max": 47,
+      "description": "The face of the file of pillars in the middle of the ravine, where the goats have worn a ledge a body wide round every shoulder and polished it to glass, and the wind is cold on the left cheek and warm on the right. Every crown has its keep, the ropes sing between them, and the caves of the bats are black in the face of the stone below.",
+      "connects": [
+        {
+          "to": "the-drumhead",
+          "minutes": 45
+        },
+        {
+          "to": "the-rope-gaps",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "pillar-goat",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "ledge-ram",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "edge-eagle",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        },
+        {
+          "monster": "ravine-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-rope-gaps",
+      "name": "The Rope Gaps",
+      "floor": 40,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 46,
+      "level_max": 47,
+      "description": "The gaps between the pillar tops, a few paces of nothing between one crown and the next, with a hoist rope hung taut across each and a web of grey thread spun across a third of them. The ropes hum at the note of their length and their lay, and at the bottom of every gap the cloud lies level and white.",
+      "connects": [
+        {
+          "to": "goat-ledges",
+          "minutes": 40
+        },
+        {
+          "to": "hoist-landing",
+          "minutes": 45
+        },
+        {
+          "to": "stairless",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "gap-weaver",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "rope-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "bast-moth",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        },
+        {
+          "monster": "ravine-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "hoist-landing",
+      "name": "Hoist Landing",
+      "floor": 40,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 46,
+      "level_max": 47,
+      "description": "A shelf in the face of the Great Pillar, level with the Cobbles and wide enough for a basket and four people, where the Long Hoist sets down. The outer rail looks east down the whole ravine, the salt for the goats is kept in a box in the wall, and the cloud lies level with the brim in the morning like milk in a trough.",
+      "connects": [
+        {
+          "to": "the-rope-gaps",
+          "minutes": 45
+        },
+        {
+          "to": "jaileum",
+          "minutes": 30
+        },
+        {
+          "to": "door-ledge",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "salt-goat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "rope-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "rope-crow",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "ledge-ram",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "door-ledge",
+      "name": "Door Ledge",
+      "floor": 40,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 46,
+      "level_max": 47,
+      "description": "A shelf thirty paces long at the head of the forty steps that climb the Great Pillar's face from the Landing, with the door of the Pillar Stair at its far end. The cliff overhangs the stair's head for the first few paces and the ledge of the vulture is above the overhang, so that the shelf is pale with bone shards and the rail, where there is one, is scored by falling stone.",
+      "connects": [
+        {
+          "to": "hoist-landing",
+          "minutes": 15
+        },
+        {
+          "to": "shaft-stair",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "pillar-goat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "salt-goat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        },
+        {
+          "monster": "edge-eagle",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "rope-crow",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "footless-hall",
+      "name": "Footless Hall",
+      "floor": 40,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 47,
+      "level_max": 47,
+      "description": "The crown of the Great Pillar, a round floor of bare conglomerate thirty paces across, roofed by the castle's own ceiling a stone's throw up and open on every side to the ravine. A broken wall of pebble-stone rims it, a ring ledge runs a man's height and a half below, and across a gap of twelve paces the twin pillar shows its bare top; the stair up begins at the hall's far side.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "steel-shod-ledge-staff",
+      "name": "Steel-Shod Ledge Staff",
+      "type": "staff",
+      "floor": 40,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 346,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 45000,
+      "sell_price": 15000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "jaileum-smith"
+        }
+      ],
+      "flavor": "A pole of Crack Pine as long as the man who cut it, shod at the foot in a ring of hard steel from Holdweir, that a goatherd plants on a ledge a body wide and leans on to cross a gap, and swings when something comes along the ledge toward him."
+    },
+    {
+      "card": "weapon",
+      "id": "gantry-cut-axe",
+      "name": "Gantry Cut-Axe",
+      "type": "hand-axe",
+      "floor": 40,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 46230,
+      "sell_price": 15410,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "jaileum-smith"
+        }
+      ],
+      "flavor": "The short hand-axe that hangs on a peg at every gantry, its head ground thin for one stroke at a rope and its haft cut from the pillar's own pine; a keep that has to use it has lost a load, and the edge is whetted on the first morning of every dry month all the same."
+    },
+    {
+      "card": "weapon",
+      "id": "goat-hair-sling",
+      "name": "Goat-Hair Sling",
+      "type": "sling",
+      "floor": 40,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 3,
+      "penetration": 70,
+      "durability": 352,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 47700,
+      "sell_price": 15900,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "jaileum-smith"
+        }
+      ],
+      "flavor": "A sling plaited of goat hair and tarred at the pouch, the herdsman's against the eagle, that sends a pebble out of the Cobbles' own gravel across a gap and does not stretch in the wet the way hide does."
+    },
+    {
+      "card": "weapon",
+      "id": "hook-setting-hammer",
+      "name": "Hook-Setting Hammer",
+      "type": "hammer",
+      "floor": 40,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 49320,
+      "sell_price": 16440,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "jaileum-smith"
+        }
+      ],
+      "flavor": "A square-faced hammer with a head of Holdweir steel and a haft of Crack Pine, that sets a hook in a cliff a hand at a time and is carried on the belt of every rope-layer who works a face."
+    },
+    {
+      "card": "weapon",
+      "id": "splicing-knife",
+      "name": "Splicing Knife",
+      "type": "knife",
+      "floor": 40,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 50700,
+      "sell_price": 16900,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "jaileum-smith"
+        }
+      ],
+      "flavor": "A narrow blade with a spike at the back, that opens the lay of a rope for the strand to be tucked and is whetted on tar-stained leather; the rope-layers keep it in the sheath on the left hip and open nothing else with it."
+    },
+    {
+      "card": "weapon",
+      "id": "ledge-spear",
+      "name": "Ledge Spear",
+      "type": "spear",
+      "floor": 40,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 358,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 52500,
+      "sell_price": 17500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "jaileum-smith"
+        }
+      ],
+      "flavor": "A short spear of hazel with a leaf head of steel, light enough to be swung one-handed from a basket seat and to be thrown from a ledge at a bird that will not come within a stone's throw of the rail."
+    },
+    {
+      "card": "weapon",
+      "id": "windlass-bar-mace",
+      "name": "Windlass-Bar Mace",
+      "type": "mace",
+      "floor": 40,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 140,
+      "durability": 366,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 54000,
+      "sell_price": 18000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "jaileum-smith"
+        }
+      ],
+      "flavor": "The iron-capped bar that the walkers of a treadwheel push on, cut down to the length of an arm and weighted at the head with a cap of lead; it is a tool before it is a mace, and the walkers hold it as they hold the wheel."
+    },
+    {
+      "card": "weapon",
+      "id": "pillar-rams-knock-pick",
+      "name": "Pillar Ram's Knock Pick",
+      "type": "war-pick",
+      "floor": 40,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 260,
+      "durability": 372,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 100000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "ghorran-the-pillar-ram"
+        }
+      ],
+      "flavor": "A pick of pegging steel with its point set into a tip of the old ram's broken horn, bound in the household yarn of the keep that carried it up, that rings twice on the rock when it is struck on it and sets a peg in conglomerate as though the cement were cheese."
+    },
+    {
+      "card": "armor",
+      "id": "tarred-hide-bracers",
+      "name": "Tarred Hide Bracers",
+      "floor": 40,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 163500,
+      "sell_price": 54500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "jaileum-armorer"
+        }
+      ],
+      "flavor": "Bracers of goat hide dressed in tallow and tarred black, laced up the forearm with goat-hair cord and fitted over the wrist with a ridge of coiled tar-cord that turns a horn and a beak and which the Bast Moth cannot unpick."
+    },
+    {
+      "card": "armor",
+      "id": "goat-hide-gaiters",
+      "name": "Goat-Hide Gaiters",
+      "floor": 40,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 175800,
+      "sell_price": 58600,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "jaileum-armorer"
+        }
+      ],
+      "flavor": "Gaiters of kid hide tanned in the willow bark of Farbank, wrapped at the shin in flat coils of tarred cord stitched on in overlapping rows, that a rope-layer wears up and down the Laying Walk and a walker on the wheel wears to keep the pole-floors from his shins."
+    }
+  ]
+}

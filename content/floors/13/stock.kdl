@@ -1,0 +1,30 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 13 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "venns-yard-apothecary" {
+    stock "Oil and Cane-Leaf Dressing" price=4210
+    stock "Fig and Oil Pap" price=4960
+    stock "Houseleek Sting Juice" price=7420
+    stock "Maidenhair Cough Syrup" price=8880
+    stock "Cane Basket Net" price=5200
+    stock "Olive Oil Flask" price=4480
+}
+
+shelf "venns-yard-armorer" {
+    stock "Picker's Oil Sleeves" price=41100
+    stock "Mender's Wall Gaiters" price=45300
+}
+
+shelf "venns-yard-smith" {
+    stock "Olive Press Mallet" price=12420
+    stock "Cane-Shafted Spear" price=12060
+    stock "Pruning Knife" price=11940
+    stock "Orchard Billhook" price=12300
+    stock "Terrace Mattock" price=12660
+    stock "Almond-Peg Club" price=12540
+    stock "Picker's Cane Hook" price=12180
+    stock "Kiln-Stair Sword" price=12780
+}
+

@@ -1,0 +1,223 @@
+pack "world"
+
+floor-life "24" {
+    weather "clear" 280
+    weather "overcast" 200
+    weather "wind" 230
+    weather "fog" 160
+    weather "rain" 100
+    weather "heat" 30
+    weather-note "The lake is never still, and the island rides every swell that crosses it: the lashings of the Reed Quay take and give at each lift, so that a long slow creak means calm and a quick one means wind off the rim, and the fog that smokes off the open water at dawn lies on the beds until the light comes level across the bay."
+    scarce "wood"
+    tempering-key "Reed-Grown Scute"
+    tempering-key "Sagskin's Folded Hide"
+    tempering-key "Dry Raider Spear"
+}
+
+location "Panareze" {
+    kind "town"
+    safe #true
+    level-min 26
+    level-max 26
+    inn-price 3401
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Parted Float" {
+    kind "village"
+    safe #true
+    level-min 26
+    level-max 26
+    inn-price 3401
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1320
+}
+
+edge "floor-24-stair" {
+    from "The Sillgate"
+    to "Parted Float"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-24-ferry-road" {
+    from "Parted Float"
+    to "Panareze"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+town "Panareze" {
+    tavern "The Brine Trough"
+    describe "The room is built round the long trough where the catch is salted before it is dried, and its benches are the trough's old staves, grey and furred with salt; the floor is straw laid fresh on the reed each morning, and the pinch of salt that goes into every pot is weighed out of a horn spoon on a hook by the door."
+    house-dish "Grit-Bed Sturgeon"
+    house-drink "Steeped Bitter"
+    kitchen-fee 7
+    market-day 2
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+}
+
+town "Parted Float" {
+    tavern "The Mat Yard"
+    describe "The tavern is a yard of matted reed between the well-head and the ferry stage, roofed along one side and open on the other, with a bench of bundled reed along the roofed wall and a rope across the yard on which the day's catch hangs by the gills until the ferry has gone."
+    house-dish "Float Bleak in Oil"
+    house-drink "Lily Mash Ale"
+    kitchen-fee 7
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "panareze-tavern" {
+    location "Panareze"
+    smith #false
+    stock "Small Beer" price=5
+    stock "Table Wine" price=52
+    stock "Steeped Bitter" price=584
+}
+
+vendor "panareze-grocer" {
+    location "Panareze"
+    smith #false
+    stock "Flour" price=13
+    stock "Salt" price=24
+    stock "Sugar" price=15
+    stock "Cooking Oil" price=9
+    stock "Vinegar" price=9
+    stock "Leaven" price=6
+    stock "Black Pepper" price=17
+    stock "Cured Silverside" price=1040
+    stock "Lily Meal" price=96
+    stock "Lily Roots" price=5
+    stock "Bitter Cuttings" price=6
+    stock "Bead Stems" price=4
+    stock "Reed Rhizomes" price=5
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "panareze-smith" {
+    location "Panareze"
+    smith #true
+}
+
+vendor "panareze-armorer" {
+    location "Panareze"
+    smith #false
+}
+
+vendor "panareze-general" {
+    location "Panareze"
+    smith #false
+    stock "Bay Draught" price=10203
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "panareze-apothecary" {
+    location "Panareze"
+    smith #false
+}
+
+vendor "parted-float-tavern" {
+    location "Parted Float"
+    smith #false
+    stock "Small Beer" price=5
+    stock "Table Wine" price=54
+    stock "Lily Mash Ale" price=700
+}
+
+vendor "parted-float-grocer" {
+    location "Parted Float"
+    smith #false
+    stock "Flour" price=14
+    stock "Salt" price=25
+    stock "Sugar" price=16
+    stock "Cooking Oil" price=9
+    stock "Vinegar" price=9
+    stock "Leaven" price=6
+    stock "Black Pepper" price=18
+    stock "Cured Silverside" price=1090
+    stock "Lily Meal" price=90
+    stock "Lily Roots" price=5
+    stock "Bitter Cuttings" price=6
+    stock "Bead Stems" price=4
+    stock "Reed Rhizomes" price=5
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "The Hem Fold" {
+    location "The Outer Bay"
+    describe "From the end of the Reed Quay, under the Last Lamp on its horn hook, the bay runs a mile to the Hem, where the lake goes over its sill in one smooth fold thirty paces wide and cloud lies under it. The fold is seen and not heard: the sound comes up as a hush that is felt in the boards before it is known, and at first light the boats at the pier swing one after another to face it."
+    best-at "dawn"
+}
+
+vista "The Falls of the Burns" {
+    location "Burn Foot"
+    describe "The burns come over the cliff in the north in thin falls, white for the first hundred paces and a haze for the last, and land on a fan of black grit; the spray keeps the stones wet all year, and in the wind it is thrown along the shore in a drift of cold, with the leaning pillar standing pale in it a bowshot off."
+    best-at "wind"
+}
+
+errand "tally-sticks-for-the-quay" {
+    title "Tally Sticks for the Quay"
+    giver "Panareze"
+    summary "Every boat that crosses pays at the Boat Roof in kind, a basket of whatever it carries, and the keeper counts the baskets on a stick of willow. His stick is worn smooth and the notches no longer read; he pays for five cormorant hooks to cut a new one and for three basin scutes to bind it, and gives up the stick he has kept."
+    needs "Cormorant Hook" 5
+    needs "Basin Scute" 3
+    reward-key "Quay Keeper's Tally"
+    reward-col 5200
+}
+
+errand "a-dry-spear-for-the-ferry" {
+    title "A Dry Spear for the Ferry"
+    giver "Parted Float"
+    summary "The ferrymen of Parted Float have seen a raider's spear taken dry, the bone tip still bound on, and want a harpoon made over one. They pay for four of the tips the raiders wear and for six dry skins to bind them, and give the pattern for it."
+    needs "Bone Spear Tip" 4
+    needs "Dry Raider Skin" 6
+    reward-book "A Dry Spear"
+    reward-col 6200
+}
+
+errand "down-for-the-thatch" {
+    title "Down for the Thatch"
+    giver "Panareze"
+    summary "The thatch is a hand thick over the whole island, and the thatchers are short of what makes it tight. They pay for six tufts of grebe down and for three slips of constrictor slough, the sort they find when a roof over a hearth-house is taken down."
+    needs "Grebe Down" 6
+    needs "Constrictor Slough" 3
+    reward-ingredient "Cured Silverside"
+    reward-col 5800
+}
+
+shelf "panareze-general" {
+    stock "Lily Mash Bait" price=410
+    stock "Gutting Offal Bait" price=410
+    stock "Under the Thatch" price=8800
+    stock "Sturgeon Leather" price=9530
+    stock "Holdweir Heads" price=13600
+    stock "The Brine Trough Table" price=8160
+    stock "Bitter and Mash" price=9520
+    stock "The Bay, the Beds and the Burns" price=5440
+}

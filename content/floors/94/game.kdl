@@ -1,0 +1,19 @@
+pack "world"
+
+game "Walk Hare" {
+    location "The Walk of Nine Woods"
+    meat "Field Hare"
+    stock 10
+    regrow 2
+    wariness 300
+}
+
+game "Mast Pigeon" {
+    location "The Walk of Nine Woods"
+    meat "Game Bird"
+    stock 8
+    regrow 2
+    wariness 260
+    season "autumn"
+    season "winter"
+}

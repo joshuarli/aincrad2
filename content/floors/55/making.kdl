@@ -1,0 +1,70 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 55 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "coal-tar-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Coal-Tar Dressing" qty=2
+    difficulty 420
+    minutes 45
+    fuel "fibre" 6
+    fuel "hide" 2
+}
+
+recipe "hot-rowan-jelly" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Hot Rowan Jelly" qty=3
+    difficulty 430
+    minutes 60
+    ingredient-of "fruit" 3
+}
+
+recipe "coal-ash-antidote" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Coal-Ash Antidote" qty=2
+    difficulty 440
+    minutes 40
+    ingredient "Salt" 1
+    fuel "bone" 4
+}
+
+recipe "snow-glare-wash" {
+    craft "mixing"
+    station "kitchen"
+    tier "uncommon"
+    makes "Snow-Glare Wash" qty=2
+    difficulty 620
+    minutes 35
+    ingredient-of "greens" 1
+    part "pot" 1
+}
+
+recipe "cart-rope-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Cart Rope Net" qty=2
+    difficulty 430
+    minutes 50
+    fuel "fibre" 6
+}
+
+recipe "coke-smoke-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Coke Smoke Pot" qty=2
+    difficulty 400
+    minutes 40
+    fuel "bone" 5
+    part "pot" 1
+}
+

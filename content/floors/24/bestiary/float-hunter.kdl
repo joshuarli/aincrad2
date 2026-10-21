@@ -1,0 +1,97 @@
+// Imported from content cards.
+// Float Hunter. A long-handed man of the lake people who lies among the floating bundles in the weeks before the laying with only his eyes above the water. He whirls a cord weighted with two lake stones, and it wraps a weapon arm and binds it to the body.
+
+world {
+    monster "Float Hunter" {
+        level 26
+        col-min 34300
+        col-max 35400
+        drop "Hunter Cord" chance=600 quantity=1
+        drop "Cord Weight Stone" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "float-hunter-cord-whirling-overhead"
+    cue "float-hunter-two-stones-in-a-ring"
+    cue "float-hunter-eyes-on-the-weapon-arm"
+    cue "float-hunter-cord-leaving-the-hand"
+
+    // The cord with its two lake stones is whirled overhead in a ring wide enough to take a whole rank.
+    ability "float-hunter-stone-whirl" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=120
+            }
+        }
+        telegraph at=0 cue="float-hunter-cord-whirling-overhead" specificity=1
+        telegraph at=14 cue="float-hunter-two-stones-in-a-ring" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The cord leaves his hand with a whirr, wraps a weapon arm and binds it to the body.
+    ability "float-hunter-cord-cast" tags="melee skill blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=70
+            }
+        }
+        telegraph at=0 cue="float-hunter-eyes-on-the-weapon-arm" specificity=2
+        telegraph at=9 cue="float-hunter-cord-leaving-the-hand" specificity=3
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "float-hunter-weighted-cord" slot="jaws" natural=#true {
+        weapon family="weighted-cord" power=4 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "float-hunter-stone-whirl"
+        grants "float-hunter-cord-cast"
+    }
+
+    equipment "float-hunter-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A floating bundle with a pair of eyes above it is a hunter, and he throws at the weapon arm. A party that clears the floating bundles clears the hunters, and the rest of the year he lies in the weed of the mats.
+    species "float-hunter" body="humanoid" doctrine="lurk" bulk=800 tags="humanoid ambusher" mirrors-monster="Float Hunter" {
+        attribute "might" 11
+        attribute "agility" 15
+        attribute "endurance" 11
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "float-hunter-weighted-cord"
+        natural "float-hunter-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "float-hunter-cord-whirling-overhead" "the weighted cord whirling overhead"
+    term "cue" "float-hunter-two-stones-in-a-ring" "two stones swinging in a ring over the water"
+    term "cue" "float-hunter-eyes-on-the-weapon-arm" "the eyes above the water fixed on the weapon arm"
+    term "cue" "float-hunter-cord-leaving-the-hand" "the cord leaving his hand with a whirr"
+    term "ability" "float-hunter-stone-whirl" "stone whirl"
+    term "ability" "float-hunter-cord-cast" "cord cast"
+    term "equipment" "float-hunter-weighted-cord" "weighted cord"
+    term "species" "float-hunter" "float hunter" plural="float hunters"
+}

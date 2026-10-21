@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Moss Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 4650
+        sell-price 1162
+    }
+
+    remedy "Moss Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Smoked Eel Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 4400
+        sell-price 1100
+    }
+
+    remedy "Smoked Eel Broth" {
+        kind "slow-draught"
+        heals 1160
+    }
+
+    item "Moss Berry Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 8300
+        sell-price 2075
+    }
+
+    remedy "Moss Berry Antidote" {
+        kind "antidote"
+    }
+
+    item "Bogbean Steep" {
+        rarity "common"
+        kind "consumable"
+        buy-price 9400
+        sell-price 2350
+    }
+
+    remedy "Bogbean Steep" {
+        kind "tonic"
+    }
+
+    item "Green Turf Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 4400
+        sell-price 1100
+    }
+
+    remedy "Green Turf Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Weir Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 5200
+        sell-price 1300
+    }
+
+    remedy "Weir Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "moss-dressing" ability="bind-wound" mirrors-item="Moss Dressing"
+    item "smoked-eel-broth" ability="drink-slow-draught" mirrors-item="Smoked Eel Broth"
+    item "moss-berry-antidote" ability="drink-antidote" mirrors-item="Moss Berry Antidote"
+    item "bogbean-steep" ability="drink-tonic" mirrors-item="Bogbean Steep"
+    item "green-turf-smoke-pot" ability="throw-smoke" mirrors-item="Green Turf Smoke Pot"
+    item "weir-net" ability="throw-net" mirrors-item="Weir Net"
+}

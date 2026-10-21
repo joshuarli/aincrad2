@@ -1,0 +1,82 @@
+// Imported from content cards.
+// Stream Leech. A bank of a dozen leeches in one pool at a stream crossing, each as long as a forearm. Each takes little from an ankle, and together they empty a fighter.
+
+world {
+    monster "Stream Leech" {
+        level 37
+        col-min 53900
+        col-max 55000
+        drop "Stream Leech Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "stream-leech-stones-scoured-grey"
+    cue "stream-leech-water-quivering-at-the-ankles"
+    cue "stream-leech-bank-rising-up-the-shins"
+
+    // Twelve leeches take the ankles of whoever wades at one stroke, each a forearm long, each fastening where the last one did not.
+    ability "stream-leech-ankle-bank" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=108
+                effect "drain" gauge="stamina" amount=30
+            }
+        }
+        telegraph at=0 cue="stream-leech-stones-scoured-grey" specificity=1
+        telegraph at=12 cue="stream-leech-water-quivering-at-the-ankles" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // The bank climbs the legs of the fighter standing in the pool, leech over leech, and each one that fastens takes a little.
+    ability "stream-leech-bank-rising" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=32
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=40
+                effect "apply-status" "bleeding" ticks=90
+            }
+        }
+        telegraph at=0 cue="stream-leech-stones-scoured-grey" specificity=1
+        telegraph at=10 cue="stream-leech-bank-rising-up-the-shins" specificity=3
+        cooldown 260
+    }
+
+    equipment "stream-leech-suckers" slot="natural" natural=#true {
+        weapon family="leech-sucker" power=2 channel="pierce" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "stream-leech-ankle-bank"
+        grants "stream-leech-bank-rising"
+    }
+
+    // A pool whose stones are scoured grey where the rest are green, and which no eel keeps, is theirs. The twelve fight as one body, so a blow takes a few of them and the rest go on.
+    species "stream-leech" body="swarm" doctrine="mob" bulk=80 tags="swarm swarm" mirrors-monster="Stream Leech" {
+        attribute "might" 6
+        attribute "agility" 12
+        attribute "endurance" 9
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stream-leech-suckers"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "stream-leech-stones-scoured-grey" "stones scoured grey in a pool where the rest are green"
+    term "cue" "stream-leech-water-quivering-at-the-ankles" "the water quivering round the ankles of whoever wades"
+    term "cue" "stream-leech-bank-rising-up-the-shins" "the whole bank rising up the shins at once"
+    term "ability" "stream-leech-ankle-bank" "ankle bank"
+    term "ability" "stream-leech-bank-rising" "bank rising"
+    term "equipment" "stream-leech-suckers" "suckers"
+    term "species" "stream-leech" "stream leech" plural="stream leeches"
+}

@@ -1,0 +1,426 @@
+world {
+
+    item "Boiling House Salt" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 260
+        sell-price 65
+    }
+
+    ingredient "Boiling House Salt" {
+        group "spice"
+        from how="shop" id="tidewaiter-s-grocer"
+    }
+
+    item "Eel Fat" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 520
+        sell-price 130
+    }
+
+    ingredient "Eel Fat" {
+        group "spice"
+        from how="shop" id="tidewaiter-s-grocer"
+    }
+
+    item "Step Crab Meat" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 3900
+        sell-price 975
+    }
+
+    ingredient "Step Crab Meat" {
+        group "fish"
+        from how="shop" id="tidewaiter-s-grocer"
+        raw-risk "food-poisoned" chance=500
+    }
+
+    item "Mussel Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 2100
+        sell-price 525
+    }
+
+    ingredient "Mussel Bait" {
+        group "bait"
+        from how="shop" id="tidewaiter-s-general"
+    }
+
+    item "Reed Grub Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 2100
+        sell-price 525
+    }
+
+    ingredient "Reed Grub Bait" {
+        group "bait"
+        from how="shop" id="pilot-s-roost-grocer"
+        raw-risk "food-poisoned"
+    }
+
+    recipe "smoked-eel" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Smoked Eel" qty=1
+        difficulty 468
+        minutes 90
+        ingredient "Door Eel" 2
+        ingredient "Eel Fat" 1
+        ingredient "Boiling House Salt" 1
+        servings 3
+        in-book "The Hatch Board"
+    }
+
+    recipe "mullet-in-grey-salt" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Mullet in Grey Salt" qty=1
+        difficulty 466
+        minutes 80
+        ingredient "Pan Mullet" 2
+        ingredient "Boiling House Salt" 2
+        servings 3
+        in-book "The Hatch Board"
+    }
+
+    item "Soft Crab in Eel Fat" {
+        rarity "common"
+        kind "food"
+        buy-price 31400
+        sell-price 7850
+    }
+
+    dish "Soft Crab in Eel Fat" {
+        savour "fish"
+        price 31400
+    }
+
+    recipe "soft-crab-in-eel-fat" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Soft Crab in Eel Fat" qty=1
+        difficulty 470
+        minutes 50
+        ingredient "Step Crab Meat" 3
+        ingredient "Eel Fat" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Hatch Board"
+    }
+
+    item "Boiling House Mussels" {
+        rarity "common"
+        kind "food"
+        buy-price 30100
+        sell-price 7525
+    }
+
+    dish "Boiling House Mussels" {
+        savour "fish"
+        price 30100
+    }
+
+    recipe "boiling-house-mussels" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Boiling House Mussels" qty=1
+        difficulty 466
+        minutes 40
+        ingredient "Pile Mussel" 3
+        ingredient "Boiling House Salt" 1
+        step "boil"
+        servings 3
+        in-book "The Hatch Board"
+    }
+
+    item "Salted Roach" {
+        rarity "common"
+        kind "food"
+        buy-price 30700
+        sell-price 7675
+    }
+
+    dish "Salted Roach" {
+        savour "fish"
+        price 30700
+        keeps #true
+    }
+
+    recipe "salted-roach" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Salted Roach" qty=1
+        difficulty 462
+        minutes 60
+        ingredient "Step Roach" 3
+        ingredient "Boiling House Salt" 1
+        servings 3
+        in-book "The Hatch Board"
+    }
+
+    item "Flat Flounder Fry" {
+        rarity "common"
+        kind "food"
+        buy-price 30500
+        sell-price 7625
+    }
+
+    dish "Flat Flounder Fry" {
+        savour "fish"
+        price 30500
+    }
+
+    recipe "flat-flounder-fry" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Flat Flounder Fry" qty=1
+        difficulty 464
+        minutes 40
+        ingredient "Silt Flounder" 2
+        ingredient "Eel Fat" 1
+        ingredient "Flour" 1
+        servings 3
+        in-book "The Hatch Board"
+    }
+
+    item "Young Wort and Lettuce" {
+        rarity "common"
+        kind "food"
+        buy-price 29800
+        sell-price 7450
+    }
+
+    dish "Young Wort and Lettuce" {
+        savour "greens"
+        price 29800
+    }
+
+    recipe "young-wort-and-lettuce" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Young Wort and Lettuce" qty=1
+        difficulty 462
+        minutes 30
+        ingredient "Soda Wort" 2
+        ingredient "Pan Lettuce" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Hatch Board"
+    }
+
+    item "Beet in Eel Fat" {
+        rarity "common"
+        kind "food"
+        buy-price 29600
+        sell-price 7400
+    }
+
+    dish "Beet in Eel Fat" {
+        savour "greens"
+        price 29600
+    }
+
+    recipe "beet-in-eel-fat" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Beet in Eel Fat" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Roof Beet" 2
+        ingredient "Eel Fat" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Hatch Board"
+    }
+
+    item "Reach Bread" {
+        rarity "common"
+        kind "food"
+        buy-price 28900
+        sell-price 7225
+    }
+
+    dish "Reach Bread" {
+        savour "grain"
+        price 28900
+        keeps #true
+    }
+
+    recipe "reach-bread" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Reach Bread" qty=1
+        difficulty 460
+        minutes 60
+        ingredient "Flour" 3
+        ingredient "Boiling House Salt" 1
+        servings 4
+        in-book "The Hatch Board"
+    }
+
+    item "Teal and Pigeon on Reed" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 97200
+        sell-price 24300
+    }
+
+    dish "Teal and Pigeon on Reed" {
+        savour "red-meat"
+        price 97200
+    }
+
+    recipe "teal-and-pigeon-on-reed" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Teal and Pigeon on Reed" qty=1
+        difficulty 650
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Pan Lettuce" 1
+        ingredient "Eel Fat" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Hatch Board"
+    }
+
+    item "Bass Baked in Grey Salt" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 94600
+        sell-price 23650
+    }
+
+    dish "Bass Baked in Grey Salt" {
+        savour "fish"
+        price 94600
+    }
+
+    recipe "bass-baked-in-grey-salt" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Bass Baked in Grey Salt" qty=1
+        difficulty 652
+        minutes 100
+        ingredient "Pan Bass" 2
+        ingredient "Boiling House Salt" 2
+        ingredient "Pan Lettuce" 1
+        servings 4
+        in-book "The Hatch Board"
+    }
+
+    item "Mussel and Eel Chowder" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 95800
+        sell-price 23950
+    }
+
+    dish "Mussel and Eel Chowder" {
+        savour "fish"
+        price 95800
+    }
+
+    recipe "mussel-and-eel-chowder" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Mussel and Eel Chowder" qty=1
+        difficulty 655
+        minutes 90
+        ingredient "Pile Mussel" 2
+        ingredient "Door Eel" 1
+        ingredient "Roof Beet" 1
+        ingredient "Flour" 1
+        step "boil"
+        servings 4
+        in-book "The Hatch Board"
+    }
+
+    item "The Lagoon Pot" {
+        rarity "rare"
+        kind "food"
+        buy-price 157200
+        sell-price 39300
+    }
+
+    dish "The Lagoon Pot" {
+        savour "fish"
+        price 157200
+    }
+
+    recipe "the-lagoon-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "The Lagoon Pot" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Step Roach" 1
+        ingredient "Pile Perch" 1
+        ingredient "Gilt Carp" 1
+        ingredient "Soda Wort" 1
+        servings 4
+        in-book "The Hatch Board"
+    }
+
+    item "The Two Waters Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 157200
+        sell-price 39300
+    }
+
+    dish "The Two Waters Table" {
+        savour "fish"
+        price 157200
+    }
+
+    recipe "the-two-waters-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Two Waters Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Tallyscale" 1
+        ingredient "The Gilt Dowager" 1
+        ingredient "Pan Bass" 1
+        ingredient "Door Eel" 2
+        ingredient "Roof Beet" 2
+        ingredient "Soda Wort" 2
+        servings 12
+        in-book "The Hatch Board"
+    }
+
+    recipe "row-ale" {
+        craft "mixing"
+        station "cellar"
+        tier "common"
+        makes "Row Ale" qty=1
+        difficulty 452
+        minutes 60
+        ingredient "Flour" 3
+        ingredient "Leaven" 1
+        batch-days 4
+        ages #true
+        needs-cask #true
+        in-book "Wort Ash and Eel Oil"
+    }
+
+}

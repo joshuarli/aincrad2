@@ -1,0 +1,30 @@
+pack "battle"
+
+// Imported from content cards.
+
+// A low flat body carrying two claws that can be struck off one at a time and a tail that carries the sting over its back: the claws and the tail are what it fights with, the legs only how it moves, and it has no wings.
+body-plan "scorpion" engage=3 {
+    part "carapace" weight=30 integrity=90 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "head" source=0 parent="carapace" weight=6 integrity=35 tags="vital head sense" vital-share=1300 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "left-claw" parent="carapace" weight=16 integrity=55 tags="arm limb" severable=#true vital-share=300 side="left" {
+        capacity "grip" 500
+    }
+    part "right-claw" parent="carapace" weight=16 integrity=55 tags="arm limb" severable=#true vital-share=300 side="right" {
+        capacity "grip" 500
+    }
+    part "legs" parent="carapace" weight=14 integrity=55 tags="leg limb" vital-share=350 {
+        capacity "mobility" 1000
+        capacity "balance" 1000
+        slot "claws"
+    }
+    part "tail" parent="carapace" weight=18 integrity=60 tags="tail limb" severable=#true vital-share=600 {
+        slot "tail"
+    }
+}

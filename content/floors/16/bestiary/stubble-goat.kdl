@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Stubble Goat. A goat kept to crop the feet of the stacks, which has climbed them to the thatch cap where nothing else follows and lives there on straw. It comes down the slope of the rick to the first fighter who stands at its foot.
+
+world {
+    monster "Stubble Goat" {
+        level 17
+        col-min 23200
+        col-max 24100
+        drop "Goat Hair" chance=600 quantity=1
+        drop "Goat Horn" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "stubble-goat-forefeet-stamping"
+    cue "stubble-goat-horns-dropping-level"
+    cue "stubble-goat-eyes-on-the-front-man"
+    cue "stubble-goat-head-tossing"
+
+    // The goat drops its head level, the horns lock about the lead fighter's guard or weapon arm, and it walks him back down the slope with his feet dragging.
+    ability "stubble-goat-horn-lock" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "off-balance" ticks=100
+            }
+        }
+        telegraph at=0 cue="stubble-goat-forefeet-stamping" specificity=1
+        telegraph at=10 cue="stubble-goat-horns-dropping-level" specificity=2
+        telegraph at=15 cue="stubble-goat-eyes-on-the-front-man" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A short butt from the slope above, aimed at the belly or the knee, with the height of the stack behind it.
+    ability "stubble-goat-rick-butt" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=110
+            }
+        }
+        telegraph at=0 cue="stubble-goat-head-tossing" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "stubble-goat-horns" slot="jaws" natural=#true {
+        weapon family="butting-horn" power=4 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "stubble-goat-horn-lock"
+        grants "stubble-goat-rick-butt"
+    }
+
+    equipment "stubble-goat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // It locks horns with the lead fighter and walks him backward, so the man in front should plant his feet before the horns come level. A goat with a mate bolts when the mate falls; break the horns and there is no lock.
+    species "stubble-goat" body="ox" doctrine="herd" bulk=650 tags="beast ox skirmisher" mirrors-monster="Stubble Goat" {
+        attribute "might" 11
+        attribute "agility" 14
+        attribute "endurance" 11
+        attribute "perception" 12
+        attribute "experience" 17
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stubble-goat-horns"
+        natural "stubble-goat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "stubble-goat-forefeet-stamping" "the forefeet stamping on the slope of the rick"
+    term "cue" "stubble-goat-horns-dropping-level" "the horns dropping level with a fighter's chest"
+    term "cue" "stubble-goat-eyes-on-the-front-man" "both eyes fixed on the lead fighter"
+    term "cue" "stubble-goat-head-tossing" "the head tossing as it gathers itself on the slope"
+    term "ability" "stubble-goat-horn-lock" "horn lock"
+    term "ability" "stubble-goat-rick-butt" "rick butt"
+    term "equipment" "stubble-goat-horns" "horns"
+    term "species" "stubble-goat" "stubble goat" plural="stubble goats"
+}

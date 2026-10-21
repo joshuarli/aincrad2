@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Red Clover Tea" {
+        rarity "common"
+        kind "consumable"
+        buy-price 45230
+        sell-price 11307
+    }
+
+    remedy "Red Clover Tea" {
+        kind "slow-draught"
+        heals 4310
+    }
+
+    item "Mutton-Fat Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 39420
+        sell-price 9855
+    }
+
+    remedy "Mutton-Fat Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Sulphur Salve" {
+        rarity "common"
+        kind "consumable"
+        buy-price 66710
+        sell-price 16677
+    }
+
+    remedy "Sulphur Salve" {
+        kind "antidote"
+    }
+
+    item "Clover Syrup Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 56350
+        sell-price 14087
+    }
+
+    remedy "Clover Syrup Tonic" {
+        kind "tonic"
+    }
+
+    item "Hurdle Throw Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 42700
+        sell-price 10675
+    }
+
+    remedy "Hurdle Throw Net" {
+        kind "net"
+    }
+
+    item "Yellow Dust Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 46490
+        sell-price 11622
+    }
+
+    remedy "Yellow Dust Pot" {
+        kind "smoke-pot"
+    }
+
+}
+battle {
+    item "red-clover-tea" ability="drink-slow-draught" mirrors-item="Red Clover Tea"
+    item "mutton-fat-dressing" ability="bind-wound" mirrors-item="Mutton-Fat Dressing"
+    item "sulphur-salve" ability="drink-antidote" mirrors-item="Sulphur Salve"
+    item "clover-syrup-tonic" ability="drink-tonic" mirrors-item="Clover Syrup Tonic"
+    item "hurdle-throw-net" ability="throw-net" mirrors-item="Hurdle Throw Net"
+    item "yellow-dust-pot" ability="throw-smoke" mirrors-item="Yellow Dust Pot"
+}

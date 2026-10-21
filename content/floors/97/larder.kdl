@@ -1,0 +1,169 @@
+pack "world"
+
+item "Apple Cheese" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+ingredient "Apple Cheese" {
+    group "dairy"
+    from how="shop"
+}
+
+item "Hare with Bay and Garlic" {
+    rarity "common"
+    kind "food"
+    buy-price 141000
+    sell-price 35250
+}
+dish "Hare with Bay and Garlic" {
+    savour "red-meat"
+    price 141000
+}
+recipe "hare-with-bay-and-garlic" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Hare with Bay and Garlic" qty=1
+    difficulty 470
+    minutes 55
+    ingredient "Field Hare" 1
+    ingredient "Court Bay" 1
+    ingredient "Plinth Garlic" 1
+    servings 3
+}
+
+item "Pigeon with Caper Sauce" {
+    rarity "common"
+    kind "food"
+    buy-price 154000
+    sell-price 38500
+}
+dish "Pigeon with Caper Sauce" {
+    savour "red-meat"
+    price 154000
+}
+recipe "pigeon-with-caper-sauce" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Pigeon with Caper Sauce" qty=1
+    difficulty 480
+    minutes 55
+    ingredient "Game Bird" 1
+    ingredient "Balustrade Caper" 1
+    servings 3
+}
+
+item "Basin Carp with Mint and Bay" {
+    rarity "common"
+    kind "food"
+    buy-price 159000
+    sell-price 39750
+}
+dish "Basin Carp with Mint and Bay" {
+    savour "fish"
+    price 159000
+}
+recipe "basin-carp-with-mint-and-bay" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Basin Carp with Mint and Bay" qty=1
+    difficulty 490
+    minutes 60
+    ingredient "Basin Carp" 1
+    ingredient "Basin Mint" 1
+    ingredient "Court Bay" 1
+    servings 3
+}
+
+item "Fried Step Bleak" {
+    rarity "common"
+    kind "food"
+    buy-price 118000
+    sell-price 29500
+}
+dish "Fried Step Bleak" {
+    savour "fish"
+    price 118000
+}
+recipe "fried-step-bleak" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Fried Step Bleak" qty=1
+    difficulty 450
+    minutes 40
+    ingredient "Step Bleak" 2
+    servings 2
+}
+
+item "Chicory with Apple Cheese" {
+    rarity "common"
+    kind "food"
+    buy-price 127000
+    sell-price 31750
+}
+dish "Chicory with Apple Cheese" {
+    savour "greens"
+    price 127000
+}
+recipe "chicory-with-apple-cheese" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Chicory with Apple Cheese" qty=1
+    difficulty 460
+    minutes 50
+    ingredient "Tomb Chicory" 2
+    ingredient "Apple Cheese" 1
+    servings 3
+}
+
+item "Flatbread on a Hot Slab" {
+    rarity "common"
+    kind "food"
+    buy-price 85000
+    sell-price 21250
+}
+dish "Flatbread on a Hot Slab" {
+    savour "grain"
+    price 85000
+    keeps #true
+}
+recipe "flatbread-on-a-hot-slab" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Flatbread on a Hot Slab" qty=1
+    difficulty 420
+    minutes 45
+    ingredient "Flour" 2
+    servings 4
+}
+
+item "Stockfish with Caper" {
+    rarity "common"
+    kind "food"
+    buy-price 169000
+    sell-price 42250
+}
+dish "Stockfish with Caper" {
+    savour "fish"
+    price 169000
+}
+recipe "stockfish-with-caper" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Stockfish with Caper" qty=1
+    difficulty 500
+    minutes 90
+    ingredient "Hung Stockfish" 1
+    ingredient "Balustrade Caper" 1
+    servings 3
+}
+

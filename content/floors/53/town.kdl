@@ -1,0 +1,201 @@
+pack "world"
+
+floor-life "53" {
+    weather "wind" 400
+    weather "clear" 230
+    weather "overcast" 190
+    weather "snow" 90
+    weather "fog" 60
+    weather "rain" 30
+    weather-note "The wind comes down the valley off the glacier at every hour of every day, cold and steady, and passes high over the First Ridge, so that the bowl behind it where Iceharvest stands is dead still and the smoke of the cake fires goes straight up while the flats are loud with it. The light is flat and pale and almost without shadow at noon, and blue under the roof; in the warm months the melt runs and every stream is the colour of milk, and in the cold months it freezes where it lands and the ice creaks all night."
+    scarce "wood"
+    tempering-key "Crest Cat's Holding Claw"
+    tempering-key "Lead Dog's Braided Trace"
+    tempering-key "Urchin's Longest Spine"
+}
+
+location "Iceharvest" {
+    kind "town"
+    safe #true
+    level-min 61
+    level-max 61
+    inn-price 14001
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Tong Landing" {
+    kind "village"
+    safe #true
+    level-min 61
+    level-max 61
+    inn-price 14001
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1260
+}
+
+edge "floor-53-stair" {
+    from "Court of the Stamps"
+    to "Iceharvest"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-53-lake-road" {
+    from "Iceharvest"
+    to "Tong Landing"
+    minutes 60
+    hidden #false
+    encounter-rate 0
+}
+
+town "Iceharvest" {
+    tavern "The Clear Block"
+    describe "A low room on the lee shore with a trough of straw at the end of the bar, in which stands a block of ice from the Black Pane, replaced when it has shrunk to the size of a loaf; hot berry water is what is poured, and anyone who asks is given ice shaved with an adze over syrup, which is the one thing a cutter will not sell."
+    house-dish "Berg Char on the Block"
+    house-drink "Hot Berry Water"
+    kitchen-fee 8
+    market-day 2
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Tong Landing" {
+    tavern "The Tong Rack"
+    describe "The room at the end of the first shed, under the eaves where every cutter's tongs hang on a hook of their own in a row like beaks, with a floor of sawdust and the packing straw stacked to the beams; dried smelt by the handful and water drawn from the settling jar are the whole of the board."
+    house-dish "Dried Flour Smelt"
+    house-drink "Settled Lake Water"
+    kitchen-fee 8
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "iceharvest-tavern" {
+    location "Iceharvest"
+    smith #false
+    stock "Small Beer" price=12
+    stock "Table Wine" price=150
+    stock "Hot Berry Water" price=2860
+}
+
+vendor "iceharvest-grocer" {
+    location "Iceharvest"
+    smith #false
+    stock "Flour" price=132
+    stock "Salt" price=118
+    stock "Tuber Sets" price=5
+    stock "Rhubarb Crowns" price=5
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "iceharvest-smith" {
+    location "Iceharvest"
+    smith #true
+}
+
+vendor "iceharvest-armorer" {
+    location "Iceharvest"
+    smith #false
+}
+
+vendor "iceharvest-general" {
+    location "Iceharvest"
+    smith #false
+    stock "Honeydew Draught" price=42003
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Weed Larva Bait" price=1260
+    stock "Midden Beech Work" price=39300
+    stock "Tongs and Iron" price=56100
+    stock "Felt and Bated Hide" price=39300
+    stock "The Clear Block Board" price=33600
+    stock "Berry and Honeydew" price=39300
+    stock "Holes, Lakes and Lee" price=22500
+}
+
+vendor "iceharvest-apothecary" {
+    location "Iceharvest"
+    smith #false
+}
+
+vendor "tong-landing-tavern" {
+    location "Tong Landing"
+    smith #false
+    stock "Small Beer" price=13
+    stock "Table Wine" price=156
+    stock "Settled Lake Water" price=460
+}
+
+vendor "tong-landing-grocer" {
+    location "Tong Landing"
+    smith #false
+    stock "Flour" price=138
+    stock "Salt" price=122
+    stock "Smelt Gut Bait" price=1260
+    stock "Tuber Sets" price=5
+    stock "Rhubarb Crowns" price=5
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "The Crest at First Light" {
+    location "The Moraine Crest"
+    describe "From the top of the outermost ridge, with Crest Lake grey and still behind and the rim grass sloping to the lip in front, the sun comes in low across the cloud and turns the grass gold for a quarter of an hour while the lake stays dark and the shadow of the ridge lies back across the valley. At the north end the Overfall goes over the lip in one white rope, and the cloud takes it from sight."
+    best-at "dawn"
+}
+
+vista "The Valley from the Ramp Head" {
+    location "Store Ramp"
+    describe "From the turns of the sledge way the whole valley lies below in the flat white noon, the flour grey and the lakes pale, the ridges laid across it in long curves, and at the far end under the blue of the roof the glacier as a pale wedge. A hand laid on the cobble feels the long creaks of the ice, and nothing on the flats throws a shadow."
+    best-at "noon"
+}
+
+errand "cats-off-the-midden" {
+    title "Cats off the Midden"
+    giver "Iceharvest"
+    summary "The cakers go out to the middens in pairs, one raking and one watching the slope, and the pair that finds a fresh track beside a heap goes home without a basket. The press sheds pay for the claws of the cats that lie on the slopes and behind the cairns, three of the slope cat's and two of the cairn cat's, in coin and in the book of the long hole."
+    needs "Moraine Cat Claw" 3
+    needs "Cairn Cat Claw" 2
+    reward-book "The Long Hole"
+    reward-col 25900
+}
+
+errand "hide-for-the-packing-boxes" {
+    title "Hide for the Packing Boxes"
+    giver "Tong Landing"
+    summary "A sledge box is lined with hide before the straw goes in, so that the first layer of a pack does not freeze to the planks, and the sheds at the Landing line a box new each season. They buy hind hide by the six and stag hair by the four, and pay with the hook off the end of the long rack that no pair of tongs hangs from."
+    needs "Beech Deer Hide" 6
+    needs "Velvet Stag Hair" 4
+    reward-key "Tong Rack Hook"
+    reward-col 24800
+}
+
+errand "antler-for-the-handle-bench" {
+    title "Antler for the Handle Bench"
+    giver "Iceharvest"
+    summary "The bench behind the apothecary turns shed antler into handles and spines into awls, and has never had enough of either. The apothecary pays for shed antler by the five and urchin spines by the four in dried velvet, cut in strips and hung to keep for the broth pot."
+    needs "Shed Stag Antler" 5
+    needs "Urchin Spine" 4
+    reward-ingredient "Dried Velvet Strips"
+    reward-col 23900
+}

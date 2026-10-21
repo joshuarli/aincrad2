@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Lane Hornet. A hornet as big as a wren, one to a hollow ash, that holds the few paces of lane under its tree and goes home when it has seen the walker out of them. The lane floor under every hollow ash is bare, because nothing else will stand there.
+
+world {
+    monster "Lane Hornet" {
+        level 12
+        col-min 19200
+        col-max 20300
+        drop "Hornet Paper" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "lane-hornet-hovering-in-the-lane"
+    cue "lane-hornet-abdomen-curling"
+    cue "lane-hornet-turning-in-the-air"
+
+    // It drops out of the ash onto the first fighter to pass beneath and drives the sting through the coat, and the sting is a finger long.
+    ability "lane-hornet-plunging-sting" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=96
+            }
+        }
+        telegraph at=0 cue="lane-hornet-hovering-in-the-lane" specificity=1
+        telegraph at=10 cue="lane-hornet-abdomen-curling" specificity=3
+        cooldown 280
+    }
+
+    // It turns after a fighter who has stepped out from under it and stings again and again at the back of the neck as far as the edge of its shade, and no further.
+    ability "lane-hornet-chasing-stings" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=16
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1350 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=28
+            }
+        }
+        telegraph at=0 cue="lane-hornet-turning-in-the-air" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "lane-hornet-sting" slot="jaws" natural=#true {
+        weapon family="hornet-sting" power=4 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "lane-hornet-plunging-sting"
+        grants "lane-hornet-chasing-stings"
+    }
+
+    equipment "lane-hornet-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // It keeps to the paces under its own tree: go through them quickly and it takes only the first fighter and chases no further than its shade. A hornet struck in the abdomen has no sting left to chase with, and vinegar draws the venom of the one that stung.
+    species "lane-hornet" body="insect" doctrine="lurk" bulk=80 tags="insect skirmisher" mirrors-monster="Lane Hornet" {
+        attribute "might" 7
+        attribute "agility" 13
+        attribute "endurance" 6
+        attribute "perception" 11
+        attribute "experience" 12
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lane-hornet-sting"
+        natural "lane-hornet-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lane-hornet-hovering-in-the-lane" "a hornet hanging in the lane under the hollow ash, wings a blur"
+    term "cue" "lane-hornet-abdomen-curling" "its abdomen curling down and forward"
+    term "cue" "lane-hornet-turning-in-the-air" "a hornet turning in the air to follow a fighter"
+    term "ability" "lane-hornet-plunging-sting" "plunging sting"
+    term "ability" "lane-hornet-chasing-stings" "chasing stings"
+    term "equipment" "lane-hornet-sting" "sting"
+    term "species" "lane-hornet" "lane hornet" plural="lane hornets"
+}

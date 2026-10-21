@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Plate-Faced Maul" {
+    location "Quarrel Ford"
+    needs "Sod Worm's Head Plate"
+    quantity 1
+    reward "Plate-Faced Maul"
+}

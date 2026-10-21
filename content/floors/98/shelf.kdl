@@ -1,0 +1,44 @@
+// Imported from content cards.
+
+world {
+    item "Keeper's Claw-Rake Salve" {
+        rarity "common"
+        kind "consumable"
+        buy-price 320000
+        sell-price 80000
+    }
+
+    remedy "Keeper's Claw-Rake Salve" {
+        kind "slow-draught"
+        heals 7040
+    }
+
+    item "Sacking Bandage" {
+        rarity "common"
+        kind "consumable"
+        buy-price 290000
+        sell-price 72500
+    }
+
+    remedy "Sacking Bandage" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Dung Yard Flower Leaf" {
+        rarity "common"
+        kind "consumable"
+        buy-price 380000
+        sell-price 95000
+    }
+
+    remedy "Dung Yard Flower Leaf" {
+        kind "antidote"
+    }
+
+}
+battle {
+    item "keeper-claw-rake-salve" ability="drink-slow-draught" mirrors-item="Keeper's Claw-Rake Salve"
+    item "sacking-bandage" ability="bind-wound" mirrors-item="Sacking Bandage"
+    item "dung-yard-flower-leaf" ability="drink-antidote" mirrors-item="Dung Yard Flower Leaf"
+}

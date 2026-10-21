@@ -1,0 +1,86 @@
+// Imported from content cards.
+// Garden Shearman. A marble gardener in an apron with a billhook, set beside a length of hedge wall, pinned together at the nape. The wall beside him is the one clean-cut face in a wild wall, square to the height he can reach, with fresh clippings on the gravel every morning.
+
+world {
+    monster "Garden Shearman" {
+        level 75
+        col-min 256500
+        col-max 261000
+        drop "Apron Canvas" chance=600 quantity=1
+        drop "Billhook Iron" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "garden-shearman-hook-hand-drawn-back-at-the-knee"
+    cue "garden-shearman-whole-front-row-in-the-sweep"
+
+    // The hook is swept along the whole front row at the knee in one cut, and the shearman steps back to his plinth.
+    ability "garden-shearman-hook-sweep" tags="melee area edged natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 channel="slash" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=128
+            }
+        }
+        telegraph at=0 cue="garden-shearman-hook-hand-drawn-back-at-the-knee" specificity=2
+        telegraph at=11 cue="garden-shearman-whole-front-row-in-the-sweep" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A single cut at the nearest fighter and a step back to the plinth.
+    ability "garden-shearman-step-back-cut" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="slash"
+        telegraph at=0 cue="garden-shearman-hook-hand-drawn-back-at-the-knee" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "garden-shearman-billhook" slot="jaws" natural=#true {
+        weapon family="hedger-billhook" power=5 channel="slash" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "garden-shearman-hook-sweep"
+        grants "garden-shearman-step-back-cut"
+    }
+
+    equipment "garden-shearman-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+
+    // He sweeps the hook along the front row at the knee, which hamstrings whoever it catches, and steps back to his plinth. The hook comes off whole with a broken arm.
+    species "garden-shearman" body="statue" doctrine="warden" bulk=1200 tags="effigy statue guardian" mirrors-monster="Garden Shearman" {
+        attribute "might" 17
+        attribute "agility" 11
+        attribute "endurance" 18
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "garden-shearman-billhook"
+        natural "garden-shearman-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "garden-shearman-hook-hand-drawn-back-at-the-knee" "the hook hand drawn back at the height of a knee"
+    term "cue" "garden-shearman-whole-front-row-in-the-sweep" "the whole front row inside the sweep"
+    term "ability" "garden-shearman-hook-sweep" "hook sweep"
+    term "ability" "garden-shearman-step-back-cut" "step-back cut"
+    term "equipment" "garden-shearman-billhook" "billhook"
+    term "species" "garden-shearman" "garden shearman" plural="garden shearmen"
+}

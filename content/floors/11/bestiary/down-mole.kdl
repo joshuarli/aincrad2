@@ -1,0 +1,103 @@
+// Imported from content cards.
+// Down Mole. A mole of chalk country, big as a hound, with a coat like black velvet and hands like shovels. Its hills run in lines along the deeper ground of the sheepwalk and stop dead where the flint comes near the turf, so a party that reads the turf can tell where it is.
+
+world {
+    monster "Down Mole" {
+        level 11
+        col-min 18400
+        col-max 19200
+        drop "Mole Velvet" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "down-mole-turf-trembling"
+    cue "down-mole-turf-domed"
+    cue "down-mole-turf-heaving"
+    cue "down-mole-turf-splitting"
+
+    // It comes up under the party with its whole back, and the turf and the chalk under it go up in one slab and take the front rank off their feet.
+    ability "down-mole-hill-heave" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=16 resolve=3 recovery=28
+        cost stamina=10
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=42
+            }
+        }
+        telegraph at=0 cue="down-mole-turf-trembling" specificity=1
+        telegraph at=8 cue="down-mole-turf-domed" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The turf behind the last fighter lifts and splits and a black head comes up through it, takes one bite out of whatever is nearest, and goes down again.
+    ability "down-mole-rear-rank-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=24
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=84
+            }
+        }
+        telegraph at=0 cue="down-mole-turf-heaving" specificity=2
+        telegraph at=6 cue="down-mole-turf-splitting" specificity=3
+        interrupt by="stagger"
+        cooldown 160
+        aimable
+    }
+
+    equipment "down-mole-claws" slot="claws" natural=#true {
+        weapon family="claw" power=5 channel="slash" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "down-mole-hill-heave"
+        grants "down-mole-rear-rank-bite"
+    }
+
+    equipment "down-mole-teeth" slot="jaws" natural=#true {
+        weapon family="bite" power=3 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "down-mole-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // Read the hills: it comes up behind the rear rank for one bite, so do not leave the last fighter alone, and a mole with its left digger broken has no heave and no bite.
+    species "down-mole" body="burrower" doctrine="lurk" bulk=600 tags="beast burrower ambusher" mirrors-monster="Down Mole" {
+        attribute "might" 12
+        attribute "agility" 8
+        attribute "endurance" 12
+        attribute "perception" 6
+        attribute "experience" 11
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "down-mole-claws"
+        natural "down-mole-teeth"
+        natural "down-mole-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "down-mole-turf-trembling" "the turf trembling in a ring across the whole line"
+    term "cue" "down-mole-turf-domed" "the turf domed up under the front rank"
+    term "cue" "down-mole-turf-heaving" "the turf heaving in a hump behind the last fighter"
+    term "cue" "down-mole-turf-splitting" "the hump splitting along its crown"
+    term "ability" "down-mole-hill-heave" "hill heave"
+    term "ability" "down-mole-rear-rank-bite" "rear rank bite"
+    term "equipment" "down-mole-claws" "digging claws"
+    term "equipment" "down-mole-teeth" "teeth"
+    term "species" "down-mole" "down mole" plural="down moles"
+}

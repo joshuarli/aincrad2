@@ -1,0 +1,18 @@
+pack "world"
+
+floor-life "100" {
+    weather "clear" 700
+    weather "rain" 300
+    weather-note "Nothing stands over the Ruby Palace but sky. Rain comes straight down, runs off the polished red stone into the Terrace channels, and leaves the floor dry again within an hour. The open sky gives the hall its red dawn and the roofless room its light."
+    scarce "wood"
+}
+
+
+
+edge "floor-100-stair" {
+    from "The Nest Leads"
+    to "The Stair Hall"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}

@@ -1,0 +1,76 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 24 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "smelt-oil-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Smelt-Oil Dressing" qty=2
+    difficulty 372
+    minutes 50
+    ingredient "Cooking Oil" 1
+    ingredient-of "greens" 1
+    fuel "fibre" 6
+}
+
+recipe "silverside-broth" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Silverside Broth" qty=2
+    difficulty 410
+    minutes 90
+    ingredient-of "fish" 1
+    ingredient-of "greens" 1
+    fuel "fibre" 4
+}
+
+recipe "dried-bitter-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Dried Bitter Antidote" qty=2
+    difficulty 440
+    minutes 65
+    ingredient "Vinegar" 1
+    ingredient-of "greens" 2
+    fuel "fibre" 3
+}
+
+recipe "quay-cordial" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Quay Cordial" qty=2
+    difficulty 480
+    minutes 70
+    ingredient "Cooking Oil" 1
+    ingredient-of "spice" 1
+    fuel "fibre" 3
+}
+
+recipe "drift-cast-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Drift Cast Net" qty=1
+    difficulty 400
+    minutes 60
+    fuel "fibre" 12
+}
+
+recipe "scum-bead-phial" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Scum-Bead Phial" qty=2
+    difficulty 420
+    minutes 45
+    ingredient-of "greens" 1
+    fuel "fibre" 2
+    part "pot" 1
+}
+

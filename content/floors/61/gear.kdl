@@ -1,0 +1,206 @@
+// Imported from content cards.
+// The weapons and armor of floor 61: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A leaf-bladed pike of salvage steel on a shaft of Lake Alder, with a short cross-bar under the blade and a brass ferrule at the foot; the alder is the only timber the shore grows, and every shaft is cut from the belt a tree at a time.
+    item "Alder Partisan" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 126000
+        sell-price 42000
+    }
+
+    // A halberd with an axe-blade of salvage steel and a hooked spike behind it, on a long alder shaft shod in iron; the steel was melted at the Assay Yard, and it is the dearest of the shop's pole arms because of the length of straight alder it takes.
+    item "Gate-Wing Halberd" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 148000
+        sell-price 49333
+    }
+
+    // An alder staff shod in iron at the foot and ringed in iron at the head, of the length a lamplighter's pole is carried, swung two-handed so that the ring at the head comes round on the shin.
+    item "Iron-Shod Lamp-Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 128500
+        sell-price 42833
+    }
+
+    // A boatman's pole of Lake Alder, shod with iron at the foot and hooked at the head, that fends a boat off a stair and draws it in again, and gives a fighter a reach and a hook to put to other uses.
+    item "Hooked Ferry Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "loop-pole"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 131800
+        sell-price 43933
+    }
+
+    // The three-pronged fish spear of the char boats, barbed iron tines wired to a shaft of alder, that lifts a char from deep water and drives with a fisherman's weight behind it.
+    item "Three-Pronged Char Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "harpoon"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 136200
+        sell-price 45400
+    }
+
+    // A hammer with a head of salvage iron on a short alder haft, of the kind the Assay Yard keeps for breaking up salvage before the melt; the haft is blackened by the Assayers' charcoal.
+    item "Assayer's Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 140700
+        sell-price 46900
+    }
+
+    // A short sword of salvage steel, the dear kind that Selmburg makes, with a bright stamp of the great seal beaten into the flat of the blade just below the hilt, so that every cut is a signed document and the print of the seal shows in the wound; it is light enough for a clerk to carry and quick enough to turn a stamp aside.
+    item "Sealed Short Sword" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "sword"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 164000
+    }
+
+    // Gauntlets of plate cut from salvage steel, with the back of each hand faced in a slab of the Chancery Lion's worn off foreleg ground thin as a coin and polished pale, as petitioners polished it by touching it for luck; the fist closes on a hard grip and rings on stone like a struck bell.
+    item "Pale-Paw Gauntlets" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 164000
+    }
+
+    // Bracers of kid leather gilded on the outer face by the stamping lane behind the Assay Yard, lined in brocade offcuts from the Row and laced up the forearm with a gilt cord; the gilt takes a scrape without showing it.
+    item "Gilded Kid Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 396
+        buy-price 428000
+        sell-price 142666
+    }
+
+    // Gaiters of the Row's plain brocade, a seconds cloth with the pattern slightly out, quilted over a backing of felt and tied at the knee with a silk cord, that a boatman or a clerk wears up and down the marble.
+    item "Brocade Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 12
+        durability 392
+        buy-price 462000
+        sell-price 154000
+    }
+
+}
+
+battle {
+    equipment "alder-partisan" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Alder Partisan" {
+        weapon family="spear" power=31 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "gate-wing-halberd" slot="main-hand" integrity=366 encumbrance=8 tags="able-to-parry" mirrors-item="Gate-Wing Halberd" {
+        weapon family="halberd" power=32 channel="slash" penetration=160 reach=1 hands=2 block=5
+    }
+
+    equipment "iron-shod-lamp-pole" slot="main-hand" integrity=346 encumbrance=6 tags="able-to-parry" mirrors-item="Iron-Shod Lamp-Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=80 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "hooked-ferry-pole" slot="main-hand" integrity=352 encumbrance=6 mirrors-item="Hooked Ferry Pole" {
+        weapon family="loop-pole" power=32 channel="blunt" penetration=90 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "three-pronged-char-spear" slot="main-hand" integrity=350 encumbrance=6 mirrors-item="Three-Pronged Char Spear" {
+        weapon family="harpoon" power=32 channel="pierce" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "assayers-hammer" slot="main-hand" integrity=364 encumbrance=7 tags="able-to-parry" mirrors-item="Assayer's Hammer" {
+        weapon family="hammer" power=31 channel="blunt" penetration=130 reach=0 hands=1 block=7
+    }
+
+    equipment "sealed-short-sword" slot="main-hand" integrity=372 encumbrance=3 tags="able-to-parry" mirrors-item="Sealed Short Sword" {
+        weapon family="sword" power=33 channel="slash" penetration=240 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "pale-paw-gauntlets" slot="arms" integrity=420 encumbrance=7 mirrors-item="Pale-Paw Gauntlets" {
+        armor layer=3 {
+            covers "arm" 840
+            protection "slash" 10
+            protection "pierce" 9
+            protection "blunt" 10
+            protection "fire" 3
+        }
+    }
+
+    equipment "gilded-kid-bracers" slot="arms" integrity=396 encumbrance=4 mirrors-item="Gilded Kid Bracers" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "brocade-gaiters" slot="legs" integrity=392 encumbrance=5 mirrors-item="Brocade Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 4
+        }
+    }
+}
+
+text {
+    term "equipment" "alder-partisan" "Alder Partisan"
+    term "equipment" "gate-wing-halberd" "Gate-Wing Halberd"
+    term "equipment" "iron-shod-lamp-pole" "Iron-Shod Lamp-Pole"
+    term "equipment" "hooked-ferry-pole" "Hooked Ferry Pole"
+    term "equipment" "three-pronged-char-spear" "Three-Pronged Char Spear"
+    term "equipment" "assayers-hammer" "Assayer's Hammer"
+    term "equipment" "sealed-short-sword" "Sealed Short Sword"
+    term "equipment" "pale-paw-gauntlets" "Pale-Paw Gauntlets"
+    term "equipment" "gilded-kid-bracers" "Gilded Kid Bracers"
+    term "equipment" "brocade-gaiters" "Brocade Gaiters"
+}

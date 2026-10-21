@@ -1,0 +1,746 @@
+{
+  "part": "floor-18-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "the-brine-cellars",
+      "name": "The Brine Cellars",
+      "floor": 18,
+      "labyrinth": "the-brine-cellars",
+      "order": 1,
+      "level_min": 19,
+      "level_max": 20,
+      "stair_difficulty": 500,
+      "barred_by": "pan-scorpion",
+      "describe": "Vaulted rooms of fired-clay tanks sunk in the floors, every wall furred white to the vault where salt creeps up the damp, and pale bats hanging in rows from the ribs of the roof.",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "pallid-bat",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 40
+        },
+        {
+          "monster": "litter-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "pan-beetle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "One wall of the passage is clean to the roof, because damp does not rise in a wall with air behind it, and that wall is a door."
+    },
+    {
+      "card": "level",
+      "id": "the-long-racks",
+      "name": "The Long Racks",
+      "floor": 18,
+      "labyrinth": "the-brine-cellars",
+      "order": 2,
+      "level_min": 19,
+      "level_max": 20,
+      "stair_difficulty": 535,
+      "barred_by": null,
+      "describe": "Three halls of empty hooks stand in rows with every window stuffed with reed but one, where a thin whistle comes through, and the shadows of the hooks fall on the wall in rows; on the landings between the halls the wind has packed beech leaves in banks that never dry.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "pallid-bat",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "litter-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "salt-gull",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "lake-raven",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the door beside the window that whistles."
+    },
+    {
+      "card": "level",
+      "id": "the-sun-lofts",
+      "name": "The Sun Lofts",
+      "floor": 18,
+      "labyrinth": "the-brine-cellars",
+      "order": 3,
+      "level_min": 19,
+      "level_max": 20,
+      "stair_difficulty": 575,
+      "barred_by": null,
+      "describe": "Drying frames stand in rows under louvres that lay bars of glare across the boards, and two polished grooves run from the hoist to every frame where the barrows went, the whole loft bright and dry after the cellars below.",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "glare-lizard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "litter-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "pallid-bat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "One pair of grooves runs past the last frame into a blank wall, and that wall is a door on a counterweight."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-rakers-wall",
+      "ground": [
+        "heights",
+        "narrow"
+      ],
+      "note": "The crest road is two carts wide with the white face falling away on one side to the pans, so a fighter knocked back goes down the facing blocks, and in the Old Cracks the clay core is split a hand wide and deeper than a rake handle."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "lawtons-pans",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "note": "The banks are a boot wide and a skin of crust over grey clay that gives to the shin and keeps the boot, so a fighter put off a bank is in the pan up to the knee and held."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "andertons-pans",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "Plank-walks run along the banks and the crust rings under a boot where it is a hand thick; the glare comes up off the water as well as down off the roof, and at the edge of a pan the crust is only a skin."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "plumleys-reed",
+      "ground": [
+        "narrow",
+        "deep-water"
+      ],
+      "note": "The reed stands in rows along the banks with sweet water a hand to an arm deep over the brine, and a fighter pushed through it finds the brine below it a hand's depth from his boots."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "leftwichs-redheaps",
+      "ground": [
+        "heights",
+        "loose-footing"
+      ],
+      "note": "The mounds are broken sherds under a crust and slide underfoot, and the high side of a heap is the only ground that is not moving."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "duttons-drift",
+      "ground": [
+        "loose-footing",
+        "open"
+      ],
+      "note": "The drift is soft as flour underfoot and a boot goes in to the ankle, and beyond the last plank a fighter who stands still begins to settle."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 18,
+      "of": [
+        {
+          "creature": "pool-crab",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "fiddler-crab",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "marsh-terrapin",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "pot-crab",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "pan-beetle",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "dyke-scorpion",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "heap-centipede",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "glare-lizard",
+          "kinds": [
+            "lizard"
+          ]
+        },
+        {
+          "creature": "crust-skink",
+          "kinds": [
+            "lizard"
+          ]
+        },
+        {
+          "creature": "salt-gull",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "lake-raven",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "pallid-bat",
+          "kinds": [
+            "bat"
+          ]
+        },
+        {
+          "creature": "litter-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "pan-scorpion",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "noon-monitor",
+          "kinds": [
+            "lizard"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "brine-pack",
+      "name": "Brine Pack",
+      "floor": 18,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A pad of sacking soaked in strong brine and bound on over a cut, the Wich's salve since the first boiling-house; it stings, stops the bleeding, and does nothing for poison or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 5400,
+      "sold_by": [
+        "garrards-wich-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "salt",
+            "group": null,
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "sweet-water-eye-wash",
+      "name": "Sweet-Water Eye Wash",
+      "floor": 18,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Pipe water with a crushed green stem and a grain of salt, poured over the open eye from a horn cup. It washes out brine and the sting of it and leaves the eyes braced for the white of noon, and it mends no wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "smoke-blind",
+      "gives": "braced",
+      "lasts_ticks": 600,
+      "price": 9800,
+      "sold_by": [
+        "garrards-wich-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          },
+          {
+            "id": "salt",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 3
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "reed-shoot-broth",
+      "name": "Reed-Shoot Broth",
+      "floor": 18,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "The spring shoots of the reed boiled with barley into a sweet green broth and drunk warm over an afternoon, as the Wich has fed its convalescents since the pipe was laid. It comes back slowly into a body that has been beaten about, and does nothing for venom or for an open wound.",
+      "heals": 1440,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 7300,
+      "sold_by": [
+        "garrards-wich-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 420,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          },
+          {
+            "id": "barley",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 4
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "dyke-vinegar-antidote",
+      "name": "Dyke Vinegar Antidote",
+      "floor": 18,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Sage steeped in the vinegar of the floor below, drunk by the spoonful and rubbed round a sting, which the carters keep in the lid of every wagon seat. It ends the poison of a dyke scorpion and does not close a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 9400,
+      "sold_by": [
+        "garrards-wich-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 430,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "vinegar",
+            "group": null,
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "bitter-dust-pot",
+      "name": "Bitter Dust Pot",
+      "floor": 18,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A clay pot of the grey dust of the dry beds, sealed with a plug of pitch and thrown so that it breaks on the ground in front of a fighter. The dust rises in a cloud that stings the eyes and hangs in still air, and it is bitter enough to leave a mouth open.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 8300,
+      "sold_by": [
+        "garrards-wich-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 460,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 4
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "withy-net",
+      "name": "Tamarisk Withy Net",
+      "floor": 18,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A casting net of tamarisk withies split and twisted into cord, weighted at the edge with sherds from the Redheaps. Thrown, it falls over what it hits and holds it, and a net of tamarisk is stiff enough that what is under it cannot easily turn.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 6900,
+      "sold_by": [
+        "garrards-wich-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 8
+          }
+        ],
+        "parts": [
+          {
+            "id": "fittings",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "wich-cistern-stair-room",
+      "name": "Cistern Stair Room",
+      "floor": 18,
+      "zone": "garrard-s-wich",
+      "rung": "let-room",
+      "rent_weekly": 24500,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room over the foot of the cistern stair with a window that looks down on the cistern and the household queue at its bucket-rail, and a hook by the bed for the traveller's one bucket.",
+      "drawback": "The stair carries every traveller up and down past the door, and the bucket-rail chimes on the stone from first light."
+    },
+    {
+      "card": "dwelling",
+      "id": "wich-trestle-foot-room",
+      "name": "Trestle-Foot Room",
+      "floor": 18,
+      "zone": "garrard-s-wich",
+      "rung": "let-room",
+      "rent_weekly": 18900,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 3,
+      "describe": "A low room at the end of the pipe where the last trestle stands in the yard, with a bench under the window and the pitch of the final joint within reach of the sill.",
+      "drawback": "The weeping joint is next to the window and the household on the length keeps a lantern there through the night."
+    },
+    {
+      "card": "dwelling",
+      "id": "wich-pickle-loft",
+      "name": "Pickle Loft",
+      "floor": 18,
+      "zone": "garrard-s-wich",
+      "rung": "let-room",
+      "rent_weekly": 31800,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 5,
+      "describe": "The loft over the pickling shed, where glasswort is put up in the vinegar of the floor below, with a dry shelf along the ridge-beam for jars and the smell of the vats under the boards.",
+      "drawback": "The vinegar comes up through the floor and the whole loft smells of it, and nothing left open there keeps its own taste."
+    },
+    {
+      "card": "dwelling",
+      "id": "wich-tryhouse-garret",
+      "name": "Tryhouse Garret",
+      "floor": 18,
+      "zone": "garrard-s-wich",
+      "rung": "let-room",
+      "rent_weekly": 27400,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "loom"
+      ],
+      "furnish_slots": 4,
+      "describe": "A garret under the Tryhouse roof with a loom against one wall for the sacking the plates are weighed in, and a hatch to the beam-room where the horn pans hang.",
+      "drawback": "The beam is trued at dawn and the stone weights are set down on the floor below it, one by one, the length of the house."
+    },
+    {
+      "card": "dwelling",
+      "id": "wich-garrard-row-house",
+      "name": "Garrard Row House",
+      "floor": 18,
+      "zone": "garrard-s-wich",
+      "rung": "lease",
+      "rent_weekly": 112400,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A tall house of clay block in the row the Garrards built for their boilers, with a kitchen on the ground floor, a cellar cut down to the dry clay under the crust, and a long bench in the back room where the household sorted pot-cake by the grain.",
+      "drawback": "The row was built for boilers and the chimneys draw from the old flues, so the house is warm in winter and the walls give up the smell of reed smoke all summer."
+    },
+    {
+      "card": "dwelling",
+      "id": "wich-pipe-keepers-house",
+      "name": "Pipe-Keeper's House",
+      "floor": 18,
+      "zone": "garrard-s-wich",
+      "rung": "lease",
+      "rent_weekly": 168900,
+      "price": null,
+      "beds": 5,
+      "comfort": 4,
+      "features": [
+        "shopfront",
+        "larder",
+        "view"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house at the cistern end of the pipe where salt is sold across a counter to anyone who comes with a clean length, with a larder cut into the north wall and a window along the whole run of the trestles.",
+      "drawback": "A stained length is a household at the shop door, and the keeper hears all the town's shame before breakfast."
+    },
+    {
+      "card": "dwelling",
+      "id": "dyke-cart-body-room",
+      "name": "Cart-Body Room",
+      "floor": 18,
+      "zone": "ingram-s-dyke",
+      "rung": "let-room",
+      "rent_weekly": 19600,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "stable"
+      ],
+      "furnish_slots": 3,
+      "describe": "A cart-body set on blocks in the lee of the Wall and let whole, a bunk to each end and a stall for a beast under the overhang of the tilt, with the wheels off and stacked behind.",
+      "drawback": "It is a wagon bed and rocks to every step on the board, and the wind finds every seam in the planks."
+    },
+    {
+      "card": "dwelling",
+      "id": "dyke-weighers-room",
+      "name": "Weigher's Room",
+      "floor": 18,
+      "zone": "ingram-s-dyke",
+      "rung": "let-room",
+      "rent_weekly": 33100,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room at the end of the crest road where the carters' weights are called and the day's marks are cut in the bench, with a window on the whole line of waiting wagons.",
+      "drawback": "The loads are called aloud from first light and the shouting comes in at the window."
+    },
+    {
+      "card": "dwelling",
+      "id": "dyke-lee-wall-room",
+      "name": "Lee-Wall Room",
+      "floor": 18,
+      "zone": "ingram-s-dyke",
+      "rung": "let-room",
+      "rent_weekly": 16300,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "curing-rack"
+      ],
+      "furnish_slots": 3,
+      "describe": "A room dug into the lee of the Wall behind the oxen's fold, its back wall the clay of the dyke itself, with a rack under the roof for hides and a floor of beaten clay.",
+      "drawback": "The clay sweats in the evenings, and every crack of the Wall nearby is a way in for something small."
+    },
+    {
+      "card": "dwelling",
+      "id": "dyke-sluice-post-room",
+      "name": "Sluice-Post Room",
+      "floor": 18,
+      "zone": "ingram-s-dyke",
+      "rung": "let-room",
+      "rent_weekly": 41200,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room at the lip of the crest beside the plank sluice and the post with its flat hand bell, with a window on the cloud beyond the white face of the dust-covered Wall.",
+      "drawback": "The board knocks on the stone in a wind and the bell gives its note, and the room hears both in every gust."
+    },
+    {
+      "card": "dwelling",
+      "id": "dyke-teamsters-row-house",
+      "name": "Teamsters' Row House",
+      "floor": 18,
+      "zone": "ingram-s-dyke",
+      "rung": "lease",
+      "rent_weekly": 101300,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A long house on the crest road with a kitchen big enough for a wagon's crew, a cellar of clay block for the harness oil, and a bench the length of the lee wall where the loads are tallied.",
+      "drawback": "A cart coming in at midnight is a cart coming past the door, and the crew goes on talking until it is unloaded."
+    },
+    {
+      "card": "dwelling",
+      "id": "dyke-sluice-house",
+      "name": "Sluice House",
+      "floor": 18,
+      "zone": "ingram-s-dyke",
+      "rung": "lease",
+      "rent_weekly": 150700,
+      "price": null,
+      "beds": 5,
+      "comfort": 4,
+      "features": [
+        "shopfront",
+        "stable",
+        "view"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of the sluice-keeper below the lip, with a shopfront on the road and a stable at the back for the oxen of a tenant, and a view along the whole length of the Wall.",
+      "drawback": "It is the nearest house to the Old Cracks, and the dyke scorpions are the keeper's neighbours after dark."
+    }
+  ]
+}

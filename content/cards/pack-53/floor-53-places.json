@@ -1,0 +1,730 @@
+{
+  "part": "floor-53-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "ice-pits",
+      "name": "Ice Pits",
+      "floor": 53,
+      "labyrinth": "ice-pits",
+      "order": 1,
+      "level_min": 61,
+      "level_max": 62,
+      "stair_difficulty": 560,
+      "barred_by": "crest-cat",
+      "describe": "A ring of cold chambers cut into the foot of the moraine, each lidded with planks and full of the last crop of ice, stacked in straw gone grey and blue and glassy where the straw has fallen away. Frost grows on the walls in feathers, and the feathers all lean one way, toward the draught that comes down the stair.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "harness-hound",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "gravel-fox",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "moraine-urchin",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "carcass-hawk",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "ice-pits-lid-plank-box"
+      ],
+      "holds": "The way on is the way the feathers of frost lean toward."
+    },
+    {
+      "card": "level",
+      "id": "straw-lofts",
+      "name": "Straw Lofts",
+      "floor": 53,
+      "labyrinth": "ice-pits",
+      "order": 2,
+      "level_min": 61,
+      "level_max": 62,
+      "stair_difficulty": 600,
+      "barred_by": null,
+      "describe": "The packing floors above the pits, bay on bay of black straw and sawdust under a low roof, with chutes sloping down to the pits. A lane a body wide, worn through the straw and polished by pads, runs from the ramp door to the far stair, where the sledge teams came and went when the trade ran.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "cairn-cat",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "silt-slug",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "gravel-fox",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "harness-hound",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "straw-lofts-tally-box"
+      ],
+      "holds": "The way on is the polished lane through the straw."
+    },
+    {
+      "card": "level",
+      "id": "capstan-gallery",
+      "name": "Capstan Gallery",
+      "floor": 53,
+      "labyrinth": "ice-pits",
+      "order": 3,
+      "level_min": 61,
+      "level_max": 62,
+      "stair_difficulty": 640,
+      "barred_by": null,
+      "describe": "The upper hall, a ring of galleries round the shaft where the hoist rope ran, with a stone door to every store-room. Every door that ever held ice has the count of its blocks cut in the lintel in fives, and in the corners, where the wall meets the floor, lies blue ice that nobody cut, banded with dirt like a cut bank.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "harness-hound",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "cairn-cat",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "moraine-urchin",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "carcass-hawk",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "Of all the lintels of the gallery only one has no count cut in it, and that door is the one to take."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-middens",
+      "ground": [
+        "open"
+      ],
+      "note": "Open sod cropped to a hand's depth, firm underfoot, with nothing between a fighter and the sky but a heap and a hedge of beech that lies flat to the wind; a herd that closes up with its calves inside is the only wall there is."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-flour-flats",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "Flour is brick in the cold and a paste in the warm months, and after a slug has crossed it a skin that slides, while the ridges are loose cobble that rolls and rings underfoot; there is no cover but the lee of a ridge."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-outflow-fan",
+      "ground": [
+        "deep-water",
+        "loose-footing"
+      ],
+      "note": "Cold milky channels braid over washed sand and gravel that shifts underfoot, knee deep and no more, and a shallow with a mussel in it looks to the eye like one without."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-moraine-crest",
+      "ground": [
+        "open",
+        "heights",
+        "loose-footing"
+      ],
+      "note": "Loose cobble that rings and rolls, open to the wind and the sky with the lip a hundred paces beyond the rim grass and nothing past it but cloud."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "store-ramp",
+      "ground": [
+        "narrow",
+        "overlooked",
+        "loose-footing"
+      ],
+      "note": "A sledge way climbing the moraine in turns of loose cobble with a cairn at each, and from the highest cairn above the door whatever lies there can see the whole of the climb."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 53,
+      "of": [
+        {
+          "creature": "moraine-urchin",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "silt-slug",
+          "kinds": [
+            "ooze"
+          ]
+        },
+        {
+          "creature": "cobble-mussel",
+          "kinds": [
+            "valved"
+          ]
+        },
+        {
+          "creature": "harness-hound",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "gravel-fox",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "moraine-cat",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "cairn-cat",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "beech-deer",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "velvet-stag",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "lake-harrier",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "carcass-hawk",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "crest-cat",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "lead-dog",
+          "kinds": [
+            "beast"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "honeydew-dressing",
+      "name": "Honeydew Dressing",
+      "floor": 53,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Honeydew scraped from the beech twigs with a shell and spread on a pad of quilted felt, bound over a burn or a cut in the wind. It closes a wound and stops its bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 30600,
+      "sold_by": [
+        "iceharvest-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "velvet-broth",
+      "name": "Velvet Broth",
+      "floor": 53,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Dried velvet cut into strips and simmered a long time with a peeled rhubarb stalk in lake water, drunk hot from a cup of horn. It mends a body slowly after a mauling or a fall, and leaves poison and open cuts to other remedies.",
+      "heals": 3890,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 36400,
+      "sold_by": [
+        "iceharvest-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 450,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "red-meat",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "berry-syrup-antidote",
+      "name": "Berry Syrup Antidote",
+      "floor": 53,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Moraine berries boiled down to a dark syrup and stirred into water that has stood a night in the stone jar, taken by the cupful by whoever has eaten the wrong berry or the wrong seed. It draws a poison out of the blood, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 41900,
+      "sold_by": [
+        "iceharvest-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 470,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "rim-wind-tonic",
+      "name": "Rim Wind Tonic",
+      "floor": 53,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Hot berry water steeped with a pinch of meal from the tussock seed and drunk standing, the way it is drunk by whoever is about to cross the flats against the wind. It steadies the feet and quiets the breath for the length of a long walk.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 33500,
+      "sold_by": [
+        "iceharvest-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "grain",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "damp-cake-smoke-pot",
+      "name": "Damp Cake Smoke Pot",
+      "floor": 53,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A dung cake wetted with lake water and packed round a live coal in a stopped jar, so that it smoulders and does not burn. Thrown, the jar breaks and the grey smoke it gives off is thick and low, and blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 34200,
+      "sold_by": [
+        "iceharvest-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "horsehair-trace-net",
+      "name": "Horsehair Trace Net",
+      "floor": 53,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A net laid up from the same horsehair rope that the sledge traces are made of, knotted in a wide mesh and weighted at the edge with lake pebbles. It wraps the legs of whatever it is thrown on and holds them while the rope is taken in.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 37800,
+      "sold_by": [
+        "iceharvest-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "iceharvest-tap-jar-room",
+      "name": "Tap Jar Room",
+      "floor": 53,
+      "zone": "iceharvest",
+      "rung": "let-room",
+      "rent_weekly": 86400,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "The room kept for the stranger who is told on his first night to leave his water to stand, with a stone jar on the sill and its tap at half height, a pair of bunks of midden beech and a felt blanket, let by the week to a stranger who has stopped being one.",
+      "drawback": "The water in the jar must stand a night before it is drunk, and a lodger who forgets learns from it why a stranger is told."
+    },
+    {
+      "card": "dwelling",
+      "id": "iceharvest-rake-room",
+      "name": "Rake Room",
+      "floor": 53,
+      "zone": "iceharvest",
+      "rung": "let-room",
+      "rent_weekly": 103400,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room at the back of a cobble house dug into the bank, where the cakers' rakes and baskets are hung from the rafters on pegs, with a bed built into the wall behind the stacked cakes and the warmth of them coming through the stone.",
+      "drawback": "The household's pair goes out to the middens before light, and the lodger is woken by the rakes coming down off their pegs."
+    },
+    {
+      "card": "dwelling",
+      "id": "iceharvest-snout-shore-room",
+      "name": "Snout Shore Room",
+      "floor": 53,
+      "zone": "iceharvest",
+      "rung": "let-room",
+      "rent_weekly": 142300,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room on the lee shore with a window on the snout lake, looking over the milky water and the line of holes the Gauger has bored, and on the far side the pale wedge of the glacier under the blue of the roof.",
+      "drawback": "The ice cracks from shore to shore in long reports after dark, and the glass in the window answers every one."
+    },
+    {
+      "card": "dwelling",
+      "id": "iceharvest-hearth-wall-bay",
+      "name": "Hearth Wall Bay",
+      "floor": 53,
+      "zone": "iceharvest",
+      "rung": "let-room",
+      "rent_weekly": 176500,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A bay at the back of the Drying Barn between the last racks, by the hearth wall where the town's cakes dry for a season, with a bench along the wall and the warmest beds in the town.",
+      "drawback": "The cakes on the racks are the town's, and whoever comes to turn them comes through the lodger's bay."
+    },
+    {
+      "card": "dwelling",
+      "id": "iceharvest-cobble-bank-house",
+      "name": "Cobble Bank House",
+      "floor": 53,
+      "zone": "iceharvest",
+      "rung": "lease",
+      "rent_weekly": 610000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house of fitted cobble dug half into the bank, roofed in turf on rafters of midden beech, with a kitchen on cake coals, a cellar cut in the cobble for the ice, a long bench for the work of a household and the windward wall stacked to the eaves with cakes.",
+      "drawback": "The house smells of grass smoke in every room and in every coat, and the cellar sweats on the days the ice in it is turned."
+    },
+    {
+      "card": "dwelling",
+      "id": "iceharvest-frame-shed-house",
+      "name": "Frame Shed House",
+      "floor": 53,
+      "zone": "iceharvest",
+      "rung": "lease",
+      "rent_weekly": 662000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house beside the press sheds where the trodden frames are stacked, with a hatch at the front opened on the lane for the sale of dried fish and cakes, a rack under the eaves and a larder cut deep into the bank behind the hearth.",
+      "drawback": "The frames go past the hatch on the way to the racks from first light and the hatch is shut against the dung dust."
+    },
+    {
+      "card": "dwelling",
+      "id": "tong-landing-bell-room",
+      "name": "Bell Room",
+      "floor": 53,
+      "zone": "tong-landing",
+      "rung": "let-room",
+      "rent_weekly": 87100,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room at the shore end of the first shed with the sledge bells of the cutters hung on a rail inside the door, each on its peg until the sledge is in, and a pair of bunks of midden beech under a felt blanket.",
+      "drawback": "The bells ring as each sledge is counted in at dusk, and the lodger lies awake until the last peg is filled."
+    },
+    {
+      "card": "dwelling",
+      "id": "tong-landing-straw-bay-room",
+      "name": "Straw Bay Room",
+      "floor": 53,
+      "zone": "tong-landing",
+      "rung": "let-room",
+      "rent_weekly": 104800,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A bay between two packing sheds, walled in sawdust and lined with grey straw, with a bed under the rafters and the cold of the packed blocks held off by a foot of dry sawdust all round.",
+      "drawback": "Sawdust drifts through every crack onto the blanket, and the straw has the smell of cold stored for a season."
+    },
+    {
+      "card": "dwelling",
+      "id": "tong-landing-apron-rail-room",
+      "name": "Apron Rail Room",
+      "floor": 53,
+      "zone": "tong-landing",
+      "rung": "let-room",
+      "rent_weekly": 148900,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room above the stone apron with a window on the water, where the iron rings are set in the stone below and the blocks come ashore on the tongs, and the glacier shows as a pale wedge at the far end of the lake.",
+      "drawback": "The tongs ring on the apron at every block, and the iron rings are struck by the sledge shafts all day long."
+    },
+    {
+      "card": "dwelling",
+      "id": "tong-landing-tong-shed-room",
+      "name": "Tong Shed Room",
+      "floor": 53,
+      "zone": "tong-landing",
+      "rung": "let-room",
+      "rent_weekly": 171600,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room under the eaves of the first shed beside the long rack of tongs, with a bench along the wall where the jaws are whetted before they go back on their hooks, and the hooks like beaks above the lodger's head.",
+      "drawback": "The room is entered through the shed at the first sledge of the morning, and the whetting begins on the bench before it is light."
+    },
+    {
+      "card": "dwelling",
+      "id": "tong-landing-packers-house",
+      "name": "Packer's House",
+      "floor": 53,
+      "zone": "tong-landing",
+      "rung": "lease",
+      "rent_weekly": 585000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house of stone and turf behind the packing sheds, held by a household of packers, with a kitchen on cake coals, a cellar cut in the foot of the moraine under turf like the new pits, and a bench for the layers of straw to be made up.",
+      "drawback": "The house is packed to the roof with sawdust on the walls that face the sheds, and anything left in it for a season comes out cold."
+    },
+    {
+      "card": "dwelling",
+      "id": "tong-landing-pit-rim-house",
+      "name": "Pit Rim House",
+      "floor": 53,
+      "zone": "tong-landing",
+      "rung": "lease",
+      "rent_weekly": 648000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house at the rim of the new pits where the year's ice is kept, with a hatch on the apron for the sale of iced fish, a rack under the eaves and a larder cut in the moraine behind, as cold as the pits themselves.",
+      "drawback": "The larder opens onto the pit's draught, and the hatch is opened only when the pit lids are down."
+    }
+  ]
+}

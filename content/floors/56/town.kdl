@@ -1,0 +1,205 @@
+pack "world"
+
+floor-life "56" {
+    weather "overcast" 340
+    weather "rain" 220
+    weather "clear" 190
+    weather "fog" 150
+    weather "wind" 100
+    weather-note "The moss is grey and crisp through the dry weeks of late summer and green within a day of rain, and the floor keeps one great rain a year, a fine warm fall that lets go from the roof above for a night and a morning in the autumn after the dry weeks. The rest of the year the sky is the grey underside of the floor above, streaked white where the water comes through, and the breath of the lava tubes goes up as thin fog from every mouth."
+    scarce "wood"
+    tempering-key "Tube Maker's Tooth"
+    tempering-key "Coil of Tube Silk"
+    tempering-key "Glass Slug's Shed Shell"
+}
+
+location "Pani" {
+    kind "town"
+    safe #true
+    level-min 65
+    level-max 65
+    inn-price 16208
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Ventbake" {
+    kind "village"
+    safe #true
+    level-min 65
+    level-max 65
+    inn-price 16208
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1260
+}
+
+edge "floor-56-stair" {
+    from "Vein Mouth"
+    to "Pani"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-56-ventbake-road" {
+    from "Pani"
+    to "Ventbake"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+town "Pani" {
+    tavern "The Old Box"
+    describe "A stone room built over the oldest hole in the Bake Vent, with a slab lid set in the middle of the floor and the benches ranged round it, so that the drinkers wait about the lid for the hour at which the bread comes out, and it is sold hot out of the pot to whoever is nearest."
+    house-dish "Vent Lamb and Beet"
+    house-drink "Sap Beer"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Ventbake" {
+    tavern "The Short Box"
+    describe "The one room of Ventbake built over the families' own small vent, with a bench along three walls and a clay pot on the warm floor that is lifted and passed down the benches at the end of the day, and nobody pays for the first helping."
+    house-dish "Hare in a Clay Pot"
+    house-drink "Ewe Milk"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "pani-tavern" {
+    location "Pani"
+    smith #false
+    stock "Small Beer" price=11
+    stock "Table Wine" price=130
+    stock "Sap Beer" price=3230
+    stock "Vent Bread" price=700
+}
+
+vendor "pani-grocer" {
+    location "Pani"
+    smith #false
+    stock "Flour" price=46
+    stock "Salt" price=96
+    stock "Moss Lamb" price=3150
+    stock "Marten Cheese" price=4290
+    stock "Tube Lichen" price=760
+    stock "Vent Bread" price=700
+    stock "Vent Beet Seed" price=8
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "pani-smith" {
+    location "Pani"
+    smith #true
+}
+
+vendor "pani-armorer" {
+    location "Pani"
+    smith #false
+}
+
+vendor "pani-general" {
+    location "Pani"
+    smith #false
+    stock "Beet Syrup Draught" price=48625
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Seep Fly Bait" price=1460
+    stock "Birch-Root Larva Bait" price=1460
+    stock "Birch Pole and Peg" price=43680
+    stock "Iron from Hammerpond" price=62380
+    stock "Felt, Fleece and Quilt" price=43680
+    stock "The Old Box Book" price=37380
+    stock "Lichen and Sap" price=43680
+    stock "Roof, Run and Skylight" price=25000
+}
+
+vendor "pani-apothecary" {
+    location "Pani"
+    smith #false
+}
+
+vendor "ventbake-tavern" {
+    location "Ventbake"
+    smith #false
+    stock "Small Beer" price=12
+    stock "Table Wine" price=136
+    stock "Ewe Milk" price=520
+}
+
+vendor "ventbake-grocer" {
+    location "Ventbake"
+    smith #false
+    stock "Flour" price=48
+    stock "Salt" price=100
+    stock "Moss Lamb" price=3100
+    stock "Vent Bread" price=680
+    stock "Vent Beet Seed" price=8
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "The Moss Rim at Dusk" {
+    location "The Hayfall"
+    describe "Past the last cairn the flow ends at the lip of the floor and the moss goes on over the edge in a fringe a body deep, green after rain with a drop on every tip. The low sun from the rim side lights each one, so that the whole brink is hung with small lamps, and the cloud under it has gone the blue of a plum."
+    best-at "dusk"
+}
+
+vista "The Pillar of Day" {
+    location "The Skylights"
+    describe "From the lip of the largest fallen roof the sun drops straight down the hole in one pale column, and the dusk of the middle lies all round it. Moths turn in the column and the crooked birch of the grove stand in it to their knees, and over the warm breath of the tube below the air shivers."
+    best-at "noon"
+}
+
+errand "grading-thread-for-the-quilters" {
+    title "Grading Thread for the Quilters"
+    giver "Pani"
+    summary "The felted coats of Pani are quilted with moss between the layers, and the quilters want a stout thread to stitch it and a fringe to pad the seams. The grader of the wool pays by the five for root weaver silk and by the three for rain moss fringe, and in the book in which a cap is faced with a slug's shed shell."
+    needs "Root Weaver Silk" 5
+    needs "Rain Moss Fringe" 3
+    reward-book "Quilt and Shell"
+    reward-col 28800
+}
+
+errand "hide-for-the-prod-shoes" {
+    title "Hide for the Prod Shoes"
+    giver "Ventbake"
+    summary "The shepherds of Ventbake wear out the straps and sheaths of their prods faster than they can be replaced, and the eldest of the rows wants hide for them. He pays by the three for lash worm hide and by the four for crust burrower hide, and in the book in which a rod is weighted with lead for the deep pools."
+    needs "Lash Worm Hide" 3
+    needs "Crust Burrower Hide" 4
+    reward-book "The Plumb-Lead Rod"
+    reward-col 29600
+}
+
+errand "mitts-for-the-box-lids" {
+    title "Mitts for the Box Lids"
+    giver "Pani"
+    summary "The lids of the baking boxes are heavy slab, and the heat comes up through the ring. The vent-keeper pays by the three for vent worm skin and by the two for vent worm fang, and gives a jar of birch sap boiled down to syrup, the only sweet in the town."
+    needs "Vent Worm Skin" 3
+    needs "Vent Worm Fang" 2
+    reward-ingredient "Boiled Birch Syrup"
+    reward-col 27800
+}

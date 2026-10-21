@@ -1,0 +1,158 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 58 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// Rows of stone salting vats cut in the floor by the first salters, every rim thick with white salt and the aisles between them as narrow as a plank. The salt on the rims is unbroken in every aisle but one, where it has been trodden to bright stone by the feet of those who come, and the crabs rattle in the vats on both sides.
+location "Vat Cellars" {
+    kind "labyrinth"
+    safe #false
+    level-min 67
+    level-max 68
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Vat Cellars"
+}
+
+// A long hall hung with hundreds of dry sealskin floats on cords, split and rattling, left from nets that have rotted off them, with the lanterns of the fish-men stood along the floor. The floats swing and knock at every step, and the hall is a maze of aisles of which most end against a wall.
+location "Float Loft" {
+    kind "labyrinth"
+    safe #false
+    level-min 67
+    level-max 68
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Float Loft"
+}
+
+// A row of arches cut in the wall of the Arm, looking out on the thread of water that falls through the crack in its roof, with grass growing in the cracks of the sills and the only grey light in the stair. The spray wets the nearest arch to bare rock and the others stay dry and dusty.
+location "Spray Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 67
+    level-max 68
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Spray Gallery"
+}
+
+edge "floor-58-level-1-stair" {
+    from "Vat Cellars"
+    to "Float Loft"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-58-level-2-stair" {
+    from "Float Loft"
+    to "Spray Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-58-level-3-stair" {
+    from "Spray Gallery"
+    to "The Ways"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Vat Cellars" {
+    group "Rack Crab" count=3 weight=26
+    group "Rack Crab" count=4 weight=13
+    group "Redshell Crab" count=1 weight=20
+    group "Redshell Crab" count=2 weight=10
+    group "Gut Knife" count=1 weight=30
+}
+
+encounter-table "Float Loft" {
+    group "Lamp Fishman" count=1 weight=26
+    group "Lamp Fishman" count=2 weight=13
+    group "Rack Climber" count=1 weight=23
+    group "Rack Climber" count=2 weight=11
+    group "Rack Crab" count=3 weight=16
+    group "Rack Crab" count=4 weight=8
+}
+
+encounter-table "Spray Gallery" {
+    group "Black-Back Gull" count=1 weight=20
+    group "Black-Back Gull" count=2 weight=10
+    group "Sound Gull" count=2 weight=20
+    group "Sound Gull" count=3 weight=10
+    group "Spider Crab" count=1 weight=13
+    group "Spider Crab" count=2 weight=6
+    group "Gut Knife" count=1 weight=13
+    group "Gut Knife" count=2 weight=6
+}
+
+labyrinth "Vat Cellars" {
+    entrance "floor-58-labyrinth-door"
+    level "Vat Cellars" stair="floor-58-level-1-stair" difficulty=540 barred-by="The Rack Bull" {
+        describe "Rows of stone salting vats cut in the floor by the first salters, every rim thick with white salt and the aisles between them as narrow as a plank. The salt on the rims is unbroken in every aisle but one, where it has been trodden to bright stone by the feet of those who come, and the crabs rattle in the vats on both sides."
+        holds "The way on is the worn aisle, trodden bare of salt, since every other rim is white and unbroken."
+    }
+    level "Float Loft" stair="floor-58-level-2-stair" difficulty=580 {
+        describe "A long hall hung with hundreds of dry sealskin floats on cords, split and rattling, left from nets that have rotted off them, with the lanterns of the fish-men stood along the floor. The floats swing and knock at every step, and the hall is a maze of aisles of which most end against a wall."
+        holds "The way on is found by sound: a clap comes back late and singly from the aisle that goes on, and at once and doubled from every dead end."
+    }
+    level "Spray Gallery" stair="floor-58-level-3-stair" difficulty=620 {
+        describe "A row of arches cut in the wall of the Arm, looking out on the thread of water that falls through the crack in its roof, with grass growing in the cracks of the sills and the only grey light in the stair. The spray wets the nearest arch to bare rock and the others stay dry and dusty."
+        holds "The way on is the arch whose floor is wet through to bare rock by the feet that pass through the spray; the dry arches lead to nothing."
+    }
+}
+
+ground "Rack Shore" {
+    is "narrow"
+    is "deep-water"
+    note "The Shelf is two men abreast, slick with drip and furred with salt where the Draw has dried it, with the racks on the landward side and the cold water a fathom below on the other; a fighter driven off its edge goes into the Skin."
+}
+
+ground "The Skerries" {
+    is "deep-water"
+    is "loose-footing"
+    note "The skerries are black humps of rock weeded below the Ribbon, with shallows between them that are all slick stones and logs; a fighter pushed back from a hump goes into the water."
+}
+
+ground "Cliff Heath" {
+    is "open"
+    is "loose-footing"
+    note "The heath is open turf and heather with no cover on it but a hollow, and wet ground in the hollows where the wick cotton grows; whatever stoops from over the cliff's edge has the whole of the party in sight."
+}
+
+ground "Gull Ledges" {
+    is "narrow"
+    is "heights"
+    note "The ledges are shelves of the south cliff packed with nests and slick with guano; a fighter pushed off one falls to the next shelf or to the skerries below."
+}
+
+ground "The Dark Arm" {
+    is "dark"
+    is "loose-footing"
+    note "The shelf of the Arm is a few paces of rock beside black water, in a dark that the grey thread at the inner end does not reach, and at the inner end the shingle is fist-sized stones that rattle and roll underfoot and slope to the water; everything in the Arm hears a footfall twice."
+}
+
+ground "Vat Cellars" {
+    is "narrow"
+    is "dark"
+}
+
+ground "Float Loft" {
+    is "dark"
+    is "overlooked"
+}
+
+ground "Spray Gallery" {
+    is "narrow"
+    is "heights"
+}
+

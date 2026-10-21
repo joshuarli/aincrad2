@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Kneeler Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 10900
+        sell-price 2725
+    }
+
+    remedy "Kneeler Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Willow-Bark Decoction" {
+        rarity "common"
+        kind "consumable"
+        buy-price 10400
+        sell-price 2600
+    }
+
+    remedy "Willow-Bark Decoction" {
+        kind "slow-draught"
+        heals 2350
+    }
+
+    item "Sorrel and Cranberry Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 19700
+        sell-price 4925
+    }
+
+    remedy "Sorrel and Cranberry Antidote" {
+        kind "antidote"
+    }
+
+    item "Rose-Hip Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 23500
+        sell-price 5875
+    }
+
+    remedy "Rose-Hip Tonic" {
+        kind "tonic"
+    }
+
+    item "Bast Drag-Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 11900
+        sell-price 2975
+    }
+
+    remedy "Bast Drag-Net" {
+        kind "net"
+    }
+
+    item "Charcoal Mist-Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 10500
+        sell-price 2625
+    }
+
+    remedy "Charcoal Mist-Pot" {
+        kind "smoke-pot"
+    }
+
+}
+battle {
+    item "kneeler-dressing" ability="bind-wound" mirrors-item="Kneeler Dressing"
+    item "willow-bark-decoction" ability="drink-slow-draught" mirrors-item="Willow-Bark Decoction"
+    item "sorrel-cranberry-antidote" ability="drink-antidote" mirrors-item="Sorrel and Cranberry Antidote"
+    item "rose-hip-tonic" ability="drink-tonic" mirrors-item="Rose-Hip Tonic"
+    item "bast-drag-net" ability="throw-net" mirrors-item="Bast Drag-Net"
+    item "charcoal-mist-pot" ability="throw-smoke" mirrors-item="Charcoal Mist-Pot"
+}

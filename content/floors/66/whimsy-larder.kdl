@@ -1,0 +1,310 @@
+pack "world"
+
+item "Merlon Rocket" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Merlon Groundsel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Roof Houseleek" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Beam Oyster" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Beam Tuft" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Fosse Blackberry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Walk Fig" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Merlon Rocket" {
+    group "greens"
+    from how="forage" id="The Walk"
+}
+
+ingredient "Merlon Groundsel" {
+    group "greens"
+    from how="forage" id="The Walk"
+}
+
+ingredient "Roof Houseleek" {
+    group "greens"
+    from how="forage" id="Armoury Court"
+}
+
+ingredient "Beam Oyster" {
+    group "mushroom"
+    from how="forage" id="Marshal's Hall"
+    raw-risk "food-poisoned"
+}
+
+ingredient "Beam Tuft" {
+    group "mushroom"
+    from how="forage" id="Marshal's Hall"
+}
+
+ingredient "Fosse Blackberry" {
+    group "fruit"
+    from how="forage" id="Hall Court"
+    season "autumn"
+}
+
+ingredient "Walk Fig" {
+    group "fruit"
+    from how="forage" id="The Walk"
+}
+
+find "Merlon Rocket" {
+    location "The Walk"
+    hours 6 18
+    rule "sharpens-notice" amount=240 condition="keen-notice"
+    look-alike "Merlon Groundsel" cooked-as="Groundsel Wilted on the Hearth" difficulty=560 chance=350 harm="poisoning" trained="Merlon Rocket bites the nose when a leaf is crushed and smells of pepper; Merlon Groundsel is the same lobed leaf with yellow buds among it, and crushed it smells of nothing."
+}
+
+find "Roof Houseleek" {
+    location "Armoury Court"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+find "Beam Oyster" {
+    location "Marshal's Hall"
+    hours 6 18
+    rule "fills-more" amount=2
+    look-alike "Beam Tuft" cooked-as="Beam Tuft in the Embers" difficulty=600 chance=350 harm="violent-sickness" trained="Beam Oyster is a grey shelf that grows flat out of the side of a fallen beam and smells of fresh bread; Beam Tuft is a yellow clump grown in tufts from the beam's end and smells of nothing."
+}
+
+find "Fosse Blackberry" {
+    location "Hall Court"
+    hours 8 18
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+find "Walk Fig" {
+    location "The Walk"
+    hours 8 16
+    rule "fills-more" amount=2
+}
+
+item "Rocket Wilted on the Hearth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Rocket Wilted on the Hearth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Rocket Wilted on the Hearth" {
+    rule "sharpens-notice" amount=240 condition="keen-notice"
+}
+
+recipe "rocket-wilted-on-the-hearth" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Rocket Wilted on the Hearth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Merlon Rocket" 3
+    servings 2
+}
+
+item "Groundsel Wilted on the Hearth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Groundsel Wilted on the Hearth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Groundsel Wilted on the Hearth" {
+    rule "settles-stomach"
+}
+
+recipe "groundsel-wilted-on-the-hearth" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Groundsel Wilted on the Hearth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Merlon Groundsel" 1
+    servings 2
+}
+
+item "Houseleek in Vinegar" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Houseleek in Vinegar" {
+    savour "greens"
+    price 18
+    keeps #true
+}
+
+fare-rule "Houseleek in Vinegar" {
+    rule "settles-stomach"
+}
+
+recipe "houseleek-in-vinegar" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Houseleek in Vinegar" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Roof Houseleek" 3
+    ingredient "Vinegar" 1
+    servings 2
+}
+
+item "Beam Oyster in the Embers" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Beam Oyster in the Embers" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Beam Oyster in the Embers" {
+    rule "fills-more" amount=2
+}
+
+recipe "beam-oyster-in-the-embers" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Beam Oyster in the Embers" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Beam Oyster" 3
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Beam Tuft in the Embers" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Beam Tuft in the Embers" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Beam Tuft in the Embers" {
+    rule "settles-stomach"
+}
+
+recipe "beam-tuft-in-the-embers" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Beam Tuft in the Embers" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Beam Tuft" 1
+    servings 2
+}
+
+item "Stewed Fosse Blackberries" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Stewed Fosse Blackberries" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Stewed Fosse Blackberries" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "stewed-fosse-blackberries" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Stewed Fosse Blackberries" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Fosse Blackberry" 3
+    servings 2
+}
+
+creature-taste "Stair Macaque" {
+    loves "Walk Fig" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A macaque on the stair will stop on a landing for a walk-fig rolled up the flight to it and eat it with the juice running down its arm. Pepper blown up the stairwell sends it up the wall and out of the slit."
+}
+
+creature-taste "Wall Raven" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A raven of the tower will leave off a bareheaded fighter for a hare laid on the merlon and take it to the parapet. Vinegar splashed on the merlon turns it from the stone."
+}
+
+creature-taste "Banner Bat" {
+    loves "Fosse Blackberry" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A bat of the hall will come down out of its banner to a blackberry set on the beam below it and hang over it until it is eaten. Pepper in the air of the roof sends the colony back up into the cloth."
+}
+
+gift-rule "Walk Fig" {
+    welcome "longing" 0
+}
+
+gift-rule "Merlon Rocket" {
+    slight "sociability" 0
+}

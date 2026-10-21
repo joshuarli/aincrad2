@@ -1,0 +1,206 @@
+pack "world"
+
+floor-life "64" {
+    weather "clear" 380
+    weather "overcast" 260
+    weather "wind" 170
+    weather "fog" 110
+    weather "rain" 80
+    weather-note "The weather is the roof's and the rim's: under the castle floor above, the middle of the garden is still and mild in every month, with a green light that slants in level from the open side and stands at the hedge-tops for most of the day, and the maze holds its air as a shut room does. At the rim the wind comes off the cloud and shears the hedges flat, and fog stands on the last terrace in the early hours; the rain that falls is a fine slant from the rim that wets the gravel for an hour and is gone."
+    scarce "wood"
+    tempering-key "Gate's Plait"
+    tempering-key "Green Peacock's Stump"
+    tempering-key "Dial Keeper's Gnomon"
+}
+
+location "Under-Gardener's Lodge" {
+    kind "town"
+    safe #true
+    level-min 74
+    level-max 74
+    inn-price 23946
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Fountainier's Yard" {
+    kind "village"
+    safe #true
+    level-min 74
+    level-max 74
+    inn-price 23946
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1260
+}
+
+edge "floor-64-stair" {
+    from "Tide Room"
+    to "Under-Gardener's Lodge"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-64-avenue-road" {
+    from "Under-Gardener's Lodge"
+    to "Fountainier's Yard"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+town "Under-Gardener's Lodge" {
+    tavern "The Seed Loft"
+    describe "The long room over the Bothy where the seed is dried and sorted, with bunches of seed-heads hung from every beam and tagged with a twist of coloured bast, and the benches seed boxes that still hold seed in their bottoms; the board is hare stewed with quince, and what is poured is lime-flower tea, hip cordial and perry."
+    house-dish "Hare with Quince"
+    house-drink "Avenue Lime Tea"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+town "Fountainier's Yard" {
+    tavern "The Orangery"
+    describe "A long arcaded house with the glass gone and the windows shuttered in hurdles, and two copper stills under the arches that are lit for the attar and left warm for the room; the pipe-menders sit on upturned tubs of bitter orange gone to bush, and what they drink is perry and what is on the board is pheasant with hyssop."
+    house-dish "Pheasant with Hyssop"
+    house-drink "Perry"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+vendor "lodge-tavern" {
+    location "Under-Gardener's Lodge"
+    smith #false
+    stock "Small Beer" price=17
+    stock "Table Wine" price=210
+    stock "Avenue Lime Tea" price=1380
+}
+
+vendor "lodge-grocer" {
+    location "Under-Gardener's Lodge"
+    smith #false
+    stock "Flour" price=70
+    stock "Salt" price=150
+    stock "Parterre Asparagus Crowns" price=6
+    stock "Wall Pea Seed" price=4
+    stock "Wall Shallot Sets" price=5
+    stock "Parterre Sorrel Seed" price=4
+    stock "Knot Hyssop Seed" price=4
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "lodge-smith" {
+    location "Under-Gardener's Lodge"
+    smith #true
+}
+
+vendor "lodge-armorer" {
+    location "Under-Gardener's Lodge"
+    smith #false
+}
+
+vendor "lodge-general" {
+    location "Under-Gardener's Lodge"
+    smith #false
+    stock "Hyssop Draught" price=71838
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Duckweed Cake Bait" price=2200
+    stock "Limewood by Stint" price=67083
+    stock "Billhook and Mallet" price=95802
+    stock "Bast and Brocade" price=67083
+    stock "The Seed Loft Board" price=57408
+    stock "Hip and Hyssop" price=67083
+    stock "Rill, Mirror and Cascade" price=38395
+}
+
+vendor "lodge-apothecary" {
+    location "Under-Gardener's Lodge"
+    smith #false
+}
+
+vendor "yard-tavern" {
+    location "Fountainier's Yard"
+    smith #false
+    stock "Small Beer" price=18
+    stock "Table Wine" price=216
+    stock "Perry" price=1560
+}
+
+vendor "yard-grocer" {
+    location "Fountainier's Yard"
+    smith #false
+    stock "Flour" price=72
+    stock "Salt" price=154
+    stock "Tub Orange" price=2400
+    stock "Parterre Asparagus Crowns" price=6
+    stock "Wall Pea Seed" price=4
+    stock "Wall Shallot Sets" price=5
+    stock "Parterre Sorrel Seed" price=4
+    stock "Knot Hyssop Seed" price=4
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "The Axis at the Low Sun" {
+    location "The Great Avenue"
+    describe "For an hour late in the day the sun runs straight down the axis of the garden from the Belvedere to the Lodge, and the Great Avenue is lit end to end: every lime a column of gold, the white gravel of the ride a bar of light between them, the paving of the Jet Walk shining, and at the far end the dark crown of the Fountainier's Tower with the Lodge's lantern a mark ruled on the dusk beyond."
+    best-at "late afternoon"
+}
+
+vista "The Seat on the Belvedere" {
+    location "The Statuary"
+    describe "At dusk the hedges behind the last terrace are black, wall behind wall, the whole garden cut out of the dusk in flat planes, and from the long seat at the lip the eye runs back along the axis across their tops to the tower's roof and the lantern beyond it. At the seat's end a copper bowl sinks in its jar and rings once, and far off down the Great Avenue a jet stands up in the paving, pale in the last light, until the next ring sends up the next."
+    best-at "dusk"
+}
+
+errand "bast-for-the-red-twine" {
+    title "Bast for the Red Twine"
+    giver "Under-Gardener's Lodge"
+    summary "The Lodge lends a ball of red twine to anyone going into the maze, and the twine is lime bast twisted and dyed in rimberry juice, so that the store runs short whenever a ball is long out. The keeper of the tool-house pays by the hank for the bast stripped from a cleared statue and for the briar thorns that come out with it, and gives the tag of a ball that has come home."
+    needs "Ivy Bast" 8
+    needs "Briar Thorn" 3
+    reward-key "Twine End Tag"
+    reward-col 41600
+}
+
+errand "filings-for-the-jets" {
+    title "Filings for the Jets"
+    giver "Fountainier's Yard"
+    summary "The pipe-menders mend lead with lead and take the brass cocks and jets off fountains that have died, and the brass goes down to Selmburg to be worked, for the Yard burns box faggots and has no charcoal to work metal with. The Yard pays for the filings and chips that the bronze and marble keepers shed, to go down in the same sack, and gives coin and the book of the cocks on its manifold."
+    needs "Bronze Filing" 6
+    needs "Nymph Marble Chip" 3
+    reward-book "The Manifold Cocks"
+    reward-col 47800
+}
+
+errand "plumes-for-the-attar-phials" {
+    title "Plumes for the Attar Phials"
+    giver "Under-Gardener's Lodge"
+    summary "The Yard stills its rose petals into attar and sells it in glass phials that come up from the Reach, and the Lodge buys what the beds and the tower stair shed that it cannot gather inside the gate: the feathers the peacocks of the parterres drop and the hides of the half-grown dogs that came down after a smell. It pays in coin and in a phial of the attar."
+    needs "Peacock Feather" 6
+    needs "Whelp Hide" 4
+    reward-ingredient "Rose Attar"
+    reward-col 42900
+}

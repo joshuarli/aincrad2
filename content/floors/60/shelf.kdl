@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Alum Felt Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 50400
+        sell-price 12600
+    }
+
+    remedy "Alum Felt Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Steamed Roe Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 56200
+        sell-price 14050
+    }
+
+    remedy "Steamed Roe Broth" {
+        kind "slow-draught"
+        heals 4380
+    }
+
+    item "Sulphur and Bilberry Salve" {
+        rarity "common"
+        kind "consumable"
+        buy-price 62200
+        sell-price 15550
+    }
+
+    remedy "Sulphur and Bilberry Salve" {
+        kind "antidote"
+    }
+
+    item "Pine Nut Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 52000
+        sell-price 13000
+    }
+
+    remedy "Pine Nut Tonic" {
+        kind "tonic"
+    }
+
+    item "Sulphur Smoke Jar" {
+        rarity "common"
+        kind "consumable"
+        buy-price 53400
+        sell-price 13350
+    }
+
+    remedy "Sulphur Smoke Jar" {
+        kind "smoke-pot"
+    }
+
+    item "Fulled Wool Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 58800
+        sell-price 14700
+    }
+
+    remedy "Fulled Wool Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "alum-felt-dressing" ability="bind-wound" mirrors-item="Alum Felt Dressing"
+    item "steamed-roe-broth" ability="drink-slow-draught" mirrors-item="Steamed Roe Broth"
+    item "sulphur-bilberry-salve" ability="drink-antidote" mirrors-item="Sulphur and Bilberry Salve"
+    item "pine-nut-tonic" ability="drink-tonic" mirrors-item="Pine Nut Tonic"
+    item "sulphur-smoke-jar" ability="throw-smoke" mirrors-item="Sulphur Smoke Jar"
+    item "fulled-wool-net" ability="throw-net" mirrors-item="Fulled Wool Net"
+}

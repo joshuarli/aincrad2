@@ -1,0 +1,51 @@
+pack "world"
+
+hidden-room "key-room" {
+    location "Key Yard"
+    difficulty 1150
+    describe "Behind the swinging rack of iron hooks, a narrow stone cell holds the household's ledgers in a chest. A name is cut beneath each hook; most are empty, and one bears the Beastmaster's mark."
+    quiet
+}
+
+trap "gallery-eaves-board" {
+    location "Keeper's Gallery"
+    kind "pit"
+    difficulty 720
+    describe "A silvered oak board beneath the thatch has gone soft where a drip falls through a lead seam. Its end is still level with the boards beside it, but gives under a boot above the cloud."
+}
+
+trap "moat-bridge-sett" {
+    location "Outer Way"
+    kind "snare"
+    difficulty 610
+    describe "A granite sett at the bridge-head rests on loose straw over the moat coping. The mat shifts under a step, leaving the boot on wet stone above cold water."
+}
+
+trap "basket-row-reed-line" {
+    location "Snake House"
+    kind "alarm"
+    difficulty 700
+    describe "A fine cord runs from the keeper's reed pipe to the first open basket. A boot across it pulls the pipe off its nail and rolls it along the brick floor."
+}
+
+trap "feed-tower-hollow-tread" {
+    location "Hook Hall"
+    kind "pit"
+    difficulty 640
+    describe "The stair's bottom tread has been worn hollow by sacks. Its thin centre breaks under a person's weight while both ends remain set in the brick."
+}
+
+chance-at "Outer Way" {
+    happens "cache" odds=25
+    happens "met-in-the-dark" odds=45
+}
+
+chance-at "Goat Lawn" {
+    happens "spring" odds=35
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "Keeper's Gallery" {
+    happens "cache" odds=20
+    happens "met-in-the-dark" odds=50
+}

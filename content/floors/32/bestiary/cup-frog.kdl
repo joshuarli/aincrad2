@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Cup Frog. A small red and black frog that breeds and sings in the rain cups of the redpeel limbs, its trill the one sound the floor has. It is not a fighter, and what it is dangerous for is being touched.
+
+world {
+    monster "Cup Frog" {
+        level 37
+        col-min 52100
+        col-max 53200
+        drop "Cup Frog Skin" chance=600 quantity=1
+        drop "Cup Frog Gland" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "cup-frog-black-stained-rim"
+    cue "cup-frog-red-throat-swelling"
+    cue "cup-frog-bead-on-the-limb"
+
+    // The frog wipes the wet of its back along the limb a fighter has a hand on, and the venom is on the skin before the hand is lifted.
+    ability "cup-frog-rim-smear" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=2 recovery=38
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=240
+            }
+        }
+        telegraph at=0 cue="cup-frog-black-stained-rim" specificity=1
+        telegraph at=16 cue="cup-frog-red-throat-swelling" specificity=2
+        telegraph at=24 cue="cup-frog-bead-on-the-limb" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A foot drawn once along the limb or the wrist beside it, leaving a thin smear that works slowly.
+    ability "cup-frog-limb-brush" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=96
+            }
+        }
+        telegraph at=0 cue="cup-frog-black-stained-rim" specificity=1
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "cup-frog-toe-pads" slot="jaws" natural=#true {
+        weapon family="frog-strike" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "cup-frog-rim-smear"
+        grants "cup-frog-limb-brush"
+    }
+
+    equipment "cup-frog-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "blunt" 1
+        }
+    }
+
+    // The rim of a rain cup stained black marks where the frogs sit thick. A fighter who takes hold of the limb above it, or brushes the cup, is poisoned, and each further smear stacks on the last, to three; keep the hands on the hand-line, which hangs below the limbs, and fight from the root.
+    species "cup-frog" body="amphibian" doctrine="warden" bulk=15 tags="amphibian guardian" mirrors-monster="Cup Frog" {
+        attribute "might" 5
+        attribute "agility" 13
+        attribute "endurance" 8
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cup-frog-toe-pads"
+        natural "cup-frog-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cup-frog-black-stained-rim" "the rim of the cup stained black"
+    term "cue" "cup-frog-red-throat-swelling" "a red throat swelling in the cup"
+    term "cue" "cup-frog-bead-on-the-limb" "a bead of pale venom on the limb where the frog sits"
+    term "ability" "cup-frog-rim-smear" "rim smear"
+    term "ability" "cup-frog-limb-brush" "limb brush"
+    term "equipment" "cup-frog-toe-pads" "toe pads"
+    term "species" "cup-frog" "cup frog" plural="cup frogs"
+}

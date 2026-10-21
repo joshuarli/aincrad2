@@ -1,0 +1,26 @@
+pack "battle"
+
+// Imported from content cards.
+
+// A figure on a post: straw and sacking in place of flesh, so most of every blow lands on stuffing that costs it almost no life, and the post under it is the one part that does. Break the post and it cannot move; break it through and the figure is done. Cut off the sack head and it is blind.
+body-plan "effigy" engage=2 {
+    part "post" weight=14 integrity=180 tags="vital torso leg" vital-share=1300 {
+        capacity "breath" 1000
+        capacity "mobility" 1000
+        capacity "balance" 1000
+        slot "claws"
+        slot "natural"
+        slot "hide"
+    }
+    part "straw" parent="post" weight=44 integrity=150 tags="torso" vital-share=200 {
+    }
+    part "sack-head" parent="straw" weight=10 integrity=40 tags="sense" severable=#true vital-share=150 {
+        capacity "vision" 1000
+    }
+    part "left-arm" parent="post" weight=16 integrity=60 tags="arm limb" severable=#true vital-share=150 side="left" {
+        capacity "grip" 500
+    }
+    part "right-arm" parent="post" weight=16 integrity=60 tags="arm limb" severable=#true vital-share=150 side="right" {
+        capacity "grip" 500
+    }
+}

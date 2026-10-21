@@ -1,0 +1,211 @@
+pack "world"
+
+// Imported from content cards.
+
+// The wind-bent west edge of the floor, where the tallgrass runs to the lip with no wall and no parapet and the first burrow-town of the climb stands round the Stair Mound. A quarter-mile along the lip a heap of grey clay as high as a table, the Last Mound, has one prairie dog upright on it with its back to the cloud, and its yip goes out over the grass and comes back from a dozen towns.
+location "The Grass Rim" {
+    kind "field"
+    safe #false
+    level-min 47
+    level-max 48
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Grass Rim"
+}
+
+// The slopes round Ashgreen, little bluestem and Indian grass to the chest, copper by the end of summer, with the bare clipped paths between the clumps where the burners walk to their rings and the jackrabbits lie up in the stems all year. The fire reaches it on the second day of the week, and the paths are the only ground that does not go.
+location "Copper Pasture" {
+    kind "field"
+    safe #false
+    level-min 47
+    level-max 48
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Copper Pasture"
+}
+
+// Open ground east of the Copper, a mile of seed-heads in every direction with nothing standing above them but the dogs on their mounds and the hawks above, gold from the end of summer to the first frost. At its head a bare rise is trampled flat every spring by the prairie hens, and the pronghorn graze the whole of it in sight of anything that approaches.
+location "Gold Pasture" {
+    kind "field"
+    safe #false
+    level-min 47
+    level-max 48
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Gold Pasture"
+}
+
+// The largest wallow on the floor, forty paces of grey mud lying below the dry rise of Bluestem, with the herd stretched in it at noon and the mounds of the biggest burrow-town round its rim, cropped to the bare dirt by the dogs and the cows together. A sentry on every other mound watches the water, and the grass beyond the clipped ring stands as high as a rider.
+location "The Great Wallow" {
+    kind "field"
+    safe #false
+    level-min 47
+    level-max 48
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Great Wallow"
+}
+
+// The oldest fired ground, inside the Flint Belt below Ashgreen, where the ash lies to the shin, soft and warm, and a boot goes in as it does in flour. The five stones of Firstburn stand in a ring at the middle of it, bare for a hand's breadth round, and the road to the Great Town runs on over the burnt swell beyond with a dark animal standing alone on it.
+location "The Black" {
+    kind "field"
+    safe #false
+    level-min 47
+    level-max 48
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Black"
+}
+
+// Forty mounds in a swale off the Gold, every one crowned with a pale blue-grey flower on a hollow stem, and not one bark in the whole of it: it is found by ear, as the one gap in the calling of the floor. The mouths in the clay are worn smooth and kept by snakes now, and the grass has come in over the paths.
+location "The Empty Town" {
+    kind "field"
+    safe #false
+    level-min 47
+    level-max 48
+    hidden #true
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Empty Town"
+}
+
+// A round chamber under the crown of the Great Town, its roof hung with the roots of the bur oak in curtains that sway without a wind, and in the middle of the room a mound of grey clay worn smooth by one sitting animal. A last stair goes up through the roof beside the roots.
+location "Hall of Roots" {
+    kind "boss"
+    safe #false
+    level-min 48
+    level-max 48
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-41-route-0" {
+    from "Copper Pasture"
+    to "The Grass Rim"
+    minutes 55
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-41-route-1" {
+    from "Ashgreen"
+    to "Copper Pasture"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-41-route-2" {
+    from "Copper Pasture"
+    to "Gold Pasture"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-41-route-3" {
+    from "Gold Pasture"
+    to "The Great Wallow"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-41-route-4" {
+    from "Gold Pasture"
+    to "The Empty Town"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-41-route-5" {
+    from "Bluestem"
+    to "The Great Wallow"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-41-route-6" {
+    from "Ashgreen"
+    to "The Black"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-41-labyrinth-door" {
+    from "The Black"
+    to "The Runs"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Grass Rim" {
+    group "Sod Sentry" count=1 weight=16
+    group "Sod Sentry" count=2 weight=8
+    group "Burrow Biter" count=3 weight=20
+    group "Burrow Biter" count=4 weight=10
+    group "Kettle Vulture" count=3 weight=25
+    group "Prairie Falcon" count=1 weight=20
+}
+
+encounter-table "Copper Pasture" {
+    group "Bachelor Bull" count=1 weight=25
+    group "Flint Coyote" count=2 weight=30
+    group "Bullsnake" count=1 weight=20
+    group "Hognose" count=1 weight=25
+}
+
+encounter-table "Gold Pasture" {
+    group "Prairie Falcon" count=1 weight=20
+    group "Prairie Falcon" count=2 weight=10
+    group "Flint Coyote" count=2 weight=25
+    group "Kettle Vulture" count=3 weight=13
+    group "Kettle Vulture" count=4 weight=6
+    group "Bullsnake" count=1 weight=25
+}
+
+encounter-table "The Great Wallow" {
+    group "Bluestem Bull" count=1 weight=20
+    group "Bluestem Bull" count=2 weight=10
+    group "Bachelor Bull" count=1 weight=20
+    group "Burrow Biter" count=3 weight=16
+    group "Burrow Biter" count=4 weight=8
+    group "Sod Sentry" count=1 weight=25
+}
+
+encounter-table "The Black" {
+    group "Cast Worm" count=1 weight=26
+    group "Cast Worm" count=2 weight=13
+    group "Kettle Vulture" count=3 weight=25
+    group "Hognose" count=1 weight=10
+    group "Hognose" count=2 weight=5
+    group "Flint Coyote" count=2 weight=20
+}
+
+encounter-table "The Empty Town" {
+    group "Hognose" count=1 weight=20
+    group "Hognose" count=2 weight=10
+    group "Bullsnake" count=1 weight=20
+    group "Bullsnake" count=2 weight=10
+    group "Prairie Falcon" count=1 weight=20
+    group "Flint Coyote" count=2 weight=20
+}
+

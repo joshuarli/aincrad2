@@ -1,0 +1,603 @@
+{
+ "part": "floor-24-country",
+ "cards": [
+  {
+   "card": "zone",
+   "id": "the-outer-bay",
+   "name": "The Outer Bay",
+   "floor": 24,
+   "kind": "water",
+   "safe": false,
+   "hidden": false,
+   "level_min": 26,
+   "level_max": 27,
+   "description": "The south end of the lake, cold, fresh and clear to the depth of a man and black below that, where the island lies a mile from the Hem in the lee of the rim: the moored reed hulls swing on their ropes in rows, a cormorant stands on every mast with its wings held out, and the fold of the Hem shows as a bright line at the far end of the bay.",
+   "connects": [
+    {
+     "to": "panareze",
+     "minutes": 10
+    },
+    {
+     "to": "parted-float",
+     "minutes": 25
+    },
+    {
+     "to": "the-cut-beds",
+     "minutes": 20
+    },
+    {
+     "to": "the-shaken-mat",
+     "minutes": 35
+    },
+    {
+     "to": "sunk-float",
+     "minutes": 180
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "lake-diver",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "net-cormorant",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "lake-grebe",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 25
+    },
+    {
+     "monster": "reed-constrictor",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-cut-beds",
+   "name": "The Cut Beds",
+   "floor": 24,
+   "kind": "swamp",
+   "safe": false,
+   "hidden": false,
+   "level_min": 26,
+   "level_max": 27,
+   "description": "The east bank of the bay, where the island cuts its reed in the last weeks of winter: the stooks stand yellow on the quay side, the stubs show sharp through the shallows between the cut ends, and the stems that stand are bent and stripped on the island's side and as tall as two men on the other.",
+   "connects": [
+    {
+     "to": "panareze",
+     "minutes": 20
+    },
+    {
+     "to": "the-outer-bay",
+     "minutes": 20
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "quay-raider",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 35
+    },
+    {
+     "monster": "lake-elder",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 15
+    },
+    {
+     "monster": "shoal-captain",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 15
+    },
+    {
+     "monster": "float-hunter",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-shaken-mat",
+   "name": "The Shaken Mat",
+   "floor": 24,
+   "kind": "swamp",
+   "safe": false,
+   "hidden": false,
+   "level_min": 26,
+   "level_max": 27,
+   "description": "The quaking mat south of the west beds, roots and reed laid on the water by the lake itself, which bears a person who walks steadily and gives way under one who stops; every step sends a ring of shivering across the surface, and on the west side the beds stand in a wall.",
+   "connects": [
+    {
+     "to": "the-outer-bay",
+     "minutes": 35
+    },
+    {
+     "to": "burn-foot",
+     "minutes": 50
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "float-hunter",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "rootcutter-crab",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "tongue-frog",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "spiny-shoal",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "burn-foot",
+   "name": "Burn Foot",
+   "floor": 24,
+   "kind": "field",
+   "safe": false,
+   "hidden": false,
+   "level_min": 26,
+   "level_max": 27,
+   "description": "The fan of black grit on the north shore where the burns come over the cliff in thin falls, white for the first hundred paces and a haze for the last, and run a hundred paces into the lake: the grit rolls under a boot with a hiss, the rotted piles of First Landing stand in the shallows, the reed-stone quay of Second Landing is a bowshot east along the shore and the Leaning Stack leans over the water beyond it.",
+   "connects": [
+    {
+     "to": "panareze",
+     "minutes": 60
+    },
+    {
+     "to": "the-shaken-mat",
+     "minutes": 50
+    },
+    {
+     "to": "flood-boat",
+     "minutes": 20
+    },
+    {
+     "to": "the-leaning-stack",
+     "minutes": 15
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "basin-turtle",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    },
+    {
+     "monster": "shore-caracara",
+     "count_min": 2,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "quay-raider",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 20
+    },
+    {
+     "monster": "lake-elder",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 15
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "sunk-float",
+   "name": "Sunk Float",
+   "floor": 24,
+   "kind": "water",
+   "safe": false,
+   "hidden": true,
+   "level_min": 26,
+   "level_max": 27,
+   "description": "A shallow bank in the open lake, half a day by boat from the island, where a float broke from the town in its first week, ran aground and sank under its own weight: the water over it is clear to the old reed floor, and the boats that fish it do not say where it is.",
+   "connects": [
+    {
+     "to": "the-outer-bay",
+     "minutes": 180
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "lake-diver",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "spiny-shoal",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 25
+    },
+    {
+     "monster": "shoal-captain",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 15
+    },
+    {
+     "monster": "net-cormorant",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    }
+   ],
+   "encounters_per_hour": 2,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "flood-boat",
+   "name": "Flood Boat",
+   "floor": 24,
+   "kind": "ruin",
+   "safe": false,
+   "hidden": true,
+   "level_min": 26,
+   "level_max": 27,
+   "description": "A reed boat lying bottom up on the scree east of the burn foot, forty paces above the shore, where the flood that swamped First Landing left it: the bundles are grey and rotted at the stern, the porters use it as a mark, and nobody sleeps under it.",
+   "connects": [
+    {
+     "to": "burn-foot",
+     "minutes": 20
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "shore-caracara",
+     "count_min": 2,
+     "count_max": 2,
+     "weight": 35
+    },
+    {
+     "monster": "basin-turtle",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 30
+    },
+    {
+     "monster": "reed-constrictor",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    },
+    {
+     "monster": "tongue-frog",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 15
+    }
+   ],
+   "encounters_per_hour": 2,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-reed-hall",
+   "name": "The Reed Hall",
+   "floor": 24,
+   "kind": "boss-room",
+   "safe": false,
+   "hidden": false,
+   "level_min": 27,
+   "level_max": 27,
+   "description": "The top of the Leaning Stack: a round hall floored with a mat of reed over the deep water of the Stack's throat and roofed with the underside of the floor above, where pale stone ends in black column-ends that hang like teeth; the mat is laid crosswise except along one strip, and in the middle it is cut open in a round hole where the throat comes up.",
+   "connects": [],
+   "encounters": [],
+   "encounters_per_hour": 0,
+   "inn_price": null
+  },
+  {
+   "card": "weapon",
+   "id": "holdweir-fish-spear",
+   "name": "Holdweir Fish Spear",
+   "type": "harpoon",
+   "floor": 24,
+   "rarity": "common",
+   "power": 11,
+   "channel": "pierce",
+   "accuracy": 1,
+   "penetration": 160,
+   "durability": 350,
+   "encumbrance": 9,
+   "upgrade_cap": 5,
+   "buy_price": 20700,
+   "sell_price": 6900,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "panareze-smith"
+    }
+   ],
+   "flavor": "A two-barbed iron head forged at Holdweir, where the weirs make steel, and carried up the stair finished; it is socketed on a shaft of burn willow and lashed with a double turn of reed cord, because Panareze has no forge, and a head that breaks goes back down the stair to be forged again."
+  },
+  {
+   "card": "weapon",
+   "id": "quay-boat-hook",
+   "name": "Quay Boat-Hook",
+   "type": "staff",
+   "floor": 24,
+   "rarity": "common",
+   "power": 11,
+   "channel": "blunt",
+   "accuracy": 2,
+   "penetration": 60,
+   "durability": 360,
+   "encumbrance": 6,
+   "upgrade_cap": 5,
+   "buy_price": 21100,
+   "sell_price": 7033,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "panareze-smith"
+    }
+   ],
+   "flavor": "A pole of burn willow with an iron hook and a spike at the end, kept on every hull to fend the quay off and to fish a coil of rope out of the water."
+  },
+  {
+   "card": "weapon",
+   "id": "willow-fowling-bow",
+   "name": "Willow Fowling Bow",
+   "type": "bow",
+   "floor": 24,
+   "rarity": "common",
+   "power": 11,
+   "channel": "pierce",
+   "accuracy": 0,
+   "penetration": 150,
+   "durability": 342,
+   "encumbrance": 6,
+   "upgrade_cap": 5,
+   "buy_price": 21500,
+   "sell_price": 7167,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "panareze-smith"
+    }
+   ],
+   "flavor": "A bow of burn willow strung with twisted reed fibre and drawn light, for the coots in the margins and the geese on the flats, with a quiver of reed arrows fletched with coot feathers and pointed with splinters of bone."
+  },
+  {
+   "card": "weapon",
+   "id": "stair-carried-sword",
+   "name": "Stair-Carried Sword",
+   "type": "sword",
+   "floor": 24,
+   "rarity": "common",
+   "power": 11,
+   "channel": "slash",
+   "accuracy": 2,
+   "penetration": 90,
+   "durability": 352,
+   "encumbrance": 5,
+   "upgrade_cap": 5,
+   "buy_price": 21900,
+   "sell_price": 7300,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "panareze-smith"
+    }
+   ],
+   "flavor": "A plain straight sword forged below and brought up the stair in a porter's pack, with a pinch of salt in the sheath against the wet; nobody on the island has a use for one, there are few of them, and the buyer is told to keep it out of the spray."
+  },
+  {
+   "card": "weapon",
+   "id": "steps-gutting-knife",
+   "name": "Steps Gutting Knife",
+   "type": "knife",
+   "floor": 24,
+   "rarity": "common",
+   "power": 11,
+   "channel": "pierce",
+   "accuracy": 4,
+   "penetration": 170,
+   "durability": 350,
+   "encumbrance": 2,
+   "upgrade_cap": 5,
+   "buy_price": 22300,
+   "sell_price": 7433,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "panareze-smith"
+    }
+   ],
+   "flavor": "A narrow knife with a handle of sturgeon bone, kept at the Gutting Steps to open the catch and send the offal into the water; the blade is worn thin from a lifetime on quay-sand and is whetted again every dawn."
+  },
+  {
+   "card": "weapon",
+   "id": "stook-billhook",
+   "name": "Stook Billhook",
+   "type": "billhook",
+   "floor": 24,
+   "rarity": "common",
+   "power": 11,
+   "channel": "slash",
+   "accuracy": 3,
+   "penetration": 100,
+   "durability": 358,
+   "encumbrance": 4,
+   "upgrade_cap": 5,
+   "buy_price": 22700,
+   "sell_price": 7567,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "panareze-smith"
+    }
+   ],
+   "flavor": "The hooked blade the reed is cut with in the last weeks of winter, hung on a short willow handle worn dark where the thumb goes; it draws a stem to the stook, and it draws a shield arm off its line the same way."
+  },
+  {
+   "card": "weapon",
+   "id": "rack-post-maul",
+   "name": "Rack-Post Maul",
+   "type": "hammer",
+   "floor": 24,
+   "rarity": "common",
+   "power": 11,
+   "channel": "blunt",
+   "accuracy": -2,
+   "penetration": 90,
+   "durability": 372,
+   "encumbrance": 8,
+   "upgrade_cap": 5,
+   "buy_price": 23100,
+   "sell_price": 7700,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "panareze-smith"
+    }
+   ],
+   "flavor": "A maul made from the butt of a window pole, the head as heavy as a ham and hooped with reed cord, that drives the posts of the Racks into the bed and stuns a sturgeon on the Gutting Steps with the same swing."
+  },
+  {
+   "card": "weapon",
+   "id": "sturgeon-club",
+   "name": "Sturgeon Club",
+   "type": "mace",
+   "floor": 24,
+   "rarity": "common",
+   "power": 11,
+   "channel": "blunt",
+   "accuracy": 0,
+   "penetration": 110,
+   "durability": 366,
+   "encumbrance": 7,
+   "upgrade_cap": 5,
+   "buy_price": 23500,
+   "sell_price": 7833,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "panareze-smith"
+    }
+   ],
+   "flavor": "A short club of burn willow with a lump of reed-stone bound into the head in a net of sturgeon-skin, used to quiet a sturgeon before it is gutted; the grain is driven in so hard that it rings on a skull as it rings on a scute."
+  },
+  {
+   "card": "weapon",
+   "id": "tongue-cord-flail",
+   "name": "Tongue-Cord Flail",
+   "type": "flail",
+   "floor": 24,
+   "rarity": "rare",
+   "power": 12,
+   "channel": "blunt",
+   "accuracy": 4,
+   "penetration": 220,
+   "durability": 372,
+   "encumbrance": 6,
+   "upgrade_cap": 5,
+   "buy_price": null,
+   "sell_price": 46200,
+   "sources": [
+    {
+     "how": "boss-reward",
+     "from": "sagskin-the-lake-frog"
+    }
+   ],
+   "flavor": "A cord cut from the dried tongue of a frog the size of a boat, a pace and a half long and stiff as a rope of horn, with a lump of the Stack's reed-stone knotted into the end of it; it swings wide and heavy, and it hits where it lands."
+  },
+  {
+   "card": "armor",
+   "id": "scute-studded-bracers",
+   "name": "Scute-Studded Bracers",
+   "floor": 24,
+   "rarity": "common",
+   "slot": "arms",
+   "class": "leather",
+   "protection": {
+    "slash": 4,
+    "pierce": 4,
+    "blunt": 5,
+    "fire": 0
+   },
+   "coverage": 760,
+   "encumbrance": 3,
+   "durability": 400,
+   "buy_price": 71400,
+   "sell_price": 23800,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "panareze-armorer"
+    }
+   ],
+   "flavor": "Bracers of sturgeon skin tanned in lamp oil, yellow-brown, tough and shedding water, with a row of the fish's bone scutes left standing on the outer face; they lace to the forearm with a thong of the same hide and smell of smelt whenever it rains."
+  },
+  {
+   "card": "armor",
+   "id": "lashed-reed-gaiters",
+   "name": "Lashed-Reed Gaiters",
+   "floor": 24,
+   "rarity": "common",
+   "slot": "legs",
+   "class": "hide",
+   "protection": {
+    "slash": 5,
+    "pierce": 4,
+    "blunt": 5,
+    "fire": 1
+   },
+   "coverage": 800,
+   "encumbrance": 4,
+   "durability": 396,
+   "buy_price": 78600,
+   "sell_price": 26200,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "panareze-armorer"
+    }
+   ],
+   "flavor": "Gaiters of oiled sturgeon hide laced over a wrap of beaten reed from the knee to the ankle, which keeps the black grit out of a boot and turns the edge of a wet reed stub; the reed is renewed with the island's floor each spring."
+  }
+ ]
+}

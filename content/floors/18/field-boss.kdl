@@ -1,0 +1,215 @@
+// Imported from content cards.
+// Pan Scorpion, the field boss of floor 18, whose fall opens the way into its labyrinth. A pale scorpion as long as a cart in the widest of the Old Cracks beside the ramp of Prewitt's Causeway, with the brine that weeps from the clay on the floor of its crack. It is the door of the causeway, and nobody gets onto the planks past it.
+
+world {
+    pattern "The Crack Mouth" {
+    }
+
+    pattern "The Open Salt" {
+    }
+
+    pattern "The Wet Crust" {
+    }
+
+    boss "Pan Scorpion" {
+        location "The Rakers' Wall"
+        sentinel "Dyke Scorpion"
+        reward "Tail-Spine Rapier"
+        recommended-power 3200
+        xp 4100
+        col 68070
+        raid-min-level 19
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Crack Mouth" hp=522
+        phase 2 below-hp=450 pattern="The Open Salt" hp=427
+    }
+}
+
+battle {
+    cue "pan-scorpion-tail-shadow-rising"
+    cue "pan-scorpion-claw-drawing-back"
+    cue "pan-scorpion-claws-opening"
+    cue "pan-scorpion-tail-arching-over"
+    cue "pan-scorpion-salt-dust-rising"
+    cue "pan-scorpion-body-flattening"
+    cue "pan-scorpion-claws-sweeping-wide"
+    cue "pan-scorpion-tail-high-over-the-run"
+    cue "pan-scorpion-halting-at-the-wet"
+
+    // The claws close across the mouth of the crack on the fighter nearest it and drive him back against the facing, and he is held there while the sting comes.
+    ability "pan-scorpion-mouth-pin" tags="melee heavy blunt natural the-crack-mouth" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=2 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=160
+                effect "drain" gauge="poise" amount=150
+            }
+        }
+        telegraph at=0 cue="pan-scorpion-tail-shadow-rising" specificity=1
+        telegraph at=14 cue="pan-scorpion-claw-drawing-back" specificity=2
+        telegraph at=21 cue="pan-scorpion-claws-opening" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The sting comes over the scorpion's back after the claws and goes into whoever they hold, and the venom is in him before the claws let go.
+    ability "pan-scorpion-back-sting" tags="melee skill pointed natural the-crack-mouth" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=11
+        selector "enemy"
+        effect "damage" scale=1750 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=220
+            }
+        }
+        telegraph at=0 cue="pan-scorpion-tail-shadow-rising" specificity=1
+        telegraph at=9 cue="pan-scorpion-tail-arching-over" specificity=2
+        interrupt by="stagger"
+        cooldown 130
+    }
+
+    // Hurt, the scorpion comes out of the crack at a run across the crust at the foot of the ramp and the claws sweep a whole line of fighters under it, pinning whoever it overruns.
+    ability "pan-scorpion-ramp-overrun" tags="melee area blunt natural the-open-salt" {
+        intent "damage" "control" "area"
+        phases startup=28 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=140
+            }
+        }
+        telegraph at=0 cue="pan-scorpion-salt-dust-rising" specificity=1
+        telegraph at=14 cue="pan-scorpion-body-flattening" specificity=2
+        telegraph at=22 cue="pan-scorpion-claws-sweeping-wide" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // It stings as it runs, the tail coming forward over the back at the end of a stride, and a fighter who has stepped out of the claws is not out of the sting.
+    ability "pan-scorpion-running-sting" tags="melee skill pointed natural the-open-salt" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=11
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=220
+            }
+        }
+        telegraph at=0 cue="pan-scorpion-salt-dust-rising" specificity=1
+        telegraph at=8 cue="pan-scorpion-tail-high-over-the-run" specificity=2
+        interrupt by="stagger"
+        cooldown 130
+    }
+
+    // The Wet Crust as the Wich tells it: the scorpion runs to the edge of the brine the raid has thrown on the crust and stops, as a dyke scorpion stops at damp. It does not.
+    ability "pan-scorpion-wet-line-halt" tags="melee utility blunt natural the-wet-crust" {
+        intent "defense"
+        phases startup=20 resolve=1 recovery=30
+        cost stamina=4
+        telegraph at=0 cue="pan-scorpion-salt-dust-rising" specificity=1
+        telegraph at=14 cue="pan-scorpion-halting-at-the-wet" specificity=3
+        interrupt by="stagger"
+    }
+
+    equipment "pan-scorpion-claws" slot="claws" natural=#true {
+        weapon family="claw" power=6 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "pan-scorpion-mouth-pin"
+        grants "pan-scorpion-back-sting"
+        grants "pan-scorpion-ramp-overrun"
+        grants "pan-scorpion-running-sting"
+        grants "pan-scorpion-wet-line-halt"
+    }
+
+    equipment "pan-scorpion-sting" slot="jaws" natural=#true {
+        weapon family="bite" power=6 channel="pierce" penetration=260 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+    }
+
+    equipment "pan-scorpion-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 4
+        }
+    }
+
+    // Watch the wall, not the animal: the white face shows nothing but the tail, and the glare throws it up the stone before the back shows it. The left claw is the part to break, and it comes away whole, pale and grained like horn.
+    species "pan-scorpion" body="scorpion" doctrine="bold" bulk=2600 tags="insect scorpion boss fieldboss" {
+        attribute "might" 17
+        attribute "agility" 13
+        attribute "endurance" 16
+        attribute "perception" 14
+        attribute "experience" 19
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1041
+        scale "blood" 780
+        scale "shock" 520
+        scale "poise" 520
+        natural "pan-scorpion-claws"
+        natural "pan-scorpion-sting"
+        natural "pan-scorpion-hide"
+        ability "advance"
+    }
+
+    // Keeps to the mouth of its crack and works the claws across it, pinning the nearest fighter against the facing, with the sting coming over its back after them.
+    doctrine "pan-scorpion-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="pan-scorpion-mouth-pin" target="highest(threat)"
+        rule do="pan-scorpion-back-sting" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Comes out of the crack, hurt, and runs across the crust at the foot of the ramp, pinning whoever it overruns and driving the scorpions of the Wall's cracks out before it.
+    doctrine "pan-scorpion-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="pan-scorpion-running-sting" target="highest(threat)"
+        rule do="pan-scorpion-ramp-overrun"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Pan Scorpion" species="pan-scorpion" sentinel="dyke-scorpion" {
+        phase below=1000 doctrine="pan-scorpion-phase-1" {
+        }
+        phase below=450 doctrine="pan-scorpion-phase-2" status="hasted" {
+            reinforcement species="dyke-scorpion" count=1 per=4
+        }
+        pattern "The Crack Mouth" tag="the-crack-mouth"
+        pattern "The Open Salt" tag="the-open-salt"
+        pattern "The Wet Crust" tag="the-wet-crust"
+        drop part="left-claw" item="Pan Scorpion's Left Claw"
+    }
+}
+
+text {
+    term "cue" "pan-scorpion-tail-shadow-rising" "the shadow of a tail rising up the white face of the Wall"
+    term "cue" "pan-scorpion-claw-drawing-back" "the near claw drawing back out of the crack"
+    term "cue" "pan-scorpion-claws-opening" "both claws opening wide across the mouth"
+    term "cue" "pan-scorpion-tail-arching-over" "the tail arching over the back"
+    term "cue" "pan-scorpion-salt-dust-rising" "a plume of salt dust rising at the mouth of the crack"
+    term "cue" "pan-scorpion-body-flattening" "the body flattening along the crust"
+    term "cue" "pan-scorpion-claws-sweeping-wide" "both claws sweeping wide to catch a line"
+    term "cue" "pan-scorpion-tail-high-over-the-run" "the tail held high over the running body"
+    term "cue" "pan-scorpion-halting-at-the-wet" "the body stopping dead at the edge of wet crust"
+    term "ability" "pan-scorpion-mouth-pin" "mouth pin"
+    term "ability" "pan-scorpion-back-sting" "back sting"
+    term "ability" "pan-scorpion-ramp-overrun" "ramp overrun"
+    term "ability" "pan-scorpion-running-sting" "running sting"
+    term "ability" "pan-scorpion-wet-line-halt" "wet-line halt"
+    term "equipment" "pan-scorpion-claws" "claws"
+    term "equipment" "pan-scorpion-sting" "sting"
+    term "species" "pan-scorpion" "pan scorpion" plural="pan scorpions"
+}

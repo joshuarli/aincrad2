@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Bloom Hammerer. A journeyman of the Bloom Master's household, a lizard-man in a clay apron, who works at the High Bloomeries with the long hammer that knocks the bloom out of the stack. He is slow and heavy and does not hurry the hammer.
+
+world {
+    monster "Bloom Hammerer" {
+        level 85
+        col-min 372800
+        col-max 377200
+        drop "Hammerer's Apron Cloth" chance=600 quantity=1
+        drop "Slag Hammer-Face" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "bloom-hammerer-haft-coming-round-slow-as-a-gate"
+    cue "bloom-hammerer-sparks-off-the-hammer-head"
+    cue "bloom-hammerer-hands-shifting-on-the-haft"
+
+    // The long hammer carried up and round and let fall; it cannot be hurried, and the head throws sparks where it crushes.
+    ability "bloom-hammerer-great-blow" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=192
+                effect "apply-status" "burning" ticks=60
+            }
+        }
+        telegraph at=0 cue="bloom-hammerer-haft-coming-round-slow-as-a-gate" specificity=2
+        telegraph at=17 cue="bloom-hammerer-sparks-off-the-hammer-head" specificity=3
+        interrupt by="stagger"
+        cooldown 330
+    }
+
+    // A short rap with the butt of the haft, all that a journeyman can do when the head is too slow for what is close to him.
+    ability "bloom-hammerer-haft-rap" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt"
+        telegraph at=0 cue="bloom-hammerer-hands-shifting-on-the-haft" specificity=2
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    equipment "bloom-hammerer-hammer" slot="jaws" natural=#true {
+        weapon family="smith-hammer" power=6 channel="blunt" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "bloom-hammerer-great-blow"
+        grants "bloom-hammerer-haft-rap"
+    }
+
+    equipment "bloom-hammerer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 4
+            protection "fire" 2
+        }
+    }
+
+    // The haft coming round slow as a gate is the tell, and the blow is one every round or so that cracks armour and throws sparks that set cloth burning. A struck hand may yield the hammer-head.
+    species "bloom-hammerer" body="humanoid" doctrine="warden" bulk=1100 tags="humanoid bruiser" mirrors-monster="Bloom Hammerer" {
+        attribute "might" 18
+        attribute "agility" 7
+        attribute "endurance" 17
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bloom-hammerer-hammer"
+        natural "bloom-hammerer-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "bloom-hammerer-haft-coming-round-slow-as-a-gate" "the long haft coming round as slow as a gate"
+    term "cue" "bloom-hammerer-sparks-off-the-hammer-head" "sparks shaking off the hammer head"
+    term "cue" "bloom-hammerer-hands-shifting-on-the-haft" "the hands shifting on the haft"
+    term "ability" "bloom-hammerer-great-blow" "great blow"
+    term "ability" "bloom-hammerer-haft-rap" "haft rap"
+    term "equipment" "bloom-hammerer-hammer" "long hammer"
+    term "species" "bloom-hammerer" "bloom hammerer" plural="bloom hammerers"
+}

@@ -1,0 +1,218 @@
+pack "world"
+
+// Imported from content cards.
+
+// The terraces halfway up the spur, named for the ridge above them that is never seen, where the shade bean grows in steps a man wide under a pod tree at the lip of each. The walls are piled stone gone green, a gutter runs at the foot of every wall for the drip, and the bean leaves hang wet and low until the cloud sits on the steps in the middle of the morning.
+location "Ridgeless" {
+    kind "field"
+    safe #false
+    level-min 36
+    level-max 37
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Ridgeless"
+}
+
+// Forty cane racks laid out on the wind-bare gravel of the Snow Ridge, with a stone hut and a hearth held through the dry weeks by the rack-keepers and old snow lying in the hollows round them all year. The cloud drops a hundred paces below the crest at noon and for that hour the whole ridge throws shadows; the hand-line ends at a hollowed stump on the crest, and past it there is nothing to hold.
+location "The Noon Racks" {
+    kind "field"
+    safe #false
+    level-min 36
+    level-max 37
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Noon Racks"
+}
+
+// The path from Skyless toward the gorge, a foot of bare root worn dark by boots, with a bark-cloth rope beside it at the height of a hand on a post every ten paces and a knot at each post. The limbs of the redpeel touch overhead and hang with beards of felt moss, and the moss on either side of the root is cushion after cushion, and some of the cushions are alive.
+location "The Long Line" {
+    kind "field"
+    safe #false
+    level-min 36
+    level-max 37
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Long Line"
+}
+
+// The channels a stride wide cut down the flanks of the spurs to carry the drip of the moss to the gorge, running quick and clear over black stone with a small bridge of two planks and a hand-rope across each. The frogs are loudest here, in the rain cups of the limbs that lean over the water, and the third bridge is the last before the camp.
+location "The Rills" {
+    kind "field"
+    safe #false
+    level-min 36
+    level-max 37
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Rills"
+}
+
+// The crossing of the gorge, half a morning from the town where the black walls come nearest and the cloud is thickest: three ropes of bark cloth slung from three posts of redpeel heart at each end, each post grooved pale by ropes. From the middle neither end can be seen and the gorge is a sound, and the moss at the lip has grown out in shelves that are a mat of roots over air.
+location "The Bridge" {
+    kind "field"
+    safe #false
+    level-min 36
+    level-max 37
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Bridge"
+}
+
+// The clearing at the foot of the Redpeel Stair on the far side of the gorge, which three great limbs of the oldest tree on the floor overhang, thick with beards of felt moss and rain cups. The ground between the trunk and the limbs is bare and wet, and the root of the stair stands in the middle of it as wide as a house.
+location "The Three Limbs" {
+    kind "field"
+    safe #false
+    level-min 36
+    level-max 37
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Three Limbs"
+}
+
+// A round hall at the top of the Redpeel Stair, roofed with the root-woven crown of the tree itself, with a coarse fern the length of a man's arm in every crack of the landing and cloud pouring down from the roof. The stair to the floor above goes up from the far wall, and the roof is where the moth hangs.
+location "Top Hall" {
+    kind "boss"
+    safe #false
+    level-min 37
+    level-max 37
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-32-route-0" {
+    from "Ridgeless"
+    to "Skyless"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-32-route-1" {
+    from "Ridgeless"
+    to "The Noon Racks"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-32-route-2" {
+    from "Skyless"
+    to "The Long Line"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-32-route-3" {
+    from "The Long Line"
+    to "The Rills"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-32-route-4" {
+    from "Nextbridge"
+    to "The Rills"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-32-route-5" {
+    from "Nextbridge"
+    to "The Bridge"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-32-route-6" {
+    from "The Bridge"
+    to "The Three Limbs"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-32-labyrinth-door" {
+    from "Redpeel Chamber"
+    to "The Three Limbs"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "Ridgeless" {
+    group "Glass Frog" count=1 weight=20
+    group "Glass Frog" count=2 weight=10
+    group "Cushion Spider" count=1 weight=16
+    group "Cushion Spider" count=2 weight=8
+    group "Cloud Bat" count=3 weight=16
+    group "Cloud Bat" count=4 weight=8
+    group "Veil Moth" count=3 weight=13
+    group "Veil Moth" count=4 weight=6
+}
+
+encounter-table "The Noon Racks" {
+    group "Ridge Cat" count=1 weight=35
+    group "Veil Moth" count=3 weight=16
+    group "Veil Moth" count=4 weight=8
+    group "Pack Walker" count=1 weight=20
+    group "Cloud Bat" count=3 weight=13
+    group "Cloud Bat" count=4 weight=6
+}
+
+encounter-table "The Long Line" {
+    group "Moss Frog" count=1 weight=20
+    group "Moss Frog" count=2 weight=10
+    group "Pack Walker" count=1 weight=25
+    group "Mossback Cat" count=1 weight=25
+    group "Cloud Bat" count=3 weight=13
+    group "Cloud Bat" count=4 weight=6
+}
+
+encounter-table "The Rills" {
+    group "Moss Frog" count=1 weight=16
+    group "Moss Frog" count=2 weight=8
+    group "Cup Frog" count=1 weight=20
+    group "Cup Frog" count=2 weight=10
+    group "Dew Spider" count=1 weight=16
+    group "Dew Spider" count=2 weight=8
+    group "Glass Frog" count=1 weight=13
+    group "Glass Frog" count=2 weight=6
+}
+
+encounter-table "The Bridge" {
+    group "Pack Walker" count=1 weight=30
+    group "Cushion Spider" count=1 weight=16
+    group "Cushion Spider" count=2 weight=8
+    group "Dew Spider" count=1 weight=16
+    group "Dew Spider" count=2 weight=8
+    group "Veil Moth" count=3 weight=13
+    group "Veil Moth" count=4 weight=6
+}
+
+encounter-table "The Three Limbs" {
+    group "Mossback Cat" count=1 weight=30
+    group "Cup Frog" count=1 weight=20
+    group "Cup Frog" count=2 weight=10
+    group "Dew Spider" count=1 weight=13
+    group "Dew Spider" count=2 weight=6
+    group "Cloud Bat" count=3 weight=13
+    group "Cloud Bat" count=4 weight=6
+}
+

@@ -1,0 +1,3311 @@
+{
+ "part": "floor-20-bestiary",
+ "cards": [
+  {
+   "card": "monster",
+   "id": "leaf-mantis",
+   "name": "Leaf Mantis",
+   "plural": "Leaf Mantises",
+   "floor": 20,
+   "zones": [
+    "yardleys-fall",
+    "tunstalls-grove",
+    "quilters-pound",
+    "dunstan-oak"
+   ],
+   "level": 22,
+   "role": "ambusher",
+   "body": "mantis",
+   "bulk": 120,
+   "attributes": {
+    "might": 10,
+    "agility": 17,
+    "endurance": 9,
+    "perception": 16,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "leaf-mantis-forelimbs",
+     "name": "forelimbs",
+     "type": "bite",
+     "power": 5,
+     "channel": "pierce",
+     "accuracy": 4,
+     "penetration": 150
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "leaf-mantis-twig-snap",
+    "leaf-mantis-next-leaf-cut"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 450,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Waits motionless on one twig and opens on the first thing to touch it; after the strike it steps to the next leaf, is still again, and does not follow."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "leaf-wing",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "leaf-spur",
+     "chance": 220,
+     "quantity": 1
+    }
+   ],
+   "col_min": 28400,
+   "col_max": 29600,
+   "world": {
+    "hp": 1056,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A mantis as long as a forearm, dark green above and grey and felted beneath like the two faces of a holm leaf, that sits on a twig of the oak crowns with its forelimbs folded until something brushes the twig. It does not stay where it strikes, so a party that marks the spot has marked an empty leaf.",
+   "tell": "It strikes with both forelimbs at whoever brushes its twig and is a leaf along before the answer lands, so cut at the leaf beside the spot and not at the spot, and go round a crown instead of under it. A twig that trembles when nothing touches it has a mantis on it.",
+   "verbs": [
+    "struck",
+    "snapped at",
+    "hooked"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "bark-mantis",
+   "name": "Bark Mantis",
+   "plural": "Bark Mantises",
+   "floor": 20,
+   "zones": [
+    "escotts-stand"
+   ],
+   "level": 23,
+   "role": "bruiser",
+   "body": "mantis",
+   "bulk": 250,
+   "attributes": {
+    "might": 14,
+    "agility": 10,
+    "endurance": 15,
+    "perception": 11,
+    "will": 12,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "bark-mantis-forelimbs",
+     "name": "forelimbs",
+     "type": "bite",
+     "power": 3,
+     "channel": "blunt",
+     "accuracy": 2,
+     "penetration": 0
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 3,
+    "pierce": 3,
+    "blunt": 2,
+    "fire": 0
+   },
+   "moves": [
+    "bark-mantis-seam-clasp",
+    "bark-mantis-bark-press"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 500,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Lies along the seam of a trunk stripped within three summers and moves to a newer trunk as the old one fades; it closes on the first fighter to lean on the bark and strikes no other way."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "left-forelimb",
+     "drop": "bark-mantis-elbow-joint",
+     "disables": []
+    },
+    {
+     "part": "right-forelimb",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "seam-chitin",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 28900,
+   "col_max": 30100,
+   "world": {
+    "hp": 1104,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A mantis as long as a man's leg, the red of a trunk stripped this summer, that lies along the seam where the plank was levered off as a ridge of the same colour and moves on to the next trunks as the old ones fade through copper and bronze. It holds and does not cut: both forelimbs close on a fighter and stay closed.",
+   "tell": "A seam runs straight and a ridge with a bend in it is a folded limb, so look for the bend before leaning on a red trunk. The hold itself does little, and the harm is whatever else comes while a fighter is pinned, so guard the held one first and break the left forelimb for its elbow joint afterwards.",
+   "verbs": [
+    "held",
+    "clasped",
+    "pressed"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "twig-mantis",
+   "name": "Twig Mantis",
+   "plural": "Twig Mantises",
+   "floor": 20,
+   "zones": [
+    "escotts-stand",
+    "quilters-pound",
+    "dunstan-oak"
+   ],
+   "level": 22,
+   "role": "swarm",
+   "body": "swarm",
+   "bulk": 350,
+   "attributes": {
+    "might": 8,
+    "agility": 17,
+    "endurance": 8,
+    "perception": 14,
+    "will": 7,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "twig-mantis-forelimbs",
+     "name": "forelimbs",
+     "type": "bite",
+     "power": 3,
+     "channel": "slash",
+     "accuracy": 4,
+     "penetration": 100
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "twig-mantis-six-at-once",
+    "twig-mantis-shaken-spray"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 600,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Lies along the fruiting twigs of a cork oak until the branch is shaken, then all six strike in the same moment; it never leaves its branch."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "front",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "twig-husk",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 28300,
+   "col_max": 29200,
+   "world": {
+    "hp": 1056,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "Six young mantises of one hatching, thin as a finger and a forearm long, lying along a fruiting twig of the cork oak under the green acorns in the colour of the twig: the six that were left together at the first moult when the rest were eaten. They fight as one body, and a fighter who shakes the branch has all six.",
+   "tell": "Twigs grow at no common angle, and six on one branch at the same angle are not twigs, so look up before reaching for an acorn and do not shake a bough. Armour that turns one cut does not turn six; take them on a shield, and break the front of the six, which leads the rest.",
+   "verbs": [
+    "cut",
+    "scored",
+    "sprayed"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "acorn-pig",
+   "name": "Acorn Pig",
+   "plural": "Acorn Pigs",
+   "floor": 20,
+   "zones": [
+    "pelhams-mast",
+    "yardleys-fall",
+    "ormes-throat",
+    "quilters-pound"
+   ],
+   "level": 22,
+   "role": "fodder",
+   "body": "tusker",
+   "bulk": 800,
+   "attributes": {
+    "might": 13,
+    "agility": 11,
+    "endurance": 14,
+    "perception": 10,
+    "will": 8,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "acorn-pig-tusks",
+     "name": "tusks",
+     "type": "tusk",
+     "power": 5,
+     "channel": "pierce",
+     "accuracy": 0,
+     "penetration": 120
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 1,
+    "blunt": 2,
+    "fire": 0
+   },
+   "moves": [
+    "acorn-pig-nearest-oak-run",
+    "acorn-pig-mast-shove"
+   ],
+   "behavior": {
+    "doctrine": "herd",
+    "boldness": 500,
+    "retreat_below": 350,
+    "focus": "nearest",
+    "notes": "Four go together and move as one; when a mate falls the rest run for the nearest oak and over whatever stands between."
+   },
+   "group_min": 3,
+   "group_max": 4,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "pig-bristle",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "mast-pigskin",
+     "chance": 450,
+     "quantity": 1
+    }
+   ],
+   "col_min": 28200,
+   "col_max": 29000,
+   "world": {
+    "hp": 1056,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "The households' pig gone long-legged and black, as a pig goes that is fed on mast and never penned. The ones a party fights have never heard the Glade's horn and carry no notch, and they go three or four together, the fight being the sounder's.",
+   "tell": "When a pig falls the rest bolt, not away but for the nearest oak, and run over whatever is on the line, so take the first pig where you can give ground and never with your back to a trunk. A drove that wears the Glade's notch answers the horn and is called in each dusk, and it is not a drove to fight.",
+   "verbs": [
+    "shoved",
+    "butted",
+    "gored"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "oak-boar",
+   "name": "Oak Boar",
+   "plural": "Oak Boars",
+   "floor": 20,
+   "zones": [
+    "pelhams-mast",
+    "tunstalls-grove"
+   ],
+   "level": 23,
+   "role": "elite",
+   "body": "tusker",
+   "bulk": 1100,
+   "attributes": {
+    "might": 17,
+    "agility": 9,
+    "endurance": 16,
+    "perception": 11,
+    "will": 12,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "oak-boar-tusks",
+     "name": "tusks",
+     "type": "tusk",
+     "power": 7,
+     "channel": "pierce",
+     "accuracy": 0,
+     "penetration": 180
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 3,
+    "pierce": 3,
+    "blunt": 3,
+    "fire": 0
+   },
+   "moves": [
+    "oak-boar-tusk-toss",
+    "oak-boar-mud-shoulder"
+   ],
+   "behavior": {
+    "doctrine": "skilled",
+    "boldness": 650,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Fights from among the mud-rubbed trunks of his own belt of oak and goes for whoever is nearest the tusks; he neither flees nor waits for company."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "oak-boar-tusk",
+     "chance": 250,
+     "quantity": 1
+    },
+    {
+     "item": "pig-bristle",
+     "chance": 500,
+     "quantity": 1
+    }
+   ],
+   "col_min": 30200,
+   "col_max": 34000,
+   "world": {
+    "hp": 1656,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A lone old tusker, driven out of a drove by its leader, scarred across the shoulder and tipped with yellow tusks, that roams a belt of trunks it has rubbed with mud to the height of its own belly. It fights from among them, and tosses what it catches.",
+   "tell": "A trunk rubbed brown to the height of a belt is the edge of his ground, and the mud is fresh by the day. His head drops and tilts to one side before every toss: be off that side, because a fighter who is lifted comes down stunned and the boar is already turning.",
+   "verbs": [
+    "tossed",
+    "gored",
+    "rammed"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "gall-wasp",
+   "name": "Gall Wasp",
+   "plural": "Gall Wasps",
+   "floor": 20,
+   "zones": [
+    "tunstalls-grove",
+    "dunstan-oak"
+   ],
+   "level": 22,
+   "role": "ambusher",
+   "body": "insect",
+   "bulk": 40,
+   "attributes": {
+    "might": 8,
+    "agility": 16,
+    "endurance": 9,
+    "perception": 13,
+    "will": 8,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "gall-wasp-sting",
+     "name": "sting",
+     "type": "sting",
+     "power": 4,
+     "channel": "pierce",
+     "accuracy": 4,
+     "penetration": 100
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "gall-wasp-egg-sting",
+    "gall-wasp-bud-dive"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 550,
+    "retreat_below": 0,
+    "focus": "weakest",
+    "notes": "Hangs under an oak bud and drops on the first fighter to pass beneath; it stings the same limb twice if it can."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "oak-gall",
+     "chance": 650,
+     "quantity": 1
+    }
+   ],
+   "col_min": 28300,
+   "col_max": 29300,
+   "world": {
+    "hp": 1056,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "The oak's own wasp grown to a thumb's length and the colour of a dry bud, that lays its egg in whatever the oak will make a gall of and has found that a fighter's limb will do. The Glade pays for galls by the weight, so the Glade's people are the wasp's enemy.",
+   "tell": "A gall with a round hole is empty and one without is not, and an oak knobbed with galls has a wasp near it. The sting does little at the time, but the limb that took it swells and drags for a long while, so keep it off the same fighter twice and strike it as it hangs.",
+   "verbs": [
+    "stung",
+    "pricked",
+    "dived at"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "oak-hornet",
+   "name": "Oak Hornet",
+   "plural": "Oak Hornets",
+   "floor": 20,
+   "zones": [
+    "escotts-stand",
+    "ormes-throat",
+    "dunstan-oak"
+   ],
+   "level": 23,
+   "role": "skirmisher",
+   "body": "insect",
+   "bulk": 60,
+   "attributes": {
+    "might": 10,
+    "agility": 15,
+    "endurance": 10,
+    "perception": 14,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "oak-hornet-sting",
+     "name": "sting",
+     "type": "sting",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 2,
+     "penetration": 150
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 2,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "oak-hornet-glade-charge",
+    "oak-hornet-sap-sting"
+   ],
+   "behavior": {
+    "doctrine": "skilled",
+    "boldness": 750,
+    "retreat_below": 300,
+    "focus": "nearest",
+    "notes": "Charges from the far side of a glade in a straight line with its drone rising, and hangs where it stopped; it nests in lifted cork and keeps within a glade's length of the nest."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "oak-hornet-wing",
+     "chance": 550,
+     "quantity": 1
+    }
+   ],
+   "col_min": 28800,
+   "col_max": 30000,
+   "world": {
+    "hp": 1104,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "The largest wasp the Marches hold, as long as a hand, that nests where the cork has lifted from the wood and drinks the sap that weeps from a stripped trunk. The oaks stand wide, and the open wood gives it a run no thicket would.",
+   "tell": "Do not wait for it to back off, because it does not: it comes in straight and low with the drone climbing, and hangs level for a long breath afterwards with its legs down. Step off the line, then hit it while it hangs, since it cannot dodge until its wings are back.",
+   "verbs": [
+    "charged",
+    "stung",
+    "stabbed"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "acorn-jay",
+   "name": "Acorn Jay",
+   "plural": "Acorn Jays",
+   "floor": 20,
+   "zones": [
+    "pelhams-mast",
+    "dunstan-oak"
+   ],
+   "level": 22,
+   "role": "skirmisher",
+   "body": "bird",
+   "bulk": 90,
+   "attributes": {
+    "might": 6,
+    "agility": 15,
+    "endurance": 7,
+    "perception": 16,
+    "will": 8,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "acorn-jay-bill",
+     "name": "bill",
+     "type": "beak",
+     "power": 2,
+     "channel": "pierce",
+     "accuracy": 2,
+     "penetration": 40
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 0,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "acorn-jay-wolf-scream",
+    "acorn-jay-bill-jab"
+   ],
+   "behavior": {
+    "doctrine": "opportunist",
+    "boldness": 400,
+    "retreat_below": 450,
+    "focus": "weakest",
+    "notes": "Follows the drove at a distance and screams from the crowns when it sees a party; it fights only to get clear and flies off when it is struck."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "jay-feather",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 28200,
+   "col_max": 29000,
+   "world": {
+    "hp": 1056,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "The carrion bird of a country with no vultures near, that follows the drove and eats what the drove leaves, and buries acorns in the turf against the winter for the pigs to dig up again. Its scream is the sound of a wolf to any pig that has heard one.",
+   "tell": "It does almost nothing itself, and what it does is scream: the nearest drove or beast takes the scream for a wolf and comes onto the party at a run. Kill it as it fills its chest, and go to where the swineherds go, which is wherever the jays are screaming.",
+   "verbs": [
+    "screamed",
+    "jabbed",
+    "pecked"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "oak-goshawk",
+   "name": "Oak Goshawk",
+   "plural": "Oak Goshawks",
+   "floor": 20,
+   "zones": [
+    "escotts-stand",
+    "yardleys-fall"
+   ],
+   "level": 23,
+   "role": "ambusher",
+   "body": "bird",
+   "bulk": 140,
+   "attributes": {
+    "might": 9,
+    "agility": 17,
+    "endurance": 8,
+    "perception": 17,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "oak-goshawk-talons",
+     "name": "talons",
+     "type": "claw",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 6,
+     "penetration": 160
+    },
+    {
+     "id": "oak-goshawk-bill",
+     "name": "bill",
+     "type": "beak",
+     "power": 3,
+     "channel": "pierce",
+     "accuracy": 2,
+     "penetration": 60
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "oak-goshawk-trunk-dash",
+    "oak-goshawk-open-stoop"
+   ],
+   "behavior": {
+    "doctrine": "duelist",
+    "boldness": 650,
+    "retreat_below": 350,
+    "focus": "weakest",
+    "notes": "Strikes from behind one trunk and is behind the next before anyone can answer; in a glade with no trunk to go behind it is a plain hawk."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "left-wing",
+     "drop": "goshawk-s-approach-pinion",
+     "disables": []
+    },
+    {
+     "part": "right-wing",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "goshawk-pinion",
+     "chance": 550,
+     "quantity": 1
+    },
+    {
+     "item": "goshawk-talon",
+     "chance": 220,
+     "quantity": 1
+    }
+   ],
+   "col_min": 29000,
+   "col_max": 30200,
+   "world": {
+    "hp": 1104,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A bird of closed woods that oaks standing wide give a path: it takes jays and wood mice from behind one trunk and is behind the next before anything answers, and on a bad day it takes a leveret. In a glade there is no trunk to go behind, and there it is only a hawk.",
+   "tell": "Only its approach can be struck: when it breaks from a trunk it is committed for a breath, and a blow in that breath lands where nothing after it will. Fight it in a glade, where there is no next trunk, and the fight is yours.",
+   "verbs": [
+    "struck",
+    "raked",
+    "stooped on"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "drove-mastiff",
+   "name": "Drove Mastiff",
+   "plural": "Drove Mastiffs",
+   "floor": 20,
+   "zones": [
+    "yardleys-fall",
+    "quilters-pound"
+   ],
+   "level": 22,
+   "role": "bruiser",
+   "body": "quadruped",
+   "bulk": 900,
+   "attributes": {
+    "might": 14,
+    "agility": 12,
+    "endurance": 14,
+    "perception": 13,
+    "will": 12,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "drove-mastiff-jaws",
+     "name": "jaws",
+     "type": "wolf-jaws",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 2,
+     "penetration": 120
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 3,
+    "pierce": 2,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "drove-mastiff-arm-hold",
+    "drove-mastiff-hold-shake"
+   ],
+   "behavior": {
+    "doctrine": "skilled",
+    "boldness": 650,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Seizes the nearest fighter's arm and keeps it, shaking; it fights on at any hurt and turns to no one else until the hold is broken."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "mastiff-hide",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "mastiff-collar-spike",
+     "chance": 250,
+     "quantity": 1
+    }
+   ],
+   "col_min": 29000,
+   "col_max": 30400,
+   "world": {
+    "hp": 1056,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "The swineherds' boar-hound gone loose, bred to hold a boar by the ear until the swineherd came, and it holds anything the same way. The boars and the mastiffs are at feud, and a mastiff gone from its drove eats what it holds.",
+   "tell": "It does not bite and trot off: it takes the arm and stays on it, so a held fighter needs the dog hurt and not the fighter pulled. Two will hold two, and the rest of the party must hit while the held pair cannot.",
+   "verbs": [
+    "seized",
+    "held",
+    "tore at"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "cork-wolf",
+   "name": "Cork Wolf",
+   "plural": "Cork Wolves",
+   "floor": 20,
+   "zones": [
+    "pelhams-mast",
+    "tunstalls-grove",
+    "ormes-throat"
+   ],
+   "level": 22,
+   "role": "skirmisher",
+   "body": "quadruped",
+   "bulk": 750,
+   "attributes": {
+    "might": 12,
+    "agility": 15,
+    "endurance": 12,
+    "perception": 15,
+    "will": 11,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "cork-wolf-jaws",
+     "name": "jaws",
+     "type": "bite",
+     "power": 5,
+     "channel": "pierce",
+     "accuracy": 2,
+     "penetration": 100
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 1,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "cork-wolf-stopper-rush",
+    "cork-wolf-hamstring-snap"
+   ],
+   "behavior": {
+    "doctrine": "carrion",
+    "boldness": 500,
+    "retreat_below": 350,
+    "focus": "weakest",
+    "notes": "Paces the party at a bowshot and takes no part in the fight until one fighter is hurt or has stopped; then it runs that one down and goes back to pacing when the others turn on it."
+   },
+   "group_min": 2,
+   "group_max": 3,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "cork-wolf-pelt",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "cork-wolf-fang",
+     "chance": 230,
+     "quantity": 1
+    }
+   ],
+   "col_min": 28800,
+   "col_max": 30000,
+   "world": {
+    "hp": 1056,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "The real wolf of the open wood, grey as old cork and lean, that eats hare, hind-calf and piglet and keeps out of the glades where a wolf is seen. It paces a party at a bowshot through a whole march and does not close.",
+   "tell": "It does not come until someone stops to drink or to bind a wound, and then it comes for that one, so do not stop in the wood: stop in the middle of a glade, where it will not follow. If a wound must be bound in the trees, put a shield over the fighter who is stopped.",
+   "verbs": [
+    "ran down",
+    "snapped at",
+    "bowled over"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "timber-beaver",
+   "name": "Timber Beaver",
+   "plural": "Timber Beavers",
+   "floor": 20,
+   "zones": [
+    "dunstan-oak"
+   ],
+   "level": 23,
+   "role": "guardian",
+   "body": "quadruped",
+   "bulk": 600,
+   "attributes": {
+    "might": 13,
+    "agility": 9,
+    "endurance": 14,
+    "perception": 10,
+    "will": 10,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "timber-beaver-teeth",
+     "name": "teeth",
+     "type": "bite",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 2,
+     "penetration": 150
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 3,
+    "pierce": 3,
+    "blunt": 2,
+    "fire": 0
+   },
+   "moves": [
+    "timber-beaver-rim-gnaw",
+    "timber-beaver-strap-gnaw"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 500,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Works the stair wall at the height of the hanging roots and turns on a party only when it is close; it goes for the lacing and the shield rim before the fighter."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "beaver-incisor",
+     "chance": 550,
+     "quantity": 1
+    },
+    {
+     "item": "gnawed-birch-root",
+     "chance": 260,
+     "quantity": 1
+    }
+   ],
+   "col_min": 29200,
+   "col_max": 30400,
+   "world": {
+    "hp": 1104,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A beaver of the floor above, living badly in the oak on the white roots that hang through the crack in the roof and the bark of the stair. Its teeth are heard before it is seen, a steady ticking in the wall at the height of the roots.",
+   "tell": "The ticking in the wall is the beaver at work, and it stops when the beaver turns. It goes for the straps and the shield rim and not the man, and whatever it opens the next blow finds, so go up the stair with a sound shield and a spare strap.",
+   "verbs": [
+    "gnawed",
+    "bit through",
+    "ticked through"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "frost-cur",
+   "name": "Frost Cur",
+   "plural": "Frost Curs",
+   "floor": 20,
+   "zones": [
+    "dunstan-oak"
+   ],
+   "level": 22,
+   "role": "skirmisher",
+   "body": "quadruped",
+   "bulk": 650,
+   "attributes": {
+    "might": 11,
+    "agility": 15,
+    "endurance": 11,
+    "perception": 14,
+    "will": 10,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "frost-cur-jaws",
+     "name": "jaws",
+     "type": "bite",
+     "power": 5,
+     "channel": "pierce",
+     "accuracy": 2,
+     "penetration": 100
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 2,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "frost-cur-white-breath-snap",
+    "frost-cur-tarred-hock-bite"
+   ],
+   "behavior": {
+    "doctrine": "skilled",
+    "boldness": 600,
+    "retreat_below": 350,
+    "focus": "weakest",
+    "notes": "Hunts along the frost of the stair and the limbs, quick while it stands on it; off the frost it is slow, and it breaks off and returns to the cold."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "frost-cur-pelt",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "tarred-leg-hide",
+     "chance": 240,
+     "quantity": 1
+    }
+   ],
+   "col_min": 28700,
+   "col_max": 29900,
+   "world": {
+    "hp": 1056,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A thin grey dog of the cold floor above, black-legged with tar to the hock, that hunts the dormice of the hollow and the beaver's young along the frost. It is quick where frost lies on the stair and slow where it does not.",
+   "tell": "Where the draught from the crack shows its breath white, it is quick, and the frosted limbs are the ground it chooses. Meet it where the stair is dry, where it is slow, and do not follow it onto the frost.",
+   "verbs": [
+    "snapped at",
+    "bit",
+    "worried"
+   ]
+  },
+  {
+   "card": "boss",
+   "id": "the-black-boar",
+   "title": "The Black Boar",
+   "floor": 20,
+   "room": "tunstalls-grove",
+   "creature": {
+    "id": "the-black-boar",
+    "name": "The Black Boar",
+    "plural": "Black Boars",
+    "floor": 20,
+    "zones": [
+     "tunstalls-grove"
+    ],
+    "level": 22,
+    "role": "field-boss",
+    "body": "boar",
+    "bulk": 4800,
+    "attributes": {
+     "might": 19,
+     "agility": 10,
+     "endurance": 18,
+     "perception": 12,
+     "will": 16,
+     "experience": 20
+    },
+    "natural_weapons": [
+     {
+      "id": "the-black-boar-tusks",
+      "name": "tusks",
+      "type": "tusk",
+      "power": 8,
+      "channel": "pierce",
+      "accuracy": -2,
+      "penetration": 180
+     }
+    ],
+    "wears": [],
+    "hide": {
+     "slash": 5,
+     "pierce": 5,
+     "blunt": 6,
+     "fire": 0
+    },
+    "moves": [
+     "the-black-boar-row-charge",
+     "the-black-boar-flank-gore",
+     "the-black-boar-mire-toss",
+     "the-black-boar-wallow-wheel",
+     "the-black-boar-lone-rush"
+    ],
+    "behavior": {
+     "doctrine": "bold",
+     "boldness": 950,
+     "retreat_below": 0,
+     "focus": "threat",
+     "notes": "Holds the cork grove at the foot of the Hollow Oak and runs the rows at the head of his drove; hurt past half he backs into the black mud pit below the oak and fights standing."
+    },
+    "group_min": 1,
+    "group_max": 1,
+    "resists": [],
+    "weak_to": [],
+    "breakable": [
+     {
+      "part": "left-tusk",
+      "drop": "black-boar-s-left-tusk",
+      "disables": []
+     }
+    ],
+    "drops": [],
+    "col_min": 0,
+    "col_max": 0,
+    "world": {
+     "hp": 3696,
+     "attack": 0,
+     "defense": 0
+    },
+    "lore": "The oldest acorn boar on the floor, black and as long as a cart, who leads the drove that holds Tunstall's Grove at the foot of the Hollow Oak and has stripped the cork there to his own shoulder. He runs with the drove and the drove runs with him.",
+    "tell": "His ears are the tell: they lie flat on the charge and come up on the toss. Break the left tusk and it comes away whole; the right is still on him.",
+    "verbs": [
+     "gored",
+     "tossed",
+     "ran down"
+    ]
+   },
+   "phases": [
+    {
+     "below": 1000,
+     "pattern": "The Drove Run",
+     "moves": [
+      "the-black-boar-row-charge",
+      "the-black-boar-flank-gore"
+     ],
+     "adds": {
+      "monster": "acorn-pig",
+      "count": 4,
+      "per_raiders": 0
+     },
+     "status": null,
+     "behavior": "Charges down the rows between the trunks at the head of four pigs that close his flanks, so that the line is as wide as the row and the one place out of it is behind a trunk."
+    },
+    {
+     "below": 450,
+     "pattern": "The Wallow",
+     "moves": [
+      "the-black-boar-mire-toss",
+      "the-black-boar-wallow-wheel"
+     ],
+     "adds": null,
+     "status": "braced",
+     "behavior": "The drove bolts and he backs into the black mud pit below the oak, where the footing is gone, and fights standing with the tusks tossing; his ears come up on every toss."
+    }
+   ],
+   "rumor": {
+    "phase": 1,
+    "believed": "The Drove First",
+    "moves": [
+     "the-black-boar-lone-rush"
+    ]
+   },
+   "reward": "wallow-crust-targe",
+   "recommended_party": 8,
+   "recommended_level": 23
+  },
+  {
+   "card": "boss",
+   "id": "the-cork-mantis",
+   "title": "The Cork Mantis",
+   "floor": 20,
+   "room": "dunstans-crown",
+   "creature": {
+    "id": "the-cork-mantis",
+    "name": "The Cork Mantis",
+    "plural": "Cork Mantises",
+    "floor": 20,
+    "zones": [
+     "dunstans-crown"
+    ],
+    "level": 23,
+    "role": "field-boss",
+    "body": "mantis",
+    "bulk": 10000,
+    "attributes": {
+     "might": 17,
+     "agility": 14,
+     "endurance": 16,
+     "perception": 16,
+     "will": 17,
+     "experience": 20
+    },
+    "natural_weapons": [
+     {
+      "id": "the-cork-mantis-forelimbs",
+      "name": "forelimbs",
+      "type": "raptorial",
+      "power": 8,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 200
+     }
+    ],
+    "wears": [],
+    "hide": {
+     "slash": 5,
+     "pierce": 5,
+     "blunt": 3,
+     "fire": 0
+    },
+    "moves": [
+     "the-cork-mantis-forward-beat",
+     "the-cork-mantis-spur-flick",
+     "the-cork-mantis-wing-drop",
+     "the-cork-mantis-crown-shake",
+     "the-cork-mantis-floor-rake",
+     "the-cork-mantis-held-feed",
+     "the-cork-mantis-spur-sweep",
+     "the-cork-mantis-quick-hook",
+     "the-cork-mantis-still-strike"
+    ],
+    "behavior": {
+     "doctrine": "lurk",
+     "boldness": 800,
+     "retreat_below": 0,
+     "focus": "threat",
+     "notes": "Sits in the crown above the head of the stair, the colour of seasoned cork, and fights from the floor of the room once she has dropped; she waits for the first fighter to shift and a held breath is not still enough."
+    },
+    "group_min": 1,
+    "group_max": 1,
+    "resists": [],
+    "weak_to": [],
+    "breakable": [
+     {
+      "part": "left-forelimb",
+      "drop": "cork-mantis-s-spur-hook",
+      "disables": []
+     },
+     {
+      "part": "right-forelimb",
+      "drop": null,
+      "disables": []
+     }
+    ],
+    "drops": [],
+    "col_min": 0,
+    "col_max": 0,
+    "world": {
+     "hp": 9936,
+     "attack": 0,
+     "defense": 0
+    },
+    "lore": "A mantis taller than a man in the crown of Dunstan Oak, the colour of a seasoned cork plank and so still that a raid passes her twice. She eats whatever comes into the crown, jay and bat and anything that strays up the stair, and the wings pile among the roots below.",
+    "tell": "The sway is the tell: the strike comes on the forward beat, both forelimbs together, and holds. The wing-cases lift two breaths before she drops, and the left forelimb breaks at the spur and brings the hook away whole.",
+    "verbs": [
+     "closed on",
+     "dropped on",
+     "pinned"
+    ]
+   },
+   "phases": [
+    {
+     "below": 1000,
+     "pattern": "The Sway",
+     "moves": [
+      "the-cork-mantis-forward-beat",
+      "the-cork-mantis-spur-flick"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Sits on a limb above the head of the stair with her forelimbs folded, swaying a little with the draught down the hollow; the strike comes on the forward beat, both forelimbs together, and holds."
+    },
+    {
+     "below": 650,
+     "pattern": "The Drop",
+     "moves": [
+      "the-cork-mantis-wing-drop",
+      "the-cork-mantis-crown-shake",
+      "the-cork-mantis-floor-rake"
+     ],
+     "adds": {
+      "monster": "twig-mantis",
+      "count": 1,
+      "per_raiders": 8
+     },
+     "status": null,
+     "behavior": "Leaves the limb with a clap of the wing-cases and comes down on the lead fighter with both forelimbs, then fights from the floor of the room; the clap shakes the twig mantises off the limbs."
+    },
+    {
+     "below": 300,
+     "pattern": "The Meal",
+     "moves": [
+      "the-cork-mantis-held-feed",
+      "the-cork-mantis-spur-sweep",
+      "the-cork-mantis-quick-hook"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Stops swaying and stops waiting: she draws whoever she holds in to her mouthparts, and between holds her spurs sweep the room or hook the nearest fighter at every turn of the head."
+    }
+   ],
+   "rumor": {
+    "phase": 1,
+    "believed": "The Stillness",
+    "moves": [
+     "the-cork-mantis-still-strike"
+    ]
+   },
+   "reward": "mantis-spur-sabre",
+   "recommended_party": 20,
+   "recommended_level": 23
+  },
+  {
+   "card": "armor",
+   "id": "wallow-crust-targe",
+   "name": "Wallow Crust Targe",
+   "floor": 20,
+   "rarity": "rare",
+   "slot": "shield",
+   "class": "hide",
+   "protection": {
+    "slash": 9,
+    "pierce": 8,
+    "blunt": 10,
+    "fire": 1
+   },
+   "coverage": 840,
+   "encumbrance": 7,
+   "durability": 440,
+   "buy_price": null,
+   "sell_price": 24500,
+   "sources": [
+    {
+     "how": "boss-reward",
+     "from": "the-black-boar"
+    }
+   ],
+   "flavor": "The hide off the shoulder of the oldest boar on the floor, wallowed in black mud and dried in the sun until it was a board, stretched over an oak hoop; it takes a tusk the way the shoulder took the tusks of every boar that challenged him."
+  },
+  {
+   "card": "move",
+   "id": "leaf-mantis-twig-snap",
+   "name": "twig snap",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2500,
+   "accuracy": 6,
+   "startup": 20,
+   "active": 2,
+   "recovery": 34,
+   "stamina": 14,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dodging",
+     "ticks": 80,
+     "on_self": true,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "leaf-mantis-twig-trembling",
+     "looks_like": "the twig trembling under a weight that is not wind",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "leaf-mantis-limbs-unfolding",
+     "looks_like": "the folded limbs coming open along the underside of a leaf",
+     "specificity": 2
+    },
+    {
+     "at": 16,
+     "cue": "leaf-mantis-leaf-turning",
+     "looks_like": "the grey underside of the leaf turning up",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "struck",
+    "hooked",
+    "snapped at"
+   ],
+   "description": "The twig is brushed and both folded limbs come open together and close on whoever touched it; by the time the fighter has felt the strike land, the mantis is on the next leaf."
+  },
+  {
+   "card": "move",
+   "id": "leaf-mantis-next-leaf-cut",
+   "name": "next-leaf cut",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1350,
+   "accuracy": 4,
+   "startup": 11,
+   "active": 1,
+   "recovery": 22,
+   "stamina": 8,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "leaf-mantis-leaf-shivering",
+     "looks_like": "a single leaf shivering a pace from where the mantis struck",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "clipped",
+    "nicked",
+    "cut"
+   ],
+   "description": "From the leaf it stepped to, it makes one short cut at the fighter who struck at the empty one, and is still again."
+  },
+  {
+   "card": "move",
+   "id": "bark-mantis-seam-clasp",
+   "name": "seam clasp",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2400,
+   "accuracy": 4,
+   "startup": 22,
+   "active": 2,
+   "recovery": 36,
+   "stamina": 14,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "bark-mantis-ridge-bending",
+     "looks_like": "a ridge of the trunk's own red with a bend in it where the seam runs straight",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "bark-mantis-ridge-lengthening",
+     "looks_like": "the ridge lengthening along the trunk toward the shoulder of the fighter leaning on it",
+     "specificity": 2
+    },
+    {
+     "at": 18,
+     "cue": "bark-mantis-limbs-closing-flat",
+     "looks_like": "both limbs coming off the bark and closing flat from either side",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "clasped",
+    "pinned",
+    "closed on"
+   ],
+   "description": "Both forelimbs lift off the bark from either side of the fighter at the trunk and close on him without cutting, and hold him against the wood while everything else in reach comes for him."
+  },
+  {
+   "card": "move",
+   "id": "bark-mantis-bark-press",
+   "name": "bark press",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1300,
+   "accuracy": 0,
+   "startup": 12,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 10,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "stamina",
+     "amount": 140
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "bark-mantis-ribs-bending",
+     "looks_like": "the ribs of the held fighter bending against the limbs",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "squeezed",
+    "pressed",
+    "crushed against the bark"
+   ],
+   "description": "Having closed on a fighter it squeezes him against the trunk until he has no breath left to swing with, and does nothing else."
+  },
+  {
+   "card": "move",
+   "id": "twig-mantis-six-at-once",
+   "name": "six at once",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "slash",
+   "damage": 2400,
+   "accuracy": 4,
+   "startup": 16,
+   "active": 2,
+   "recovery": 30,
+   "stamina": 12,
+   "cooldown": 240,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "armor-cracked",
+     "ticks": 160,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "twig-mantis-branch-shaking",
+     "looks_like": "the branch shaking under a fighter's hand",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "twig-mantis-six-lifting",
+     "looks_like": "six thin limbs lifting off the twig at one angle",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "cut",
+    "cut through",
+    "opened"
+   ],
+   "description": "All six come off the twig in one moment and each makes its small cut at the same fighter, so that the cuts land on one buckle, one lacing and one strap together until the armour hangs loose."
+  },
+  {
+   "card": "move",
+   "id": "twig-mantis-shaken-spray",
+   "name": "shaken spray",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "slash",
+   "damage": 1000,
+   "accuracy": 2,
+   "startup": 14,
+   "active": 3,
+   "recovery": 28,
+   "stamina": 10,
+   "cooldown": 200,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "twig-mantis-branch-shaking",
+     "looks_like": "the branch shaking under a fighter's hand",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "twig-mantis-spray-fanning",
+     "looks_like": "the six limbs fanning across the width of the front rank",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "scored",
+    "sprayed",
+    "nicked"
+   ],
+   "description": "A bough is pushed through and a shower of green acorns comes down, and the six come down with it across everyone under the branch, one cut each."
+  },
+  {
+   "card": "move",
+   "id": "acorn-pig-nearest-oak-run",
+   "name": "nearest-oak run",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1700,
+   "accuracy": -2,
+   "startup": 18,
+   "active": 3,
+   "recovery": 28,
+   "stamina": 10,
+   "cooldown": 200,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 2
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "acorn-pig-eyes-on-an-oak",
+     "looks_like": "the pig's head turning from the party to the nearest oak",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "acorn-pig-shoulders-dropping",
+     "looks_like": "the shoulders dropping into the run",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "ran over",
+    "trampled",
+    "bowled over"
+   ],
+   "description": "A pig that has chosen an oak runs at it in a straight line, and a fighter on that line is part of the road."
+  },
+  {
+   "card": "move",
+   "id": "acorn-pig-mast-shove",
+   "name": "mast shove",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1350,
+   "accuracy": 0,
+   "startup": 12,
+   "active": 2,
+   "recovery": 20,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "acorn-pig-head-dipping",
+     "looks_like": "the black head dipping to the height of a knee",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "shoved",
+    "butted",
+    "shouldered"
+   ],
+   "description": "Head down, a long black shoulder into the nearest fighter's knee, and the pig beside it is through the gap."
+  },
+  {
+   "card": "move",
+   "id": "oak-boar-tusk-toss",
+   "name": "tusk toss",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1750,
+   "accuracy": 0,
+   "startup": 18,
+   "active": 2,
+   "recovery": 32,
+   "stamina": 16,
+   "cooldown": 160,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "stunned",
+     "ticks": 30,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "oak-boar-head-dropping",
+     "looks_like": "the head dropping and tilting to one side",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "oak-boar-tusks-turning-up",
+     "looks_like": "the yellow tusks turning up under a fighter's belt",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "tossed",
+    "lifted",
+    "flung"
+   ],
+   "description": "He drops his head under a fighter and comes up with it, and the fighter is lifted off the ground and thrown clear."
+  },
+  {
+   "card": "move",
+   "id": "oak-boar-mud-shoulder",
+   "name": "mud shoulder",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1400,
+   "accuracy": 0,
+   "startup": 12,
+   "active": 2,
+   "recovery": 22,
+   "stamina": 9,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "oak-boar-shoulder-dropping",
+     "looks_like": "the scarred shoulder dropping",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "shouldered",
+    "drove into",
+    "rammed"
+   ],
+   "description": "A shoulder into the nearest fighter's chest, with the weight of a cart behind it, from the mud-rubbed trunk he was standing against."
+  },
+  {
+   "card": "move",
+   "id": "gall-wasp-egg-sting",
+   "name": "egg sting",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1350,
+   "accuracy": 6,
+   "startup": 10,
+   "active": 1,
+   "recovery": 20,
+   "stamina": 8,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "galled",
+     "ticks": 240,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "gall-wasp-abdomen-curling",
+     "looks_like": "the abdomen curling forward under the body",
+     "specificity": 2
+    },
+    {
+     "at": 6,
+     "cue": "gall-wasp-spike-sliding-out",
+     "looks_like": "a thin spike sliding out of the abdomen",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "stung",
+    "pricked",
+    "laid an egg in"
+   ],
+   "description": "The sting goes in at the wrist or the knee and an egg goes with it; the limb swells hot and hard around it, and the fighter is slower in it for as long as it stays."
+  },
+  {
+   "card": "move",
+   "id": "gall-wasp-bud-dive",
+   "name": "bud dive",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "pierce",
+   "damage": 1000,
+   "accuracy": 2,
+   "startup": 14,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 10,
+   "cooldown": 240,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "gall-wasp-bud-trembling",
+     "looks_like": "a bud on the underside of a bough trembling with no wind",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "gall-wasp-wings-blurring",
+     "looks_like": "the wings blurring to a haze above the front rank",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dived at",
+    "stung",
+    "raked"
+   ],
+   "description": "It lets go of the bud above the front rank and comes down through all of them in one pass, stinging at what it passes."
+  },
+  {
+   "card": "move",
+   "id": "oak-hornet-glade-charge",
+   "name": "glade charge",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1800,
+   "accuracy": 2,
+   "startup": 34,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 16,
+   "cooldown": 160,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "poisoned",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "oak-hornet-drone-rising",
+     "looks_like": "a drone rising from the far side of the glade",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "oak-hornet-level-and-low",
+     "looks_like": "the hornet coming level and low over the grass",
+     "specificity": 2
+    },
+    {
+     "at": 26,
+     "cue": "oak-hornet-legs-dropping",
+     "looks_like": "the legs dropping from the body for the strike",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "charged",
+    "drove into",
+    "stabbed"
+   ],
+   "description": "It crosses the glade in a straight line a hand above the grass, drone climbing all the way, and drives the sting in at the end of it; then it hangs in the air with its legs down, unable to dodge, until it has its wings back."
+  },
+  {
+   "card": "move",
+   "id": "oak-hornet-sap-sting",
+   "name": "sap sting",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1350,
+   "accuracy": 4,
+   "startup": 10,
+   "active": 1,
+   "recovery": 20,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 50,
+     "on_self": false,
+     "chance": 300
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "oak-hornet-head-turning-to-the-nearest",
+     "looks_like": "the hornet's head turning to the nearest fighter",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "stung",
+    "jabbed",
+    "pricked"
+   ],
+   "description": "Between its runs it drinks the sap that weeps from a fresh-stripped trunk, and stings whoever comes between it and the trunk."
+  },
+  {
+   "card": "move",
+   "id": "acorn-jay-wolf-scream",
+   "name": "wolf scream",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 14,
+   "active": 1,
+   "recovery": 24,
+   "stamina": 6,
+   "cooldown": 420,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "summon",
+     "monster": "acorn-pig",
+     "count": 2
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "acorn-jay-crest-rising",
+     "looks_like": "the crest rising and the chest swelling",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "acorn-jay-bill-opening-wide",
+     "looks_like": "the bill opening wide on a held breath",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "screamed",
+    "shrieked",
+    "cried out"
+   ],
+   "description": "It throws its head back and screams a wolf's scream across the wood, and every pig within hearing turns toward the party and begins to run."
+  },
+  {
+   "card": "move",
+   "id": "acorn-jay-bill-jab",
+   "name": "bill jab",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1300,
+   "accuracy": 2,
+   "startup": 8,
+   "active": 1,
+   "recovery": 18,
+   "stamina": 6,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "jabbed",
+    "pecked",
+    "stabbed at"
+   ],
+   "description": "A jab with the bill at the eyes, and the jay is up into the crown again."
+  },
+  {
+   "card": "move",
+   "id": "oak-goshawk-trunk-dash",
+   "name": "trunk dash",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1700,
+   "accuracy": 8,
+   "startup": 14,
+   "active": 2,
+   "recovery": 12,
+   "stamina": 12,
+   "cooldown": 140,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dodging",
+     "ticks": 90,
+     "on_self": true,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "oak-goshawk-lean-from-trunk",
+     "looks_like": "the goshawk leaning out from behind a trunk with one eye showing",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "oak-goshawk-wings-folding",
+     "looks_like": "the wings folding for the dash",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "struck",
+    "raked in passing",
+    "snatched at"
+   ],
+   "description": "It comes out from behind a trunk with its wings folded, strikes in passing, and is round the next trunk before the fighter has turned."
+  },
+  {
+   "card": "move",
+   "id": "oak-goshawk-open-stoop",
+   "name": "open stoop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1400,
+   "accuracy": 4,
+   "startup": 12,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 9,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "oak-goshawk-hanging-over-open-grass",
+     "looks_like": "the goshawk hanging over open grass with no trunk near",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "stooped on",
+    "dropped onto",
+    "struck"
+   ],
+   "description": "With no trunk to go behind it stoops straight and low across the grass, and is slow to climb out of it."
+  },
+  {
+   "card": "move",
+   "id": "drove-mastiff-arm-hold",
+   "name": "arm hold",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1650,
+   "accuracy": 4,
+   "startup": 14,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 12,
+   "cooldown": 220,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "drove-mastiff-ears-pinned-back",
+     "looks_like": "the ears pinned back flat to the skull",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "drove-mastiff-jaws-gaping-at-the-arm",
+     "looks_like": "the jaws gaping at the sword arm",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "seized",
+    "held",
+    "clamped onto"
+   ],
+   "description": "The jaws close on the arm above the wrist and stay closed, and the dog sits back on its haunches and drags."
+  },
+  {
+   "card": "move",
+   "id": "drove-mastiff-hold-shake",
+   "name": "hold shake",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1400,
+   "accuracy": 2,
+   "startup": 10,
+   "active": 1,
+   "recovery": 20,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "drove-mastiff-head-sawing",
+     "looks_like": "the head beginning to saw from side to side",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "shook",
+    "sawed at",
+    "tore at"
+   ],
+   "description": "With the arm held it saws its head from side to side, and the teeth open the arm along its length."
+  },
+  {
+   "card": "move",
+   "id": "cork-wolf-stopper-rush",
+   "name": "stopper rush",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2600,
+   "accuracy": 4,
+   "startup": 24,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 16,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "cork-wolf-head-low-at-a-bowshot",
+     "looks_like": "the head carried low at a bowshot's distance, eyes on one fighter",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "cork-wolf-haunches-gathering",
+     "looks_like": "the haunches gathering under the body",
+     "specificity": 2
+    },
+    {
+     "at": 20,
+     "cue": "cork-wolf-pace-breaking-into-a-run",
+     "looks_like": "the pace breaking into a run",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "ran down",
+    "bowled over",
+    "flung down"
+   ],
+   "description": "It has paced the party all day for this: the one fighter who stopped is run down from the full length of the wood, and bowled over."
+  },
+  {
+   "card": "move",
+   "id": "cork-wolf-hamstring-snap",
+   "name": "hamstring snap",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1400,
+   "accuracy": 2,
+   "startup": 10,
+   "active": 1,
+   "recovery": 18,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "hamstrung",
+     "ticks": 140,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "cork-wolf-lip-lifting",
+     "looks_like": "the lip lifting at the heel of the fighter in front",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "snapped at",
+    "hamstrung",
+    "tore at"
+   ],
+   "description": "A snap at the back of the knee as it goes by, to leave the fighter it has run down unable to follow."
+  },
+  {
+   "card": "move",
+   "id": "timber-beaver-rim-gnaw",
+   "name": "rim gnaw",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2500,
+   "accuracy": 2,
+   "startup": 20,
+   "active": 2,
+   "recovery": 34,
+   "stamina": 14,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "armor-cracked",
+     "ticks": 220,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "timber-beaver-ticking-stopping",
+     "looks_like": "the ticking in the wall stopping",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "timber-beaver-teeth-showing-orange",
+     "looks_like": "the orange incisors showing at the shield's edge",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "gnawed through",
+    "bit through",
+    "sawed at"
+   ],
+   "description": "It takes the rim of a shield in its teeth and goes through it in a pass, and what is left is a shield with a bite out of it."
+  },
+  {
+   "card": "move",
+   "id": "timber-beaver-strap-gnaw",
+   "name": "strap gnaw",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1450,
+   "accuracy": 2,
+   "startup": 10,
+   "active": 1,
+   "recovery": 20,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "hamstrung",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "timber-beaver-ticking-quickening",
+     "looks_like": "the ticking in the wall quickening",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "gnawed",
+    "ticked through",
+    "chewed at"
+   ],
+   "description": "Strap, lacing and buckle go in one ticking run, and the greave that was held on by them hangs open and drags."
+  },
+  {
+   "card": "move",
+   "id": "frost-cur-white-breath-snap",
+   "name": "white-breath snap",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1600,
+   "accuracy": 4,
+   "startup": 12,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 10,
+   "cooldown": 200,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "hasted",
+     "ticks": 100,
+     "on_self": true,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "frost-cur-breath-showing-white",
+     "looks_like": "the breath showing white in the draught",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "frost-cur-forepaws-on-the-frost",
+     "looks_like": "the forepaws setting on a frosted limb",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "snapped at",
+    "bit",
+    "tore at"
+   ],
+   "description": "It snaps with its breath streaming, and the next snap is in before the first has been answered, as quick as it was meant to be on the frost."
+  },
+  {
+   "card": "move",
+   "id": "frost-cur-tarred-hock-bite",
+   "name": "tarred hock bite",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1400,
+   "accuracy": 2,
+   "startup": 10,
+   "active": 1,
+   "recovery": 20,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "hamstrung",
+     "ticks": 140,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "frost-cur-black-foreleg-bracing",
+     "looks_like": "the tar-black foreleg bracing on the limb",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "bit",
+    "tore at",
+    "worried"
+   ],
+   "description": "A bite at the back of the leg from below, with the black foreleg braced on the limb."
+  },
+  {
+   "card": "move",
+   "id": "the-black-boar-row-charge",
+   "name": "row charge",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3000,
+   "accuracy": 2,
+   "startup": 28,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 16,
+   "cooldown": 240,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 2
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-black-boar-ears-flat",
+     "looks_like": "the ears laid flat along the neck",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "the-black-boar-head-lowering-down-the-row",
+     "looks_like": "the head lowering down the row between the trunks",
+     "specificity": 2
+    },
+    {
+     "at": 22,
+     "cue": "the-black-boar-tusks-level",
+     "looks_like": "the tusks coming level with a fighter's belt",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "charged",
+    "ran down",
+    "drove through"
+   ],
+   "description": "At the head of the drove he comes down a row of cork trunks with the pigs shouldering in on either side of him, and any fighter who is not behind a trunk is under him."
+  },
+  {
+   "card": "move",
+   "id": "the-black-boar-flank-gore",
+   "name": "flank gore",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1500,
+   "accuracy": 0,
+   "startup": 12,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 10,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-black-boar-pig-crowding-at-the-shoulder",
+     "looks_like": "a pig crowding in at his shoulder",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "gored",
+    "raked",
+    "ripped"
+   ],
+   "description": "From the end of the run he swings the head and gores at whoever stands beside the line, with the pig at his flank doing the same on the other side."
+  },
+  {
+   "card": "move",
+   "id": "the-black-boar-mire-toss",
+   "name": "mire toss",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3200,
+   "accuracy": 0,
+   "startup": 30,
+   "active": 3,
+   "recovery": 42,
+   "stamina": 16,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "stunned",
+     "ticks": 30,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-black-boar-ears-up",
+     "looks_like": "the ears coming up off the neck",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "the-black-boar-head-sinking-into-the-mud",
+     "looks_like": "the head sinking into the mud to the eyes",
+     "specificity": 2
+    },
+    {
+     "at": 24,
+     "cue": "the-black-boar-tusks-turning-up-in-the-mud",
+     "looks_like": "the tusks turning up under a fighter's feet",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "tossed",
+    "flung",
+    "threw"
+   ],
+   "description": "Standing in the black mud with the footing gone from under the fighter in front of him, he puts his head under him and throws him over his shoulder."
+  },
+  {
+   "card": "move",
+   "id": "the-black-boar-wallow-wheel",
+   "name": "wallow wheel",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "pierce",
+   "damage": 1200,
+   "accuracy": -2,
+   "startup": 24,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 12,
+   "cooldown": 280,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 120
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-black-boar-hindquarters-settling",
+     "looks_like": "the hindquarters settling into the mire",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swept",
+    "wheeled through",
+    "ripped across"
+   ],
+   "description": "He turns where he stands with the tusks low, and the circle of the swing takes everyone who has come close enough to hurt him."
+  },
+  {
+   "card": "move",
+   "id": "the-black-boar-lone-rush",
+   "name": "lone rush",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3000,
+   "accuracy": 2,
+   "startup": 28,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 16,
+   "cooldown": 240,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 2
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-black-boar-ears-flat",
+     "looks_like": "the ears laid flat along the neck",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "the-black-boar-head-rising-over-fallen-pigs",
+     "looks_like": "the head coming up over the fallen pigs",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "the-black-boar-row-charge",
+   "verbs": [
+    "charged",
+    "ran down",
+    "drove through"
+   ],
+   "description": "The run the old story promises once the pigs are down: nothing at his flanks, the whole row to himself and no one to answer for."
+  },
+  {
+   "card": "move",
+   "id": "the-cork-mantis-forward-beat",
+   "name": "forward beat",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3000,
+   "accuracy": 6,
+   "startup": 26,
+   "active": 2,
+   "recovery": 42,
+   "stamina": 16,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-cork-mantis-body-swaying-with-the-draught",
+     "looks_like": "the whole body swaying a hand's breadth with the draught",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "the-cork-mantis-sway-coming-forward",
+     "looks_like": "the sway coming forward on its beat",
+     "specificity": 2
+    },
+    {
+     "at": 22,
+     "cue": "the-cork-mantis-forelimbs-parting",
+     "looks_like": "both forelimbs parting at the elbow as the sway reaches its end",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "closed on",
+    "pinned",
+    "clasped"
+   ],
+   "description": "On the forward beat of the sway both forelimbs come off the limb together and close on the nearest fighter, and hold."
+  },
+  {
+   "card": "move",
+   "id": "the-cork-mantis-spur-flick",
+   "name": "spur flick",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1500,
+   "accuracy": 4,
+   "startup": 12,
+   "active": 1,
+   "recovery": 24,
+   "stamina": 10,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-cork-mantis-spur-twitching",
+     "looks_like": "one spur twitching against the limb",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "flicked",
+    "scored",
+    "cut"
+   ],
+   "description": "One forelimb unfolds a hand's breadth and flicks its spur across whoever is nearest the limb, and is folded again before the sway comes back."
+  },
+  {
+   "card": "move",
+   "id": "the-cork-mantis-wing-drop",
+   "name": "wing drop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3300,
+   "accuracy": 2,
+   "startup": 30,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-cork-mantis-wing-cases-lifting",
+     "looks_like": "the wing-cases lifting off her back two breaths before she moves",
+     "specificity": 1
+    },
+    {
+     "at": 18,
+     "cue": "the-cork-mantis-weight-leaving-the-limb",
+     "looks_like": "her weight leaving the limb",
+     "specificity": 2
+    },
+    {
+     "at": 26,
+     "cue": "the-cork-mantis-forelimbs-spread-overhead",
+     "looks_like": "both forelimbs spread overhead like a canopy",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dropped on",
+    "landed on",
+    "pinned"
+   ],
+   "description": "The wing-cases clap and she comes off the limb onto the lead fighter with both forelimbs spread, and lands in the middle of the room."
+  },
+  {
+   "card": "move",
+   "id": "the-cork-mantis-crown-shake",
+   "name": "crown shake",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "slash",
+   "damage": 1100,
+   "accuracy": 0,
+   "startup": 24,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 12,
+   "cooldown": 260,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 120
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-cork-mantis-wing-cases-lifting",
+     "looks_like": "the wing-cases lifting off her back two breaths before she moves",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "the-cork-mantis-braided-limbs-shivering",
+     "looks_like": "the braided limbs of the room shivering around her",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "shook down",
+    "swept",
+    "scattered"
+   ],
+   "description": "The clap of the wing-cases shakes every limb in the room, and what lives on the limbs comes down with the leaves."
+  },
+  {
+   "card": "move",
+   "id": "the-cork-mantis-floor-rake",
+   "name": "floor rake",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1550,
+   "accuracy": 4,
+   "startup": 12,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 10,
+   "cooldown": 140,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-cork-mantis-forelimb-low-on-the-floor",
+     "looks_like": "a forelimb laid low along the floor of the room",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "raked",
+    "scored",
+    "tore"
+   ],
+   "description": "On the floor of the room she fights low, one spined forelimb at a time, raking along the boards."
+  },
+  {
+   "card": "move",
+   "id": "the-cork-mantis-held-feed",
+   "name": "held feed",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3400,
+   "accuracy": 0,
+   "startup": 32,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 1000
+    },
+    {
+     "effect": "heal",
+     "amount": 50
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-cork-mantis-forelimbs-drawing-in",
+     "looks_like": "the forelimbs drawing a held fighter in toward the head",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "the-cork-mantis-mouthparts-opening",
+     "looks_like": "the mouthparts opening under the head",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "fed on",
+    "bit into",
+    "devoured"
+   ],
+   "description": "She draws a held fighter in to her mouthparts and eats what she can reach of him before the raid can get him out, and is the stronger for it."
+  },
+  {
+   "card": "move",
+   "id": "the-cork-mantis-spur-sweep",
+   "name": "spur sweep",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "slash",
+   "damage": 1300,
+   "accuracy": 0,
+   "startup": 22,
+   "active": 3,
+   "recovery": 34,
+   "stamina": 12,
+   "cooldown": 260,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 120
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-cork-mantis-both-spurs-rising",
+     "looks_like": "both spurs rising level with the head",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swept",
+    "cut across",
+    "scythed"
+   ],
+   "description": "Both forelimbs sweep the width of the room at the height of a man's chest."
+  },
+  {
+   "card": "move",
+   "id": "the-cork-mantis-quick-hook",
+   "name": "quick hook",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1500,
+   "accuracy": 6,
+   "startup": 9,
+   "active": 1,
+   "recovery": 18,
+   "stamina": 8,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "armor-cracked",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-cork-mantis-head-turning",
+     "looks_like": "the head turning on its neck to the nearest fighter",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "hooked",
+    "snagged",
+    "caught"
+   ],
+   "description": "No sway and no wait: a hooked spur at the nearest fighter every time her head turns."
+  },
+  {
+   "card": "move",
+   "id": "the-cork-mantis-still-strike",
+   "name": "still strike",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3000,
+   "accuracy": 6,
+   "startup": 26,
+   "active": 2,
+   "recovery": 42,
+   "stamina": 16,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-cork-mantis-body-swaying-with-the-draught",
+     "looks_like": "the whole body swaying a hand's breadth with the draught",
+     "specificity": 1
+    },
+    {
+     "at": 24,
+     "cue": "the-cork-mantis-weight-shifting-in-the-stillness",
+     "looks_like": "a fighter's weight shifting in the stillness",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "the-cork-mantis-forward-beat",
+   "verbs": [
+    "closed on",
+    "pinned",
+    "clasped"
+   ],
+   "description": "The strike the old story gives her, which waits for a fighter to move and then takes only that one; the raid that holds still believes it will never come."
+  }
+ ]
+}

@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Bog Cutter. Drowned at the face of his bank and still at it: leathery and brown as the peat, spade in his hands, risen to the waist out of a pit to cut whatever comes along the baulk. They stand in rows of three, the number the Landing's cutters worked in.
+
+world {
+    monster "Bog Cutter" {
+        level 14
+        col-min 22100
+        col-max 23200
+        drop "Sodden Sacking" chance=620 quantity=1
+        drop "Spade Blade" chance=280 quantity=1
+    }
+}
+
+battle {
+    cue "bog-cutter-spade-rising"
+    cue "bog-cutter-row-bending"
+
+    // The cutter draws the spade up the face and across, the long clean stroke of a man taking a spit, and it opens a fighter's side as it would open turf: a deep cut with a straight edge.
+    ability "bog-cutter-slane-cut" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=150
+            }
+        }
+        telegraph at=0 cue="bog-cutter-spade-rising" specificity=1
+        telegraph at=6 cue="bog-cutter-row-bending" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    // A short stroke straight down with the blade, the next cutter's, so that with three in a row a stroke lands every beat and the one before has hardly lifted.
+    ability "bog-cutter-spit-stroke" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=16
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=36
+            }
+        }
+        telegraph at=0 cue="bog-cutter-row-bending" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "bog-cutter-spade" slot="natural" natural=#true {
+        weapon family="slam" power=5 channel="slash" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "bog-cutter-slane-cut"
+        grants "bog-cutter-spit-stroke"
+    }
+
+    equipment "bog-cutter-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // They cut one after another and the row keeps its beat when one falls, so fell the end man first and keep moving along the row; every stroke opens a bleeding wound, and a spade hand struck off yields the spade.
+    species "bog-cutter" body="humanoid" doctrine="skilled" bulk=850 tags="humanoid bruiser" mirrors-monster="Bog Cutter" {
+        attribute "might" 12
+        attribute "agility" 8
+        attribute "endurance" 12
+        attribute "perception" 8
+        attribute "experience" 14
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bog-cutter-spade"
+        natural "bog-cutter-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "bog-cutter-spade-rising" "the spade rising off the baulk"
+    term "cue" "bog-cutter-row-bending" "the whole row bending to the cut together"
+    term "ability" "bog-cutter-slane-cut" "slane cut"
+    term "ability" "bog-cutter-spit-stroke" "spit stroke"
+    term "equipment" "bog-cutter-spade" "spade"
+    term "species" "bog-cutter" "bog cutter" plural="bog cutters"
+}

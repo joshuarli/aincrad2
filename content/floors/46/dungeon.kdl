@@ -1,0 +1,180 @@
+pack "world"
+
+trap "lip-notch-glaze" {
+    location "The Spouts"
+    kind "pit"
+    difficulty 450
+    describe "The worn notch in the rim where a Spout goes over, glazed by a thread of water that has run in it for years, that looks like the dry ironstone on either side and takes a heel off its slope toward the edge."
+}
+
+trap "kerb-crust-runnel" {
+    location "The First Road"
+    kind "pit"
+    difficulty 500
+    describe "A strip of crust a pace beyond the kerb of cut stems, ringing like the rest under a boot, that lies over a runnel a hand below and lets the foot through to the ankle when a walker steps off the road to pass a column."
+}
+
+trap "plaza-dust-lid" {
+    location "The Barn Plazas"
+    kind "pit"
+    difficulty 500
+    describe "A skin of red dust over white sand near a pit of the plaza's edge, smooth as the dust around it, that slides into a funnel the moment a boot is set on its slope and carries whoever stood there toward the middle."
+}
+
+trap "heap-new-face" {
+    location "The Black Heaps"
+    kind "pit"
+    difficulty 550
+    describe "The wet flank of the newest heap, black and sharp with rot, over a hollow of spent garden that looks as firm as the old face beside it and takes a boot to the thigh."
+}
+
+trap "gate-clay-slick" {
+    location "Yellowfall"
+    kind "pit"
+    difficulty 550
+    describe "The clay of the basin's gates, wet under the fine rain that never stops and cut square by the ants, that is slick as soap on its edge and drops a fighter into the cold water of the ditch below."
+}
+
+trap "causeway-pipe-hollow" {
+    location "The Tower Road"
+    kind "pit"
+    difficulty 600
+    describe "The packed clay of a causeway over the Head Ditch, hollowed under the pipe that carries the water through it, that rings like solid road on the surface and gives way in a slab where the pipe has softened it."
+}
+
+trap "brood-tier-brush" {
+    location "The Nursery"
+    kind "alarm"
+    difficulty 650
+    describe "A tier of round chambers with the brood laid out white in it, where a hand brushed along the wall sets the nurses moving between the rows, so that the whole tier is awake and coming before the fighter has turned."
+}
+
+trap "spent-comb-spore" {
+    location "The Gardens"
+    kind "gas"
+    difficulty 700
+    describe "A hall hung with combs of grey-white fungus where one comb has been left to go dry, that bursts into a cloud of spore when a shoulder brushes it and fills the throat and stings the eyes."
+}
+
+trap "black-beam-step" {
+    location "The Petal Stair"
+    kind "pit"
+    difficulty 750
+    describe "A step of the castle's cut stair where the rock failed and a black beam was set in its place, rotted through at the heart under a face that looks as sound as the others, that parts under a boot and drops the leg to the hip."
+}
+
+hidden-room "the-dead-barn" {
+    location "The First Road"
+    difficulty 1250
+    describe "A nest whose ants moved out in a year nobody marked, a mile and a half west of the First Road, with its mouths open and its galleries empty and cool, and in the largest chamber a floor of pale packed spoil where six can lie out of the heat. The ground round it is fallen in under the crust, and a low grey rosette with one pink tube grows on its crown."
+    rest
+}
+
+hidden-room "the-sunk-garden" {
+    location "The Barn Plazas"
+    difficulty 1200
+    describe "A garden hall of an old barn that has fallen in, a hundred paces across, with sheer walls twice a man high and no roof, where milkbarks have seeded and grown taller than anything else on the floor and the ditch hens roost in them. A walker on the lip hears the only birdsong on the floor."
+    quiet
+}
+
+hidden-room "old-face-pouch" {
+    location "The Black Heaps"
+    difficulty 1300
+    describe "A pouch of dun leather wedged under a spill of black soil in the lee of the old face, where a digging gang sat out a noon and one of them forgot it, stained to the colour of the heap and smelling of rot and sweet earth."
+    cache col=8800
+}
+
+hidden-room "culvert-viper-bed" {
+    location "The Tower Road"
+    difficulty 1400
+    describe "The mouth of a clay pipe through a causeway, dry and warm from the sun, with its floor worn flat by coils, where the vipers of the road lie up out of the dusk and do not give the place up."
+    lair "Road Viper" count=2
+}
+
+chance-at "The Spouts" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The First Road" {
+    happens "wounded-stranger" odds=40
+    happens "met-in-the-dark" odds=25
+}
+
+chance-at "The Barn Plazas" {
+    happens "cache" odds=40
+    happens "spring" odds=25
+}
+
+chance-at "The Black Heaps" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "Yellowfall" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "The Tower Road" {
+    happens "wounded-stranger" odds=50
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Nursery" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Gardens" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chance-at "The Petal Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chest "yellowfall-gate-clay-box" {
+    location "Yellowfall"
+    describe "A box of baked clay sunk in the bank beside one of the basin's gates, with a lid sealed down with the ants' own acid-hardened clay and a strip of ledger paper showing at one edge, put there by a guide who meant to fetch it on the way home."
+    searching-min 700
+    book "Under the Plate"
+    col 18600
+}
+
+chest "black-heaps-old-face-cache" {
+    location "The Black Heaps"
+    describe "A bundle of silk quilting rolled round a split bamboo and tied with a black clay peg, wedged into the old face of the heap where the soil is dry, left by a digger who counted the roads by their pegs and did not come back for it."
+    searching-min 820
+    book "Plate on Silk"
+    col 24500
+}
+
+chest "nursery-black-gallery-box" {
+    location "The Nursery"
+    describe "In the black gallery that has no brood in it, under a drift of soft rotted soil, a box of ironstone slab with a black clay peg standing in a hole in the lid, left by someone who found the Undertakers' way out and went no further."
+    searching-min 900
+    key "Black Gallery Peg"
+    col 62100
+}
+
+chest "gardens-pipe-mouth-box" {
+    location "The Gardens"
+    describe "At the foot of a wall beside the mouth of a baked-clay pipe, where the water comes into the Hill's gardens, a box of clay with a ring of fired clay set in the lid, the size of a wrist and glazed on the inside by years of running water."
+    searching-min 1000
+    key "Pipe-Mouth Clay Ring"
+    col 79200
+}
+
+chest "spouts-peg-hole-cache" {
+    location "The Spouts"
+    describe "A cache in a crack of the Shoulder's ironstone at the lip, closed with a slab and a thong through a hole in the rock, where the rim wind does not reach and the water of the Spouts does not run."
+    searching-min 1100
+    gear "Chitin-Plated Cap"
+    col 96800
+}

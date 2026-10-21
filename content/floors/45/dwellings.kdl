@@ -1,0 +1,80 @@
+pack "world"
+
+dwelling "The Pupa-Press Loft" {
+    location "Palebank"
+    rung "let-room"
+    rent-weekly 73800
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft over the press shed at the pond side of the Broad Dyke, floored with mulberry poles laid a finger apart, where the pupae are pressed for oil in the cold weeks and the warm sweet smell of it comes up between the poles to the bed."
+    drawback "The press is worked from first light, and the lodger learns from the creak of the beam how many sacks are waiting below."
+}
+
+dwelling "The Tier Room" {
+    location "Palebank"
+    rung "let-room"
+    rent-weekly 98600
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "One bay in the tiers of mat beds on slatted frames at the Fourth Sleep's end wall, partitioned off with a shutter of its own and a window over the pond rows, so that the grove can be watched going pale from end to end when the wind turns the leaf."
+    drawback "The house is built like a rearing room, and the lodger sleeps to the knock of every shutter along the tiers from dusk to the first lamp."
+}
+
+dwelling "The Bough-Door House" {
+    location "Palebank"
+    rung "lease"
+    rent-weekly 497900
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A low shed of mulberry poles and marl under reed thatch on the Broad Dyke, with a drying loft over a boiling room at the pond side, a bench along the loft wall for the sorting of cocoons, and a square of dry dyke at the back where the household grows soybeans and mustard greens; the door has a hook on it for the green bough."
+    drawback "A green bough on the door means nobody on that stretch of dyke shouts, hammers or fries, and in the last days of a tray the household speaks in whispers."
+}
+
+dwelling "The Reelers' Hall" {
+    location "Palebank"
+    rung "deed"
+    price 44720000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The hall of a reeling household at the inner end of the Broad Dyke, a pale marl-daubed house with a boiling room at the pond side and a loft over it, a barrel-vaulted cellar of pond brick cool in every month, a bench in the window that looks down the pond rows, and a plot of dyke clay raised in a frame of sluice stone at the back."
+    drawback "The kettle is kept hot from dawn, and the house smells of boiled cocoon whenever the wind sets from the pond."
+}
+
+dwelling "The Digger's Bunk" {
+    location "Sweetmud"
+    rung "let-room"
+    rent-weekly 70200
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A bunk in the end of a mud-diggers' shed on the bank of the Pit Pond, with a plank bed, a peg for the basket and a trough by the door, rented to whoever will be gone before the pond is next drawn down."
+    drawback "The mud is dug the day the pond is drawn and the shed smells of it, sweet for one day and sour the next."
+}
+
+dwelling "The Sill-Keeper's House" {
+    location "Sweetmud"
+    rung "lease"
+    rent-weekly 426800
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house of a household that keeps the sills of the Pit Pond, built of marl brick at the water's edge with a kitchen that cooks over reed, a cellar dug into the bank for the lime, and a bench at the door where the broken stones are dressed before they are laid again."
+    drawback "A sill broken in the night wakes the house, since the keepers are the first called, and the stones are on the bench by morning."
+}

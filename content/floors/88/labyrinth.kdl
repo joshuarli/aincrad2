@@ -1,0 +1,121 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 88 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// A round hall in the Isle's base, full of holes and five passages. Fine ripples in the salt dust point up the one passage beside the stair.
+location "The Hollows" {
+    kind "labyrinth"
+    safe #false
+    level-min 94
+    level-max 95
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A long gallery across a fault, with roof-high cracks full of finger-thick ice. One crack is clear as glass, beside the stair.
+location "The Rime Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 94
+    level-max 95
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A broad flight cut in the Isle's windward face, open over a drop. A dark pebble lies in the lee of each riser; the last marks the way toward the Collar.
+location "The Open Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 94
+    level-max 95
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-88-level-1-stair" {
+    from "The Hollows"
+    to "The Rime Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-88-level-2-stair" {
+    from "The Rime Gallery"
+    to "The Open Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-88-level-3-stair" {
+    from "The Open Stair"
+    to "The Lip Condor's Ledge"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+labyrinth "The Hollows" {
+    entrance "floor-88-labyrinth-door"
+    level "The Hollows" stair="floor-88-level-1-stair" difficulty=500 barred-by="The Salt Puma" {
+        describe "A round hall in the Isle's base, full of holes and five passages. Fine ripples in the salt dust point up the one passage beside the stair."
+        holds "Follow the passage where dust ripples uphill."
+    }
+    level "The Rime Gallery" stair="floor-88-level-2-stair" difficulty=540 {
+        describe "A long gallery across a fault, with roof-high cracks full of finger-thick ice. One crack is clear as glass, beside the stair."
+        holds "The clear crack marks the stair upward."
+    }
+    level "The Open Stair" stair="floor-88-level-3-stair" difficulty=580 {
+        describe "A broad flight cut in the Isle's windward face, open over a drop. A dark pebble lies in the lee of each riser; the last marks the way toward the Collar."
+        holds "Follow the pebble in the lee of the last riser."
+    }
+}
+
+ground "The Salt Fields" {
+    is "broken"
+    is "overlooked"
+    note "The Heave's plates stand in chest-high broken ridges; the high crests overlook a lane of hollow crust."
+}
+
+ground "The Isle" {
+    is "loose-footing"
+    is "open"
+    note "The Eye rings are rotten crust that gives underfoot, while the surrounding open crust offers no cover from glare."
+}
+
+ground "The Crystal Room" {
+    is "dark"
+    is "narrow"
+    note "A crack opens into a salt-crystal hollow beneath the tallest ridge."
+}
+
+ground "The Dead Cushion" {
+    is "loose-footing"
+    is "open"
+    note "A broad cushion of dead and living salt grass lies on a leeward slope."
+}
+
+ground "The Hollows" {
+    is "dark"
+    is "loose-footing"
+}
+
+ground "The Rime Gallery" {
+    is "narrow"
+    is "slick"
+}
+
+ground "The Open Stair" {
+    is "narrow"
+    is "heights"
+}
+

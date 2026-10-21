@@ -1,0 +1,28 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 88 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "lipside-apothecary" {
+    stock "Cushion Resin Dressing" price=180000
+    stock "Llama Fat Rub" price=195000
+    stock "Wet Felt Eye Wrap" price=210000
+    stock "Hot Brine Chilblain Soak" price=240000
+    stock "Felt Eye Veil" price=162000
+    stock "Bone Eye Hook" price=175000
+}
+
+shelf "lipside-armorer" {
+    stock "Llama-Felt Mittens" price=1650000
+    stock "Salt-Felt Boots" price=1780000
+    stock "Pressed-Felt Coat" price=1850000
+    stock "Bone-Hoop Felt Shield" price=1950000
+}
+
+shelf "lipside-smith" {
+    stock "Salt Pick" price=500000
+    stock "Cutter's Axe" price=540000
+    stock "Herder's Staff" price=480000
+    stock "Wool-Sling" price=520000
+}
+

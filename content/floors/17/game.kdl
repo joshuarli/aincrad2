@@ -1,0 +1,29 @@
+pack "world"
+
+game "Row Hare" {
+    location "Treadwell's Rows"
+    meat "Field Hare"
+    stock 14
+    regrow 3
+    wariness 140
+    hide 1
+}
+
+game "Stone Partridge" {
+    location "Swale's Pavement"
+    meat "Game Bird"
+    stock 10
+    regrow 2
+    wariness 210
+}
+
+game "Pomace Boar" {
+    location "Ottley's Press"
+    meat "Wild Pork"
+    stock 6
+    regrow 1
+    wariness 420
+    hide 3
+    bone 2
+    season "autumn"
+}

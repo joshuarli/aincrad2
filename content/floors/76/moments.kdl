@@ -1,0 +1,309 @@
+pack "world"
+
+moment "The cloud edge at dawn" {
+    title "The cloud edge at dawn"
+    describe "The brink is a bare lip of rock with a net of black cord between two poles every twenty paces, each net beaded with cloud, and past the lip there is nothing. The cloud below is lit from the side by the sun under the roof, so that the floor of the world is a white field with a gold edge, and a very long way down a white tongue of the plateau shows through a break in it."
+    location "Cloud Cord"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 8
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Pins on the Fall Ledge" {
+    title "Pins on the Fall Ledge"
+    describe "On the bare shelf of the north brink the cracks of the rock are full of pale spines a hand long, grey-white and fine as a needle, from a forest the table has never seen. A child fills a pocket with them and carries them back to the cleft, where a spine through the loose end of a cord keeps it from running."
+    location "Cloud Cord"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 11
+    days 14 65535
+    notice 450
+    keepsake "Cord-pin"
+}
+
+item "Cord-pin" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The Needle out of the maze" {
+    title "The Needle out of the maze"
+    describe "For an hour at noon on a clear day the cloud thins, and the Needle stands up out of the maze like a bone with the sun on its head and the slots at its foot as dim as dusk. Then the cloud shuts over the blocks again and the pillar goes into it."
+    location "The Needle Slots"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 28 65535
+    notice 450
+    weather "clear"
+}
+
+moment "The flower on the bare wall" {
+    title "The flower on the bare wall"
+    describe "On the north wall of a slot, where one thread of clear water runs down bare rock, a plant a thumb high with bladdered leaves holds a single hooded mauve flower. A leaf crushed and rubbed on a wet knot loosens it without cutting the fibre, and every guide's thumb has it on."
+    location "The Gate Slots"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 10
+    days 56 65535
+    notice 500
+    keepsake "Mauve hooded flower"
+}
+
+item "Mauve hooded flower" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The pool that goes quiet" {
+    title "The pool that goes quiet"
+    describe "The peeping of the frogs on the ledges is thin and high and has no time in it, and it stops, pool by pool, when something is in the water or at its lip. A guide who hears the pool ahead of him go quiet stops where he is."
+    location "The Black Pools"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 4 20
+    days 0 65535
+    notice 350
+}
+
+moment "Dusk at the Needle's foot" {
+    title "Dusk at the Needle's foot"
+    describe "At the foot of the Needle it is dusk at noon, dim and still, and a man sees six paces. The cloud lies on the walls of the slots like wool, and the sound of the frogs does not reach here."
+    location "The Needle Slots"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 10 14
+    days 14 65535
+    notice 350
+}
+
+moment "Light with no shadow" {
+    title "Light with no shadow"
+    describe "The cloud takes the sun and gives it back from every side, and a party crossing the benches throws no shadow. Every slot looks the same from both ends, and the rock under the heel rings and says nothing of the way."
+    location "The Dry Shelves"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 15
+    days 28 65535
+    notice 350
+    weather "overcast"
+}
+
+moment "The drip under the Wedge" {
+    title "The drip under the Wedge"
+    describe "The slab as long as a hall that lies across the split in the brink rock is the one roof on the floor, and the drip runs off its back into a channel and falls in a line past the edge of the shade. Under it the ground is dry, and nobody speaks loudly."
+    location "Kamarai"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 14 17
+    days 42 65535
+    notice 350
+}
+
+moment "A hand on the first cairn" {
+    title "A hand on the first cairn"
+    describe "A cairn stands waist-high at the mouth of the first slot, and a guide going out lays his hand on it as he passes. The stone is wet and cold, and the hand stays on it for the length of one step."
+    location "The Gate Slots"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 9
+    days 0 65535
+    notice 400
+}
+
+moment "The pocket stone" {
+    title "The pocket stone"
+    describe "At the twentieth fork, on a flat slab, lies a knee-high heap of thumb-sized white pebbles much wider than it is high, with one long flat stone lying out of its top like a tongue and pointing along the path toward the Needle. It cannot be seen from ten paces, and a guide passing it sets down a pocket stone, says the number of his knots aloud and goes on."
+    location "The Dry Shelves"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 17
+    days 14 65535
+    notice 400
+}
+
+moment "A pebble on every cairn" {
+    title "A pebble on every cairn"
+    describe "A guide takes a pebble from the pouch at his belt and throws it at every cairn he comes to before he trusts it. A cairn of dry cobbles clatters, and a heap that rings like a pot is left alone."
+    location "The Needle Slots"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 17
+    days 28 65535
+    notice 400
+}
+
+moment "The Pool Walk in file" {
+    title "The Pool Walk in file"
+    describe "The guides cross the stepping stones in the bog between the pools at a walk, in file, with the staff across the body and nobody speaking. No pool lies within three paces of the stones, and a guide does not look at the black water on either hand."
+    location "The Black Pools"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 17
+    days 42 65535
+    notice 400
+}
+
+moment "Children at the nets" {
+    title "Children at the nets"
+    describe "At first light the guides' children shake the nets down, one pole at a time, and the cloud runs off the cord into the gutter in a rush. Then they sit on the lip with their feet over the cloud and wait for the gutter to fill."
+    location "Cloud Cord"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 7
+    days 0 65535
+    notice 400
+}
+
+moment "Cavies on the benches" {
+    title "Cavies on the benches"
+    describe "The cavies run the benches at dawn and dusk, brown as the rock and the size of a hare, stopping with their heads up and starting again. One goes down a hole in a slot wall and another comes out of the next."
+    location "The Dry Shelves"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 7
+    days 14 65535
+    notice 400
+}
+
+moment "Quail in the sedge" {
+    title "Quail in the sedge"
+    describe "On the benches in the dry weeks the quail call from the sedge, one and then another, and rise a few paces and settle. A bird that has run into a slot beetle's litter comes out with its crop full."
+    location "The Dry Shelves"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 19
+    days 42 65535
+    notice 400
+    weather "clear"
+}
+
+moment "The frogs all night" {
+    title "The frogs all night"
+    describe "The peeping from the pools comes into the cleft as thin and high as wet fingers on glass, and it goes on all night. A child lying under the slab counts the breaths between one pool going quiet and the next."
+    location "Kamarai"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 19 22
+    days 28 65535
+    notice 400
+}
+
+moment "A knot at the fork" {
+    title "A knot at the fork"
+    describe "A guide who takes a bare cord out of Kamarai ties a knot in it at every fork he takes, in the left strand for a left turn and the right strand for a right, so that when he comes back the cord is the crossing in order. The Wedge House has the Long Cord hung on its pegs along the back wall with forty-one knots in it."
+    location "Kamarai"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 14
+    days 0 65535
+    notice 400
+}
+
+moment "The Cord Reader's thumb" {
+    title "The Cord Reader's thumb"
+    describe "The Cord Reader sits in the mouth of the cleft on a stone seat in the dim, where a hand reads better than a face, and runs a thumb along each strand of every cord that comes back, saying the knots aloud. He unpicks them when they are paid for."
+    location "Kamarai"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 17
+    days 14 65535
+    notice 400
+}
+
+moment "Cord black from the Steep" {
+    title "Cord black from the Steep"
+    describe "The cord for the Long Cord and the nets is twisted of baobab-bark fibre, dyed black in the Steep and rubbed with bird fat, and hung over the pool to drip. The black water of the Steep is boiled down at the edge to tannin for the hides."
+    location "Kamarai"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 28 65535
+    notice 400
+}
+
+moment "A hook ground to wire" {
+    title "A hook ground to wire"
+    describe "At the Hook Rack a guide holds a hook of black-sand steel to the stone, and grinds it down a little each time, until it is a wire. The iron comes up four stairs and is not thrown away until it will cut no more."
+    location "Kamarai"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 42 65535
+    notice 400
+}
+
+moment "Cavy stewed with chive" {
+    title "Cavy stewed with chive"
+    describe "A cavy goes into a copper with a fistful of chive from the north walls of the Gate Slots and a pinch of salt, and the stew is set at the back of the hearth in the Black Kettle. The smell of the chive goes up the lane and down to the cistern."
+    location "Kamarai"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 0 65535
+    notice 400
+}
+
+moment "Quail baked on a slab" {
+    title "Quail baked on a slab"
+    describe "A quail is split and laid on a slab that has stood at the heart of the hearth until it is too hot to touch, and turned once, with a rosette heart torn over it. The skin goes crisp and the fat runs onto the stone."
+    location "Kamarai"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 14 65535
+    notice 400
+}
+
+moment "Wheat cooked in tea" {
+    title "Wheat cooked in tea"
+    describe "Wheat that came up the stair is cooked in tea steeped black in a pot at the foot of the last pole, and eaten from the pot with a horn spoon out of the wind. It comes out dark and sweet, and tastes of the heath."
+    location "Cloud Cord"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 28 65535
+    notice 400
+}
+
+moment "Turnip in the ash" {
+    title "Turnip in the ash"
+    describe "A turnip from the peat trough is buried whole in the ash at the edge of the hearth and left until the skin chars, then cracked open and salted. The flesh is soft and sweet and smokes in the hand."
+    location "Kamarai"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 42 65535
+    notice 400
+}

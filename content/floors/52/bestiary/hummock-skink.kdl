@@ -1,0 +1,86 @@
+// Imported from content cards.
+// Hummock Skink. A lizard the length of an arm that lives inside a clump of needle grass and bites out through the side of it. A hummock with a bitten hole in its side and the dust inside trodden flat is occupied.
+
+world {
+    monster "Hummock Skink" {
+        level 60
+        col-min 135200
+        col-max 136400
+        drop "Skink Hide" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "hummock-skink-needles-trembling-at-one-side"
+    cue "hummock-skink-bitten-hole-opening-in-the-clump"
+
+    // A single hard bite through the side of the clump at whoever is walking past it, with the whole length of the lizard behind the jaw.
+    ability "hummock-skink-side-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=100
+            }
+        }
+        telegraph at=0 cue="hummock-skink-needles-trembling-at-one-side" specificity=2
+        telegraph at=12 cue="hummock-skink-bitten-hole-opening-in-the-clump" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A flick of the tail out through the needles that opens the skin of a shin, and the body is back in the grass before the leg has moved.
+    ability "hummock-skink-tail-flick" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="slash"
+        effect "apply-status" "dodging" ticks=80 who="actor"
+        telegraph at=0 cue="hummock-skink-needles-trembling-at-one-side" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "hummock-skink-teeth" slot="jaws" natural=#true {
+        weapon family="bite" power=3 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "hummock-skink-side-bite"
+        grants "hummock-skink-tail-flick"
+    }
+
+    equipment "hummock-skink-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // It bites from the side of the clump and flicks away, and it is small enough that a hard blow takes half its life, at which it breaks off. A party that walks into the grass without looking is bitten before it has seen anything; the hole in the clump's side is the sign.
+    species "hummock-skink" body="lizard" doctrine="lurk" bulk=150 tags="lizard ambusher" mirrors-monster="Hummock Skink" {
+        attribute "might" 8
+        attribute "agility" 17
+        attribute "endurance" 9
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hummock-skink-teeth"
+        natural "hummock-skink-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hummock-skink-needles-trembling-at-one-side" "the needles of one side of the clump trembling"
+    term "cue" "hummock-skink-bitten-hole-opening-in-the-clump" "a bitten hole opening in the side of the clump"
+    term "ability" "hummock-skink-side-bite" "side bite"
+    term "ability" "hummock-skink-tail-flick" "tail flick"
+    term "equipment" "hummock-skink-teeth" "teeth"
+    term "species" "hummock-skink" "hummock skink" plural="hummock skinks"
+}

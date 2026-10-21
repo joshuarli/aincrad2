@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Snap Lily. A white lily the width of a shield lying open on the bare floor of the meadow, with a throat of red hair that looks as soft as a cat's tongue. Floria's children are shown one before they can read.
+
+world {
+    monster "Snap Lily" {
+        level 55
+        col-min 106600
+        col-max 108600
+        drop "Snap Lily Throat Hair" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "snap-lily-red-hair-bristling"
+    cue "snap-lily-petals-drawing-in"
+    cue "snap-lily-throat-closing"
+
+    // The throat hair drawn quickly across whatever is nearest, a quick raking that opens the skin and stops there.
+    ability "snap-lily-hair-brush" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="snap-lily-red-hair-bristling" specificity=2
+        cooldown 160
+    }
+
+    // The petals fold in over the throat and the throat closes on the leg or the arm in front of it, and the grip holds after the blow is done.
+    ability "snap-lily-throat-shut" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=144
+            }
+        }
+        telegraph at=0 cue="snap-lily-red-hair-bristling" specificity=2
+        telegraph at=16 cue="snap-lily-petals-drawing-in" specificity=2
+        telegraph at=26 cue="snap-lily-throat-closing" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    equipment "snap-lily-petals" slot="jaws" natural=#true {
+        weapon family="pitcher-leaves" power=5 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "snap-lily-hair-brush"
+        grants "snap-lily-throat-shut"
+    }
+
+    equipment "snap-lily-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 3
+        }
+    }
+
+    // A lily whose red hair stands up is about to do one of two things, and the second is the slow one: when the white petals draw in round the throat it is closing, and a stagger while they draw stops the shut. Keep out of the throat's reach from the first draw of the petals, since what it shuts on it holds.
+    species "snap-lily" body="flowering-plant" doctrine="lurk" bulk=300 tags="plant flowering-plant ambusher" mirrors-monster="Snap Lily" {
+        attribute "might" 14
+        attribute "agility" 6
+        attribute "endurance" 16
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "snap-lily-petals"
+        natural "snap-lily-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "snap-lily-red-hair-bristling" "the red hair of the throat bristling upright"
+    term "cue" "snap-lily-petals-drawing-in" "the white petals drawing in round the throat"
+    term "cue" "snap-lily-throat-closing" "the throat closing from both sides"
+    term "ability" "snap-lily-hair-brush" "hair brush"
+    term "ability" "snap-lily-throat-shut" "throat shut"
+    term "equipment" "snap-lily-petals" "petals"
+    term "species" "snap-lily" "snap lily" plural="snap lilies"
+}

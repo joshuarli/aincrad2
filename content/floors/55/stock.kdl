@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 55 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "granzam-apothecary" {
+    stock "Coal-Tar Dressing" price=38000
+    stock "Hot Rowan Jelly" price=52000
+    stock "Coal-Ash Antidote" price=64000
+    stock "Snow-Glare Wash" price=71000
+    stock "Cart Rope Net" price=41000
+    stock "Coke Smoke Pot" price=58000
+}
+
+shelf "granzam-armorer" {
+    stock "Scale-Sewn Hide Bracers" price=333000
+    stock "Scale-Sewn Hide Greaves" price=363000
+}
+
+shelf "granzam-smith" {
+    stock "Adit Steel Pick" price=93000
+    stock "Rowan-Shafted Spear" price=96000
+    stock "Great Sledge" price=99000
+    stock "Pit Long Knife" price=102000
+    stock "Gallery Axe" price=105000
+    stock "Banded Pole Staff" price=108000
+    stock "Incline Brake Mace" price=111000
+}
+

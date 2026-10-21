@@ -1,0 +1,67 @@
+// Imported from content cards.
+// Bean Frame. Pole canes hold runner beans over a bed, with bines strung across the row at knee height. A fighter caught in the path is netted while the next frame's bine reaches for the row behind.
+
+world {
+    monster "Bean Frame" {
+        level 96
+        col-min 946116
+        col-max 1044197
+    }
+}
+
+battle {
+    cue "bean-bine-circles"
+
+    // The bines span the row and catch a fighter who walks through the frames.
+    ability "bean-frame-row-net" tags="melee skill blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=32 resolve=3 recovery=22
+        cost stamina=30
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=84
+            }
+        }
+        telegraph at=0 cue="bean-bine-circles" specificity=3
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    equipment "bean-frame-bines" slot="jaws" natural=#true {
+        weapon family="plant-lash" power=6 channel="blunt" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "bean-frame-row-net"
+    }
+
+    equipment "bean-frame-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // The leading bine circles against the sun, then stops with its tip pointed at the path.
+    species "bean-frame" body="plant" doctrine="lurk" bulk=900 tags="plant ambusher" mirrors-monster="Bean Frame" {
+        attribute "might" 14
+        attribute "agility" 7
+        attribute "endurance" 16
+        attribute "perception" 13
+        attribute "experience" 18
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bean-frame-bines"
+        natural "bean-frame-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "bean-bine-circles" "the leading bine circling against the sun"
+    term "ability" "bean-frame-row-net" "row net"
+    term "equipment" "bean-frame-bines" "runner bines"
+    term "species" "bean-frame" "bean frame" plural="bean frames"
+}

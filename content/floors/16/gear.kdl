@@ -1,0 +1,243 @@
+// Imported from content cards.
+// The weapons and armor of floor 16: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A reaping hook of Kemble iron with a row of the Gnawers' teeth set along the inside of the edge, hard and orange with the iron a rat takes from the grain; the smith who set them said the teeth keep the edge by gnawing it.
+    item "Iron-Tooth Reaping Hook" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 0
+        sell-price 19800
+    }
+
+    // A flail with a swingle of pearwood from the terraces of the floor below, ironed at the ends, hung by a hide thong from a hazel helve that came up from the lanes; Kemble's smiths make them for the threshing floors and sell them to anyone who will carry one.
+    item "Pearwood Flail" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "flail"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 13812
+        sell-price 4604
+    }
+
+    // A two-tined fork of wrought iron on an ash shaft, made for pitching sheaves onto a cart; the tines are long enough and the iron good enough to go through quilting, which no one at Kemble has forgotten.
+    item "Sheaf Fork" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 14157
+        sell-price 4719
+    }
+
+    // A bill of the kind the Head Mill's hands used to cut the grooves of the stones, a short hooked blade of hard grey scarp-stone steel on a pegged haft, which draws and chops with the same stroke.
+    item "Mill Bill" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 14502
+        sell-price 4834
+    }
+
+    // A scythe blade turned on the pole and riveted to it with a spike at the back, the way a plain reaper's tool was made into something that would keep a gate; the edge is honed on the same stone as the blade that cuts the wheat.
+    item "Scythe-Blade Halberd" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 362
+        buy-price 14847
+        sell-price 4949
+    }
+
+    // A short pick with a narrow head of hard iron, drawn at the Kemble bloomery for the dressers of the millstones, who never use it twice on a stone of the same grain; it goes through plate and through a stone with the same patience.
+    item "Stone-Dresser's Pick" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 376
+        buy-price 15192
+        sell-price 5064
+    }
+
+    // A maul with an iron head cast on the end of the bloomery's own tongs, the small cousin of the tilt-hammer that is driven by the first fall of the river; it carries the bloom's heat in the haft long after it is put down.
+    item "Bloom Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 15537
+        sell-price 5179
+    }
+
+    // A reaping hook whose curve has been ground flat on the Kemble wheel and the point drawn out to a knife's, so that a hand that cut wheat can cut something else; the grain of the old blade is still in the steel.
+    item "Ground Reaping Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 348
+        buy-price 15882
+        sell-price 5294
+    }
+
+    // A sword of the plain's own wrought iron, which is the best in the Marches, made on the anvil beside the tilt-hammer and quenched in the Rise: plain in its hilt, heavy in its blade and as long as the hand that holds it will trust.
+    item "Kemble Iron Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 16920
+        sell-price 5640
+    }
+
+    // A squared oak post, the best seasoned timber on the plain, cut from the foot of the scarecrow that stood in Pargeter's Bay and shod at one end with the iron of the tilt-hammer; it is far too heavy for a man who has not been shown how to swing it.
+    item "Pargeter's Post-Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 0
+        sell-price 25800
+    }
+
+    // Sleeves of Sieve Street hemp quilted over chaff in rows no wider than a thumb, packed hard enough to stop a swung blow and light enough to wear through a day on the strips; the chaff is the cheapest thing in Kemble.
+    item "Chaff-Quilt Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 18
+        durability 400
+        buy-price 48600
+        sell-price 16200
+    }
+
+    // Gaiters of dun cowhide from the strays counted at Pindar's Pound, tanned with oak bark that came down from the floor above; the leather is stiff and brown and smells of the bark for as long as it is worn.
+    item "Oak-Tanned Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 398
+        buy-price 52800
+        sell-price 17600
+    }
+
+}
+
+battle {
+    equipment "iron-tooth-reaping-hook" slot="main-hand" integrity=360 encumbrance=4 mirrors-item="Iron-Tooth Reaping Hook" {
+        weapon family="billhook" power=32 channel="slash" penetration=260 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "pearwood-flail" slot="main-hand" integrity=366 encumbrance=9 mirrors-item="Pearwood Flail" {
+        weapon family="flail" power=33 channel="blunt" penetration=160 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "sheaf-fork" slot="main-hand" integrity=350 encumbrance=6 tags="able-to-parry" mirrors-item="Sheaf Fork" {
+        weapon family="spear" power=31 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "mill-bill" slot="main-hand" integrity=358 encumbrance=4 mirrors-item="Mill Bill" {
+        weapon family="billhook" power=30 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "scythe-blade-halberd" slot="main-hand" integrity=362 encumbrance=9 tags="able-to-parry" mirrors-item="Scythe-Blade Halberd" {
+        weapon family="halberd" power=32 channel="slash" penetration=100 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "stone-dressers-pick" slot="main-hand" integrity=376 encumbrance=7 tags="able-to-parry" mirrors-item="Stone-Dresser's Pick" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=310 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "bloom-maul" slot="main-hand" integrity=372 encumbrance=9 tags="able-to-parry" mirrors-item="Bloom Maul" {
+        weapon family="hammer" power=31 channel="blunt" penetration=90 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-3
+    }
+
+    equipment "ground-reaping-hook" slot="main-hand" integrity=348 encumbrance=2 tags="able-to-parry" mirrors-item="Ground Reaping Hook" {
+        weapon family="knife" power=31 channel="slash" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "kemble-iron-sword" slot="main-hand" integrity=352 encumbrance=5 tags="able-to-parry" mirrors-item="Kemble Iron Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=115 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "pargeters-post-maul" slot="main-hand" integrity=352 encumbrance=11 tags="able-to-parry" mirrors-item="Pargeter's Post-Maul" {
+        weapon family="hammer" power=33 channel="blunt" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-4
+    }
+
+    equipment "chaff-quilt-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Chaff-Quilt Sleeves" {
+        armor layer=1 {
+            covers "arm" 760
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 6
+        }
+    }
+
+    equipment "oak-tanned-gaiters" slot="legs" integrity=398 encumbrance=5 mirrors-item="Oak-Tanned Gaiters" {
+        armor layer=1 {
+            covers "leg" 780
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+}
+
+text {
+    term "equipment" "iron-tooth-reaping-hook" "Iron-Tooth Reaping Hook"
+    term "equipment" "pearwood-flail" "Pearwood Flail"
+    term "equipment" "sheaf-fork" "Sheaf Fork"
+    term "equipment" "mill-bill" "Mill Bill"
+    term "equipment" "scythe-blade-halberd" "Scythe-Blade Halberd"
+    term "equipment" "stone-dressers-pick" "Stone-Dresser's Pick"
+    term "equipment" "bloom-maul" "Bloom Maul"
+    term "equipment" "ground-reaping-hook" "Ground Reaping Hook"
+    term "equipment" "kemble-iron-sword" "Kemble Iron Sword"
+    term "equipment" "pargeters-post-maul" "Pargeter's Post-Maul"
+    term "equipment" "chaff-quilt-sleeves" "Chaff-Quilt Sleeves"
+    term "equipment" "oak-tanned-gaiters" "Oak-Tanned Gaiters"
+}

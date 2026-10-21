@@ -1,0 +1,75 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 47 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "pressed-petal-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Pressed Petal Dressing" qty=2
+    difficulty 420
+    minutes 40
+    ingredient-of "greens" 1
+    fuel "fibre" 6
+    fuel "hide" 2
+}
+
+recipe "syrup-and-sand-broth" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Syrup and Sand Broth" qty=2
+    difficulty 440
+    minutes 80
+    ingredient-of "sweet" 1
+    ingredient-of "grain" 1
+    fuel "bone" 2
+}
+
+recipe "thorn-charcoal-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Thorn Charcoal Antidote" qty=2
+    difficulty 470
+    minutes 60
+    ingredient-of "spice" 1
+    ingredient-of "greens" 1
+    fuel "bone" 1
+}
+
+recipe "night-stock-water" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Night Stock Water" qty=2
+    difficulty 500
+    minutes 70
+    ingredient-of "spice" 1
+    ingredient-of "sweet" 1
+    fuel "bone" 1
+}
+
+recipe "cane-smoke-jar" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Cane Smoke Jar" qty=2
+    difficulty 400
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+}
+
+recipe "reeled-silk-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Reeled-Silk Net" qty=1
+    difficulty 430
+    minutes 60
+    fuel "fibre" 10
+}
+

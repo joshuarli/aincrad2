@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Tailor's Sheet Goggles" {
+    location "Cutters' Fall"
+    needs "The Long Lid's Blue Sheet"
+    quantity 1
+    reward "Sheet-Slit Goggles"
+}

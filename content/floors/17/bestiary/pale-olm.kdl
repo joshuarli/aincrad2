@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Pale Olm. A blind white newt as long as a man's leg, with gills like red feathers either side of the head, that lies in the sink pools where the skins settle. It keeps no decoy and leaves no tail in the hand: what is cut from it grows back in a short count.
+
+world {
+    monster "Pale Olm" {
+        level 18
+        col-min 24400
+        col-max 25400
+        drop "Olm Skin" chance=550 quantity=1
+        drop "Olm Gill Plume" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "pale-olm-red-gills-lifting-on-the-water"
+    cue "pale-olm-white-head-rising-at-the-edge"
+    cue "pale-olm-gills-ruffling"
+
+    // The olm comes out of the pool at the nearest ankle with its jaws wide, bites and holds for a moment before it slides back in.
+    ability "pale-olm-pool-lunge" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=36
+            }
+        }
+        telegraph at=0 cue="pale-olm-red-gills-lifting-on-the-water" specificity=1
+        telegraph at=14 cue="pale-olm-white-head-rising-at-the-edge" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A quick bite taken as the gills ruffle, and while it chews the cuts upon it close; whatever was taken off it is a white nub that thickens as the fight goes on.
+    ability "pale-olm-gill-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=20
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=2 channel="pierce"
+        effect "heal" share=110 who="actor"
+        telegraph at=0 cue="pale-olm-gills-ruffling" specificity=2
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    equipment "pale-olm-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=3 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "pale-olm-pool-lunge"
+        grants "pale-olm-gill-bite"
+    }
+
+    equipment "pale-olm-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "blunt" 1
+        }
+    }
+
+    // Do not waste blows on the legs or the tail, which grow back while you watch; break the head, where the gills are, and it can neither bite nor mend.
+    species "pale-olm" body="amphibian" doctrine="lurk" bulk=300 tags="amphibian ambusher" mirrors-monster="Pale Olm" {
+        attribute "might" 8
+        attribute "agility" 11
+        attribute "endurance" 12
+        attribute "perception" 5
+        attribute "experience" 18
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pale-olm-jaws"
+        natural "pale-olm-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "pale-olm-red-gills-lifting-on-the-water" "red gills lifting and spreading on the surface of the pool"
+    term "cue" "pale-olm-white-head-rising-at-the-edge" "a white head rising at the edge of the pool"
+    term "cue" "pale-olm-gills-ruffling" "the red gills ruffling as the olm turns its head"
+    term "ability" "pale-olm-pool-lunge" "pool lunge"
+    term "ability" "pale-olm-gill-bite" "gill bite"
+    term "equipment" "pale-olm-jaws" "small jaws"
+    term "species" "pale-olm" "pale olm" plural="pale olms"
+}

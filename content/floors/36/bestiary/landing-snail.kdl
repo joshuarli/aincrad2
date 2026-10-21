@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Landing Snail. A pavement snail of the floor above, the size of a barrel, on a landing of the Well Landings where the wet is, grazing the lichen. Its shell turns most blows, and it answers what comes within its reach, slowly.
+
+world {
+    monster "Landing Snail" {
+        level 41
+        col-min 64000
+        col-max 65100
+        drop "Landing Snail Shell Chip" chance=600 quantity=1
+        drop "Landing Snail Shell Plate" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "landing-snail-bright-trail-across-the-landing"
+    cue "landing-snail-horns-drawing-in"
+
+    // The snail presses its whole shell against the fighter within its reach, slowly, and the weight carries him back across the landing.
+    ability "landing-snail-shell-press" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=63
+            }
+        }
+        telegraph at=0 cue="landing-snail-bright-trail-across-the-landing" specificity=1
+        telegraph at=18 cue="landing-snail-horns-drawing-in" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The foot comes out from under the shell and drags a smear of slime across the boots.
+    ability "landing-snail-slime-drag" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=60
+            }
+        }
+        telegraph at=0 cue="landing-snail-bright-trail-across-the-landing" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "landing-snail-foot" slot="jaws" natural=#true {
+        weapon family="snail-foot" power=3 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "landing-snail-shell-press"
+        grants "landing-snail-slime-drag"
+    }
+
+    equipment "landing-snail-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    // Its trail, a bright line across the landing, shows where it sits. It is slow in all it does, and its shell turns most blows.
+    species "landing-snail" body="turtle" doctrine="warden" bulk=700 tags="turtle guardian" mirrors-monster="Landing Snail" {
+        attribute "might" 12
+        attribute "agility" 3
+        attribute "endurance" 18
+        attribute "perception" 6
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "landing-snail-foot"
+        natural "landing-snail-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "landing-snail-bright-trail-across-the-landing" "a bright line of slime across the landing"
+    term "cue" "landing-snail-horns-drawing-in" "the horns drawing in and the shell tilting toward the fighter"
+    term "ability" "landing-snail-shell-press" "shell press"
+    term "ability" "landing-snail-slime-drag" "slime drag"
+    term "equipment" "landing-snail-foot" "foot"
+    term "species" "landing-snail" "landing snail" plural="landing snails"
+}

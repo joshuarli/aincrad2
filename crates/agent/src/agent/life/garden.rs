@@ -6,7 +6,7 @@
 use a2_base::fixed::mul_div;
 use a2_base::ids::*;
 use a2_content::runtime::{FactName, SkillName};
-use a2_content::{Content, CropDef, FoodGroup};
+use a2_content::{Content, CropDef, FoodGroup, PlotHolder};
 use a2_protocol::{Act, Action, Bundle, CommitmentState, GardenWork, Good, PlotStatus, Proposal};
 use super::{hours, means, outweighs, Candidate, Hours};
 use crate::agent::social::can_propose;
@@ -50,7 +50,7 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
 
 /// Whether someone works a plot of their own: one of their home's or their guild's, which
 /// their view shows them wherever they are.
-fn has_own_plot(view: &Deliberation) -> bool { view.me.making.plots.iter().any(|plot| plot.rent == 0) }
+fn has_own_plot(view: &Deliberation,content:&Content)->bool { view.me.making.plots.iter().any(|plot|matches!(content.garden.plots[plot.plot.index()].holder,PlotHolder::Dwelling(_))) }
 /// Whether the person has gardening in a slot.
 fn gardener(view: &Deliberation, content: &Content) -> bool {
     content.runtime.skill(SkillName::Gardening).is_some_and(|skill| view.me.skills.iter().any(|held| held.skill == skill))
@@ -63,10 +63,16 @@ fn gardener(view: &Deliberation, content: &Content) -> bool {
 /// hops, anyone else's pot.
 fn sowing(view: &Deliberation, content: &Content) -> Option<(Vec<Act>, Action)> {
     let home_here = view.me.home.as_deref().is_some_and(|home| content.dwellings[home.dwelling.index()].location == view.me.location);
-    let sows_allotments = !has_own_plot(view) && (gardener(view, content) || home_here);
+    let has_own=has_own_plot(view,content);
+    let sows_allotments = !has_own && (gardener(view, content) || home_here);
     // One allotment at a time is as much as someone without a garden of their own keeps up.
-    if view.me.making.plots.iter().any(|plot| plot.rent > 0 && plot.crop.as_ref().is_some_and(|crop| crop.owner == view.me.id)) && !has_own_plot(view) { return None; }
-    let plot = view.me.making.plots.iter().filter(|plot| plot.at == view.me.location && plot.crop.is_none() && (plot.rent == 0 || sows_allotments))
+    if view.me.making.plots.iter().any(|plot| matches!(content.garden.plots[plot.plot.index()].holder,PlotHolder::Town {..}|PlotHolder::Commons) && plot.crop.as_ref().is_some_and(|crop| crop.owner == view.me.id)) && !has_own { return None; }
+    let plot = view.me.making.plots.iter().filter(|plot| {
+        plot.at==view.me.location&&plot.crop.is_none()&&match content.garden.plots[plot.plot.index()].holder {
+            PlotHolder::Dwelling(_)=>true,
+            PlotHolder::Town {..}|PlotHolder::Commons=>sows_allotments,
+        }
+    })
         .min_by_key(|plot| (plot.rent, plot.plot))?;
     let mixer = content.runtime.skill(SkillName::Mixing).is_some_and(|skill| view.me.skills.iter().any(|held| held.skill == skill));
     let spare = means(view, content).spare();
@@ -153,8 +159,8 @@ mod tests {
         for (name, kind, price) in [("turnip seed", ItemKind::Seed, 3), ("turnips", ItemKind::Ingredient, 4), ("hop cuttings", ItemKind::Seed, 6), ("hops", ItemKind::Ingredient, 6)] {
             content.items.push(ItemKindDef { id: ItemKindId(u16::try_from(content.items.len()).unwrap()), name: name.into(), kind, rarity: ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: price, sell_price: 1, weapon_type: None, armor_slot: None });
         }
-        content.ingredients.push(IngredientDef { item: TURNIPS, group: FoodGroup::Greens, from: Origin::Garden });
-        content.ingredients.push(IngredientDef { item: HOPS, group: FoodGroup::Spice, from: Origin::Garden });
+        content.ingredients.push(IngredientDef { item: TURNIPS, group: Some(FoodGroup::Greens), from: Origin::Garden });
+        content.ingredients.push(IngredientDef { item: HOPS, group: Some(FoodGroup::Spice), from: Origin::Garden });
         let rules = &mut content.garden;
         (rules.sow_minutes, rules.tend_minutes, rules.harvest_minutes, rules.tend_every, rules.neglect, rules.lost_below, rules.ripe_days, rules.urgency) = (60, 60, 60, 4, 120, 300, 7, 1200);
         rules.seasons = vec![(104, Season::Spring), (196, Season::Summer), (270, Season::Autumn), (340, Season::Winter)];

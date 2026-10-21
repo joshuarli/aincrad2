@@ -1,0 +1,157 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 25 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Stair Door Bay" {
+    location "Giltstein"
+    rung "let-room"
+    rent-weekly 25270
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A bay cut a man long into the cliff behind the Stair Door, where the stair from the floor below comes out between two shafts, with a fleece hung across the mouth for a door and a ledge of rock dressed with wool for a bed."
+    drawback "The stair door opens at every arrival, and the draught from the floor below comes down the bay with the climbers' voices."
+}
+
+dwelling "Lowering Line Room" {
+    location "Giltstein"
+    rung "let-room"
+    rent-weekly 30890
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A room above the foot of the Lowering Line, where fleeces and mutton come down the Steps on a goat-hair rope paid out through an iron ring, with a bench under the window where the man at the foot sits out the wait for each sack."
+    drawback "The rope runs through the ring at every hour of the day in the weeks of the cull, and each sack lands beside the door with a thud."
+}
+
+dwelling "Lip Wind-House Room" {
+    location "Giltstein"
+    rung "let-room"
+    rent-weekly 40200
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room built into the end of a wind-house on the lip of the Shelf, with the town's mutton hanging in the slatted laths beside the wall and a window on the two white falls going over the edge a stone's throw apart."
+    drawback "The wind that dries the mutton goes through the laths with a note of its own, and the spray comes in at the window in any wind off the falls."
+}
+
+dwelling "Wet Tops Room" {
+    location "Giltstein"
+    rung "let-room"
+    rent-weekly 49010
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room on the black paving of the Shelf behind the Fleece House, turf-roofed, with a bench under the roof window where the street's floor of small grey skies shows after a fog."
+    drawback "The roof ropes sing in every wind, and the film of the spray makes the doorstep a hazard in the dark."
+}
+
+dwelling "Salt Row House" {
+    location "Giltstein"
+    rung "lease"
+    rent-weekly 252700
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house at the end of the row where the salt sacks from Garrard's Wich are stacked on the paving, with a kitchen on a peat hearth, a cellar under the paving flags where the salt keeps dry, and a bench against the south wall."
+    drawback "Salt is dear and the sacks are counted at dusk, and whoever sleeps nearest the cellar door is asked to say how many."
+}
+
+dwelling "Shear-Setter's House" {
+    location "Giltstein"
+    rung "lease"
+    rent-weekly 219500
+    beds 5
+    comfort 3
+    feature "forge"
+    feature "bench"
+    feature "shopfront"
+    furnish-slots 6
+    describe "A house with a forge and a grindstone at the front where the shears of the shepherds' trade are set and the crook-hooks drawn out, with a bench for the Holdweir bars and a shopfront on the street."
+    drawback "The grindstone throws a grey dust that settles on the bread and the bedding, and a blade brought late is set by the household's own lamp."
+}
+
+dwelling "Hide Roof Stall" {
+    location "Stooping Ground"
+    rung "let-room"
+    rent-weekly 24120
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A stall at the Flat end of the row, its front hung with a fleece and its hide roof lashed to the wall-tops, fitted with a pallet and a shelf for a lamp."
+    drawback "The hide roof drums in every gust, and rain finds the place where the lashing has slackened."
+}
+
+dwelling "Tarn Side Room" {
+    location "Stooping Ground"
+    rung "let-room"
+    rent-weekly 28970
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room at the lip of Short Throw's hollow, with its window on the small round tarn and the stony shallows where the charr come to spawn."
+    drawback "The hollow holds the fog, and the window shows nothing at all for two days in three."
+}
+
+dwelling "Lot Keeper's Room" {
+    location "Stooping Ground"
+    rung "let-room"
+    rent-weekly 35480
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room in the house of the household sent up by lot to keep the stalls, with a bench along the wall where the year's tally of fleeces and loaves is cut in notches."
+    drawback "The household is relieved at the folding, and the tally must be left as found."
+}
+
+dwelling "Trodden Ground Room" {
+    location "Stooping Ground"
+    rung "let-room"
+    rent-weekly 42880
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A room that looks out over the bowshot of trodden turf in front of the stalls, where on one day of the year every person is stooped to once by a giant who bends until his face is level with theirs."
+    drawback "From the window the whole Ground can be seen at once, and so can the Dyke, which nobody on it forgets."
+}
+
+dwelling "Lot House" {
+    location "Stooping Ground"
+    rung "lease"
+    rent-weekly 209300
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The long house of a Giltstein household kept by lot, with a cellar cut into the turf-banked rock, a kitchen at the hearth end and a bench where the folding's loaves are counted."
+    drawback "A stranger at the door is fed before he is asked his business, and the tenant is expected to see that he is."
+}
+
+dwelling "Plover Row House" {
+    location "Stooping Ground"
+    rung "lease"
+    rent-weekly 181200
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "larder"
+    feature "shopfront"
+    furnish-slots 6
+    describe "A house at the end of the stalls with a shopfront on the Ground, a rack across the roof-tree for hare and plover, and a larder dug into the bank behind it where the peat keeps the cold."
+    drawback "The birds on the rack drip on the table, and the shop door lets the Ground's wind in on the larder."
+}
+

@@ -1,0 +1,294 @@
+// Imported from content cards.
+// The Seneschal, lord of floor 65. The steward of the household, a dead man in a long coat with a chain of office on his chest, a white rod in one hand and a ring of keys in the other, standing on the landing at the head of the Charnel Stair in front of an iron door. His hour is the rounds: the dead of the lower wards answer his rod.
+
+world {
+    pattern "Keys" {
+    }
+
+    pattern "Rod" {
+    }
+
+    pattern "Door" {
+    }
+
+    pattern "The Halt" {
+    }
+
+    boss "The Seneschal" {
+        location "Seneschal's Landing"
+        sentinel "Bier Bearers"
+        reward "The Seneschal's White Rod"
+        recommended-power 30800
+        xp 11862950
+        col 1686020
+        raid-min-level 77
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Keys" hp=5821
+        phase 2 below-hp=650 pattern="Rod" hp=5821
+        phase 3 below-hp=300 pattern="Door" hp=4989
+    }
+}
+
+battle {
+    cue "the-seneschal-ring-swinging-on-its-chain"
+    cue "the-seneschal-chain-paying-out-flat"
+    cue "the-seneschal-rod-lifting-level"
+    cue "the-seneschal-breath-drawn-for-the-call"
+    cue "the-seneschal-iron-door-grinding-on-its-pins"
+    cue "the-seneschal-bar-falling-across-the-door"
+
+    // The ring goes round on its chain in a wide flat circle at the height of the shin, through the whole front of the raid.
+    ability "the-seneschal-chain-circle" tags="melee area blunt natural keys" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=84
+            }
+        }
+        telegraph at=0 cue="the-seneschal-ring-swinging-on-its-chain" specificity=2
+        telegraph at=12 cue="the-seneschal-chain-paying-out-flat" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The chain comes back at the height of the waist as the ring returns to his hand.
+    ability "the-seneschal-waist-return" tags="melee skill blunt natural keys" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="the-seneschal-ring-swinging-on-its-chain" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // He lifts the white rod and brings it down on the nearest fighter, and the call goes out to the dead of the lower wards.
+    ability "the-seneschal-rod-brought-down" tags="melee heavy blunt natural rod" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=50
+            }
+        }
+        telegraph at=0 cue="the-seneschal-rod-lifting-level" specificity=2
+        telegraph at=15 cue="the-seneschal-breath-drawn-for-the-call" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The rounds are called down the landing in the voice of the household, and the whole front feels the household answer.
+    ability "the-seneschal-round-called" tags="melee area blunt natural rod" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "shaken" ticks=72
+            }
+        }
+        telegraph at=0 cue="the-seneschal-rod-lifting-level" specificity=2
+        telegraph at=11 cue="the-seneschal-breath-drawn-for-the-call" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A short rap with the end of the rod at the nearest fighter, between one call and the next.
+    ability "the-seneschal-rod-tap" tags="melee skill blunt natural rod" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt"
+        telegraph at=0 cue="the-seneschal-rod-lifting-level" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The near iron door swings to behind the raid and the bar falls across it, and what is on the landing stays on it.
+    ability "the-seneschal-door-swung-to" tags="melee heavy blunt natural door" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=128
+            }
+        }
+        telegraph at=0 cue="the-seneschal-iron-door-grinding-on-its-pins" specificity=2
+        telegraph at=15 cue="the-seneschal-bar-falling-across-the-door" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // With the door barred the ring goes round the whole landing on its chain, shin and waist, and there is no side of it to stand on.
+    ability "the-seneschal-keys-full-circle" tags="melee area blunt natural door" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=84
+            }
+        }
+        telegraph at=0 cue="the-seneschal-ring-swinging-on-its-chain" specificity=2
+        telegraph at=11 cue="the-seneschal-chain-paying-out-flat" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The bar of the door is lifted and dropped again on the fighter nearest it.
+    ability "the-seneschal-door-bar-drop" tags="melee skill blunt natural door" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=50
+            }
+        }
+        telegraph at=0 cue="the-seneschal-bar-falling-across-the-door" specificity=3
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // The rod comes down on the fighter who has stopped to wait out the call.
+    ability "the-seneschal-halt-blow" tags="melee heavy blunt natural the-halt" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=50
+            }
+        }
+        telegraph at=0 cue="the-seneschal-rod-lifting-level" specificity=2
+        telegraph at=15 cue="the-seneschal-breath-drawn-for-the-call" specificity=3
+        cooldown 340
+    }
+
+    equipment "the-seneschal-ring-of-keys" slot="natural" natural=#true {
+        weapon family="slam" power=7 channel="blunt" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-seneschal-chain-circle"
+        grants "the-seneschal-waist-return"
+        grants "the-seneschal-rod-brought-down"
+        grants "the-seneschal-round-called"
+        grants "the-seneschal-rod-tap"
+        grants "the-seneschal-door-swung-to"
+        grants "the-seneschal-keys-full-circle"
+        grants "the-seneschal-door-bar-drop"
+        grants "the-seneschal-halt-blow"
+    }
+
+    equipment "the-seneschal-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 2
+        }
+    }
+
+    // Three hours of one night. The ring is swung on its chain in a wide flat circle at the shin and the waist of the whole front. Then he raises the rod and calls the rounds, and a bier comes down the long side of the landing at the double and the smoke of a censer comes from the head of the flight, and each stops where it comes to. Last the near iron door swings to behind the raid and is barred, and what is on the landing stays on it. The ring has one bright key, and the hand that holds it, broken, lets it come away whole. Do not stop when the rod is raised: the halt is for the dead.
+    species "the-seneschal" body="skeletal-humanoid" doctrine="warden" bulk=9500 tags="humanoid skeletal-humanoid boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 12
+        attribute "endurance" 19
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 19
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "the-seneschal-ring-of-keys"
+        natural "the-seneschal-hide"
+        ability "advance"
+    }
+
+    // Swings the ring of keys on its chain in a wide flat circle at the shin and the waist of the whole front, and draws it back to his hand at the waist.
+    doctrine "the-seneschal-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-seneschal-waist-return" target="highest(threat)"
+        rule do="the-seneschal-chain-circle"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Raises the white rod and calls the rounds, and the dead of the lower wards answer: a bier comes down the long side of the landing at the double and the smoke of a censer from the head of the flight, and each stops where it comes to.
+    doctrine "the-seneschal-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-seneschal-rod-brought-down" target="highest(threat)"
+        rule do="the-seneschal-rod-tap" target="highest(threat)"
+        rule do="the-seneschal-round-called"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Swings the near iron door to behind the raid and bars it, so that what is on the landing stays on it, and swings the ring round the whole landing.
+    doctrine "the-seneschal-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-seneschal-door-swung-to" target="highest(threat)"
+        rule do="the-seneschal-door-bar-drop" target="highest(threat)"
+        rule do="the-seneschal-keys-full-circle"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Seneschal" species="the-seneschal" sentinel="bier-bearers" {
+        phase below=1000 doctrine="the-seneschal-phase-1" {
+        }
+        phase below=650 doctrine="the-seneschal-phase-2" {
+            reinforcement species="bier-bearers" count=1
+        }
+        phase below=300 doctrine="the-seneschal-phase-3" {
+        }
+        pattern "Keys" tag="keys"
+        pattern "Rod" tag="rod"
+        pattern "Door" tag="door"
+        pattern "The Halt" tag="the-halt"
+        drop part="left-hand" item="Seneschal's Ring"
+    }
+}
+
+text {
+    term "cue" "the-seneschal-ring-swinging-on-its-chain" "the ring swinging on its chain at the end of his arm"
+    term "cue" "the-seneschal-chain-paying-out-flat" "the chain paying out flat to the length of his arm"
+    term "cue" "the-seneschal-rod-lifting-level" "the white rod lifting to the level of his shoulder"
+    term "cue" "the-seneschal-breath-drawn-for-the-call" "the breath drawn in for the call"
+    term "cue" "the-seneschal-iron-door-grinding-on-its-pins" "the near iron door grinding on its pins"
+    term "cue" "the-seneschal-bar-falling-across-the-door" "the bar falling across the door behind the raid"
+    term "ability" "the-seneschal-chain-circle" "chain circle"
+    term "ability" "the-seneschal-waist-return" "waist return"
+    term "ability" "the-seneschal-rod-brought-down" "rod brought down"
+    term "ability" "the-seneschal-round-called" "round called"
+    term "ability" "the-seneschal-rod-tap" "rod tap"
+    term "ability" "the-seneschal-door-swung-to" "door swung to"
+    term "ability" "the-seneschal-keys-full-circle" "keys full circle"
+    term "ability" "the-seneschal-door-bar-drop" "door-bar drop"
+    term "ability" "the-seneschal-halt-blow" "halt blow"
+    term "equipment" "the-seneschal-ring-of-keys" "ring of keys"
+    term "species" "the-seneschal" "the seneschal" plural="seneschals"
+}

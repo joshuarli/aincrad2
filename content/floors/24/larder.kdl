@@ -1,0 +1,363 @@
+world {
+    item "Cured Silverside" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1040
+        sell-price 260
+    }
+
+    ingredient "Cured Silverside" {
+        group "fish"
+        from how="shop" id="panareze-grocer"
+    }
+
+    item "Lily Meal" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 96
+        sell-price 24
+    }
+
+    ingredient "Lily Meal" {
+        group "grain"
+        from how="shop" id="panareze-grocer"
+    }
+
+    item "Lily Mash Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 410
+        sell-price 102
+    }
+
+    ingredient "Lily Mash Bait" {
+        group "bait"
+        from how="shop" id="panareze-general"
+    }
+
+    item "Gutting Offal Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 410
+        sell-price 102
+    }
+
+    ingredient "Gutting Offal Bait" {
+        group "bait"
+        from how="shop" id="panareze-general"
+        raw-risk "food-poisoned"
+    }
+
+    item "Midge Larva Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 410
+        sell-price 102
+    }
+
+    ingredient "Midge Larva Bait" {
+        group "bait"
+        from how="forage" id="The Cut Beds"
+        raw-risk "food-poisoned"
+    }
+
+    recipe "grit-bed-sturgeon" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Grit-Bed Sturgeon" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Bay Sturgeon" 2
+        ingredient "Lily Meal" 1
+        ingredient "Cooking Oil" 1
+        ingredient "Salt" 1
+        step "dress"
+        servings 4
+        in-book "The Brine Trough Table"
+    }
+
+    recipe "float-bleak-in-oil" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Float Bleak in Oil" qty=1
+        difficulty 468
+        minutes 60
+        ingredient "Bed Bleak" 3
+        ingredient "Cooking Oil" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Brine Trough Table"
+    }
+
+    item "Cured Silverside and Bread" {
+        rarity "common"
+        kind "food"
+        buy-price 5050
+        sell-price 1262
+    }
+
+    dish "Cured Silverside and Bread" {
+        savour "fish"
+        price 5050
+    }
+
+    recipe "cured-silverside-and-bread" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Cured Silverside and Bread" qty=1
+        difficulty 466
+        minutes 30
+        ingredient "Cured Silverside" 2
+        ingredient "Flour" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Brine Trough Table"
+    }
+
+    item "Fried Lamp Smelt" {
+        rarity "common"
+        kind "food"
+        buy-price 4930
+        sell-price 1232
+    }
+
+    dish "Fried Lamp Smelt" {
+        savour "fish"
+        price 4930
+    }
+
+    recipe "fried-lamp-smelt" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Fried Lamp Smelt" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Lamp Smelt" 3
+        ingredient "Cooking Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Brine Trough Table"
+    }
+
+    item "Roast Coot" {
+        rarity "common"
+        kind "food"
+        buy-price 5100
+        sell-price 1275
+    }
+
+    dish "Roast Coot" {
+        savour "red-meat"
+        price 5100
+    }
+
+    recipe "roast-coot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Roast Coot" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Game Bird" 2
+        ingredient "Lily Meal" 1
+        ingredient "Cooking Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Brine Trough Table"
+    }
+
+    item "Bed Rat Stew" {
+        rarity "common"
+        kind "food"
+        buy-price 5120
+        sell-price 1280
+    }
+
+    dish "Bed Rat Stew" {
+        savour "red-meat"
+        price 5120
+    }
+
+    recipe "bed-rat-stew" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Bed Rat Stew" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Reed Shoot" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Brine Trough Table"
+    }
+
+    item "Bead Broth and Lily Meal" {
+        rarity "common"
+        kind "food"
+        buy-price 4860
+        sell-price 1215
+    }
+
+    dish "Bead Broth and Lily Meal" {
+        savour "grain"
+        price 4860
+    }
+
+    recipe "bead-broth-and-lily-meal" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Bead Broth and Lily Meal" qty=1
+        difficulty 459
+        minutes 70
+        ingredient "Lake Beads" 3
+        ingredient "Lily Meal" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Brine Trough Table"
+    }
+
+    item "Autumn Goose Roast" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 16050
+        sell-price 4012
+    }
+
+    dish "Autumn Goose Roast" {
+        savour "red-meat"
+        price 16050
+    }
+
+    recipe "autumn-goose-roast" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Autumn Goose Roast" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Game Bird" 2
+        ingredient "Sedge Nut" 1
+        ingredient "Cooking Oil" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Brine Trough Table"
+    }
+
+    item "Burn Char on Sedge" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 15070
+        sell-price 3767
+    }
+
+    dish "Burn Char on Sedge" {
+        savour "fish"
+        price 15070
+    }
+
+    recipe "burn-char-on-sedge" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Burn Char on Sedge" qty=1
+        difficulty 648
+        minutes 60
+        ingredient "Burn Char" 2
+        ingredient "Sedge Nut" 2
+        ingredient "Cooking Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Brine Trough Table"
+    }
+
+    item "Burn Char with Beads" {
+        rarity "rare"
+        kind "food"
+        buy-price 25530
+        sell-price 6382
+    }
+
+    dish "Burn Char with Beads" {
+        savour "fish"
+        price 25530
+    }
+
+    recipe "burn-char-with-beads" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Burn Char with Beads" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Burn Char" 2
+        ingredient "Lake Beads" 1
+        ingredient "Lily Meal" 1
+        ingredient "Cooking Oil" 1
+        servings 4
+        in-book "The Brine Trough Table"
+    }
+
+    item "The Underfloor Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 25530
+        sell-price 6382
+    }
+
+    dish "The Underfloor Table" {
+        savour "fish"
+        price 25530
+    }
+
+    recipe "the-underfloor-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Underfloor Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "Underfloor" 1
+        ingredient "Spray Char" 1
+        ingredient "Cured Silverside" 3
+        ingredient "Lamp Smelt" 3
+        ingredient "Lake Beads" 2
+        ingredient "Lily Meal" 2
+        servings 12
+        in-book "The Brine Trough Table"
+    }
+
+    recipe "steeped-bitter" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Steeped Bitter" qty=1
+        difficulty 452
+        minutes 25
+        ingredient "Lake Bitter" 2
+        ingredient "Sugar" 1
+        step "boil"
+        in-book "Bitter and Mash"
+    }
+
+    recipe "lily-mash-ale" {
+        craft "mixing"
+        station "cellar"
+        tier "common"
+        makes "Lily Mash Ale" qty=1
+        difficulty 452
+        minutes 60
+        ingredient "Lily Nut" 4
+        ingredient "Lily Meal" 1
+        ingredient "Leaven" 1
+        batch-days 4
+        ages #true
+        needs-cask #true
+        in-book "Bitter and Mash"
+    }
+}

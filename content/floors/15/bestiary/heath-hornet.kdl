@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Heath Hornet. The heath's largest wasp, as long as a finger and rust-banded, which nests in the heart of a gorse clump and comes out to rob the skeps of their grubs and their comb. It is heard before it is seen, and what is heard is a note that drops as the hornet rises.
+
+world {
+    monster "Heath Hornet" {
+        level 17
+        col-min 23000
+        col-max 24000
+        drop "Hornet Wing" chance=550 quantity=1
+        drop "Hornet Barb" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "heath-hornet-note-dropping"
+    cue "heath-hornet-abdomen-curling"
+    cue "heath-hornet-hanging-over-one-fighter"
+
+    // It rises over the gorse with its note falling and hangs a long breath above the weakest fighter within reach, then brings the whole barb down in one slow stroke whose length is all in the wind-up.
+    ability "heath-hornet-wind-up-sting" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=34 resolve=2 recovery=38
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=140
+            }
+        }
+        telegraph at=0 cue="heath-hornet-note-dropping" specificity=1
+        telegraph at=18 cue="heath-hornet-abdomen-curling" specificity=2
+        telegraph at=30 cue="heath-hornet-hanging-over-one-fighter" specificity=3
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // Between its slow strokes it darts in and out at whatever the party has left open, an eye-slit, a wrist or a buckle, and is hanging out of reach again before a blade is up.
+    ability "heath-hornet-needle-prick" tags="melee aimed pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=16
+        cost stamina=5
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=6 channel="pierce"
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "heath-hornet-sting" slot="stinger" natural=#true {
+        weapon family="sting" power=5 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "heath-hornet-wind-up-sting"
+        grants "heath-hornet-needle-prick"
+    }
+
+    equipment "heath-hornet-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+        }
+    }
+
+    // The sting is slow and its whole length is in the wind-up: the drone falling a tone is the sign that it has picked its fighter, and between strokes it pricks at whatever is left open.
+    species "heath-hornet" body="insect" doctrine="opportunist" bulk=180 tags="insect skirmisher" mirrors-monster="Heath Hornet" {
+        attribute "might" 8
+        attribute "agility" 13
+        attribute "endurance" 8
+        attribute "perception" 12
+        attribute "experience" 17
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "heath-hornet-sting"
+        natural "heath-hornet-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "heath-hornet-note-dropping" "its note dropping a full tone as it rises over the gorse"
+    term "cue" "heath-hornet-abdomen-curling" "the long abdomen curling under it"
+    term "cue" "heath-hornet-hanging-over-one-fighter" "it hanging motionless over a single fighter"
+    term "ability" "heath-hornet-wind-up-sting" "wind-up sting"
+    term "ability" "heath-hornet-needle-prick" "needle prick"
+    term "equipment" "heath-hornet-sting" "sting"
+    term "species" "heath-hornet" "heath hornet" plural="heath hornets"
+}

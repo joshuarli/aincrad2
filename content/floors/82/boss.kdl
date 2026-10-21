@@ -1,0 +1,305 @@
+// Imported from content cards.
+// The Tor Dam, lord of floor 82. The oldest female monitor on the great mound at the foot of the Roof Stair, with her clutch warm in the rot beneath her. She leaves the mound only when the clutch breaks.
+
+world {
+    pattern "On the Mound" {
+    }
+
+    pattern "The Clutch Breaks" {
+    }
+
+    pattern "Off the Mound" {
+    }
+
+    pattern "The Dung Cloak" {
+    }
+
+    boss "The Tor Dam" {
+        location "The Nests"
+        sentinel "Palm Hatchling"
+        reward "Tor Dam Hind Claw"
+        recommended-power 38640
+        xp 96529600
+        col 3864360
+        raid-min-level 92
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="On the Mound" hp=7200
+        phase 2 below-hp=640 pattern="The Clutch Breaks" hp=6800
+        phase 3 below-hp=300 pattern="Off the Mound" hp=6000
+    }
+}
+
+battle {
+    cue "tor-dam-tail-around-clutch"
+    cue "tor-dam-tail-rises"
+    cue "tor-dam-mound-shaking"
+    cue "tor-dam-clutch-breaking"
+    cue "tor-dam-hindlegs-set"
+    cue "tor-dam-head-lowering"
+
+    // The Dam's tail sweeps the ground around the clutch.
+    ability "tor-dam-mound-sweep" tags="melee area blunt natural on-the-mound" {
+        intent "damage" "area"
+        phases startup=26 resolve=3 recovery=36
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=75
+            }
+        }
+        telegraph at=0 cue="tor-dam-tail-around-clutch" specificity=2
+        telegraph at=13 cue="tor-dam-tail-rises" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The Dam bites the fighter at the front of the mound.
+    ability "tor-dam-clutch-bite" tags="melee skill pointed natural on-the-mound" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=67
+            }
+        }
+        telegraph at=0 cue="tor-dam-tail-around-clutch" specificity=1
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // The Dam's tail comes down on the fighter nearest the mound.
+    ability "tor-dam-tail-clout" tags="melee skill blunt natural on-the-mound" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=25
+        cost stamina=11
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=52
+            }
+        }
+        telegraph at=0 cue="tor-dam-tail-rises" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // The clutch breaks and hatchlings spill from the mound across the raid.
+    ability "tor-dam-hatchling-call" tags="melee area blunt natural the-clutch-breaks" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="tor-dam-mound-shaking" specificity=2
+        telegraph at=12 cue="tor-dam-clutch-breaking" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The clutch breaks and loose earth rolls across everyone beside the mound.
+    ability "tor-dam-clutch-crush" tags="melee area blunt natural the-clutch-breaks" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=35
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="tor-dam-clutch-breaking" specificity=1
+        interrupt by="stagger"
+        cooldown 270
+    }
+
+    // A hatchling bites at the nearest fighter as the clutch breaks.
+    ability "tor-dam-hatchling-sweep" tags="melee skill pointed natural the-clutch-breaks off-the-mound" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=23
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=1 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=75
+            }
+        }
+        telegraph at=0 cue="tor-dam-mound-shaking" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The Dam runs from the mound around the raid, striking the nearest fighter.
+    ability "tor-dam-run" tags="melee heavy blunt natural off-the-mound" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=97
+            }
+        }
+        telegraph at=0 cue="tor-dam-hindlegs-set" specificity=2
+        telegraph at=15 cue="tor-dam-head-lowering" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    // With the clutch gone, the Dam lowers her head to bite whoever blocks her path away from the mound.
+    ability "tor-dam-ground-bite" tags="melee skill pointed natural off-the-mound" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=11
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=67
+            }
+        }
+        telegraph at=0 cue="tor-dam-hindlegs-set" specificity=1
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    // The mound breaks and the Dam's rush crosses the raid, as the false Dung Cloak story has it.
+    ability "tor-dam-dung-cloak" tags="melee area blunt natural the-dung-cloak" {
+        intent "damage" "area"
+        phases startup=26 resolve=3 recovery=36
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=90
+            }
+        }
+        telegraph at=0 cue="tor-dam-tail-around-clutch" specificity=2
+        telegraph at=13 cue="tor-dam-clutch-breaking" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "tor-dam-head" slot="jaws" natural=#true {
+        weapon family="bite" power=7 channel="pierce" penetration=240 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "tor-dam-mound-sweep"
+        grants "tor-dam-clutch-bite"
+        grants "tor-dam-tail-clout"
+        grants "tor-dam-hatchling-call"
+        grants "tor-dam-clutch-crush"
+        grants "tor-dam-hatchling-sweep"
+        grants "tor-dam-run"
+        grants "tor-dam-ground-bite"
+        grants "tor-dam-dung-cloak"
+    }
+
+    equipment "tor-dam-tail" slot="tail" natural=#true {
+        weapon family="tail" power=6 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "tor-dam-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    // The top of the mound shifts a breath before the clutch comes through the earth.
+    species "tor-dam" body="lizard" doctrine="warden" bulk=11000 tags="lizard boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 9
+        attribute "endurance" 20
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4528
+        scale "blood" 3396
+        scale "shock" 2264
+        scale "poise" 2264
+        natural "tor-dam-head"
+        natural "tor-dam-tail"
+        natural "tor-dam-hide"
+        ability "advance"
+    }
+
+    // Holds the clutch and sweeps its three-pace ring, biting whoever stands in front.
+    doctrine "tor-dam-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="tor-dam-clutch-bite" target="highest(threat)"
+        rule do="tor-dam-tail-clout" target="highest(threat)"
+        rule do="tor-dam-mound-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // A heavy blow shakes the clutch open; hatchlings spill across the raid while the Dam stays by the mound.
+    doctrine "tor-dam-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="tor-dam-hatchling-sweep" target="highest(threat)"
+        rule do="tor-dam-clutch-crush"
+        rule do="tor-dam-hatchling-call"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Leaves the mound at a run and circles the raid, biting whoever comes within reach.
+    doctrine "tor-dam-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="tor-dam-run" target="highest(threat)"
+        rule do="tor-dam-ground-bite" target="highest(threat)"
+        rule do="tor-dam-hatchling-sweep" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Tor Dam" species="tor-dam" sentinel="palm-hatchling" {
+        phase below=1000 doctrine="tor-dam-phase-1" {
+        }
+        phase below=640 doctrine="tor-dam-phase-2" {
+            reinforcement species="palm-hatchling" count=2
+        }
+        phase below=300 doctrine="tor-dam-phase-3" {
+        }
+        pattern "On the Mound" tag="on-the-mound"
+        pattern "The Clutch Breaks" tag="the-clutch-breaks"
+        pattern "Off the Mound" tag="off-the-mound"
+        pattern "The Dung Cloak" tag="the-dung-cloak"
+        drop part="hindlegs" item="Tor Dam Hind Claw"
+    }
+}
+
+text {
+    term "cue" "tor-dam-tail-around-clutch" "the tail curved around the mound"
+    term "cue" "tor-dam-tail-rises" "the tail lifting above the clutch"
+    term "cue" "tor-dam-mound-shaking" "the mound shuddering beneath the clutch"
+    term "cue" "tor-dam-clutch-breaking" "the earth opening around the clutch"
+    term "cue" "tor-dam-hindlegs-set" "the hindlegs braced beneath the body"
+    term "cue" "tor-dam-head-lowering" "the head lowering toward the front fighter"
+    term "ability" "tor-dam-mound-sweep" "mound sweep"
+    term "ability" "tor-dam-clutch-bite" "clutch bite"
+    term "ability" "tor-dam-tail-clout" "tail clout"
+    term "ability" "tor-dam-hatchling-call" "hatchling rush"
+    term "ability" "tor-dam-clutch-crush" "clutch crush"
+    term "ability" "tor-dam-hatchling-sweep" "hatchling sweep"
+    term "ability" "tor-dam-run" "mound run"
+    term "ability" "tor-dam-ground-bite" "ground bite"
+    term "ability" "tor-dam-dung-cloak" "dung cloak"
+    term "equipment" "tor-dam-head" "mound jaws"
+    term "equipment" "tor-dam-tail" "clutch tail"
+    term "species" "tor-dam" "the tor dam" plural="tor dams"
+}

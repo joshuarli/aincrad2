@@ -1,0 +1,228 @@
+// Imported from content cards.
+// The weapons and armor of floor 38: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A long gig of Throat Cypress with a head of bought hard steel and a pair of antler barbs lashed below it, carried at the bow of a lane boat to take what comes up beside the hull and to fend the hull off a stake.
+    item "Steel-Headed Gig" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "harpoon"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 41100
+        sell-price 13700
+    }
+
+    // The pole itself, a straight sapling of Throat Cypress cut under the Knocker's stint and shod in hard steel at the foot, so that the same stick that sounds the bottom and the stakes is swung at whatever is on the board.
+    item "Throat Cypress Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 42600
+        sell-price 14200
+    }
+
+    // A caulker's mallet with the head turned from a block of sinker and banded with steel, heavy enough to set a hull plank and to open the shell of a Plank Turtle in one blow, kept at the belt of every yard's master.
+    item "Shell-Cracking Mallet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 44100
+        sell-price 14700
+    }
+
+    // A short axe with a steel bit on a haft of cypress knee, for trimming a plank to the pitch of the slip and for what swims in under the boards at night; the bit is ground on the Fire Row and edged on a piece of hull.
+    item "Slip Hand-Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 45600
+        sell-price 15200
+    }
+
+    // The yard's curved adze with its blade turned toward the haft, the tool that dubs a keel plank hollow and takes the bark off a log; a hooked cut off a stump of Black Cypress, and the same cut in anything that stands in its way.
+    item "Yard Adze" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 362
+        buy-price 47100
+        sell-price 15700
+    }
+
+    // A spear on a shaft the length of a stake, the head of it a leaf of finished steel socketed on and pinned with a clench nail, carried by the pole-man who walks a lane to knock the stakes and used on what he finds between them.
+    item "Cap-Stake Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 48600
+        sell-price 16200
+    }
+
+    // A pole as long as two men with a loop of tarred bast at the head, to drop over a mooring post from a boat's length off or over the neck of a thing that has come aboard; it is a mooring tool before it is a weapon.
+    item "Mooring Loop-Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "loop-pole"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 370
+        buy-price 50100
+        sell-price 16700
+    }
+
+    // A haft of Throat Cypress with a black back-scute of the Blackwater Gator bound to the head with wet bast, shrunk on as it dried until nothing short of the haft breaking will move it; it falls with the weight of the hall's keel behind it.
+    item "Scute-Headed Cypress Mace" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "mace"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 74200
+    }
+
+    // A round buckler cut from the plate of the shell that the seedling had rooted through, with the fibres of the roots still running across it in the grain of the scute and turning a blade as they turned the sun; it is the weight of a tray and the shape of a lane.
+    item "Rooted Scute Buckler" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 46300
+    }
+
+    // Slats split from the knobbed cones of cypress knee and bound in rows to a backing of tarred bast, laced at the calf and again at the ankle, which a pole-man wears for the days when his leg is as often in the water as in the boat.
+    item "Cypress-Knee Shin-Guards" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 18
+        durability 398
+        buy-price 156000
+        sell-price 52000
+    }
+
+    // Sleeves of bark cloth from Skyless stuffed with cured black moss and quilted in rings, tied above the elbow and at the wrist; they are warm wet and dry, and the moss turns a bite as a thick cloth would not.
+    item "Moss-Quilted Bark-Cloth Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 396
+        buy-price 141000
+        sell-price 47000
+    }
+
+}
+
+battle {
+    equipment "steel-headed-gig" slot="main-hand" integrity=358 encumbrance=6 mirrors-item="Steel-Headed Gig" {
+        weapon family="harpoon" power=32 channel="pierce" penetration=150 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "throat-cypress-pole" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Throat Cypress Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "shell-cracking-mallet" slot="main-hand" integrity=366 encumbrance=8 tags="able-to-parry" mirrors-item="Shell-Cracking Mallet" {
+        weapon family="hammer" power=31 channel="blunt" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "slip-hand-axe" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Slip Hand-Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "yard-adze" slot="main-hand" integrity=362 encumbrance=4 mirrors-item="Yard Adze" {
+        weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "cap-stake-spear" slot="main-hand" integrity=346 encumbrance=5 tags="able-to-parry" mirrors-item="Cap-Stake Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "mooring-loop-pole" slot="main-hand" integrity=370 encumbrance=7 mirrors-item="Mooring Loop-Pole" {
+        weapon family="loop-pole" power=32 channel="blunt" penetration=70 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "scute-headed-cypress-mace" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Scute-Headed Cypress Mace" {
+        weapon family="mace" power=33 channel="blunt" penetration=250 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "rooted-scute-buckler" slot="off-hand" integrity=440 encumbrance=7 mirrors-item="Rooted Scute Buckler" {
+        armor layer=3 {
+            covers "arm" 420
+            covers "torso" 336
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "cypress-knee-shin-guards" slot="legs" integrity=398 encumbrance=5 mirrors-item="Cypress-Knee Shin-Guards" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 6
+        }
+    }
+
+    equipment "moss-quilted-bark-cloth-sleeves" slot="arms" integrity=396 encumbrance=3 mirrors-item="Moss-Quilted Bark-Cloth Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+}
+
+text {
+    term "equipment" "steel-headed-gig" "Steel-Headed Gig"
+    term "equipment" "throat-cypress-pole" "Throat Cypress Pole"
+    term "equipment" "shell-cracking-mallet" "Shell-Cracking Mallet"
+    term "equipment" "slip-hand-axe" "Slip Hand-Axe"
+    term "equipment" "yard-adze" "Yard Adze"
+    term "equipment" "cap-stake-spear" "Cap-Stake Spear"
+    term "equipment" "mooring-loop-pole" "Mooring Loop-Pole"
+    term "equipment" "scute-headed-cypress-mace" "Scute-Headed Cypress Mace"
+    term "equipment" "rooted-scute-buckler" "Rooted Scute Buckler"
+    term "equipment" "cypress-knee-shin-guards" "Cypress-Knee Shin-Guards"
+    term "equipment" "moss-quilted-bark-cloth-sleeves" "Moss-Quilted Bark-Cloth Sleeves"
+}

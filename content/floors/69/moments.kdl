@@ -1,0 +1,318 @@
+pack "world"
+
+moment "The Red Rim at sunset" {
+    title "The Red Rim at sunset"
+    describe "The sun goes down level with the sill of the pillared door that opens on the air, into the cloud framed in it, and the wall behind turns red, then rose, then the colour of a coal going grey, one front after another as the light leaves each. Far under the sill a white hair of water falls and does not seem to land."
+    location "Red Rim"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 19
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Date stones on the steps" {
+    title "Date stones on the steps"
+    describe "Brown stones, grooved down one side and the length of a thumb joint, lie in the lee of the pilasters and in the corners of the steps where the wind has left them, a few at a time and in handfuls after a west wind. They have come over the rim from a country nobody here has seen."
+    location "Upper Fronts"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 11
+    days 14 65535
+    notice 450
+    keepsake "Date stone"
+}
+
+item "Date stone" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The grey ball opens" {
+    title "The grey ball opens"
+    describe "Wedged in a crack at the foot of the wall where the stone sweats is a dry grey ball of curled stems that looks dead, and a finger wet from the seep, laid on it, makes it spread in a quarter of an hour into a flat green star with one white flower the size of a lentil in its heart. When the wet has dried the star folds up again."
+    location "Saltmaster's Beds"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 10
+    days 56 65535
+    notice 500
+    keepsake "Curled grey ball"
+}
+
+item "Curled grey ball" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The red veil" {
+    title "The red veil"
+    describe "On a dry evening, with the wind in the west, a red veil of the Fronts' finest dust leans out from the wall over the rim and falls away into the air below, thinning as it goes. The air behind it is clear to the roof."
+    location "Red Rim"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 20
+    days 28 65535
+    notice 350
+    weather "wind"
+}
+
+moment "The note of the dune" {
+    title "The note of the dune"
+    describe "On a warm still evening the Long Dune gives a low level note, just under the pitch of a man's voice, like the rim of a great glass rubbed with a wet finger, and it swells as a walker comes nearer along the road. It stops when the light does."
+    location "Long Dune"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 18 22
+    days 0 65535
+    notice 350
+}
+
+moment "The bowl rings once" {
+    title "The bowl rings once"
+    describe "In the Trough Hall a copper bowl with a hole in its base floats in a jar of cistern water, sinks, and rings once, small and bright, when it touches the bottom. It is lifted out, tipped dry and set afloat, and a beast steps down to the trough and drinks for the length of a sinking."
+    location "Weigher's Gate"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 16 19
+    days 14 65535
+    notice 350
+}
+
+moment "Lamps at the three wells" {
+    title "Lamps at the three wells"
+    describe "A lamp hangs at each of the three wells, and from the road the three small lights stand in a line on the dark, each steady, none shaken by the wind that moves the sand between them. The pavement rings faintly under the boots of someone walking from one to the next."
+    location "Receiver's Road"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 19 23
+    days 28 65535
+    notice 350
+}
+
+moment "The road at noon" {
+    title "The road at noon"
+    describe "At noon nothing walks the road that has a choice. The pavement shimmers, the hares sit in the thin shade of the tussock, and the only sound is the wind turning the sand along the foot of the dune."
+    location "Receiver's Road"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 12 14
+    days 42 65535
+    notice 350
+    weather "heat"
+}
+
+moment "Two cairns of red stone" {
+    title "Two cairns of red stone"
+    describe "Two cairns stand just outside the Receiver's Arch, one each side of the road, each as tall as a man and built of the Cut's offcuts and of stones of every colour that drivers have carried up the stair in a pocket. The lowest courses are rounded and dark, and the pavement round both is swept clean."
+    location "Weigher's Gate"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 18
+    days 0 65535
+    notice 400
+    keepsake "Cairn pebble"
+}
+
+item "Cairn pebble" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The warden on the shoulder" {
+    title "The warden on the shoulder"
+    describe "At first light a warden walks out alone onto the shoulder of the dune, stamps, stands and listens, and calls back whether it is firm. The caravans cross or wait on his word, and the walk costs nothing but the walk."
+    location "Well-Wardens' Stage"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 8
+    days 14 65535
+    notice 400
+}
+
+moment "The stair swept before dawn" {
+    title "The stair swept before dawn"
+    describe "The top steps of the stair in the Standards Room are swept of the red sand that blew in at the door in the night, before it is light, and what is not swept goes down the stair. The broom is a bundle of tamarisk twigs and is worn to a stump."
+    location "Weigher's Gate"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 4 7
+    days 28 65535
+    notice 400
+}
+
+moment "Shoes on the pegs" {
+    title "Shoes on the pegs"
+    describe "In the cut rooms of the Lower Fronts every household sets its shoes upside down on pegs at dusk and shakes out its blanket before it lies down, whoever is a guest and whoever is not. The scorpions come out of the red flakes with the cold."
+    location "Weigher's Gate"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 18 22
+    days 42 65535
+    notice 400
+}
+
+moment "Children humming to the slope" {
+    title "Children humming to the slope"
+    describe "On a morning the wardens say the dune is still, the children of the Stage run down the middle of the Singing Slope in a line, and the sand complains under every foot, and they hum along with it. The note is a hand's breadth under the pitch of the smallest of them."
+    location "Well-Wardens' Stage"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 10
+    days 0 65535
+    notice 400
+}
+
+moment "Date stones on a scratched board" {
+    title "Date stones on a scratched board"
+    describe "On a slab scratched with lines the Gate's children play a game with brown stones, five to a side, slapping them down in turn and shouting the count. The stones are the ones the Gate sweeps up from the steps."
+    location "Weigher's Gate"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 14 18
+    days 14 65535
+    notice 400
+}
+
+moment "Coneys in rows" {
+    title "Coneys in rows"
+    describe "On every ledge of the Fronts sits a row of stout grey coneys with no tails, a dozen to a colony, facing out, with one always on the highest stone. When the one on the highest stone whistles the whole row is gone into the carved doorways in a breath."
+    location "Upper Fronts"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 11 14
+    days 28 65535
+    notice 400
+}
+
+moment "Sandgrouse at the falls" {
+    title "Sandgrouse at the falls"
+    describe "At dawn the Cistern Sandgrouse fly in from the whole floor to the falls of the Conduit in flocks, wheeling down together with a sound like torn cloth, and drink with their breasts to the water. In the same breath they are all up again and away."
+    location "Red Rim"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 4 7
+    days 42 65535
+    notice 400
+    weather "clear"
+}
+
+moment "A block stamped on its end" {
+    title "A block stamped on its end"
+    describe "A block of red stone is taken from the bed in the Quarrymaster's Cut with wedge and saw, and the cutter stamps the end with his own mark, a cross with a bar under it, before it is rolled onto the sledge. The Cut cuts to the device of the Fronts."
+    location "Upper Fronts"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 0 65535
+    notice 400
+}
+
+moment "Salt sawn at the Beds" {
+    title "Salt sawn at the Beds"
+    describe "Salt is cut from the crust with an iron saw in slabs the length of a forearm, pink-grey and hard, and laid on a sledge in rows with straw between them. The saltmasters work in a line, bare-armed, on ground that gives in the middle."
+    location "Saltmaster's Beds"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 14 65535
+    notice 400
+}
+
+moment "Grain between the querns" {
+    title "Grain between the querns"
+    describe "In a back room of a cut front the grain of the terraces is poured between a pair of querns of the Fronts' own stone and ground by two women walking the handle round, the flour falling in a fine red-tinged cloud into a trough. The querns sing a little at the end of each turn."
+    location "Weigher's Gate"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 11
+    days 28 65535
+    notice 400
+}
+
+moment "A bough taken from the drain" {
+    title "A bough taken from the drain"
+    describe "A driver reaches into the thorned crown of a Road Acacia along the line of the drain and takes a single bough with a hatchet, trims it on the pavement and carries it off as a haft. The tree is not felled, and it will not be cut here again for years."
+    location "Receiver's Road"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 42 65535
+    notice 400
+}
+
+moment "Gazelle on the hot stone" {
+    title "Gazelle on the hot stone"
+    describe "A slab of sandstone is heated in the hearth of a cut front and the strips of Rim Gazelle laid on it, hissing, with saltbush crushed over; the fat runs, and the household stands round it with flatbread in its hands. The smoke goes up through a hole cut in the rock."
+    location "Weigher's Gate"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 0 65535
+    notice 400
+}
+
+moment "Flatbread on the slab" {
+    title "Flatbread on the slab"
+    describe "A warden slaps a disc of dough flat on a sandstone slab at the board of the shelter and turns it once with the flat of his hand, and it blisters and browns; the first is torn and passed down the board with mint tea."
+    location "Well-Wardens' Stage"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 10
+    days 14 65535
+    notice 400
+}
+
+moment "Hare stewed with jujube" {
+    title "Hare stewed with jujube"
+    describe "A hare from the verges of the road goes into a covered pot with a handful of the dark red jujube of the courts, and the pot is carried to the board by two and set down; the steam smells of fruit and meat together."
+    location "Well-Wardens' Stage"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 28 65535
+    notice 400
+}
+
+moment "Jujubes in the court" {
+    title "Jujubes in the court"
+    describe "The small thorned jujube trees of the terraces carry their dark red fruit in the clear weather of the autumn, sweet and dry, and a hand reaching through the thorns for them comes away with the fruit and a scratch. Eaten on the spot they taste of a dry wine."
+    location "Upper Fronts"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 17
+    days 42 65535
+    notice 400
+    weather "clear"
+}

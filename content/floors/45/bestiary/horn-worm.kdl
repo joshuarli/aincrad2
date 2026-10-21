@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Horn Worm. A green caterpillar as heavy as a calf with a curved horn on its tail, which eats a bough bare in the core where the trees are tall enough. A bare bough in a green grove, with no sound of rain on it, is its sign.
+
+world {
+    monster "Horn Worm" {
+        level 53
+        col-min 98600
+        col-max 103400
+        drop "Horn Worm Hide" chance=600 quantity=1
+        drop "Horn Worm Horn" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "horn-worm-hind-claspers-loosing"
+    cue "horn-worm-whole-length-swinging-out"
+    cue "horn-worm-segments-heaving-over"
+
+    // The worm lets go of the bough as the party passes under it, and the drop is the blow: a body as heavy as a calf comes down on whoever is beneath.
+    ability "horn-worm-bough-drop" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=84
+                effect "apply-status" "stunned" ticks=24
+            }
+        }
+        telegraph at=0 cue="horn-worm-hind-claspers-loosing" specificity=2
+        telegraph at=15 cue="horn-worm-whole-length-swinging-out" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // With the drop spent the worm lies over and beats its soft length about, striking whatever is within reach of the swing and going nowhere.
+    ability "horn-worm-back-flail" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=18
+            }
+        }
+        telegraph at=0 cue="horn-worm-segments-heaving-over" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "horn-worm-body" slot="jaws" natural=#true {
+        weapon family="grub-bodies" power=6 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "horn-worm-bough-drop"
+        grants "horn-worm-back-flail"
+    }
+
+    equipment "horn-worm-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 6
+        }
+    }
+
+    // A bough stripped to the wood over the dyke has a worm on it, and the drop comes after the hind claspers loosen, a breath before the whole length swings out. A fighter a pace to either side of the line is not under it. Afterwards the worm lies and flails at what is near, so the time to strike is while it lies.
+    species "horn-worm" body="grub" doctrine="lurk" bulk=1500 tags="grub bruiser" mirrors-monster="Horn Worm" {
+        attribute "might" 16
+        attribute "agility" 6
+        attribute "endurance" 16
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "horn-worm-body"
+        natural "horn-worm-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "horn-worm-hind-claspers-loosing" "the hind claspers loosing their hold on the bough"
+    term "cue" "horn-worm-whole-length-swinging-out" "the whole length swinging out from the bough"
+    term "cue" "horn-worm-segments-heaving-over" "the segments heaving over one after another"
+    term "ability" "horn-worm-bough-drop" "bough drop"
+    term "ability" "horn-worm-back-flail" "flail on its back"
+    term "equipment" "horn-worm-body" "soft body"
+    term "species" "horn-worm" "horn worm" plural="horn worms"
+}

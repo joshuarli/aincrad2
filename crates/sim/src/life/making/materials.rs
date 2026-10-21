@@ -79,7 +79,7 @@ impl World {
         let kind_of=|held:&ItemId|self.items[held.index()].kind;
         let worn=|held:&ItemId|player.weapon==Some(*held)||player.armor.contains(*held);
         if player.inventory.get(&item).is_some_and(|held|*held>0)||player.unique_items.iter().any(|held|kind_of(held)==item&&!worn(held))||player.larder.pantry.iter().any(|held|held.kind==item)||player.apothecary.belt.iter().any(|(held,_)|*held==item) {return true;}
-        if shopping.asked.contains(&item)||!shopping.groups.is_empty()&&content.ingredients.iter().any(|raw|raw.item==item&&shopping.groups.contains(&raw.group)) {return true;}
+        if shopping.asked.contains(&item)||!shopping.groups.is_empty()&&content.ingredients.iter().any(|raw|raw.item==item&&raw.group.is_some_and(|group|shopping.groups.contains(&group))) {return true;}
         if !shopping.wants(def.kind) {return false;}
         match def.kind {
             // A weapon of the type they fight with that is better than the one in their hand, as that one has been tempered.
@@ -402,7 +402,7 @@ impl World {
             Origin::Drop(monster)=>self.content.locations.iter().find(|location|location.encounter_table.is_some_and(|table|self.content.encounter_tables[table.index()].groups.iter().any(|group|group.monster==monster))).map(|location|location.id)
                 .or_else(||self.content.bosses.iter().find(|boss|boss.sentinel==monster).map(|boss|boss.location)),
             Origin::Forage(location)|Origin::Find(location)=>Some(location),
-            Origin::BossPart(boss)=>Some(self.content.bosses[boss.index()].location),
+            Origin::BossPart(boss)|Origin::BossReward(boss)=>Some(self.content.bosses[boss.index()].location),
             Origin::Fish(water)=>Some(self.content.waters[water.index()].location),
             Origin::Game(game)=>Some(self.content.game[game.index()].location),
             Origin::Quest(errand)=>Some(self.content.errands[errand.index()].giver),
@@ -453,11 +453,22 @@ impl World {
     }
     /// Gives someone a key by the stack, if they can carry another kind of thing.
     pub(crate) fn hand_key(&mut self,id:PlayerId,kind:ItemKindId,location:LocationId,source:crate::ledger::Source)->bool {
-        let player=&self.players[id.index()];
-        if !player.inventory.contains_key(&kind)&&i64::try_from(player.inventory.len()).expect("stacks fit")>=MAX_STACK_KINDS||player.inventory.get(&kind).is_some_and(|held|*held==u16::MAX) {self.ledger.item_source(kind,source,1);self.ledger.item_loss(kind,crate::ledger::Loss::Discarded,1);return false;}
-        *self.players[id.index()].inventory.entry(kind).or_default()+=1;self.ledger.item_source(kind,source,1);self.tuning_good_added(id,crate::tuning_trace::TraceGood::Items(kind),1,Some(source));
+        if self.hand_items(id,kind,1,source)==0 {return false;}
         self.key_gained(id,kind,location);
         true
+    }
+    pub(crate) fn hand_items(&mut self,id:PlayerId,kind:ItemKindId,quantity:u16,source:crate::ledger::Source)->u16 {
+        let player=&self.players[id.index()];
+        let held=player.inventory.get(&kind).copied().unwrap_or(0);
+        let room=if player.inventory.contains_key(&kind)||i64::try_from(player.inventory.len()).expect("stacks fit")<MAX_STACK_KINDS {u16::MAX-held}else{0};
+        let accepted=quantity.min(room);
+        if accepted>0 {
+            *self.players[id.index()].inventory.entry(kind).or_default()+=accepted;
+            self.tuning_good_added(id,crate::tuning_trace::TraceGood::Items(kind),accepted,Some(source));
+        }
+        self.ledger.item_source(kind,source,u64::from(quantity));
+        if accepted<quantity {self.ledger.item_loss(kind,crate::ledger::Loss::Discarded,u64::from(quantity-accepted));}
+        accepted
     }
     pub(crate) fn search_place(&mut self,id:PlayerId,location:LocationId,episode:EpisodeId) {
         let content=self.content.clone();
@@ -496,6 +507,7 @@ impl World {
             self.record(Receipt::ChestOpened {opener:id,find:(book),chest:chest.id},location);
             if let Some(gear)=chest.gear {self.hand_unique(id,gear, crate::ledger::Source::Found);}
             if let Some(found)=chest.key {self.hand_key(id,found,location, crate::ledger::Source::Found);}
+            for reward in &chest.items {self.hand_items(id,reward.item,reward.quantity,crate::ledger::Source::Found);}
             self.players[id.index()].wallet=self.players[id.index()].wallet.checked_add(chest.col).expect("wallet fits");self.money_sources+=u64::from(chest.col);self.ledger.money_source(crate::ledger::MoneySource::Chest,u64::from(chest.col));self.note_group_earnings(id,chest.col);
             self.find_favourite_in_chest(id,&mut rng);
             if believed.is_some() {self.learn(id,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:0,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
@@ -547,17 +559,17 @@ pub(crate) mod tests {
         let field=content.locations[1].clone();
         content.locations.push(LocationDef {id:HOLLOW,name:"Hollow".into(),..field});
         content.edges.push(EdgeDef {id:EdgeId(1),from:TOWN,to:HOLLOW,minutes:30,hidden:false,encounter_rate:0,difficulty:0,opens:a2_content::Opens::Always});
-        let thing=|id:ItemKindId,name:&str,kind:ItemKind,sell:u16|ItemKindDef {id,name:name.into(),kind,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:sell*2,sell_price:sell,weapon_type:None, armor_slot:if kind==a2_content::ItemKind::Armor {Some(a2_base::ArmorSlot::Torso)}else{None}};
+        let thing=|id:ItemKindId,name:&str,kind:ItemKind,sell:u32|ItemKindDef {id,name:name.into(),kind,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:sell*2,sell_price:sell,weapon_type:None, armor_slot:if kind==a2_content::ItemKind::Armor {Some(a2_base::ArmorSlot::Torso)}else{None}};
         content.items.extend([thing(HIDE,"Boar Hide",ItemKind::Material,5),thing(IRON,"Kobold Iron",ItemKind::Material,20),thing(AMBER,"Hollow Amber",ItemKind::Key,60),thing(IRONWORK,"Kobold Ironwork",ItemKind::Book,40),
             thing(PAGE,"Blank Page",ItemKind::Page,2),thing(MEAT,"Boar Meat",ItemKind::Ingredient,3),thing(PRIMER,"The Apprentice's Hammer",ItemKind::Book,30)]);
         content.materials=vec![MaterialDef {item:HIDE,stock:Stock::Hide,worth:1},MaterialDef {item:IRON,stock:Stock::Metal,worth:4}];
         content.keys.push(KeyDef {item:AMBER,from:Origin::Find(HOLLOW),harvest:None,chance:Permille::ONE});
-        content.ingredients.push(IngredientDef {item:MEAT,group:FoodGroup::RedMeat,from:Origin::Drop(MonsterId(0))});
+        content.ingredients.push(IngredientDef {item:MEAT,group:Some(FoodGroup::RedMeat),from:Origin::Drop(MonsterId(0))});
         let recipe=|id:RecipeId,name:&str,keys:Vec<(ItemKindId,u16)>|RecipeDef {id,name:name.into(),craft:SMITHING,station:Station::Forge,tier:ItemRarity::Common,makes:Made::Part(Part::Fittings),quantity:1,difficulty:0,minutes:30,fuel:Vec::new(),parts:Vec::new(),keys,ingredients:Vec::new(),servings:None,batch_days:0,ages:false,needs_cask:false};
         content.recipes=vec![recipe(FALCHION,"a fang-edged falchion",vec![(AMBER,1)]),recipe(BLADE,"a plain blade",Vec::new())];
         content.books=vec![BookDef {item:IRONWORK,craft:Some(SMITHING),teaches:vec![FALCHION],facts:Vec::new(),min_proficiency:300,from:Origin::Chest(ChestId(0)),copies:Some(2),price:None},
             BookDef {item:PRIMER,craft:Some(SMITHING),teaches:vec![BLADE],facts:Vec::new(),min_proficiency:0,from:Origin::Shop(Some(VendorId(0))),copies:None,price:Some(240)}];
-        content.chests.push(ChestDef {id:ChestId(0),name:"root-cache".into(),location:HOLLOW,describe:String::new(),searching_min:300,book:Some(IRONWORK),key:Some(AMBER),gear:None,col:250});
+        content.chests.push(ChestDef {id:ChestId(0),name:"root-cache".into(),location:HOLLOW,describe:String::new(),searching_min:300,book:Some(IRONWORK),key:Some(AMBER),gear:None,items:vec![ChestItem {item:HIDE,quantity:2}],col:250});
         content.errands.push(ErrandDef {id:ErrandId(0),name:"hides".into(),title:"Hides for the Tanner".into(),giver:TOWN,summary:String::new(),needs:vec![(HIDE,10)],reward_book:Some(PRIMER),reward_ingredient:None,reward_key:None,reward_col:40});
         content.stock_markets.push(StockMarketDef {location:TOWN,prices:[20,34,10,26,32]});
         content.materials_rules=MaterialsDef {stock_spread:750,stock_swing:150,game_grades:[0,1000,0,0,0],third_slot_level:6,chest_notice:1000,lesson_minutes:60,lesson_fee:60,loan_minutes:120,
@@ -804,6 +816,7 @@ pub(crate) mod tests {
         assert_eq!(held.len(),2,"the chest held every copy the world has");
         assert_eq!(world.players[scout.index()].wallet,before+250);
         assert_eq!(world.players[scout.index()].inventory.get(&AMBER),Some(&2),"one found lying, one from the chest");
+        assert_eq!(world.players[scout.index()].inventory.get(&HIDE),Some(&2),"the counted material reward is added to their inventory");
         assert_eq!(told(&world,ChronicleName::ChestOpened).len(),1);
         // It is not opened twice, and whoever came for it learns better.
         world.search_place(scout,HOLLOW,EpisodeId(3));
@@ -925,6 +938,10 @@ pub(crate) mod tests {
                 Origin::BossPart(boss)=>{
                     let mapping=world.battle.bridge.as_ref().and_then(|bridge|bridge.bosses.iter().find(|mapped|mapped.mirrors==content.bosses[boss.index()].name)).unwrap_or_else(||panic!("the boss {name} is taken from has a fighting side"));
                     &world.battle.bodies[world.battle.species[mapping.species.index()].body.index()]
+                },
+                Origin::BossReward(boss)=>{
+                    assert_eq!(content.bosses[boss.index()].reward,key.item,"{name} is the direct reward of its boss");
+                    continue;
                 },
                 _=>{assert!(key.harvest.is_none(),"{name} is not taken from a body");continue;},
             };

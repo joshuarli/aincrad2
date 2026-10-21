@@ -1,0 +1,30 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 28 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "quarrel-ford-apothecary" {
+    stock "Wolf-Hair Dressing" price=9180
+    stock "Boiled Curd Broth" price=8900
+    stock "Sagewort Antidote" price=11800
+    stock "Pepper Whey Tonic" price=14300
+    stock "Sagewort Smudge Pot" price=8700
+    stock "Horsehair Loop Net" price=10400
+}
+
+shelf "quarrel-ford-armorer" {
+    stock "Plated Felt Sleeves" price=85689
+    stock "Salt-Tanned Leggings" price=94689
+}
+
+shelf "quarrel-ford-smith" {
+    stock "Iron-Shod Loop-Pole" price=24807
+    stock "Willow-and-Horn Bow" price=25692
+    stock "Horn-Hilt Knife" price=26577
+    stock "Carrier's Sabre" price=27462
+    stock "Felting Pole" price=28347
+    stock "Picket-Pin Maul" price=29232
+    stock "Stint Hatchet" price=30117
+    stock "Watch Spear" price=31002
+}
+

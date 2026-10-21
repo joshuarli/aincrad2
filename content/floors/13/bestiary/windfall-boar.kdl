@@ -1,0 +1,97 @@
+// Imported from content cards.
+// Windfall Boar. A boar that keeps to the sour hollows at the foot of the terrace walls, where the fallen figs and olives have gone to wine, and eats there until it cannot stand straight. It rises out of a hollow on its feet, swaying, and the smell of vinegar comes with it.
+
+world {
+    monster "Windfall Boar" {
+        level 14
+        col-min 21500
+        col-max 22100
+        drop "Windfall Boar Hide" chance=550 quantity=1
+        drop "Sour Boar Tusk" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "windfall-boar-head-swaying"
+    cue "windfall-boar-forefeet-slewing"
+    cue "windfall-boar-shoulder-dropping"
+    cue "windfall-boar-tusks-coming-up"
+
+    // The boar starts straight and veers as it comes, a drunk's charge that is dangerous only to whoever it happens to end on, and when it lands it lands with its whole weight and goes down on its knees.
+    ability "windfall-boar-veering-charge" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-8 channel="pierce" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "off-balance" ticks=36
+            }
+        }
+        telegraph at=0 cue="windfall-boar-head-swaying" specificity=1
+        telegraph at=14 cue="windfall-boar-forefeet-slewing" specificity=2
+        telegraph at=22 cue="windfall-boar-shoulder-dropping" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A swing of the head from the knee, with the tusks coming up under the belt, and a smear of fermented juice left in the wound.
+    ability "windfall-boar-sour-gore" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=3 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=-3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="windfall-boar-head-swaying" specificity=1
+        telegraph at=9 cue="windfall-boar-tusks-coming-up" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "windfall-boar-tusks" slot="jaws" natural=#true {
+        weapon family="boar-tusk" power=6 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-53
+        grants "windfall-boar-veering-charge"
+        grants "windfall-boar-sour-gore"
+    }
+
+    equipment "windfall-boar-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // It cannot hold a line, so step off the straight path of the charge and it goes by; it lands doubled and slow to rise, which is when to hit it.
+    species "windfall-boar" body="tusker" doctrine="mob" bulk=1000 tags="beast tusker bruiser" mirrors-monster="Windfall Boar" {
+        attribute "might" 14
+        attribute "agility" 8
+        attribute "endurance" 13
+        attribute "perception" 6
+        attribute "experience" 14
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "windfall-boar-tusks"
+        natural "windfall-boar-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "windfall-boar-head-swaying" "the head swaying from side to side as if it could not choose"
+    term "cue" "windfall-boar-forefeet-slewing" "the forefeet slewing sideways in the mud as the run begins"
+    term "cue" "windfall-boar-shoulder-dropping" "the near shoulder dropping into the line of the run"
+    term "cue" "windfall-boar-tusks-coming-up" "the tusks coming up out of the mud in a drunk's lunge"
+    term "ability" "windfall-boar-veering-charge" "veering charge"
+    term "ability" "windfall-boar-sour-gore" "sour gore"
+    term "equipment" "windfall-boar-tusks" "tusks"
+    term "species" "windfall-boar" "windfall boar" plural="windfall boars"
+}

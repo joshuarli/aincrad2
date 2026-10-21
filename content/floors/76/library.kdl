@@ -1,0 +1,185 @@
+pack "world"
+
+item "Heath and Peg" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 120500
+    sell-price 30125
+}
+
+book "Heath and Peg" {
+    craft "carpentry"
+    teaches "shape-heath-haft"
+    teaches "make-heath-pole"
+    teaches "make-glass-chip-knife"
+    teaches "make-pouch-sling"
+    teaches "make-heath-trestle-table"
+    teaches "make-pool-line-rod"
+    min-proficiency 0
+    from how="shop" id="kamarai-general"
+    price 120500
+}
+
+item "Hook and Glass" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 171900
+    sell-price 42975
+}
+
+book "Hook and Glass" {
+    craft "smithing"
+    teaches "fit-guide-fittings"
+    teaches "make-heath-mallet"
+    teaches "make-heath-billhook"
+    teaches "make-wedge-oil-lamp"
+    min-proficiency 0
+    from how="shop" id="kamarai-general"
+    price 171900
+}
+
+item "Feather and Steep" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 120500
+    sell-price 30125
+}
+
+book "Feather and Steep" {
+    craft "tailoring"
+    teaches "make-feather-quilted-coat"
+    teaches "make-feather-hood"
+    teaches "make-hide-faced-cuffs"
+    teaches "make-heath-hoop-round"
+    min-proficiency 0
+    from how="shop" id="kamarai-general"
+    price 120500
+}
+
+item "The Black Kettle Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 103200
+    sell-price 25800
+}
+
+book "The Black Kettle Board" {
+    craft "cooking"
+    teaches "cavy-and-chive"
+    teaches "tea-wheat"
+    teaches "bone-kale"
+    teaches "ash-turnip"
+    teaches "shelf-tripe-jelly"
+    teaches "quail-on-a-slab"
+    teaches "wedge-honey-cakes"
+    min-proficiency 0
+    from how="shop" id="kamarai-general"
+    price 103200
+}
+
+item "Heath and Honey" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 120500
+    sell-price 30125
+}
+
+book "Heath and Honey" {
+    craft "mixing"
+    teaches "heath-tea"
+    teaches "raikora-tea"
+    min-proficiency 0
+    from how="shop" id="kamarai-general"
+    price 120500
+}
+
+item "Cement and Husk" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Cement and Husk" {
+    craft "smithing"
+    teaches "make-grey-cement-mace"
+    teaches "make-spent-husk-pick"
+    teaches "make-hide-bound-flail"
+    teaches "make-spine-peg-lamp-stand"
+    min-proficiency 760
+    from how="chest" id="gate-slots-cairn-foot-cache"
+    copies 2
+}
+
+item "Bell and Skin" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Bell and Skin" {
+    craft "tailoring"
+    teaches "make-pitcher-lip-round"
+    teaches "make-air-bell-hood"
+    teaches "make-rim-flake-gaiters"
+    teaches "make-black-skin-cuffs"
+    teaches "make-wet-scale-jerkin"
+    min-proficiency 760
+    from how="chest" id="dry-shelves-old-cairn-box"
+    copies 1
+}
+
+item "Root and Line" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Root and Line" {
+    craft "carpentry"
+    teaches "make-root-cord-sling"
+    teaches "make-anchor-line-bow"
+    teaches "make-cloud-fall-rod"
+    teaches "make-black-cup-shelf"
+    teaches "make-cord-peg-rack"
+    min-proficiency 760
+    from how="quest" id="hides-for-the-steep"
+}
+
+item "Knot and Bell" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Knot and Bell" {
+    craft "carpentry"
+    teaches "make-lamp-bell-hook-staff"
+    min-proficiency 890
+    from how="find" id="The Round"
+    copies 1
+}
+
+item "Pool, Joint and Fall" {
+    rarity "common"
+    kind "book"
+    buy-price 69000
+    sell-price 17250
+}
+
+book "Pool, Joint and Fall" {
+    fact "The Black Pools is in The Black Pools and begins a fresh day with one hundred and ten catches."
+    fact "Pool tetra shoals at the surface under the ledges and pool darter lies on the bottom."
+    fact "The Joints is in The Gate Slots and begins a fresh day with seventy catches."
+    fact "Slot loach picks over the drowned beetles in the cracks and slot eel lies behind it, and The Cord Eel takes slot beetle bait under fog between hours 1 and 5."
+    fact "The Brink Pool is in Cloud Cord and begins a fresh day with ninety catches."
+    fact "Brink chub hangs in the current at the lip and brink sucker holds the wet rock below it, and The Climbing Chub takes pool midge bait in rain between hours 5 and 8."
+    fact "Neither The Cord Eel nor The Climbing Chub can be held on any rod but the Cloud-Fall Rod."
+    fact "Shelf cavy lies in the sedge of The Gate Slots all year, and mist quail keeps to the benches of The Dry Shelves in summer."
+    min-proficiency 0
+    from how="shop" id="kamarai-general"
+    price 69000
+}

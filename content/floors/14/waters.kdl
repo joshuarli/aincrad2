@@ -1,0 +1,317 @@
+pack "world"
+
+item "Drain Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 670
+    sell-price 670
+}
+
+fish "Drain Roach" {
+}
+
+item "Peat Crucian" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 750
+    sell-price 750
+}
+
+fish "Peat Crucian" {
+}
+
+item "Cutting Perch" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 840
+    sell-price 840
+}
+
+fish "Cutting Perch" {
+}
+
+item "Marl Crayfish" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 2840
+    sell-price 2840
+}
+
+fish "Marl Crayfish" {
+    raw-risk "food-poisoned" chance=300
+}
+
+item "Marl Bream" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 3050
+    sell-price 3050
+}
+
+fish "Marl Bream" {
+}
+
+item "Ash Trout" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 3350
+    sell-price 3350
+}
+
+fish "Ash Trout" {
+}
+
+item "Drain Eel" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 13370
+    sell-price 13370
+}
+
+fish "Drain Eel" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Haldane's Eel" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 79600
+    sell-price 79600
+}
+
+fish "Haldane's Eel" {
+    named #true
+    strength 950
+    lore "The Landing says it is older than the sluice, and that it has taken down every hurdle weir built in its water in the autumn run."
+    raw-risk "violent-sickness" chance=400
+}
+
+item "The Ringed Pike" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 79600
+    sell-price 79600
+}
+
+fish "The Ringed Pike" {
+    named #true
+    strength 950
+    lore "The Landing says the ring through its gill-plate is bronze, and the one man who has seen it says it is a bottle-neck."
+}
+
+water "Haldane's Drain" {
+    location "Wyke's Landing"
+    describe "The moss's one cut drain, a straight brown channel from the core past the Landing's quay to the rim, slow and carrying a little ash that keeps it sweeter than the pools. Reed stands along its banks, the sluice boards are stacked at the quay, and the run below the sluice is where the Landing's hurdle weir is set for the eels."
+    stock-per-day 130
+    named-fish "Haldane's Eel"
+    catch "Drain Roach" weight=440 min-proficiency=0
+    catch "Ash Trout" weight=249 min-proficiency=560 from-hour=5 to-hour=9
+    catch "Drain Eel" weight=310 min-proficiency=330 from-hour=21 to-hour=4 bait="Frog Leg Bait"
+    catch "Haldane's Eel" weight=1 min-proficiency=950 from-hour=23 to-hour=3 weather="fog" bait="Frog Leg Bait"
+}
+
+water "Holcroft's Cuttings" {
+    location "Holcroft's Cuttings"
+    describe "The old pits on both sides of the Planks, each a spade's reach wide and as long as a field, sour brown water standing warm to a hand below the baulk. The oldest are skinned over with moss thick enough to bear a hare, and the fish in them are the ones that can bear the sourness."
+    stock-per-day 90
+    catch "Peat Crucian" weight=560 min-proficiency=0
+    catch "Cutting Perch" weight=440 min-proficiency=350
+}
+
+water "Culcheth's Hole" {
+    location "Holcroft's Cuttings"
+    describe "The one pit dug to the bottom, through the black turf and the brown to the white marl, where hard water stands clear over a white floor and is the only water on the moss a person can see the bottom of. Shell beds lie along its edges, and the marl water seeps into the pits beside it."
+    stock-per-day 70
+    named-fish "The Ringed Pike"
+    catch "Marl Crayfish" weight=439 min-proficiency=250
+    catch "Marl Bream" weight=560 min-proficiency=400
+    catch "The Ringed Pike" weight=1 min-proficiency=950 from-hour=4 to-hour=7 weather="overcast" bait="Crayfish Tail Bait"
+}
+
+battle {
+    cue "haldanes-eel-rolls-in-the-weir"
+
+    status "work-haldanes-eel-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-haldanes-eel-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="haldanes-eel-rolls-in-the-weir" specificity=1
+        telegraph at=12 cue="haldanes-eel-rolls-in-the-weir" specificity=2
+        telegraph at=24 cue="haldanes-eel-rolls-in-the-weir" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-haldanes-eel-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "haldanes-eel-runs-for-the-reeds"
+
+    status "work-haldanes-eel-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-haldanes-eel-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="haldanes-eel-runs-for-the-reeds" specificity=1
+        telegraph at=12 cue="haldanes-eel-runs-for-the-reeds" specificity=2
+        telegraph at=24 cue="haldanes-eel-runs-for-the-reeds" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-haldanes-eel-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "haldanes-eel-lies-along-the-sluice"
+
+    status "work-haldanes-eel-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-haldanes-eel-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="haldanes-eel-lies-along-the-sluice" specificity=1
+        telegraph at=12 cue="haldanes-eel-lies-along-the-sluice" specificity=2
+        telegraph at=24 cue="haldanes-eel-lies-along-the-sluice" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-haldanes-eel-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-haldanes-eel" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-haldanes-eel-phase-1"
+        ability "work-haldanes-eel-phase-2"
+        ability "work-haldanes-eel-phase-3"
+    }
+
+    work-bout "work-haldanes-eel" kind="line" title="Haldane's Eel" worker="work-worker" challenge="work-haldanes-eel" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Haldane's Eel" {
+        grades 30 50 70 90
+
+        phase "the eel in the weir" ability="work-haldanes-eel-phase-1" response="work-give-line" cue="haldanes-eel-rolls-in-the-weir" mishap="work-haldanes-eel-line-fouled"
+
+        phase "the eel into the reeds" ability="work-haldanes-eel-phase-2" response="work-turn-the-fish" cue="haldanes-eel-runs-for-the-reeds" mishap="work-haldanes-eel-line-snagged"
+
+        phase "the eel at the sluice board" ability="work-haldanes-eel-phase-3" response="work-strike" cue="haldanes-eel-lies-along-the-sluice" mishap="work-haldanes-eel-hook-slipped"
+    }
+
+    cue "ringed-pike-leaves-the-white"
+
+    status "work-ringed-pike-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-ringed-pike-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="ringed-pike-leaves-the-white" specificity=1
+        telegraph at=12 cue="ringed-pike-leaves-the-white" specificity=2
+        telegraph at=24 cue="ringed-pike-leaves-the-white" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-ringed-pike-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "ringed-pike-goes-under-the-shelf"
+
+    status "work-ringed-pike-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-ringed-pike-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="ringed-pike-goes-under-the-shelf" specificity=1
+        telegraph at=12 cue="ringed-pike-goes-under-the-shelf" specificity=2
+        telegraph at=24 cue="ringed-pike-goes-under-the-shelf" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-ringed-pike-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "ringed-pike-shows-the-ring"
+
+    status "work-ringed-pike-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-ringed-pike-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="ringed-pike-shows-the-ring" specificity=1
+        telegraph at=12 cue="ringed-pike-shows-the-ring" specificity=2
+        telegraph at=24 cue="ringed-pike-shows-the-ring" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-ringed-pike-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-ringed-pike" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-ringed-pike-phase-1"
+        ability "work-ringed-pike-phase-2"
+        ability "work-ringed-pike-phase-3"
+    }
+
+    work-bout "work-ringed-pike" kind="line" title="The Ringed Pike" worker="work-worker" challenge="work-ringed-pike" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Ringed Pike" {
+        grades 30 50 70 90
+
+        phase "the pike over the white floor" ability="work-ringed-pike-phase-1" response="work-give-line" cue="ringed-pike-leaves-the-white" mishap="work-ringed-pike-line-fouled"
+
+        phase "the pike under the shell shelf" ability="work-ringed-pike-phase-2" response="work-turn-the-fish" cue="ringed-pike-goes-under-the-shelf" mishap="work-ringed-pike-line-snagged"
+
+        phase "the pike at the rim of the Hole" ability="work-ringed-pike-phase-3" response="work-strike" cue="ringed-pike-shows-the-ring" mishap="work-ringed-pike-hook-slipped"
+    }
+}

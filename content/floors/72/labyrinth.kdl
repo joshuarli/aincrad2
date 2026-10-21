@@ -1,0 +1,143 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 72 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// The foot of the Bloom Stack, a round brick hall fifteen paces across with a stepped, lined pit in the middle where the glowing bloom was quenched. A grey crust of lime stands on the pit wall at the highest the water has been, eight low doors open into the old hearth bays, and the flume of clay that runs down the wall carries a thread of water that swells and thins twice in a day.
+location "Quench Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 84
+    level-max 85
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Quench Hall"
+}
+
+// A ring round the Stack's bore from which three ramps climb, where the baskets of sand and charcoal were carried to the top. Grey mud lies in a skin on the landings and the shells of crabs wide as a hand lie in the corners, and the ramps' feet are lost in the dark of the ring.
+location "Charging Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 84
+    level-max 85
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Charging Gallery"
+}
+
+// The top of the Stack, a round chamber with the hearth at its middle, a pair of hide bellows to either side, the anvil by the wall and the tapping hole opposite the door. Slag channels run across its floor to the hole, and three posts of a red-brown wood furred with a grey crust stand in the stairwell of the flight below.
+location "Tapping Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 84
+    level-max 85
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Tapping Gallery"
+}
+
+edge "floor-72-level-1-stair" {
+    from "Quench Hall"
+    to "Charging Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-72-level-2-stair" {
+    from "Charging Gallery"
+    to "Tapping Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-72-level-3-stair" {
+    from "Tapping Gallery"
+    to "Tapping Hole"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Quench Hall" {
+    group "Pit Crab" count=1 weight=26
+    group "Pit Crab" count=2 weight=13
+    group "Pit Monitor" count=1 weight=30
+    group "Bloom Hammerer" count=1 weight=30
+}
+
+encounter-table "Charging Gallery" {
+    group "Bloom Hammerer" count=1 weight=40
+    group "Pit Monitor" count=1 weight=30
+    group "Pit Crab" count=1 weight=30
+}
+
+encounter-table "Tapping Gallery" {
+    group "Bloom Hammerer" count=1 weight=40
+    group "Pit Monitor" count=1 weight=30
+    group "Pit Crab" count=2 weight=30
+}
+
+labyrinth "Quench Hall" {
+    entrance "floor-72-labyrinth-door"
+    level "Quench Hall" stair="floor-72-level-1-stair" difficulty=540 barred-by="Cinder Tusker" {
+        describe "The foot of the Bloom Stack, a round brick hall fifteen paces across with a stepped, lined pit in the middle where the glowing bloom was quenched. A grey crust of lime stands on the pit wall at the highest the water has been, eight low doors open into the old hearth bays, and the flume of clay that runs down the wall carries a thread of water that swells and thins twice in a day."
+        holds "The way on is the eighth door, the only one above the crust: seven are wet at the sill and their bays are slumped and silted and end at a wall, and the dry bay holds the ramp."
+    }
+    level "Charging Gallery" stair="floor-72-level-2-stair" difficulty=580 {
+        describe "A ring round the Stack's bore from which three ramps climb, where the baskets of sand and charcoal were carried to the top. Grey mud lies in a skin on the landings and the shells of crabs wide as a hand lie in the corners, and the ramps' feet are lost in the dark of the ring."
+        holds "The way on is the ramp that has been climbed: two end at blind landings under an inch of ash, and the third is scored down its length in pairs by claws."
+    }
+    level "Tapping Gallery" stair="floor-72-level-3-stair" difficulty=620 {
+        describe "The top of the Stack, a round chamber with the hearth at its middle, a pair of hide bellows to either side, the anvil by the wall and the tapping hole opposite the door. Slag channels run across its floor to the hole, and three posts of a red-brown wood furred with a grey crust stand in the stairwell of the flight below."
+        holds "The way on is the glazed channel: five of the six are stopped with old slag, black and rough, and the sixth is glazed green where the last slag ran and leads to the stair door behind the tapping hole."
+    }
+}
+
+ground "The Warm Steps" {
+    is "open"
+    is "loose-footing"
+    note "Sand that squeaks and holds a print lies over grey ash on shelves ten paces deep, with nothing to stand behind but the wall at the end of a flight; a fighter who crosses a step is seen the whole way across, and the sand gives under the heel."
+}
+
+ground "The Old Steps" {
+    is "heights"
+    is "overlooked"
+    note "The Foot Road runs along the bottom of a wall as high as a man with the coping above it, and anything on the road is within the reach of whoever stands on the wall top."
+}
+
+ground "The Hill's Foot" {
+    is "loose-footing"
+    is "overlooked"
+    note "A cinder crust that rings hollow and is warm through a sole lies over cracks that run a long way, with the troop's wall above the Offering Ground looking down on every step of it."
+}
+
+ground "The Wash" {
+    is "narrow"
+    is "loose-footing"
+    note "The channels are a few strides wide between walls too high to climb, barred across, and floored with a warm grey slip that a heel slides in; there is one way to go and it is down the length of the channel."
+}
+
+ground "Quench Hall" {
+    is "dark"
+    is "loose-footing"
+}
+
+ground "Charging Gallery" {
+    is "narrow"
+    is "dark"
+}
+
+ground "Tapping Gallery" {
+    is "narrow"
+    is "heights"
+}
+

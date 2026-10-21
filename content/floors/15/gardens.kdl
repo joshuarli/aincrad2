@@ -1,0 +1,73 @@
+pack "world"
+
+plot "The Burn-Keeper's House" {
+    dwelling "The Burn-Keeper's House"
+    area 4
+    soil "sand"
+}
+
+plot "The Thatcher's Long House" {
+    dwelling "The Thatcher's Long House"
+    area 5
+    soil "sand"
+}
+
+plot "Jessop's Green allotment 1" {
+    location "Jessop's Green"
+    rent 6
+    area 2
+    soil "sand"
+}
+
+plot "Jessop's Green allotment 2" {
+    location "Jessop's Green"
+    rent 9
+    area 2
+    soil "sand"
+}
+
+plot "Jessop's Green allotment 3" {
+    location "Jessop's Green"
+    rent 9
+    area 3
+    soil "sand"
+}
+
+plot "Fenwick's Stone allotment 1" {
+    location "Fenwick's Stone"
+    rent 6
+    area 2
+    soil "sand"
+}
+
+plot "Fenwick's Stone allotment 2" {
+    location "Fenwick's Stone"
+    rent 9
+    area 2
+    soil "sand"
+}
+
+plot "Fenwick's Stone allotment 3" {
+    location "Fenwick's Stone"
+    rent 9
+    area 3
+    soil "sand"
+}
+
+item "Carlin Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+crop "Carlin Pea" {
+    seed "Carlin Seed"
+    days 55
+    yield 4
+    season "spring" yield=1000
+    season "summer" yield=800
+    season "autumn" yield=500
+    thirst 5
+    blight 11
+}

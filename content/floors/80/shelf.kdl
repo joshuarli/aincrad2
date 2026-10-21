@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Mullet Oil Stock" {
+        rarity "common"
+        kind "consumable"
+        buy-price 168000
+        sell-price 42000
+    }
+
+    remedy "Mullet Oil Stock" {
+        kind "slow-draught"
+        heals 5780
+    }
+
+    item "Lagoon Salt Eyewash" {
+        rarity "common"
+        kind "consumable"
+        buy-price 196000
+        sell-price 49000
+    }
+
+    remedy "Lagoon Salt Eyewash" {
+        kind "tonic"
+    }
+
+    item "Pad Gel Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 142000
+        sell-price 35500
+    }
+
+    remedy "Pad Gel Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Saltbush Purge" {
+        rarity "common"
+        kind "consumable"
+        buy-price 224000
+        sell-price 56000
+    }
+
+    remedy "Saltbush Purge" {
+        kind "antidote"
+    }
+
+    item "Rib-Ash Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 156000
+        sell-price 39000
+    }
+
+    remedy "Rib-Ash Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Killifish Dip Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 174000
+        sell-price 43500
+    }
+
+    remedy "Killifish Dip Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "mullet-oil-stock" ability="drink-slow-draught" mirrors-item="Mullet Oil Stock"
+    item "lagoon-salt-eyewash" ability="drink-tonic" mirrors-item="Lagoon Salt Eyewash"
+    item "pad-gel-dressing" ability="bind-wound" mirrors-item="Pad Gel Dressing"
+    item "saltbush-purge" ability="drink-antidote" mirrors-item="Saltbush Purge"
+    item "rib-ash-smoke-pot" ability="throw-smoke" mirrors-item="Rib-Ash Smoke Pot"
+    item "killifish-dip-net" ability="throw-net" mirrors-item="Killifish Dip Net"
+}

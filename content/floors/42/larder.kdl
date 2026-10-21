@@ -1,0 +1,455 @@
+world {
+
+    item "Mound Fowl Egg" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 240
+        sell-price 60
+    }
+
+    ingredient "Mound Fowl Egg" {
+        group "fowl"
+        from how="shop" id="redwash-grocer"
+    }
+
+    item "Drowned Ant Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 700
+        sell-price 175
+    }
+
+    ingredient "Drowned Ant Bait" {
+        group "bait"
+        from how="shop" id="redwash-general"
+    }
+
+    item "Termite Brood Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 700
+        sell-price 175
+    }
+
+    ingredient "Termite Brood Bait" {
+        group "bait"
+        from how="drop" id="Clay Builder"
+        raw-risk "food-poisoned"
+    }
+
+    item "Jarred Winged Ones" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 3280
+        sell-price 820
+    }
+
+    ingredient "Jarred Winged Ones" {
+        group "red-meat"
+        from how="quest" id="skins-for-the-bitterbark-vats"
+    }
+
+
+    recipe "griddle-damper" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Griddle Damper" qty=1
+        difficulty 462
+        minutes 50
+        ingredient "Mound Millet" 2
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Wing Pan Board"
+    }
+
+    recipe "clay-shell-bream" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Clay Shell Bream" qty=1
+        difficulty 466
+        minutes 70
+        ingredient "Dun Bream" 2
+        ingredient "Lemon Reed" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Wing Pan Board"
+    }
+
+    item "Whisker in Clay" {
+        rarity "common"
+        kind "food"
+        buy-price 9650
+        sell-price 2412
+    }
+
+    dish "Whisker in Clay" {
+        savour "fish"
+        price 9650
+    }
+
+    recipe "whisker-in-clay" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Whisker in Clay" qty=1
+        difficulty 464
+        minutes 60
+        ingredient "Spill Whisker" 2
+        ingredient "Mound Purslane" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Wing Pan Board"
+    }
+
+    item "Perch Baked in Clay" {
+        rarity "common"
+        kind "food"
+        buy-price 9420
+        sell-price 2355
+    }
+
+    dish "Perch Baked in Clay" {
+        savour "fish"
+        price 9420
+    }
+
+    recipe "perch-baked-in-clay" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Perch Baked in Clay" qty=1
+        difficulty 462
+        minutes 50
+        ingredient "Foam Perch" 1
+        ingredient "Spill Whisker" 1
+        ingredient "Dun Saltbush" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Wing Pan Board"
+    }
+
+    item "Archer and Reed" {
+        rarity "common"
+        kind "food"
+        buy-price 9500
+        sell-price 2375
+    }
+
+    dish "Archer and Reed" {
+        savour "fish"
+        price 9500
+    }
+
+    recipe "archer-and-reed" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Archer and Reed" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Pool Archer" 2
+        ingredient "Lemon Reed" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Wing Pan Board"
+    }
+
+    item "Tank Bake" {
+        rarity "common"
+        kind "food"
+        buy-price 9380
+        sell-price 2345
+    }
+
+    dish "Tank Bake" {
+        savour "fish"
+        price 9380
+    }
+
+    recipe "tank-bake" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Tank Bake" qty=1
+        difficulty 462
+        minutes 50
+        ingredient "Tank Shiner" 1
+        ingredient "Clay Perch" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Wing Pan Board"
+    }
+
+    item "Hare and Yam" {
+        rarity "common"
+        kind "food"
+        buy-price 9830
+        sell-price 2457
+    }
+
+    dish "Hare and Yam" {
+        savour "red-meat"
+        price 9830
+    }
+
+    recipe "hare-and-yam" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare and Yam" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Swale Yam" 1
+        ingredient "Salt" 1
+        step "boil"
+        servings 3
+        in-book "The Wing Pan Board"
+    }
+
+    item "Fowl and Plum" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 31200
+        sell-price 7800
+    }
+
+    dish "Fowl and Plum" {
+        savour "red-meat"
+        price 31200
+    }
+
+    recipe "fowl-and-plum" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Fowl and Plum" qty=1
+        difficulty 650
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Ochre Plum" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Wing Pan Board"
+    }
+
+    item "Wallaby on Paperbark" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 29300
+        sell-price 7325
+    }
+
+    dish "Wallaby on Paperbark" {
+        savour "red-meat"
+        price 29300
+        keeps #true
+    }
+
+    recipe "wallaby-on-paperbark" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Wallaby on Paperbark" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Venison" 3
+        ingredient "Dun Saltbush" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Wing Pan Board"
+    }
+
+    item "Winged Ones Fried Dry" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 28200
+        sell-price 7050
+    }
+
+    dish "Winged Ones Fried Dry" {
+        savour "red-meat"
+        price 28200
+        keeps #true
+    }
+
+    recipe "winged-ones-fried-dry" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Winged Ones Fried Dry" qty=1
+        difficulty 650
+        minutes 60
+        ingredient "Winged Termite" 3
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Wing Pan Board"
+    }
+
+    item "Ridge Nut Bread" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 27400
+        sell-price 6850
+    }
+
+    dish "Ridge Nut Bread" {
+        savour "grain"
+        price 27400
+        keeps #true
+    }
+
+    recipe "ridge-nut-bread" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Ridge Nut Bread" qty=1
+        difficulty 648
+        minutes 90
+        ingredient "Ridge Nut" 3
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        step "soak"
+        servings 4
+        in-book "The Wing Pan Board"
+    }
+
+    item "Lily Seed Cakes" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 27800
+        sell-price 6950
+    }
+
+    dish "Lily Seed Cakes" {
+        savour "sweet"
+        price 27800
+        keeps #true
+    }
+
+    recipe "lily-seed-cakes" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Lily Seed Cakes" qty=1
+        difficulty 648
+        minutes 90
+        ingredient "Pool Lily Seed" 2
+        ingredient "Ochre Plum" 2
+        ingredient "Flour" 1
+        servings 4
+        in-book "The Wing Pan Board"
+    }
+
+    item "Egg and Purslane" {
+        rarity "common"
+        kind "food"
+        buy-price 9700
+        sell-price 2425
+    }
+
+    dish "Egg and Purslane" {
+        savour "red-meat"
+        price 9700
+    }
+
+    recipe "egg-and-purslane" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Egg and Purslane" qty=1
+        difficulty 464
+        minutes 50
+        ingredient "Mound Fowl Egg" 2
+        ingredient "Mound Purslane" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Wing Pan Board"
+    }
+
+    item "Eel and Bream Pot" {
+        rarity "rare"
+        kind "food"
+        buy-price 49600
+        sell-price 12400
+    }
+
+    dish "Eel and Bream Pot" {
+        savour "fish"
+        price 49600
+    }
+
+    recipe "eel-and-bream-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Eel and Bream Pot" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Pool Eel" 2
+        ingredient "Spill Bass" 1
+        ingredient "Mound Purslane" 1
+        ingredient "Dun Saltbush" 1
+        servings 4
+        in-book "The Wing Pan Board"
+    }
+
+    item "The Ochre Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 49600
+        sell-price 12400
+    }
+
+    dish "The Ochre Table" {
+        savour "red-meat"
+        price 49600
+    }
+
+    recipe "the-ochre-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Ochre Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "Greybeard" 1
+        ingredient "The Tank Cod" 1
+        ingredient "Venison" 3
+        ingredient "Mound Millet" 2
+        ingredient "Ochre Plum" 2
+        ingredient "Mound Fowl Egg" 2
+        servings 12
+        in-book "The Wing Pan Board"
+    }
+
+    recipe "lemon-reed-water" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Lemon Reed Water" qty=1
+        difficulty 440
+        minutes 20
+        ingredient "Lemon Reed" 1
+        in-book "Reed and Ochre"
+    }
+
+    recipe "blossom-beer" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Blossom Beer" qty=1
+        difficulty 640
+        minutes 40
+        ingredient "Ashbark Blossom" 4
+        ingredient "Mound Millet" 1
+        batch-days 6
+        ages #true
+        needs-cask #true
+        in-book "Reed and Ochre"
+    }
+
+}

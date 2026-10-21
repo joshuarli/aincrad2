@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Locust. A field grasshopper fed enough to be a cloud, and the cloud is one body. It sits on the stems in the hot hours like a second crop, and where one fighter stands it lifts and settles on him.
+
+world {
+    monster "Locust" {
+        level 17
+        col-min 23200
+        col-max 24000
+        drop "Locust Husk" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "locust-wheat-ears-bowing"
+    cue "locust-cloud-lifting"
+    cue "locust-cloud-over-one-head"
+    cue "locust-cloud-thickening"
+
+    // The cloud rises off the wheat, hangs over one fighter and settles on him, in his eyes, his collar and the gaps of his gear, so that he fights through a bright blur until someone shakes him clear.
+    ability "locust-settling-cloud" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=72
+            }
+        }
+        telegraph at=0 cue="locust-wheat-ears-bowing" specificity=1
+        telegraph at=12 cue="locust-cloud-lifting" specificity=2
+        telegraph at=18 cue="locust-cloud-over-one-head" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // Having landed, it eats what it landed on: lacing, strap, hemp rope and the thatch of a hat, until a stripped fighter's armor hangs loose on him.
+    ability "locust-strip-down" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=18
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 channel="slash" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=126
+            }
+        }
+        telegraph at=0 cue="locust-cloud-thickening" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "locust-mandibles" slot="natural" natural=#true {
+        weapon family="mandible-grind" power=2 channel="slash" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "locust-settling-cloud"
+        grants "locust-strip-down"
+    }
+
+    equipment "locust-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Whoever it lands on fights half blind until a companion shakes him clear, so keep a second fighter beside anyone at the front. Strike the front of the cloud, the part that leads the way, and with it broken the swarm is blind.
+    species "locust" body="swarm" doctrine="lurk" bulk=500 tags="insect swarm swarm" mirrors-monster="Locust" {
+        attribute "might" 8
+        attribute "agility" 15
+        attribute "endurance" 12
+        attribute "perception" 8
+        attribute "experience" 17
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "locust-mandibles"
+        natural "locust-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "locust-wheat-ears-bowing" "the ears of wheat bowing under a weight that is not wind"
+    term "cue" "locust-cloud-lifting" "a brown cloud lifting off the stems"
+    term "cue" "locust-cloud-over-one-head" "the whole cloud hanging over one fighter's head"
+    term "cue" "locust-cloud-thickening" "the cloud thickening over one place"
+    term "ability" "locust-settling-cloud" "settling cloud"
+    term "ability" "locust-strip-down" "strip down"
+    term "equipment" "locust-mandibles" "mandibles"
+    term "species" "locust" "locust" plural="locusts"
+}

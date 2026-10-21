@@ -1,0 +1,319 @@
+// Imported from content cards.
+// Dunrach The Tallest, lord of floor 25. The tallest giant of Giltstein, who speaks last, on the highest column of the Tops in a hall of cut basalt that touches the roof. A heap of stones lies beside the column, each the size of a calf and worn smooth by one hand.
+
+world {
+    pattern "The Stoop" {
+    }
+
+    pattern "Column Walk" {
+    }
+
+    pattern "Standing Tall" {
+    }
+
+    pattern "The Empty Hand" {
+    }
+
+    boss "Dunrach The Tallest" {
+        location "The Tops"
+        sentinel "Basalt Goat"
+        reward "Honed Shear Greatsword"
+        recommended-power 11600
+        xp 14500
+        col 239450
+        raid-min-level 29
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Stoop" hp=2192
+        phase 2 below-hp=650 pattern="Column Walk" hp=2192
+        phase 3 below-hp=300 pattern="Standing Tall" hp=1879
+    }
+}
+
+battle {
+    cue "dunrach-near-shoulder-dropping"
+    cue "dunrach-hand-closing-on-a-stone"
+    cue "dunrach-stone-rising-to-the-ear"
+    cue "dunrach-glance-down-at-the-heap"
+    cue "dunrach-foot-on-the-next-top"
+    cue "dunrach-weight-leaning-over-the-edge"
+    cue "dunrach-fist-coming-down-from-the-top"
+    cue "dunrach-foot-lifting-from-the-top"
+    cue "dunrach-shoulder-turning-on-the-step"
+    cue "dunrach-rising-to-his-full-height"
+    cue "dunrach-arm-rising-over-the-raid"
+    cue "dunrach-stone-above-the-shields"
+    cue "dunrach-stones-taken-up-in-each-fist"
+    cue "dunrach-empty-hand-swinging-wide"
+    cue "dunrach-empty-hand-rising-from-the-stoop"
+    cue "dunrach-other-hand-held-behind-the-thigh"
+
+    // He bends from the full height of the column to the heap and takes a stone and throws it, and the stone comes down where the raid is thickest.
+    ability "dunrach-stoop-and-throw" tags="melee heavy blunt natural the-stoop" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="dunrach-near-shoulder-dropping" specificity=1
+        telegraph at=14 cue="dunrach-hand-closing-on-a-stone" specificity=2
+        telegraph at=24 cue="dunrach-stone-rising-to-the-ear" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A smaller stone from the top of the heap, lobbed underarm at the fighter nearest the column.
+    ability "dunrach-heap-lob" tags="melee skill blunt natural the-stoop" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=120
+            }
+        }
+        telegraph at=0 cue="dunrach-glance-down-at-the-heap" specificity=2
+        interrupt by="stagger"
+    }
+
+    // From the cut top above he drops a fist the size of a calf on the fighter standing beneath, having stepped down to it from the top before.
+    ability "dunrach-column-strike" tags="melee heavy blunt natural column-walk" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="dunrach-foot-on-the-next-top" specificity=1
+        telegraph at=16 cue="dunrach-weight-leaning-over-the-edge" specificity=2
+        telegraph at=26 cue="dunrach-fist-coming-down-from-the-top" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // He stamps on the top he stands on, and the cut column rings and throws everyone near its foot off balance.
+    ability "dunrach-top-stamp" tags="melee area blunt natural column-walk" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=140
+            }
+        }
+        telegraph at=0 cue="dunrach-foot-lifting-from-the-top" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // On each step down he swings the free arm, and the back of the hand catches whoever has come in under the column.
+    ability "dunrach-step-down-cuff" tags="melee skill blunt natural column-walk" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="dunrach-shoulder-turning-on-the-step" specificity=2
+        interrupt by="stagger"
+    }
+
+    // He stands to his full height and throws over the front of the raid, and the stone lands among the ranks that were behind the shields.
+    ability "dunrach-over-the-shields-hurl" tags="melee heavy blunt natural standing-tall" {
+        intent "damage" "control" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "stunned" ticks=21
+            }
+        }
+        telegraph at=0 cue="dunrach-rising-to-his-full-height" specificity=1
+        telegraph at=18 cue="dunrach-arm-rising-over-the-raid" specificity=2
+        telegraph at=28 cue="dunrach-stone-above-the-shields" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A stone from each hand in quick succession, thrown flat across the whole width of the room.
+    ability "dunrach-full-height-volley" tags="melee area blunt natural standing-tall" {
+        intent "damage" "area"
+        phases startup=26 resolve=3 recovery=38
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=140
+            }
+        }
+        telegraph at=0 cue="dunrach-stones-taken-up-in-each-fist" specificity=2
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The free hand comes round at head height in a backhand that rings a helm.
+    ability "dunrach-tall-backhand" tags="melee skill blunt natural standing-tall" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=16
+            }
+        }
+        telegraph at=0 cue="dunrach-empty-hand-swinging-wide" specificity=2
+        interrupt by="stagger"
+    }
+
+    // He stoops and rises with nothing in the hand he showed, and throws from the other, held behind his thigh, at the raid that thinks he has found no stone.
+    ability "dunrach-empty-hand-throw" tags="melee heavy blunt natural the-empty-hand" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="dunrach-near-shoulder-dropping" specificity=1
+        telegraph at=14 cue="dunrach-empty-hand-rising-from-the-stoop" specificity=2
+        telegraph at=22 cue="dunrach-other-hand-held-behind-the-thigh" specificity=3
+        cooldown 260
+    }
+
+    equipment "dunrach-the-tallest-stones" slot="jaws" natural=#true {
+        weapon family="thrown-stone" power=6 channel="blunt" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "dunrach-stoop-and-throw"
+        grants "dunrach-heap-lob"
+        grants "dunrach-column-strike"
+        grants "dunrach-top-stamp"
+        grants "dunrach-step-down-cuff"
+        grants "dunrach-over-the-shields-hurl"
+        grants "dunrach-full-height-volley"
+        grants "dunrach-tall-backhand"
+        grants "dunrach-empty-hand-throw"
+    }
+
+    equipment "dunrach-the-tallest-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 6
+        }
+    }
+
+    // A shoulder dropping is the tell of the stoop and of the empty hand alike; breaking the right arm, the thrower's, frees the worn cairn-stone of his hand but does not take the throw from him.
+    species "dunrach-the-tallest" body="giant" doctrine="bold" bulk=14000 tags="giant boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 12
+        attribute "endurance" 20
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "dunrach-the-tallest-stones"
+        natural "dunrach-the-tallest-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+
+    // Bends for a stone from the heap beside the column and throws it; a shoulder drops before every stoop.
+    doctrine "dunrach-the-tallest-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="dunrach-stoop-and-throw" target="highest(threat)"
+        rule do="dunrach-heap-lob" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Walks the cut tops of the hall, each a step lower than the last, and strikes down from them at whoever stands beneath.
+    doctrine "dunrach-the-tallest-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="dunrach-column-strike" target="highest(threat)"
+        rule do="dunrach-step-down-cuff" target="highest(threat)"
+        rule do="dunrach-top-stamp"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Stands to his full height on the highest column and throws over the raid's shields, a stone from each hand.
+    doctrine "dunrach-the-tallest-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="dunrach-over-the-shields-hurl" target="highest(threat)"
+        rule do="dunrach-tall-backhand" target="highest(threat)"
+        rule do="dunrach-full-height-volley"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Dunrach The Tallest" species="dunrach-the-tallest" sentinel="basalt-goat" {
+        phase below=1000 doctrine="dunrach-the-tallest-phase-1" {
+        }
+        phase below=650 doctrine="dunrach-the-tallest-phase-2" {
+            reinforcement species="basalt-goat" count=1 per=6
+        }
+        phase below=300 doctrine="dunrach-the-tallest-phase-3" {
+        }
+        pattern "The Stoop" tag="the-stoop"
+        pattern "Column Walk" tag="column-walk"
+        pattern "Standing Tall" tag="standing-tall"
+        pattern "The Empty Hand" tag="the-empty-hand"
+        drop part="right-arm" item="Dunrach's Cairn-Stone"
+    }
+}
+
+text {
+    term "cue" "dunrach-near-shoulder-dropping" "the near shoulder dropping"
+    term "cue" "dunrach-hand-closing-on-a-stone" "the hand closing on a stone of the heap"
+    term "cue" "dunrach-stone-rising-to-the-ear" "the stone rising to the ear"
+    term "cue" "dunrach-glance-down-at-the-heap" "a glance down at the heap"
+    term "cue" "dunrach-foot-on-the-next-top" "a foot set on the next column top"
+    term "cue" "dunrach-weight-leaning-over-the-edge" "his weight leaning out over the edge of the top"
+    term "cue" "dunrach-fist-coming-down-from-the-top" "a fist coming down from the top"
+    term "cue" "dunrach-foot-lifting-from-the-top" "a foot lifting from the column top"
+    term "cue" "dunrach-shoulder-turning-on-the-step" "his shoulder turning as he steps down"
+    term "cue" "dunrach-rising-to-his-full-height" "him rising to his full height with a stone held high"
+    term "cue" "dunrach-arm-rising-over-the-raid" "the throwing arm rising over the raid"
+    term "cue" "dunrach-stone-above-the-shields" "the stone held above the raid's shields"
+    term "cue" "dunrach-stones-taken-up-in-each-fist" "a stone taken up in each fist"
+    term "cue" "dunrach-empty-hand-swinging-wide" "the free hand swinging wide at head height"
+    term "cue" "dunrach-empty-hand-rising-from-the-stoop" "the empty hand rising from the stoop with nothing in it"
+    term "cue" "dunrach-other-hand-held-behind-the-thigh" "the other hand held back behind his thigh"
+    term "ability" "dunrach-stoop-and-throw" "stoop and throw"
+    term "ability" "dunrach-heap-lob" "heap lob"
+    term "ability" "dunrach-column-strike" "column strike"
+    term "ability" "dunrach-top-stamp" "top stamp"
+    term "ability" "dunrach-step-down-cuff" "step-down cuff"
+    term "ability" "dunrach-over-the-shields-hurl" "over-the-shields hurl"
+    term "ability" "dunrach-full-height-volley" "full-height volley"
+    term "ability" "dunrach-tall-backhand" "tall backhand"
+    term "ability" "dunrach-empty-hand-throw" "empty-hand throw"
+    term "equipment" "dunrach-the-tallest-stones" "thrown stones"
+    term "species" "dunrach-the-tallest" "dunrach the tallest" plural="tallest giants"
+}

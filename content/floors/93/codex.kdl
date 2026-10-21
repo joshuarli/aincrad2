@@ -1,0 +1,66 @@
+pack "codex"
+
+place "Park Lodge" "The Lodge stands inside the Park Gate beside the Dog Yard. The Track Room holds the Book of Tracks, the Dog Kitchen serves broth and cordial, and the Beaters' Loft is the inn."
+place "The Park Pale" "The oak rail marks the rim where a snow cornice hides the drop. At dusk the herd stands along the south-west stretch, facing the cloud."
+place "The Middle" "The pine belts break the lawns into four cleared rides. The empty hay racks stand beside the Gate Ride, and the Rack House holds the antlers of deer that died in winter."
+place "The Close" "The Close Pale encloses the Hunting Tower and a stack of rails. Steam covers the Brook as it crosses the yard."
+place "Hart Hollow" "A basin in the Close's lee stays bare under warm steam. The hinds lie there on the worst nights, and the household leaves them to it."
+place "The Buried Ride" "The old fifth ride runs north from the Hay Ground under the lowest pine boughs. The Tracker records its drift in the Ground Book."
+place "Winter Hall" "The timber hall against the Hunting Tower has an ox-wide hearth, a hay-loft and a cart-ramp drifted shut. The Unhunted Stag stands there."
+place "The Beaters' Hall" "Four of its five low doors have deer slots and open on cupboards or a dead stair. The clean fifth sill and its steep rope-railed stair mark the way on."
+place "The Bell Stair" "A bronze bell hangs over the spiral. Two ropes are white with rime; the soft, dark rope marks the way up. A thin grey gibbon from 94 hangs from it with a pouch of seeds."
+place "The Watching Floor" "Snow reaches the sills of eight arches. Leaves cover one stair; it leads to Winter Hall."
+
+item "Steam Cress Soup" "The Dog Kitchen boils Steam Cress into soup for climbers. The Lodge eats it with cress on bread on the day of the thaw."
+item "Roe Broth" "The Dog Kitchen serves broth of roe with Steam Cress."
+item "Stockfish and Cheese" "Stockfish is soaked and boiled with cheese. The dish keeps."
+item "Hot Plum Cordial" "The Dog Kitchen warms plum cordial from 92 with a Belt Juniper Berry."
+item "Head Parker Notch-End" "The notch-end broken from the Head Parker's fence rail."
+item "Unhunted Stag Tine" "A tine broken from the Unhunted Stag's antler, as long as an arm."
+item "The Book of Tracks" "The Tracker keeps a hide-board ledger in the Track Room. Every print found in the snow is drawn at its size and dated; a new arrival's boot sole gets its own page."
+
+item "Steam Cress" "Peppery, cold cress grows in dark rounded sprays along the Warm Bank. People eat it raw and in soup."
+item "Brook Crowfoot" "A glossy cut-leaved water plant grows among the Steam Cress; the glossy cut-leaved water plant taken for the cress; blisters mouth and gut, and cooking does not take it out."
+item "Bank Mallow" "Soft round-leaved greens grow in the briar's shelter and are eaten raw."
+item "Bank Hip" "Bank hips hang red on the briar through winter; the red hip, whose hairy seeds gripe the gut unless boiled and strained."
+item "Belt Juniper Berry" "The blue berry of the belt juniper spices hot plum cordial and grouse."
+item "Belt Milkcap" "The milkcap rises in pine mould; the orange milkcap of the pine mould, griping raw, must be cooked through."
+item "Pine Hotcap" "An acrid mushroom grows beside the Belt Milkcap; the acrid hotcap taken for the milkcap; cooking leaves the harm in. It causes violent sickness."
+item "Run Stockfish" "Run stockfish comes up from Stockfish Sound on 58 and is soaked before it is boiled with cheese."
+item "Cheese" "Cheese comes up from Marten on 57 and is boiled with soaked stockfish."
+
+item "Steam Carp" "The golden carp of the Steam Pool is warm-pool fish, muddy until soaked, and must be soaked before eating."
+item "Steam Loach" "Small loaches feed on shrimp and cress seed over the Steam Pool's gravel."
+item "Bank Trout" "Trout feed among the cress beds of the Warm Reach."
+item "Bank Dace" "Dace feed among the cress beds of the Warm Reach."
+item "Lodge Char" "Char live in the cold end of the Brook, beneath the ice skin at the Lodge Pool's edge."
+item "Lodge Grayling" "Grayling live in the cold end of the Brook, beneath the ice skin at the Lodge Pool's edge."
+item "The Vein Carp" "The Steam Pool's forearm-long carp bears scales like leaf veins. The Lodge says it came down the Fall with the sorts and has never fed from the water. Nobody has landed it."
+item "The Dusk Char" "The Lodge Pool's white char is said to rise only in the blue of dusk, when the snow behind the deer turns blue. Nobody has landed it."
+
+item "Steam Cress Seed" "Seed for the cress grown in troughs beside the Brook at Park Lodge."
+item "Bank Mallow Seed" "Seed for the mallow grown in troughs beside the Brook at Park Lodge."
+
+item "Pale-Bill" "A hook on a pole kept in the Tack Room for mending the Pale's rails."
+item "Park Antler Knife" "A sharp knife with a handle of shed antler from the park."
+item "Hay-Fork" "A fork for turning hay in the empty racks."
+item "Keeper's Staff" "A straight staff carried by a keeper on the rides."
+item "Felt-Lined Hide Coat" "A felt coat lined with hide from deer that died in the park."
+item "Park Felt Hood" "A hood of thick black felt worn against glare and cold."
+item "Felt Gaiters" "Felt gaiters lined with hide and strapped above the boot."
+
+creature "Head Parker" {
+    says "The giant head keeper stands at the Close Pale with a fence rail. He mends the line with a measured swing, then sights along the rail's notch and throws it like a spear."
+    sign "He holds the notched rail level at his shoulder and sights along it."
+    eats "Venison" "Steam Cress"
+}
+
+fodder "Winter Hall Lichen" "Pale lichen clings to the Winter Hall's cold walls, where the stag can reach it."
+fodder "Stair Leaves" "Leaves blown down the stair settle in the Winter Hall and feed the stag."
+fodder "Loft Hay" "Hay stored in the Winter Hall loft, within reach of the stag."
+
+creature "The Unhunted Stag" {
+    says "The stag has stood in Winter Hall through hard winters and has never been hunted. It eats wall lichen, leaves blown down the stair and hay from the loft."
+    sign "Its lowered antlers cross the hall without a feint or warning."
+    eats "Winter Hall Lichen" "Stair Leaves" "Loft Hay"
+}

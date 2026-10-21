@@ -1,0 +1,334 @@
+pack "world"
+
+moment "The copper bowl sinks" {
+    title "The copper bowl sinks"
+    describe "At the end of the Ledge a stone jar stands on a post with a copper bowl floating in it, and while the sun leaves the rock the bowl fills through the hole in its base and goes down by a finger at a time. It touches the floor of the jar and rings, one bright note of copper on stone and a long silence after, and the near flank of the castle below has gone from orange to grey while it sank."
+    location "The Outer Ward"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 19
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "The yard laid out below" {
+    title "The yard laid out below"
+    describe "From the deepest of the arrow slits of the Wall Stair, splayed inward and wide enough to stand in, the chapel yard lies below like a plan drawn on the flags: the straight path between the graves, the six cowls along it, the Lychgate roof at the far end and the yews standing round all of it in a black-green wall. The cold stream of the stair comes down behind the watcher's neck and sings in the slit."
+    location "The Wall Stair"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 14 17
+    days 7 65535
+    notice 400
+}
+
+moment "The coin of sun" {
+    title "The coin of sun"
+    describe "Under the yews the day is the grey-green of the bottom of a pond, and at noon one coin of sun lies somewhere on the red needles of the Walk, small as a dish. It moves as the afternoon moves, and the Walk's walkers step round it without having been told to."
+    location "The Yew Walk"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 14 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Mortar over the rim" {
+    title "Mortar over the rim"
+    describe "In the dry weeks crumbs of old lime tick on the turf and lie on the Ledge in a grit as fine as rice, fallen from the battlements of the floor above, white against the green. A finger can write in it, and the Lodge sells a twist of it to anyone who wants to mark the way they have come."
+    location "The Outer Ward"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 15
+    days 0 65535
+    notice 350
+    weather "clear"
+    keepsake "Twist of wall-meal"
+}
+
+item "Twist of wall-meal" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Needles a hand deep" {
+    title "Needles a hand deep"
+    describe "The needles of the Walk lie red and a hand deep, soft as a bed, and the foot goes into them without a sound. The yews eat every other noise too, so that a party talking at its ease is a murmur at ten paces, and the Row speaks in the voice it would use in a sickroom."
+    location "The Yew Walk"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 17
+    days 0 65535
+    notice 350
+}
+
+moment "The lamp over the door" {
+    title "The lamp over the door"
+    describe "At each cottage of the Row an iron bracket by the door holds a row of hooks, one for every soul under the roof and one more, and at dusk a lamp is hung on every hook with the extra lamp among them. The shutters close, and the street of the Row is a line of small flames at the height of a hand, one more than there are people to stand by them."
+    location "Verger's Row"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 19 22
+    days 0 65535
+    notice 350
+}
+
+moment "A breath out of the Sighs" {
+    title "A breath out of the Sighs"
+    describe "The wall thuds in the stone, and there is a pause, and then the six cowls of the yard breathe out together, a long soft sound like someone easing into a chair. It is below speech and ends in a click of stone and, on a still evening, the patter of small bodies. Nobody on the floor has heard one come early."
+    location "The Chapel Yard"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 19
+    days 21 65535
+    notice 400
+}
+
+moment "Chub at the step" {
+    title "Chub at the step"
+    describe "The water of the Basin is the clearest on the floor and so cold that the hand aches in it, and the chub lie in it a hand below the surface with every scale showing. They rise to the insects that fall from the yews and sink again, and the step the Row draws its water from is worn into a trough by the leather buckets."
+    location "Verger's Row"
+    occasion "fish"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 7 17
+    days 28 65535
+    notice 350
+}
+
+moment "The geese of the Lodge" {
+    title "The geese of the Lodge"
+    describe "The Lodge geese cry at anything that crosses the court after the ring, a flat hard clamour that runs the length of the court, and they stop all at once when whatever crossed it has gone in at the Lodge door. The quiet after is the quiet of the whole yard listening."
+    location "Porter's Lodge"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 20 22
+    days 0 65535
+    notice 400
+}
+
+moment "Roe in the glade" {
+    title "Roe in the glade"
+    describe "Where the turf has found light between the yews the roe come out to graze, brown and still, with the red needles at the edge of the grass. They lift their heads together at a step and put them down again, and graze on along the edge of the dusk under the trees."
+    location "The Yew Walk"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 9
+    days 35 65535
+    notice 450
+}
+
+moment "The Cote clatters" {
+    title "The Cote clatters"
+    describe "The round tower of the Cote has eight hundred nesting holes and doves in perhaps a tenth of them, and when the sun reaches its top the whole tenth comes out at once with a clatter, circles the tower once and goes back. The holes in the stone are black and the doves are the colour of the lime."
+    location "The Outer Ward"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 10
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Rabbits at the end of the day" {
+    title "Rabbits at the end of the day"
+    describe "The ward is shut from the Walk at the ring, and the rabbits come out of the Warren Bank at dusk to crop the turf the sheep have left, in ones and twos, with their white tails like the lime of the wall. They go in again at a sound the party does not hear."
+    location "The Outer Ward"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 20
+    days 42 65535
+    notice 400
+}
+
+moment "Rabbit stew at the hatch" {
+    title "Rabbit stew at the hatch"
+    describe "The Dole Hatch is a window and not a room, a board laid across the sill of the old guard room with a bench opposite, and the stew comes through it hot with the sorrel stirred in at the last, sour and green. A lamp is lent against a token to anyone who means to eat after the ring, and the token is cold and heavy in the hand."
+    location "Porter's Lodge"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 20
+    days 0 65535
+    notice 400
+    keepsake "Lodge lamp token"
+}
+
+item "Lodge lamp token" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Pottage in the Pouring Shed" {
+    title "Pottage in the Pouring Shed"
+    describe "The long roof of the Chandlers' shed stands in the cool of the yews with the candle-moulds hung from the beams, and the bean pottage is eaten cold from bowls at the pouring bench. It is thick and pale and tastes of the bean and salt and nothing else, which is the Row's whole opinion of pottage."
+    location "Verger's Row"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 18 21
+    days 0 65535
+    notice 350
+}
+
+moment "Sloes off the thorn" {
+    title "Sloes off the thorn"
+    describe "Along the inner wall the blackthorn carries its sloes in autumn, black with a blue bloom that rubs off on the thumb, and one bitten raw puckers the mouth to the ears. They are boiled to a paste for the belly, and the privet berry of the Row's hedges, as black and as shining, has no bloom at all."
+    location "The Outer Ward"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 16
+    days 0 65535
+    notice 450
+}
+
+moment "Buttons on the straw" {
+    title "Buttons on the straw"
+    describe "In the Butler's Vaults the long bed along the wall is laid with the straw of the fold, and on it the white buttons come up in the damp, each a thumb-nail across and cold to the touch. They are picked before they open, and fried in tallow while the tank of rain drips behind the racks."
+    location "The Lower Court"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 10 16
+    days 14 65535
+    notice 400
+}
+
+moment "The yew-wright's cloth" {
+    title "The yew-wright's cloth"
+    describe "The Yew-wrights cut one tree a year, from the dead limb outward, and work it wet in the open with a cloth over the mouth, because the dust is a sickness. The shavings curl red off the plane and lie on the flags of the Row like a spill of coral, and a bow-stave is turned in the hand until the heart and the sap lie as the bow wants them."
+    location "Verger's Row"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 14
+    days 0 65535
+    notice 400
+}
+
+moment "Bars of lime on the flags" {
+    title "Bars of lime on the flags"
+    describe "At the Row's end the Line-washers wash the reach lines of the household each dawn, white bars and lozenges of lime on the flags and walls, ground from the mortar and soaked in a trough. The wash is thin and dries chalk-white in the time it takes to cross the stones, and it stops at the Lychgate, where nobody washes anything."
+    location "Verger's Row"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 5 8
+    days 21 65535
+    notice 400
+}
+
+moment "Lead off the Court's roofs" {
+    title "Lead off the Court's roofs"
+    describe "On dry mornings the Row strips the lead from the roofs of the Court in sheets, rolling each from the eaves with a bar, and the sheets are weighed and tied for the stair down. The gutters leave a stain of grey-green on the stone, and a small white flower grows in a hand's width of ground under the drip."
+    location "The Lower Court"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 10
+    days 28 65535
+    notice 400
+    weather "clear"
+    keepsake "Curl of lead"
+}
+
+item "Curl of lead" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Pith for the wick" {
+    title "Pith for the wick"
+    describe "The Stew Rush stands at the kerbs of the ponds with its stems the thickness of a thumb, and the pith drawn from a stem in one pull is pale and light and dry as bread. It is dipped in tallow for the Row's candles, and a man at the kerb with a pocketful of rush smells of fat and pond."
+    location "The Yew Walk"
+    occasion "forage"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 12
+    days 0 65535
+    notice 400
+    keepsake "Rush-pith wick"
+}
+
+item "Rush-pith wick" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The two standing niches" {
+    title "The two standing niches"
+    describe "Down both sides of the Long Charnel the niches run at the height of a standing man's face, a skull in each and long bones stacked above and below, and just inside the Charnel Gate the first niche on each side is empty. Each is tall and shallow, the height of a standing person and no wider, with no shelf, and the lime-dust on the floor before it is unmarked."
+    location "The Long Charnel"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 9 17
+    days 0 65535
+    notice 450
+}
+
+moment "The count from the thud" {
+    title "The count from the thud"
+    describe "A veteran of the yard counts from the thud in the wall and not from the sigh, stands a pace to the side of the white fan on the flags under the nearest cowl, and lets the breath go over. The newcomer hears the thud and the sigh as one sound and has been stood at the mouth of the vent."
+    location "The Chapel Yard"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 16 19
+    days 14 65535
+    notice 400
+}
+
+moment "A wedge in the leaf" {
+    title "A wedge in the leaf"
+    describe "The one leaf of the Lower Gate still hangs from its pins, a hand thick, yew and iron, and the Lodge sells wedges cut to the gap by the pair. A wedge driven into the gap of the leaf is white and new against the black of the wood, and the leaf above it hangs very still."
+    location "The Outer Ward"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 0 65535
+    notice 450
+    keepsake "Yew wedge"
+}
+
+item "Yew wedge" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Banners that hang one way" {
+    title "Banners that hang one way"
+    describe "The funeral banners on their hooks along the Wall Stair are rotted to rags of black, and they all hang one way and stir together, as a field of grass does in a wind. A thin cold stream comes down the stair from above and sings in the slits behind them."
+    location "The Wall Stair"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 10 18
+    days 49 65535
+    notice 450
+}

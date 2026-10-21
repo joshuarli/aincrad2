@@ -1,0 +1,316 @@
+pack "world"
+
+item "Notch Minnow" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 101
+    sell-price 101
+}
+
+fish "Notch Minnow" {
+}
+
+item "Fall Loach" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 101
+    sell-price 101
+}
+
+fish "Fall Loach" {
+}
+
+item "Notch Trout" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 4062
+    sell-price 4062
+}
+
+fish "Notch Trout" {
+}
+
+item "The Screen Trout" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 96843
+    sell-price 96843
+}
+
+fish "The Screen Trout" {
+    named #true
+    strength 950
+    lore "The Foothouse says it has seen it every morning of its keeping and never seen it take anything, and that it lies at the reed screen dark as the stones."
+}
+
+item "Skin Perch" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 959
+    sell-price 959
+}
+
+fish "Skin Perch" {
+}
+
+item "Skin Eel" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 16243
+    sell-price 16243
+}
+
+fish "Skin Eel" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "The Line Eel" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 96843
+    sell-price 96843
+}
+
+fish "The Line Eel" {
+    raw-risk "violent-sickness" chance=400
+    named #true
+    strength 950
+    lore "The Wich says it crosses the line between the sweet water and the brine every night and is banded white where it crosses, and nobody has landed it."
+}
+
+item "Lead Killifish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 814
+    sell-price 814
+}
+
+fish "Lead Killifish" {
+}
+
+item "Lead Stickleback" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 901
+    sell-price 901
+}
+
+fish "Lead Stickleback" {
+}
+
+water "The Fallpool" {
+    location "Ingram's Dyke"
+    describe "The cold brown pool at the foot of the fall at the north-east corner, deep and stony, the one water on the floor with stones at the bottom. A rope of water as wide as a door falls into it in spring and a veil in the dry weeks."
+    stock-per-day 110
+    named-fish "The Screen Trout"
+    catch "Notch Minnow" weight=350 min-proficiency=0
+    catch "Fall Loach" weight=330 min-proficiency=300
+    catch "Notch Trout" weight=319 min-proficiency=470 from-hour=5 to-hour=10
+    catch "The Screen Trout" weight=1 min-proficiency=950 from-hour=6 to-hour=8 weather="overcast" bait="Runner Kernel Bait"
+}
+
+water "The Skin" {
+    location "Plumley's Reed"
+    describe "The skin of sweet water that lies on the brine along the north shore among the reeds, a hand to an arm deep, with a stick pushed through it floating on the brine below. The fish that live in it keep to the sweet side of that line."
+    stock-per-day 90
+    named-fish "The Line Eel"
+    catch "Skin Perch" weight=640 min-proficiency=0
+    catch "Skin Eel" weight=359 min-proficiency=600 from-hour=19 to-hour=23 bait="Reed Snail Bait"
+    catch "The Line Eel" weight=1 min-proficiency=950 from-hour=21 to-hour=3 weather="clear" bait="Reed Snail Bait"
+}
+
+water "The Lead" {
+    location "Lawton's Pans"
+    describe "The one open channel on the floor, slow and salting along its length, carrying sweet water out across the flats to the first of the green pans and letting the ground salt it on the way. The fish in it are the ones that can stand the change."
+    stock-per-day 70
+    catch "Lead Killifish" weight=560 min-proficiency=0
+    catch "Lead Stickleback" weight=440 min-proficiency=300
+}
+
+battle {
+    cue "screen-trout-breaks-the-surface"
+
+    status "work-screen-trout-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-screen-trout-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="screen-trout-breaks-the-surface" specificity=1
+        telegraph at=12 cue="screen-trout-breaks-the-surface" specificity=2
+        telegraph at=24 cue="screen-trout-breaks-the-surface" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-screen-trout-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "screen-trout-rolls-deep"
+
+    status "work-screen-trout-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-screen-trout-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="screen-trout-rolls-deep" specificity=1
+        telegraph at=12 cue="screen-trout-rolls-deep" specificity=2
+        telegraph at=24 cue="screen-trout-rolls-deep" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-screen-trout-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "screen-trout-turns-its-flank"
+
+    status "work-screen-trout-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-screen-trout-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="screen-trout-turns-its-flank" specificity=1
+        telegraph at=12 cue="screen-trout-turns-its-flank" specificity=2
+        telegraph at=24 cue="screen-trout-turns-its-flank" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-screen-trout-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-screen-trout" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-screen-trout-phase-1"
+        ability "work-screen-trout-phase-2"
+        ability "work-screen-trout-phase-3"
+    }
+
+    work-bout "work-screen-trout" kind="line" title="The Screen Trout" worker="work-worker" challenge="work-screen-trout" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Screen Trout" {
+        grades 30 50 70 90
+
+        phase "the trout leaving the screen" ability="work-screen-trout-phase-1" response="work-give-line" cue="screen-trout-breaks-the-surface" mishap="work-screen-trout-line-fouled"
+
+        phase "the trout under the stones" ability="work-screen-trout-phase-2" response="work-turn-the-fish" cue="screen-trout-rolls-deep" mishap="work-screen-trout-line-snagged"
+
+        phase "the trout in the head-race" ability="work-screen-trout-phase-3" response="work-strike" cue="screen-trout-turns-its-flank" mishap="work-screen-trout-hook-slipped"
+    }
+
+    cue "line-eel-breaks-the-surface"
+
+    status "work-line-eel-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-line-eel-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="line-eel-breaks-the-surface" specificity=1
+        telegraph at=12 cue="line-eel-breaks-the-surface" specificity=2
+        telegraph at=24 cue="line-eel-breaks-the-surface" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-line-eel-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "line-eel-rolls-deep"
+
+    status "work-line-eel-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-line-eel-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="line-eel-rolls-deep" specificity=1
+        telegraph at=12 cue="line-eel-rolls-deep" specificity=2
+        telegraph at=24 cue="line-eel-rolls-deep" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-line-eel-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "line-eel-turns-its-flank"
+
+    status "work-line-eel-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-line-eel-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="line-eel-turns-its-flank" specificity=1
+        telegraph at=12 cue="line-eel-turns-its-flank" specificity=2
+        telegraph at=24 cue="line-eel-turns-its-flank" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-line-eel-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-line-eel" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-line-eel-phase-1"
+        ability "work-line-eel-phase-2"
+        ability "work-line-eel-phase-3"
+    }
+
+    work-bout "work-line-eel" kind="line" title="The Line Eel" worker="work-worker" challenge="work-line-eel" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Line Eel" {
+        grades 30 50 70 90
+
+        phase "the eel turning on the line" ability="work-line-eel-phase-1" response="work-give-line" cue="line-eel-breaks-the-surface" mishap="work-line-eel-line-fouled"
+
+        phase "the eel into the reed" ability="work-line-eel-phase-2" response="work-turn-the-fish" cue="line-eel-rolls-deep" mishap="work-line-eel-line-snagged"
+
+        phase "the eel across the brine" ability="work-line-eel-phase-3" response="work-strike" cue="line-eel-turns-its-flank" mishap="work-line-eel-hook-slipped"
+    }
+}

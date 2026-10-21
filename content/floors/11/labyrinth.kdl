@@ -1,0 +1,161 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 11 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// The mouth of the long barrow lies between two horns of chalk and a pair of portal stones, and opens on a passage of dressed blocks tallied in charcoal on both walls in threes, every third mark longer than the two before it.
+location "Gorley Barrow" {
+    kind "labyrinth"
+    safe #false
+    level-min 11
+    level-max 12
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Gorley Barrow"
+}
+
+// A hall of niches racked with hazel tallies, every one split down its length, the Gorleys' half kept and the tenant's half gone with the tenant.
+location "The Tally Rooms" {
+    kind "labyrinth"
+    safe #false
+    level-min 11
+    level-max 12
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Tally Rooms"
+}
+
+// The dressed stair itself, split by roots that have come down through the chalk of the roof, with bramble thick on every step and a stone bench at the head of it worn smooth at one end by one man's sitting.
+location "The Reeve's Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 11
+    level-max 12
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Reeve's Stair"
+}
+
+edge "floor-11-level-1-stair" {
+    from "Gorley Barrow"
+    to "The Tally Rooms"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-11-level-2-stair" {
+    from "The Tally Rooms"
+    to "The Reeve's Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-11-level-3-stair" {
+    from "The Reeve's Stair"
+    to "Gorley's Counting Room"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Gorley Barrow" {
+    group "Barrow Tallyman" count=1 weight=26
+    group "Barrow Tallyman" count=2 weight=13
+    group "Barrow Wasp" count=3 weight=20
+    group "Barrow Wasp" count=4 weight=10
+    group "Barrow Shepherd" count=1 weight=20
+    group "Barrow Shepherd" count=2 weight=10
+}
+
+encounter-table "The Tally Rooms" {
+    group "Barrow Tallyman" count=1 weight=23
+    group "Barrow Tallyman" count=2 weight=11
+    group "Barrow Shearer" count=1 weight=35
+    group "Bramble Stoat" count=1 weight=20
+    group "Bramble Stoat" count=2 weight=10
+}
+
+encounter-table "The Reeve's Stair" {
+    group "Bramble Stoat" count=1 weight=23
+    group "Bramble Stoat" count=2 weight=11
+    group "Thorn Shrike" count=1 weight=35
+    group "Barrow Shepherd" count=1 weight=20
+    group "Barrow Shepherd" count=2 weight=10
+}
+
+labyrinth "Gorley Barrow" {
+    entrance "floor-11-labyrinth-door"
+    level "Gorley Barrow" stair="floor-11-level-1-stair" difficulty=500 barred-by="The Old Tup" {
+        describe "The mouth of the long barrow lies between two horns of chalk and a pair of portal stones, and opens on a passage of dressed blocks tallied in charcoal on both walls in threes, every third mark longer than the two before it."
+        holds "Where a third stroke is missing from a tally, the wall at that place is a slab on a pivot."
+    }
+    level "The Tally Rooms" stair="floor-11-level-2-stair" difficulty=540 {
+        describe "A hall of niches racked with hazel tallies, every one split down its length, the Gorleys' half kept and the tenant's half gone with the tenant."
+        holds "The way on is behind the one niche that holds a stick whole, a debt never raised."
+    }
+    level "The Reeve's Stair" stair="floor-11-level-3-stair" difficulty=580 {
+        describe "The dressed stair itself, split by roots that have come down through the chalk of the roof, with bramble thick on every step and a stone bench at the head of it worn smooth at one end by one man's sitting."
+        holds "The slab behind the worn end of the bench turns on a pivot, and the counting room is on the other side of it."
+    }
+}
+
+ground "Havelock's Brow" {
+    is "heights"
+    is "open"
+    note "A lip of chalk with the wind always coming off it, and nothing behind a knocked-back foot but the drop."
+}
+
+ground "Ledgard's Walk" {
+    is "open"
+    is "loose-footing"
+    note "Turf gives a hand's depth over the chalk. Dry, the chalk under it is a white dust that marks a fall to the shoulder; wet, it is paste, and a fighter pushed on it keeps sliding."
+}
+
+ground "Askew's Stones" {
+    is "open"
+    is "narrow"
+    note "The stones stand close enough along each ridge to put a back against, so that a charge that can only run straight can be made to run at a stone."
+}
+
+ground "Gorley's Rounds" {
+    is "open"
+    is "overlooked"
+    note "Each barrow top is a spear's length above its ditch, so whatever walks the top is above a fighter in the ditch, and the long grass hides anything lying in it."
+}
+
+ground "Dacre's Cut" {
+    is "dark"
+    is "narrow"
+    note "One slab roofs the passage and the niches line the chamber: there is no room to swing overhead, and the light from outside reaches no further than the first block."
+}
+
+ground "Wace's Pits" {
+    is "dark"
+    is "loose-footing"
+    note "Flint spoil rolls underfoot and the galleries are lightless beyond the shaft; a fighter who falls down the slope of the dish does not stop at the edge of it."
+}
+
+ground "Gorley Barrow" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Tally Rooms" {
+    is "dark"
+    is "overlooked"
+}
+
+ground "The Reeve's Stair" {
+    is "narrow"
+    is "wooded"
+}
+

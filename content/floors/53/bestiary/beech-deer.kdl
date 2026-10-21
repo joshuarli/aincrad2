@@ -1,0 +1,86 @@
+// Imported from content cards.
+// Beech Deer. A hornless hind of the beech scrub and the outwash grass who browses the wind beech, bud and leaf, and crops the rim tussock in the warm months, going with her calves to the same few middens year after year. Her forefeet are hard and she keeps them under her.
+
+world {
+    monster "Beech Deer" {
+        level 61
+        col-min 141900
+        col-max 153400
+        drop "Beech Deer Hide" chance=600 quantity=1
+        drop "Beech Deer Hoof" chance=260 quantity=1
+    }
+}
+
+battle {
+    cue "beech-deer-forefoot-lifting"
+    cue "beech-deer-second-stamp-coming-down"
+
+    // The second stamp, thrown hard at the shins, that takes the footing out from under the one it lands on.
+    ability "beech-deer-footing-kick" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=128
+            }
+        }
+        telegraph at=0 cue="beech-deer-forefoot-lifting" specificity=1
+        telegraph at=8 cue="beech-deer-second-stamp-coming-down" specificity=3
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // The first stamp, which is a warning, and which still lands if the fighter has not drawn back.
+    ability "beech-deer-warning-stamp" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="blunt"
+        telegraph at=0 cue="beech-deer-forefoot-lifting" specificity=1
+        interrupt by="stagger"
+        cooldown 60
+    }
+
+    equipment "beech-deer-forefeet" slot="jaws" natural=#true {
+        weapon family="kulan-hooves" power=4 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "beech-deer-footing-kick"
+        grants "beech-deer-warning-stamp"
+    }
+
+    equipment "beech-deer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // She stamps once with a forefoot, which is a warning, and the second stamp is the kick. Little hurt comes of one kick, but it takes the footing out, and three together hold a rank where it stands. She is lightly hided and a broken foreleg may yield the hoof.
+    species "beech-deer" body="ox" doctrine="herd" bulk=1400 tags="beast ox bruiser" mirrors-monster="Beech Deer" {
+        attribute "might" 14
+        attribute "agility" 10
+        attribute "endurance" 15
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "beech-deer-forefeet"
+        natural "beech-deer-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "beech-deer-forefoot-lifting" "a forefoot lifting from the ground"
+    term "cue" "beech-deer-second-stamp-coming-down" "the second stamp coming down hard"
+    term "ability" "beech-deer-footing-kick" "footing kick"
+    term "ability" "beech-deer-warning-stamp" "warning stamp"
+    term "equipment" "beech-deer-forefeet" "forefeet"
+    term "species" "beech-deer" "beech deer" plural="beech deer"
+}

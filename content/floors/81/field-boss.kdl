@@ -1,0 +1,206 @@
+// Imported from content cards.
+// The Heavy Gull, the field boss of floor 81, whose fall opens the way into its labyrinth. A great black-backed gull as tall as a man at the head, too heavy to rise from the ground, living on the highest spire of the Third Stack. It has taken lambs and chicks for as long as the Stacks have had them.
+
+world {
+    pattern "The Glide" {
+    }
+
+    pattern "On the Shelf" {
+    }
+
+    pattern "The Grounded Wing" {
+    }
+
+    boss "The Heavy Gull" {
+        location "The Foot Shingle"
+        sentinel "Stack Skua"
+        reward "Gull Flight-Feather Mantle"
+        recommended-power 14560
+        xp 83938750
+        col 1472140
+        raid-min-level 90
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Glide" hp=2598
+        phase 2 below-hp=450 pattern="On the Shelf" hp=2126
+    }
+}
+
+battle {
+    cue "heavy-gull-shadow-of-spread-wings-on-the-foot"
+    cue "heavy-gull-wings-cupping-the-air-over-the-edge"
+    cue "heavy-gull-head-drawn-back-along-the-ledge"
+    cue "heavy-gull-beak-raised-over-a-fighter"
+
+    // The gull comes down off the spire with its wings spread and lands with the fall of its whole weight on its feet on whoever stands below.
+    ability "heavy-gull-glide-fall" tags="melee heavy blunt natural the-glide" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=126
+            }
+        }
+        telegraph at=0 cue="heavy-gull-shadow-of-spread-wings-on-the-foot" specificity=2
+        telegraph at=18 cue="heavy-gull-wings-cupping-the-air-over-the-edge" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // A clout of the spread wing at the foot of the spire, from the same shadow.
+    ability "heavy-gull-wing-clout" tags="melee skill blunt natural the-glide" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=24
+            }
+        }
+        telegraph at=0 cue="heavy-gull-shadow-of-spread-wings-on-the-foot" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // On the shelf the gull walks up to a fighter and brings its great beak down on him like a hammer.
+    ability "heavy-gull-hammering-beak" tags="melee heavy blunt natural on-the-shelf" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=40
+            }
+        }
+        telegraph at=0 cue="heavy-gull-head-drawn-back-along-the-ledge" specificity=2
+        telegraph at=14 cue="heavy-gull-beak-raised-over-a-fighter" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A short peck of the great beak in passing, struck from the same drawn-back head.
+    ability "heavy-gull-ledge-peck" tags="melee skill pointed natural on-the-shelf" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=32
+            }
+        }
+        telegraph at=0 cue="heavy-gull-head-drawn-back-along-the-ledge" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // A fall straight down from the spire onto the ground beneath it, as the old story has the grounded bird make it.
+    ability "heavy-gull-grounded-fall" tags="melee heavy blunt natural the-grounded-wing" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=126
+            }
+        }
+        telegraph at=0 cue="heavy-gull-shadow-of-spread-wings-on-the-foot" specificity=2
+        telegraph at=18 cue="heavy-gull-wings-cupping-the-air-over-the-edge" specificity=3
+        cooldown 400
+    }
+
+    equipment "the-heavy-gull-beak" slot="jaws" natural=#true {
+        weapon family="beak" power=7 channel="pierce" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "heavy-gull-glide-fall"
+        grants "heavy-gull-wing-clout"
+        grants "heavy-gull-hammering-beak"
+        grants "heavy-gull-ledge-peck"
+        grants "heavy-gull-grounded-fall"
+    }
+
+    equipment "the-heavy-gull-wing" slot="natural" natural=#true {
+        weapon family="wing" power=6 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "the-heavy-gull-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // The shadow of its spread wings crosses the Foot a count before it lands, and the fall comes down on whoever stands under it. The story that a bird that cannot rise cannot come down on a party is only a story: the fall under the spire is the same fall. Hurt, it walks the shelf and hammers with its beak, and the left wing is the part that yields the key.
+    species "the-heavy-gull" body="bird" doctrine="bold" bulk=3200 tags="bird boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 11
+        attribute "endurance" 18
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "the-heavy-gull-beak"
+        natural "the-heavy-gull-wing"
+        natural "the-heavy-gull-hide"
+        ability "advance"
+    }
+
+    // Stands on the highest spire of the Third Stack and comes down onto whoever stands below with the fall of its whole weight when the fall is ready, clouting with a wing between.
+    doctrine "the-heavy-gull-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="heavy-gull-glide-fall" target="highest(threat)"
+        rule do="heavy-gull-wing-clout" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Walks the shelf at the foot of the spire and hammers with its beak, pecking between, while two Stack Skuas come along the wall to what is being killed on the shelf.
+    doctrine "the-heavy-gull-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="heavy-gull-hammering-beak" target="highest(threat)"
+        rule do="heavy-gull-ledge-peck" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Heavy Gull" species="the-heavy-gull" sentinel="stack-skua" {
+        phase below=1000 doctrine="the-heavy-gull-phase-1" {
+        }
+        phase below=450 doctrine="the-heavy-gull-phase-2" {
+            reinforcement species="stack-skua" count=2
+        }
+        pattern "The Glide" tag="the-glide"
+        pattern "On the Shelf" tag="on-the-shelf"
+        pattern "The Grounded Wing" tag="the-grounded-wing"
+        drop part="left-wing" item="Heavy Gull's Flight Feather"
+    }
+}
+
+text {
+    term "cue" "heavy-gull-shadow-of-spread-wings-on-the-foot" "the shadow of spread wings crossing the Foot"
+    term "cue" "heavy-gull-wings-cupping-the-air-over-the-edge" "the wings cupped over the edge of the spire"
+    term "cue" "heavy-gull-head-drawn-back-along-the-ledge" "the head drawn back along the ledge"
+    term "cue" "heavy-gull-beak-raised-over-a-fighter" "the great beak raised over a fighter"
+    term "ability" "heavy-gull-glide-fall" "glide fall"
+    term "ability" "heavy-gull-wing-clout" "wing clout"
+    term "ability" "heavy-gull-hammering-beak" "hammering beak"
+    term "ability" "heavy-gull-ledge-peck" "ledge peck"
+    term "ability" "heavy-gull-grounded-fall" "grounded fall"
+    term "equipment" "the-heavy-gull-beak" "great beak"
+    term "equipment" "the-heavy-gull-wing" "spread wing"
+    term "species" "the-heavy-gull" "the heavy gull" plural="heavy gulls"
+}

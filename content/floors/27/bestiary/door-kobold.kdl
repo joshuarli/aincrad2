@@ -1,0 +1,98 @@
+// Imported from content cards.
+// Door Kobold. The kobold who keeps the passage-stones of the Lower City, small and grey and heavy in the shoulder, with a door bar as long as himself. He rolls a stone across the passage once the party is in and drives the fighters at its edge back against it, and his stone has a lever slot on both faces.
+
+world {
+    monster "Door Kobold" {
+        level 31
+        col-min 40800
+        col-max 42400
+        drop "Bar Splinter" chance=600 quantity=1
+        drop "Door Pin" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "door-kobold-dust-leaving-the-groove"
+    cue "door-kobold-stone-edge-coming-out"
+    cue "door-kobold-hand-on-lever-at-hip"
+    cue "door-kobold-bar-swinging-wide"
+
+    // A round stone of cut tuff comes out of the wall along its groove and across the passage with the party in it, driving the fighters at its edge back two bands and shutting one against it.
+    ability "door-kobold-stone-roll" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "pinned" ticks=32
+            }
+        }
+        telegraph at=0 cue="door-kobold-dust-leaving-the-groove" specificity=1
+        telegraph at=14 cue="door-kobold-stone-edge-coming-out" specificity=2
+        telegraph at=24 cue="door-kobold-hand-on-lever-at-hip" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // He swings the door bar flat across the front of the party and drives everyone in reach back against the face of his stone.
+    ability "door-kobold-stone-face-shove" tags="melee area blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1100 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=120
+            }
+        }
+        telegraph at=0 cue="door-kobold-bar-swinging-wide" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "door-kobold-bar-natural" slot="jaws" natural=#true {
+        weapon family="door-bar" power=5 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "door-kobold-stone-roll"
+        grants "door-kobold-stone-face-shove"
+    }
+
+    equipment "door-kobold-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // Dust jumping out of the groove is the stone coming, so stand out of the groove. Kill him and the stone stays where it is; do not wait for it to open.
+    species "door-kobold" body="humanoid" doctrine="warden" bulk=450 tags="humanoid guardian" mirrors-monster="Door Kobold" {
+        attribute "might" 13
+        attribute "agility" 10
+        attribute "endurance" 14
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "door-kobold-bar-natural"
+        natural "door-kobold-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "door-kobold-dust-leaving-the-groove" "dust jumping out of the groove that runs across the passage"
+    term "cue" "door-kobold-stone-edge-coming-out" "the grey edge of a round stone coming out of the wall"
+    term "cue" "door-kobold-hand-on-lever-at-hip" "a small grey hand on a lever through a hole at the height of a hip"
+    term "cue" "door-kobold-bar-swinging-wide" "a door bar swinging wide across the width of the passage"
+    term "ability" "door-kobold-stone-roll" "stone roll"
+    term "ability" "door-kobold-stone-face-shove" "stone face shove"
+    term "equipment" "door-kobold-bar-natural" "door bar"
+    term "species" "door-kobold" "door kobold" plural="door kobolds"
+}

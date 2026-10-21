@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Clipping Spider. A grey spider that came down the stair after the box clippings and the caterpillars on them, and hangs in a web at the second turn above the Loft. It lives on the green things that drop with the leaves.
+
+world {
+    monster "Clipping Spider" {
+        level 74
+        col-min 250600
+        col-max 252500
+        drop "Clipping Spider Silk" chance=580 quantity=1
+        drop "Clipping Spider Fang" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "clipping-spider-web-hung-across-the-turn"
+    cue "clipping-spider-thread-paying-out-down-the-stair"
+    cue "clipping-spider-legs-feeling-the-web"
+
+    // The web across the turn comes down the stair on a long thread and wraps the legs of the fighter who has stopped and turned.
+    ability "clipping-spider-turn-back-net" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=2 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=144
+            }
+        }
+        telegraph at=0 cue="clipping-spider-web-hung-across-the-turn" specificity=1
+        telegraph at=12 cue="clipping-spider-thread-paying-out-down-the-stair" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A bite from the web at the nearest fighter, quick and hard, with the venom of a spider that eats caterpillars.
+    ability "clipping-spider-web-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=60
+            }
+        }
+        telegraph at=0 cue="clipping-spider-legs-feeling-the-web" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "clipping-spider-fangs" slot="jaws" natural=#true {
+        weapon family="raft-spider-fangs" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "clipping-spider-turn-back-net"
+        grants "clipping-spider-web-bite"
+    }
+
+    equipment "clipping-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // It leaves a party alone going up and waits for whoever turns back down: the web hangs across the turn and the net comes down the stair on a thread. The spinnerets are the part.
+    species "clipping-spider" body="spider" doctrine="lurk" bulk=350 tags="spider ambusher" mirrors-monster="Clipping Spider" {
+        attribute "might" 11
+        attribute "agility" 15
+        attribute "endurance" 11
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "clipping-spider-fangs"
+        natural "clipping-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "clipping-spider-web-hung-across-the-turn" "the web hung across the turn of the stair"
+    term "cue" "clipping-spider-thread-paying-out-down-the-stair" "a thread paying out down the stair"
+    term "cue" "clipping-spider-legs-feeling-the-web" "the legs feeling along the web"
+    term "ability" "clipping-spider-turn-back-net" "turn-back net"
+    term "ability" "clipping-spider-web-bite" "web bite"
+    term "equipment" "clipping-spider-fangs" "fangs"
+    term "species" "clipping-spider" "clipping spider" plural="clipping spiders"
+}

@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Honey-Silk Burn Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 25800
+        sell-price 6450
+    }
+
+    remedy "Honey-Silk Burn Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Tallow and Plum Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 24400
+        sell-price 6100
+    }
+
+    remedy "Tallow and Plum Broth" {
+        kind "slow-draught"
+        heals 3050
+    }
+
+    item "Coneflower Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 29900
+        sell-price 7475
+    }
+
+    remedy "Coneflower Antidote" {
+        kind "antidote"
+    }
+
+    item "Sumac Eye Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 31800
+        sell-price 7950
+    }
+
+    remedy "Sumac Eye Tonic" {
+        kind "tonic"
+    }
+
+    item "Wet-Chip Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 18600
+        sell-price 4650
+    }
+
+    remedy "Wet-Chip Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Tallow Brand Flask" {
+        rarity "common"
+        kind "consumable"
+        buy-price 22400
+        sell-price 5600
+    }
+
+    remedy "Tallow Brand Flask" {
+        kind "fire-flask"
+    }
+
+}
+battle {
+    item "honey-silk-burn-dressing" ability="bind-wound" mirrors-item="Honey-Silk Burn Dressing"
+    item "tallow-and-plum-broth" ability="drink-slow-draught" mirrors-item="Tallow and Plum Broth"
+    item "coneflower-antidote" ability="drink-antidote" mirrors-item="Coneflower Antidote"
+    item "sumac-eye-tonic" ability="drink-tonic" mirrors-item="Sumac Eye Tonic"
+    item "wet-chip-smoke-pot" ability="throw-smoke" mirrors-item="Wet-Chip Smoke Pot"
+    item "tallow-brand-flask" ability="throw-flask" mirrors-item="Tallow Brand Flask"
+}

@@ -1,0 +1,325 @@
+pack "world"
+
+item "Willow Rudd" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+fish "Willow Rudd" {
+}
+
+ingredient "Willow Rudd" {
+    group "fish"
+    from how="fish" id="The Willows"
+}
+
+item "Willow Tench" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+fish "Willow Tench" {
+}
+
+ingredient "Willow Tench" {
+    group "fish"
+    from how="fish" id="The Willows"
+}
+
+item "Drain Gudgeon" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+fish "Drain Gudgeon" {
+}
+
+ingredient "Drain Gudgeon" {
+    group "fish"
+    from how="fish" id="The Drain Pool"
+}
+
+item "Drain Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+fish "Drain Loach" {
+}
+
+ingredient "Drain Loach" {
+    group "fish"
+    from how="fish" id="The Drain Pool"
+}
+
+item "Ditch Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+fish "Ditch Roach" {
+}
+
+ingredient "Ditch Roach" {
+    group "fish"
+    from how="fish" id="The Outer Ditch"
+}
+
+item "Ditch Eel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+fish "Ditch Eel" {
+}
+
+ingredient "Ditch Eel" {
+    group "fish"
+    from how="fish" id="The Outer Ditch"
+    raw-risk "violent-sickness" chance=400
+    prepare "cook-through"
+}
+
+item "The Sluice Pike" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+fish "The Sluice Pike" {
+    named #true
+    strength 950
+    lore "A pike as long as the Sluice gate is wide, said to lie under the footing of the pier beside the Sluice, beneath the crocodile, and to take what the crocodile lets drop. Nobody has landed it."
+}
+
+ingredient "The Sluice Pike" {
+    group "fish"
+    from how="fish" id="The Willows"
+}
+
+item "The Drain Trout" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+fish "The Drain Trout" {
+    named #true
+    strength 950
+    lore "A trout said to have come down the pipes alive from the garden, white as a root, and seen turning at the foot of the Drain Pool's falls on the night of the last sheaf. Nobody has landed it."
+}
+
+ingredient "The Drain Trout" {
+    group "fish"
+    from how="fish" id="The Drain Pool"
+}
+
+water "The Willows" {
+    location "The Outer Bank"
+    describe "The moat's outer ring beneath the pollard willows, fished with a long pole from the bank in the arc away from the bridge. Willow Rudd feed on Moat Weed and midges; Willow Tench take snails from the moat floor."
+    stock-per-day 80
+    named-fish "The Sluice Pike"
+    catch "Willow Rudd" weight=600 min-proficiency=0
+    catch "Willow Tench" weight=399 min-proficiency=300
+    catch "The Sluice Pike" weight=1 min-proficiency=950
+}
+
+water "The Drain Pool" {
+    location "The Outer Bank"
+    describe "The sandstone basin below the three roof pipes, where water arrives from the garden and empties into the moat. Drain Gudgeon feed on what the pipes carry; Drain Loach take the gudgeon's eggs."
+    stock-per-day 70
+    named-fish "The Drain Trout"
+    catch "Drain Gudgeon" weight=600 min-proficiency=0
+    catch "Drain Loach" weight=399 min-proficiency=300
+    catch "The Drain Trout" weight=1 min-proficiency=950
+}
+
+water "The Outer Ditch" {
+    location "The Outer Bank"
+    describe "A smaller roof pipe falls into the ditch crossing the orchard and running to the moat. The Ditch Roach eats apple flesh washed from the bank; the Ditch Eel eats roach and frogs."
+    stock-per-day 60
+    catch "Ditch Roach" weight=800 min-proficiency=0
+    catch "Ditch Eel" weight=200 min-proficiency=400
+}
+battle {
+    cue "sluice-pike-takes-a-scrap-under-the-sluice"
+    status "work-the-sluice-pike-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-sluice-pike-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="sluice-pike-takes-a-scrap-under-the-sluice" specificity=1
+        telegraph at=12 cue="sluice-pike-takes-a-scrap-under-the-sluice" specificity=2
+        telegraph at=24 cue="sluice-pike-takes-a-scrap-under-the-sluice" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-sluice-pike-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "sluice-pike-turns-under-the-bridge-arch"
+    status "work-the-sluice-pike-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-sluice-pike-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="sluice-pike-turns-under-the-bridge-arch" specificity=1
+        telegraph at=12 cue="sluice-pike-turns-under-the-bridge-arch" specificity=2
+        telegraph at=24 cue="sluice-pike-turns-under-the-bridge-arch" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-sluice-pike-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "sluice-pike-rolls-under-the-pier-footing"
+    status "work-the-sluice-pike-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-sluice-pike-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="sluice-pike-rolls-under-the-pier-footing" specificity=1
+        telegraph at=12 cue="sluice-pike-rolls-under-the-pier-footing" specificity=2
+        telegraph at=24 cue="sluice-pike-rolls-under-the-pier-footing" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-sluice-pike-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-sluice-pike" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-sluice-pike-phase-1"
+        ability "work-the-sluice-pike-phase-2"
+        ability "work-the-sluice-pike-phase-3"
+    }
+    work-bout "work-the-sluice-pike" kind="line" title="The Sluice Pike" worker="work-worker" challenge="work-the-sluice-pike" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Sluice Pike" {
+        grades 30 50 70 90
+        phase "the pike taking a scrap beneath the Sluice" ability="work-the-sluice-pike-phase-1" response="work-give-line" cue="sluice-pike-takes-a-scrap-under-the-sluice" mishap="work-the-sluice-pike-line-fouled"
+        phase "the pike turning under the bridge arch" ability="work-the-sluice-pike-phase-2" response="work-turn-the-fish" cue="sluice-pike-turns-under-the-bridge-arch" mishap="work-the-sluice-pike-line-snagged"
+        phase "the long back rolling below the pier footing" ability="work-the-sluice-pike-phase-3" response="work-strike" cue="sluice-pike-rolls-under-the-pier-footing" mishap="work-the-sluice-pike-hook-slipped"
+    }
+
+    cue "drain-trout-turns-below-the-three-pipes"
+    status "work-the-drain-trout-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-drain-trout-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="drain-trout-turns-below-the-three-pipes" specificity=1
+        telegraph at=12 cue="drain-trout-turns-below-the-three-pipes" specificity=2
+        telegraph at=24 cue="drain-trout-turns-below-the-three-pipes" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-drain-trout-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "drain-trout-flashes-white-through-the-pool"
+    status "work-the-drain-trout-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-drain-trout-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="drain-trout-flashes-white-through-the-pool" specificity=1
+        telegraph at=12 cue="drain-trout-flashes-white-through-the-pool" specificity=2
+        telegraph at=24 cue="drain-trout-flashes-white-through-the-pool" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-drain-trout-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "drain-trout-turns-root-white-at-the-falls"
+    status "work-the-drain-trout-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-drain-trout-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="drain-trout-turns-root-white-at-the-falls" specificity=1
+        telegraph at=12 cue="drain-trout-turns-root-white-at-the-falls" specificity=2
+        telegraph at=24 cue="drain-trout-turns-root-white-at-the-falls" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-drain-trout-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-drain-trout" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-drain-trout-phase-1"
+        ability "work-the-drain-trout-phase-2"
+        ability "work-the-drain-trout-phase-3"
+    }
+    work-bout "work-the-drain-trout" kind="line" title="The Drain Trout" worker="work-worker" challenge="work-the-drain-trout" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Drain Trout" {
+        grades 30 50 70 90
+        phase "the trout turning at the foot of the three pipes" ability="work-the-drain-trout-phase-1" response="work-give-line" cue="drain-trout-turns-below-the-three-pipes" mishap="work-the-drain-trout-line-fouled"
+        phase "the trout flashing white through the Drain Pool" ability="work-the-drain-trout-phase-2" response="work-turn-the-fish" cue="drain-trout-flashes-white-through-the-pool" mishap="work-the-drain-trout-line-snagged"
+        phase "the root-white flank turning beneath the falls" ability="work-the-drain-trout-phase-3" response="work-strike" cue="drain-trout-turns-root-white-at-the-falls" mishap="work-the-drain-trout-hook-slipped"
+    }
+
+}

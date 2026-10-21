@@ -1,0 +1,23 @@
+{
+  "part": "shared",
+  "cards": [
+    {"card": "body-plan", "id": "yoked-pair", "name": "yoked pair", "notes": "Two draught animals under one yoke, met as a single creature: a shared body, a yoke-bar that is a part of its own and carries the charge, two heads that see and two sets of legs. The yoke is listed before the heads so that the creature's blows ride it: a yoke-bar struck away takes the charge with it and leaves two animals that can only pull, while the heads and legs are what kill it.", "parts": [
+      {"id": "body", "parent": null, "weight": 80, "integrity": 220, "tags": ["vital", "torso"], "vital_share": 1000, "severable": false},
+      {"id": "yoke-bar", "parent": "body", "weight": 8, "integrity": 60, "tags": ["head"], "vital_share": 200, "severable": true},
+      {"id": "near-head", "parent": "body", "weight": 9, "integrity": 75, "tags": ["vital", "sense"], "vital_share": 1300, "severable": false},
+      {"id": "off-head", "parent": "body", "weight": 9, "integrity": 75, "tags": ["vital", "sense"], "vital_share": 1300, "severable": false},
+      {"id": "forelegs", "parent": "body", "weight": 24, "integrity": 65, "tags": ["leg", "limb"], "vital_share": 450, "severable": false},
+      {"id": "hindlegs", "parent": "body", "weight": 24, "integrity": 70, "tags": ["leg", "limb"], "vital_share": 450, "severable": false}
+    ]},
+    {"card": "body-plan", "id": "roughed-statue", "name": "roughed statue", "notes": "A figure left in the block: a torso carved to the waist with the point marks still on it, a head that is a blocked lump, arms and legs rough as their stone, and below the waist a lower block of uncut marble that is a part of its own and can be struck away. The pin at the nape is listed and is the last thing cut; what a blow finishes is the book's, and the parts only say what can come off.", "parts": [
+      {"id": "torso", "parent": null, "weight": 40, "integrity": 140, "tags": ["vital", "torso"], "vital_share": 1000, "severable": false},
+      {"id": "head", "parent": "torso", "weight": 9, "integrity": 60, "tags": ["vital", "head", "sense"], "vital_share": 1300, "severable": true},
+      {"id": "left-arm", "parent": "torso", "weight": 12, "integrity": 55, "tags": ["limb", "arm"], "vital_share": 300, "severable": true},
+      {"id": "right-arm", "parent": "torso", "weight": 12, "integrity": 55, "tags": ["limb", "arm"], "vital_share": 300, "severable": true},
+      {"id": "left-leg", "parent": "torso", "weight": 11, "integrity": 65, "tags": ["limb", "leg"], "vital_share": 450, "severable": true},
+      {"id": "right-leg", "parent": "torso", "weight": 11, "integrity": 65, "tags": ["limb", "leg"], "vital_share": 450, "severable": true},
+      {"id": "lower-block", "parent": "torso", "weight": 30, "integrity": 120, "tags": ["block"], "vital_share": 100, "severable": true},
+      {"id": "pin", "parent": "torso", "weight": 3, "integrity": 30, "tags": ["vital"], "vital_share": 2000, "severable": false}
+    ]}
+  ]
+}

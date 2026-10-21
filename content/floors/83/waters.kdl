@@ -1,0 +1,284 @@
+pack "world"
+
+item "Kelp Cod" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 22700
+    sell-price 22700
+}
+
+fish "Kelp Cod" {
+}
+
+item "Bay Smelt" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18800
+    sell-price 18800
+}
+
+fish "Bay Smelt" {
+}
+
+item "Dark Bullhead" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 20900
+    sell-price 20900
+}
+
+fish "Dark Bullhead" {
+}
+
+item "Dark Lamprey" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 21800
+    sell-price 21800
+}
+
+fish "Dark Lamprey" {
+}
+
+item "Tarn Stickleback" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19800
+    sell-price 19800
+}
+
+fish "Tarn Stickleback" {
+}
+
+item "Tarn Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 20400
+    sell-price 20400
+}
+
+fish "Tarn Loach" {
+}
+
+item "The Pale Cod" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 2305000
+    sell-price 2305000
+}
+
+fish "The Pale Cod" {
+    named #true
+    strength 950
+    lore "Said to lie at the root of the oldest kelp under the Brink, white as kelp stem, and to come up at the top of the Lift; every child who has fished the Bay boasts of it, and nobody has landed it."
+}
+
+item "The Warm Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 2305000
+    sell-price 2305000
+}
+
+fish "The Warm Carp" {
+    named #true
+    strength 950
+    lore "Said to live in the steam of the Warm Tarn where the ice never comes, a carp as long as an arm, red-gold; the Wallow Cabbage is too dense round that pool for a goose to cross, and nobody has landed it."
+}
+
+water "The Bay" {
+    location "The Leopard Pool"
+    describe "The brown brackish bay that lies along the outer edge of the floor, thick with kelp from rock to surface and held in by the ridge of the rim, fished from the Brink and the shingle with a line and a dip net. The kelp cod lies under the kelp roots and the bay smelt shoals with the Lift, and a long line is let down from the Brink at the top of the Lift where the Pale Cod is said to lie."
+    stock-per-day 90
+    named-fish "The Pale Cod"
+    catch "Kelp Cod" weight=520 min-proficiency=0
+    catch "Bay Smelt" weight=479 min-proficiency=400
+    catch "The Pale Cod" weight=1 min-proficiency=950 from-hour=17 to-hour=21 weather="clear" bait="Smelt Strip Bait"
+}
+
+water "The Peat Run" {
+    location "Haulout"
+    describe "The tea-brown stream that comes out of the back of the bank in a crack behind the houses, soft, a little sour and fit to drink, fished from the Run Steps, a flight of laid stones down to the water, with a hooked bone. The dark bullhead sits under the steps and the dark lamprey holds on the stones of the gully."
+    stock-per-day 70
+    catch "Dark Bullhead" weight=450 min-proficiency=400
+    catch "Dark Lamprey" weight=550 min-proficiency=480
+}
+
+water "The Wallow Tarns" {
+    location "The Tussock Bank"
+    describe "The black pools in the hollows of the bank behind the houses, skinned with ice on the cold mornings, fished through ice-holes. The tarn stickleback fills the pools, and the children net them and dry them on cord; the tarn loach lies in the mud of the bottom."
+    stock-per-day 110
+    named-fish "The Warm Carp"
+    catch "Tarn Stickleback" weight=520 min-proficiency=0
+    catch "Tarn Loach" weight=479 min-proficiency=400
+    catch "The Warm Carp" weight=1 min-proficiency=950 from-hour=6 to-hour=10 weather="fog" bait="Wallow Larva Bait"
+}
+
+battle {
+    cue "pale-cod-mouths-the-smelt-under-the-brink"
+    status "work-the-pale-cod-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-pale-cod-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="pale-cod-mouths-the-smelt-under-the-brink" specificity=1
+        telegraph at=12 cue="pale-cod-mouths-the-smelt-under-the-brink" specificity=2
+        telegraph at=24 cue="pale-cod-mouths-the-smelt-under-the-brink" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-pale-cod-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "pale-cod-turns-white-along-the-kelp-stems"
+    status "work-the-pale-cod-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-pale-cod-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="pale-cod-turns-white-along-the-kelp-stems" specificity=1
+        telegraph at=12 cue="pale-cod-turns-white-along-the-kelp-stems" specificity=2
+        telegraph at=24 cue="pale-cod-turns-white-along-the-kelp-stems" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-pale-cod-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "pale-cod-breaks-the-brown-water"
+    status "work-the-pale-cod-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-pale-cod-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="pale-cod-breaks-the-brown-water" specificity=1
+        telegraph at=12 cue="pale-cod-breaks-the-brown-water" specificity=2
+        telegraph at=24 cue="pale-cod-breaks-the-brown-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-pale-cod-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-pale-cod" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-pale-cod-phase-1"
+        ability "work-the-pale-cod-phase-2"
+        ability "work-the-pale-cod-phase-3"
+    }
+    work-bout "work-the-pale-cod" kind="line" title="The Pale Cod" worker="work-worker" challenge="work-the-pale-cod" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Pale Cod" {
+        grades 30 50 70 90
+        phase "the cod mouthing the smelt at the root of the oldest kelp" ability="work-the-pale-cod-phase-1" response="work-give-line" cue="pale-cod-mouths-the-smelt-under-the-brink" mishap="work-the-pale-cod-line-fouled"
+        phase "the cod turning white along the kelp stems" ability="work-the-pale-cod-phase-2" response="work-turn-the-fish" cue="pale-cod-turns-white-along-the-kelp-stems" mishap="work-the-pale-cod-line-snagged"
+        phase "the white flank breaking the brown water" ability="work-the-pale-cod-phase-3" response="work-strike" cue="pale-cod-breaks-the-brown-water" mishap="work-the-pale-cod-hook-slipped"
+    }
+
+    cue "warm-carp-rises-to-the-larvae-in-the-steam"
+    status "work-the-warm-carp-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-warm-carp-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="warm-carp-rises-to-the-larvae-in-the-steam" specificity=1
+        telegraph at=12 cue="warm-carp-rises-to-the-larvae-in-the-steam" specificity=2
+        telegraph at=24 cue="warm-carp-rises-to-the-larvae-in-the-steam" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-warm-carp-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "warm-carp-runs-the-ring-of-cabbage"
+    status "work-the-warm-carp-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-warm-carp-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="warm-carp-runs-the-ring-of-cabbage" specificity=1
+        telegraph at=12 cue="warm-carp-runs-the-ring-of-cabbage" specificity=2
+        telegraph at=24 cue="warm-carp-runs-the-ring-of-cabbage" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-warm-carp-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "warm-carp-turns-red-gold-in-the-open-water"
+    status "work-the-warm-carp-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-warm-carp-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="warm-carp-turns-red-gold-in-the-open-water" specificity=1
+        telegraph at=12 cue="warm-carp-turns-red-gold-in-the-open-water" specificity=2
+        telegraph at=24 cue="warm-carp-turns-red-gold-in-the-open-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-warm-carp-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-warm-carp" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-warm-carp-phase-1"
+        ability "work-the-warm-carp-phase-2"
+        ability "work-the-warm-carp-phase-3"
+    }
+    work-bout "work-the-warm-carp" kind="line" title="The Warm Carp" worker="work-worker" challenge="work-the-warm-carp" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Warm Carp" {
+        grades 30 50 70 90
+        phase "the carp rising to the larvae under the steam" ability="work-the-warm-carp-phase-1" response="work-give-line" cue="warm-carp-rises-to-the-larvae-in-the-steam" mishap="work-the-warm-carp-line-fouled"
+        phase "the carp running the ring of Wallow Cabbage" ability="work-the-warm-carp-phase-2" response="work-turn-the-fish" cue="warm-carp-runs-the-ring-of-cabbage" mishap="work-the-warm-carp-line-snagged"
+        phase "the red-gold flank turning in the open water" ability="work-the-warm-carp-phase-3" response="work-strike" cue="warm-carp-turns-red-gold-in-the-open-water" mishap="work-the-warm-carp-hook-slipped"
+    }
+
+}

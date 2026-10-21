@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Skep Hob. A small, bent, brown house-folk no taller than a child, bound to the firestead of the row it served and found there at night with a pot of smouldering ling turf on a cord, walking the shelf along the skeps and stopping and walking on. The smoke keeps the hive calm, and the bowl of first pressing left at the head of the row at dusk is empty by morning, though nobody has seen the hob take it.
+
+world {
+    monster "Skep Hob" {
+        level 17
+        col-min 33500
+        col-max 36000
+        drop "Smoke Turf" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "skep-hob-pot-swinging-on-its-cord"
+    cue "skep-hob-smoke-rolling"
+    cue "skep-hob-pot-lifted-to-a-board"
+
+    // It swings the pot out on its cord and the smoke of burning ling turf rolls over the front of the party, thick and grey and sweet; whoever breathes it cannot see the next stroke coming.
+    ability "skep-hob-turn-the-pot" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "smoke-blind" ticks=128
+            }
+        }
+        telegraph at=0 cue="skep-hob-pot-swinging-on-its-cord" specificity=1
+        telegraph at=10 cue="skep-hob-smoke-rolling" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // It brings the iron foot of its pot down on the nearest fighter and then on the skep boards beside him, one blow and one rap, and a skep wakes at the rap and comes out as one.
+    ability "skep-hob-rap-the-boards" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt"
+        effect "summon" species="skep-wasp" count=1
+        telegraph at=0 cue="skep-hob-pot-lifted-to-a-board" specificity=2
+        interrupt by="stagger"
+        cooldown 420
+    }
+
+    equipment "skep-hob-pot" slot="jaws" natural=#true {
+        weapon family="skep-rapper" power=5 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "skep-hob-turn-the-pot"
+        grants "skep-hob-rap-the-boards"
+    }
+
+    equipment "skep-hob-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+            protection "fire" 3
+        }
+    }
+
+    // The hob is the one to kill first, since each rap of its pot wakes a skep and its smoke blinds the front rank; break the hand that holds the pot and both are gone, and a hob killed with that hand unhurt leaves the pot whole.
+    species "skep-hob" body="humanoid" doctrine="lurk" bulk=350 tags="humanoid elite" mirrors-monster="Skep Hob" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 12
+        attribute "perception" 12
+        attribute "experience" 17
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "skep-hob-pot"
+        natural "skep-hob-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "skep-hob-pot-swinging-on-its-cord" "the pot swinging out on its cord"
+    term "cue" "skep-hob-smoke-rolling" "grey smoke rolling off the pot across the ground"
+    term "cue" "skep-hob-pot-lifted-to-a-board" "the pot lifted to the boards of the nearest skep"
+    term "ability" "skep-hob-turn-the-pot" "turn the pot"
+    term "ability" "skep-hob-rap-the-boards" "rap the boards"
+    term "equipment" "skep-hob-pot" "smoke pot"
+    term "species" "skep-hob" "skep hob" plural="skep hobs"
+}

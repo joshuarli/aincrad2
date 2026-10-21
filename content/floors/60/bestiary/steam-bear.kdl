@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Steam Bear. A pale bear of the lower pools of the Sinter Hill, with a scale of lime grown over its back and legs and its hair hanging in wet ropes with the steam standing off them. It lies in the water through the day and comes out to feed at dusk, and a party that meets one on the terraces meets it half boiled.
+
+world {
+    monster "Steam Bear" {
+        level 70
+        col-min 199400
+        col-max 201800
+        drop "Steam Bear Pelt" chance=620 quantity=1
+        drop "Steam Bear Claw" chance=260 quantity=1
+    }
+}
+
+battle {
+    cue "steam-bear-coat-steaming"
+    cue "steam-bear-forepaws-lifting"
+    cue "steam-bear-haunches-bunching"
+
+    // The bear rears out of the heat of the pool and heaves the water off its coat over whoever stands nearest, a wash hot enough to blister.
+    ability "steam-bear-pool-heave" tags="melee heavy fire natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2600 channel="fire" {
+            on-hit {
+                effect "apply-status" "burning" ticks=60
+            }
+        }
+        telegraph at=0 cue="steam-bear-coat-steaming" specificity=1
+        telegraph at=14 cue="steam-bear-forepaws-lifting" specificity=2
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // Hot through, the bear runs straight at one fighter with its shoulder down, and for some seconds after the rush it moves faster than it did.
+    ability "steam-bear-heat-rush" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        effect "apply-status" "hasted" ticks=180 who="actor"
+        telegraph at=0 cue="steam-bear-coat-steaming" specificity=1
+        telegraph at=12 cue="steam-bear-haunches-bunching" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    equipment "steam-bear-paws" slot="jaws" natural=#true {
+        weapon family="bear-paws" power=6 channel="slash" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "steam-bear-pool-heave"
+        grants "steam-bear-heat-rush"
+    }
+
+    equipment "steam-bear-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 3
+        }
+    }
+
+    // The coat steams off its shoulders before either heavy blow, the scald and the rush alike, so watch the haunches: when they bunch it is the rush, and the bear that comes out of the rush moves faster for a few seconds. The lime on its back turns an edge and gives under a hammer.
+    species "steam-bear" body="quadruped" doctrine="mob" bulk=1700 tags="beast quadruped bruiser" mirrors-monster="Steam Bear" {
+        attribute "might" 17
+        attribute "agility" 11
+        attribute "endurance" 17
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "steam-bear-paws"
+        natural "steam-bear-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "steam-bear-coat-steaming" "the coat steaming off the shoulders"
+    term "cue" "steam-bear-forepaws-lifting" "both forepaws lifting clear of the ground"
+    term "cue" "steam-bear-haunches-bunching" "the haunches bunching under the lime"
+    term "ability" "steam-bear-pool-heave" "pool heave"
+    term "ability" "steam-bear-heat-rush" "heat rush"
+    term "equipment" "steam-bear-paws" "paws"
+    term "species" "steam-bear" "steam bear" plural="steam bears"
+}

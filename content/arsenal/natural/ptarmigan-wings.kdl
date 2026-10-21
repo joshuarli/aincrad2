@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The ptarmigan wings, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Short round wings that burst the bird out of the stones with a clatter: they hurt no one, and everyone on the slope hears them.
+    family "ptarmigan-wings" {
+        ability "clatter-beat"
+    }
+
+    // A burst from under the foot, the wings clattering in the face of the fighter who stepped on it.
+    ability "clatter-beat" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=18
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=900 channel="blunt"
+    }
+}
+
+text {
+    term "family" "ptarmigan-wings" "ptarmigan wings"
+    term "ability" "clatter-beat" "clatter of wings"
+    verbs "ptarmigan-wings" family="ptarmigan-wings" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "beat" "burst into" "buffeted"
+        tier 2 "beat" "burst into" "buffeted"
+        tier 3 "beat" "burst into" "buffeted"
+        finisher "struck down" "felled"
+    }
+}

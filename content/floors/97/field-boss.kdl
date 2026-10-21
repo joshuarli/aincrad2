@@ -1,0 +1,181 @@
+// Imported from content cards.
+// Pointing Frame, the field boss of floor 97, whose fall opens the way into its labyrinth. An oak gantry in the Pointing House holds a hundred brass needles on jointed arms. It measures a fighter, then cuts the place where the fighter stood.
+
+world {
+    pattern "The Measure" {
+    }
+
+    pattern "The Pair" {
+    }
+
+    pattern "The Measured Man" {
+    }
+
+    boss "Pointing Frame" {
+        location "The Middle Court"
+        sentinel "Roughed Keeper"
+        reward "Pointing Frame Needle"
+        recommended-power 1960
+        xp 256770600
+        col 3213500
+        raid-min-level 98
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Measure" hp=2722
+        phase 2 below-hp=450 pattern="The Pair" hp=2227
+    }
+}
+
+battle {
+    cue "pointing-frame-needles-lower-in-a-count"
+    cue "pointing-frame-carving-arm-drops"
+    cue "pointing-frame-two-needles-touch"
+    cue "pointing-frame-one-needle-stays-down"
+
+    // The brass needles descend in turn and mark the fighter standing beneath the frame.
+    ability "pointing-frame-measure" tags="melee skill blunt area natural the-measure" {
+        intent "damage" "area"
+        phases startup=16 resolve=2 recovery=25
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1350 channel="blunt"
+        telegraph at=0 cue="pointing-frame-needles-lower-in-a-count" specificity=2
+        interrupt by="stagger"
+        cooldown 150
+    }
+
+    // The carving arm comes down on the measured place and cuts whoever stands there.
+    ability "pointing-frame-cut-place" tags="melee heavy blunt natural the-measure" {
+        intent "damage" "single"
+        phases startup=30 resolve=2 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2900 channel="blunt" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=17
+            }
+        }
+        telegraph at=0 cue="pointing-frame-carving-arm-drops" specificity=2
+        interrupt by="stagger"
+        cooldown 290
+    }
+
+    // Two arms close on separate marks and the frame sweeps between them.
+    ability "pointing-frame-pair-count" tags="melee area blunt natural the-pair" {
+        intent "damage" "area"
+        phases startup=20 resolve=2 recovery=31
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="blunt"
+        telegraph at=0 cue="pointing-frame-two-needles-touch" specificity=2
+        interrupt by="stagger"
+        cooldown 210
+    }
+
+    // A single needle holds its mark while the frame cuts from the opposite side.
+    ability "pointing-frame-single-measure" tags="melee skill blunt area natural the-pair" {
+        intent "damage" "area"
+        phases startup=14 resolve=2 recovery=25
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="blunt"
+        telegraph at=0 cue="pointing-frame-one-needle-stays-down" specificity=2
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // The frame shifts its cut toward the fighter who steps into the place it did not measure.
+    ability "pointing-frame-false-mark" tags="melee skill blunt natural the-measured-man" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=26
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt"
+        telegraph at=0 cue="pointing-frame-needles-lower-in-a-count" specificity=2
+        interrupt by="stagger"
+        cooldown 175
+        aimable
+    }
+
+    equipment "pointing-frame-carving-arm" slot="jaws" natural=#true {
+        weapon family="wall-slab" power=6 channel="blunt" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "pointing-frame-measure"
+        grants "pointing-frame-cut-place"
+        grants "pointing-frame-pair-count"
+        grants "pointing-frame-single-measure"
+        grants "pointing-frame-false-mark"
+    }
+
+    equipment "pointing-frame-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // The needles touching are the sign that the Frame has measured two at once; moving after the count only moves its cut to the next fighter.
+    species "pointing-frame" body="statue" doctrine="warden" bulk=2600 tags="construct statue boss fieldboss" {
+        attribute "might" 16
+        attribute "agility" 8
+        attribute "endurance" 16
+        attribute "perception" 18
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1052
+        scale "blood" 789
+        scale "shock" 526
+        scale "poise" 526
+        natural "pointing-frame-carving-arm"
+        natural "pointing-frame-hide"
+        ability "advance"
+    }
+
+    // It measures the leader, then cuts the place where the leader stood.
+    doctrine "pointing-frame-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="pointing-frame-cut-place" target="highest(threat)"
+        rule do="pointing-frame-measure"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // It measures two at once; the needles touching are the tell. Breaking the arms leaves it measuring one at a time.
+    doctrine "pointing-frame-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="pointing-frame-single-measure"
+        rule do="pointing-frame-pair-count"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Pointing Frame" species="pointing-frame" sentinel="roughed-keeper" {
+        phase below=1000 doctrine="pointing-frame-phase-1" {
+        }
+        phase below=450 doctrine="pointing-frame-phase-2" {
+        }
+        pattern "The Measure" tag="the-measure"
+        pattern "The Pair" tag="the-pair"
+        pattern "The Measured Man" tag="the-measured-man"
+        drop part="right-arm" item="Pointing Frame Needle"
+    }
+}
+
+text {
+    term "cue" "pointing-frame-needles-lower-in-a-count" "needles lowering in a count"
+    term "cue" "pointing-frame-carving-arm-drops" "the carving arm dropping"
+    term "cue" "pointing-frame-two-needles-touch" "two needles touching"
+    term "cue" "pointing-frame-one-needle-stays-down" "one needle staying down"
+    term "ability" "pointing-frame-measure" "measure"
+    term "ability" "pointing-frame-cut-place" "cut the place"
+    term "ability" "pointing-frame-pair-count" "pair count"
+    term "ability" "pointing-frame-single-measure" "single measure"
+    term "ability" "pointing-frame-false-mark" "false mark"
+    term "equipment" "pointing-frame-carving-arm" "carving arm"
+    term "species" "pointing-frame" "pointing frame" plural="pointing frames"
+}

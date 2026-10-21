@@ -1,0 +1,344 @@
+{
+  "part": "floor-93-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "park-lodge",
+      "floor": 93,
+      "name": "Park Lodge",
+      "kind": "town",
+      "safe": true,
+      "hidden": false,
+      "level_min": 96,
+      "level_max": 96,
+      "description": "The Lodge stands inside the Park Gate beside the Dog Yard. The Track Room keeps the Book of Tracks, the Dog Kitchen serves broth, the Beaters' Loft holds the inn beds, and the Tack Room faces the court.",
+      "connects": [
+        {
+          "to": "park-pale",
+          "minutes": 5
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": 160000
+    },
+    {
+      "card": "zone",
+      "id": "park-pale",
+      "floor": 93,
+      "name": "The Park Pale",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 96,
+      "level_max": 97,
+      "description": "The oak rail circles the rim where the wind bares patches of turf and the snow crust hides the drop. At dusk the unhunted herd stands along the south-west stretch, facing the cloud beyond the lip.",
+      "connects": [
+        {
+          "to": "park-lodge",
+          "minutes": 5
+        },
+        {
+          "to": "the-middle",
+          "minutes": 25
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-middle",
+      "floor": 93,
+      "name": "The Middle",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 96,
+      "level_max": 97,
+      "description": "Pine belts shelter snow-deep lawns, the empty hay racks and the four cleared rides. Ride Giants stay on their assigned paths; Bay Hounds stand over blood without closing their jaws.",
+      "connects": [
+        {
+          "to": "park-pale",
+          "minutes": 25
+        },
+        {
+          "to": "the-close",
+          "minutes": 35
+        },
+        {
+          "to": "buried-ride",
+          "minutes": 35
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-close",
+      "floor": 93,
+      "name": "The Close",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 96,
+      "level_max": 97,
+      "description": "The Close Pale encloses the Hunting Tower and a square of stacked rails. The Brook crosses under thick steam; the Brook Otter keeps to the drifting mist, and the Head Parker stands by the stair.",
+      "connects": [
+        {
+          "to": "the-middle",
+          "minutes": 35
+        },
+        {
+          "to": "hart-hollow",
+          "minutes": 20
+        },
+        {
+          "to": "the-hunting-tower",
+          "minutes": 8
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "hart-hollow",
+      "floor": 93,
+      "name": "Hart Hollow",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 96,
+      "level_max": 97,
+      "description": "The basin in the Close's lee stays bare under warm steam. Hinds lie here on the worst nights; the household hears their low sighing and leaves the ground to them.",
+      "connects": [
+        {
+          "to": "the-close",
+          "minutes": 20
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "buried-ride",
+      "floor": 93,
+      "name": "The Buried Ride",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 96,
+      "level_max": 97,
+      "description": "The fifth ride runs north from the Hay Ground under the lowest pine boughs. No giant clears it; the Tracker follows it to a post at its end and records the drift in the Ground Book each year.",
+      "connects": [
+        {
+          "to": "the-middle",
+          "minutes": 35
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "winter-hall",
+      "floor": 93,
+      "name": "Winter Hall",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 97,
+      "level_max": 97,
+      "description": "A long timber hall against the tower's north flank, with a hearth wide enough for an ox, a hay-loft and a cart-ramp drifted shut. The Unhunted Stag stands where the herd followed the keepers indoors during the hardest winter.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "pale-bill",
+      "name": "Pale-Bill",
+      "type": "billhook",
+      "floor": 93,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 100,
+      "durability": 352,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 665000,
+      "sell_price": 221666,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "park-lodge-tack-room"
+        }
+      ],
+      "flavor": "A hook fixed to a long pole, kept in the Tack Room for mending the rails of the Pale."
+    },
+    {
+      "card": "weapon",
+      "id": "park-antler-knife",
+      "name": "Park Antler Knife",
+      "type": "knife",
+      "floor": 93,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 190,
+      "durability": 352,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 665000,
+      "sell_price": 221666,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "park-lodge-tack-room"
+        }
+      ],
+      "flavor": "A sharp knife with a handle of shed antler, the kind the household's cast antlers provide."
+    },
+    {
+      "card": "weapon",
+      "id": "hay-fork",
+      "name": "Hay-Fork",
+      "type": "spear",
+      "floor": 93,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 160,
+      "durability": 355,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 665000,
+      "sell_price": 221666,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "park-lodge-tack-room"
+        }
+      ],
+      "flavor": "A fork kept for turning the hay in the empty racks."
+    },
+    {
+      "card": "weapon",
+      "id": "keeper-staff",
+      "name": "Keeper's Staff",
+      "type": "staff",
+      "floor": 93,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 80,
+      "durability": 352,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 665000,
+      "sell_price": 221666,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "park-lodge-tack-room"
+        }
+      ],
+      "flavor": "The straight staff a keeper carries on the rides."
+    },
+    {
+      "card": "armor",
+      "id": "felt-lined-hide-coat",
+      "name": "Felt-Lined Hide Coat",
+      "floor": 93,
+      "rarity": "common",
+      "slot": "torso",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 7,
+      "durability": 400,
+      "buy_price": 2400000,
+      "sell_price": 800000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "park-lodge-tack-room"
+        }
+      ],
+      "flavor": "A felt coat lined with the hide of deer that died in the park."
+    },
+    {
+      "card": "armor",
+      "id": "park-felt-hood",
+      "name": "Park Felt Hood",
+      "floor": 93,
+      "rarity": "common",
+      "slot": "head",
+      "class": "cloth",
+      "protection": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 1
+      },
+      "coverage": 720,
+      "encumbrance": 2,
+      "durability": 400,
+      "buy_price": 2400000,
+      "sell_price": 800000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "park-lodge-tack-room"
+        }
+      ],
+      "flavor": "A hood of thick black felt worn against the glare and cold."
+    },
+    {
+      "card": "armor",
+      "id": "felt-gaiters",
+      "name": "Felt Gaiters",
+      "floor": 93,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 1
+      },
+      "coverage": 740,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 2400000,
+      "sell_price": 800000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "park-lodge-tack-room"
+        }
+      ],
+      "flavor": "Felt gaiters lined with hide and strapped above the boot."
+    }
+  ]
+}

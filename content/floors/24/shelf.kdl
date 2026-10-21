@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Smelt-Oil Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 7400
+        sell-price 1850
+    }
+
+    remedy "Smelt-Oil Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Silverside Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 9800
+        sell-price 2450
+    }
+
+    remedy "Silverside Broth" {
+        kind "slow-draught"
+        heals 1860
+    }
+
+    item "Dried Bitter Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 12100
+        sell-price 3025
+    }
+
+    remedy "Dried Bitter Antidote" {
+        kind "antidote"
+    }
+
+    item "Quay Cordial" {
+        rarity "common"
+        kind "consumable"
+        buy-price 13400
+        sell-price 3350
+    }
+
+    remedy "Quay Cordial" {
+        kind "tonic"
+    }
+
+    item "Drift Cast Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 7900
+        sell-price 1975
+    }
+
+    remedy "Drift Cast Net" {
+        kind "net"
+    }
+
+    item "Scum-Bead Phial" {
+        rarity "common"
+        kind "consumable"
+        buy-price 9100
+        sell-price 2275
+    }
+
+    remedy "Scum-Bead Phial" {
+        kind "venom-phial"
+    }
+
+}
+battle {
+    item "smelt-oil-dressing" ability="bind-wound" mirrors-item="Smelt-Oil Dressing"
+    item "silverside-broth" ability="drink-slow-draught" mirrors-item="Silverside Broth"
+    item "dried-bitter-antidote" ability="drink-antidote" mirrors-item="Dried Bitter Antidote"
+    item "quay-cordial" ability="drink-tonic" mirrors-item="Quay Cordial"
+    item "drift-cast-net" ability="throw-net" mirrors-item="Drift Cast Net"
+    item "scum-bead-phial" ability="coat-blade" mirrors-item="Scum-Bead Phial"
+}

@@ -1,0 +1,143 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 99 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// The long ground floor of the Mews, with perches down both walls and a hood on a peg beneath each. Four aisles have white floors under the perches; the fifth is clean where cold air comes down from the stair.
+location "The Perch Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 99
+    level-max 100
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Perch Hall"
+}
+
+// A garret hung with cadges, the frames on which falcons were carried to the field. Four flights climb from it; three servant's bells hang green and still, while the bright bell on the draught-struck flight gives four small strokes and stops.
+location "The Cadge Room" {
+    kind "labyrinth"
+    safe #false
+    level-min 99
+    level-max 100
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The narrow stair in the Mews gable, climbed in the dark. A red lantern hangs on the wall above the hatch to the Nest Leads, where the air comes down cold and clean.
+location "The Leads Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 99
+    level-max 100
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-99-level-1-stair" {
+    from "The Perch Hall"
+    to "The Cadge Room"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-99-level-2-stair" {
+    from "The Cadge Room"
+    to "The Leads Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-99-level-3-stair" {
+    from "The Leads Stair"
+    to "The Nest Leads"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Perch Hall" {
+    group "Lure Falcon" count=1 weight=100
+}
+
+labyrinth "The Perch Hall" {
+    entrance "floor-99-labyrinth-door"
+    level "The Perch Hall" stair="floor-99-level-1-stair" difficulty=590 barred-by="The Roof Runner" {
+        describe "The long ground floor of the Mews, with perches down both walls and a hood on a peg beneath each. Four aisles have white floors under the perches; the fifth is clean where cold air comes down from the stair."
+        holds "The way on is the clean fifth aisle, where the cold air comes down from the stair."
+    }
+    level "The Cadge Room" stair="floor-99-level-2-stair" difficulty=630 {
+        describe "A garret hung with cadges, the frames on which falcons were carried to the field. Four flights climb from it; three servant's bells hang green and still, while the bright bell on the draught-struck flight gives four small strokes and stops."
+        holds "The bright bell flight gives four small strokes and then nothing, again and again; it is the flight that climbs."
+    }
+    level "The Leads Stair" stair="floor-99-level-3-stair" difficulty=670 {
+        describe "The narrow stair in the Mews gable, climbed in the dark. A red lantern hangs on the wall above the hatch to the Nest Leads, where the air comes down cold and clean."
+        holds "The red lantern hangs above the hatch at the head of the stair."
+    }
+}
+
+ground "The Weathering Ground" {
+    is "open"
+    note "The paved ground and block perches are dry in the lee of the Mews, but the warm lead bays at the edge are where the tortoise settles."
+}
+
+ground "The Hutch Court" {
+    is "loose-footing"
+    note "Old stone hutches make narrow lanes through the court, and rabbits move through their wall gaps."
+}
+
+ground "The Cote Leads" {
+    is "open"
+    is "loose-footing"
+    note "The sloping lead sheets and their raised rolls give little footing where the doves settle."
+}
+
+ground "The Roof Ridge" {
+    is "narrow"
+    note "The raised cedar and lead walk is two strides wide with no rail; a gust takes a fighter toward the lip."
+}
+
+ground "The Weather Wall" {
+    is "open"
+    note "The wall breaks the gusts from the ridge but leaves the rim and its perch rail open to the drop."
+}
+
+ground "The Spout Court" {
+    is "open"
+    note "The flags are slick where the spouts curtain water into the Pool, and the gulls see a person who stands at the rail."
+}
+
+ground "The Feather Drift" {
+    is "loose-footing"
+    note "The moult feathers hide the gutter rolls and drips beneath a waist-deep drift."
+}
+
+ground "The Shaded Bay" {
+    is "slick"
+    note "The cold bay's lead bloom is a coin thick and slick as soap."
+}
+
+ground "The Perch Hall" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Cadge Room" {
+    is "narrow"
+    is "overlooked"
+}
+
+ground "The Leads Stair" {
+    is "narrow"
+    is "dark"
+}
+

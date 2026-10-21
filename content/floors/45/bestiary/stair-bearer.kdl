@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Stair Bearer. A leaf-cutter ant's worker out of its country, crossing the tower stair in file with a round green disc held over its back. They are a stray of the floor above, where the road they follow is the country.
+
+world {
+    monster "Stair Bearer" {
+        level 52
+        col-min 96100
+        col-max 98700
+        drop "Bearer Leaf Disc" chance=560 quantity=1
+        drop "Stair Bearer Jaw" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "stair-bearer-leaf-disc-tilting-forward"
+    cue "stair-bearer-disc-edge-coming-round"
+    cue "stair-bearer-whole-file-wheeling"
+
+    // The ant swings the disc it carries up in front of itself and drives it into the fighter who broke the line.
+    ability "stair-bearer-disc-shove" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=30
+            }
+        }
+        telegraph at=0 cue="stair-bearer-leaf-disc-tilting-forward" specificity=1
+        telegraph at=6 cue="stair-bearer-disc-edge-coming-round" specificity=2
+        interrupt by="stagger"
+    }
+
+    // The file turns together on the place where the line was broken, every disc up in front, and sweeps whoever stands in it.
+    ability "stair-bearer-column-turn" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1000 channel="blunt"
+        effect "apply-status" "braced" ticks=100 who="actor"
+        telegraph at=0 cue="stair-bearer-leaf-disc-tilting-forward" specificity=1
+        telegraph at=9 cue="stair-bearer-whole-file-wheeling" specificity=2
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    equipment "stair-bearer-jaws" slot="jaws" natural=#true {
+        weapon family="mandible-grind" power=3 channel="slash" penetration=30 hands=0
+        modifier stat="accuracy" kind="flat" amount=-51
+        grants "stair-bearer-disc-shove"
+        grants "stair-bearer-column-turn"
+    }
+
+    equipment "stair-bearer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+
+    // They fight only if the line is broken, and the disc goes up in front of the ant that fights. A blow that knocks the disc off the back of a bearer makes it drop the rest and run. A party that waits until the file has passed is not touched.
+    species "stair-bearer" body="crawler" doctrine="warden" bulk=150 tags="insect crawler fodder" mirrors-monster="Stair Bearer" {
+        attribute "might" 8
+        attribute "agility" 11
+        attribute "endurance" 9
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stair-bearer-jaws"
+        natural "stair-bearer-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "stair-bearer-leaf-disc-tilting-forward" "the green leaf disc tilting forward over the back"
+    term "cue" "stair-bearer-disc-edge-coming-round" "the cut edge of the disc coming round"
+    term "cue" "stair-bearer-whole-file-wheeling" "the whole file wheeling to face the break"
+    term "ability" "stair-bearer-disc-shove" "disc shove"
+    term "ability" "stair-bearer-column-turn" "column turn"
+    term "equipment" "stair-bearer-jaws" "jaws"
+    term "species" "stair-bearer" "stair bearer" plural="stair bearers"
+}

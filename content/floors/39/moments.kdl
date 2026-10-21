@@ -1,0 +1,354 @@
+pack "world"
+
+moment "Rope on the turf" {
+    title "Rope on the turf"
+    describe "Hanks of old hoist rope lie in the turf outside the wall in the autumn, black with tar and stiff as bark, each coil as long as a man's arm and frayed at both ends. They have come over the rim from somewhere above, and the sour smell of them lasts a year."
+    location "The Verge"
+    occasion "forage"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 17
+    days 0 65535
+    notice 400
+    keepsake "Tarred hank end"
+}
+
+item "Tarred hank end" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The herd on the sill" {
+    title "The herd on the sill"
+    describe "At dusk the herds come down the swells in one long file and stand along the sill and the tilted lip with their heads up, looking out. Beyond them are the sky and the cloud below it, and the light goes copper along the lip until the whole herd turns on the last of it and goes up the swell."
+    location "The Verge"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 20
+    days 14 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Antlers on the tilt" {
+    title "Antlers on the tilt"
+    describe "Cast racks lie on the bare rock of the sill where the stags have dropped them, and the ones that lie on the tilt are moving. They go a hand's breadth between one look and the next, and over the lip with a click that comes up out of the cloud."
+    location "The Verge"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 7 16
+    days 28 65535
+    notice 400
+    keepsake "Sill tine"
+}
+
+item "Sill tine" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Mist to the knee" {
+    title "Mist to the knee"
+    describe "At first grey the river lays a mist along the great lawn no higher than a knee, white and level and exactly as high on every swell. The pollards stand out of it like posts out of a flood, and a hind walking through it is a head and a back."
+    location "Treeless"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 8
+    days 7 65535
+    notice 450
+    weather "fog"
+}
+
+moment "Who is at the ford" {
+    title "Who is at the ford"
+    describe "The hinds come to the laid stones of the ford in a herd, one after another, and drink in the same order as the day before and the day before that. When the herd turns from the water there is a line of wet prints across the stones, all pointing the same way."
+    location "Treeless"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 10
+    days 0 65535
+    notice 350
+}
+
+moment "Rings on the lawn" {
+    title "Rings on the lawn"
+    describe "After rain the lawn is ringed with small white caps in circles a pace across, and the grass in each circle is darker than the rest. They smell of meal where a cap is broken, and a ring that has been picked comes up again."
+    location "Treeless"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 18
+    days 14 65535
+    notice 400
+}
+
+moment "Hares sitting out" {
+    title "Hares sitting out"
+    describe "A hare sits up on the crest of every swell in the open sun with its ears flat, as still as a stone, and goes on sitting while the party passes within a few paces. At the last moment it goes, and the next swell has another."
+    location "Treeless"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 17
+    days 0 65535
+    notice 350
+}
+
+moment "The bed that steams" {
+    title "The bed that steams"
+    describe "On a cold morning a ring of bracken pressed flat under a pollard gives off steam, as thick as the breath of a kettle, and the bark of the nearest tree is rubbed bright at the height of a tusk. Whatever made the bed has just left it."
+    location "Swine Walks"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 9
+    days 14 65535
+    notice 400
+    weather "fog"
+}
+
+moment "Green circles" {
+    title "Green circles"
+    describe "Under every crown on the lawn there is a ring of rank grass, a pace beyond the spread of the lowest branches, where the browse line stops. The pale turf ends at the edge of each one, and the trees stand in their green circles like islands."
+    location "Swine Walks"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 18
+    days 21 65535
+    notice 350
+}
+
+moment "Acorn under the boot" {
+    title "Acorn under the boot"
+    describe "The litter under the oldest oaks is ankle deep, and every step cracks like a beetle shell. The cups lie among the nuts, rough, and fit a thumb."
+    location "Swine Walks"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 7 17
+    days 0 65535
+    notice 400
+    keepsake "Acorn cup"
+}
+
+item "Acorn cup" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Notched ears" {
+    title "Notched ears"
+    describe "A sow crosses the ride with a line of lean young behind her, each with the same notch cut in its ear. She looks at the party over the top of a root she has been working at, and goes on."
+    location "Swine Walks"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 17
+    days 35 65535
+    notice 350
+}
+
+moment "The first bay" {
+    title "The first bay"
+    describe "From the kennel yards, a long way off, one hound begins, and then, a good deal further, five. The sound goes out across the swells and each bay is answered from a little further off than the one before."
+    location "Old Kennels"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 18 22
+    days 21 65535
+    notice 350
+}
+
+moment "Iron rings in the wall" {
+    title "Iron rings in the wall"
+    describe "The walls of the kennel yards are set with iron rings at the height of a hound's collar, rusted to the colour of brick and thick with flaking scale. Whoever laid the stone knew exactly how big the dogs would be."
+    location "Old Kennels"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 17
+    days 0 65535
+    notice 400
+    keepsake "Collar ring flake"
+}
+
+item "Collar ring flake" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Drumming along a row" {
+    title "Drumming along a row"
+    describe "A woodpecker's roll in one hollow bole sets the next tree humming, and the sound goes along the row ahead like a word passed down a file. By the time it reaches the far end another bird has begun behind."
+    location "Ring Walks"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 18
+    days 0 65535
+    notice 350
+}
+
+moment "The trees answering" {
+    title "The trees answering"
+    describe "In the dark the cooling wood goes on ticking and knocking in the rows by itself, a knock here and a knock there, not from any bird. Some of the knocks are answered a breath later from somewhere else."
+    location "Ring Walks"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 21 23
+    days 28 65535
+    notice 400
+}
+
+moment "Hand on the cord" {
+    title "Hand on the cord"
+    describe "A tarred cord of unlaid hank is tied from bole to bole along the ride at the height of a hand, and in the mist it is the only thing that is where it was left. At each tree the hand finds the knot before the eye finds the tree."
+    location "Ring Walks"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 8
+    days 7 65535
+    notice 350
+    weather "fog"
+    keepsake "Tied cord end"
+}
+
+item "Tied cord end" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Cold bread in the dark" {
+    title "Cold bread in the dark"
+    describe "At the foot of a hollow that opens to the ground, in a hand's depth of old heart-mould, a pale flower the size of a thumbnail has opened in the dark, one to a hollow, with a green throat. It smells of cold bread. Nobody here has a name for it."
+    location "Ring Walks"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 19 23
+    days 49 65535
+    notice 500
+    keepsake "Dried hollow-flower"
+}
+
+item "Dried hollow-flower" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Red on the bole" {
+    title "Red on the bole"
+    describe "On the old boles of the walks a red bracket weeps a red juice where it is cut, like a wound that will not stop. The bark under it is dark and wet, and the smell is of raw meat."
+    location "Ring Walks"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 17
+    days 14 65535
+    notice 400
+    weather "rain"
+}
+
+moment "Five trees and a wide gap" {
+    title "Five trees and a wide gap"
+    describe "Five hollow pollards stand round the foot of the green knoll a long stone's throw apart, each with a crown trained inward, and the sixth place on the ring is a gap twice the width of the others. Through it wide steps go up to the lodge, and an old hart stands at their foot."
+    location "The Ring"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 17
+    days 35 65535
+    notice 450
+}
+
+moment "Poles leaning in" {
+    title "Poles leaning in"
+    describe "Every pole of the five old crowns leans toward the top of the knoll, thick as a thigh at the bole and a wrist at the tip, so that from beneath the trees make a roof. Someone trained them so, a pole at a time, over more winters than the town has records of."
+    location "The Ring"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 0 65535
+    notice 400
+}
+
+moment "The bell at first grey" {
+    title "The bell at first grey"
+    describe "The bell on the arch rings at dawn once for every head the park gave since the last dawn, and the town stops where it stands to count. Afterward the Reader reads from the step in two columns, given and kept, in the same breath."
+    location "Nolfret"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 7
+    days 0 65535
+    notice 350
+}
+
+moment "Grid down at the dusk bell" {
+    title "Grid down at the dusk bell"
+    describe "The grid comes down across the arch on its rope of hanks with a long iron shriek, and the one door of the park is shut. For a breath afterward no one in the lane speaks."
+    location "Nolfret"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 19
+    days 7 65535
+    notice 350
+}
+
+moment "Horns on their pegs" {
+    title "Horns on their pegs"
+    describe "On the wall of the eldest forester's house the antler horns hang on their pegs by length, from the shortest to the one that carries across the park. When the wind is in the west they hum a little each in its own note, and the lane hears a chord."
+    location "Wallless"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 21
+    days 0 65535
+    notice 350
+}
+
+moment "Woodcock on the wet ride" {
+    title "Woodcock on the wet ride"
+    describe "A woodcock comes in from the cloud at dusk in the first frosts and probes the wet ride and the bank of the stew ponds for worms, its long bill going in to the eyes. It goes up with a clap of wings when the party is a pace away."
+    location "The Verge"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 16 20
+    days 42 65535
+    notice 400
+}
+
+moment "A pillar in the slit" {
+    title "A pillar in the slit"
+    describe "At the end of one flight of the stair a slit in the stone shows something grey and enormous going up out of sight, one pillar beyond another, in a light that comes from no slit. The other two slits show only the roof's own stone."
+    location "Beam Stair"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 56 65535
+    notice 450
+}

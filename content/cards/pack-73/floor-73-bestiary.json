@@ -1,0 +1,2514 @@
+{
+  "part": "floor-73-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "creek-crocodile",
+      "name": "Creek Crocodile",
+      "plural": "Creek Crocodiles",
+      "floor": 73,
+      "zones": [
+        "mouth-flat",
+        "back-creeks",
+        "returning-pool"
+      ],
+      "level": 85,
+      "role": "ambusher",
+      "body": "lizard",
+      "bulk": 3400,
+      "attributes": {
+        "might": 18,
+        "agility": 8,
+        "endurance": 17,
+        "perception": 11,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "creek-crocodile-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 9,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 200
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "creek-crocodile-bank-bite",
+        "creek-crocodile-tail-sweep"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies along the bank in brown water that shows nothing a hand down, comes out at the nearest fighter in one bite and a roll, and sweeps the tail at the legs between bites."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": "creek-crocodile-s-scute",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "crocodile-belly-hide",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "back-scute-plate",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 376000,
+      "col_max": 384000,
+      "world": {
+        "hp": 4100,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A crocodile as long as a skiff's oar, grey-brown as the creek it lies in, that rides the rise up the Reach and lies along the banks with only the ridge of its back showing. It takes whatever stands at the water's edge and has never needed to chase anything.",
+      "tell": "A log that moves against the current is a Creek Crocodile. It takes the nearest fighter in one bite and a roll that holds him under, and sweeps its tail at the legs of the rest between bites. A broken tail comes away whole, scutes and all.",
+      "verbs": [
+        "bit",
+        "rolled",
+        "seized"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "creek-tiger",
+      "name": "Creek Tiger",
+      "plural": "Creek Tigers",
+      "floor": 73,
+      "zones": [
+        "bank-walk",
+        "back-creeks",
+        "returning-pool",
+        "ebb-hall"
+      ],
+      "level": 86,
+      "role": "ambusher",
+      "body": "quadruped",
+      "bulk": 1500,
+      "attributes": {
+        "might": 19,
+        "agility": 17,
+        "endurance": 14,
+        "perception": 15,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "creek-tiger-claws",
+          "name": "claws",
+          "type": "great-cat-claws",
+          "power": 8,
+          "channel": "slash",
+          "accuracy": 2,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "creek-tiger-back-spring",
+        "creek-tiger-bank-pounce"
+      ],
+      "behavior": {
+        "doctrine": "stalk",
+        "boldness": 400,
+        "retreat_below": 500,
+        "focus": "nearest",
+        "notes": "Follows the party along the bank out of sight and springs once on the nearest fighter with the heaviest blow she has; when that has landed she claws plainly, and she leaves the fight when she is badly hurt."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-foreleg",
+          "drop": "creek-tiger-s-claw",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "creek-tiger-pelt",
+          "chance": 560,
+          "quantity": 1
+        },
+        {
+          "item": "tiger-dew-claw",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 397000,
+      "col_max": 404000,
+      "world": {
+        "hp": 4128,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The tiger of the stand, gold and black as light on leaves, that swims from root to root and walks the banks at dusk and dawn when the ebb has left them bare. The villages paint a face on the back of every hood against her.",
+      "tell": "The snapping of the shrimp stops along a bank she has crossed. She springs once on the nearest fighter, hard, and after that claws plainly; she is gone if she is badly hurt. A broken foreleg gives up a claw whole.",
+      "verbs": [
+        "sprang on",
+        "raked",
+        "mauled"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "net-fisher",
+      "name": "Net Fisher",
+      "plural": "Net Fishers",
+      "floor": 73,
+      "zones": [
+        "mouth-flat",
+        "bank-walk",
+        "back-creeks"
+      ],
+      "level": 85,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 700,
+      "attributes": {
+        "might": 12,
+        "agility": 16,
+        "endurance": 11,
+        "perception": 14,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "net-fisher-cord",
+          "name": "weighted cord",
+          "type": "weighted-cord",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 3,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "net-fisher-weighted-cast",
+        "net-fisher-hauled-net"
+      ],
+      "behavior": {
+        "doctrine": "support",
+        "boldness": 300,
+        "retreat_below": 350,
+        "focus": "weakest",
+        "notes": "Stands at his weir with a coil of weighted cord and lashes it at the weakest of the party; he is poor in the close and leaves when he is hurt."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-hand",
+          "drop": "net-fisher-s-weight-bead",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "cast-net-twine",
+          "chance": 560,
+          "quantity": 1
+        },
+        {
+          "item": "fired-clay-weight",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 381000,
+      "col_max": 389000,
+      "world": {
+        "hp": 4090,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A creek lizard-man with a weighted cast net coiled on his arm, who holds a weir and fishes the night rise. The water keeps the day's warmth, and he is quicker in it after dark than he is on a plank at noon.",
+      "tell": "The clay weights ticking on the cord are the fisher. He lashes the weighted cord at the weakest of the party and is poor in the close. The hand that holds the cord gives up a clay weight whole when it is broken.",
+      "verbs": [
+        "lashed",
+        "whipped",
+        "wrapped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "creek-spearman",
+      "name": "Creek Spearman",
+      "plural": "Creek Spearmen",
+      "floor": 73,
+      "zones": [
+        "mouth-flat",
+        "bank-walk"
+      ],
+      "level": 85,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 900,
+      "attributes": {
+        "might": 15,
+        "agility": 12,
+        "endurance": 13,
+        "perception": 13,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "creek-spearman-spear",
+          "name": "fish-spear",
+          "type": "bone-spear",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 190
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "creek-spearman-whole-length-thrust",
+        "creek-spearman-rail-draw"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Holds the end of his stretch of walk and strikes only what comes within his spear, his longest thrust first; he does not come after a party that goes by."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-hand",
+          "drop": "creek-spearman-s-barb",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "palm-stalk-shaft",
+          "chance": 580,
+          "quantity": 1
+        },
+        {
+          "item": "barbed-spear-head",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 386000,
+      "col_max": 394000,
+      "world": {
+        "hp": 4090,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A creek lizard-man with a fish-spear three times his own height, shafted in a frond-stalk of the thatch palm, who holds a stretch of the Bank Walk for his household. He gives no ground from the end of it.",
+      "tell": "The butt of the spear ringing on the planks is the spearman. His longest thrust comes first and the short jabs after it, and he holds the end of his stretch and nothing past it. The hand that holds the spear gives up a barb whole when it is broken.",
+      "verbs": [
+        "speared",
+        "thrust at",
+        "jabbed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "tide-snake",
+      "name": "Tide Snake",
+      "plural": "Tide Snakes",
+      "floor": 73,
+      "zones": [
+        "mouth-flat",
+        "bank-walk",
+        "returning-pool",
+        "ebb-hall"
+      ],
+      "level": 85,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 450,
+      "attributes": {
+        "might": 11,
+        "agility": 17,
+        "endurance": 10,
+        "perception": 16,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "tide-snake-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "tide-snake-plank-gap-bite",
+        "tide-snake-stilt-drop"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Climbs the stilts of the walks with the rise and strikes the nearest fighter at the ankle from under the planks; it does not come out onto the walk."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": "tide-snake-s-skin",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "water-snake-slough",
+          "chance": 540,
+          "quantity": 1
+        },
+        {
+          "item": "tide-snake-fang",
+          "chance": 210,
+          "quantity": 1
+        }
+      ],
+      "col_min": 391000,
+      "col_max": 399000,
+      "world": {
+        "hp": 4090,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A banded water snake as long as a plank that goes up with the tide and follows the water into the villages, climbing the stilts of the walks past the collar every house has set against it. It bites from where it cannot be seen.",
+      "tell": "A ripple against the current beside a walk is the snake. It bites at the ankle from under the planks and drops back; the first bite is the heavy one and the bites after it are short. A broken tail gives up its skin whole.",
+      "verbs": [
+        "bit",
+        "struck",
+        "fanged"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "mangrove-crab",
+      "name": "Mangrove Crab",
+      "plural": "Mangrove Crabs",
+      "floor": 73,
+      "zones": [
+        "back-creeks",
+        "returning-pool",
+        "ebb-hall"
+      ],
+      "level": 86,
+      "role": "guardian",
+      "body": "turtle",
+      "bulk": 1500,
+      "attributes": {
+        "might": 14,
+        "agility": 8,
+        "endurance": 16,
+        "perception": 12,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "mangrove-crab-claws",
+          "name": "claws",
+          "type": "crab-pincer",
+          "power": 7,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 6,
+        "blunt": 4,
+        "fire": 1
+      },
+      "moves": [
+        "mangrove-crab-door-claw",
+        "mangrove-crab-second-claw"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Sits in the arch of a stilt root with its claws spread across the way and strikes only what comes within them, its door claw first and the second claw after it."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "forelegs",
+          "drop": "mangrove-crab-s-claw",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "crab-shell-plate",
+          "chance": 580,
+          "quantity": 1
+        },
+        {
+          "item": "root-cutter-claw-tip",
+          "chance": 190,
+          "quantity": 1
+        }
+      ],
+      "col_min": 396000,
+      "col_max": 404000,
+      "world": {
+        "hp": 4128,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A crab as wide as a shield that sits in the arch of a stilt root with its claws spread across the way, so that the root is its door. It eats the leaf litter and what the creeks leave dead, and takes whatever goes through.",
+      "tell": "Two pale scars on a root, and a heap of broken pod husks at its foot, are the crab's door. The first claw closes on a limb and pins it, and the second comes after. A broken foreleg gives up a claw whole.",
+      "verbs": [
+        "cut",
+        "gripped",
+        "sheared"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lords-drummer",
+      "name": "Lord's Drummer",
+      "plural": "Lord's Drummers",
+      "floor": 73,
+      "zones": [
+        "ebb-hall"
+      ],
+      "level": 86,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 600,
+      "attributes": {
+        "might": 11,
+        "agility": 12,
+        "endurance": 11,
+        "perception": 13,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lords-drummer-drumstick",
+          "name": "drumstick",
+          "type": "drumstick",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "lords-drummer-wall-beat",
+        "lords-drummer-mallet-rap"
+      ],
+      "behavior": {
+        "doctrine": "support",
+        "boldness": 300,
+        "retreat_below": 350,
+        "focus": "weakest",
+        "notes": "Stands by the drum set in the wall and raps the nearest weak head with his drumstick; he is a poor fighter and does not leave the drum unless he is hurt."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-hand",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "drum-skin-scrap",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "bone-drum-peg",
+          "chance": 180,
+          "quantity": 1
+        }
+      ],
+      "col_min": 392000,
+      "col_max": 400000,
+      "world": {
+        "hp": 4128,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small lizard-man of the lords' levy, strayed down the stair with his drum and set at the wall drum of the Drum House's middle hall. The beat he keeps is not the creek people's.",
+      "tell": "A beat in the wall that is not the creeks' beat is the drummer. He raps with the drumstick at the weakest head and is a poor fighter; he does not leave the drum until he is hurt. The hand that holds the mallet gives it up whole when it is broken.",
+      "verbs": [
+        "rapped",
+        "struck",
+        "beat"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "upland-hound",
+      "name": "Upland Hound",
+      "plural": "Upland Hounds",
+      "floor": 73,
+      "zones": [
+        "ebb-hall"
+      ],
+      "level": 86,
+      "role": "pack-hunter",
+      "body": "quadruped",
+      "bulk": 800,
+      "attributes": {
+        "might": 15,
+        "agility": 15,
+        "endurance": 12,
+        "perception": 17,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "upland-hound-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 130
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "upland-hound-wound-bite",
+        "upland-hound-worry"
+      ],
+      "behavior": {
+        "doctrine": "carrion",
+        "boldness": 450,
+        "retreat_below": 350,
+        "focus": "weakest",
+        "notes": "Keeps out of the fight until the party is losing blood, then comes in at the weakest of those in reach with one bite and goes off again; a wound sends it away."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": "upland-hound-s-tooth",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "grey-hound-hair",
+          "chance": 560,
+          "quantity": 1
+        },
+        {
+          "item": "upland-hound-fang",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 401000,
+      "col_max": 409000,
+      "world": {
+        "hp": 4128,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A tall grey hound of the lords' seats, strayed down the stair with the drummers, that lives in the Drum House on the crabs that climb its stilts at every rise. It runs wide of the line and looks at nobody.",
+      "tell": "A hound that looks at nobody while all of them are whole is the Upland Hound. It runs wide, comes in on the weakest of the party with one bite, and goes off again, and a wound sends it away. A broken head gives up a fang whole.",
+      "verbs": [
+        "bit",
+        "tore at",
+        "worried"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "old-saltback",
+      "title": "Old Saltback",
+      "floor": 73,
+      "room": "returning-pool",
+      "creature": {
+        "id": "old-saltback",
+        "name": "Old Saltback",
+        "plural": "Old Saltbacks",
+        "floor": 73,
+        "zones": [
+          "returning-pool"
+        ],
+        "level": 85,
+        "role": "field-boss",
+        "body": "lizard",
+        "bulk": 5000,
+        "attributes": {
+          "might": 20,
+          "agility": 7,
+          "endurance": 19,
+          "perception": 13,
+          "will": 14,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "old-saltback-jaws",
+            "name": "jaws",
+            "type": "bite",
+            "power": 10,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 250
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 6,
+          "blunt": 5,
+          "fire": 0
+        },
+        "moves": [
+          "old-saltback-bank-bite",
+          "old-saltback-tail-roll",
+          "old-saltback-mire-spread",
+          "old-saltback-eyes-only-snap",
+          "old-saltback-log-snap"
+        ],
+        "behavior": {
+          "doctrine": "lurk",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Holds the pool below Khorthal with her back to the landing of the Drum House: in the surge she hunts the banks with bite and roll, and in the emptied pool she lies buried to the eyes and spreads the mud under the raid."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "tail",
+            "drop": "old-saltback-s-tail-scute",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 13800,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The oldest crocodile of the creeks, as long as the longest skiff on the floor, her back crusted pale as rock salt where the silt dries on her at ebb. She holds the pool below Khorthal, and eats what comes to drink.",
+        "tell": "The breath out of the Apron's holes comes a minute before the surge, and she moves to the bank at the sound. In the surge she bites and rolls along the bank; in the emptied pool she lies in the mud to the eyes and spreads it under the raid. Every roll is anchored on the tail, and a broken tail comes away with its scute whole.",
+        "verbs": [
+          "bit",
+          "rolled",
+          "dragged under"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "High Water",
+          "moves": [
+            "old-saltback-bank-bite",
+            "old-saltback-tail-roll"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Hunts the banks of the pool in the surge, bite and roll and drag, and a fighter well back from the water is out of her reach."
+        },
+        {
+          "below": 450,
+          "pattern": "Low Water",
+          "moves": [
+            "old-saltback-mire-spread",
+            "old-saltback-eyes-only-snap"
+          ],
+          "adds": {
+            "monster": "creek-crocodile",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Lies buried in the mud of the emptied pool with only her eyes out and spreads the mire under the raid, while two crocodiles of the creeks come up out of the mud beside her."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Ebb",
+        "moves": [
+          "old-saltback-log-snap"
+        ]
+      },
+      "reward": "saltback-scute-coat",
+      "recommended_party": 8,
+      "recommended_level": 86
+    },
+    {
+      "card": "boss",
+      "id": "the-drum-tiger",
+      "title": "The Drum Tiger",
+      "floor": 73,
+      "room": "chair-hall",
+      "creature": {
+        "id": "the-drum-tiger",
+        "name": "The Drum Tiger",
+        "plural": "Drum Tigers",
+        "floor": 73,
+        "zones": [
+          "chair-hall"
+        ],
+        "level": 86,
+        "role": "field-boss",
+        "body": "quadruped",
+        "bulk": 9500,
+        "attributes": {
+          "might": 20,
+          "agility": 18,
+          "endurance": 18,
+          "perception": 15,
+          "will": 14,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-drum-tiger-claws",
+            "name": "claws",
+            "type": "great-cat-claws",
+            "power": 9,
+            "channel": "slash",
+            "accuracy": 2,
+            "penetration": 220
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 5,
+          "blunt": 4,
+          "fire": 0
+        },
+        "moves": [
+          "the-drum-tiger-back-take",
+          "the-drum-tiger-hum-pass",
+          "the-drum-tiger-ring-spring",
+          "the-drum-tiger-skin-sounding",
+          "the-drum-tiger-ring-circle",
+          "the-drum-tiger-faced-pounce",
+          "the-drum-tiger-front-rake",
+          "the-drum-tiger-hurt-sweep",
+          "the-drum-tiger-masked-back-take"
+        ],
+        "behavior": {
+          "doctrine": "stalk",
+          "boldness": 400,
+          "retreat_below": 0,
+          "focus": "nearest",
+          "notes": "Sleeps among the great drums of the top hall and takes the fighter whose back is turned; among the drums she circles the ring so that every back is to a drum; hurt, she gives up the back and comes in front on."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-foreleg",
+            "drop": "the-drum-tiger-s-drum-skin",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 36500,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The tiger that took the Drum House when the drummers left it, dark as wet bark, asleep among the great drums of the top hall. She has watched the hooded fishers pass the landing at ebb since the House emptied, and has seen that none of their faces ever turned.",
+        "tell": "A drum that hums when nothing has touched it is the tiger passing behind it. She takes the one fighter whose back is turned; among the drums every blow that meets a drum sounds it and shakes the raid; hurt, she comes in front on. A broken forepaw has the High Drum's torn skin caught on its claws.",
+        "verbs": [
+          "mauled",
+          "took from behind",
+          "raked"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Behind",
+          "moves": [
+            "the-drum-tiger-back-take",
+            "the-drum-tiger-hum-pass"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Takes the one fighter whose back is turned, and does not stop for the others."
+        },
+        {
+          "below": 650,
+          "pattern": "Among the Drums",
+          "moves": [
+            "the-drum-tiger-ring-spring",
+            "the-drum-tiger-skin-sounding",
+            "the-drum-tiger-ring-circle"
+          ],
+          "adds": {
+            "monster": "lords-drummer",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Circles the ring so that every fighter has a drum at his back, and each blow that meets a drum sounds it and shakes the raid, while two of the lords' drummers beat the wall drums behind the chair."
+        },
+        {
+          "below": 300,
+          "pattern": "Faced",
+          "moves": [
+            "the-drum-tiger-faced-pounce",
+            "the-drum-tiger-front-rake",
+            "the-drum-tiger-hurt-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Hurt, gives up the back and fights front on, plain and heavy."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Back Mask",
+        "moves": [
+          "the-drum-tiger-masked-back-take"
+        ]
+      },
+      "reward": "high-drum-mace",
+      "recommended_party": 20,
+      "recommended_level": 86
+    },
+    {
+      "card": "move",
+      "id": "creek-crocodile-bank-bite",
+      "name": "bank bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "held-under",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "creek-crocodile-log-against-the-current",
+          "looks_like": "a log moving against the current",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "creek-crocodile-ridge-of-back-rising",
+          "looks_like": "a ridge of back and two nostrils lifting at the bank",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "creek-crocodile-jaws-opening-under-the-water-line",
+          "looks_like": "the jaws opening under the water line with the brown water running off the teeth",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit and rolled",
+        "dragged in",
+        "seized"
+      ],
+      "description": "From the brown water at the bank it comes out in one length, takes the fighter nearest it across the middle and rolls with him toward the water."
+    },
+    {
+      "card": "move",
+      "id": "creek-crocodile-tail-sweep",
+      "name": "tail sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 3,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "creek-crocodile-tail-bending-to-the-bank",
+          "looks_like": "the tail bending along the bank toward the fighters' heels",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "lashed at",
+        "knocked"
+      ],
+      "description": "The heavy tail is brought round along the bank at the height of a shin, and a fighter caught by it is thrown off his feet."
+    },
+    {
+      "card": "move",
+      "id": "creek-tiger-back-spring",
+      "name": "back spring",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3200,
+      "accuracy": 3,
+      "startup": 26,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "creek-tiger-snapping-stopped-along-the-bank",
+          "looks_like": "the snapping of the shrimp stopping along the bank",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "creek-tiger-gold-between-the-roots",
+          "looks_like": "a flash of gold and black between two roots behind the file",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "creek-tiger-haunches-gathering-on-a-root",
+          "looks_like": "the haunches gathering low on a root",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sprang on",
+        "mauled",
+        "raked"
+      ],
+      "description": "She comes off a root in one spring and lands on the nearest fighter with all four feet, and the claws are drawn down his back as she goes over him."
+    },
+    {
+      "card": "move",
+      "id": "creek-tiger-bank-pounce",
+      "name": "bank pounce",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2700,
+      "accuracy": 2,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "creek-tiger-snapping-stopped-along-the-bank",
+          "looks_like": "the snapping of the shrimp stopping along the bank",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "creek-tiger-tail-low-over-the-water",
+          "looks_like": "the tail held low over the water behind a root",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pounced on",
+        "bore down",
+        "struck"
+      ],
+      "description": "A shorter spring from the bank's edge, the weight of the body thrown at a fighter's shoulders to put him on his knees."
+    },
+    {
+      "card": "move",
+      "id": "net-fisher-weighted-cast",
+      "name": "weighted cast",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 16,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "net-fisher-clay-weights-ticking",
+          "looks_like": "the clay weights ticking on the cord",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "net-fisher-net-opening-over-the-arm",
+          "looks_like": "the net opening out over the throwing arm",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cast a net over",
+        "netted",
+        "wrapped"
+      ],
+      "description": "The net is whirled once over the head by its cord and thrown flat, and the clay weights at its rim carry it down round the legs of whoever it was thrown at."
+    },
+    {
+      "card": "move",
+      "id": "net-fisher-hauled-net",
+      "name": "hauled net",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "net-fisher-clay-weights-ticking",
+          "looks_like": "the clay weights ticking on the cord",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hauled on",
+        "dragged at",
+        "tugged"
+      ],
+      "description": "The cord is taken in hand over hand, and the net that is wrapped about a fighter pulls his feet from under his weight."
+    },
+    {
+      "card": "move",
+      "id": "creek-spearman-whole-length-thrust",
+      "name": "whole-length thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3100,
+      "accuracy": 1,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "creek-spearman-butt-ringing-on-the-planks",
+          "looks_like": "the butt of the spear ringing on the planks",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "creek-spearman-spear-drawn-back-to-the-ear",
+          "looks_like": "the spear drawn back to the ear along its whole shaft",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "thrust through",
+        "speared",
+        "ran through"
+      ],
+      "description": "The shaft is drawn back to the ear and driven out its whole length from the end of the stretch he holds, at the fighter who is the greatest threat to him."
+    },
+    {
+      "card": "move",
+      "id": "creek-spearman-rail-draw",
+      "name": "rail draw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "creek-spearman-butt-ringing-on-the-planks",
+          "looks_like": "the butt of the spear ringing on the planks",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "jabbed",
+        "drew the spear through",
+        "pricked"
+      ],
+      "description": "A short jab, and the spear is drawn back through the rail before an answer can come to it."
+    },
+    {
+      "card": "move",
+      "id": "tide-snake-plank-gap-bite",
+      "name": "plank-gap bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2900,
+      "accuracy": 3,
+      "startup": 22,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tide-snake-ripple-against-the-current",
+          "looks_like": "a ripple against the current beside the walk",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "tide-snake-banded-coil-in-the-gap",
+          "looks_like": "a banded coil rising through the gap between two planks",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit up through",
+        "struck from below",
+        "fanged"
+      ],
+      "description": "A banded head comes up through the finger-gap of the planks and takes the nearest fighter at the ankle, deep, and is gone down again."
+    },
+    {
+      "card": "move",
+      "id": "tide-snake-stilt-drop",
+      "name": "stilt drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 9,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tide-snake-ripple-against-the-current",
+          "looks_like": "a ripple against the current beside the walk",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "snapped at",
+        "nipped"
+      ],
+      "description": "The snake lets go of the stilt it has climbed and strikes at the nearest leg as it falls."
+    },
+    {
+      "card": "move",
+      "id": "mangrove-crab-door-claw",
+      "name": "door claw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "mangrove-crab-pale-scars-on-the-root",
+          "looks_like": "two pale scars on the root where the claws have worn the bark",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "mangrove-crab-claws-spread-across-the-arch",
+          "looks_like": "the claws spread across the arch of the root",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "mangrove-crab-claw-swinging-low",
+          "looks_like": "a claw swinging low across the way",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "closed on",
+        "pinned",
+        "gripped"
+      ],
+      "description": "A claw swings across the arch and shuts on a leg; the shell settles on its legs, and the crab does not let go."
+    },
+    {
+      "card": "move",
+      "id": "mangrove-crab-second-claw",
+      "name": "second claw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "mangrove-crab-heap-of-pod-husks",
+          "looks_like": "a heap of broken pod husks at the foot of the root",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut",
+        "sheared",
+        "snipped"
+      ],
+      "description": "While the first claw holds, the second comes round from behind it and cuts at the pinned limb."
+    },
+    {
+      "card": "move",
+      "id": "lords-drummer-wall-beat",
+      "name": "wall beat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 6,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hasted",
+          "ticks": 200,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lords-drummer-wall-drum-slack-then-clear",
+          "looks_like": "the wall drum's skin going from a thud to a clear beat that is not the creeks' beat",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "beat",
+        "sounded",
+        "drummed"
+      ],
+      "description": "The mallet comes down on the drum set in the wall, in a pattern that is not the creek people's, and the small lizard-man quickens with it."
+    },
+    {
+      "card": "move",
+      "id": "lords-drummer-mallet-rap",
+      "name": "mallet rap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lords-drummer-mallet-lifting-from-the-drum",
+          "looks_like": "the mallet lifting from the skin of the wall drum",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rapped",
+        "cracked",
+        "beat"
+      ],
+      "description": "The mallet is lifted from the skin and brought down on a head instead."
+    },
+    {
+      "card": "move",
+      "id": "upland-hound-wound-bite",
+      "name": "wound bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 2,
+      "startup": 20,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "upland-hound-looking-at-nobody",
+          "looks_like": "a grey hound looking at nobody while all of them are whole",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "upland-hound-running-wide-of-the-line",
+          "looks_like": "the hound running wide of the line",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "upland-hound-lips-lifting",
+          "looks_like": "the lips lifting from the long teeth",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "tore at",
+        "closed on"
+      ],
+      "description": "It runs wide of the line and comes in on the one who is the worst hurt, with a single bite at the place where he is hurt worst."
+    },
+    {
+      "card": "move",
+      "id": "upland-hound-worry",
+      "name": "worry",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "upland-hound-looking-at-nobody",
+          "looks_like": "a grey hound looking at nobody while all of them are whole",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "worried",
+        "snapped at",
+        "tugged at"
+      ],
+      "description": "It holds on after the first bite and shakes its head once."
+    },
+    {
+      "card": "move",
+      "id": "old-saltback-bank-bite",
+      "name": "bank bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "held-under",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "saltback-apron-wind-in-the-pool",
+          "looks_like": "a breath of cold air blowing across the pool from the Apron",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "saltback-pale-back-lifting-at-the-bank",
+          "looks_like": "a back crusted pale as salt lifting along the bank",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "saltback-jaws-opening-at-the-bank-edge",
+          "looks_like": "the jaws opening at the very edge of the bank",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit and rolled",
+        "dragged under",
+        "took at the bank"
+      ],
+      "description": "She comes along the bank in the surge and takes the nearest fighter in one bite, and the roll that follows carries him off the bank and under."
+    },
+    {
+      "card": "move",
+      "id": "old-saltback-tail-roll",
+      "name": "tail roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1800,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "saltback-tail-bracing-on-the-mud",
+          "looks_like": "the tail bracing against the mud of the bank",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rolled",
+        "wrenched",
+        "tore at"
+      ],
+      "description": "She braces on her tail and rolls with the fighter she holds, and the roll opens what the bite began."
+    },
+    {
+      "card": "move",
+      "id": "old-saltback-mire-spread",
+      "name": "mire spread",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bogged",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "saltback-mud-lifting-at-the-eyes",
+          "looks_like": "the mud of the pool lifting in a ring about two eyes",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "saltback-mud-running-out-to-the-party",
+          "looks_like": "the mud running out across the pool toward the party's feet",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "spread the mire under",
+        "buried the feet of",
+        "sank"
+      ],
+      "description": "She heaves the mud of the emptied pool out around her with the whole length of her tail, and it settles about the party's knees."
+    },
+    {
+      "card": "move",
+      "id": "old-saltback-eyes-only-snap",
+      "name": "eyes-only snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "saltback-mud-lifting-at-the-eyes",
+          "looks_like": "the mud of the pool lifting in a ring about two eyes",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "saltback-eyes-turning-to-the-nearest",
+          "looks_like": "the two eyes turning to the nearest fighter in the mud",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "saltback-mud-opening-at-the-jaw",
+          "looks_like": "the mud splitting open at the jaw",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped from the mud at",
+        "came up under",
+        "took"
+      ],
+      "description": "From the mud with only her eyes out she comes up under the nearest fighter, in the mire she has made, and takes him where he stands."
+    },
+    {
+      "card": "move",
+      "id": "old-saltback-log-snap",
+      "name": "log snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "saltback-mud-lifting-at-the-eyes",
+          "looks_like": "the mud of the pool lifting in a ring about two eyes",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "saltback-eyes-turning-to-the-nearest",
+          "looks_like": "the two eyes turning to the nearest fighter in the mud",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "saltback-mud-closing-over-the-jaw",
+          "looks_like": "the mud closing over the jaw and the eyes sinking",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "old-saltback-eyes-only-snap",
+      "verbs": [
+        "dozed on",
+        "settled on",
+        "bumped"
+      ],
+      "description": "A heavy that is not what the raid thinks it is: she lets herself down on the nearest fighter like a log in the mud."
+    },
+    {
+      "card": "move",
+      "id": "the-drum-tiger-back-take",
+      "name": "back take",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3400,
+      "accuracy": 2,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "drum-tiger-drum-humming-untouched",
+          "looks_like": "a drum humming when nothing has touched it",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "drum-tiger-hum-passing-behind-a-fighter",
+          "looks_like": "the hum passing behind one fighter's back",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "drum-tiger-dark-shape-rising-at-the-back",
+          "looks_like": "a dark shape rising behind the one fighter whose back is turned",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "took from behind",
+        "bore down",
+        "mauled"
+      ],
+      "description": "She comes up behind the one fighter whose back is turned and brings him down with the whole of her weight and the claws down his spine."
+    },
+    {
+      "card": "move",
+      "id": "the-drum-tiger-hum-pass",
+      "name": "hum pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "drum-tiger-drum-humming-untouched",
+          "looks_like": "a drum humming when nothing has touched it",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "slashed",
+        "clawed"
+      ],
+      "description": "She goes by a fighter close behind a drum and rakes him once on the way past, without stopping for the rest."
+    },
+    {
+      "card": "move",
+      "id": "the-drum-tiger-ring-spring",
+      "name": "ring spring",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3200,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "drum-tiger-drum-humming-untouched",
+          "looks_like": "a drum humming when nothing has touched it",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "drum-tiger-tail-tip-over-the-frame",
+          "looks_like": "the tip of a tail over the frame of a drum",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "drum-tiger-haunches-low-behind-a-drum",
+          "looks_like": "the haunches gathered low behind a drum",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sprang from the ring on",
+        "pounced on",
+        "struck"
+      ],
+      "description": "From the ring of drum-frames she springs across the floor at the fighter whose drum is nearest to her."
+    },
+    {
+      "card": "move",
+      "id": "the-drum-tiger-skin-sounding",
+      "name": "skin sounding",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "drum-tiger-blow-on-a-drum-skin",
+          "looks_like": "a blow landing on the skin of a drum",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "drum-tiger-note-running-round-the-ring",
+          "looks_like": "the note running round the ring of frames",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shook",
+        "sounded over",
+        "shook the raid with"
+      ],
+      "description": "Every drum that has met a blow gives its note at once, and the note rattles through the raid standing about it."
+    },
+    {
+      "card": "move",
+      "id": "the-drum-tiger-ring-circle",
+      "name": "ring circle",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1600,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "drum-tiger-drum-humming-untouched",
+          "looks_like": "a drum humming when nothing has touched it",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "circled and raked",
+        "clawed in passing",
+        "slashed"
+      ],
+      "description": "She circles the ring at a walk, and as each fighter's back comes round to a drum she rakes it."
+    },
+    {
+      "card": "move",
+      "id": "the-drum-tiger-faced-pounce",
+      "name": "faced pounce",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3600,
+      "accuracy": 3,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "drum-tiger-hurt-flank-turning-to-the-raid",
+          "looks_like": "the hurt flank turning to face the raid",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "drum-tiger-forepaws-planted",
+          "looks_like": "both forepaws planted square on the boards",
+          "specificity": 2
+        },
+        {
+          "at": 28,
+          "cue": "drum-tiger-jaw-opening-straight-on",
+          "looks_like": "the jaw opening straight on",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pounced on",
+        "bore down on",
+        "struck down"
+      ],
+      "description": "Hurt and facing the raid, she gives up the back and comes straight in with her whole weight, plain and heavy."
+    },
+    {
+      "card": "move",
+      "id": "the-drum-tiger-front-rake",
+      "name": "front rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1800,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "drum-tiger-hurt-flank-turning-to-the-raid",
+          "looks_like": "the hurt flank turning to face the raid",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "slashed",
+        "clawed"
+      ],
+      "description": "Front on, she rakes with both forepaws in turn at the fighter in front of her."
+    },
+    {
+      "card": "move",
+      "id": "the-drum-tiger-hurt-sweep",
+      "name": "hurt sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "drum-tiger-hurt-flank-turning-to-the-raid",
+          "looks_like": "the hurt flank turning to face the raid",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "drum-tiger-tail-lashing-the-boards",
+          "looks_like": "the tail lashing the boards behind her",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "lashed across",
+        "knocked down"
+      ],
+      "description": "Hurt, she sweeps the boards round her with her tail, and the raid in front of her goes down in a row."
+    },
+    {
+      "card": "move",
+      "id": "the-drum-tiger-masked-back-take",
+      "name": "masked back take",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2800,
+      "accuracy": 2,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "drum-tiger-drum-humming-untouched",
+          "looks_like": "a drum humming when nothing has touched it",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "drum-tiger-hum-passing-behind-a-fighter",
+          "looks_like": "the hum passing behind one fighter's back",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "drum-tiger-hum-stopping-at-a-painted-face",
+          "looks_like": "the hum stopping at a painted face on a hooded back",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-drum-tiger-back-take",
+      "verbs": [
+        "turned from",
+        "glanced off",
+        "slid past"
+      ],
+      "description": "A blow that is not what the raid believes it is: she comes behind the fighter with the painted face on his back and takes him as she takes any back."
+    },
+    {
+      "card": "armor",
+      "id": "saltback-scute-coat",
+      "name": "Saltback Scute Coat",
+      "floor": 73,
+      "rarity": "rare",
+      "slot": "torso",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 9,
+        "blunt": 10,
+        "fire": 1
+      },
+      "coverage": 840,
+      "encumbrance": 7,
+      "durability": 420,
+      "buy_price": null,
+      "sell_price": 330000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "old-saltback"
+        }
+      ],
+      "flavor": "A coat of overlapping scutes taken from the tail of Old Saltback, each laid over the one below on a backing of crocodile hide tanned in mangrove bark, the colour of strong tea, with a hood of the same hide that falls to the shoulder blades. The scutes are pale as rock salt where the bark has not reached them."
+    }
+  ]
+}

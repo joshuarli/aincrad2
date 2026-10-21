@@ -1,0 +1,85 @@
+// Imported from content cards.
+// Mill Ferret. A ferret kept by the millers for the rats and lost back into the walls of their stopped mills, where it has bred wild and thin. It comes out of a crack at the foot of a wall for the nearest cuff and is back in it, or inside the cuff, before a fighter has looked down.
+
+world {
+    monster "Mill Ferret" {
+        level 55
+        col-min 111000
+        col-max 113400
+        drop "Mill Ferret Pelt" chance=600 quantity=1
+        drop "Mill Ferret Fang" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "mill-ferret-low-flat-run-along-the-wall"
+    cue "mill-ferret-nose-at-a-cuff"
+
+    // It runs up a sleeve or into a boot and bites at the skin inside, where plate and mail are no cover.
+    ability "mill-ferret-sleeve-run" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=60
+            }
+        }
+        telegraph at=0 cue="mill-ferret-low-flat-run-along-the-wall" specificity=1
+        telegraph at=9 cue="mill-ferret-nose-at-a-cuff" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A quick bite at the ankle under the cuff, taken between the long runs.
+    ability "mill-ferret-boot-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=6 channel="pierce"
+        telegraph at=0 cue="mill-ferret-low-flat-run-along-the-wall" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "mill-ferret-teeth" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=400 hands=0
+        modifier stat="accuracy" kind="flat" amount=-44
+        grants "mill-ferret-sleeve-run"
+        grants "mill-ferret-boot-bite"
+    }
+
+    equipment "mill-ferret-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // Its sleeve run ends inside the armour, where its teeth are not turned, so plate and mail do little against it; the long run along the wall foot is the warning, and a fighter held by it moves slowly for a while.
+    species "mill-ferret" body="tailed-quadruped" doctrine="lurk" bulk=80 tags="beast tailed-quadruped ambusher" mirrors-monster="Mill Ferret" {
+        attribute "might" 10
+        attribute "agility" 17
+        attribute "endurance" 9
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "mill-ferret-teeth"
+        natural "mill-ferret-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "mill-ferret-low-flat-run-along-the-wall" "a low flat run along the foot of the wall"
+    term "cue" "mill-ferret-nose-at-a-cuff" "the nose pushed into a sleeve or boot cuff"
+    term "ability" "mill-ferret-sleeve-run" "sleeve run"
+    term "ability" "mill-ferret-boot-bite" "cuff nip"
+    term "equipment" "mill-ferret-teeth" "teeth"
+    term "species" "mill-ferret" "mill ferret" plural="mill ferrets"
+}

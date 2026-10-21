@@ -1,0 +1,74 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 63 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "eel-oil-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Eel Oil Dressing" qty=2
+    difficulty 420
+    minutes 40
+    ingredient-of "fish" 1
+    fuel "fibre" 6
+    fuel "hide" 2
+}
+
+recipe "eel-bone-broth" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Eel Bone Broth" qty=2
+    difficulty 450
+    minutes 90
+    ingredient-of "fish" 1
+    ingredient-of "greens" 1
+    fuel "bone" 2
+}
+
+recipe "wort-ash-water" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Wort Ash Water" qty=2
+    difficulty 470
+    minutes 60
+    ingredient-of "greens" 1
+    fuel "bone" 1
+}
+
+recipe "pan-lettuce-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Pan Lettuce Tonic" qty=2
+    difficulty 500
+    minutes 70
+    ingredient-of "greens" 1
+    ingredient-of "spice" 1
+    fuel "bone" 1
+}
+
+recipe "reed-smoke-jar" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Reed Smoke Jar" qty=2
+    difficulty 400
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+}
+
+recipe "bead-weighted-cast-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Bead-Weighted Cast Net" qty=1
+    difficulty 430
+    minutes 60
+    fuel "fibre" 10
+}
+

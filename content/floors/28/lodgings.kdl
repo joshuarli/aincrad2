@@ -1,0 +1,159 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 28 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Long Tent Bay" {
+    location "Quarrel Ford"
+    rung "let-room"
+    rent-weekly 33000
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A bay of the Long Tent, one of the eight tents laced into one, with a felt partition hung from the roof-ring to the floor and a bed on either side of a narrow aisle."
+    drawback "The hearth is eight bays away at the far end, and the wind finds every lacing of the long tent in the night."
+}
+
+dwelling "Tether End Tent" {
+    location "Quarrel Ford"
+    rung "let-room"
+    rent-weekly 29500
+    beds 2
+    comfort 2
+    feature "stable"
+    furnish-slots 3
+    describe "A small tent at the tail of the long rope with a pin driven into the gravel outside the flap for a horse, so that the horse breathes against the felt all night."
+    drawback "The iron ring ticks on its pin each time the horse shifts, and there is no hour of the night when it does not."
+}
+
+dwelling "Wash Stone Tent" {
+    location "Quarrel Ford"
+    rung "let-room"
+    rent-weekly 48000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A felt tent at the upstream tip of the Bar beside the pale slab with the cut line across it, with its door-flap looking out on the water that stands above the line in the weeks of the rise."
+    drawback "The river is audible on both sides, and in the weeks of the rise the gravel under the felt floor is wet by morning."
+}
+
+dwelling "Felters' Row Tent" {
+    location "Quarrel Ford"
+    rung "let-room"
+    rent-weekly 66000
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A tent in the felt-makers' row, laced to its neighbours by a felt cord, with a bench along the wall where switches are bound and wool dust turning gold in the light of the smoke-hole."
+    drawback "The beating begins at first light in every tent of the row, and the dust of it is in the bed and the bowl."
+}
+
+dwelling "Rope Factor's Tents" {
+    location "Quarrel Ford"
+    rung "lease"
+    rent-weekly 214000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "Two tents lashed together at the downstream end of the Bar, a dung hearth under a pot-hook in one and a cellar dug down to the river gravel in the other, with a bench where the rope is laid up from the strands."
+    drawback "The cellar floods in the weeks of the rise, and the walk of the rope-makers runs across the doorstep from first light."
+}
+
+dwelling "Curd Seller's Tents" {
+    location "Quarrel Ford"
+    rung "lease"
+    rent-weekly 188000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "The tents of a curd-seller, with a flap opened on the lane between the tent lines for a shopfront and racks behind it where curd is dried hard in the wind, and a larder pit for the sacks that go up the stairs."
+    drawback "The racks draw every dog on the Bar, and the sourness of drying whey is in the felt."
+}
+
+dwelling "Hide Frame Tent" {
+    location "Bitter Well"
+    rung "let-room"
+    rent-weekly 26500
+    beds 2
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 3
+    describe "A tent pitched among the drying frames, where cured hides hang in rows on poles and the wind through them rattles like a drum."
+    drawback "The hides stink of salt and wet horse until they are dry, and they are never all dry."
+}
+
+dwelling "Brine Rail Bunk" {
+    location "Bitter Well"
+    rung "let-room"
+    rent-weekly 35000
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A bunk against the rail where the brine pans are raked, warm through the poles from the boiling, with a bench for scraping the salt off the hide before it is hung."
+    drawback "The pans are fired day and night in the dry weeks, and the grey salt settles on the blanket like frost."
+}
+
+dwelling "Curb Side Tent" {
+    location "Bitter Well"
+    rung "let-room"
+    rent-weekly 45000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A tent beside the well-curb with its door looking down into the hollow of the old bend, white with salt, and the curb where the camp's horses are watered one at a time."
+    drawback "The bucket creaks on its rope from first light, and the water it draws up is as bitter as the well's."
+}
+
+dwelling "Tanner's Lined Tent" {
+    location "Bitter Well"
+    rung "let-room"
+    rent-weekly 62000
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A big tent with a bench for scraping hides, its walls lined with grey cured leather instead of felt, dry in the rain and stiff as a box in the wind."
+    drawback "The leather creaks like a ship every time the wind changes, and the whole tent smells of the soak."
+}
+
+dwelling "Pan Master's Yurts" {
+    location "Bitter Well"
+    rung "lease"
+    rent-weekly 206000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A ring of three round tents round the iron pans of the master of the boiling, with a dung hearth under a hide hood, a cellar dug into the gravel of the old bend and a bench for the scraping."
+    drawback "The cellar water is bitter, and nothing stored in it keeps its taste."
+}
+
+dwelling "Tannery Row House" {
+    location "Bitter Well"
+    rung "lease"
+    rent-weekly 171000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "shopfront"
+    feature "bench"
+    furnish-slots 6
+    describe "A tent house at the end of the row of hide frames, with a shopfront flap where cured hides are sold by the rack and a curing-rack inside it for the ones still wet."
+    drawback "The shopfront faces the wind, and the dust of the bitter salt comes in with every customer."
+}
+

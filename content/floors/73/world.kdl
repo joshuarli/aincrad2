@@ -1,0 +1,153 @@
+pack "world"
+
+// Imported from content cards.
+
+// A bare bank of mud as wide as a market town, smooth as slate and pricked all over with grey pegs a hand high that are roots coming up for air. No tree stands on it, because the flood reaches it spread thin and heavy with silt and moves the mud it lies on; the light comes low along it from the open side, and every peg throws a shadow a stride long at dawn.
+location "Mouth Flat" {
+    kind "field"
+    safe #false
+    level-min 85
+    level-max 86
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Mouth Flat"
+}
+
+// The one road of the floor, a walk of planks laid with a finger's gap between each along the Tide Reach, under a dozen arches of stilt root at every pace. Each household lays its own stretch, so that the planking changes every few hundred paces, and a weir stands across the shallows below with its basket in each gap.
+location "Bank Walk" {
+    kind "field"
+    safe #false
+    level-min 85
+    level-max 86
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Bank Walk"
+}
+
+// The blind creeks to either side of the Reach, that fill at the rise and do not scour, so that their water stands green for a day after the ebb. The stilt roots are close overhead, the leaf litter lies in drifts over mud and root alike, and the arrowhead grows in the shallows with the creek bees' combs hung over them.
+location "Back Creeks" {
+    kind "field"
+    safe #false
+    level-min 85
+    level-max 86
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Back Creeks"
+}
+
+// The brown, warm pool below Khorthal where the water out of the Throat spreads and slows, two bowshots across, shallow at the edges and deep in the middle, with a mud floor that holds a footprint for a day. At the ebb it empties into soft mud with a few channels cut in it, and at its far lip the Drum House leans a hand out of true on forty stilts.
+location "Returning Pool" {
+    kind "field"
+    safe #false
+    level-min 85
+    level-max 86
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Returning Pool"
+}
+
+// The top of the Drum House, the High Drum in the middle of the floor with a ring of drum-frames round it and the carved chair against the stone wall. The chair is cut for something with a tail, with a slot in its back level with the lintel of the stair door behind it, and behind the chair the planks end and the stone treads begin, worn in the middle.
+location "Chair Hall" {
+    kind "boss"
+    safe #false
+    level-min 86
+    level-max 86
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-73-route-0" {
+    from "Mouth Flat"
+    to "Senumdi"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-73-route-1" {
+    from "Bank Walk"
+    to "Mouth Flat"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-73-route-2" {
+    from "Back Creeks"
+    to "Bank Walk"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-73-route-3" {
+    from "Bank Walk"
+    to "Khorthal"
+    minutes 140
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-73-route-4" {
+    from "Khorthal"
+    to "Returning Pool"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-73-labyrinth-door" {
+    from "Ebb Hall"
+    to "Returning Pool"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "Mouth Flat" {
+    group "Creek Crocodile" count=1 weight=25
+    group "Tide Snake" count=1 weight=16
+    group "Tide Snake" count=2 weight=8
+    group "Creek Spearman" count=1 weight=30
+    group "Net Fisher" count=1 weight=13
+    group "Net Fisher" count=2 weight=6
+}
+
+encounter-table "Bank Walk" {
+    group "Creek Spearman" count=1 weight=20
+    group "Creek Spearman" count=2 weight=10
+    group "Net Fisher" count=1 weight=16
+    group "Net Fisher" count=2 weight=8
+    group "Tide Snake" count=1 weight=16
+    group "Tide Snake" count=2 weight=8
+    group "Creek Tiger" count=1 weight=20
+}
+
+encounter-table "Back Creeks" {
+    group "Mangrove Crab" count=1 weight=35
+    group "Creek Tiger" count=1 weight=25
+    group "Creek Crocodile" count=1 weight=13
+    group "Creek Crocodile" count=2 weight=6
+    group "Net Fisher" count=1 weight=20
+}
+
+encounter-table "Returning Pool" {
+    group "Creek Crocodile" count=1 weight=20
+    group "Creek Crocodile" count=2 weight=13
+    group "Creek Crocodile" count=3 weight=6
+    group "Creek Tiger" count=1 weight=20
+    group "Mangrove Crab" count=1 weight=20
+    group "Tide Snake" count=1 weight=13
+    group "Tide Snake" count=2 weight=6
+}
+

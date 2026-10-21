@@ -1,0 +1,31 @@
+{
+  "part": "shared",
+  "cards": [
+    {
+      "card": "status",
+      "id": "warned",
+      "name": "warned",
+      "tags": [
+        "call",
+        "warned"
+      ],
+      "duration": 200,
+      "modifiers": [
+        {
+          "stat": "evasion",
+          "kind": "permille",
+          "amount": 300
+        },
+        {
+          "stat": "fleet",
+          "kind": "permille",
+          "amount": 250
+        }
+      ],
+      "damage_over_time": 0,
+      "control": false,
+      "immunity": 0,
+      "seen_as": "answering a call before the blow lands"
+    }
+  ]
+}

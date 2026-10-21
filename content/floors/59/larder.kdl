@@ -1,0 +1,514 @@
+world {
+
+    item "Lamb" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 3841
+        sell-price 960
+    }
+
+    ingredient "Lamb" {
+        group "red-meat"
+        from how="shop" id="danac-grocer"
+        raw-risk "food-poisoned" chance=400
+    }
+
+    item "Wether Mutton" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 3740
+        sell-price 935
+    }
+
+    ingredient "Wether Mutton" {
+        group "red-meat"
+        from how="shop" id="danac-grocer"
+        raw-risk "food-poisoned" chance=400
+    }
+
+    item "Wool-Fat" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 581
+        sell-price 145
+    }
+
+    ingredient "Wool-Fat" {
+        group "spice"
+        from how="shop" id="danac-grocer"
+    }
+
+    item "Hard Wheel Cheese" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 4978
+        sell-price 1244
+    }
+
+    ingredient "Hard Wheel Cheese" {
+        group "dairy"
+        from how="shop" id="danac-grocer"
+    }
+
+    item "Clover Syrup" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1567
+        sell-price 391
+    }
+
+    ingredient "Clover Syrup" {
+        group "sweet"
+        from how="shop" id="danac-grocer"
+    }
+
+    item "Hill Kale" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 657
+        sell-price 164
+    }
+
+    ingredient "Hill Kale" {
+        group "greens"
+        from how="shop" id="danac-grocer"
+    }
+
+    item "Skimmings Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1718
+        sell-price 429
+    }
+
+    ingredient "Skimmings Bait" {
+        group "bait"
+        from how="shop" id="danac-general"
+        raw-risk "food-poisoned"
+    }
+
+    item "Run Shrimp Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1718
+        sell-price 429
+    }
+
+    ingredient "Run Shrimp Bait" {
+        group "bait"
+        from how="shop" id="danac-general"
+        raw-risk "food-poisoned"
+    }
+
+    item "Marten Butter" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1567
+        sell-price 391
+    }
+
+    ingredient "Marten Butter" {
+        group "dairy"
+        from how="quest" id="hides-for-the-tawing"
+    }
+
+    recipe "well-broth" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Well Broth" qty=1
+        difficulty 468
+        minutes 90
+        ingredient "Wether Mutton" 2
+        ingredient "Pipe Leek" 1
+        ingredient "Hill Kale" 1
+        ingredient "Salt" 1
+        servings 6
+        in-book "The Cook-Well Hours"
+    }
+
+    recipe "mutton-and-kale" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Mutton and Kale" qty=1
+        difficulty 466
+        minutes 80
+        ingredient "Wether Mutton" 2
+        ingredient "Hill Kale" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Cook-Well Hours"
+    }
+
+    item "Lamb in the Sealed Pot" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 74040
+        sell-price 18510
+    }
+
+    dish "Lamb in the Sealed Pot" {
+        savour "red-meat"
+        price 74040
+    }
+
+    recipe "lamb-in-the-sealed-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Lamb in the Sealed Pot" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Lamb" 2
+        ingredient "Flour" 2
+        ingredient "Pipe Leek" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Cook-Well Hours"
+    }
+
+    item "Hare in a Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 24790
+        sell-price 6197
+    }
+
+    dish "Hare in a Pot" {
+        savour "red-meat"
+        price 24790
+    }
+
+    recipe "hare-in-a-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare in a Pot" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Pipe Leek" 1
+        ingredient "Wool-Fat" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Cook-Well Hours"
+    }
+
+    item "Eel in Its Own Fat" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 78840
+        sell-price 19710
+    }
+
+    dish "Eel in Its Own Fat" {
+        savour "fish"
+        price 78840
+    }
+
+    recipe "eel-in-its-own-fat" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Eel in Its Own Fat" qty=1
+        difficulty 650
+        minutes 100
+        ingredient "Weir Eel" 2
+        ingredient "Wool-Fat" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Cook-Well Hours"
+    }
+
+    item "Carp and Tench Stew" {
+        rarity "common"
+        kind "food"
+        buy-price 24710
+        sell-price 6177
+    }
+
+    dish "Carp and Tench Stew" {
+        savour "fish"
+        price 24710
+    }
+
+    recipe "carp-and-tench-stew" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Carp and Tench Stew" qty=1
+        difficulty 466
+        minutes 90
+        ingredient "Weir Carp" 1
+        ingredient "Weir Tench" 1
+        ingredient "Pipe Leek" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Cook-Well Hours"
+    }
+
+    item "Quail Eggs in the Run" {
+        rarity "common"
+        kind "food"
+        buy-price 24110
+        sell-price 6027
+    }
+
+    dish "Quail Eggs in the Run" {
+        savour "red-meat"
+        price 24110
+    }
+
+    recipe "quail-eggs-in-the-run" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Quail Eggs in the Run" qty=1
+        difficulty 462
+        minutes 30
+        ingredient "Clover Quail Egg" 3
+        ingredient "Salt" 1
+        servings 2
+        in-book "The Cook-Well Hours"
+    }
+
+    item "Minnows Pressed in Cress" {
+        rarity "common"
+        kind "food"
+        buy-price 25120
+        sell-price 6280
+    }
+
+    dish "Minnows Pressed in Cress" {
+        savour "fish"
+        price 25120
+    }
+
+    recipe "minnows-pressed-in-cress" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Minnows Pressed in Cress" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Glass Minnow" 2
+        ingredient "Pipe Cress" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Cook-Well Hours"
+    }
+
+    item "Run Bullhead Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 23950
+        sell-price 5987
+    }
+
+    dish "Run Bullhead Pot" {
+        savour "fish"
+        price 23950
+    }
+
+    recipe "run-bullhead-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Run Bullhead Pot" qty=1
+        difficulty 464
+        minutes 60
+        ingredient "Warm Bullhead" 2
+        ingredient "Pipe Cress" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Cook-Well Hours"
+    }
+
+    item "Trout and Chub in the Wells" {
+        rarity "common"
+        kind "food"
+        buy-price 24990
+        sell-price 6247
+    }
+
+    dish "Trout and Chub in the Wells" {
+        savour "fish"
+        price 24990
+    }
+
+    recipe "trout-and-chub-in-the-wells" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Trout and Chub in the Wells" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Rim Trout" 1
+        ingredient "Lip Chub" 1
+        ingredient "Hill Kale" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Cook-Well Hours"
+    }
+
+    item "Leek and Kale Soup" {
+        rarity "common"
+        kind "food"
+        buy-price 23900
+        sell-price 5975
+    }
+
+    dish "Leek and Kale Soup" {
+        savour "greens"
+        price 23900
+    }
+
+    recipe "leek-and-kale-soup" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Leek and Kale Soup" qty=1
+        difficulty 462
+        minutes 50
+        ingredient "Pipe Leek" 2
+        ingredient "Hill Kale" 1
+        ingredient "Wool-Fat" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Cook-Well Hours"
+    }
+
+    item "Cheese on a Hot Stone" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 71260
+        sell-price 17815
+    }
+
+    dish "Cheese on a Hot Stone" {
+        savour "dairy"
+        price 71260
+    }
+
+    recipe "cheese-on-a-hot-stone" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Cheese on a Hot Stone" qty=1
+        difficulty 650
+        minutes 40
+        ingredient "Hard Wheel Cheese" 2
+        ingredient "Flour" 1
+        servings 3
+        in-book "The Cook-Well Hours"
+    }
+
+    item "Steamed Loaf" {
+        rarity "common"
+        kind "food"
+        buy-price 23500
+        sell-price 5875
+    }
+
+    dish "Steamed Loaf" {
+        savour "grain"
+        price 23500
+        keeps #true
+    }
+
+    recipe "steamed-loaf" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Steamed Loaf" qty=1
+        difficulty 460
+        minutes 60
+        ingredient "Flour" 3
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Cook-Well Hours"
+    }
+
+    item "Clover Head Syrup" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 72770
+        sell-price 18192
+    }
+
+    dish "Clover Head Syrup" {
+        savour "sweet"
+        price 72770
+        keeps #true
+    }
+
+    recipe "clover-head-syrup" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Clover Head Syrup" qty=1
+        difficulty 652
+        minutes 70
+        ingredient "Red Clover Head" 4
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Cook-Well Hours"
+    }
+
+    item "The Two Waters Pot" {
+        rarity "epic"
+        kind "food"
+        buy-price 125330
+        sell-price 31332
+    }
+
+    dish "The Two Waters Pot" {
+        savour "fish"
+        price 125330
+    }
+
+    recipe "the-two-waters-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Two Waters Pot" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "Old Grease" 1
+        ingredient "Lipholder" 1
+        ingredient "Lamb" 3
+        ingredient "Pipe Leek" 2
+        ingredient "Hill Kale" 2
+        ingredient "Hard Wheel Cheese" 2
+        servings 12
+        in-book "The Cook-Well Hours"
+    }
+
+    recipe "clover-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Clover Wine" qty=1
+        difficulty 640
+        minutes 40
+        ingredient "Red Clover Head" 4
+        ingredient "Clover Syrup" 1
+        batch-days 6
+        ages #true
+        needs-cask #true
+        in-book "Clover and Cellar"
+    }
+
+    recipe "clover-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Clover Tea" qty=1
+        difficulty 440
+        minutes 20
+        ingredient "Red Clover Head" 1
+        in-book "Clover and Cellar"
+    }
+
+}

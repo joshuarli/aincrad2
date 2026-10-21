@@ -1,0 +1,870 @@
+world {
+    material "Thicket Moth Wing Scale" {
+        stock "fibre"
+        worth 102
+    }
+
+    material "Leaf Roller Silk" {
+        stock "fibre"
+        worth 106
+    }
+
+    material "Tunnel Bat Wing Skin" {
+        stock "hide"
+        worth 110
+    }
+
+    material "Shriek Moth Down" {
+        stock "fibre"
+        worth 114
+    }
+
+    material "Sheet Spider Silk" {
+        stock "fibre"
+        worth 118
+    }
+
+    material "Path Spider Leg" {
+        stock "bone"
+        worth 122
+    }
+
+    material "Sunpatch Viper Skin" {
+        stock "hide"
+        worth 126
+    }
+
+    material "Wall Viper Hide" {
+        stock "hide"
+        worth 130
+    }
+
+    material "Heat Viper Skin" {
+        stock "hide"
+        worth 134
+    }
+
+    material "Thicket Coil Hide" {
+        stock "hide"
+        worth 138
+    }
+
+    material "Landing Snail Shell Chip" {
+        stock "bone"
+        worth 142
+    }
+
+    material "Draught Bat Wing Skin" {
+        stock "hide"
+        worth 146
+    }
+
+    material "Wall Viper Fang" {
+        stock "bone"
+        worth 188
+    }
+
+    material "Sunpatch Viper Fang" {
+        stock "bone"
+        worth 205
+    }
+
+    material "Heat Viper Fang" {
+        stock "bone"
+        worth 222
+    }
+
+    material "Sheet Spider Fang" {
+        stock "bone"
+        worth 239
+    }
+
+    material "Path Spider Fang" {
+        stock "bone"
+        worth 256
+    }
+
+    material "Landing Snail Shell Plate" {
+        stock "bone"
+        worth 273
+    }
+
+    material "Thicket Coil Rib" {
+        stock "bone"
+        worth 290
+    }
+
+    item "Viper-Fang Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Spider-Bone Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Silk-Strung Fir Bow" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "bow"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hook-Backed Billhook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Red-Wood Hand-Axe" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Layered Bark-Cloth Vest" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Felt-Lined Waxed Hood" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Viper-Hide Gauntlets" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Coil-Hide Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Great Wall Viper's Mantle Strip" {
+        from how="boss-part" id="Great Wall Viper"
+        harvest part="tail" state="broken"
+        chance 1000
+    }
+
+    key "Iskel's Silk Skein" {
+        from how="boss-part" id="Iskel The Tunnel Weaver"
+        harvest part="spinnerets" state="broken"
+        chance 1000
+    }
+
+    key "Sheet Spider's Spinneret" {
+        from how="drop" id="Sheet Spider"
+        harvest part="spinnerets" state="broken"
+        chance 300
+    }
+
+    key "Tunnel Bat's Wing-Hook" {
+        from how="drop" id="Tunnel Bat"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Heat Viper's Pit Scale" {
+        from how="drop" id="Heat Viper"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Thicket Coil's Tail Ring" {
+        from how="drop" id="Thicket Coil"
+        harvest part="tail" state="broken"
+        chance 300
+    }
+
+    item "Roof Fish Pale Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Roof Fish Pale Scale" {
+        from how="fish" id="The Plunge Pool"
+        chance 1000
+    }
+
+    item "Shell Barbel Lip-Ring" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Shell Barbel Lip-Ring" {
+        from how="fish" id="The Mouth Pool"
+        chance 1000
+    }
+
+    item "Stair Reach Hook-Iron" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Stair Reach Hook-Iron" {
+        from how="chest" id="turn-stair-landing-box"
+        chance 1000
+    }
+
+    item "Counter's Tally-Peg" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Counter's Tally-Peg" {
+        from how="chest" id="curl-rooms-sheet-box"
+        chance 1000
+    }
+
+    item "Reach Cut Mark" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Reach Cut Mark" {
+        from how="quest" id="silk-for-the-first-board"
+        chance 1000
+    }
+
+    recipe "shape-fir-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Billhook and Haft"
+    }
+
+    recipe "fit-hook-iron-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Hook and Hasp"
+    }
+
+    recipe "make-viper-fang-spear" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Viper-Fang Spear" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Billhook and Haft"
+    }
+
+    recipe "make-spider-bone-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Spider-Bone Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Billhook and Haft"
+    }
+
+    recipe "make-silk-strung-fir-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Silk-Strung Fir Bow" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 214
+        part "fittings" 1
+        in-book "Billhook and Haft"
+    }
+
+    recipe "make-hook-backed-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Hook-Backed Billhook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "wood" 214
+        part "grip" 1
+        in-book "Hook and Hasp"
+    }
+
+    recipe "make-red-wood-hand-axe" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Red-Wood Hand-Axe" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "wood" 214
+        part "grip" 1
+        in-book "Hook and Hasp"
+    }
+
+    recipe "make-layered-bark-cloth-vest" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Layered Bark-Cloth Vest" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 740
+        fuel "hide" 120
+        part "fittings" 1
+        in-book "Waxed Cloth and Felt"
+    }
+
+    recipe "make-felt-lined-waxed-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Felt-Lined Waxed Hood" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Waxed Cloth and Felt"
+    }
+
+    recipe "make-viper-hide-gauntlets" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Viper-Hide Gauntlets" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Waxed Cloth and Felt"
+    }
+
+    recipe "make-coil-hide-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Coil-Hide Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Waxed Cloth and Felt"
+    }
+
+    item "Red-Wood Slab Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Red-Wood Slab Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-red-wood-slab-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Red-Wood Slab Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Billhook and Haft"
+    }
+
+    item "Hook-Jar Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Hook-Jar Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-hook-jar-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Hook-Jar Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 118
+        fuel "bone" 823
+        part "fittings" 1
+        in-book "Hook and Hasp"
+    }
+
+    item "Keeper's Hook Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Keeper's Hook Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-keepers-hook-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Keeper's Hook Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Billhook and Haft"
+    }
+
+    item "Wing-Hook Billhook" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-wing-hook-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Wing-Hook Billhook" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "wood" 215
+        part "grip" 1
+        key "Tunnel Bat's Wing-Hook" 1
+        in-book "Under the Wing-Hook"
+    }
+
+    item "Tail-Ring Hook-Pole" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "loop-pole"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tail-ring-hook-pole" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Tail-Ring Hook-Pole" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "wood" 215
+        part "grip" 1
+        key "Thicket Coil's Tail Ring" 1
+        in-book "Under the Wing-Hook"
+    }
+
+    item "Green-Strip Hood" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 28
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-green-strip-hood" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Green-Strip Hood" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Great Wall Viper's Mantle Strip" 1
+        in-book "The Green Strip and the Pit Scale"
+    }
+
+    item "Pit-Scale Bracers" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pit-scale-bracers" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Pit-Scale Bracers" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Heat Viper's Pit Scale" 1
+        in-book "The Green Strip and the Pit Scale"
+    }
+
+    item "Spinneret-Strung Fir Bow" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "bow"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 370
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-spinneret-fir-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Spinneret-Strung Fir Bow" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 215
+        part "haft" 1
+        key "Sheet Spider's Spinneret" 1
+        in-book "The Deep Pool Rod"
+    }
+
+    item "Deep-Pool Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Deep-Pool Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Roof Fish"
+        opens "The Shell Barbel"
+    }
+
+    recipe "make-deep-pool-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Deep-Pool Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Stair Reach Hook-Iron" 1
+        in-book "The Deep Pool Rod"
+    }
+
+    item "Counted-Nail Board" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Counted-Nail Board" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-counted-nail-board" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Counted-Nail Board" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Counter's Tally-Peg" 1
+        in-book "The Deep Pool Rod"
+    }
+
+    item "Reach-Cut Panel" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Reach-Cut Panel" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-reach-cut-panel" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Reach-Cut Panel" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Reach Cut Mark" 1
+        in-book "The Deep Pool Rod"
+    }
+
+    item "Roof-Scale Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+    remedy "Roof-Scale Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-roof-scale-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Roof-Scale Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Roof Fish Pale Scale" 1
+        ingredient "Ravine Leek" 2
+        ingredient-of "greens" 3
+        in-book "Cup, Cordial and Salve"
+    }
+
+    item "Skein-Hilted Tunnel Blade" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "sword"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-skein-hilted-tunnel-blade" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Skein-Hilted Tunnel Blade" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "fibre" 215
+        part "haft" 1
+        part "grip" 1
+        key "Iskel's Silk Skein" 1
+        key "Shell Barbel Lip-Ring" 1
+        in-book "The Long Tunnel"
+    }
+}
+
+battle {
+    equipment "viper-fang-spear" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Viper-Fang Spear" {
+        weapon family="spear" power=32 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "spider-bone-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Spider-Bone Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "silk-strung-fir-bow" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Silk-Strung Fir Bow" {
+        weapon family="bow" power=32 channel="pierce" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "hook-backed-billhook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Hook-Backed Billhook" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "red-wood-hand-axe" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Red-Wood Hand-Axe" {
+        weapon family="hand-axe" power=32 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "layered-bark-cloth-vest" slot="torso" integrity=420 encumbrance=6 mirrors-item="Layered Bark-Cloth Vest" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "felt-lined-waxed-hood" slot="head" integrity=380 encumbrance=3 mirrors-item="Felt-Lined Waxed Hood" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "viper-hide-gauntlets" slot="arms" integrity=410 encumbrance=4 mirrors-item="Viper-Hide Gauntlets" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "coil-hide-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Coil-Hide Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    equipment "wing-hook-billhook" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Wing-Hook Billhook" {
+        weapon family="billhook" power=35 channel="slash" penetration=210 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "tail-ring-hook-pole" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Tail-Ring Hook-Pole" {
+        weapon family="loop-pole" power=34 channel="blunt" penetration=110 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "green-strip-hood" slot="head" integrity=410 encumbrance=4 mirrors-item="Green-Strip Hood" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 2
+        }
+    }
+    equipment "pit-scale-bracers" slot="arms" integrity=420 encumbrance=5 mirrors-item="Pit-Scale Bracers" {
+        armor layer=2 {
+            covers "arm" 800
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 7
+            protection "fire" 1
+        }
+    }
+    equipment "spinneret-strung-fir-bow" slot="main-hand" integrity=370 encumbrance=6 tags="able-to-parry" mirrors-item="Spinneret-Strung Fir Bow" {
+        weapon family="bow" power=34 channel="pierce" penetration=220 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "skein-hilted-tunnel-blade" slot="main-hand" integrity=380 encumbrance=4 tags="able-to-parry" mirrors-item="Skein-Hilted Tunnel Blade" {
+        weapon family="sword" power=37 channel="slash" penetration=190 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+}
+
+text {
+    term "equipment" "viper-fang-spear" "Viper-Fang Spear"
+    term "equipment" "spider-bone-knife" "Spider-Bone Knife"
+    term "equipment" "silk-strung-fir-bow" "Silk-Strung Fir Bow"
+    term "equipment" "hook-backed-billhook" "Hook-Backed Billhook"
+    term "equipment" "red-wood-hand-axe" "Red-Wood Hand-Axe"
+    term "equipment" "layered-bark-cloth-vest" "Layered Bark-Cloth Vest"
+    term "equipment" "felt-lined-waxed-hood" "Felt-Lined Waxed Hood"
+    term "equipment" "viper-hide-gauntlets" "Viper-Hide Gauntlets"
+    term "equipment" "coil-hide-cap" "Coil-Hide Cap"
+    term "equipment" "wing-hook-billhook" "Wing-Hook Billhook"
+    term "equipment" "tail-ring-hook-pole" "Tail-Ring Hook-Pole"
+    term "equipment" "green-strip-hood" "Green-Strip Hood"
+    term "equipment" "pit-scale-bracers" "Pit-Scale Bracers"
+    term "equipment" "spinneret-strung-fir-bow" "Spinneret-Strung Fir Bow"
+    term "equipment" "skein-hilted-tunnel-blade" "Skein-Hilted Tunnel Blade"
+}

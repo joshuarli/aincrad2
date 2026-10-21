@@ -1,0 +1,342 @@
+pack "world"
+
+moment "The pool goes pale to the bottom" {
+    title "The pool goes pale to the bottom"
+    describe "Light comes in level over the north lip and lies across the Floor Pool in a white band, and the black water goes pale to the stones of its floor, with the mist of the falls standing in the band like smoke and the roar of the three falls sounding as a wall."
+    location "Lipless"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 0 65535
+    notice 450
+    weather "clear"
+    keepsake "Limed chip"
+}
+
+moment "Dusk fills the pits" {
+    title "Dusk fills the pits"
+    describe "As the sun goes behind the rim the shadow comes up out of the pits from the bottom, the shallow ones first, and for a while the pavement is a white plain with black holes in it, and then only the lip stones show, a ring of white round each dark."
+    location "The Pit Lip"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 18 20
+    days 14 65535
+    notice 450
+}
+
+moment "The roost goes over" {
+    title "The roost goes over"
+    describe "The Great Pit's roost empties in a column that rises from the core and thins into a river of wings across the whole width of the pavement, and it takes a quarter of an hour to go over the sill and out above the cloud, with a long dry hiss like sand poured."
+    location "The Pit Lip"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 18 21
+    days 28 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Six grooves in the lip" {
+    title "Six grooves in the lip"
+    describe "Six grooves are cut across the lip of the pit at the head of the Steps, in the hard white rock, side by side in a row as long as a cart and a hand's breadth from one another. Five are narrow and smooth, a thumb wide and a joint deep, polished on the lower lip as a doorstep is; the sixth is as deep as a fist and twice as wide, and at its back is a round socket in the rock, the width of a wrist."
+    location "Farrim"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 18
+    days 42 65535
+    notice 350
+}
+
+moment "The roar stops" {
+    title "The roar stops"
+    describe "The throat over the pit lets go of its last water and the roar stops, and the pit goes quiet by the width of one voice. A person standing in it hears the drip of the wood, a bird, his own boots, and the quiet has the shape of the noise that was there."
+    location "Lipless"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 0 23
+    days 0 65535
+    notice 350
+}
+
+moment "Green light through the mist" {
+    title "Green light through the mist"
+    describe "By the middle of the day the light that gets down the walls has been through the crowns and is the green of the inside of a leaf, and the mist of the falls glows in it, so that the whole floor of the wood is a dim as of evening with a light in it that has no source."
+    location "Lipless"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 16
+    days 14 65535
+    notice 350
+    weather "fog"
+}
+
+moment "A knock and its answer" {
+    title "A knock and its answer"
+    describe "From the far side of the pit a stick is knocked on hollow bamboo, once, and the knock comes through the roar of the falls where a voice would not. A moment later, from the near side, another knock answers it, once, and then nothing."
+    location "Farrim"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 18 21
+    days 28 65535
+    notice 350
+}
+
+moment "A line let down into stillness" {
+    title "A line let down into stillness"
+    describe "The line goes down through the mouth of the cave into water that does not move, and for a long time nothing comes to it and nothing is heard but the hum of the roar dulled by the rock. The water at the end of the line is as cold as a spring."
+    location "Sump Mouth"
+    occasion "fish"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 18
+    days 42 65535
+    notice 350
+}
+
+moment "A knotted rope on its peg" {
+    title "A knotted rope on its peg"
+    describe "A rope hangs from a peg in the sill with a knot every arm's length, new this year, the ends of the old rope lying coiled beside it in the dust of the lime. Past the sill the crowns of the wood are below the boots and the cloud lies level with them."
+    location "The Pit Lip"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 19
+    days 0 65535
+    notice 400
+    keepsake "Knotted rope end"
+}
+
+moment "Iron in the stone" {
+    title "Iron in the stone"
+    describe "At the lip of a lesser pit an iron peg has been driven into a crack in the limestone and a ladder is lashed to it, tied off tight round the peg and again round the stone behind. The rungs are red, and each has been tested with a boot."
+    location "Slab Road"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 18
+    days 14 65535
+    notice 400
+}
+
+moment "Forty turns" {
+    title "Forty turns"
+    describe "The Steps go down across the face of the Breakdown in forty turns of cut stone with a handrope on posts, and at each turn there is a jar with a foxfire in it, so that in the dusk the descent can be counted from the top as a line of small greenish lights."
+    location "Farrim"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 16 20
+    days 28 65535
+    notice 400
+}
+
+moment "The next white stone" {
+    title "The next white stone"
+    describe "The lime on the lip stones shows in the dusk as a row of pale marks, each one just in sight of the next across the dark pavement, and a walker goes from one to the next and does not look aside."
+    location "Slab Road"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 18 21
+    days 42 65535
+    notice 400
+}
+
+moment "Ducks down the terraces" {
+    title "Ducks down the terraces"
+    describe "The ducks go down the terraces in a line each morning with the drake at the head, past the taro beds and the fence of whitened stakes, keeping the snails and slugs off the leaves, and they walk with a great deal of talk."
+    location "Farrim"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 9
+    days 0 65535
+    notice 350
+}
+
+moment "Snails opening their doors" {
+    title "Snails opening their doors"
+    describe "In the dusk the wet comes onto the stone and the snails of the pavement open the chalk doors of their shells and put out their horns, one after another along the road, and begin to graze the lichen in the damp."
+    location "Slab Road"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 21
+    days 14 65535
+    notice 350
+}
+
+moment "Loquat in flower in the cold" {
+    title "Loquat in flower in the cold"
+    describe "On the slope of the Breakdown the loquats flower in the cold, small white flowers on rusty wool in a cluster at the end of each bough, with a scent that carries down to the bench, and the bees come out for it on the warm side of the wall."
+    location "Farrim"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 16
+    days 28 65535
+    notice 350
+    weather "clear"
+    keepsake "Pressed loquat flower"
+}
+
+moment "Hangmoss in a drift" {
+    title "Hangmoss in a drift"
+    describe "In the lee of every block on the outer ring lies a drift of grey beard as long as a man is tall, swept up against the stone like hair into a corner, with a few white shells caught in it. Nobody has seen the tree that it comes from."
+    location "The Pit Lip"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 17
+    days 42 65535
+    notice 350
+    keepsake "Tuft of hangmoss"
+}
+
+moment "Lime burnt from shell" {
+    title "Lime burnt from shell"
+    describe "At the Lime Row the beehive kilns are drawn at first light and the shell lime comes out white and light as bread, finer and whiter than any stone lime, and the burners lay it in the sun to slake with their sleeves rolled over the arm."
+    location "Pitless"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 5 9
+    days 0 65535
+    notice 350
+    keepsake "Lump of shell lime"
+}
+
+moment "A basket coming up" {
+    title "A basket coming up"
+    describe "A loaded basket comes up the Roost Wall on the Haul with the empty one going down beside it, passing in the middle of the wall at the speed of a walking man, and the drums turn by hand only when the heavier load is coming up."
+    location "Farrim"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 17
+    days 14 65535
+    notice 350
+    keepsake "Haul tally stick"
+}
+
+moment "Split bamboo laid hollow" {
+    title "Split bamboo laid hollow"
+    describe "On a roof of Farrim the split bamboo is laid hollow up and hollow down as pantiles are, the upper halves covering the joints of the lower, and the rain is turned into a channel and out at the eaves in a single thread."
+    location "Farrim"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 17
+    days 28 65535
+    notice 350
+    weather "rain"
+}
+
+moment "Red rungs from the south" {
+    title "Red rungs from the south"
+    describe "A ladder is carried across the dish of Pitless with its rungs on one shoulder, red wood from Blindpath cut and trued, and a new rung is set into the sound sides by a burner who tests every one with his knee before he trusts it."
+    location "Pitless"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 17
+    days 42 65535
+    notice 350
+}
+
+moment "Loquats on the ground" {
+    title "Loquats on the ground"
+    describe "In the weeks when the loquats lie fermented on the ground under the trees of the slope the air is sweet and sour, the bees are drunk, and the apes at the edge of the terraces sit with their eyes half shut and their lips shining."
+    location "Lipless"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 18
+    days 14 65535
+    notice 400
+}
+
+moment "Taro pounded in the trough" {
+    title "Taro pounded in the trough"
+    describe "At evening the boiled taro is turned into the bamboo trough and pounded to a stiff paste with a pole of box, with a rhythm that is the same in every house, and a lump of it is thrown to the children to eat while it is warm."
+    location "Farrim"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 18 21
+    days 28 65535
+    notice 400
+}
+
+moment "Snails stewed in the shell" {
+    title "Snails stewed in the shell"
+    describe "The Lip Snails go into the pot in their shells with a pod of the wall star and a leaf of the heartleaf, and when the stew has stood the shells are tipped out onto a board and each is drawn with a pin, the meat tasting of the pavement and of aniseed."
+    location "Slab Road"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 19
+    days 42 65535
+    notice 400
+}
+
+moment "Rind in bowls" {
+    title "Rind in bowls"
+    describe "On the shelf of a Farrim kitchen the pomelo rind candies in bowls in its own juice, a bowl to each household, and the bitter white pith goes translucent and amber in a fortnight and the whole house smells of it."
+    location "Farrim"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 0 65535
+    notice 400
+}
+
+item "Limed chip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Knotted rope end" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Pressed loquat flower" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Tuft of hangmoss" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Lump of shell lime" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Haul tally stick" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}

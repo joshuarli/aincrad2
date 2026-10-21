@@ -1,0 +1,31 @@
+pack "world"
+
+game "Bank Rabbit" {
+    location "Hayward's Closes"
+    meat "Field Hare"
+    stock 14
+    regrow 3
+    wariness 140
+    hide 1
+}
+
+game "Lane Roe" {
+    location "Hayward's Closes"
+    meat "Venison"
+    stock 7
+    regrow 1
+    wariness 380
+    hide 3
+    bone 2
+    from-hour 5
+    to-hour 8
+}
+
+game "Orchard Pigeon" {
+    location "Quarrie's Orchard"
+    meat "Game Bird"
+    stock 10
+    regrow 2
+    wariness 200
+    season "autumn"
+}

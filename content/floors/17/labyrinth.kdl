@@ -1,0 +1,163 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 17 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// The wet tier of Brandt's cellars is row on row of open-headed casks, each with a grey skin on the wine and a grey bloom on the staves, the arches sweating and the air as sharp as a cut lemon in the nose.
+location "Vinegar Cellars" {
+    kind "labyrinth"
+    safe #false
+    level-min 18
+    level-max 19
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Vinegar Cellars"
+}
+
+// Brandt's own wine cellar is an arcade of vaults that opens from one to the next, a drip count painted in white on every arch and the numbers rising one by one as the vaults go in, with casks racked along both walls to the keystones.
+location "The Long Vault" {
+    kind "labyrinth"
+    safe #false
+    level-min 18
+    level-max 19
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Long Vault"
+}
+
+// The top tier is a stair climbing between landings white to the width of a hand with salt bloom, on the steps, the walls and the rims of the empty casks, and nothing grows on any of it.
+location "The Bloom Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 18
+    level-max 19
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Bloom Stair"
+}
+
+edge "floor-17-level-1-stair" {
+    from "Vinegar Cellars"
+    to "The Long Vault"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-17-level-2-stair" {
+    from "The Long Vault"
+    to "The Bloom Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-17-level-3-stair" {
+    from "The Bloom Stair"
+    to "Brandt's Far Cellar"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Vinegar Cellars" {
+    group "Cellar Spider" count=1 weight=23
+    group "Cellar Spider" count=2 weight=11
+    group "Cellar Centipede" count=1 weight=17
+    group "Cellar Centipede" count=2 weight=11
+    group "Cellar Centipede" count=3 weight=5
+    group "Cellar Hob" count=1 weight=30
+}
+
+encounter-table "The Long Vault" {
+    group "Cellar Hob" count=1 weight=30
+    group "Cave Scorpion" count=1 weight=30
+    group "Cave Bat" count=2 weight=13
+    group "Cave Bat" count=3 weight=6
+    group "Cellar Spider" count=1 weight=13
+    group "Cellar Spider" count=2 weight=6
+}
+
+encounter-table "The Bloom Stair" {
+    group "Salt Beetle" count=1 weight=30
+    group "Salt Beetle" count=2 weight=15
+    group "Crust Lizard" count=1 weight=26
+    group "Crust Lizard" count=2 weight=13
+    group "Cave Bat" count=2 weight=10
+    group "Cave Bat" count=3 weight=5
+}
+
+labyrinth "Vinegar Cellars" {
+    entrance "floor-17-labyrinth-door"
+    level "Vinegar Cellars" stair="floor-17-level-1-stair" difficulty=500 barred-by="The Great Olm" {
+        describe "The wet tier of Brandt's cellars is row on row of open-headed casks, each with a grey skin on the wine and a grey bloom on the staves, the arches sweating and the air as sharp as a cut lemon in the nose."
+        holds "The way on is behind the one rack that is empty and daubed grey to pass for the rest, which rings hollow under a knuckle."
+    }
+    level "The Long Vault" stair="floor-17-level-2-stair" difficulty=535 {
+        describe "Brandt's own wine cellar is an arcade of vaults that opens from one to the next, a drip count painted in white on every arch and the numbers rising one by one as the vaults go in, with casks racked along both walls to the keystones."
+        holds "The way on is the arch whose count is lower than the one before it, because the drip stops where that vault opens on a dry stair."
+    }
+    level "The Bloom Stair" stair="floor-17-level-3-stair" difficulty=570 {
+        describe "The top tier is a stair climbing between landings white to the width of a hand with salt bloom, on the steps, the walls and the rims of the empty casks, and nothing grows on any of it."
+        holds "The way on is a patch of bare stone swept clean at the foot of one wall, where a draught has not let the hoar settle."
+    }
+}
+
+ground "Brandt's Parapet" {
+    is "heights"
+    is "open"
+    note "The wall is shoulder-high and the drop lies a long step beyond the last row of vines, so a fighter knocked back through the leaves goes toward the lip."
+}
+
+ground "Treadwell's Rows" {
+    is "open"
+    is "loose-footing"
+    note "The red earth is brick when dry and a paste that keeps the shoe when wet, and the humps between the rows are footing that gives under a heel."
+}
+
+ground "Ottley's Press" {
+    is "narrow"
+    is "overlooked"
+    note "The lanes between the press-houses are a wall's width and the pressing floors stand a man's height above them, so whoever stands on a floor has the lane below him."
+}
+
+ground "Swale's Pavement" {
+    is "loose-footing"
+    is "open"
+    note "Slabs rock where the ground under them is hollow, and a heel goes into the cracks before the eye sees them; the lichen is thickest on the slabs that hold."
+}
+
+ground "Carrick's Hollow" {
+    is "dark"
+    is "narrow"
+    note "No light reaches past the first gallery, and the cave breathes cold out of the dark, so a flame leans toward the mouth and a voice comes back from all sides."
+}
+
+ground "The Great Sink" {
+    is "deep-water"
+    is "overlooked"
+    note "The pools lie at the foot of cliffs on every side, the lowest pool is deep and black, and the stone lip above it is wet with spray."
+}
+
+ground "Vinegar Cellars" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Long Vault" {
+    is "narrow"
+    is "overlooked"
+}
+
+ground "The Bloom Stair" {
+    is "narrow"
+    is "loose-footing"
+}
+

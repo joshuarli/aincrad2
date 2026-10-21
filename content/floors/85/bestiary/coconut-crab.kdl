@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Coconut Crab. A blue-grey crab as wide across the shell as a stool is high, with a great claw on the left, that digs in the soft white floors of the lime pits and sits by day in the mouth of its pit with its claws on the lip. By night it climbs the blades for the cones that fall from above.
+
+world {
+    monster "Coconut Crab" {
+        level 92
+        col-min 700000
+        col-max 718000
+        drop "Blue-Grey Shell Plate" chance=600 quantity=1
+        drop "Great-Claw Splinter" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "coconut-crab-claws-laid-on-the-lip"
+    cue "coconut-crab-rising-on-back-legs"
+    cue "coconut-crab-great-claw-opening-wide"
+    cue "coconut-crab-hind-legs-settling-down-the-ramp"
+
+    // The crab rises on its back legs with the great claw wide, and the claw closes on a leg above the boot and does not let go.
+    ability "coconut-crab-lip-reach" tags="melee heavy edged natural" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="slash" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=144
+            }
+        }
+        telegraph at=0 cue="coconut-crab-claws-laid-on-the-lip" specificity=1
+        telegraph at=10 cue="coconut-crab-rising-on-back-legs" specificity=2
+        telegraph at=18 cue="coconut-crab-great-claw-opening-wide" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // With the leg in its claw the crab backs down its own ramp, and the fighter goes over the lip onto the shards of the pit floor, which open the leg.
+    ability "coconut-crab-ramp-backing" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=144
+            }
+        }
+        telegraph at=0 cue="coconut-crab-hind-legs-settling-down-the-ramp" specificity=2
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    equipment "coconut-crab-great-claw" slot="jaws" natural=#true {
+        weapon family="crab-pincer" power=6 channel="slash" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "coconut-crab-lip-reach"
+        grants "coconut-crab-ramp-backing"
+    }
+
+    equipment "coconut-crab-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+
+    // It holds its pit and nothing past the rim. A party a stride from the lip is looked at and not followed; a fighter within reach is taken by the leg when the great claw opens wide as the crab rises on its back legs, and the cut that follows bleeds. A claw tip is taken from a broken foreleg.
+    species "coconut-crab" body="turtle" doctrine="warden" bulk=1800 tags="turtle guardian" mirrors-monster="Coconut Crab" {
+        attribute "might" 17
+        attribute "agility" 6
+        attribute "endurance" 17
+        attribute "perception" 11
+        attribute "experience" 19
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "coconut-crab-great-claw"
+        natural "coconut-crab-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "coconut-crab-claws-laid-on-the-lip" "both claws laid flat on the lip of the pit"
+    term "cue" "coconut-crab-rising-on-back-legs" "the crab rising on its back legs"
+    term "cue" "coconut-crab-great-claw-opening-wide" "the great claw opening wide"
+    term "cue" "coconut-crab-hind-legs-settling-down-the-ramp" "the back legs settling down the pit's ramp"
+    term "ability" "coconut-crab-lip-reach" "reach from the lip"
+    term "ability" "coconut-crab-ramp-backing" "back down the ramp"
+    term "equipment" "coconut-crab-great-claw" "great claw"
+    term "species" "coconut-crab" "coconut crab" plural="coconut crabs"
+}

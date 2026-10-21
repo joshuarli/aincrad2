@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Quilter's Gland Coat" {
+    location "Palebank"
+    needs "Grove Eater's Silk Glands"
+    quantity 1
+    reward "Gland-Silk Quilted Coat"
+}

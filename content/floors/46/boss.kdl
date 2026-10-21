@@ -1,0 +1,318 @@
+// Imported from content cards.
+// The Hill Mother, lord of floor 46. The queen of the Hill, in the oldest garden hall on a bed of fungus, a body as long as a barn floor that has not stirred in her life. The workers bring her the best of the garden, and nothing on the floor hunts her.
+
+world {
+    pattern "The Garden" {
+    }
+
+    pattern "The Brood" {
+    }
+
+    pattern "The Flight" {
+    }
+
+    pattern "The Dead Queen" {
+    }
+
+    boss "The Hill Mother" {
+        location "The Chamber"
+        sentinel "Leaf Bearer"
+        reward "Ovipositor Lance"
+        recommended-power 21600
+        xp 476600
+        col 667190
+        raid-min-level 54
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Garden" hp=4082
+        phase 2 below-hp=650 pattern="The Brood" hp=4082
+        phase 3 below-hp=300 pattern="The Flight" hp=3499
+    }
+}
+
+battle {
+    cue "hill-mother-bed-of-comb-stirring"
+    cue "hill-mother-grey-spore-rising"
+    cue "hill-mother-abdomen-rising-off-the-bed"
+    cue "hill-mother-abdomen-hanging-over-the-front"
+    cue "hill-mother-abdomen-drawing-in"
+    cue "hill-mother-abdomen-pulsing-down"
+    cue "hill-mother-jaws-opening-over-the-front"
+    cue "hill-mother-abdomen-swinging-sideways"
+    cue "hill-mother-winged-ones-lifting-off-her"
+    cue "hill-mother-cloud-filling-the-chamber"
+    cue "hill-mother-wings-beating-on-her-back"
+    cue "hill-mother-forebody-lifting-clear"
+    cue "hill-mother-bed-going-still-and-quiet"
+    cue "hill-mother-workers-pouring-from-the-comb"
+
+    // The bed of fungus under her breathes out a sheet of grey spore over the whole front of the chamber, that settles in every strap and seam and eats at it.
+    ability "hill-mother-spore-bed" tags="melee area blunt natural the-garden" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=192
+            }
+        }
+        telegraph at=0 cue="hill-mother-bed-of-comb-stirring" specificity=2
+        telegraph at=12 cue="hill-mother-grey-spore-rising" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The abdomen is lifted and let fall on the ground in front of her, with the weight of a barn floor behind it.
+    ability "hill-mother-fungus-press" tags="melee heavy blunt natural the-garden" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=50
+            }
+        }
+        telegraph at=0 cue="hill-mother-abdomen-rising-off-the-bed" specificity=2
+        telegraph at=14 cue="hill-mother-abdomen-hanging-over-the-front" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A heave of the abdomen against the bed as she lays, so hard that the chamber floor jumps and the workers come out of it.
+    ability "hill-mother-laying-heave" tags="melee heavy blunt natural the-brood" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="hill-mother-abdomen-drawing-in" specificity=2
+        telegraph at=14 cue="hill-mother-abdomen-pulsing-down" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The queen's jaws, that have never been used for anything but taking food, close on whoever is nearest the bed.
+    ability "hill-mother-brood-gnash" tags="melee skill edged natural the-brood" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="hill-mother-jaws-opening-over-the-front" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The end of the abdomen swings along the bed and clears the front of the chamber of anyone who has come too close.
+    ability "hill-mother-abdomen-sweep" tags="melee area blunt natural the-brood" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="hill-mother-abdomen-swinging-sideways" specificity=2
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // Queens and males leave her in tens of thousands and fill the chamber with their wings, so that no one can see the bed from the door.
+    ability "hill-mother-wing-cloud" tags="melee area blunt natural the-flight" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "smoke-blind" ticks=126
+            }
+        }
+        telegraph at=0 cue="hill-mother-winged-ones-lifting-off-her" specificity=2
+        telegraph at=12 cue="hill-mother-cloud-filling-the-chamber" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // She rears up on the lift of her own winged brood, and brings her forebody down across the front of the chamber.
+    ability "hill-mother-winged-lift" tags="melee heavy blunt natural the-flight" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "dazed" ticks=40
+            }
+        }
+        telegraph at=0 cue="hill-mother-wings-beating-on-her-back" specificity=2
+        telegraph at=14 cue="hill-mother-forebody-lifting-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The chamber goes quiet, and every worker in the comb comes out of it at once, madder than at any time before.
+    ability "hill-mother-workers-rush-out" tags="melee heavy edged natural the-flight" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "beset" ticks=108
+            }
+        }
+        telegraph at=0 cue="hill-mother-bed-going-still-and-quiet" specificity=2
+        telegraph at=14 cue="hill-mother-workers-pouring-from-the-comb" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // To the same cues as the workers rushing out, the bed goes still and the colony is said to stop; what comes instead is the rush.
+    ability "hill-mother-queens-stillness" tags="melee heavy edged natural the-dead-queen" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "beset" ticks=108
+            }
+        }
+        telegraph at=0 cue="hill-mother-bed-going-still-and-quiet" specificity=2
+        telegraph at=14 cue="hill-mother-workers-pouring-from-the-comb" specificity=3
+        cooldown 340
+    }
+
+    equipment "hill-mother-abdomen" slot="tail" natural=#true {
+        weapon family="tail" power=7 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "hill-mother-spore-bed"
+        grants "hill-mother-fungus-press"
+        grants "hill-mother-laying-heave"
+        grants "hill-mother-brood-gnash"
+        grants "hill-mother-abdomen-sweep"
+        grants "hill-mother-wing-cloud"
+        grants "hill-mother-winged-lift"
+        grants "hill-mother-workers-rush-out"
+        grants "hill-mother-queens-stillness"
+    }
+
+    equipment "hill-mother-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 7
+            protection "fire" 1
+        }
+    }
+
+    // She cannot move, so the fight is what the colony does round her. The spore thickens in the garden, the laying brings a wave of workers, and the winged queens and males leave her in a cloud that hides the chamber. The abdomen is where she lays and where her blows ride; break it and it comes away as a plate. Do not take her fall for the end of the fight: the workers of the Hill do not stop.
+    species "hill-mother" body="crawler" doctrine="warden" bulk=14000 tags="insect crawler boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 4
+        attribute "endurance" 20
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "hill-mother-abdomen"
+        natural "hill-mother-hide"
+        ability "advance"
+    }
+
+    // Lies in the oldest garden hall with the Tenders and the Undertakers keeping the combs about her, so that the spore thickens in the chamber and settles on whoever stands in it until the armour of the raid cracks.
+    doctrine "hill-mother-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="hill-mother-fungus-press" target="highest(threat)"
+        rule do="hill-mother-spore-bed"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Lays, heaving the abdomen against the bed, and a wave of workers comes from her with each laying and goes for the raid.
+    doctrine "hill-mother-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="hill-mother-laying-heave" target="highest(threat)"
+        rule do="hill-mother-brood-gnash" target="highest(threat)"
+        rule do="hill-mother-abdomen-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The winged queens and males leave her in a cloud that hides the chamber, and the raid fights blind; the whole colony round her goes mad as she weakens.
+    doctrine "hill-mother-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="hill-mother-workers-rush-out" target="highest(threat)"
+        rule do="hill-mother-winged-lift" target="highest(threat)"
+        rule do="hill-mother-wing-cloud"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Hill Mother" species="hill-mother" sentinel="leaf-bearer" {
+        phase below=1000 doctrine="hill-mother-phase-1" {
+        }
+        phase below=650 doctrine="hill-mother-phase-2" {
+            reinforcement species="leaf-bearer" count=3
+        }
+        phase below=300 doctrine="hill-mother-phase-3" status="berserk" {
+        }
+        pattern "The Garden" tag="the-garden"
+        pattern "The Brood" tag="the-brood"
+        pattern "The Flight" tag="the-flight"
+        pattern "The Dead Queen" tag="the-dead-queen"
+        drop part="abdomen" item="Hill Mother's Abdomen Plate"
+    }
+}
+
+text {
+    term "cue" "hill-mother-bed-of-comb-stirring" "the bed of comb heaving under her"
+    term "cue" "hill-mother-grey-spore-rising" "grey spore rising in a sheet off the bed"
+    term "cue" "hill-mother-abdomen-rising-off-the-bed" "the great abdomen rising off the bed of fungus"
+    term "cue" "hill-mother-abdomen-hanging-over-the-front" "the abdomen hanging over the front of the chamber"
+    term "cue" "hill-mother-abdomen-drawing-in" "the abdomen drawing in on itself"
+    term "cue" "hill-mother-abdomen-pulsing-down" "a pulse running down the abdomen"
+    term "cue" "hill-mother-jaws-opening-over-the-front" "the jaws opening over the front rank"
+    term "cue" "hill-mother-abdomen-swinging-sideways" "the abdomen swinging sideways along the bed"
+    term "cue" "hill-mother-winged-ones-lifting-off-her" "the winged ones lifting off her back in a mass"
+    term "cue" "hill-mother-cloud-filling-the-chamber" "the cloud of wings filling the whole chamber"
+    term "cue" "hill-mother-wings-beating-on-her-back" "the wings beating on her back as she rears"
+    term "cue" "hill-mother-forebody-lifting-clear" "her forebody lifting clear of the bed"
+    term "cue" "hill-mother-bed-going-still-and-quiet" "the whole bed going still"
+    term "cue" "hill-mother-workers-pouring-from-the-comb" "the workers pouring out of the comb together"
+    term "ability" "hill-mother-spore-bed" "spore bed"
+    term "ability" "hill-mother-fungus-press" "fungus press"
+    term "ability" "hill-mother-laying-heave" "laying heave"
+    term "ability" "hill-mother-brood-gnash" "brood gnash"
+    term "ability" "hill-mother-abdomen-sweep" "abdomen sweep"
+    term "ability" "hill-mother-wing-cloud" "wing cloud"
+    term "ability" "hill-mother-winged-lift" "winged lift"
+    term "ability" "hill-mother-workers-rush-out" "workers rush out"
+    term "ability" "hill-mother-queens-stillness" "queen's stillness"
+    term "equipment" "hill-mother-abdomen" "abdomen"
+    term "species" "hill-mother" "the hill mother" plural="hill mothers"
+}

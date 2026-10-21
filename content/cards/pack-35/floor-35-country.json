@@ -1,0 +1,563 @@
+{
+  "part": "floor-35-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "hall-roof",
+      "name": "Hall Roof",
+      "floor": 35,
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 40,
+      "level_max": 41,
+      "description": "The flat roof of the Hall of Trunks, laid on whole cedar trunks side by side from wall to wall and reached from the court by the carvers' ramp of cut cedar. The cedar over the Hall's door puts a dead hollow limb as thick as a man out across the stones, and on a clear morning the dawn calls of every troop on the floor come in over it one after another from the rim.",
+      "connects": [
+        {
+          "to": "mishe",
+          "minutes": 15
+        },
+        {
+          "to": "tie-hall",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "cedar-ape",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "lookout-ape",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "elder-ape",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "crier",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "first-glade",
+      "name": "First Glade",
+      "floor": 35,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 40,
+      "level_max": 41,
+      "description": "The first glade out from the Hall on the east side, a lawn of moss forty paces across with a fallen cedar lying over a part of it. In the oldest trunk of the ring, at eye height, six cuts stand in a row a hand apart, each of a different shape, with their lips rolled over a little as bark does over a wound.",
+      "connects": [
+        {
+          "to": "mishe",
+          "minutes": 30
+        },
+        {
+          "to": "uncounted-glades",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "cedar-ape",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "elder-ape",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "nurse-log",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "tail-wolf",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "uncounted-glades",
+      "name": "Uncounted Glades",
+      "floor": 35,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 40,
+      "level_max": 41,
+      "description": "The middle of the forest, rings of cedar past counting round lawns of moss that gives back no sound, each with the same fallen cedar and the same fall of light in the same place. A tarn the width of a room, brown with cedar, lies in the hollow of some of them, and the wolves hold the rims.",
+      "connects": [
+        {
+          "to": "first-glade",
+          "minutes": 45
+        },
+        {
+          "to": "cone-stand",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "glade-wolf",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "glade-weaver",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "standing-cedar",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "tie-worm",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "cone-stand",
+      "name": "Cone Stand",
+      "floor": 35,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 40,
+      "level_max": 41,
+      "description": "A stand of cone-bearing cedars an hour above Midway, where the cones open in the autumn weeks and the pigeons come in to the falling seed. The moss is littered with scales and the boles are pale with peeling bark, and a troop's lookout calls from the top of the tallest cedar of the stand.",
+      "connects": [
+        {
+          "to": "uncounted-glades",
+          "minutes": 50
+        },
+        {
+          "to": "midway",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "cedar-ape",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        },
+        {
+          "monster": "crier",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "standing-cedar",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "nurse-log",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "roe-rims",
+      "name": "Roe Rims",
+      "floor": 35,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 40,
+      "level_max": 41,
+      "description": "The glades past Midway whose lawns the roe come out on at dawn and dusk to browse bilberry, camellia leaf and sorrel, with a wolf at the foot of every cedar of the rim. A column of day goes round each lawn like the shadow of a pin, and the webs go up across the crossing as the light goes.",
+      "connects": [
+        {
+          "to": "midway",
+          "minutes": 25
+        },
+        {
+          "to": "the-last-glade",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "glade-wolf",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "tail-wolf",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "glade-weaver",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "lookout-ape",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-last-glade",
+      "name": "The Last Glade",
+      "floor": 35,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 40,
+      "level_max": 41,
+      "description": "The one glade not like the others, because its far side is the sky: the cedars thin, the moss gives way to slope bamboo and the bamboo to granite, and the lawn ends at a lip of bare rock with cloud below it. A last cedar leans out over the lip with its crown dead and white, and on its trunk at the height of a hand is a blaze with a strip of bark cloth knotted under it.",
+      "connects": [
+        {
+          "to": "roe-rims",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "lookout-ape",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "tie-worm",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "crier",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "glade-wolf",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "hanging-hall",
+      "name": "Hanging Hall",
+      "floor": 35,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 41,
+      "level_max": 41,
+      "description": "The top hall of the tower, a long room with a floor of granite flags roofed on whole cedar trunks, and at its far end an arcade of four arches with a strip of bark cloth hung from every lintel, of which only the one over the true arch stirs. The roof trunk above the stair is worn pale along its length where a great claw has hung from it, and the stair to the floor above goes up behind the stirring strip.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "shod-guides-staff",
+      "name": "Shod Guide's Staff",
+      "type": "staff",
+      "floor": 35,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 34902,
+      "sell_price": 11634,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "mishe-smith"
+        }
+      ],
+      "flavor": "A straight pole of red thicket wood from Blindpath, as long as the guide who walks with it, shod at the foot with a ferrule of hard steel from Holdweir; it sounds the moss for the crack that hides under it, and it is the one thing a guide carries that is not of the floor's wood."
+    },
+    {
+      "card": "weapon",
+      "id": "blaze-hatchet",
+      "name": "Blaze Hatchet",
+      "type": "hand-axe",
+      "floor": 35,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 36356,
+      "sell_price": 12118,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "mishe-smith"
+        }
+      ],
+      "flavor": "A short hatchet with a head of hard steel on a haft of rim camellia, bearing the sign of its owner struck into the cheek of the head; the guide who carries it freshens the lips of a cut on the marking day, and it is marked with his sign the day the steel arrives."
+    },
+    {
+      "card": "weapon",
+      "id": "carvers-maul",
+      "name": "Carver's Maul",
+      "type": "hammer",
+      "floor": 35,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 372,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 37810,
+      "sell_price": 12603,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "mishe-smith"
+        }
+      ],
+      "flavor": "A maul with a head of rim camellia burl as heavy as a loaf, driven on a haft of the same wood, that the carvers swing on their wedges at the spring's run and that a guide uses to drive a stake or settle a quarrel; it dents and does not cut."
+    },
+    {
+      "card": "weapon",
+      "id": "tie-lifting-hook-knife",
+      "name": "Tie-Lifting Hook-Knife",
+      "type": "knife",
+      "floor": 35,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 39264,
+      "sell_price": 13088,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "mishe-smith"
+        }
+      ],
+      "flavor": "A short knife whose point is turned in a hook, ground from a worn bar of hard steel and set in a grip of camellia, made to lift a knot of bark cloth from a blaze without cutting the cloth; it is carried in the sleeve and kept sharp on the granite of the court."
+    },
+    {
+      "card": "weapon",
+      "id": "camellia-shafted-spear",
+      "name": "Camellia-Shafted Spear",
+      "type": "spear",
+      "floor": 35,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 140,
+      "durability": 358,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 40718,
+      "sell_price": 13572,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "mishe-smith"
+        }
+      ],
+      "flavor": "A spear with a shaft cut straight from a young rim camellia, hard as horn and the length of a man and a half, and a head of hard steel socketed on and bound with bast; the shaft is the dear part, and the head came up twelve stairs."
+    },
+    {
+      "card": "weapon",
+      "id": "camellia-stave-bow",
+      "name": "Camellia Stave Bow",
+      "type": "bow",
+      "floor": 35,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 190,
+      "durability": 352,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 42172,
+      "sell_price": 14057,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "mishe-smith"
+        }
+      ],
+      "flavor": "A bow of one stave of rim camellia, no longer than a man, strung with a cord twisted of sinew from Sledgemark, that the hunters of Midway draw at the roe in the glades at first and last light; it is the only bow on the floor that does not warp in the wet."
+    },
+    {
+      "card": "weapon",
+      "id": "hall-spring-gaff",
+      "name": "Hall Spring Gaff",
+      "type": "harpoon",
+      "floor": 35,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 150,
+      "durability": 358,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 43626,
+      "sell_price": 14542,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "mishe-smith"
+        }
+      ],
+      "flavor": "A short harpoon with a barbed head of hard steel and a shaft of camellia, a cord of bast made fast to the wrist, kept for the char of the basin at the Hall's foot and for whatever comes out of the moss after the char."
+    },
+    {
+      "card": "weapon",
+      "id": "roof-trunk-hanging-hook",
+      "name": "Roof-Trunk Hanging Hook",
+      "type": "billhook",
+      "floor": 35,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "slash",
+      "accuracy": 2,
+      "penetration": 230,
+      "durability": 376,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 76400,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "ouran-the-answerer"
+        }
+      ],
+      "flavor": "A billhook whose head is the pale curved claw of the bird that hung from the roof trunk, mounted in a socket of hard steel on a haft of red heartwood; it hangs from the hand as the bird hung from the roof, and rings when it is knocked on stone."
+    },
+    {
+      "card": "armor",
+      "id": "lacquered-splint-vambraces",
+      "name": "Lacquered Splint Vambraces",
+      "floor": 35,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 125000,
+      "sell_price": 41666,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "mishe-armorer"
+        }
+      ],
+      "flavor": "Vambraces of cedar splints lashed in overlapping rows on a backing of roe hide and lacquered in resin until they shine amber, which stop a blow as a row of shingles stops rain; the splints are split from windfall and the lashing is redone on the day of the marking."
+    },
+    {
+      "card": "armor",
+      "id": "bark-hung-bast-leggings",
+      "name": "Bark-Hung Bast Leggings",
+      "floor": 35,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "cloth",
+      "protection": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 150000,
+      "sell_price": 50000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "mishe-armorer"
+        }
+      ],
+      "flavor": "Leggings of woven bast hung from the knee with overlapping strips of bark, which shed the slow drip of the crowns off the shin in a line of drops; they are worn in the glades and hung on a peg under the eaves of a house, never left to dry on the moss."
+    }
+  ]
+}

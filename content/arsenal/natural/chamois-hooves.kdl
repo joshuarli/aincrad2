@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The chamois hooves, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Hooves with hard rims and soft pads for a cliff: the animal can stand on nothing and kick at everything.
+    family "chamois-hooves" {
+        ability "loose-stone-kick"
+    }
+
+    // A hoof set against a loose stone above the path and the stone kicked down onto the party.
+    ability "loose-stone-kick" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 channel="blunt"
+    }
+}
+
+text {
+    term "family" "chamois-hooves" "chamois hooves"
+    term "ability" "loose-stone-kick" "kick of loose stone"
+    verbs "chamois-hooves" family="chamois-hooves" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "kicked a stone down at" "knocked stones onto" "pelted"
+        tier 2 "kicked a stone down at" "knocked stones onto" "pelted"
+        tier 3 "kicked a stone down at" "knocked stones onto" "pelted"
+        finisher "struck down" "felled"
+    }
+}

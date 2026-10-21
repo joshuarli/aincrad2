@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Embrasure Pikeman. An empty suit of iron plate set in an embrasure of the wall by the household and standing in it still, the helm turned to the field and the pike a pole's length longer than the embrasure is deep. It eats nothing and is held together by one pin at the nape.
+
+world {
+    monster "Embrasure Pikeman" {
+        level 77
+        col-min 270100
+        col-max 276400
+        drop "Pikeman Rivet" chance=600 quantity=1
+        drop "Pike Socket" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "embrasure-pikeman-notch-click"
+    cue "embrasure-pikeman-helm-turned-down-the-walk"
+    cue "embrasure-pikeman-pike-held-short"
+
+    // The pike seats in its notch and goes out along its whole length in one stroke, reaching a party that has not yet closed.
+    ability "embrasure-pikeman-full-length-thrust" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=64
+            }
+        }
+        telegraph at=0 cue="embrasure-pikeman-notch-click" specificity=2
+        telegraph at=16 cue="embrasure-pikeman-helm-turned-down-the-walk" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // With the pike held short in its harness the figure jabs once at whatever has come close, and the long stroke is not ready again for a while.
+    ability "embrasure-pikeman-short-jab" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="pierce"
+        telegraph at=0 cue="embrasure-pikeman-pike-held-short" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "embrasure-pikeman-pike" slot="jaws" natural=#true {
+        weapon family="bone-spear" power=6 channel="pierce" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "embrasure-pikeman-full-length-thrust"
+        grants "embrasure-pikeman-short-jab"
+    }
+
+    equipment "embrasure-pikeman-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 5
+            protection "fire" 2
+        }
+    }
+
+    // The click of the pike's butt seating in the notch of the sill comes a breath before the thrust, and the helm turns to look down the Walk. The stroke reaches the whole length of the pike, and the shorter jab comes in the gaps while it is not ready. Iron turns the cut and the thrust better than the hammer, shears at a rivet, and ends at the pin under the gorget if a blow gets there. A broken arm may yield the pike-head.
+    species "embrasure-pikeman" body="statue" doctrine="warden" bulk=1800 tags="statue guardian" mirrors-monster="Embrasure Pikeman" {
+        attribute "might" 18
+        attribute "agility" 7
+        attribute "endurance" 19
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "embrasure-pikeman-pike"
+        natural "embrasure-pikeman-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "embrasure-pikeman-notch-click" "the butt of the pike clicking home in its notch on the sill"
+    term "cue" "embrasure-pikeman-helm-turned-down-the-walk" "the helm turning to look down the length of the Walk"
+    term "cue" "embrasure-pikeman-pike-held-short" "the pike drawn back along the sill to a short hold"
+    term "ability" "embrasure-pikeman-full-length-thrust" "full-length thrust"
+    term "ability" "embrasure-pikeman-short-jab" "short jab"
+    term "equipment" "embrasure-pikeman-pike" "pike"
+    term "species" "embrasure-pikeman" "embrasure pikeman" plural="embrasure pikemen"
+}

@@ -1,0 +1,165 @@
+pack "world"
+
+trap "shelf-lip-moss" {
+    location "Tunnel's Mouth"
+    kind "pit"
+    difficulty 450
+    describe "The mossy tongue of rock at the end of the arch, wet with spray from the fall, looks like the shelf and is a skin over a notch that drops a body's length to the ledge below. The bare stone either side rings under a boot."
+}
+
+trap "leaf-wall-air" {
+    location "Lower Tunnels"
+    kind "pit"
+    difficulty 500
+    describe "A place in the wall where the leaf has grown close and flat over a gap, as sound to the eye as any stretch of the wall, and gives under the boot, and lets a man through to the ravine behind it. The wall a pace on is a hand's depth of leaf and rock."
+}
+
+trap "slab-edge-cord" {
+    location "Sunning Slabs"
+    kind "snare"
+    difficulty 550
+    describe "A loop of old bark cord pegged to the slab at the edge of the patch and hidden under the cast skin of a viper, laid by nobody, which takes a boot at the ankle and holds it in the sun."
+}
+
+trap "ravine-side-step" {
+    location "Dark Ravines"
+    kind "pit"
+    difficulty 600
+    describe "A step off the road in the dim where the wall is leaf over air, as the wall is everywhere in the ravines, but here the air is a long way down. The hooks at the turn are three strides back."
+}
+
+trap "rail-knock-stem" {
+    location "Spring Heads"
+    kind "alarm"
+    difficulty 500
+    describe "A dead stem left standing at the edge of the clearing, hollow and knocked loose, that rings from end to end at a touch and is answered by every stem within hearing, so that the one who touched it is known."
+}
+
+trap "reach-wren-perch" {
+    location "Door Reach"
+    kind "alarm"
+    difficulty 550
+    describe "A bare stem across the reach hung with the dry husks of wrens' nests, which clatters at a touch and sets every wren on the reach scolding, and a scolding on the Door Reach is heard by what lies in the wall."
+}
+
+trap "stair-leaf-snare" {
+    location "Turn Stair"
+    kind "snare"
+    difficulty 650
+    describe "A loop of vine laid across the treads at a landing where two ways part, hidden under the leaf drifted over the stair, that takes a boot and holds it to the step."
+}
+
+trap "curl-sheet-cord" {
+    location "Curl Rooms"
+    kind "alarm"
+    difficulty 700
+    describe "A cord of silk drawn across a doorway under the sheet, tied to a dry stem that clatters in the next room, so that whoever goes through is announced to what sits in it."
+}
+
+trap "well-curb-slime" {
+    location "Well Landings"
+    kind "pit"
+    difficulty 750
+    describe "The stone curb of a well, slick with the slime of a snail and clear of ferns on the one side where it is worn, which gives a foot to the dark hole and the draught that comes up out of it."
+}
+
+hidden-room "pathless-dome" {
+    location "Dark Ravines"
+    difficulty 1300
+    describe "A room inside the thicket, a day from any tunnel, where a stem fell once and its neighbours grew over it into a dome: ten strides of bare red mould under a roof of leaf with a green light in it, and no moth in the air. A keeper who cut sideways found it, and the household that knows the way does not say."
+    rest
+}
+
+hidden-room "windless-hollow" {
+    location "Spring Heads"
+    difficulty 1250
+    describe "A hollow at the head of a side ravine where the cold of the falls pools and no air goes in or out: a thread hangs dead there at every hour, the leaf is ink-black, nothing grows and dead hares lie in the mould. The keepers go round it by the width of a reach."
+    quiet
+}
+
+chance-at "Tunnel's Mouth" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=25
+}
+
+chance-at "Lower Tunnels" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Sunning Slabs" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=25
+}
+
+chance-at "Dark Ravines" {
+    happens "met-in-the-dark" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "Spring Heads" {
+    happens "spring" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "Door Reach" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "Turn Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Curl Rooms" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Well Landings" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "mouth-arch-hook-box" {
+    location "Tunnel's Mouth"
+    describe "A box of waxed bark cloth sewn shut with cord is hung from the last hook in the roof of the arch, above the reach of a short walker, with a green jar's wire twisted round the hasp."
+    searching-min 700
+    book "The Green Strip and the Pit Scale"
+    col 12600
+}
+
+chest "dark-ravines-vole-cache" {
+    location "Dark Ravines"
+    describe "A cache under the roots of a thicket stem at the foot of the wall, closed by a flat slab with a vole's run leading round it, where a keeper who never came out left a bundle wrapped in hare skin."
+    searching-min 820
+    book "Under the Wing-Hook"
+    col 24000
+}
+
+chest "turn-stair-landing-box" {
+    location "Turn Stair"
+    describe "On the landing where one way is grown shut, behind the leaf that has closed it, a box of red wood is wedged against the wall with a hook-iron laid across its lid."
+    searching-min 900
+    key "Stair Reach Hook-Iron"
+    col 35400
+}
+
+chest "curl-rooms-sheet-box" {
+    location "Curl Rooms"
+    describe "In the sixth of the round chambers, under a sheet that has been drawn across the doorway and torn once, a box stands with a peg of iron driven through its hasp and a nail-mark cut into the lid."
+    searching-min 1000
+    key "Counter's Tally-Peg"
+    col 45300
+}
+
+chest "door-reach-wren-cache" {
+    location "Door Reach"
+    describe "A cache under the last stem before the door, in a hollow of the rock the wrens have kept clear of leaf, closed by a flat stone with a ring of bark cord through it, where a party of keepers laid what it could not carry up the tower."
+    searching-min 1100
+    gear "Coil-Hide Cap"
+    col 55200
+}

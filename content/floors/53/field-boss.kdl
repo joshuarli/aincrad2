@@ -1,0 +1,199 @@
+// Imported from content cards.
+// Crest Cat, the field boss of floor 53, whose fall opens the way into its labyrinth. A cat of the moraine crest, grey as the till, grown to the size of a pony on the calves of every herd of the outwash. She lies on the highest cairn at the head of the Store Ramp, above the door of the Ice Store, and stands over the herds like an owner.
+
+world {
+    pattern "On the Crest" {
+    }
+
+    pattern "Down the Slope" {
+    }
+
+    pattern "The First Rank Leap" {
+    }
+
+    boss "Crest Cat" {
+        location "Store Ramp"
+        sentinel "Carcass Hawk"
+        reward "Till-Grey Mantle"
+        recommended-power 9920
+        xp 1457900
+        col 375530
+        raid-min-level 61
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="On the Crest" hp=1761
+        phase 2 below-hp=450 pattern="Down the Slope" hp=1440
+    }
+}
+
+battle {
+    cue "crest-cat-crouch-on-the-cairn"
+    cue "crest-cat-shoulders-rising-off-the-stone"
+    cue "crest-cat-gravel-running-from-her-hind-feet"
+    cue "crest-cat-haunches-low-on-the-till"
+    cue "crest-cat-weight-set-on-the-front-paws"
+
+    // The first rake, thrown down the ramp at whoever has set a foot on it.
+    ability "crest-cat-ramp-foot-rake" tags="melee skill edged natural on-the-crest" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="slash"
+        telegraph at=0 cue="crest-cat-crouch-on-the-cairn" specificity=1
+        interrupt by="stagger"
+    }
+
+    // She springs from the cairn straight down the line of the ramp onto the first climber.
+    ability "crest-cat-crouched-spring" tags="melee heavy edged natural on-the-crest" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2900 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=108
+            }
+        }
+        telegraph at=0 cue="crest-cat-crouch-on-the-cairn" specificity=1
+        telegraph at=14 cue="crest-cat-shoulders-rising-off-the-stone" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // She leaps over the front of the raid and lands among those behind it with her whole weight on the claws.
+    ability "crest-cat-over-the-rank-leap" tags="melee heavy edged natural down-the-slope" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="crest-cat-crouch-on-the-cairn" specificity=1
+        telegraph at=14 cue="crest-cat-gravel-running-from-her-hind-feet" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A low, quick rake thrown from the slope while the leap is not yet ready.
+    ability "crest-cat-slope-rake" tags="melee skill edged natural down-the-slope" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=70
+            }
+        }
+        telegraph at=0 cue="crest-cat-haunches-low-on-the-till" specificity=2
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    // The leap the cutters' story gives her, straight down into the first rank, which is not the leap she makes.
+    ability "crest-cat-front-rank-leap" tags="melee heavy edged natural the-first-rank-leap" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="crest-cat-crouch-on-the-cairn" specificity=1
+        telegraph at=14 cue="crest-cat-weight-set-on-the-front-paws" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    equipment "crest-cat-claws" slot="jaws" natural=#true {
+        weapon family="cat-claws" power=6 channel="slash" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "crest-cat-ramp-foot-rake"
+        grants "crest-cat-crouched-spring"
+        grants "crest-cat-over-the-rank-leap"
+        grants "crest-cat-slope-rake"
+        grants "crest-cat-front-rank-leap"
+    }
+
+    equipment "crest-cat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 4
+        }
+    }
+
+    // She crouches and does nothing while the party stands at the foot of the ramp, and wakes when the first of them sets a foot on it. Before the leap a trickle of gravel runs from under her hind feet, because she sets her weight on the stones; the crouch is the same as the one the cutters held the ramp against, and the leap goes over the front rank. Break the forepaw and the claw she holds with comes away whole.
+    species "crest-cat" body="quadruped" doctrine="lurk" bulk=2600 tags="beast quadruped boss fieldboss" {
+        attribute "might" 17
+        attribute "agility" 17
+        attribute "endurance" 16
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "crest-cat-claws"
+        natural "crest-cat-hide"
+        ability "advance"
+    }
+
+    // Crouches flat on the highest cairn and does nothing while the party stands at the foot of the ramp, and wakes onto the first of them who sets a foot on it.
+    doctrine "crest-cat-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="crest-cat-crouched-spring" target="highest(threat)"
+        rule do="crest-cat-ramp-foot-rake" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Comes down off the cairn onto the slope and leaps over the front rank of the raid into the ranks behind, fighting low and quick and climbing to come again, while a carcass hawk circles over the fight.
+    doctrine "crest-cat-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="crest-cat-over-the-rank-leap" target="highest(threat)"
+        rule do="crest-cat-slope-rake" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Crest Cat" species="crest-cat" sentinel="carcass-hawk" {
+        phase below=1000 doctrine="crest-cat-phase-1" {
+        }
+        phase below=450 doctrine="crest-cat-phase-2" {
+            reinforcement species="carcass-hawk" count=1
+        }
+        pattern "On the Crest" tag="on-the-crest"
+        pattern "Down the Slope" tag="down-the-slope"
+        pattern "The First Rank Leap" tag="the-first-rank-leap"
+        drop part="left-foreleg" item="Crest Cat's Holding Claw"
+    }
+}
+
+text {
+    term "cue" "crest-cat-crouch-on-the-cairn" "a grey cat crouched flat on the top of the highest cairn"
+    term "cue" "crest-cat-shoulders-rising-off-the-stone" "the shoulders rising off the stone"
+    term "cue" "crest-cat-gravel-running-from-her-hind-feet" "a trickle of gravel running from under her hind feet"
+    term "cue" "crest-cat-haunches-low-on-the-till" "the haunches low on the till"
+    term "cue" "crest-cat-weight-set-on-the-front-paws" "the weight set on the front paws toward the first rank"
+    term "ability" "crest-cat-ramp-foot-rake" "ramp-foot rake"
+    term "ability" "crest-cat-crouched-spring" "crouched spring"
+    term "ability" "crest-cat-over-the-rank-leap" "over-the-rank leap"
+    term "ability" "crest-cat-slope-rake" "slope rake"
+    term "ability" "crest-cat-front-rank-leap" "front-rank leap"
+    term "equipment" "crest-cat-claws" "claws"
+    term "species" "crest-cat" "crest cat" plural="crest cats"
+}

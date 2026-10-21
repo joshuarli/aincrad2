@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Board Wall Loft" {
+    location "Boardkeeper's Garden"
+    rung "let-room"
+    rent-weekly 249800
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft under the eaves of the gate-house wall where the tamarisk tally boards hang, floored in palm trunk split flat, so that the lodger lies with the row of boards at his shoulder and hears the knife go down it at every ring of the bowl."
+    drawback "The boy walks the wall with his knife at every ring, day and night, and the lodger learns the length of a turn by the number of times he has been woken."
+}
+
+dwelling "The Syrup Vat Room" {
+    location "Boardkeeper's Garden"
+    rung "let-room"
+    rent-weekly 337200
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room built against the back wall of the Syrup House, warm through the brick from the copper vats, with a window of tamarisk lattice that looks down the length of the channel to the first gardens."
+    drawback "The vats are fired from before light in the weeks of the boiling, and the room smells of date syrup to the bedclothes."
+}
+
+dwelling "The Under-Palm House" {
+    location "Boardkeeper's Garden"
+    rung "lease"
+    rent-weekly 1698000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A mud-brick house at the low end of the first garden, beside the Stair Well, with a kitchen under a clay hood, a larder cut down below the floor where the heat does not reach, a bed of its own beside the tank, and a bench along the south wall in the shade of the two old palms."
+    drawback "The stair from the floor below comes up the Stair Well beside the door, and the house is walked past by every trader that arrives, at every hour they arrive."
+}
+
+dwelling "The Oldest Wall House" {
+    location "Boardkeeper's Garden"
+    rung "deed"
+    price 151400000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "The house inside the oldest wall on the floor, which bends twice to go round two palms that stood before it, with a cellar cut down under the gate-house for the heat, a kitchen under a clay hood, a bench in a window looking along the channel, and a roof of tamarisk poles laid under clay."
+    drawback "The wall is thickest and pitted deepest here, and the hornets that nest in it are loudest on the mornings the sun finds the brick before the household is up."
+}
+
+dwelling "The Kerb-Sill Room" {
+    location "Gatewright's Row"
+    rung "let-room"
+    rent-weekly 214800
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A room behind a street door whose step is an old marble gate-sill, grooved along its length by the clay slab that ran in it, with a plank bed and a window that looks onto the drying yards."
+    drawback "The kilns are fired at first light and the room is warm before the day is, and the donkeys for the silt carts are led past the door at the same hour."
+}
+
+dwelling "The Kiln Yard House" {
+    location "Gatewright's Row"
+    rung "lease"
+    rent-weekly 1445000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    feature "garden"
+    furnish-slots 6
+    describe "A house on the street of the kilns with a drying yard behind it, a kitchen that cooks on the embers raked from the kiln mouth, a cellar cut below the yard where the clay is kept damp, a bench by the door where the gate-slabs are trued before they are fired, and a bed behind the drying yard fed from the Row's tank."
+    drawback "Date stones and frond-butts burn smoky, and the house wears the smell of the firing in everything it keeps."
+}

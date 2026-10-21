@@ -1,0 +1,235 @@
+pack "world"
+
+floor-life "16" {
+    weather "clear" 340
+    weather "wind" 240
+    weather "heat" 190
+    weather "rain" 150
+    weather "overcast" 80
+    weather-note "The plain breathes out each afternoon, cool air from the core drifting over the warm rim in a steady wind, and the white dust of every road stands up behind a cart in a plume a mile long and goes over the lip with the chaff."
+    scarce "wood"
+    tempering-key "Seasoned Oak Post"
+    tempering-key "Gnawers' Iron-Orange Teeth"
+    tempering-key "Hob's Pearwood Swingle"
+}
+
+location "Kemble" {
+    kind "town"
+    safe #true
+    level-min 17
+    level-max 17
+    inn-price 2302
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 330 420
+    tavern-session 720 780
+    tavern-session 1140 1260
+}
+
+location "Nesbit's Granary" {
+    kind "village"
+    safe #true
+    level-min 17
+    level-max 17
+    inn-price 2302
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+edge "floor-16-stair" {
+    from "The Cresset"
+    to "Kemble"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-16-wainwrights-road" {
+    from "Kemble"
+    to "Nesbit's Granary"
+    minutes 75
+    hidden #false
+    encounter-rate 0
+}
+
+town "Kemble" {
+    tavern "The Toll Room"
+    describe "The Head Mill's old toll-house is built round the stone dish in which the miller's share was measured out of every grist, and every pint is still drawn through it, the ring of the old measure worn bright round its rim."
+    house-dish "Kemble Fried Crumbs"
+    house-drink "Maltby's Heather Beer"
+    brewhouse #true
+    kitchen-fee 7
+    market-day 2
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Nesbit's Granary" {
+    tavern "The Steelyard"
+    describe "A long weighing-beam runs under the roof-tree with its poise still hanging from the end, and the grain that was weighed under it has left a pale dust in every crack of the floor that no scrubbing has lifted."
+    house-dish "Steelyard Hare and Bread"
+    house-drink "Steelyard Barley Water"
+    kitchen-fee 7
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "kemble-tavern" {
+    location "Kemble"
+    smith #false
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=11
+    stock "Rough Cider" price=13
+    stock "Table Wine" price=44
+    stock "Maltby's Heather Beer" price=700
+}
+
+vendor "kemble-grocer" {
+    location "Kemble"
+    smith #false
+    stock "Flour" price=5
+    stock "Salt" price=14
+    stock "Sugar" price=12
+    stock "Cooking Oil" price=12
+    stock "Vinegar" price=7
+    stock "Barley" price=5
+    stock "Leaven" price=4
+    stock "Black Pepper" price=14
+    stock "Leek Seed" price=4
+    stock "Seed Beans" price=5
+    stock "Seed Barley" price=4
+    stock "Turnip Seed" price=3
+    stock "Sage Seed" price=5
+    stock "Onion Sets" price=4
+    stock "Garlic Sets" price=5
+    stock "Lavender Cuttings" price=7
+    stock "Grey Pea Seed" price=4
+    stock "Barley Malt" price=9
+    stock "Bittering Heather" price=11
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "kemble-smith" {
+    location "Kemble"
+    smith #true
+}
+
+vendor "kemble-armorer" {
+    location "Kemble"
+    smith #false
+}
+
+vendor "kemble-general" {
+    location "Kemble"
+    smith #false
+    stock "Rise Draught" price=6906
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "kemble-apothecary" {
+    location "Kemble"
+    smith #false
+}
+
+vendor "nesbits-granary-tavern" {
+    location "Nesbit's Granary"
+    smith #false
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=11
+    stock "Table Wine" price=44
+    stock "Steelyard Barley Water" price=380
+}
+
+vendor "nesbits-granary-grocer" {
+    location "Nesbit's Granary"
+    smith #false
+    stock "Flour" price=6
+    stock "Salt" price=15
+    stock "Sugar" price=13
+    stock "Cooking Oil" price=13
+    stock "Vinegar" price=7
+    stock "Barley" price=6
+    stock "Leaven" price=4
+    stock "Black Pepper" price=15
+    stock "Leek Seed" price=4
+    stock "Seed Beans" price=5
+    stock "Seed Barley" price=4
+    stock "Turnip Seed" price=3
+    stock "Onion Sets" price=4
+    stock "Garlic Sets" price=5
+    stock "Lavender Cuttings" price=7
+    stock "Grey Pea Seed" price=4
+    stock "Barley Malt" price=10
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "The Spill-Race" {
+    location "Tasker's Mills"
+    describe "At the east end of the Loading Rim a stone channel cut to take flood water over the lip stands dry and swept, its sluice-board lifted in the slot on a rack of iron teeth, with no water in the channel for it to turn; in a gust the board shifts, the pawl drops one tooth with a knock, and the board does not move again until the next."
+    best-at "dusk"
+}
+
+vista "The Swallow" {
+    location "Rudge Mill"
+    describe "The last tail of the Cut drops into a round hole as wide as a barn door, edged in stone worn smooth by the water, and goes down it with one hollow note lower than any stone on the plain, so that the whole rumble of the mills comes to its end at the lip."
+    best-at "clear"
+}
+
+errand "sacking-for-the-weigh-house" {
+    title "Sacking for the Weigh-House"
+    giver "Kemble"
+    summary "The sack-sewers of Sieve Street have lost their stock of sound sacking to a locust year and the weigh-house will not seal a load that is not in sacks of its own cloth. The wardens pay for four patches cut from the scarecrows that stand in the strips, and for three lengths of the grey cloth the hobs of the mills wear, which is the only hemp on the plain that has not been eaten."
+    needs "Sacking Patch" 4
+    needs "Hob Sackcloth" 3
+    reward-key "Weigh-House Matrix"
+    reward-col 3450
+}
+
+errand "iron-for-the-tilt-hammer" {
+    title "Iron for the Tilt-Hammer"
+    giver "Kemble"
+    summary "The bloomery at the first fall of the river has worn its hammer's pins to wire, and bog ore and charcoal come up and down the stairs too slowly to make more. The smith pays for three links of the chain the oxen drag behind them on the threshing floors and three lengths of flail chain taken from the hobs of the ring, which are the only wrought iron on the plain that nobody has had to carry in."
+    needs "Ox Chain Link" 3
+    needs "Hob Flail Chain" 3
+    reward-book "The Hammer and the Seal"
+    reward-col 5000
+}
+
+errand "garlic-for-the-doors" {
+    title "Garlic for the Doors"
+    giver "Nesbit's Granary"
+    summary "The keepers hang garlic on every granary door at dusk, and a year of fat harvests has put the rats at the doors in packs by day. They pay by the count for six grey pelts and three incisors, which is how a keeper proves to the Steelyard that a stack has been cleared."
+    needs "Grey Rat Pelt" 6
+    needs "Rat Incisor" 3
+    reward-col 4600
+}
+
+shelf "kemble-general" {
+    stock "Roach Strip Bait" price=276
+    stock "The Bloom and the Bill" price=9205
+    stock "Hemp over Chaff" price=6445
+    stock "Crumbs and the Crust" price=5523
+    stock "Garlic and Lavender" price=6444
+    stock "The Cut and Its Weirs" price=3682
+}

@@ -1,0 +1,75 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 85 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "lime-water-row-bandage" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Lime-Water Row Bandage" qty=2
+    difficulty 400
+    minutes 45
+    ingredient-of "greens" 1
+    fuel "fibre" 6
+    fuel "hide" 2
+}
+
+recipe "warm-plum-cup" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Warm Plum Cup" qty=2
+    difficulty 440
+    minutes 80
+    ingredient-of "fruit" 1
+    ingredient-of "grain" 1
+    fuel "bone" 2
+}
+
+recipe "kindler-resin-steep" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Kindler Resin Steep" qty=2
+    difficulty 460
+    minutes 60
+    ingredient-of "spice" 1
+    ingredient-of "greens" 1
+    fuel "bone" 1
+}
+
+recipe "glare-cup" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Glare Cup" qty=2
+    difficulty 500
+    minutes 70
+    ingredient-of "fruit" 1
+    ingredient-of "greens" 1
+    fuel "bone" 1
+}
+
+recipe "kindler-smoke-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Kindler Smoke Pot" qty=2
+    difficulty 400
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+}
+
+recipe "palm-fibre-cast-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Palm-Fibre Cast Net" qty=1
+    difficulty 420
+    minutes 60
+    fuel "fibre" 10
+}
+

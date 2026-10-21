@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Cutworm. A pale worm as thick as a wrist and as long as an oar that lives in the ploughland and eats the roots of the winter wheat. It crosses only soft earth, and the roads, baulks and threshing floors of the plain are safe from it because they are hard.
+
+world {
+    monster "Cutworm" {
+        level 17
+        col-min 23300
+        col-max 24200
+        drop "Pale Worm Skin" chance=550 quantity=1
+    }
+}
+
+battle {
+    cue "cutworm-clay-swelling"
+    cue "cutworm-soil-cracking-round-a-boot"
+    cue "cutworm-pale-back-breaking-the-crust"
+    cue "cutworm-body-tightening-in-the-clay"
+
+    // The clay swells and cracks round one fighter's boot and the pale head comes up under it, closes on the ankle and holds.
+    ability "cutworm-ankle-take" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=140
+            }
+        }
+        telegraph at=0 cue="cutworm-clay-swelling" specificity=1
+        telegraph at=12 cue="cutworm-soil-cracking-round-a-boot" specificity=2
+        telegraph at=18 cue="cutworm-pale-back-breaking-the-crust" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Having held, it pulls: a long heave that drags the fighter down into the soft earth to the knee and empties his lungs.
+    ability "cutworm-drag-under" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "winded" ticks=70
+            }
+        }
+        telegraph at=0 cue="cutworm-body-tightening-in-the-clay" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "cutworm-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "cutworm-ankle-take"
+        grants "cutworm-drag-under"
+    }
+
+    equipment "cutworm-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // It takes an ankle out of the clay and holds it, and a fighter held on soft ground stays held until the rest cut him free or drag him onto the road. A party that fights on hard ground has not met it.
+    species "cutworm" body="burrower" doctrine="lurk" bulk=320 tags="burrower ambusher" mirrors-monster="Cutworm" {
+        attribute "might" 14
+        attribute "agility" 6
+        attribute "endurance" 15
+        attribute "perception" 5
+        attribute "experience" 17
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cutworm-jaws"
+        natural "cutworm-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cutworm-clay-swelling" "the clay swelling at one fighter's feet"
+    term "cue" "cutworm-soil-cracking-round-a-boot" "the soil cracking in a ring round a boot"
+    term "cue" "cutworm-pale-back-breaking-the-crust" "a pale back breaking the crust"
+    term "cue" "cutworm-body-tightening-in-the-clay" "the body tightening in the clay"
+    term "ability" "cutworm-ankle-take" "ankle take"
+    term "ability" "cutworm-drag-under" "drag under"
+    term "equipment" "cutworm-jaws" "jaws"
+    term "species" "cutworm" "cutworm" plural="cutworms"
+}

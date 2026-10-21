@@ -1,0 +1,3282 @@
+{
+  "part": "floor-41-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "sod-sentry",
+      "name": "Sod Sentry",
+      "plural": "Sod Sentries",
+      "floor": 41,
+      "zones": [
+        "the-grass-rim",
+        "the-great-wallow",
+        "the-runs"
+      ],
+      "level": 47,
+      "role": "guardian",
+      "body": "quadruped",
+      "bulk": 300,
+      "attributes": {
+        "might": 7,
+        "agility": 13,
+        "endurance": 10,
+        "perception": 19,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "sod-sentry-teeth",
+          "name": "teeth",
+          "type": "bite",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "sod-sentry-thrust-call",
+        "sod-sentry-swing-call"
+      ],
+      "behavior": {
+        "doctrine": "sentinel",
+        "boldness": 100,
+        "retreat_below": 950,
+        "focus": "nearest",
+        "notes": "Stands upright on its mound at the edge of the town and calls while the party is far off, one call at a time; when a fighter comes close or it is struck at all it goes down its hole, and it bites only when it is cornered."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": "sod-sentry-s-barking-tooth",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "sod-sentry-pelt",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 78600,
+      "col_max": 81500,
+      "world": {
+        "hp": 2256,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A buff prairie dog the size of a house cat, black at the tail-tip, that stands upright on the crown of a mound at the edge of its town with its forepaws drawn to its chest and sees a party before anything else on the pasture does. It has a different bark for each thing a stranger does, and the town answers whichever it hears.",
+      "tell": "Two calls, and each does one thing: the thrust call, a chest filling with the forepaws drawn in, makes the sentry quick and hard to hit for a few breaths, and the swing call, a head turning toward the nearest mouth, brings a Burrow Biter up out of the clay. It will not fight; it goes down its hole the moment a fighter closes or it is hurt at all, so strike it from a distance before the second call is out. A head broken in the strike may yield the tooth that barked.",
+      "verbs": [
+        "barked at",
+        "yipped at",
+        "bit"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "burrow-biter",
+      "name": "Burrow Biter",
+      "plural": "Burrow Biters",
+      "floor": 41,
+      "zones": [
+        "the-grass-rim",
+        "the-great-wallow",
+        "the-runs"
+      ],
+      "level": 47,
+      "role": "fodder",
+      "body": "quadruped",
+      "bulk": 120,
+      "attributes": {
+        "might": 8,
+        "agility": 13,
+        "endurance": 9,
+        "perception": 11,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "burrow-biter-teeth",
+          "name": "teeth",
+          "type": "crowd-bites",
+          "power": 2,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "burrow-biter-pile-bite",
+        "burrow-biter-hole-dive"
+      ],
+      "behavior": {
+        "doctrine": "pile-on",
+        "boldness": 900,
+        "retreat_below": 0,
+        "focus": "weakest",
+        "notes": "Comes out of the mounds four to a group, goes in together on the fighter with the least vitality left and bites and goes on biting; with the pile thinned it goes down its holes and does not come back."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-hindleg",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "burrow-biter-fur",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 78700,
+      "col_max": 82100,
+      "world": {
+        "hp": 2256,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small tawny prairie dog with a black muzzle, one mouth of the thousand a burrow-town has, that comes up out of the mounds in fours when a stranger stands on the town's ground. A single one is a nuisance, and four are a pile.",
+      "tell": "Every nip leaves the bitten fighter beset for a short while and the marks stack to four, each taking something off his evasion and his guard, so a fighter left standing in the pile cannot dodge or block for long; step out of it. They go for the fighter who has least left, not the one who is nearest. A sweeping blow takes the whole pile at once, and when the pile is thin the rest go down their holes and the fight is over.",
+      "verbs": [
+        "nipped",
+        "worried",
+        "bit at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bluestem-bull",
+      "name": "Bluestem Bull",
+      "plural": "Bluestem Bulls",
+      "floor": 41,
+      "zones": [
+        "the-great-wallow"
+      ],
+      "level": 48,
+      "role": "bruiser",
+      "body": "ox",
+      "bulk": 1500,
+      "attributes": {
+        "might": 18,
+        "agility": 10,
+        "endurance": 17,
+        "perception": 9,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "bluestem-bull-horns",
+          "name": "horns",
+          "type": "butting-horn",
+          "power": 8,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "bluestem-bull-tail-up-charge",
+        "bluestem-bull-turning-hook"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Grazes at the edge of the herd in the unburnt grass and comes at the nearest fighter once the party is in sight, his tail up first and the charge after it; the hook he throws as he turns is the next blow."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "horns",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "bluestem-bull-hide",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "bluestem-bull-horn",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 80600,
+      "col_max": 85000,
+      "world": {
+        "hp": 2304,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A bull bison, brown-black with a mane that hangs to the knees and a tail like a tuft on a cord, that grazes at the edge of the herd in the swales and the unburnt grass. Every child at Bluestem knows what his tail does, and no other animal on the floor gives so much warning of so heavy a blow.",
+      "tell": "The tail going up is the whole warning, and the charge arrives a long breath after it, so a fighter who steps out of the line on the tail is not touched and one who stays in it is thrown a band back off his feet. After a charge he is slow to come round, and the hook he throws as he turns is the blow to watch for. In a swale the grass hides the tail until he is close, which is why the swales are his.",
+      "verbs": [
+        "charged",
+        "hooked",
+        "threw"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bachelor-bull",
+      "name": "Bachelor Bull",
+      "plural": "Bachelor Bulls",
+      "floor": 41,
+      "zones": [
+        "copper-pasture",
+        "the-great-wallow"
+      ],
+      "level": 47,
+      "role": "skirmisher",
+      "body": "ox",
+      "bulk": 1100,
+      "attributes": {
+        "might": 15,
+        "agility": 13,
+        "endurance": 14,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "bachelor-bull-horns",
+          "name": "horns",
+          "type": "butting-horn",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "bachelor-bull-head-lowered-rush",
+        "bachelor-bull-sparring-shove"
+      ],
+      "behavior": {
+        "doctrine": "honorable",
+        "boldness": 500,
+        "retreat_below": 350,
+        "focus": "nearest",
+        "notes": "Squares up to the fighter nearest him and fights that fighter with a rush and a shove, spending himself freely while he has the breath; once he is hurt past a third he breaks off and goes back to his herd."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "horns",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "bachelor-bull-hair",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "bachelor-bull-hoof",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 79000,
+      "col_max": 83000,
+      "world": {
+        "hp": 2256,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A young bull of three or four years, put out of the herd by an older one, that grazes with others of his age at the edge of a pasture and spends the day trying them. He is lighter than a herd bull and quicker, and he fights as he sparred, with his head down and his eye on one man.",
+      "tell": "He picks the fighter nearest him and puts everything into that one: the head lowers toward the face first, and the rush or the shove follows. A fight with him is a duel, won by the man he chose, and a fighter who wants to be left alone should not be the nearest. Hurt past a third he breaks off and goes back to the herd instead of fighting to the end.",
+      "verbs": [
+        "rushed",
+        "shoved",
+        "butted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "cast-worm",
+      "name": "Cast Worm",
+      "plural": "Cast Worms",
+      "floor": 41,
+      "zones": [
+        "the-black",
+        "the-runs"
+      ],
+      "level": 47,
+      "role": "skirmisher",
+      "body": "burrower",
+      "bulk": 700,
+      "attributes": {
+        "might": 13,
+        "agility": 9,
+        "endurance": 14,
+        "perception": 8,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "cast-worm-maw",
+          "name": "maw",
+          "type": "worm-maw",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 3,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "cast-worm-rear-bite",
+        "cast-worm-ash-wet-cast"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies under the warm ash of the burnt ground and strikes whatever stands within reach of its ridge, the bite from behind first and the casts that slick the ground after it; it does not follow a party off the burn."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "snout",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "cast-worm-skin",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "cast-worm-bristle",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 79200,
+      "col_max": 83600,
+      "world": {
+        "hp": 2256,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale worm as thick as a man's leg and as long as a wagon-pole, that lives in the ash-fed humus under burnt ground and follows the warmth across a pasture. It passes under a party leaving coils of ash-wet earth a foot across at the surface, and it never comes up to look at anything.",
+      "tell": "The casts are the fight: a ridge swelling in the ash is the worm travelling under it, and a fighter standing on a fresh cast has lost his footing. Move off the ridge's line and keep moving, because the bite comes up behind whoever is nearest its ridge, and a party standing still on the black is on the worm's table. A broken snout takes away the bite.",
+      "verbs": [
+        "bit from under",
+        "slicked",
+        "closed on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "flint-coyote",
+      "name": "Flint Coyote",
+      "plural": "Flint Coyotes",
+      "floor": 41,
+      "zones": [
+        "copper-pasture",
+        "gold-pasture",
+        "the-black",
+        "the-empty-town"
+      ],
+      "level": 47,
+      "role": "skirmisher",
+      "body": "quadruped",
+      "bulk": 600,
+      "attributes": {
+        "might": 11,
+        "agility": 15,
+        "endurance": 11,
+        "perception": 14,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "flint-coyote-teeth",
+          "name": "teeth",
+          "type": "scree-wolf-teeth",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "flint-coyote-pair-bite",
+        "flint-coyote-chorus"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 400,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Always met as a pair: closes at once, bites the weakest fighter it can reach and breaks off, and comes again when the bite is ready, raising the chorus in between; a wound sends it off."
+      },
+      "group_min": 2,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "flint-coyote-pelt",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "flint-coyote-fang",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 78900,
+      "col_max": 82500,
+      "world": {
+        "hp": 2256,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey-tan coyote with a flint-coloured muzzle, met always in a pair, that raises a chorus of yips, howls and a high laughing at first sight until the pasture sounds full of dogs. The sound is the weapon, and the bites are two.",
+      "tell": "Do not count them: there are two coyotes however many voices, and the chorus shakes the nerve of whoever tries to. Each makes one hard bite and breaks off, so the bite lands on the weakest fighter within reach and the chorus fills the quiet between. A wound sends a coyote off.",
+      "verbs": [
+        "bit",
+        "snapped at",
+        "howled at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "prairie-falcon",
+      "name": "Prairie Falcon",
+      "plural": "Prairie Falcons",
+      "floor": 41,
+      "zones": [
+        "the-grass-rim",
+        "gold-pasture",
+        "the-empty-town"
+      ],
+      "level": 48,
+      "role": "ambusher",
+      "body": "bird",
+      "bulk": 250,
+      "attributes": {
+        "might": 12,
+        "agility": 19,
+        "endurance": 9,
+        "perception": 18,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "prairie-falcon-talons",
+          "name": "talons",
+          "type": "raptor-talon",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 180
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "prairie-falcon-top-of-sky-stoop",
+        "prairie-falcon-running-back-rake"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Waits high and does nothing until a fighter is within its reach, then stoops with the heavy blow and comes back low with the rake; it is slow to come round for a second stoop and does not chase a party across the open."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "prairie-falcon-feather",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "prairie-falcon-talon",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 79500,
+      "col_max": 84200,
+      "world": {
+        "hp": 2352,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale-bellied falcon the size of a hen, that hangs motionless at the top of the sky over the open pasture, lit from behind by the level light, and stoops from there with its wings folded to a dart. It does not turn for a second stoop, and nothing on the floor is quicker to the first.",
+      "tell": "The wings folding is the stoop, and it arrives with no further warning, so the stoop finds the man the bird chose and no other. After it the bird is slow to come round, and what comes next is the rake, a lighter blow; the time to strike it is when it has come down low. A broken wing may yield the feather.",
+      "verbs": [
+        "stooped on",
+        "raked",
+        "struck"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "kettle-vulture",
+      "name": "Kettle Vulture",
+      "plural": "Kettle Vultures",
+      "floor": 41,
+      "zones": [
+        "the-grass-rim",
+        "gold-pasture",
+        "the-black"
+      ],
+      "level": 48,
+      "role": "bruiser",
+      "body": "bird",
+      "bulk": 700,
+      "attributes": {
+        "might": 14,
+        "agility": 11,
+        "endurance": 13,
+        "perception": 16,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "kettle-vulture-beak",
+          "name": "beak",
+          "type": "pecking-beak",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "kettle-vulture-kettle-drop",
+        "kettle-vulture-downed-fighter-tear"
+      ],
+      "behavior": {
+        "doctrine": "carrion",
+        "boldness": 700,
+        "retreat_below": 350,
+        "focus": "weakest",
+        "notes": "Met in threes and fours; waits on the thermals until its own side has the better of the fight, then comes down on the weakest fighter within its reach with the drop and the tear, and goes up again when a party of two or more strikes it."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": "kettle-vulture-s-flight-feather",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "kettle-vulture-down",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "kettle-vulture-bill",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 80100,
+      "col_max": 84600,
+      "world": {
+        "hp": 2304,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A brown vulture with a bare red head and a spread of wing as wide as a door, that turns on the rim's warm air in a kettle of its kind and walks the black behind the burn eating what the line has cooked. It comes down only when there are enough of it.",
+      "tell": "It will not come down in ones or twos: a kettle of three commits together, and the one nearest takes the drop. It waits until its side is ahead, so a party that fights well hardly sees the drop, and a vulture that is struck by two or more breaks away upward. Break a wing and the long flight feather may come away whole.",
+      "verbs": [
+        "dropped on",
+        "tore at",
+        "picked at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bullsnake",
+      "name": "Bullsnake",
+      "plural": "Bullsnakes",
+      "floor": 41,
+      "zones": [
+        "copper-pasture",
+        "gold-pasture",
+        "the-empty-town",
+        "the-runs"
+      ],
+      "level": 47,
+      "role": "skirmisher",
+      "body": "serpent",
+      "bulk": 500,
+      "attributes": {
+        "might": 11,
+        "agility": 14,
+        "endurance": 12,
+        "perception": 12,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "bullsnake-coil",
+          "name": "coil",
+          "type": "snake-coil",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "bullsnake-rattled-strike",
+        "bullsnake-flinch-coil"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies in the dry grass and does nothing until a fighter is within reach, then rattles and strikes with a light nip, and when the show is on its cooldown it throws the coil at the nearest fighter."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "bullsnake-skin",
+          "chance": 550,
+          "quantity": 1
+        }
+      ],
+      "col_min": 78700,
+      "col_max": 82300,
+      "world": {
+        "hp": 2256,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A long yellow snake with brown saddles down its back and no venom, that shakes its tail in the dry grass with a sound that every climber who has heard a rattler takes for one, and rears with its head flat as a spade. The strike is a show, and it holds the longest warning on the floor.",
+      "tell": "The long wind-up of the tail, the flat head and the neck drawn back is a bluff, and the bite at the end of it is a light nip; spend the time of the wind-up on the snake and not on getting clear of it. Its weapon is the coil that follows, which holds a fighter at the legs (constricted) and has to be cut away.",
+      "verbs": [
+        "struck at",
+        "coiled round",
+        "nipped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "hognose",
+      "name": "Hognose",
+      "plural": "Hognoses",
+      "floor": 41,
+      "zones": [
+        "copper-pasture",
+        "the-black",
+        "the-empty-town",
+        "the-runs"
+      ],
+      "level": 47,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 350,
+      "attributes": {
+        "might": 9,
+        "agility": 10,
+        "endurance": 12,
+        "perception": 12,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "hognose-teeth",
+          "name": "teeth",
+          "type": "bite",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "hognose-back-turned-bite",
+        "hognose-spread-neck-hiss"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 300,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies on the bare path and does nothing until a fighter is within reach; then it bites from where it lies with the heavy bite and hisses with the neck spread while the bite is ready again."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "hognose-skin",
+          "chance": 550,
+          "quantity": 1
+        }
+      ],
+      "col_min": 78600,
+      "col_max": 81800,
+      "world": {
+        "hp": 2256,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A thick short snake with an upturned snout, tan blotched with brown, that lives on the bare paths where the spadefoot toads sleep through the dry months. It spreads its neck and hisses, and when that does not serve it rolls on its back with its tongue out and lies as dead.",
+      "tell": "It is no fight to a party that goes round it: it does not follow, and left alone it lies until the party is out of sight and turns over. Step over it or turn your back within its reach and the dead snake bites the heel. Its hiss only shakes the nerve of a fighter who has never met it.",
+      "verbs": [
+        "bit",
+        "hissed at",
+        "struck from the ground at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "heap-termite",
+      "name": "Heap Termite",
+      "plural": "Heap Termites",
+      "floor": 41,
+      "zones": [
+        "the-runs"
+      ],
+      "level": 47,
+      "role": "fodder",
+      "body": "crawler",
+      "bulk": 90,
+      "attributes": {
+        "might": 7,
+        "agility": 10,
+        "endurance": 9,
+        "perception": 9,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "heap-termite-mandibles",
+          "name": "mandibles",
+          "type": "mandible-grind",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 50
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "heap-termite-clay-daub",
+        "heap-termite-corner-wall-rush"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 400,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Walls its corner and strikes only what comes within reach of it, the corner-wall rush when two or more fighters are in reach and the clay when one is; it does not leave the corner after a party."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "abdomen",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "heap-termite-husk",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 78600,
+      "col_max": 81700,
+      "world": {
+        "hp": 2256,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale wingless worker with a brown head and a body as soft as wet bread, one of a crowd that walls a corner of the Nurseries with red clay carried up from a floor above. It has no interest in anything that leaves the corner.",
+      "tell": "They fight only to keep the corner they are walling and do not follow a party out of it. Their clay slows a boot, and the rush at the feet is a sweeping blow: answer it with one of your own, because a blow at a single worker takes one of the crowd.",
+      "verbs": [
+        "daubed",
+        "swarmed over",
+        "nipped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stair-pangolin",
+      "name": "Stair Pangolin",
+      "plural": "Stair Pangolins",
+      "floor": 41,
+      "zones": [
+        "the-runs"
+      ],
+      "level": 48,
+      "role": "guardian",
+      "body": "quadruped",
+      "bulk": 900,
+      "attributes": {
+        "might": 12,
+        "agility": 8,
+        "endurance": 18,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "stair-pangolin-claws",
+          "name": "claws",
+          "type": "mole-claws",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 8,
+        "pierce": 8,
+        "blunt": 7,
+        "fire": 1
+      },
+      "moves": [
+        "stair-pangolin-unrolling-claw",
+        "stair-pangolin-curl"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Holds the stair it was lost in and strikes whatever comes within reach of its foreclaws; with the claw cooling it curls behind its plate, and hurt it curls where it stands and does not leave."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "body",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "stair-pangolin-scale",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "stair-pangolin-claw",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 79800,
+      "col_max": 85300,
+      "world": {
+        "hp": 2304,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A scaled animal the size of a hound, brown plate over a pale belly, that came down the stair from the floor above after the termites it eats and has been lost in the tower since. Struck, it curls into a ball, and it unrolls when the party has moved on.",
+      "tell": "Curled, it is braced behind its plate for a few breaths and gives nothing back, so a blow into the ball is a blow wasted: step back and let the curl run out. The claw is the dangerous half, one hooking sweep out of the plate that finds nothing in a fighter who has moved. Its plate turns the edge and the point best of all.",
+      "verbs": [
+        "raked",
+        "clawed",
+        "swung into"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "ash-bull",
+      "title": "Ash Bull",
+      "floor": 41,
+      "room": "the-black",
+      "creature": {
+        "id": "ash-bull",
+        "name": "Ash Bull",
+        "plural": "Ash Bulls",
+        "floor": 41,
+        "zones": [
+          "the-black"
+        ],
+        "level": 47,
+        "role": "field-boss",
+        "body": "ox",
+        "bulk": 5000,
+        "attributes": {
+          "might": 19,
+          "agility": 11,
+          "endurance": 19,
+          "perception": 11,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "ash-bull-horns",
+            "name": "horns",
+            "type": "horn",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 5,
+          "blunt": 6,
+          "fire": 2
+        },
+        "moves": [
+          "ash-bull-cloud-roll-run",
+          "ash-bull-line-turn",
+          "ash-bull-herd-line-run",
+          "ash-bull-three-abreast-sweep",
+          "ash-bull-bare-flank-swing"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Stands apart on the black ground below Ashgreen and rolls in the warm ash, then comes out of the cloud on a line at the nearest of the raid and turns the line again each time it is missed; hurt past half he runs with two young bulls and is not driven off the Black."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "horns",
+            "drop": "ash-bull-s-horn",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 7900,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The oldest bull on the floor, the size of a hay wagon and black from rolling in the ash of every burn, who stands apart on the Black below Ashgreen where no cow grazes and goes round only the five stones of Firstburn. He holds the way across to the Great Town, and has held it longer than the board has been kept.",
+        "tell": "The cloud is the tell: the ash goes up where he rolled and leans for a count before he comes out of it on a line, and the line is the danger, for whoever stands in it is dust-choked and driven down it. He turns the line each time it misses. Where Bluestem teaches its children to watch a tail, he has a burnt stub, so watch the cloud. Break a horn in his turn and it comes away whole.",
+        "verbs": [
+          "ran down",
+          "trailed ash over",
+          "wheeled onto"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Ash Wallow",
+          "moves": [
+            "ash-bull-cloud-roll-run",
+            "ash-bull-line-turn"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Rolls in the warm ash until the cloud rises and leans, comes out of it on a straight line trailing the dust, and wheels to set the next line across the place the raid ran to."
+        },
+        {
+          "below": 450,
+          "pattern": "Herd Run",
+          "moves": [
+            "ash-bull-herd-line-run",
+            "ash-bull-three-abreast-sweep"
+          ],
+          "adds": {
+            "monster": "bluestem-bull",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Two Bluestem Bulls come up at his shoulders and the three run together, three lines to a run, turning abreast at the end of each so that the whole width of them goes through the raid."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Bare Flank",
+        "moves": [
+          "ash-bull-bare-flank-swing"
+        ]
+      },
+      "reward": "ashen-bison-robe",
+      "recommended_party": 8,
+      "recommended_level": 48
+    },
+    {
+      "card": "boss",
+      "id": "barking-elder",
+      "title": "Barking Elder",
+      "floor": 41,
+      "room": "hall-of-roots",
+      "creature": {
+        "id": "barking-elder",
+        "name": "Barking Elder",
+        "plural": "Barking Elders",
+        "floor": 41,
+        "zones": [
+          "hall-of-roots"
+        ],
+        "level": 48,
+        "role": "field-boss",
+        "body": "quadruped",
+        "bulk": 9000,
+        "attributes": {
+          "might": 17,
+          "agility": 12,
+          "endurance": 18,
+          "perception": 18,
+          "will": 18,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "barking-elder-teeth",
+            "name": "teeth",
+            "type": "bite",
+            "power": 9,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 4,
+          "blunt": 3,
+          "fire": 0
+        },
+        "moves": [
+          "barking-elder-five-bark-count",
+          "barking-elder-sixth-bark",
+          "barking-elder-root-stir",
+          "barking-elder-rear-rank-rise",
+          "barking-elder-hole-mouth-snap",
+          "barking-elder-last-bark-bite",
+          "barking-elder-windpipe-snarl",
+          "barking-elder-root-shaking-bark",
+          "barking-elder-held-silence-bark"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 700,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Sits upright on the mound at the heart of the Hall of Roots and fights by calling, the count of barks first; hurt past a third he goes to ground and comes up behind the rear rank, and at the end he comes out and bites."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "barking-elder-s-windpipe-ring",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 20736,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The oldest prairie dog of the Great Town, grey in the muzzle and as big as a calf, who sits upright on the mound at the heart of the Hall of Roots with the bur oak's roots hanging round him from the roof in curtains. He is fed at dusk with what the town carries down, and he fights by calling.",
+        "tell": "Count the barks: five of one even pitch, then a sixth a shade higher, and the roots stir at each. A raid that has counted the five knows the sixth, and one that has not is on its back. When he drops into the hole he rises behind the rear rank. Silence from him is a call like the others, and the longest. Break his throat and the calls stop; the ring of his windpipe comes away whole.",
+        "verbs": [
+          "barked down",
+          "bit down on",
+          "came up under"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Sitting",
+          "moves": [
+            "barking-elder-five-bark-count",
+            "barking-elder-sixth-bark",
+            "barking-elder-root-stir"
+          ],
+          "adds": {
+            "monster": "burrow-biter",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Sits on the mound and barks the count, five and a sixth a shade higher, and a pair of Burrow Biters comes out of the wall at the first of it, the roots stirring at every bark."
+        },
+        {
+          "below": 650,
+          "pattern": "Down the Hole",
+          "moves": [
+            "barking-elder-rear-rank-rise",
+            "barking-elder-hole-mouth-snap"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Goes down the hole under the mound and fights from the mouths of holes in the hall's floor, coming up behind the rear rank while the raid deals with what he sent."
+        },
+        {
+          "below": 300,
+          "pattern": "The Last Bark",
+          "moves": [
+            "barking-elder-last-bark-bite",
+            "barking-elder-windpipe-snarl",
+            "barking-elder-root-shaking-bark"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Comes off the mound at a run and bites, and bellows with his mouth wide open so that the roots lash the whole hall."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Quiet Mound",
+        "moves": [
+          "barking-elder-held-silence-bark"
+        ]
+      },
+      "reward": "hanging-root-pick",
+      "recommended_party": 20,
+      "recommended_level": 48
+    },
+    {
+      "card": "armor",
+      "id": "ashen-bison-robe",
+      "name": "Ashen Bison Robe",
+      "floor": 41,
+      "rarity": "rare",
+      "slot": "cloak",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 10,
+        "fire": 2
+      },
+      "coverage": 780,
+      "encumbrance": 7,
+      "durability": 420,
+      "buy_price": null,
+      "sell_price": 98000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "ash-bull"
+        }
+      ],
+      "flavor": "A robe cut from the whole hide of a bull that rolled in the ash of every burn, still black to the roots of the hair, lined with a second hide and sewn along the edge with brass wire, which turns an edge and a weight as a wall of felt does and smells of old fires at the first rain."
+    },
+    {
+      "card": "move",
+      "id": "sod-sentry-thrust-call",
+      "name": "thrust call",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 4,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "warned",
+          "ticks": 200,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sod-sentry-forepaws-drawn-to-the-chest",
+          "looks_like": "the forepaws drawn up to the chest",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "sod-sentry-chest-swelling-for-a-bark",
+          "looks_like": "the chest swelling for a bark",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "barked the thrust",
+        "called the blow",
+        "yipped"
+      ],
+      "description": "One short bark with the chest filled, the call for a thrust coming, and the sentry goes up on its toes and braces to be elsewhere when the town has answered it."
+    },
+    {
+      "card": "move",
+      "id": "sod-sentry-swing-call",
+      "name": "swing call",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 4,
+      "cooldown": 600,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "summon",
+          "monster": "burrow-biter",
+          "count": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sod-sentry-forepaws-drawn-to-the-chest",
+          "looks_like": "the forepaws drawn up to the chest",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "sod-sentry-head-turning-to-the-nearest-mouth",
+          "looks_like": "the head turning to the nearest hole in the town",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "called up the town",
+        "yipped across the mounds",
+        "gave the swing"
+      ],
+      "description": "A rising double bark pitched for the next mound along; a mouth in the clay beside the sentry opens at it and a biter comes up out of it."
+    },
+    {
+      "card": "move",
+      "id": "burrow-biter-pile-bite",
+      "name": "pile bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "burrow-biter-head-low-at-a-heel",
+          "looks_like": "the head held low at a heel",
+          "specificity": 1
+        },
+        {
+          "at": 5,
+          "cue": "burrow-biter-mouths-opening-together",
+          "looks_like": "the mouths of the pile opening together",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "worried",
+        "piled onto",
+        "bit at"
+      ],
+      "description": "Four small mouths close on the same ankle at the same moment, each too small to feel and the four of them enough to take a fighter's footing away."
+    },
+    {
+      "card": "move",
+      "id": "burrow-biter-hole-dive",
+      "name": "hole dive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "defensive",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 0,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "burrow-biter-rump-turned-on-the-mound",
+          "looks_like": "the rump turned to the mouth of a hole",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dived",
+        "dropped down the hole",
+        "went to ground"
+      ],
+      "description": "The biter goes down the nearest mouth of the town head first, rump last, and is a hand's breadth under the clay before a blow can follow it."
+    },
+    {
+      "card": "move",
+      "id": "bluestem-bull-tail-up-charge",
+      "name": "tail-up charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bluestem-bull-tail-rising-like-a-stalk",
+          "looks_like": "the tail going up straight like a stalk",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "bluestem-bull-head-dropping-between-the-knees",
+          "looks_like": "the head dropping between the forelegs",
+          "specificity": 3
+        },
+        {
+          "at": 26,
+          "cue": "bluestem-bull-hooves-gathered-under-the-hump",
+          "looks_like": "the hooves gathered under the hump",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran down",
+        "threw",
+        "bore down on"
+      ],
+      "description": "The tail goes up and the bull comes on down the line it chose, short and with all his weight, and what he meets is thrown a band back off its feet; then he stands with his head down for a count, blowing."
+    },
+    {
+      "card": "move",
+      "id": "bluestem-bull-turning-hook",
+      "name": "turning hook",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bluestem-bull-neck-swelling-to-the-turn",
+          "looks_like": "the neck swelling as the bull turns",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hooked",
+        "caught on the horn",
+        "swung the horns into"
+      ],
+      "description": "Round on his hind legs after the charge, the bull throws his horns sideways at whatever is beside him and does not look to see what they hit."
+    },
+    {
+      "card": "move",
+      "id": "bachelor-bull-head-lowered-rush",
+      "name": "head-lowered rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 16,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bachelor-bull-head-lowering-to-one-face",
+          "looks_like": "the head lowering toward one face",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "bachelor-bull-forelegs-planting-in-the-sod",
+          "looks_like": "the forelegs planting in the sod",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rushed",
+        "butted into",
+        "came on at"
+      ],
+      "description": "A young bull's rush at the one fighter who faced him, the head down and the eyes on that man and no other, the whole of a bull's weight in a single step."
+    },
+    {
+      "card": "move",
+      "id": "bachelor-bull-sparring-shove",
+      "name": "sparring shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bachelor-bull-head-lowering-to-one-face",
+          "looks_like": "the head lowering toward one face",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "bachelor-bull-shoulder-turning-in-to-lean",
+          "looks_like": "the shoulder turning in to lean",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shoved",
+        "leant on",
+        "bunted"
+      ],
+      "description": "Shoulder to shoulder, the way young bulls try each other: a long push that moves a fighter back a band and is meant to move him, not to hurt him."
+    },
+    {
+      "card": "move",
+      "id": "cast-worm-rear-bite",
+      "name": "rear bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 2,
+      "startup": 22,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cast-worm-ground-swelling-in-a-ridge",
+          "looks_like": "the ground swelling in a long ridge",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "cast-worm-ring-mouth-opening-in-the-ash",
+          "looks_like": "a ringed mouth opening in the ash behind the rank",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit from under",
+        "took from behind",
+        "closed on the heel of"
+      ],
+      "description": "The ringed mouth comes up through the ash behind the last fighter and closes on a heel, and the worm is under the ground again before the party has turned."
+    },
+    {
+      "card": "move",
+      "id": "cast-worm-ash-wet-cast",
+      "name": "ash-wet cast",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cast-worm-ground-swelling-in-a-ridge",
+          "looks_like": "the ground swelling in a long ridge",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "cast-worm-wet-coil-rising-through-the-ash",
+          "looks_like": "a wet coil of earth rising through the ash",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slicked the ground under",
+        "cast up under",
+        "threw a cast beneath"
+      ],
+      "description": "The worm pushes a coil of ash-wet earth up through the surface across the whole width of the party, and every boot on it slides."
+    },
+    {
+      "card": "move",
+      "id": "flint-coyote-pair-bite",
+      "name": "pair bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 3,
+      "startup": 18,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "flint-coyote-jaws-gathered-low-behind-the-yip",
+          "looks_like": "the jaws gathered low behind the yipping",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "flint-coyote-haunches-bunching-for-the-leap",
+          "looks_like": "the haunches bunching for the leap",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit hard",
+        "tore at",
+        "snapped at the flank of"
+      ],
+      "description": "One real bite from one of the pair, hard and at the flank, and the coyote has let go and gone before the second has finished its howl."
+    },
+    {
+      "card": "move",
+      "id": "flint-coyote-chorus",
+      "name": "chorus",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 6,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "flint-coyote-throat-lifting-to-the-sky",
+          "looks_like": "the throat lifting to the sky",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "flint-coyote-mouth-opening-on-a-long-note",
+          "looks_like": "the mouth opening on a long note",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "yipped at",
+        "howled at",
+        "laughed at"
+      ],
+      "description": "Yips, howls and a high laughing from two throats, so many voices that the pasture sounds crowded with dogs, until the fighter who counts them has lost the count and the nerve."
+    },
+    {
+      "card": "move",
+      "id": "prairie-falcon-top-of-sky-stoop",
+      "name": "top-of-the-sky stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 4,
+      "startup": 30,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "prairie-falcon-wings-pinned-at-the-top-of-the-sky",
+          "looks_like": "the wings pinned small at the top of the sky",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "prairie-falcon-wings-folding-to-a-dart",
+          "looks_like": "the wings folding to a dart",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped on",
+        "dropped out of the sky onto",
+        "struck"
+      ],
+      "description": "Folded to a dart, the falcon falls the whole height of the sky and strikes a fighter on the shoulder with both feet, and the blow is long since landed when its shadow reaches the ground."
+    },
+    {
+      "card": "move",
+      "id": "prairie-falcon-running-back-rake",
+      "name": "running-back rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "prairie-falcon-head-turning-to-the-quick-fighter",
+          "looks_like": "the head turning to the quickest fighter",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "prairie-falcon-talons-dropping-forward",
+          "looks_like": "the talons dropping forward",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "clawed at the back of",
+        "scored"
+      ],
+      "description": "Low over the grass after the stoop, the falcon rakes the back of a fighter as he turns, one pass, and climbs away over the heads of the line."
+    },
+    {
+      "card": "move",
+      "id": "kettle-vulture-kettle-drop",
+      "name": "kettle drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "kettle-vulture-wings-tilting-out-of-the-circle",
+          "looks_like": "the wings tilting out of the circle",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "kettle-vulture-bare-red-head-turning-down",
+          "looks_like": "the bare red head turning down",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "stooped out of the kettle onto",
+        "tore at"
+      ],
+      "description": "The whole kettle tilts out of its circle at one moment and the vulture comes down on the nearest fighter, beak first, with its fellows dropping behind it."
+    },
+    {
+      "card": "move",
+      "id": "kettle-vulture-downed-fighter-tear",
+      "name": "downed-fighter tear",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "kettle-vulture-neck-stretching-to-the-ground",
+          "looks_like": "the neck stretching toward the ground",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "kettle-vulture-beak-hooking-at-a-strap",
+          "looks_like": "the beak hooking at a strap",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tore at",
+        "hauled at the straps of",
+        "picked at"
+      ],
+      "description": "Once the fight has gone its way the vulture pulls and tears at a fighter's straps and padding, as it would at a carcass, until something gives."
+    },
+    {
+      "card": "move",
+      "id": "bullsnake-rattled-strike",
+      "name": "rattled strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 6,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bullsnake-tail-buzzing-in-the-dry-grass",
+          "looks_like": "the tail buzzing in the dry grass",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "bullsnake-head-flat-as-a-spade",
+          "looks_like": "the head rearing flat as a spade",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "bullsnake-neck-drawn-back-in-an-s",
+          "looks_like": "the neck drawn back in an S",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck at",
+        "nipped",
+        "lunged at"
+      ],
+      "description": "Tail rattling among the stems, head reared flat as a spade and the neck drawn back, and then a light nip with the mouth half shut: the longest and clearest warning on the floor, and none of it means what it says."
+    },
+    {
+      "card": "move",
+      "id": "bullsnake-flinch-coil",
+      "name": "flinch coil",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bullsnake-body-loosening-behind-the-head",
+          "looks_like": "the body loosening behind the head",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "bullsnake-coil-swinging-round-the-legs",
+          "looks_like": "the coil swinging round the legs",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "coiled round",
+        "wrapped",
+        "caught up"
+      ],
+      "description": "Behind the bluff the long body comes round in one throw and closes on the legs of the fighter nearest it, and the snake draws it tight."
+    },
+    {
+      "card": "move",
+      "id": "hognose-back-turned-bite",
+      "name": "back-turned bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 16,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hognose-belly-up-with-the-tongue-out",
+          "looks_like": "the belly turned up and the tongue hanging out",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "hognose-head-sliding-to-the-nearest-heel",
+          "looks_like": "the head sliding to the nearest heel",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "struck from the ground at",
+        "righted itself and bit"
+      ],
+      "description": "The dead snake rights itself in a moment and bites the heel of a fighter who stepped over it or turned away, and rolls back on to its back with its tongue out."
+    },
+    {
+      "card": "move",
+      "id": "hognose-spread-neck-hiss",
+      "name": "spread-neck hiss",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 6,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hognose-neck-spreading-like-a-hood",
+          "looks_like": "the neck spreading flat like a hood",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "hognose-mouth-opening-on-a-hiss",
+          "looks_like": "the mouth opening on a long hiss",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hissed at",
+        "puffed at",
+        "spread itself at"
+      ],
+      "description": "The neck spread wide and flat, a long hiss and a lunge that stops short; it frightens nothing that has seen a snake and shakes a fighter who has not."
+    },
+    {
+      "card": "move",
+      "id": "heap-termite-clay-daub",
+      "name": "clay daub",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 6,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heap-termite-forelegs-gathering-a-clay-pellet",
+          "looks_like": "the forelegs gathering a pellet of red clay",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "heap-termite-head-swinging-the-pellet-out",
+          "looks_like": "the head swinging the pellet out",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "daubed",
+        "smeared",
+        "plastered"
+      ],
+      "description": "A pellet of wet red clay flung at the boots of whoever stands over the corner, which sets on them and is as heavy as a boot full of mortar."
+    },
+    {
+      "card": "move",
+      "id": "heap-termite-corner-wall-rush",
+      "name": "corner-wall rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1000,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 8,
+      "cooldown": 240,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heap-termite-workers-turning-from-the-wall",
+          "looks_like": "the workers turning from the wall together",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "heap-termite-mandibles-spread-in-a-row",
+          "looks_like": "the mandibles spread in a row",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swarmed over",
+        "rushed the feet of",
+        "poured over"
+      ],
+      "description": "The whole crowd turn from the wall at once and run at the feet of the party, small, pale and silent, until the corner is clear of boots."
+    },
+    {
+      "card": "move",
+      "id": "stair-pangolin-unrolling-claw",
+      "name": "unrolling claw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-pangolin-ball-loosening-at-the-seam",
+          "looks_like": "the ball loosening at the seam",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "stair-pangolin-foreclaws-swinging-out-of-the-plate",
+          "looks_like": "the foreclaws swinging out from the plate",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "clawed out of its plate at",
+        "swung a foreclaw into"
+      ],
+      "description": "The ball opens at its seam and the long foreclaws come out of the plate at the nearest fighter in one hooking sweep, and close on nothing but air if he has moved."
+    },
+    {
+      "card": "move",
+      "id": "stair-pangolin-curl",
+      "name": "curl",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 6,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 160,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-pangolin-head-tucking-under-the-tail",
+          "looks_like": "the head tucking in under the tail",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "stair-pangolin-plates-rattling-shut-over-the-belly",
+          "looks_like": "the plates rattling shut over the belly",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "curled up against",
+        "rolled into a ball under",
+        "shut itself up against"
+      ],
+      "description": "Head under the tail and the plates ratcheted shut over the belly, a ball of brown scale that rolls a little with the blows and gives nothing back until it opens."
+    },
+    {
+      "card": "move",
+      "id": "ash-bull-cloud-roll-run",
+      "name": "cloud roll run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 36,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ash-bull-cloud-rising-where-he-rolled",
+          "looks_like": "the cloud rising where he rolled in the ash",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "ash-bull-cloud-leaning-for-a-count",
+          "looks_like": "the cloud leaning for a count",
+          "specificity": 2
+        },
+        {
+          "at": 30,
+          "cue": "ash-bull-black-shape-coming-out-of-the-cloud",
+          "looks_like": "a black shape coming out of the cloud on a line",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran down",
+        "trailed ash over",
+        "drove down the line"
+      ],
+      "description": "He comes out of the ash he rolled in on one straight line, trailing it, and whoever stands in the line is choked with dust and driven back along it."
+    },
+    {
+      "card": "move",
+      "id": "ash-bull-line-turn",
+      "name": "line turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ash-bull-hooves-biting-the-ash-to-turn",
+          "looks_like": "the hooves biting into the ash to turn",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "wheeled onto",
+        "turned the line on",
+        "caught as he turned"
+      ],
+      "description": "He wheels where he stopped and sets the next line across the place the party fled to, the ash going up off his shoulders as he comes round."
+    },
+    {
+      "card": "move",
+      "id": "ash-bull-herd-line-run",
+      "name": "herd line run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ash-bull-cloud-rising-with-the-herd-dust",
+          "looks_like": "the cloud rising with the herd's dust beside it",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "ash-bull-three-shapes-leaning-in-the-cloud",
+          "looks_like": "three shapes leaning together in the cloud",
+          "specificity": 2
+        },
+        {
+          "at": 28,
+          "cue": "ash-bull-three-lines-breaking-from-the-cloud",
+          "looks_like": "three lines breaking out of the cloud side by side",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran down",
+        "trampled in a line with the herd",
+        "bore down on"
+      ],
+      "description": "With the two young bulls running at his shoulders he comes out of the cloud in three lines at once, so that stepping out of one is stepping into the next."
+    },
+    {
+      "card": "move",
+      "id": "ash-bull-three-abreast-sweep",
+      "name": "three-abreast sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ash-bull-hooves-biting-the-ash-to-turn",
+          "looks_like": "the hooves biting into the ash to turn",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "ash-bull-two-bulls-swinging-wide-either-side",
+          "looks_like": "two bulls swinging wide on either side of him",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "wheeled through the ranks of",
+        "caught in the turn"
+      ],
+      "description": "The three bulls turn together at the end of the run and the whole width of them goes through the party in the swing, ash flying."
+    },
+    {
+      "card": "move",
+      "id": "ash-bull-bare-flank-swing",
+      "name": "bare-flank swing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 2,
+      "startup": 36,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ash-bull-cloud-rising-where-he-rolled",
+          "looks_like": "the cloud rising where he rolled in the ash",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "ash-bull-cloud-leaning-for-a-count",
+          "looks_like": "the cloud leaning for a count",
+          "specificity": 2
+        },
+        {
+          "at": 30,
+          "cue": "ash-bull-near-flank-swinging-wide-of-the-line",
+          "looks_like": "the near flank swinging wide of the line",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "ash-bull-cloud-roll-run",
+      "verbs": [
+        "swung the flank into",
+        "bore down on the flank line of",
+        "ran over"
+      ],
+      "description": "The roll in the ash looks like the cloud before any run, and the bull who comes out of it swings wide to the side where a raid is waiting for a bare flank."
+    },
+    {
+      "card": "move",
+      "id": "barking-elder-five-bark-count",
+      "name": "five-bark count",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 36,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "barking-elder-first-even-bark",
+          "looks_like": "the first of five even barks",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "barking-elder-second-even-bark",
+          "looks_like": "the second even bark",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "barking-elder-third-even-bark",
+          "looks_like": "the third even bark, the roots stirring",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "barking-elder-fourth-even-bark",
+          "looks_like": "the fourth even bark",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "barking-elder-fifth-even-bark",
+          "looks_like": "the fifth even bark",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "barked down",
+        "counted out",
+        "sounded over"
+      ],
+      "description": "Five barks of one even pitch, each a little louder in the roots of the roof, and the weight of all five comes down on the raid together at the last."
+    },
+    {
+      "card": "move",
+      "id": "barking-elder-sixth-bark",
+      "name": "sixth bark",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1800,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "barking-elder-first-even-bark",
+          "looks_like": "the first of five even barks",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "barking-elder-sixth-bark-a-shade-higher",
+          "looks_like": "a bark a shade higher than the rest",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "barking-elder-five-bark-count",
+      "verbs": [
+        "barked at",
+        "gave the sixth to",
+        "drove back"
+      ],
+      "description": "The bark that follows the five, a shade higher, short, and aimed at one fighter; it takes a man off his feet if he was waiting for a seventh."
+    },
+    {
+      "card": "move",
+      "id": "barking-elder-root-stir",
+      "name": "root stir",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "barking-elder-roots-stirring-in-the-roof",
+          "looks_like": "the hanging roots stirring in the roof",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "barking-elder-root-curtain-swinging-down",
+          "looks_like": "a curtain of roots swinging down",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept with roots",
+        "lashed",
+        "brushed down"
+      ],
+      "description": "The curtains of the oak's roots stir at the barking and sway down across the front rank, wet and heavy as ropes, and sweep feet from under whoever is in them."
+    },
+    {
+      "card": "move",
+      "id": "barking-elder-rear-rank-rise",
+      "name": "rear-rank rise",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 2,
+      "startup": 30,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "barking-elder-forepaws-dropping-from-the-mound",
+          "looks_like": "the forepaws dropping from the mound into the hole",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "barking-elder-clay-heaving-behind-the-rear-rank",
+          "looks_like": "the clay heaving behind the rear rank",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "barking-elder-grey-head-breaking-the-clay",
+          "looks_like": "a grey head breaking up through the clay",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "came up under",
+        "burst out behind",
+        "rose through the floor behind"
+      ],
+      "description": "The old dog goes down the hole under the mound and comes up through the floor of the hall behind the last rank, jaws first, from a mouth that was not there."
+    },
+    {
+      "card": "move",
+      "id": "barking-elder-hole-mouth-snap",
+      "name": "hole-mouth snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 3,
+      "startup": 12,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "barking-elder-head-showing-at-a-hole-mouth",
+          "looks_like": "the head showing at the mouth of a hole",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "barking-elder-jaws-opening-at-a-heel",
+          "looks_like": "the jaws opening at a heel",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped from the hole at",
+        "bit at",
+        "caught the heel of"
+      ],
+      "description": "A grey head at the mouth of a hole in the hall's floor, one snap at the nearest heel, and the head is gone down it again."
+    },
+    {
+      "card": "move",
+      "id": "barking-elder-last-bark-bite",
+      "name": "last-bark bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3400,
+      "accuracy": 2,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "barking-elder-old-dog-coming-off-the-mound",
+          "looks_like": "the old dog coming off the mound at a run",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "barking-elder-jaws-gaping-over-the-lead-fighter",
+          "looks_like": "the jaws gaping over the lead fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit down on",
+        "mauled",
+        "fell on"
+      ],
+      "description": "Off the mound at last and across the hall at a run, the Elder takes the lead fighter in the jaws and shakes him as a dog shakes a rat, and lets him fall."
+    },
+    {
+      "card": "move",
+      "id": "barking-elder-windpipe-snarl",
+      "name": "windpipe snarl",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "barking-elder-throat-rattling-low",
+          "looks_like": "the throat rattling low",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "barking-elder-lip-lifting-over-the-teeth",
+          "looks_like": "the lip lifting over the long teeth",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snarled at",
+        "tore at the straps of",
+        "snapped at"
+      ],
+      "description": "A rattle in the old throat, the lip drawn back, and a snap at the straps of whoever is standing in the front, which tears the leather loose."
+    },
+    {
+      "card": "move",
+      "id": "barking-elder-root-shaking-bark",
+      "name": "root-shaking bark",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "barking-elder-mouth-gaping-wide-beneath-the-roots",
+          "looks_like": "the mouth gaping wide beneath the roots",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "barking-elder-roots-lashing-in-the-roof",
+          "looks_like": "the roots lashing together in the roof",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "barked down the roof upon",
+        "shook the hall over",
+        "deafened"
+      ],
+      "description": "One bark with the mouth wide open that sets every root in the roof lashing and shakes dust and clay down on the whole of the raid."
+    },
+    {
+      "card": "move",
+      "id": "barking-elder-held-silence-bark",
+      "name": "held-silence bark",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 2,
+      "startup": 30,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "barking-elder-forepaws-dropping-from-the-mound",
+          "looks_like": "the forepaws dropping from the mound into the hole",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "barking-elder-chest-held-full-and-jaws-shut",
+          "looks_like": "the chest held full and the jaws shut",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "barking-elder-rear-rank-rise",
+      "verbs": [
+        "came down with the hall upon",
+        "broke the silence upon",
+        "burst over"
+      ],
+      "description": "The Elder goes to the mound's edge and drops, and the room is quiet, and the quiet is a bark held in the chest that comes at the raid out of the walls, all together."
+    }
+  ]
+}

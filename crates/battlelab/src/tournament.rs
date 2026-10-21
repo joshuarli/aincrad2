@@ -389,11 +389,11 @@ mod tests {
         let (parry, turner) = (lab.pack.tag("parry").unwrap(), lab.pack.tag("able-to-parry").unwrap());
         let field = weapons(&lab, None, "skilled").unwrap();
         for held in bounds::HANDED_WEAPONS { assert!(field.iter().any(|entrant| entrant.name == held), "{held} is a plain weapon of the main hand"); }
-        for (index, equipment) in lab.pack.equipment.iter().enumerate() {
+        for equipment in &lab.pack.equipment {
             let EquipKind::Weapon(weapon) = &equipment.kind else { continue; };
             let tagged = |tag: &str| lab.pack.families[weapon.family.index()].abilities.iter().any(|ability| lab.pack.abilities[ability.index()].tags.contains(&lab.pack.tag(tag).unwrap()));
             // What the styles ask of the weapon in hand: a return blow, a way to turn a blow, a false start.
-            if field.iter().any(|entrant| entrant.weapon.index() == index) { for tag in ["basic", "skill", "aimed", "riposte", "parry", "feint"] { assert!(tagged(tag), "{} has no technique tagged {tag}", equipment.name); } }
+            if bounds::HANDED_WEAPONS.contains(&equipment.name.as_str()) { for tag in ["basic", "skill", "aimed", "riposte", "parry", "feint"] { assert!(tagged(tag), "{} has no technique tagged {tag}", equipment.name); } }
             // A style waits on a blow only with something in hand to turn it, and knows it by this tag.
             let in_hand = lab.pack.slots[usize::from(equipment.slot.0)] == "main-hand";
             if in_hand && !equipment.natural && lab.pack.families[weapon.family.index()].abilities.iter().any(|ability| lab.pack.abilities[ability.index()].tags.contains(&parry)) {

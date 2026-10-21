@@ -1,0 +1,116 @@
+// Imported from content cards.
+// The hoof, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    cue "hindquarters-gathering"
+    cue "hindlegs-bunching"
+    cue "forefoot-lifting"
+    cue "hoof-stamp-drop"
+    cue "forelegs-rising"
+    cue "hoof-rear-poised"
+
+    // What the hooved fight with: a quick strike of the forehoof, a low heavy kick from behind, a stamp that shakes the ground under a rank and a rear that brings both forehooves down from above.
+    family "hoof" {
+        ability "hoof-strike"
+        ability "hoof-kick"
+        ability "hoof-stamp"
+        ability "hoof-rear"
+    }
+
+    // A short, quick strike of the forehoof at whatever is in front of the animal.
+    ability "hoof-strike" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=17
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 channel="blunt"
+    }
+
+    // Both hind hooves driven back at once into whatever stands behind or beside the animal: low, heavy, and it throws the target a full band away.
+    ability "hoof-kick" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=-4 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=30
+            }
+        }
+        telegraph at=0 cue="hindquarters-gathering" specificity=1
+        telegraph at=12 cue="hindlegs-bunching" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // A forehoof brought down flat on the ground with the animal's whole weight behind it: the front rank loses its footing, and nobody is badly hurt.
+    ability "hoof-stamp" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=16 resolve=3 recovery=26
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1150 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="forefoot-lifting" specificity=2
+        telegraph at=9 cue="hoof-stamp-drop" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The animal rears and brings both forehooves down together on one target: slow to rise, and it takes the fight out of the legs that carry the blow.
+    ability "hoof-rear" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=130
+            }
+        }
+        telegraph at=0 cue="forelegs-rising" specificity=2
+        telegraph at=13 cue="hoof-rear-poised" specificity=3
+        interrupt by="stagger"
+    }
+}
+
+text {
+    term "family" "hoof" "hoof"
+    term "ability" "hoof-strike" "strike of the forehoof"
+    term "ability" "hoof-kick" "kick from behind"
+    term "ability" "hoof-stamp" "stamp that shakes the ground"
+    term "ability" "hoof-rear" "rear and strike from above"
+    term "cue" "hindquarters-gathering" "the hindquarters gathering low"
+    term "cue" "hindlegs-bunching" "the hindlegs bunching under the croup"
+    term "cue" "forefoot-lifting" "a forefoot lifting high"
+    term "cue" "hoof-stamp-drop" "the hoof dropping flat to the ground"
+    term "cue" "forelegs-rising" "the forelegs rising off the ground"
+    term "cue" "hoof-rear-poised" "the animal standing on its hind legs with the forehooves cocked"
+    verbs "hoof" family="hoof" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "struck" "clipped with a hoof" "stamped on"
+        tier 2 "struck" "clipped with a hoof" "stamped on"
+        tier 3 "kicked" "kicked clear of the ground" "drove a hoof into"
+        finisher "struck down" "felled"
+    }
+    verbs "hoof-kick" ability="hoof-kick" {
+        tier 1 "kicked" "kicked clear of the ground" "drove a hoof into"
+        tier 2 "kicked" "kicked clear of the ground" "drove a hoof into"
+        tier 3 "kicked" "kicked clear of the ground" "drove a hoof into"
+    }
+    verbs "hoof-stamp" ability="hoof-stamp" {
+        tier 1 "stamped" "trampled" "shook the footing under"
+        tier 2 "stamped" "trampled" "shook the footing under"
+        tier 3 "stamped" "trampled" "shook the footing under"
+    }
+    verbs "hoof-rear" ability="hoof-rear" {
+        tier 1 "brought both hooves down on" "struck from above" "battered"
+        tier 2 "brought both hooves down on" "struck from above" "battered"
+        tier 3 "brought both hooves down on" "struck from above" "battered"
+    }
+}

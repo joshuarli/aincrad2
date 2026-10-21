@@ -1,0 +1,229 @@
+// Imported from content cards.
+// The weapons and armor of floor 33: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A maul with a head cut from the heart of a stream pine, gold and oily and slow-grown, on a haft of cedar. The head is the scarce part: it costs a descent into a gully, and the household that owns one leaves it to a child.
+    item "Stream-Pine Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 31700
+        sell-price 10566
+    }
+
+    // A long-hafted axe with a broad bit of hard steel, kept for trimming the bark and the knots from a split bolt. The bit came up ten stairs from Holdweir as a bar, and the dresser drew it out at his hearth of cedar charcoal.
+    item "Splitter's Greataxe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "greataxe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 32500
+        sell-price 10833
+    }
+
+    // A short axe of hard steel on a stream-pine haft, for squaring the pegs of the Lip rope and for the offcut heaps, where a long handle fouls on the stacked slabs.
+    item "Yard Hand-Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 33300
+        sell-price 11100
+    }
+
+    // A splitter's billhook with the point turned back into a hook, that parts the litter and the hanging fronds so that a hand never has to. The edge is for the thin stuff and the hook for what lies below it.
+    item "Hooked-Point Brush Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 34100
+        sell-price 11366
+    }
+
+    // A curved blade with its weight at the point, for cutting a way through the cut-over ridges where the ferns have closed the old track. It is carried on the hip in a sheath of pigskin tanned in cedar bark.
+    item "Curved Cane Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 354
+        buy-price 34900
+        sell-price 11633
+    }
+
+    // A spear on a cedar shaft whose head is a hand of hard steel, drawn at the Underfern dresser's hearth from a bar that came up the stair, and socketed so that the head can be changed when it is worn.
+    item "Steel-Shod Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 35700
+        sell-price 11900
+    }
+
+    // A froe-blade ground down to a knife with the owner's sign cut in the back of it, the dearest tool of a household after the wedge. It is struck down the grain of a bolt with a maul, and carried to the track with the maul left at home.
+    item "Dresser's Froe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 36500
+        sell-price 12166
+    }
+
+    // A maul head turned from the heartwood of the Stump where the bore wore it bare, dark and as hard as iron, and set on a haft of stream pine; the grain runs round it in a spiral, and it has the weight of the long body behind it.
+    item "Stump-Heart Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 69000
+    }
+
+    // The black hide cut from the back of the leech that held the Pool, cured in cedar bark until water ran off it and it hung stiff as a shake; the leech's ring has been left off, and a collar of cedar bark is sewn at the neck.
+    item "Great Leech Pool-Hide Cloak" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 46200
+    }
+
+    // Sleeves of beaten bark cloth quilted in rows with moss felt between the layers, the moss from Skyless and the cloth beaten from the inner bark of cedar, laced from the wrist to the shoulder and stiffened at the cuff with a strip of cedar bark.
+    item "Moss-Quilted Bark Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 112000
+        sell-price 37333
+    }
+
+    // Gaiters of pigskin tanned in cedar bark, laced from the ankle to the knee over a layer of moss felt, that keep the litter and the leeches off the shin as far as a lace will.
+    item "Pigskin Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 124000
+        sell-price 41333
+    }
+
+}
+
+battle {
+    equipment "stream-pine-maul" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Stream-Pine Maul" {
+        weapon family="hammer" power=31 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "splitters-greataxe" slot="main-hand" integrity=366 encumbrance=12 tags="able-to-parry" mirrors-item="Splitter's Greataxe" {
+        weapon family="greataxe" power=33 channel="slash" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "yard-hand-axe" slot="main-hand" integrity=358 encumbrance=4 tags="able-to-parry" mirrors-item="Yard Hand-Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "hooked-point-brush-hook" slot="main-hand" integrity=350 encumbrance=6 mirrors-item="Hooked-Point Brush Hook" {
+        weapon family="billhook" power=30 channel="slash" penetration=100 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "curved-cane-knife" slot="main-hand" integrity=354 encumbrance=5 tags="able-to-parry" mirrors-item="Curved Cane Knife" {
+        weapon family="curved-sword" power=30 channel="slash" penetration=240 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "steel-shod-spear" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Steel-Shod Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "dressers-froe" slot="main-hand" integrity=350 encumbrance=3 tags="able-to-parry" mirrors-item="Dresser's Froe" {
+        weapon family="knife" power=31 channel="slash" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "stump-heart-maul" slot="main-hand" integrity=372 encumbrance=9 tags="able-to-parry" mirrors-item="Stump-Heart Maul" {
+        weapon family="hammer" power=33 channel="blunt" penetration=240 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "great-leech-pool-hide-cloak" slot="torso" integrity=440 encumbrance=7 mirrors-item="Great Leech Pool-Hide Cloak" {
+        armor layer=1 {
+            covers "torso" 588
+            covers "arm" 336
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "moss-quilted-bark-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Moss-Quilted Bark Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "pigskin-gaiters" slot="legs" integrity=396 encumbrance=5 mirrors-item="Pigskin Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "stream-pine-maul" "Stream-Pine Maul"
+    term "equipment" "splitters-greataxe" "Splitter's Greataxe"
+    term "equipment" "yard-hand-axe" "Yard Hand-Axe"
+    term "equipment" "hooked-point-brush-hook" "Hooked-Point Brush Hook"
+    term "equipment" "curved-cane-knife" "Curved Cane Knife"
+    term "equipment" "steel-shod-spear" "Steel-Shod Spear"
+    term "equipment" "dressers-froe" "Dresser's Froe"
+    term "equipment" "stump-heart-maul" "Stump-Heart Maul"
+    term "equipment" "great-leech-pool-hide-cloak" "Great Leech Pool-Hide Cloak"
+    term "equipment" "moss-quilted-bark-sleeves" "Moss-Quilted Bark Sleeves"
+    term "equipment" "pigskin-gaiters" "Pigskin Gaiters"
+}

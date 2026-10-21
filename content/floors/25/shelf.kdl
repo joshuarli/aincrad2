@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Roseroot Tallow Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 7890
+        sell-price 1972
+    }
+
+    remedy "Roseroot Tallow Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Whey Broth Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 7530
+        sell-price 1882
+    }
+
+    remedy "Whey Broth Draught" {
+        kind "slow-draught"
+        heals 1930
+    }
+
+    item "Spoonwort Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 14330
+        sell-price 3582
+    }
+
+    remedy "Spoonwort Antidote" {
+        kind "antidote"
+    }
+
+    item "Gilt Needle Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 17610
+        sell-price 4402
+    }
+
+    remedy "Gilt Needle Tonic" {
+        kind "tonic"
+    }
+
+    item "Peat Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 7684
+        sell-price 1921
+    }
+
+    remedy "Peat Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Column-Weighted Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 8806
+        sell-price 2201
+    }
+
+    remedy "Column-Weighted Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "roseroot-tallow-dressing" ability="bind-wound" mirrors-item="Roseroot Tallow Dressing"
+    item "whey-broth-draught" ability="drink-slow-draught" mirrors-item="Whey Broth Draught"
+    item "spoonwort-antidote" ability="drink-antidote" mirrors-item="Spoonwort Antidote"
+    item "gilt-needle-tonic" ability="drink-tonic" mirrors-item="Gilt Needle Tonic"
+    item "peat-smoke-pot" ability="throw-smoke" mirrors-item="Peat Smoke Pot"
+    item "column-weighted-net" ability="throw-net" mirrors-item="Column-Weighted Net"
+}

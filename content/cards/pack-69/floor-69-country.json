@@ -1,0 +1,481 @@
+{
+  "part": "floor-69-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "receivers-road",
+      "name": "Receiver's Road",
+      "floor": 69,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 80,
+      "level_max": 81,
+      "description": "The straight pavement that runs from the Receiver's Arch along the foot of the Long Dune, gravel set so close and rubbed so smooth by the wind that it rings under a boot and keeps no print. The verges are thin with grey tussock where the hares sit, a well stands at each interval with a lamp-hook beside it, and halfway along the Reweigher's House stands back from the road with a figure in its door, so that travellers go wide.",
+      "connects": [
+        {
+          "to": "weigher-s-gate",
+          "minutes": 20
+        },
+        {
+          "to": "saltmasters-beds",
+          "minutes": 30
+        },
+        {
+          "to": "well-wardens-stage",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "tiger-beetle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "yellow-scorpion",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "weigher",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        },
+        {
+          "monster": "front-agama",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "upper-fronts",
+      "name": "Upper Fronts",
+      "floor": 69,
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 80,
+      "level_max": 81,
+      "description": "The inland face of the wall above the Lower Fronts, where pilasters climb in pairs and hold pediments and every door has a framed figure on each side and a window over it, a second front stepped back above the first and a third above that. The wind has rounded the pilasters and taken the faces off the figures, and the rooms behind the doors run back as far as a family wanted, cool at noon, with roofs that something hangs from.",
+      "connects": [
+        {
+          "to": "weigher-s-gate",
+          "minutes": 15
+        },
+        {
+          "to": "red-rim",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "relief-guardian",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "rock-centipede",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "front-agama",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "yellow-scorpion",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "saltmasters-beds",
+      "name": "Saltmaster's Beds",
+      "floor": 69,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 80,
+      "level_max": 81,
+      "description": "A white basin below the Cisterns, where their seep comes out of the rock, spreads in a skin and dries to a crust that cuts a bare foot and takes a boot to the ankle where it is thin. The salt is cut with iron saws in slabs the length of a forearm, a row of low rooms stands on soft ground at the edge, the red flakes lie thick under the wall, and the gazelle come to the margin of the crust at dusk.",
+      "connects": [
+        {
+          "to": "weigher-s-gate",
+          "minutes": 25
+        },
+        {
+          "to": "receivers-road",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "yellow-scorpion",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 40
+        },
+        {
+          "monster": "plug-lizard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "tiger-beetle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "red-rim",
+      "name": "Red Rim",
+      "floor": 69,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 80,
+      "level_max": 81,
+      "description": "The top of the wall, reached by a ledge and stair from the highest cistern: bright, hot in the long light and loud with wind, with the Conduit running down the face in steps from the roof over the north end, the cracks of the cliff ringed in polished stone, and the carved front of the outer face standing behind, whose middle door opens on the air. Nothing grows here but what clings to a crack and what the seep waters.",
+      "connects": [
+        {
+          "to": "upper-fronts",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "plug-lizard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "front-agama",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "yellow-scorpion",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "relief-guardian",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "long-dune",
+      "name": "Long Dune",
+      "floor": 69,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 80,
+      "level_max": 81,
+      "description": "A ridge of red sand as long as the road and higher than the Fronts at the Head, gentle on the road side and steep on the other, with the Singing Slope along the middle of its far face, dry and loose and squeaking, so that the foot goes in to the shin and the sand complains. The Head is the end of it, where the dune climbs and lies across the mouth of the Warden's Gorge, and the first stair of the Treasury starts at its foot on the gorge side.",
+      "connects": [
+        {
+          "to": "well-wardens-stage",
+          "minutes": 20
+        },
+        {
+          "to": "receiving-hall",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "slope-worm",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 45
+        },
+        {
+          "monster": "tiger-beetle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "yellow-scorpion",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "counting-court",
+      "name": "Counting Court",
+      "floor": 69,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 81,
+      "level_max": 81,
+      "description": "The top of the Treasury, a drifted court open to the roof's dark with the upper front standing at the end of it, taller than the door of any other front. The sand is ankle-deep over the whole of it, and in the middle lies one slab of firm stone, the stone the Caravan-Warden stood on to count the caravans in.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "caravan-spear",
+      "name": "Caravan Spear",
+      "type": "spear",
+      "floor": 69,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 140,
+      "durability": 358,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 185300,
+      "sell_price": 61766,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "gate-smith"
+        }
+      ],
+      "flavor": "A long shaft of Road Acacia, crooked and hard, with a salvage head of steel from below socketed on and pinned, the spear that a caravan's driver carries along the pavement and sets across the road at a well to stop a beast. Its haft is cut a bough at a time from the drain's line, and the grain runs the length of it."
+    },
+    {
+      "card": "weapon",
+      "id": "drovers-staff",
+      "name": "Drover's Staff",
+      "type": "staff",
+      "floor": 69,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 346,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 190300,
+      "sell_price": 63433,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "gate-smith"
+        }
+      ],
+      "flavor": "An acacia pole as long as the man who drives with it, iron-shod at the foot and wrapped at the middle with strips of salted hare skin, that is planted in the pavement to turn a camel and swung at whatever comes at the string. The iron is the Gate's own and the pole is the road's."
+    },
+    {
+      "card": "weapon",
+      "id": "horn-bow",
+      "name": "Horn Bow",
+      "type": "bow",
+      "floor": 69,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 190,
+      "durability": 352,
+      "encumbrance": 3,
+      "upgrade_cap": 5,
+      "buy_price": 196500,
+      "sell_price": 65500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "gate-smith"
+        }
+      ],
+      "flavor": "A short bow of acacia faced with the horn of the Rim Gazelle and backed with sinew, strung in a loop of gut, that a rider of the Stage can shoot from the camel's saddle. It is stiff in the cold of the night and supple at noon, and it must be unstrung before the road is left."
+    },
+    {
+      "card": "weapon",
+      "id": "weighers-knife",
+      "name": "Weigher's Knife",
+      "type": "knife",
+      "floor": 69,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 203800,
+      "sell_price": 67933,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "gate-smith"
+        }
+      ],
+      "flavor": "A narrow knife with a leaf-shaped blade and a pommel the weight of a half-pound standard, carried by the weighmen to cut the cords of a load and the plugs from a skin. The pommel is stamped with the Gate's mark and is true to the ounce."
+    },
+    {
+      "card": "weapon",
+      "id": "below-steel-sabre",
+      "name": "Below-Steel Sabre",
+      "type": "curved-sword",
+      "floor": 69,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 2,
+      "penetration": 150,
+      "durability": 366,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 228000,
+      "sell_price": 76000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "gate-smith"
+        }
+      ],
+      "flavor": "A curved sabre of the steel that comes up fourteen stairs from Granzam, forged long and fullered, in a scabbard of salted gazelle leather. It is the dearest thing in the Gate's smithy, and every one of them was paid for in water, grain and a month's wait on the stair."
+    },
+    {
+      "card": "weapon",
+      "id": "bough-hatchet",
+      "name": "Bough Hatchet",
+      "type": "hand-axe",
+      "floor": 69,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 360,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 189600,
+      "sell_price": 63200,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "gate-smith"
+        }
+      ],
+      "flavor": "The short hand-axe with which a bough is taken from the Road Acacia, the head ground thin and set in an acacia haft bound with cord, since a tree here is cut one bough at a time and never felled. The edge is whetted on a stone of the Cut."
+    },
+    {
+      "card": "weapon",
+      "id": "bell-cord-mace",
+      "name": "Bell-Cord Mace",
+      "type": "mace",
+      "floor": 69,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 250,
+      "durability": 372,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 411600,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-caravan-warden"
+        }
+      ],
+      "flavor": "A mace whose head is a ring of the Caravan-Warden's broken stone bound on a haft of acacia with a length of the bell's cord, hung so that it rings once when it is struck against anything and the ring goes on in the head of the one it struck. It is the only thing from the Treasury that is not sold by the weight."
+    },
+    {
+      "card": "armor",
+      "id": "brined-camel-hide-sleeves",
+      "name": "Brined Camel-Hide Sleeves",
+      "floor": 69,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 800,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 672000,
+      "sell_price": 224000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "gate-armorer"
+        }
+      ],
+      "flavor": "Sleeves cut from brined camel hide until they stand without an arm in them, laced over the quilted shirt of the Row's cloth at the shoulder and at the wrist. The hide is soaked in the Beds' bitter water and dried on the pavement in the sun, and it creaks when the wearer moves his arm and rings when it is struck."
+    },
+    {
+      "card": "armor",
+      "id": "cured-gazelle-leggings",
+      "name": "Cured Gazelle Leggings",
+      "floor": 69,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 790,
+      "encumbrance": 4,
+      "durability": 392,
+      "buy_price": 724000,
+      "sell_price": 241333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "gate-armorer"
+        }
+      ],
+      "flavor": "Leggings of Rim Gazelle skin salted in the Beds' salt and cured in acacia bark until they are red and stiff, laced at the outside of the leg and wrapped at the ankle with a strip of the hide cut thin, that turn the thorn of the Road Acacia and the edge of the sand alike."
+    }
+  ]
+}

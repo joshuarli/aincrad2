@@ -1,0 +1,137 @@
+world {
+    item "Blue-Grey Shell Plate" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 80060
+    }
+
+    item "Tropicbird Breast-Down" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 82860
+    }
+
+    item "Snail Shell-Chip" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 85660
+    }
+
+    item "Turf Beetle Wing-Case" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 88460
+    }
+
+    item "Midge Pit-Film" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 91260
+    }
+
+    item "Great-Claw Splinter" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 126880
+    }
+
+    item "Streamer Quill" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 131540
+    }
+
+    item "Snail Whorl-Core" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 136200
+    }
+
+    item "Beetle Dung-Horn" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 140860
+    }
+
+    item "Midge Weed-Bead" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 145520
+    }
+
+    item "Coconut Crab's Claw Tip" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tropicbird's Streamer" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Old Grazer's Hind Plate" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 536140
+    }
+
+    item "Elder Crab's Great Claw" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 1000710
+    }
+
+    item "Slaked Lime Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 198800
+        sell-price 66267
+    }
+    remedy "Slaked Lime Draught" {
+        kind "quick-draught"
+        heals 3065
+    }
+
+    item "Kiln-Stone Rail" {
+        rarity "common"
+        kind "food"
+        buy-price 88860
+        sell-price 22215
+    }
+    dish "Kiln-Stone Rail" {
+        savour "red-meat"
+        price 88860
+    }
+
+    item "Plum Beer" {
+        rarity "common"
+        kind "drink"
+        buy-price 6600
+        sell-price 1650
+    }
+    drink "Plum Beer" {
+        kind "ale"
+        strength 80
+    }
+
+}
+
+battle {
+    item "slaked-lime-draught" ability="drink-draught" mirrors-item="Slaked Lime Draught"
+}

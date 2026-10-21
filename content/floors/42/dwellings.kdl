@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Kiln Loft" {
+    location "Redwash"
+    rung "let-room"
+    rent-weekly 63700
+    beds 2
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 3
+    describe "A loft over the kilns at the rimward end of the town, floored in fired tile that keeps the heat of the last firing, with hides pegged along the bitterbark rafters to take the smoke of the thorn charcoal and a hatch in the boards that opens on the yard below."
+    drawback "The kilns are drawn at dusk, and the tile is too hot to lie on until the small hours."
+}
+
+dwelling "The Chimney-Wall Room" {
+    location "Redwash"
+    rung "let-room"
+    rent-weekly 86000
+    beds 2
+    comfort 3
+    feature "cellar"
+    furnish-slots 4
+    describe "A room let out of the thick wall of the Chimney House, with the inn's great flue running up the inner side of it from the cellar, so that the clay of the wall is cool at noon and warm at midnight and the lodger can lay a palm on it to know how the fire below is kept."
+    drawback "The fire in the cellar is raked at the turn of the night, and the wall ticks for an hour as it settles."
+}
+
+dwelling "The Tile House" {
+    location "Redwash"
+    rung "lease"
+    rent-weekly 433000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "curing-rack"
+    feature "garden"
+    furnish-slots 6
+    describe "A house of mound brick under a roof of its own fired tile, with a floor of beaten clay as smooth as stone, a kitchen with a hearth of fire-brick, and a bench along the south wall where the tile-cutters of the family trim their edges, with a rack in the yard behind for the hides that come up from Bluestem."
+    drawback "The tile is cut and stacked from first light, and the yard rings with it until the bell at noon."
+}
+
+dwelling "The Brickmaster's House" {
+    location "Redwash"
+    rung "deed"
+    price 38640000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "The tallest house in the pit, built into the old red brick of its wall, two storeys of mound brick on bitterbark beams with a cellar cut down into the brick of the pit, a kitchen with a fire-brick hearth, a bench in the long window and a gallery over the pit from which the Ridge runs out to the Noon Mound."
+    drawback "The bell for noon is rung from the roof of the next house, and it is rung when the edge of the Noon Mound throws its line, which is never the hour the house clock keeps."
+}
+
+dwelling "The Carters' Loft" {
+    location "Dunwatch"
+    rung "let-room"
+    rent-weekly 54800
+    beds 1
+    comfort 2
+    feature "stable"
+    furnish-slots 3
+    describe "A loft over the carters' stable at the end of the road, with the mules below and a floor of split bitterbark laid over the stall posts, where the lodger sleeps on a pallet in the warmth that rises from the beasts."
+    drawback "The mules are fed in the dark, and the carters who tie up at any hour of the night walk the floor below."
+}
+
+dwelling "The Pan House" {
+    location "Dunwatch"
+    rung "lease"
+    rent-weekly 368700
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The brick house of the family who read the Beam for Redwash, a stone's throw from the pivot, with a kitchen on the cool side, a cellar cut into the clay for the jars of the winged ones, and a bench by the door where a cut of clay is set against the salt before it is carried to the pan."
+    drawback "Whoever comes to the Beam stops at the bench to wait on the reader, and the door is never quiet in the day."
+}

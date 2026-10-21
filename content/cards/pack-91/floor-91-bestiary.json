@@ -1,0 +1,1955 @@
+{
+  "part": "floor-91-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "sluice-crocodile",
+      "name": "Sluice Crocodile",
+      "plural": "Sluice Crocodiles",
+      "floor": 91,
+      "zones": [
+        "outer-bank"
+      ],
+      "level": 95,
+      "role": "ambusher",
+      "body": "lizard",
+      "bulk": 2300,
+      "attributes": {
+        "might": 17,
+        "agility": 9,
+        "endurance": 18,
+        "perception": 13,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "sluice-crocodile-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "sluice-crocodile-gap-clamp",
+        "sluice-crocodile-moat-roll"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies at the Sluice mouth under the middle arch and is fed scraps through the Feeding Gap at dusk. The bank is not its ground; it moves only against someone who stops on the bridge, and the geese rise a round before it comes up."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "sluice-crocodile-gap-scute",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 901055,
+      "col_max": 927000,
+      "world": {
+        "hp": 4560,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The moat's crocodile lies in the sluice mouth beneath the middle bridge arch, where the household once dropped scraps through the parapet. It takes whoever stops over the Feeding Gap and rolls the fighter into the water.",
+      "tell": "The geese rise from the moat a round before it moves; keep walking across the span, since the bank is safe and stopping over the Feeding Gap is what brings the jaws up.",
+      "verbs": [
+        "clamped",
+        "rolled into the moat",
+        "dragged under the arch"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "plough-team",
+      "name": "Plough Team",
+      "plural": "Plough Teams",
+      "floor": 91,
+      "zones": [
+        "home-ground"
+      ],
+      "level": 95,
+      "role": "bruiser",
+      "body": "yoked-pair",
+      "bulk": 7000,
+      "attributes": {
+        "might": 19,
+        "agility": 8,
+        "endurance": 20,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "plough-team-horns",
+          "name": "horns and yoke",
+          "type": "butting-horn",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": -1,
+          "penetration": 110
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "plough-team-furrow-charge",
+        "plough-team-dead-weight-swing"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Walks the headland in a straight furrow and charges as one yoke-wide line. The yoke-bar is a part: if it breaks the oxen pull apart, and when one falls the other hauls its dead weight around for a round."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "yoke-bar",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "plough-team-yoke-pin",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 919000,
+      "col_max": 945000,
+      "world": {
+        "hp": 4560,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Two oxen under one yoke still walk the headland where the farm turned them. Their charge fills the furrow, and if one falls the other drags it on the bar for a round.",
+      "tell": "The near ox drops its head under the yoke and the traces draw straight before the charge; one step aside is not enough to clear the width of the bar.",
+      "verbs": [
+        "charged down the furrow",
+        "swung the fallen yoke",
+        "butted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bell-hound",
+      "name": "Bell Hound",
+      "plural": "Bell Hounds",
+      "floor": 91,
+      "zones": [
+        "home-ground"
+      ],
+      "level": 95,
+      "role": "pack-hunter",
+      "body": "quadruped",
+      "bulk": 750,
+      "attributes": {
+        "might": 12,
+        "agility": 16,
+        "endurance": 13,
+        "perception": 17,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "bell-hound-teeth",
+          "name": "teeth",
+          "type": "fold-dog-teeth",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "bell-hound-side-nip",
+        "bell-hound-turning-bite"
+      ],
+      "behavior": {
+        "doctrine": "wolf-pack",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "weakest",
+        "notes": "Three hounds hold the Kitchen Yard, one taking the far side while the others keep a fighter low at the last leg. A blow that rings the dinner bell sends all three to the kitchen door for a count; they return at whoever rang it, and do not follow a fight out of the yard."
+      },
+      "group_min": 3,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "bell-hound-collar-buckle",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 937000,
+      "col_max": 965000,
+      "world": {
+        "hp": 4560,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Three kennel hounds lie at the Farmhouse kitchen door by day and range the fields at night. They hold a yard low, one taking the far side while the others keep the last leg.",
+      "tell": "The hound nearest the post goes round to the far side before the others close; a blow that rings the dinner bell calls all three off to the kitchen door for a count.",
+      "verbs": [
+        "nipped",
+        "held at the leg",
+        "circled to the far side"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "hurdle-kobold",
+      "name": "Hurdle Kobold",
+      "plural": "Hurdle Kobolds",
+      "floor": 91,
+      "zones": [
+        "home-ground"
+      ],
+      "level": 95,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 850,
+      "attributes": {
+        "might": 14,
+        "agility": 12,
+        "endurance": 13,
+        "perception": 15,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "hurdle-kobold-shoulder",
+          "name": "shoulder",
+          "type": "carter-shove",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 70
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "hurdle-kobold-stack-shove",
+        "hurdle-kobold-spent-stack-shove"
+      ],
+      "behavior": {
+        "doctrine": "kobold-guard",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Carries three wattle hurdles on its back, setting one between two fighters before it shoves to split their line. When the stack is spent it takes up a knocked weapon and goes for whoever hurt it most."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "hurdle-kobold-hurdle-withy",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 955000,
+      "col_max": 983000,
+      "world": {
+        "hp": 4560,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A kobold keeps the Fold with three wattle hurdles slung on its back. Each hurdle breaks to one hit before it sets the next, and when the stack is gone it fights as the Ruin Kobolds do.",
+      "tell": "The withies creak as it unslings a hurdle, a beat before the shove; another is ready behind the one it sets.",
+      "verbs": [
+        "shoved through the hurdle",
+        "thrust the hurdle between",
+        "shouldered"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "sluice-crocodile-gap-clamp",
+      "name": "gap clamp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 1,
+      "startup": 18,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 16,
+      "cooldown": 240,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sluice-crocodile-geese-rise",
+          "looks_like": "the geese rising from the moat",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "sluice-crocodile-jaws-at-gap",
+          "looks_like": "jaws coming up through the Feeding Gap",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clamped onto",
+        "caught the leg of",
+        "snapped up through the gap at"
+      ],
+      "description": "The crocodile clamps up through the Feeding Gap at the leg of someone stopped on the bridge."
+    },
+    {
+      "card": "move",
+      "id": "sluice-crocodile-moat-roll",
+      "name": "moat roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 18,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sluice-crocodile-geese-rise",
+          "looks_like": "the geese rising from the moat",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "sluice-crocodile-shoulder-turns",
+          "looks_like": "the crocodile's shoulder turning beneath the bridge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "sluice-crocodile-gap-clamp",
+      "verbs": [
+        "rolled into the water with",
+        "dragged off the bridge",
+        "turned beneath"
+      ],
+      "description": "After clamping its jaws, the crocodile rolls and drags the fighter into the moat."
+    },
+    {
+      "card": "move",
+      "id": "plough-team-furrow-charge",
+      "name": "furrow charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": -1,
+      "startup": 24,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 19,
+      "cooldown": 220,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 650
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "plough-team-near-head-drops",
+          "looks_like": "the near ox lowering its head under the yoke",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "plough-team-traces-straight",
+          "looks_like": "the traces pulling straight across the furrow",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "charged through",
+        "drove down the furrow at",
+        "struck with the yoke"
+      ],
+      "description": "Both oxen drive down the furrow under the yoke, catching the line across its width."
+    },
+    {
+      "card": "move",
+      "id": "plough-team-dead-weight-swing",
+      "name": "dead-weight swing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 15,
+      "cooldown": 240,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "plough-team-fallen-ox",
+          "looks_like": "one ox down in the furrow",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "plough-team-yoke-hauls",
+          "looks_like": "the standing ox dragging the fallen one around",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung the fallen ox into",
+        "dragged its yoke across",
+        "swept the furrow with"
+      ],
+      "description": "The standing ox swings the fallen one around on the yoke bar as a dead weight."
+    },
+    {
+      "card": "move",
+      "id": "hurdle-kobold-stack-shove",
+      "name": "stacked hurdle shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 14,
+      "cooldown": 120,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hurdle-kobold-withies-creak",
+          "looks_like": "the withies creaking as the hurdle comes off its back",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "hurdle-kobold-hurdle-between",
+          "looks_like": "a hurdle set between two fighters",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shoved through the hurdle at",
+        "split the line before",
+        "pushed back"
+      ],
+      "description": "The kobold plants a hurdle between fighters and shoves, forcing space between the line."
+    },
+    {
+      "card": "monster",
+      "id": "goad-drover",
+      "name": "Goad Drover",
+      "plural": "Goad Drovers",
+      "floor": 91,
+      "zones": [
+        "home-ground"
+      ],
+      "level": 95,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 1800,
+      "attributes": {
+        "might": 17,
+        "agility": 9,
+        "endurance": 16,
+        "perception": 14,
+        "will": 15,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "goad-drover-goad",
+          "name": "iron-shod goad",
+          "type": "elder-staff",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 1,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "goad-drover-pointing-call",
+        "goad-drover-crook-and-point"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Strikes no fighter. He points his iron-shod goad at one, and the nearest Plough Team or Bell Hound goes for that fighter, whatever it was doing. With no beast near, the goad has a pole's length of reach."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [],
+      "col_min": 955000,
+      "col_max": 983000,
+      "world": {
+        "hp": 4560,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A bull-man in a leather apron, with the iron shoe of his goad ringed from the animals it has guided. The farm kept the drill of the bull-men for the herd, and he has struck nothing but a beast.",
+      "tell": "The goad lifts from the Byre Yard cobbles and tips toward a beast; that beast will turn on the fighter he points at.",
+      "verbs": [
+        "pointed the goad at",
+        "sent the team toward",
+        "turned the hounds on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "granary-keeper",
+      "name": "Granary Keeper",
+      "plural": "Granary Keepers",
+      "floor": 91,
+      "zones": [
+        "home-ground"
+      ],
+      "level": 95,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 1400,
+      "attributes": {
+        "might": 14,
+        "agility": 14,
+        "endurance": 14,
+        "perception": 16,
+        "will": 17,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "granary-keeper-spear",
+          "name": "spear",
+          "type": "bone-spear",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "granary-keeper-spear-across-sill",
+        "granary-keeper-door-cut"
+      ],
+      "behavior": {
+        "doctrine": "duelist",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Lays her spear across the Seed Granary sill and fights the first fighter over it. While the bout lasts she strikes no other; when the challenger falls, she bows and holds the door for the next one."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [],
+      "col_min": 919000,
+      "col_max": 945000,
+      "world": {
+        "hp": 4560,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A snake-woman in a rat-catcher's cord belt, with a knot in it for every rat. She has kept the Seed Granary's door since its last full sack and eats the rats and pigeon eggs there.",
+      "tell": "The spear laid across the sill marks the bout. Do not cross it while another fighter is challenged; a cut that lays him down is the next thing she will answer with.",
+      "verbs": [
+        "thrust across the sill at",
+        "cut down",
+        "bowed over"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "dovecote-pruner",
+      "name": "Dovecote Pruner",
+      "plural": "Dovecote Pruners",
+      "floor": 91,
+      "zones": [
+        "dovecote"
+      ],
+      "level": 95,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 700,
+      "attributes": {
+        "might": 12,
+        "agility": 15,
+        "endurance": 12,
+        "perception": 17,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "dovecote-pruner-hook",
+          "name": "pruning hook on a pole",
+          "type": "hedger-billhook",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 3,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "dovecote-pruner-short-hook-cut",
+        "dovecote-pruner-hook-the-long-reach"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Loose from its garden wall, it hooks at the longest weapon in the party and leaves a short blade alone until it is out of reach. It can be drawn down the Dovecote flight."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [],
+      "col_min": 901055,
+      "col_max": 927000,
+      "world": {
+        "hp": 4560,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small grey figure loose from its espalier wall, with a hook on a pole as long as a hedger's. It eats pigeon eggs it reaches in the Lantern and goes hungry away from its garden.",
+      "tell": "The hooked pole reaches past the short blades. It chops at the longest weapon in the raid and takes it down to a stump; a bowl at the foot of its flight buys a walk past.",
+      "verbs": [
+        "hooked at",
+        "cut back",
+        "chopped down"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-pen-boar",
+      "title": "The Pen Boar",
+      "floor": 91,
+      "room": "stack-plinth",
+      "creature": {
+        "id": "the-pen-boar",
+        "name": "The Pen Boar",
+        "plural": "Pen Boars",
+        "floor": 91,
+        "zones": [
+          "stack-plinth"
+        ],
+        "level": 95,
+        "role": "field-boss",
+        "body": "tusker",
+        "bulk": 5200,
+        "attributes": {
+          "might": 20,
+          "agility": 8,
+          "endurance": 20,
+          "perception": 13,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-pen-boar-tusks",
+            "name": "iron-capped tusks",
+            "type": "tusk",
+            "power": 9,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 6,
+          "blunt": 5,
+          "fire": 0
+        },
+        "moves": [
+          "the-pen-boar-capped-drive",
+          "the-pen-boar-dust-snort",
+          "the-pen-boar-tusk-hook",
+          "the-pen-boar-head-sweep",
+          "the-pen-boar-cap-charge-ruse"
+        ],
+        "behavior": {
+          "doctrine": "mob",
+          "boldness": 900,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Bars the Dovecote's first stair in the Pen. He drives straight through the line with the iron caps on; after a hard blow takes a cap, he fights with the long bare tusks."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "the-pen-boar-s-capped-tusk",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 18240,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The farm's breeding boar, grown to the size of a cart in the one pen whose gate no one has opened. Each tusk is capped with iron riveted through its root because the household was too afraid to hold his head for the saw.",
+        "tell": "Dust lifts across the dry pen floor after he snorts, a breath before the straight drive. One hard blow to either tusk takes its cap; the bare tusks are long, curled and uncut.",
+        "verbs": [
+          "drove through",
+          "hooked up with",
+          "swept the line with"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Capped Drive",
+          "moves": [
+            "the-pen-boar-dust-snort",
+            "the-pen-boar-capped-drive"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Snorts dust across the dry pen and drives through the line. The iron-capped tusks knock fighters aside without wounding them."
+        },
+        {
+          "below": 450,
+          "pattern": "Bare Tusks",
+          "moves": [
+            "the-pen-boar-tusk-hook",
+            "the-pen-boar-head-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Once a hard blow has taken a cap, the boar hooks upward with the long tusks and sweeps his head across the pen."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Iron Caps",
+        "moves": [
+          "the-pen-boar-cap-charge-ruse"
+        ]
+      },
+      "reward": "the-pen-boar-s-capped-tusk",
+      "recommended_party": 8,
+      "recommended_level": 96
+    },
+    {
+      "card": "boss",
+      "id": "the-head-drover",
+      "title": "The Head Drover",
+      "floor": 91,
+      "room": "granary-yard",
+      "creature": {
+        "id": "the-head-drover",
+        "name": "The Head Drover",
+        "plural": "Head Drovers",
+        "floor": 91,
+        "zones": [
+          "granary-yard"
+        ],
+        "level": 96,
+        "role": "field-boss",
+        "body": "humanoid",
+        "bulk": 12000,
+        "attributes": {
+          "might": 20,
+          "agility": 12,
+          "endurance": 20,
+          "perception": 17,
+          "will": 18,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-head-drover-goad",
+            "name": "boat-hook goad",
+            "type": "elder-staff",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 1,
+            "penetration": 170
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 5,
+          "blunt": 6,
+          "fire": 0
+        },
+        "moves": [
+          "the-head-drover-pointing-call",
+          "the-head-drover-yard-herd-call",
+          "the-head-drover-hound-direct",
+          "the-head-drover-yoke-grip",
+          "the-head-drover-yoke-bar-drive",
+          "the-head-drover-rut-sweep",
+          "the-head-drover-dropped-goad",
+          "the-head-drover-open-stalls",
+          "the-head-drover-goad-drop-ruse"
+        ],
+        "behavior": {
+          "doctrine": "captain",
+          "boldness": 950,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Wants a raid. In the Yard he points while the team, hounds and hurdle kobold go for the fighter he names; in the Headland he drives the yoke-bar along the furrow; in the Gate he lets the goad fall and the yard fills."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "the-head-drover-s-keys",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 41472,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The drover over every drover of the farm, grey at the muzzle, with its keys on his belt and a goad as long as a boat-hook. Its iron shoe is ringed with notches.",
+        "tell": "The point of the goad marks the beast he sends. When he grips the broken yoke-bar, he is about to drive it along the rut; the keys ring when he walks.",
+        "verbs": [
+          "pointed the goad at",
+          "drove the yoke-bar along",
+          "let the goad fall"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Yard",
+          "moves": [
+            "the-head-drover-pointing-call",
+            "the-head-drover-yard-herd-call",
+            "the-head-drover-hound-direct"
+          ],
+          "adds": [
+            {
+              "monster": "plough-team",
+              "count": 1,
+              "per_raiders": 0
+            },
+            {
+              "monster": "bell-hound",
+              "count": 1,
+              "per_raiders": 0
+            },
+            {
+              "monster": "hurdle-kobold",
+              "count": 1,
+              "per_raiders": 0
+            }
+          ],
+          "status": null,
+          "behavior": "He holds still and points. The Plough Team, Bell Hounds and Hurdle Kobold go for the fighter he names."
+        },
+        {
+          "below": 650,
+          "pattern": "The Headland",
+          "moves": [
+            "the-head-drover-yoke-grip",
+            "the-head-drover-yoke-bar-drive",
+            "the-head-drover-rut-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "With the team down, he grips the broken yoke-bar in both hands and drives it along the furrow the oxen walked."
+        },
+        {
+          "below": 300,
+          "pattern": "The Gate",
+          "moves": [
+            "the-head-drover-dropped-goad",
+            "the-head-drover-open-stalls"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "He lets the goad fall. It is the evening call, and everything the yard still holds comes in at once."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Dropped Goad",
+        "moves": [
+          "the-head-drover-goad-drop-ruse"
+        ]
+      },
+      "reward": "the-head-drover-s-keys",
+      "recommended_party": 20,
+      "recommended_level": 96
+    },
+    {
+      "card": "move",
+      "id": "bell-hound-side-nip",
+      "name": "hold at the last leg",
+      "known_as": null,
+      "user": "natural",
+      "kind": "basic",
+      "channel": "pierce",
+      "damage": 1000,
+      "accuracy": 3,
+      "startup": 8,
+      "active": 2,
+      "recovery": 16,
+      "stamina": 5,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bell-hound-near-post-turns",
+          "looks_like": "the near hound turning toward the far side",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "held at the leg of",
+        "nipped the calf of",
+        "closed on"
+      ],
+      "description": "One hound catches the last leg while another takes the far side."
+    },
+    {
+      "card": "move",
+      "id": "bell-hound-turning-bite",
+      "name": "turning bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "basic",
+      "channel": "pierce",
+      "damage": 1000,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bell-hound-near-post-turns",
+          "looks_like": "the near hound turning toward the far side",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "turned in to bite",
+        "cut across the calf",
+        "nipped from the side"
+      ],
+      "description": "The hound takes the far side before it closes low at the last leg."
+    },
+    {
+      "card": "move",
+      "id": "goad-drover-pointing-call",
+      "name": "pointing call",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 3,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "goad-drover-goad-lifts",
+          "looks_like": "the goad lifting from the cobbles and tipping toward a beast",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pointed toward",
+        "turned toward",
+        "sent at"
+      ],
+      "description": "He points the goad at a fighter and the nearest beast turns to go for that fighter."
+    },
+    {
+      "card": "move",
+      "id": "goad-drover-crook-and-point",
+      "name": "crook and point",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 3,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "goad-drover-goad-lifts",
+          "looks_like": "the iron shoe tipping toward the nearest beast",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tipped at",
+        "turned toward",
+        "directed at"
+      ],
+      "description": "With no beast close, the goad points across the Byre Yard; the animals mill until one comes near."
+    },
+    {
+      "card": "move",
+      "id": "granary-keeper-spear-across-sill",
+      "name": "spear across the sill",
+      "known_as": null,
+      "user": "natural",
+      "kind": "basic",
+      "channel": "pierce",
+      "damage": 1000,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "granary-keeper-spear-across-door",
+          "looks_like": "the spear laid across the Seed Granary sill",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "thrust across the sill at",
+        "speared",
+        "stabbed"
+      ],
+      "description": "She lays the spear across the door and meets the first fighter to cross it."
+    },
+    {
+      "card": "move",
+      "id": "granary-keeper-door-cut",
+      "name": "cut at the door",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 1,
+      "startup": 14,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 9,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "granary-keeper-spear-across-door",
+          "looks_like": "the spear set crosswise over the sill",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut down",
+        "laid low",
+        "drove back"
+      ],
+      "description": "A cut across the door lays down a challenger who crosses the sill."
+    },
+    {
+      "card": "move",
+      "id": "dovecote-pruner-short-hook-cut",
+      "name": "short hook cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "basic",
+      "channel": "slash",
+      "damage": 1000,
+      "accuracy": 3,
+      "startup": 9,
+      "active": 2,
+      "recovery": 16,
+      "stamina": 5,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dovecote-pruner-pole-hook-bends",
+          "looks_like": "the long pole hook bending toward a weapon",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "chopped with the hook",
+        "cut back",
+        "hooked at"
+      ],
+      "description": "The hob chops with its pruning hook at the longest weapon in reach."
+    },
+    {
+      "card": "move",
+      "id": "dovecote-pruner-hook-the-long-reach",
+      "name": "hook the long reach",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 7,
+      "cooldown": 120,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "disarmed",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 650
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dovecote-pruner-pole-hook-bends",
+          "looks_like": "the hook sweeping down toward the longest weapon",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hooked down",
+        "knocked away",
+        "cut off"
+      ],
+      "description": "The hooked pole reaches past short blades toward the raid's longest weapon."
+    },
+    {
+      "card": "move",
+      "id": "hurdle-kobold-spent-stack-shove",
+      "name": "spent-stack shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "basic",
+      "channel": "blunt",
+      "damage": 1000,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 2,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hurdle-kobold-withies-creak",
+          "looks_like": "the last hurdle coming off its back",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shoved",
+        "struck with its shoulder",
+        "went for"
+      ],
+      "description": "With the hurdles spent, the kobold goes for whoever hurt it most."
+    },
+    {
+      "card": "move",
+      "id": "the-pen-boar-capped-drive",
+      "name": "capped drive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 19,
+      "cooldown": 240,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 650
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pen-boar-dust-lifts",
+          "looks_like": "dust lifting across the dry pen floor",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "pen-boar-head-drops",
+          "looks_like": "the boar lowering its head for the straight drive",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drove through",
+        "knocked aside",
+        "struck the line with"
+      ],
+      "description": "The boar drives straight down the pen and knocks the line aside without wounding it."
+    },
+    {
+      "card": "move",
+      "id": "the-pen-boar-dust-snort",
+      "name": "dust snort",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 4,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pen-boar-dust-lifts",
+          "looks_like": "a cloud lifting across the pen floor",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snorted",
+        "lifted dust",
+        "lowered its head"
+      ],
+      "description": "A snort sends dust across the pen before the charge."
+    },
+    {
+      "card": "move",
+      "id": "the-pen-boar-tusk-hook",
+      "name": "bare tusk hook",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 1,
+      "startup": 16,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pen-boar-bare-tusk-lifts",
+          "looks_like": "a bare tusk hooking up from low",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hooked upward",
+        "lifted with the tusk",
+        "gored"
+      ],
+      "description": "The uncapped tusk hooks upward from low beneath the shield line."
+    },
+    {
+      "card": "move",
+      "id": "the-pen-boar-head-sweep",
+      "name": "head sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 220,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pen-boar-head-turns",
+          "looks_like": "the boar's head turning across the pen",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept across",
+        "caught the line with",
+        "turned its tusks through"
+      ],
+      "description": "The boar sweeps its long tusks across the fighters in the pen."
+    },
+    {
+      "card": "move",
+      "id": "the-pen-boar-cap-charge-ruse",
+      "name": "cap charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 19,
+      "cooldown": 240,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pen-boar-dust-lifts",
+          "looks_like": "dust lifting across the dry pen floor",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "pen-boar-head-drops",
+          "looks_like": "the boar lowering its head for the straight drive",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-pen-boar-capped-drive",
+      "verbs": [
+        "drove through",
+        "knocked aside",
+        "struck the line with"
+      ],
+      "description": "The dust and capped tusks suggest the iron takes the harm from the drive, but the caps are the household's mercy."
+    },
+    {
+      "card": "move",
+      "id": "the-head-drover-pointing-call",
+      "name": "pointing call",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 3,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "head-drover-goad-points",
+          "looks_like": "the point of the goad settling on a fighter",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pointed at",
+        "sent the herd toward",
+        "named with the goad"
+      ],
+      "description": "He points at a fighter; the beast he chooses goes for that one."
+    },
+    {
+      "card": "move",
+      "id": "the-head-drover-yard-herd-call",
+      "name": "yard herd call",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 4,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "head-drover-goad-points",
+          "looks_like": "the goad point turning from the team toward the yard",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "called the team on",
+        "turned the beasts toward",
+        "sent the herd at"
+      ],
+      "description": "The Head Drover keeps the team moving at the fighter he points out."
+    },
+    {
+      "card": "move",
+      "id": "the-head-drover-hound-direct",
+      "name": "hound direction",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 4,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "head-drover-goad-points",
+          "looks_like": "the goad's point shifting toward the kennel hounds",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sent the hounds at",
+        "pointed down the yard at",
+        "turned the pack toward"
+      ],
+      "description": "The hounds go for the fighter named by the goad."
+    },
+    {
+      "card": "move",
+      "id": "the-head-drover-yoke-grip",
+      "name": "grip the yoke bar",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 5,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "head-drover-grips-yoke-bar",
+          "looks_like": "both hands closing on the broken yoke bar",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gripped the bar",
+        "took up the yoke",
+        "set both hands on"
+      ],
+      "description": "He takes the broken yoke-bar in both hands."
+    },
+    {
+      "card": "move",
+      "id": "the-head-drover-yoke-bar-drive",
+      "name": "yoke bar drive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 18,
+      "cooldown": 240,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 650
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "head-drover-grips-yoke-bar",
+          "looks_like": "his hands closing around the broken yoke bar",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "head-drover-bar-levels",
+          "looks_like": "the bar leveling along the rut",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drove the bar along",
+        "swept down the rut",
+        "struck across the yard with"
+      ],
+      "description": "He drives the yoke-bar down the rut the oxen walked, sweeping the length of the yard."
+    },
+    {
+      "card": "move",
+      "id": "the-head-drover-rut-sweep",
+      "name": "sweep along the rut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 220,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "head-drover-bar-levels",
+          "looks_like": "the broken bar sweeping across the rut",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept the line with",
+        "drove through",
+        "knocked along the furrow"
+      ],
+      "description": "The yoke-bar cuts a line across the Granary Yard as he drives it along the rut."
+    },
+    {
+      "card": "move",
+      "id": "the-head-drover-dropped-goad",
+      "name": "dropped goad",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 3,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "head-drover-goad-falls",
+          "looks_like": "the goad falling to the clay",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "let the goad fall",
+        "dropped the goad",
+        "called the yard"
+      ],
+      "description": "Its iron shoe rings on the clay when he lets the goad fall."
+    },
+    {
+      "card": "move",
+      "id": "the-head-drover-open-stalls",
+      "name": "open stalls",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 4,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "head-drover-goad-falls",
+          "looks_like": "the stalls and pens opening along the yard walls",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "opened the pens",
+        "let the yard fill",
+        "called the beasts in"
+      ],
+      "description": "The stalls and pens along the walls stand open as the yard fills."
+    },
+    {
+      "card": "move",
+      "id": "the-head-drover-goad-drop-ruse",
+      "name": "goad drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 3,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "head-drover-goad-points",
+          "looks_like": "the goad point lowering from a fighter",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "the-head-drover-pointing-call",
+      "verbs": [
+        "dropped the goad",
+        "lost the herd",
+        "lowered the point"
+      ],
+      "description": "The raid thinks a dropped goad means the herd is lost, but the evening call brings the yard in."
+    }
+  ]
+}

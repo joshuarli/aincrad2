@@ -1,0 +1,3440 @@
+{
+  "part": "floor-17-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "cave-bat",
+      "name": "Cave Bat",
+      "plural": "Cave Bats",
+      "floor": 17,
+      "zones": [
+        "brandts-parapet",
+        "treadwells-rows",
+        "carricks-hollow",
+        "vinegar-cellars"
+      ],
+      "level": 18,
+      "role": "skirmisher",
+      "body": "bat",
+      "bulk": 90,
+      "attributes": {
+        "might": 6,
+        "agility": 17,
+        "endurance": 6,
+        "perception": 18,
+        "will": 8,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "cave-bat-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "cave-bat-noise-stoop",
+        "cave-bat-hawk-stoop"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 500,
+        "retreat_below": 350,
+        "focus": "threat",
+        "notes": "Hangs in the dome of a cave head until the party comes in, then comes down on the fighter it is angriest with, dazing first and biting after; the flock bolts when one of them falls, and the last bat in the air stoops hard."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": "hushed-wing-bone",
+          "disables": []
+        },
+        {
+          "part": "right-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "cave-bat-wing-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "bat-wing-bone",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 24400,
+      "col_max": 25300,
+      "world": {
+        "hp": 864,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A bat the size of a hawk that roosts by the hundred in the domes of the cave heads and hunts by sound. A colony in the air is a roof coming down.",
+      "tell": "It is thin in the wing, so cut at the wings; the flock bolts when one falls, and the last bat left in the air stoops hard, so do not turn your back on it.",
+      "verbs": [
+        "buffeted",
+        "stooped on",
+        "bit"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "cave-bat-noise-stoop",
+      "name": "noise stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cave-bat-roof-letting-go",
+          "looks_like": "the dark of the roof loosening and shifting overhead",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "cave-bat-wings-turned-on-one-fighter",
+          "looks_like": "a dozen wings turning toward one fighter",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "buffeted",
+        "beat about",
+        "came down on"
+      ],
+      "description": "A flock lets go of the roof and comes down in a ragged press of wings on the fighter it is angriest with, buffeting at the head until he cannot tell which way is up."
+    },
+    {
+      "card": "move",
+      "id": "cave-bat-hawk-stoop",
+      "name": "hawk stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 6,
+      "startup": 22,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cave-bat-roof-letting-go",
+          "looks_like": "the dark of the roof loosening and shifting overhead",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "cave-bat-wings-folded-to-a-point",
+          "looks_like": "the wings folded back to a point as one bat falls",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped on",
+        "bit",
+        "tore at"
+      ],
+      "description": "The last bat of a flock, or one with nowhere left to fly, folds its wings and drops like a hawk, bites once and tears away with what it took."
+    },
+    {
+      "card": "monster",
+      "id": "pale-olm",
+      "name": "Pale Olm",
+      "plural": "Pale Olms",
+      "floor": 17,
+      "zones": [
+        "swales-pavement",
+        "the-great-sink"
+      ],
+      "level": 18,
+      "role": "ambusher",
+      "body": "amphibian",
+      "bulk": 300,
+      "attributes": {
+        "might": 8,
+        "agility": 11,
+        "endurance": 12,
+        "perception": 5,
+        "will": 8,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "pale-olm-jaws",
+          "name": "small jaws",
+          "type": "bite",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "pale-olm-pool-lunge",
+        "pale-olm-gill-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 450,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies in the sink pool where the skins settle and takes whoever comes within reach; it keeps no decoy and mends in the fight, so the cuts that do not touch the head are made over again."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        },
+        {
+          "part": "forelegs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "olm-skin",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "olm-gill-plume",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 24400,
+      "col_max": 25400,
+      "world": {
+        "hp": 864,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A blind white newt as long as a man's leg, with gills like red feathers either side of the head, that lies in the sink pools where the skins settle. It keeps no decoy and leaves no tail in the hand: what is cut from it grows back in a short count.",
+      "tell": "Do not waste blows on the legs or the tail, which grow back while you watch; break the head, where the gills are, and it can neither bite nor mend.",
+      "verbs": [
+        "lunged at",
+        "nipped",
+        "seized"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "pale-olm-pool-lunge",
+      "name": "pool lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 22,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pale-olm-red-gills-lifting-on-the-water",
+          "looks_like": "red gills lifting and spreading on the surface of the pool",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "pale-olm-white-head-rising-at-the-edge",
+          "looks_like": "a white head rising at the edge of the pool",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lunged at",
+        "bit",
+        "seized"
+      ],
+      "description": "The olm comes out of the pool at the nearest ankle with its jaws wide, bites and holds for a moment before it slides back in."
+    },
+    {
+      "card": "move",
+      "id": "pale-olm-gill-bite",
+      "name": "gill bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1350,
+      "accuracy": 2,
+      "startup": 9,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 7,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "heal",
+          "amount": 110
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pale-olm-gills-ruffling",
+          "looks_like": "the red gills ruffling as the olm turns its head",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "nipped",
+        "snapped at",
+        "bit"
+      ],
+      "description": "A quick bite taken as the gills ruffle, and while it chews the cuts upon it close; whatever was taken off it is a white nub that thickens as the fight goes on."
+    },
+    {
+      "card": "monster",
+      "id": "sink-toad",
+      "name": "Sink Toad",
+      "plural": "Sink Toads",
+      "floor": 17,
+      "zones": [
+        "swales-pavement",
+        "the-great-sink"
+      ],
+      "level": 19,
+      "role": "bruiser",
+      "body": "amphibian",
+      "bulk": 800,
+      "attributes": {
+        "might": 13,
+        "agility": 6,
+        "endurance": 15,
+        "perception": 8,
+        "will": 8,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "sink-toad-body",
+          "name": "heavy body",
+          "type": "bite",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "sink-toad-lamp-leap",
+        "sink-toad-belly-slap"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Sits in the cold draught at the mouth of a sink and lets the party come to it, then leaps onto the fighter it is angriest with; after the leap it fights flat and heavy like any toad."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "hindlegs",
+          "drop": null,
+          "disables": []
+        },
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "toad-hide",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "toad-sinew",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 24800,
+      "col_max": 25800,
+      "world": {
+        "hp": 912,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A toad the size of a calf that sits in the mouth of a sink where the cold draught comes up with crickets and beetles on it. It waits in the dark for the light and comes out onto whoever carries it.",
+      "tell": "The leap is its one trick and it comes at the one with the light; once it has landed the toad is slow, so stand off and cut at the hindlegs.",
+      "verbs": [
+        "leapt on",
+        "slapped",
+        "bore down on"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "sink-toad-lamp-leap",
+      "name": "lamp leap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2900,
+      "accuracy": 4,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 15,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sink-toad-pale-throat-swelling-in-the-dark",
+          "looks_like": "a pale throat swelling in the dark beside the edge of the lamplight",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "sink-toad-hind-legs-gathering",
+          "looks_like": "the hind legs gathering under a body the size of a calf",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "leapt on",
+        "bore down",
+        "knocked flat"
+      ],
+      "description": "Out of the dark at the mouth of the sink it comes in one leap, the whole weight of a calf landing on the one who carries the light and knocking him down."
+    },
+    {
+      "card": "move",
+      "id": "sink-toad-belly-slap",
+      "name": "belly slap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1350,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 100
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sink-toad-forelegs-bracing",
+          "looks_like": "the forelegs bracing wide on the wet stone",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slapped",
+        "sat on",
+        "shouldered"
+      ],
+      "description": "After the leap it is a plain toad: it slaps and sits on what it has, heavy, wet and unhurried."
+    },
+    {
+      "card": "monster",
+      "id": "karst-spider",
+      "name": "Karst Spider",
+      "plural": "Karst Spiders",
+      "floor": 17,
+      "zones": [
+        "carricks-hollow"
+      ],
+      "level": 19,
+      "role": "skirmisher",
+      "body": "spider",
+      "bulk": 300,
+      "attributes": {
+        "might": 9,
+        "agility": 15,
+        "endurance": 8,
+        "perception": 15,
+        "will": 9,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "karst-spider-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 200
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "karst-spider-roof-reach",
+        "karst-spider-leg-flick"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 550,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Strings no web; hangs from the roof of the cave head at the height of a raised lamp and strikes down from beyond sword reach, then draws up out of it."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-legs",
+          "drop": "lamp-low-spider-leg",
+          "disables": []
+        },
+        {
+          "part": "right-legs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "cave-silk",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 24700,
+      "col_max": 25700,
+      "world": {
+        "hp": 912,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A spider very long in the leg that hangs from the roof of a cave head by four legs, at the height of a raised lamp. It takes crickets and any moth that blunders to the wall.",
+      "tell": "It strikes from beyond sword reach, and the lamp shows its legs before its body: cut at a leg when it comes down.",
+      "verbs": [
+        "reached down on",
+        "stabbed",
+        "flicked at"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "karst-spider-roof-reach",
+      "name": "roof reach",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 6,
+      "startup": 24,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 13,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "karst-spider-four-legs-catching-the-lamp",
+          "looks_like": "four long legs catching the lamplight high up the dark",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "karst-spider-four-more-legs-reaching-down",
+          "looks_like": "four more legs unfolding down toward the lamp-bearer",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "reached down on",
+        "stabbed",
+        "raked"
+      ],
+      "description": "The spider hangs by four legs and reaches down with the other four from beyond sword reach, strikes once at the lamp-bearer and is back among the roof before the blades are up."
+    },
+    {
+      "card": "move",
+      "id": "karst-spider-leg-flick",
+      "name": "leg flick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 6,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 70,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "karst-spider-lower-legs-twitching",
+          "looks_like": "the lower legs twitching once, together",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flicked at",
+        "pricked",
+        "darted at"
+      ],
+      "description": "A flick of the lower legs at whoever is nearest, and the spider swings up out of reach on the same stroke."
+    },
+    {
+      "card": "monster",
+      "id": "cellar-spider",
+      "name": "Cellar Spider",
+      "plural": "Cellar Spiders",
+      "floor": 17,
+      "zones": [
+        "ottleys-press",
+        "vinegar-cellars"
+      ],
+      "level": 18,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 80,
+      "attributes": {
+        "might": 5,
+        "agility": 18,
+        "endurance": 5,
+        "perception": 14,
+        "will": 8,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "cellar-spider-fangs",
+          "name": "small fangs",
+          "type": "bite",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "cellar-spider-web-shake",
+        "cellar-spider-thread-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hangs in a web in a cellar corner and shakes it into a blur when anything comes near; the blur drops in a few breaths, and that is the only time a blow lands on it."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "spinnerets",
+          "drop": null,
+          "disables": []
+        },
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "cave-silk",
+          "chance": 450,
+          "quantity": 1
+        }
+      ],
+      "col_min": 24400,
+      "col_max": 25300,
+      "world": {
+        "hp": 864,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small body on legs like thread, hung in a web in a cellar corner that it shakes into a blur when anything comes near. Its bite is slight, and it cannot hold the blur for long.",
+      "tell": "Do not swing at the blur, which is thread; stand off until the web stills, which it must within a few breaths, and put the blade in then.",
+      "verbs": [
+        "whipped",
+        "nipped",
+        "bit"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "cellar-spider-web-shake",
+      "name": "web shake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 900,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 8,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 100,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cellar-spider-web-trembling",
+          "looks_like": "the whole web trembling in its corner",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "cellar-spider-corner-going-to-a-blur",
+          "looks_like": "the corner going to a blur of thread",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "whipped",
+        "lashed",
+        "flicked threads at"
+      ],
+      "description": "The spider shakes its web until the corner is a blur and the loose threads sting across the faces nearest; it cannot be seen to be hit, and for a few breaths it is not."
+    },
+    {
+      "card": "move",
+      "id": "cellar-spider-thread-bite",
+      "name": "thread bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cellar-spider-thread-legs-drawing-in",
+          "looks_like": "the thread-thin legs drawing in over the head",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "nipped",
+        "pricked",
+        "bit"
+      ],
+      "description": "A slight bite taken as the web stills, enough to leave a numb patch where it landed."
+    },
+    {
+      "card": "monster",
+      "id": "vine-beetle",
+      "name": "Vine Beetle",
+      "plural": "Vine Beetles",
+      "floor": 17,
+      "zones": [
+        "brandts-parapet",
+        "treadwells-rows"
+      ],
+      "level": 18,
+      "role": "bruiser",
+      "body": "insect",
+      "bulk": 180,
+      "attributes": {
+        "might": 10,
+        "agility": 8,
+        "endurance": 16,
+        "perception": 9,
+        "will": 9,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "vine-beetle-mandibles",
+          "name": "mandibles",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 9,
+        "pierce": 9,
+        "blunt": 3,
+        "fire": 1
+      },
+      "moves": [
+        "vine-beetle-case-lift-bite",
+        "vine-beetle-plate-knock"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lands on a shoulder with its cases shut and fights as armour; it lifts them only to bite, and the lift is brief and the recovery long."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        },
+        {
+          "part": "right-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "chafer-wing-case",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "chafer-plate",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 24500,
+      "col_max": 25500,
+      "world": {
+        "hp": 864,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A chafer with wing-cases like plate, hung under the vine leaves by day and flying at dusk to a lamp. Closed, it turns every edge.",
+      "tell": "Do not spend blows on the shut cases, which turn a blade; hit it in the moment the cases lift to bite, or bring a hammer, which cracks plate that a sword only scrapes.",
+      "verbs": [
+        "bit",
+        "knocked",
+        "clamped on"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "vine-beetle-case-lift-bite",
+      "name": "case lift bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 4,
+      "startup": 24,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "vine-beetle-wing-cases-shut-on-a-shoulder",
+          "looks_like": "the wing-cases shut like a plate on a shoulder",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "vine-beetle-cases-lifting",
+          "looks_like": "the cases lifting a finger's breadth at the rear",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "bit into",
+        "clamped on"
+      ],
+      "description": "The beetle lifts its wing-cases to bite and leaves its back open to do it; the bite is deep and the recovery long, and the open back is the only time an edge goes in."
+    },
+    {
+      "card": "move",
+      "id": "vine-beetle-plate-knock",
+      "name": "plate knock",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1350,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 100
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "vine-beetle-cases-clapping-shut",
+          "looks_like": "the cases clapping shut over the back",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "knocked",
+        "butted",
+        "struck"
+      ],
+      "description": "With its cases shut it knocks them against whatever is nearest, plate on mail, and the clap of it jars the arm."
+    },
+    {
+      "card": "monster",
+      "id": "cellar-centipede",
+      "name": "Cellar Centipede",
+      "plural": "Cellar Centipedes",
+      "floor": 17,
+      "zones": [
+        "ottleys-press",
+        "carricks-hollow",
+        "vinegar-cellars"
+      ],
+      "level": 18,
+      "role": "skirmisher",
+      "body": "serpent",
+      "bulk": 260,
+      "attributes": {
+        "might": 8,
+        "agility": 13,
+        "endurance": 9,
+        "perception": 11,
+        "will": 7,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "cellar-centipede-forcipules",
+          "name": "forcipules",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "cellar-centipede-gap-flurry",
+        "cellar-centipede-stave-wrap"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 550,
+        "retreat_below": 400,
+        "focus": "weakest",
+        "notes": "Fights in a flurry of small bites from the gaps of a cask stack and goes back into a gap when it is hurt; pulled out of the stack it has nowhere to go and fights with its whole length."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        },
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "pale-chitin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "centipede-fang",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 24400,
+      "col_max": 25400,
+      "world": {
+        "hp": 864,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A centipede as long as a stave and the same pale colour, lying along the stacks in the cellars where staves are racked. It comes up out of the cask stacks to the cellar thresholds in the weeks of the vintage.",
+      "tell": "The stack is the fight: pull the casks apart and it has no gap to go back into, and what is left is one long animal in the open.",
+      "verbs": [
+        "bit",
+        "wrapped",
+        "pricked"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "cellar-centipede-gap-flurry",
+      "name": "gap flurry",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 6,
+      "startup": 8,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 7,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cellar-centipede-feelers-in-a-gap",
+          "looks_like": "two feelers working out of a gap in the stack",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "pricked",
+        "nipped"
+      ],
+      "description": "A run of small bites from a gap in the stack, each one quick and shallow, and a pale body back inside before the blade has moved."
+    },
+    {
+      "card": "move",
+      "id": "cellar-centipede-stave-wrap",
+      "name": "stave wrap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 4,
+      "startup": 22,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cellar-centipede-feelers-in-a-gap",
+          "looks_like": "two feelers working out of a gap in the stack",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "cellar-centipede-body-drawing-up-along-the-staves",
+          "looks_like": "a pale body drawing itself up along the staves",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "wrapped",
+        "bit into",
+        "coiled on"
+      ],
+      "description": "Pulled out of its stack with nowhere left to go, the centipede throws its whole length around the nearest leg and bites down on what it has."
+    },
+    {
+      "card": "monster",
+      "id": "cave-scorpion",
+      "name": "Cave Scorpion",
+      "plural": "Cave Scorpions",
+      "floor": 17,
+      "zones": [
+        "ottleys-press",
+        "swales-pavement",
+        "vinegar-cellars"
+      ],
+      "level": 18,
+      "role": "ambusher",
+      "body": "insect",
+      "bulk": 140,
+      "attributes": {
+        "might": 8,
+        "agility": 12,
+        "endurance": 10,
+        "perception": 12,
+        "will": 8,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "cave-scorpion-sting",
+          "name": "sting",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "cave-scorpion-sting-from-under",
+        "cave-scorpion-pincer-nip"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 450,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Waits under cover for the first foot to come within reach and stings it once, then goes under; it fights on with its pincers only when it is trodden on a second time."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "abdomen",
+          "drop": null,
+          "disables": []
+        },
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "pale-chitin",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "scorpion-sting",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 24400,
+      "col_max": 25300,
+      "world": {
+        "hp": 864,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale scorpion that lies under a cask or a stone and waits for the first foot. It keeps nothing and wants only not to be stepped on.",
+      "tell": "Look under the cask or the stone before you step or lean on it: its sting from underneath slows, and it does not come out a second time until you have moved on.",
+      "verbs": [
+        "stung",
+        "nipped",
+        "pinched"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "cave-scorpion-sting-from-under",
+      "name": "sting from under",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 8,
+      "startup": 16,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 13,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cave-scorpion-pale-tail-lifting-under-a-cask",
+          "looks_like": "a pale tail lifting out of the dark under a cask",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "cave-scorpion-tail-arching-over",
+          "looks_like": "the tail arching over toward the nearest foot",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "struck from under",
+        "speared"
+      ],
+      "description": "One sting from underneath at the first foot that comes by, quick and deep, and it goes under again and does not come out a second time until the party has moved on."
+    },
+    {
+      "card": "move",
+      "id": "cave-scorpion-pincer-nip",
+      "name": "pincer nip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1350,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 7,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 90
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cave-scorpion-pincers-opening",
+          "looks_like": "the pincers opening beside the tail",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "nipped",
+        "pinched",
+        "caught"
+      ],
+      "description": "If it is stepped on a second time it fights with its pincers, nipping at the boot and the shin."
+    },
+    {
+      "card": "monster",
+      "id": "row-burrower",
+      "name": "Row Burrower",
+      "plural": "Row Burrowers",
+      "floor": 17,
+      "zones": [
+        "brandts-parapet",
+        "treadwells-rows"
+      ],
+      "level": 19,
+      "role": "bruiser",
+      "body": "burrower",
+      "bulk": 1100,
+      "attributes": {
+        "might": 13,
+        "agility": 7,
+        "endurance": 15,
+        "perception": 8,
+        "will": 8,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "row-burrower-teeth",
+          "name": "teeth",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "row-burrower-earth-fling",
+        "row-burrower-hump-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands on loose red earth and throws it into the lead fighter's eyes, then bites low while he claws at them; with bare rock under it there is nothing to throw."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "snout",
+          "drop": null,
+          "disables": []
+        },
+        {
+          "part": "left-digger",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "burrower-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "burrower-claw",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 24800,
+      "col_max": 25800,
+      "world": {
+        "hp": 912,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A burrower of the red earth, heavy and short in the leg, that works the rows and throws the earth out behind it, which is why the rows are humped. It cannot dig the limestone, and every plot ends where it does.",
+      "tell": "Take the first fling with a cloth over the face and strike the snout while the earth is still in the air; it cannot dig the limestone, so it never follows a party onto the pavement.",
+      "verbs": [
+        "flung earth at",
+        "bit",
+        "tore at"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "row-burrower-earth-fling",
+      "name": "earth fling",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 4,
+      "startup": 20,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "row-burrower-forepaws-digging-in",
+          "looks_like": "both forepaws digging in at the foot of a hump",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "row-burrower-red-earth-fanning-up",
+          "looks_like": "a fan of red earth lifting off both forepaws",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flung earth at",
+        "blinded",
+        "smothered"
+      ],
+      "description": "Both forepaws throw loose red earth into the face of the lead fighter, and while he claws at his eyes the burrower is on him."
+    },
+    {
+      "card": "move",
+      "id": "row-burrower-hump-bite",
+      "name": "hump bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1450,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "row-burrower-back-rising-out-of-the-row",
+          "looks_like": "a broad back rising out of the hump of the row",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "tore at",
+        "gnawed"
+      ],
+      "description": "Short in the leg and heavy in the back, it bites low from its hump at the shin of the fighter it has blinded."
+    },
+    {
+      "card": "monster",
+      "id": "sink-worm",
+      "name": "Sink Worm",
+      "plural": "Sink Worms",
+      "floor": 17,
+      "zones": [
+        "swales-pavement",
+        "the-great-sink"
+      ],
+      "level": 19,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 2600,
+      "attributes": {
+        "might": 14,
+        "agility": 4,
+        "endurance": 16,
+        "perception": 5,
+        "will": 6,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "sink-worm-rings",
+          "name": "soft rings",
+          "type": "pseudopod",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "sink-worm-floor-burst",
+        "sink-worm-ring-coil"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies buried in the soft floor of a sink and comes up under the whole party at once; the danger is the surprise, and the length of a breath after it is the window."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        },
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "worm-casing",
+          "chance": 550,
+          "quantity": 1
+        }
+      ],
+      "col_min": 24800,
+      "col_max": 25800,
+      "world": {
+        "hp": 912,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale worm as long as the sink is deep, lying in the soft black floors of the sinks and fed on the skins the presses throw down. It comes up under the whole party at once and is slow to bury itself again.",
+      "tell": "The danger is the surprise: walk a sink floor with the party spread out, and when it has come up use the breath it takes to settle, with a blade at its head.",
+      "verbs": [
+        "erupted under",
+        "coiled round",
+        "squeezed"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "sink-worm-floor-burst",
+      "name": "floor burst",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 15,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 150
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sink-worm-black-soil-trembling",
+          "looks_like": "the soft black soil of the sink floor trembling underfoot",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "sink-worm-floor-bulging-under-the-party",
+          "looks_like": "the whole floor bulging up under the party",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "erupted under",
+        "burst up under",
+        "threw up"
+      ],
+      "description": "The floor of the sink heaves and the worm comes up through it under the whole party at once, and is slow to settle back."
+    },
+    {
+      "card": "move",
+      "id": "sink-worm-ring-coil",
+      "name": "ring coil",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1450,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 9,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sink-worm-pale-ring-lifting-from-the-soil",
+          "looks_like": "a pale ring of the body lifting from the soil",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "coiled round",
+        "squeezed",
+        "pressed"
+      ],
+      "description": "A ring of the body thrown round the nearest fighter and drawn tight, white and cold and wet."
+    },
+    {
+      "card": "monster",
+      "id": "cellar-hob",
+      "name": "Cellar Hob",
+      "plural": "Cellar Hobs",
+      "floor": 17,
+      "zones": [
+        "ottleys-press",
+        "vinegar-cellars"
+      ],
+      "level": 18,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 450,
+      "attributes": {
+        "might": 10,
+        "agility": 9,
+        "endurance": 12,
+        "perception": 10,
+        "will": 12,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "cellar-hob-driver",
+          "name": "hoop-driver",
+          "type": "pseudopod",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "cellar-hob-cask-roll",
+        "cellar-hob-chock-knock"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Stands on the slope of the vault above its casks and rolls them at the front rank, then knocks the chock from the next; it will not leave its cellar."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-hand",
+          "drop": "hob-s-oak-cup",
+          "disables": []
+        },
+        {
+          "part": "right-hand",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "hob-stavecloth",
+          "chance": 500,
+          "quantity": 1
+        },
+        {
+          "item": "hob-hoop-iron",
+          "chance": 250,
+          "quantity": 1
+        },
+        {
+          "item": "cask-stave-oak",
+          "chance": 150,
+          "quantity": 1
+        }
+      ],
+      "col_min": 24500,
+      "col_max": 25500,
+      "world": {
+        "hp": 864,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small bent figure the colour of a stave with one office, which is the casks. Every cellar-keeper at Stannard's knows it and sets a cup on the lid, and a cellar that does has its casks kept.",
+      "tell": "Watch the hob's shoulder and not the cask: the cask comes a breath after it drops, and the chock of the next is knocked out on the stroke after, so stand off the line of the slope and let them go by.",
+      "verbs": [
+        "rolled a cask onto",
+        "knocked loose",
+        "bowled"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "cellar-hob-cask-roll",
+      "name": "cask roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 2,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 15,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cellar-hob-shoulder-dropping-at-the-lid",
+          "looks_like": "a small bent shoulder dropping at the lid of a cask",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "cellar-hob-cask-tipping-over-the-lip",
+          "looks_like": "the cask tipping over the lip of the slope",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rolled a cask onto",
+        "crushed",
+        "bowled over"
+      ],
+      "description": "The hob stands on the slope of the vault and sends a cask down at the front rank, and it comes with all its weight and the whole of the slope."
+    },
+    {
+      "card": "move",
+      "id": "cellar-hob-chock-knock",
+      "name": "chock knock",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": -2,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 120
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cellar-hob-driver-raised-to-the-chock",
+          "looks_like": "the hoop-driver raised to the chock of the next cask",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "knocked loose",
+        "sent rolling",
+        "bowled"
+      ],
+      "description": "The hob knocks the chock from the next cask in the rack and sends it down after the first, so that a party fights barrels as much as him."
+    },
+    {
+      "card": "monster",
+      "id": "salt-beetle",
+      "name": "Salt Beetle",
+      "plural": "Salt Beetles",
+      "floor": 17,
+      "zones": [
+        "vinegar-cellars"
+      ],
+      "level": 19,
+      "role": "bruiser",
+      "body": "insect",
+      "bulk": 220,
+      "attributes": {
+        "might": 11,
+        "agility": 7,
+        "endurance": 15,
+        "perception": 8,
+        "will": 8,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "salt-beetle-jaws",
+          "name": "salt-packed jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 200
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 8,
+        "pierce": 4,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "salt-beetle-salt-bite",
+        "salt-beetle-crust-ram"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 450,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lives badly in the crust of the top stair, plates cracking off its back; its bite packs salt into the wound and its slow ram goes into the front rank."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        },
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "salt-crust-plate",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 24800,
+      "col_max": 25800,
+      "world": {
+        "hp": 912,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A dull white beetle with a crust on its back, living badly in the salt bloom of the top stair, where the crust is cracking off it in plates. Its bite packs salt into the wound.",
+      "tell": "Slashes slide off the crust it has left, so bring a hammer or a point, and bind the bite at once: the salt keeps it bleeding.",
+      "verbs": [
+        "bit",
+        "rammed",
+        "drove into"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "salt-beetle-salt-bite",
+      "name": "salt bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 220,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "salt-beetle-jaws-parting-white",
+          "looks_like": "the jaws parting white with salt",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "packed salt into",
+        "tore at"
+      ],
+      "description": "The jaws close and the salt they carry is packed into the wound, which keeps it open and bleeding long after the beetle is dead."
+    },
+    {
+      "card": "move",
+      "id": "salt-beetle-crust-ram",
+      "name": "crust ram",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 13,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "salt-beetle-crust-grinding",
+          "looks_like": "the crust grinding on the plates of the back",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "salt-beetle-head-lowering-behind-the-plates",
+          "looks_like": "the head lowering behind the shoulder plates",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rammed",
+        "drove into",
+        "butted"
+      ],
+      "description": "The beetle puts its head down behind what is left of its crust and drives it into the front rank, and the white plates break against the armour as hard as the armour breaks under them."
+    },
+    {
+      "card": "monster",
+      "id": "crust-lizard",
+      "name": "Crust Lizard",
+      "plural": "Crust Lizards",
+      "floor": 17,
+      "zones": [
+        "vinegar-cellars"
+      ],
+      "level": 19,
+      "role": "ambusher",
+      "body": "lizard",
+      "bulk": 400,
+      "attributes": {
+        "might": 9,
+        "agility": 6,
+        "endurance": 12,
+        "perception": 8,
+        "will": 7,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "crust-lizard-jaws",
+          "name": "blunt teeth",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "crust-lizard-tail-lash",
+        "crust-lizard-warmed-snap"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 400,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies in the salt crust, sluggish in the cold; once it has snapped it puts a quickness on itself, and the tail comes round heavy and slow."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        },
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "salt-crust-plate",
+          "chance": 450,
+          "quantity": 1
+        },
+        {
+          "item": "crust-lizard-hide",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 24800,
+      "col_max": 25800,
+      "world": {
+        "hp": 912,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey lizard of the salt floor that lies in the crust of the top stair, sluggish in the cold of the tower, and warms to a snap once it is roused.",
+      "tell": "It is slow to start and quick once it has snapped, so spend the first blows before it warms and keep clear of the tail.",
+      "verbs": [
+        "lashed",
+        "snapped at",
+        "swept"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "crust-lizard-tail-lash",
+      "name": "tail lash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 22,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "crust-lizard-tail-curling-across-the-crust",
+          "looks_like": "the grey tail curling across the salt crust",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "crust-lizard-body-bunching-behind-the-tail",
+          "looks_like": "the body bunching behind the tail",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lashed",
+        "swept",
+        "whipped"
+      ],
+      "description": "The tail comes round across the crust at the knees, slow to start and heavy when it arrives."
+    },
+    {
+      "card": "move",
+      "id": "crust-lizard-warmed-snap",
+      "name": "warmed snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 6,
+      "startup": 10,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 8,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hasted",
+          "ticks": 100,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "crust-lizard-eyes-opening-in-the-crust",
+          "looks_like": "the lidded eyes opening in the crust",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "bit",
+        "darted at"
+      ],
+      "description": "Once the cold has gone out of it the lizard snaps and darts at the nearest hand at the speed of a lizard on a hot wall."
+    },
+    {
+      "card": "boss",
+      "id": "the-great-olm",
+      "title": "The Great Olm",
+      "floor": 17,
+      "room": "the-great-sink",
+      "creature": {
+        "id": "the-great-olm",
+        "name": "The Great Olm",
+        "plural": "Great Olms",
+        "floor": 17,
+        "zones": [
+          "the-great-sink"
+        ],
+        "level": 18,
+        "role": "field-boss",
+        "body": "amphibian",
+        "bulk": 3600,
+        "attributes": {
+          "might": 16,
+          "agility": 8,
+          "endurance": 18,
+          "perception": 4,
+          "will": 12,
+          "experience": 18
+        },
+        "natural_weapons": [
+          {
+            "id": "the-great-olm-jaws",
+            "name": "jaws",
+            "type": "bite",
+            "power": 7,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 100
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 1,
+          "pierce": 1,
+          "blunt": 2,
+          "fire": 0
+        },
+        "moves": [
+          "the-great-olm-edge-seize",
+          "the-great-olm-shallows-bite",
+          "the-great-olm-shore-lunge",
+          "the-great-olm-shelf-sweep",
+          "the-great-olm-frill-dive"
+        ],
+        "behavior": {
+          "doctrine": "lurk",
+          "boldness": 700,
+          "retreat_below": 0,
+          "focus": "nearest",
+          "notes": "Lies in the shallows with its head on the stone and draws down whoever stands at the water's edge; in the second phase it comes ashore and lunges along the shelf, slow on land, and the frills on its head are the part that does not mend in the air."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "olm-s-cut-frill",
+            "disables": []
+          },
+          {
+            "part": "forelegs",
+            "drop": null,
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 3000,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A blind white newt as long as a boat, in the lowest pool of the Great Sink at the foot of the stair into Brandt Cellars, its gills flared like red feathers. It is the pale olm grown to the size of the pool on what the floor's skins have fed.",
+        "tell": "In the shallows every cut but the head's is mended in a short count, so go for the head and its frills; and when the frills flare it is coming out and not going under, so the ground you give back from the water's edge is the ground it takes.",
+        "verbs": [
+          "seized",
+          "lunged at",
+          "swept"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Edge",
+          "moves": [
+            "the-great-olm-edge-seize",
+            "the-great-olm-shallows-bite"
+          ],
+          "adds": {
+            "monster": "pale-olm",
+            "count": 1,
+            "per_raiders": 4
+          },
+          "status": null,
+          "behavior": "It lies in the shallows with its head on the stone, and every cut on it but the head's mends in a short count; it takes whoever stands at the water's edge by the leg and draws him under, and the pale olms of the pool come up into the shallows beside it."
+        },
+        {
+          "below": 450,
+          "pattern": "The Shore",
+          "moves": [
+            "the-great-olm-shore-lunge",
+            "the-great-olm-shelf-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "It comes ashore with the frills flared, climbs the shelf and lunges along the stone at whoever stands nearest; it is slow on land, and a frill cut ashore dries and does not mend, which ends the lunge for the phase."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Frill Dive",
+        "moves": [
+          "the-great-olm-frill-dive"
+        ]
+      },
+      "reward": "olm-tooth-falcet",
+      "recommended_party": 8,
+      "recommended_level": 19
+    },
+    {
+      "card": "move",
+      "id": "the-great-olm-edge-seize",
+      "name": "edge seize",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 15,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-great-olm-white-head-lying-on-the-stone",
+          "looks_like": "the white head lying on the stone with the water lapping its jaw",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-great-olm-jaws-opening-under-the-surface",
+          "looks_like": "the jaws opening under the surface at a fighter's heel",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "seized",
+        "drew under",
+        "dragged down"
+      ],
+      "description": "The olm takes whoever stands at the water's edge by the leg and draws him into the shallows, and a fighter held there is a fighter under a boat's length of white weight."
+    },
+    {
+      "card": "move",
+      "id": "the-great-olm-shallows-bite",
+      "name": "shallows bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1450,
+      "accuracy": 3,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        },
+        {
+          "effect": "heal",
+          "amount": 50
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-great-olm-gills-ruffling",
+          "looks_like": "the red gills ruffling as the head turns on the stone",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped at",
+        "nipped"
+      ],
+      "description": "A quick bite out of the shallows as the gills ruffle, and the cut taken in return is mended before the blade has come back."
+    },
+    {
+      "card": "move",
+      "id": "the-great-olm-shore-lunge",
+      "name": "shore lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3100,
+      "accuracy": -2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-great-olm-frills-flaring-red",
+          "looks_like": "the red frills flaring wide round the head",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "the-great-olm-forebody-lifting-onto-the-shelf",
+          "looks_like": "the forebody heaving up onto the shelf of stone",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lunged at",
+        "ran down",
+        "bore down on"
+      ],
+      "description": "Ashore, with the frills flared red round its head, it heaves its forebody up the shelf and lunges along the stone at whoever stands nearest, slow to start and long in the reach."
+    },
+    {
+      "card": "move",
+      "id": "the-great-olm-shelf-sweep",
+      "name": "shelf sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 150
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-great-olm-body-swinging-on-the-shelf",
+          "looks_like": "the long white body swinging round on the shelf",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "swung across",
+        "knocked into the shallows"
+      ],
+      "description": "From the shelf it swings the whole forebody across the stone, and a line of fighters at the water's edge is swept into the shallows."
+    },
+    {
+      "card": "move",
+      "id": "the-great-olm-frill-dive",
+      "name": "frill dive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": -2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-great-olm-frills-flaring-red",
+          "looks_like": "the red frills flaring wide round the head",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "the-great-olm-head-tipping-down-to-the-water",
+          "looks_like": "the head tipping down to the water",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-great-olm-shore-lunge",
+      "verbs": [
+        "dived on",
+        "dropped on",
+        "swept"
+      ],
+      "description": "The frills flare and the head tips down to the water as the olm drops back beneath the surface, the way the young ones in the Shelf Pool do, taking what stands at the edge with its fall."
+    },
+    {
+      "card": "boss",
+      "id": "the-flowstone-beetle",
+      "title": "The Flowstone Beetle",
+      "floor": 17,
+      "room": "brandts-far-cellar",
+      "creature": {
+        "id": "the-flowstone-beetle",
+        "name": "The Flowstone Beetle",
+        "plural": "Flowstone Beetles",
+        "floor": 17,
+        "zones": [
+          "brandts-far-cellar"
+        ],
+        "level": 19,
+        "role": "field-boss",
+        "body": "insect",
+        "bulk": 10500,
+        "attributes": {
+          "might": 19,
+          "agility": 7,
+          "endurance": 20,
+          "perception": 8,
+          "will": 14,
+          "experience": 19
+        },
+        "natural_weapons": [
+          {
+            "id": "the-flowstone-beetle-jaws",
+            "name": "jaws",
+            "type": "mandible",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": -2,
+            "penetration": 200
+          },
+          {
+            "id": "the-flowstone-beetle-forelegs",
+            "name": "forelegs",
+            "type": "slam",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": -2,
+            "penetration": 150
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 8,
+          "pierce": 9,
+          "blunt": 7,
+          "fire": 3
+        },
+        "moves": [
+          "the-flowstone-beetle-thread-stamp",
+          "the-flowstone-beetle-drip-crack",
+          "the-flowstone-beetle-slope-roll",
+          "the-flowstone-beetle-crust-shed",
+          "the-flowstone-beetle-low-end-stop",
+          "the-flowstone-beetle-seam-opening",
+          "the-flowstone-beetle-bare-jaw",
+          "the-flowstone-beetle-foreleg-rake",
+          "the-flowstone-beetle-thin-skin-shake"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 900,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Lies still where the drip falls and moves only when something crosses the thread; rolls down the slope of the chamber, and when the crust cracks on the stone at the low end fights bare, with jaws and forelegs."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-wing",
+            "drop": "flowstone-thin-plate",
+            "disables": []
+          },
+          {
+            "part": "right-wing",
+            "drop": null,
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 8200,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A beetle the size of a cart in the deepest cellar of Brandt's, under a shell of flowstone the drip has laid on it ring on ring, as still as a cave formation until it rolls. The cellar is a long chamber that falls away to a low end, its roof a curtain of stone.",
+        "tell": "It moves only when something crosses the thread of the drip, so cross it quickly; the cracks in the shell are seams the calcite has filled, the thickest part of it, and the thin plates lie between them.",
+        "verbs": [
+          "crushed",
+          "rolled over",
+          "bit"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Formation",
+          "moves": [
+            "the-flowstone-beetle-thread-stamp",
+            "the-flowstone-beetle-drip-crack"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "It lies where the drip falls and the raid walks the chamber; it stirs only when something crosses the thread of the drip, and then the forefeet come down on whatever crossed it."
+        },
+        {
+          "below": 650,
+          "pattern": "The Roll",
+          "moves": [
+            "the-flowstone-beetle-slope-roll",
+            "the-flowstone-beetle-crust-shed",
+            "the-flowstone-beetle-low-end-stop"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "It drops down the slope of the chamber and crushes what is in its way, and at the low end the crust cracks on the stone and comes away in flakes."
+        },
+        {
+          "below": 300,
+          "pattern": "Bare",
+          "moves": [
+            "the-flowstone-beetle-bare-jaw",
+            "the-flowstone-beetle-foreleg-rake",
+            "the-flowstone-beetle-thin-skin-shake"
+          ],
+          "adds": {
+            "monster": "cave-scorpion",
+            "count": 1,
+            "per_raiders": 4
+          },
+          "status": "hasted",
+          "behavior": "The shell is split and it fights with jaws and forelegs, quicker and lighter; the drip runs down its back onto the thin skin, and the scorpions that lived under its shell come out of the cracks."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Cracked Crust",
+        "moves": [
+          "the-flowstone-beetle-seam-opening"
+        ]
+      },
+      "reward": "calcite-plate-greataxe",
+      "recommended_party": 20,
+      "recommended_level": 19
+    },
+    {
+      "card": "move",
+      "id": "the-flowstone-beetle-thread-stamp",
+      "name": "thread stamp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-flowstone-beetle-drip-breaking-on-the-shell",
+          "looks_like": "the thread of drip breaking on the shell as it stirs",
+          "specificity": 1
+        },
+        {
+          "at": 20,
+          "cue": "the-flowstone-beetle-forelegs-lifting-off-the-floor",
+          "looks_like": "the forelegs lifting a hand off the floor of the chamber",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stamped on",
+        "crushed",
+        "came down on"
+      ],
+      "description": "When something crosses the thread of the drip the forefeet come down on it, two pillars of stone with a beetle's weight behind them."
+    },
+    {
+      "card": "move",
+      "id": "the-flowstone-beetle-drip-crack",
+      "name": "drip crack",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": -2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 150
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-flowstone-beetle-crust-ticking",
+          "looks_like": "the crust ticking along the shell like a cooling stove",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "knocked",
+        "cracked against",
+        "struck"
+      ],
+      "description": "A short knock with a forefoot, the shell ticking as the stone shifts on it, and the arm that took it goes numb to the shoulder."
+    },
+    {
+      "card": "move",
+      "id": "the-flowstone-beetle-slope-roll",
+      "name": "slope roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": -4,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-flowstone-beetle-shell-grinding-on-the-slope",
+          "looks_like": "the shell grinding on the stone at the head of the slope",
+          "specificity": 1
+        },
+        {
+          "at": 24,
+          "cue": "the-flowstone-beetle-bulk-tipping-down-the-chamber",
+          "looks_like": "the whole bulk tipping forward down the chamber",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rolled over",
+        "crushed",
+        "ground down"
+      ],
+      "description": "It lets go of the floor at the head of the chamber and rolls down the slope, and whatever stands in the way is crushed under a cart's weight of stone."
+    },
+    {
+      "card": "move",
+      "id": "the-flowstone-beetle-crust-shed",
+      "name": "crust shed",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 13,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-flowstone-beetle-shell-shedding-flakes",
+          "looks_like": "the shell shedding flakes of stone along the back",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flayed",
+        "cut",
+        "showered"
+      ],
+      "description": "As it rolls the crust cracks off in plates and flakes and flies across the chamber, edges out, and everyone near the low end is cut."
+    },
+    {
+      "card": "move",
+      "id": "the-flowstone-beetle-low-end-stop",
+      "name": "low end stop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": -2,
+      "startup": 16,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-flowstone-beetle-shell-grinding-on-the-slope",
+          "looks_like": "the shell grinding on the stone at the head of the slope",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "the-flowstone-beetle-shell-fetching-up-on-the-stone",
+          "looks_like": "the shell fetching up against the stone at the low end",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "fetched up on",
+        "struck",
+        "jarred"
+      ],
+      "description": "At the low end it fetches up against the stone and the crust cracks along the length of the shell with a sound like a felled tree, shaking everything near it."
+    },
+    {
+      "card": "move",
+      "id": "the-flowstone-beetle-seam-opening",
+      "name": "seam opening",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": -2,
+      "startup": 16,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-flowstone-beetle-shell-grinding-on-the-slope",
+          "looks_like": "the shell grinding on the stone at the head of the slope",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "the-flowstone-beetle-seams-gaping-white-down-the-shell",
+          "looks_like": "the seams gaping white down the length of the shell",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-flowstone-beetle-low-end-stop",
+      "verbs": [
+        "split open on",
+        "gaped at",
+        "opened on"
+      ],
+      "description": "The cracks in the shell open along their length and show white, the way the raid that has built walls expects a stone to break where it is weak, and the thing under them is as hard as the crust was."
+    },
+    {
+      "card": "move",
+      "id": "the-flowstone-beetle-bare-jaw",
+      "name": "bare jaw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 4,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 16,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-flowstone-beetle-split-shell-opening",
+          "looks_like": "the split shell opening along the back",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-flowstone-beetle-jaws-wide-in-the-bare-gap",
+          "looks_like": "the jaws wide in the gap of the bare head",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "tore into",
+        "clamped on"
+      ],
+      "description": "With the shell split the head comes forward bare, and the jaws close on whoever is nearest with a speed the stone-laden beetle never had."
+    },
+    {
+      "card": "move",
+      "id": "the-flowstone-beetle-foreleg-rake",
+      "name": "foreleg rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 20,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 150
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-flowstone-beetle-forelegs-drawing-in",
+          "looks_like": "the forelegs drawing in under the head",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "swept",
+        "scored"
+      ],
+      "description": "Both forelegs come across the floor together, scoring the stone and everyone standing on it."
+    },
+    {
+      "card": "move",
+      "id": "the-flowstone-beetle-thin-skin-shake",
+      "name": "thin skin shake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 9,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "winded",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-flowstone-beetle-drip-running-down-the-back",
+          "looks_like": "the drip running down the bare back and the skin twitching",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shook",
+        "threw off",
+        "jarred"
+      ],
+      "description": "Where the drip runs onto the skin the crust used to cover, the beetle shudders the whole body, and the shudder throws off anything on its back and winds whoever it hits."
+    },
+    {
+      "card": "weapon",
+      "id": "olm-tooth-falcet",
+      "name": "Olm-Tooth Falcet",
+      "type": "curved-sword",
+      "floor": 17,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "slash",
+      "accuracy": 5,
+      "penetration": 270,
+      "durability": 362,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 20700,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-great-olm"
+        }
+      ],
+      "flavor": "A vine falcet with a row of the Great Olm's small teeth set along the back of the blade where the hook turns, white, even and needle-sharp; they were drawn from the jaw of a newt as long as a boat, and there were a great many to the row."
+    }
+  ]
+}

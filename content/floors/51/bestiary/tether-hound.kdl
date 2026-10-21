@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Tether Hound. The furnace-yard guard of the Cold Stack, a heavy dun hound that the founders chained to a pig of iron so that it could walk the yard and not leave it. The kobolds feed it what they throw over the gate, and the pig is still on its chain.
+
+world {
+    monster "Tether Hound" {
+        level 60
+        col-min 134000
+        col-max 137500
+        drop "Tether Hound Collar Hide" chance=600 quantity=1
+        drop "Tether Hound Fang" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "tether-hound-chain-clanking-on-the-cobbles"
+    cue "tether-hound-pig-lifting-off-its-groove"
+    cue "tether-hound-haunches-gathering-as-the-chain-comes-taut"
+
+    // Turning on the spot with the pig of iron a chain's length out at the height of an ankle, it takes the legs from under everyone the pig catches.
+    ability "tether-hound-pig-whirl" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=26 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=120
+            }
+        }
+        telegraph at=0 cue="tether-hound-chain-clanking-on-the-cobbles" specificity=1
+        telegraph at=12 cue="tether-hound-pig-lifting-off-its-groove" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Where it can lunge to the end of its chain it does, once, and then drags the pig back to the middle of the yard.
+    ability "tether-hound-yard-lunge" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="tether-hound-haunches-gathering-as-the-chain-comes-taut" specificity=2
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    equipment "tether-hound-chain-end" slot="jaws" natural=#true {
+        weapon family="keeper-chain" power=5 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "tether-hound-pig-whirl"
+        grants "tether-hound-yard-lunge"
+    }
+
+    equipment "tether-hound-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+
+    // The tell is the groove the pig has worn in the cobbles and the clank of the chain as the hound turns. It fights as a hammer-thrower does, with the pig out at ankle height; cut the chain at the collar and the reach goes, and it is a hound that has never learned to run.
+    species "tether-hound" body="quadruped" doctrine="warden" bulk=950 tags="beast quadruped guardian" mirrors-monster="Tether Hound" {
+        attribute "might" 16
+        attribute "agility" 9
+        attribute "endurance" 17
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "tether-hound-chain-end"
+        natural "tether-hound-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "tether-hound-chain-clanking-on-the-cobbles" "the chain clanking on the cobbles as the hound turns"
+    term "cue" "tether-hound-pig-lifting-off-its-groove" "the pig of iron lifting out of its worn groove"
+    term "cue" "tether-hound-haunches-gathering-as-the-chain-comes-taut" "the haunches gathering as the chain comes taut"
+    term "ability" "tether-hound-pig-whirl" "pig whirl"
+    term "ability" "tether-hound-yard-lunge" "yard lunge"
+    term "equipment" "tether-hound-chain-end" "chain end"
+    term "species" "tether-hound" "tether hound" plural="tether hounds"
+}

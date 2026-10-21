@@ -1,0 +1,210 @@
+// Imported from content cards.
+// Cleft Billy, the field boss of floor 68, whose fall opens the way into its labyrinth. The old he-goat of the Pindus herd, the one that stands apart and found the cleft where the gas rises, and has stood in it every day since. He is chest-high to a man, grey-bearded and bold where other goats are not, and unsteady on his feet.
+
+world {
+    pattern "The Stagger" {
+    }
+
+    pattern "The Run on the Lip" {
+    }
+
+    pattern "The Staggering Goat" {
+    }
+
+    boss "Cleft Billy" {
+        location "Stage Cleft"
+        sentinel "Cleft Viper"
+        reward "Greybeard Hair Cloak"
+        recommended-power 14400
+        xp 18042050
+        col 780700
+        raid-min-level 79
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Stagger" hp=2280
+        phase 2 below-hp=450 pattern="The Run on the Lip" hp=1865
+    }
+}
+
+battle {
+    cue "cleft-billy-head-low-and-forelegs-wide"
+    cue "cleft-billy-long-unsteady-step"
+    cue "cleft-billy-hindfeet-digging-into-the-rock"
+    cue "cleft-billy-beard-swinging-with-the-sway"
+    cue "cleft-billy-horn-dropping-to-the-hip"
+    cue "cleft-billy-forefeet-gathering-on-the-lip"
+    cue "cleft-billy-hocks-skidding-on-the-stone"
+    cue "cleft-billy-forefeet-crossing-and-stumbling"
+
+    // The charge begins with a long unsteady step and the head low, and ends in a straight run that cannot be turned, a fighter in the line going down under it and the goat left on his hocks at the edge.
+    ability "cleft-billy-stagger-run" tags="melee heavy blunt natural the-stagger" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=64
+            }
+        }
+        telegraph at=0 cue="cleft-billy-head-low-and-forelegs-wide" specificity=1
+        telegraph at=12 cue="cleft-billy-long-unsteady-step" specificity=2
+        telegraph at=24 cue="cleft-billy-hindfeet-digging-into-the-rock" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A close butt at whoever stands nearest the goat on the apron, delivered from the sway with the beard swinging, and a good deal quicker than the stagger would suggest.
+    ability "cleft-billy-apron-butt" tags="melee skill pointed natural the-stagger" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=1 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=45
+            }
+        }
+        telegraph at=0 cue="cleft-billy-beard-swinging-with-the-sway" specificity=1
+        telegraph at=8 cue="cleft-billy-horn-dropping-to-the-hip" specificity=3
+        interrupt by="stagger"
+    }
+
+    // Billy gathers his forefeet on the very lip of the apron and drives the horn up into whoever is nearest the edge, the cleft open behind the goat and nothing behind the fighter.
+    ability "cleft-billy-lip-gore" tags="melee heavy pointed natural the-run-on-the-lip" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=104
+            }
+        }
+        telegraph at=0 cue="cleft-billy-head-low-and-forelegs-wide" specificity=1
+        telegraph at=16 cue="cleft-billy-forefeet-gathering-on-the-lip" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // He comes round on the bare rock with the hocks skidding and puts a shoulder into the nearest fighter on the way, not so much aiming as arriving.
+    ability "cleft-billy-skid-turn" tags="melee skill blunt natural the-run-on-the-lip" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="cleft-billy-beard-swinging-with-the-sway" specificity=1
+        telegraph at=7 cue="cleft-billy-hocks-skidding-on-the-stone" specificity=2
+        interrupt by="stagger"
+    }
+
+    // A lurch that begins as the stagger does and ends in a stumble that goes wide of its mark, the goat caught on one knee with the horn in the air; it is the goat the old story says is on the apron, and the goat is not.
+    ability "cleft-billy-sway-and-miss" tags="melee heavy blunt natural the-staggering-goat" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=-4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=18
+            }
+        }
+        telegraph at=0 cue="cleft-billy-head-low-and-forelegs-wide" specificity=1
+        telegraph at=12 cue="cleft-billy-long-unsteady-step" specificity=2
+        telegraph at=24 cue="cleft-billy-forefeet-crossing-and-stumbling" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "cleft-billy-horns" slot="horns" natural=#true {
+        weapon family="horn" power=6 channel="pierce" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "cleft-billy-stagger-run"
+        grants "cleft-billy-apron-butt"
+        grants "cleft-billy-lip-gore"
+        grants "cleft-billy-skid-turn"
+        grants "cleft-billy-sway-and-miss"
+    }
+
+    equipment "cleft-billy-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 3
+        }
+    }
+
+    // The stagger is the wind-up, not the weakness: the unsteady step is the start of a straight run that cannot be turned, and the gas has taken his fear and not his aim. A fighter who steps out of the line leaves him on his hocks at the edge with a long count to find his feet. The horn is the part, and a horn that has been broken may come away whole.
+    species "cleft-billy" body="ox" doctrine="bold" bulk=2600 tags="beast ox boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 12
+        attribute "endurance" 17
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "cleft-billy-horns"
+        natural "cleft-billy-hide"
+        ability "advance"
+    }
+
+    // Stands on the apron with the gas curling round his feet, sways, and charges in the unsteady step that ends in the straight run; between runs he butts whoever is nearest.
+    doctrine "cleft-billy-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="cleft-billy-stagger-run" target="highest(threat)"
+        rule do="cleft-billy-apron-butt" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Gathers his forefeet on the lip of the apron and drives the horn up into whoever stands nearest the edge, skidding round on the bare rock between gores, while a viper slides in off the warm lip to his side.
+    doctrine "cleft-billy-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="cleft-billy-lip-gore" target="highest(threat)"
+        rule do="cleft-billy-skid-turn" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Cleft Billy" species="cleft-billy" sentinel="cleft-viper" {
+        phase below=1000 doctrine="cleft-billy-phase-1" {
+        }
+        phase below=450 doctrine="cleft-billy-phase-2" {
+            reinforcement species="cleft-viper" count=1
+        }
+        pattern "The Stagger" tag="the-stagger"
+        pattern "The Run on the Lip" tag="the-run-on-the-lip"
+        pattern "The Staggering Goat" tag="the-staggering-goat"
+        drop part="horns" item="Cleft Billy's Horn"
+    }
+}
+
+text {
+    term "cue" "cleft-billy-head-low-and-forelegs-wide" "the head carried low and the forelegs set wide"
+    term "cue" "cleft-billy-long-unsteady-step" "a long unsteady step with the whole body swaying"
+    term "cue" "cleft-billy-hindfeet-digging-into-the-rock" "the hind feet digging into the rock of the apron"
+    term "cue" "cleft-billy-beard-swinging-with-the-sway" "the grey beard swinging with the sway of the body"
+    term "cue" "cleft-billy-horn-dropping-to-the-hip" "the horn dropping to the height of a hip"
+    term "cue" "cleft-billy-forefeet-gathering-on-the-lip" "the forefeet gathered together on the lip of the apron"
+    term "cue" "cleft-billy-hocks-skidding-on-the-stone" "the hocks skidding sideways on the bare stone"
+    term "cue" "cleft-billy-forefeet-crossing-and-stumbling" "the forefeet crossing and the knee dipping"
+    term "ability" "cleft-billy-stagger-run" "stagger run"
+    term "ability" "cleft-billy-apron-butt" "apron butt"
+    term "ability" "cleft-billy-lip-gore" "lip gore"
+    term "ability" "cleft-billy-skid-turn" "skid turn"
+    term "ability" "cleft-billy-sway-and-miss" "sway and miss"
+    term "equipment" "cleft-billy-horns" "horns"
+    term "species" "cleft-billy" "cleft billy" plural="cleft billies"
+}

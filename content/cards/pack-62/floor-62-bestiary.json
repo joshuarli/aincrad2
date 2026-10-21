@@ -1,0 +1,2755 @@
+{
+  "part": "floor-62-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "line-walker",
+      "name": "Line Walker",
+      "plural": "Line Walkers",
+      "floor": 62,
+      "zones": [
+        "tank-range",
+        "the-approach",
+        "the-last-arch"
+      ],
+      "level": 73,
+      "role": "guardian",
+      "body": "statue",
+      "bulk": 1500,
+      "attributes": {
+        "might": 16,
+        "agility": 8,
+        "endurance": 18,
+        "perception": 14,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "line-walker-sounding-hammer",
+          "name": "sounding hammer",
+          "type": "tallyman-mace",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 7,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "line-walker-ring-tap",
+        "line-walker-second-tap"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Walks the Arcade Walk on its round from the Receiver's Basin to the Outfall and back, and stops to tap the armour of whoever stands in its path, twice, before going on; it does not turn for a fighter behind it."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": "line-walker-s-hammer-head",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "walker-s-lead-sheet",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "hammer-face-lead",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 228200,
+      "col_max": 231800,
+      "world": {
+        "hp": 3504,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A lead man in an inspector's cap with a sounding hammer, who walks the whole line from the Receiver's Basin to the Outfall and back along the top of the arcade, a round of most of a day. He taps every arch he passes and listens, and he has done it for longer than there has been anyone on the floor to hear.",
+      "tell": "He is dangerous only to what stands on his road: the hammer comes up beside the cap and the head tilts to the seam of the armour before the blow, and that tilt is the moment to step off. Lead dents under a hammer or a mace and turns a blade well enough, and the right arm that carries the hammer can be struck off for the hammer-head.",
+      "verbs": [
+        "tapped",
+        "rang the seam of",
+        "sounded"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "leveller",
+      "name": "Leveller",
+      "plural": "Levellers",
+      "floor": 62,
+      "zones": [
+        "pier-fields"
+      ],
+      "level": 73,
+      "role": "guardian",
+      "body": "statue",
+      "bulk": 1600,
+      "attributes": {
+        "might": 17,
+        "agility": 5,
+        "endurance": 18,
+        "perception": 16,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "leveller-plumb-on-its-cord",
+          "name": "plumb on its cord",
+          "type": "weighted-cord",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 6,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "leveller-plumb-drop",
+        "leveller-bob-swing"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Holds the mark beside the pier where the first levelling of the line was taken and never leaves it; it hangs the bob over one fighter and drops it on the place where that fighter stood."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-arm",
+          "drop": "leveller-s-plumb-bob",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "plumb-cord",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "bob-weight-lead",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 229600,
+      "col_max": 233200,
+      "world": {
+        "hp": 3504,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A lead man who stands on the mark where the first levelling of the line was taken, in the Pier Fields beside a pier, with a plumb on a cord as long as a rope-walk. The cord is laid out to the pace, and the houses of the Row stand just outside what the plumb can drop on.",
+      "tell": "He hangs the bob over one fighter and holds it for a long count, and the bob's shadow lies on the ground over the place it will fall: a fighter who has stepped off the shadow is not under it when the cord is let go. What the bob breaks to is a grey dust that poisons. The left arm that holds the cord can be struck off for the bob.",
+      "verbs": [
+        "hung the plumb over",
+        "dropped the bob on",
+        "stood over"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "pipe-layer",
+      "name": "Pipe Layer",
+      "plural": "Pipe Layers",
+      "floor": 62,
+      "zones": [
+        "plumber-s-valley",
+        "the-approach",
+        "sluice-gallery"
+      ],
+      "level": 73,
+      "role": "guardian",
+      "body": "statue",
+      "bulk": 1700,
+      "attributes": {
+        "might": 18,
+        "agility": 7,
+        "endurance": 18,
+        "perception": 11,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "pipe-layer-pipe-length",
+          "name": "pipe length",
+          "type": "bearer-cross",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 6,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "pipe-layer-high-drop",
+        "pipe-layer-low-sweep"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Carries its length of pipe up and down the pipe-lane of its valley and swings it flat across the front rank, or brings it down on one fighter, whenever something stands in the lane."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-arm",
+          "drop": "pipe-layer-s-stamp",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "pipe-solder",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "pipe-flange",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 230800,
+      "col_max": 234400,
+      "world": {
+        "hp": 3504,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A lead man with a length of lead pipe across both shoulders, stamped along its side with a name nobody can read, who works the lanes where the live pipes lie side by side in the valleys. He lays no pipe and mends none; he carries his length from one end of his reach of the lane to the other.",
+      "tell": "The pipe sounds as it swings, and the note is the warning: a low note is the sweep, flat across the whole front rank, and a high note is the drop on a single fighter, which poisons. A party that spreads out for the low note gives the sweep little to take, and the stamp can be got by striking the left arm that holds the pipe's end.",
+      "verbs": [
+        "swept",
+        "brought the pipe down on",
+        "laid out"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "spandrel-bat",
+      "name": "Spandrel Bat",
+      "plural": "Spandrel Bats",
+      "floor": 62,
+      "zones": [
+        "pier-fields",
+        "plumber-s-valley",
+        "the-approach",
+        "the-last-arch",
+        "sluice-gallery"
+      ],
+      "level": 72,
+      "role": "ambusher",
+      "body": "bat",
+      "bulk": 40,
+      "attributes": {
+        "might": 8,
+        "agility": 17,
+        "endurance": 8,
+        "perception": 15,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "spandrel-bat-fangs",
+          "name": "fangs",
+          "type": "gallery-bat-fangs",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 110
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "spandrel-bat-crown-drop",
+        "spandrel-bat-climb-back"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Roosts in the hollow spandrels over the crown of a pier and falls on whoever stands under the keystone, then climbs back into its hollow and waits; it does not follow a party out of the shade."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": "spandrel-bat-s-pinion",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "spandrel-bat-wing-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "spandrel-bat-fang",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 222400,
+      "col_max": 226000,
+      "world": {
+        "hp": 3456,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A big-eared bat that roosts in colonies of a few dozen in the hollows the builders left above the haunch of every arch, to lighten the pier. Moths breed on the thistle below and the bats feed on them; the dung heaped at a pier's foot shows a roost.",
+      "tell": "It drops on a fighter who stands under the keystone, where a party goes to be out of the sun, and climbs back into the spandrel. A fighter who keeps out from under the crown is not touched, and the ears turn down toward the shade before it falls. A struck wing may yield a pinion.",
+      "verbs": [
+        "fell on",
+        "dropped on",
+        "bit"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "voussoir-scorpion",
+      "name": "Voussoir Scorpion",
+      "plural": "Voussoir Scorpions",
+      "floor": 62,
+      "zones": [
+        "the-last-arch",
+        "sluice-gallery"
+      ],
+      "level": 73,
+      "role": "ambusher",
+      "body": "scorpion",
+      "bulk": 260,
+      "attributes": {
+        "might": 14,
+        "agility": 12,
+        "endurance": 14,
+        "perception": 16,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "voussoir-scorpion-sting",
+          "name": "sting",
+          "type": "scorpion-sting",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 7,
+        "pierce": 7,
+        "blunt": 5,
+        "fire": 1
+      },
+      "moves": [
+        "voussoir-scorpion-stone-tip",
+        "voussoir-scorpion-hole-sting"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies in its burrow under a balanced voussoir and does nothing until a foot is on the stone; then it tips the block and stings the leg in the hole."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": "voussoir-scorpion-s-sting",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "voussoir-scorpion-chitin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "voussoir-scorpion-sting-barb",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 231200,
+      "col_max": 235000,
+      "world": {
+        "hp": 3504,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A scorpion that has dug its burrow under a fallen voussoir in the Fallen Reach and keeps the stone balanced over the hole, so that the stone tips under the first foot that stands on it. It keeps a trap it did not build, and it eats the pier beetles that wander in.",
+      "tell": "The block tips under the first foot that stands on it and the fighter goes in to the knee beside the scorpion and cannot step out, and then the sting comes into the leg in the hole. A fighter who never steps on the stone is not touched, and a stone struck from the side is only a stone. The sting is in the tail.",
+      "verbs": [
+        "tipped the block under",
+        "stung the leg of",
+        "struck from the hole at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "silt-centipede",
+      "name": "Silt Centipede",
+      "plural": "Silt Centipedes",
+      "floor": 62,
+      "zones": [
+        "tank-range",
+        "sluice-gallery"
+      ],
+      "level": 72,
+      "role": "ambusher",
+      "body": "crawler",
+      "bulk": 500,
+      "attributes": {
+        "might": 15,
+        "agility": 16,
+        "endurance": 13,
+        "perception": 12,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "silt-centipede-jaws",
+          "name": "jaws",
+          "type": "centipede-jaws",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "silt-centipede-rake-flurry",
+        "silt-centipede-leg-rake"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies in the silt of a dry tank with only the line of its back showing and comes out in a flurry of rakes at the first fighter to step in."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-legs",
+          "drop": null,
+          "disables": []
+        },
+        {
+          "part": "right-legs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "silt-centipede-shell",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "silt-centipede-claw",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 232400,
+      "col_max": 236400,
+      "world": {
+        "hp": 3456,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale centipede as long as a man, with a hundred legs, that lies in the silt of a Dry Tank with only the line of its back showing. It eats the scorpion's young, the beetles that wander into the tanks and any lizard that comes into the silt for the cool.",
+      "tell": "The silt heaves along its whole back before it comes out, and then it is a fast flurry of rakes that bleed. Its legs are in two rows, and a cut that takes one row takes half its footing, so strike the legs from the side of the row and leave the back to the end.",
+      "verbs": [
+        "raked",
+        "tore at",
+        "came up through the silt at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "sunward-lizard",
+      "name": "Sunward Lizard",
+      "plural": "Sunward Lizards",
+      "floor": 62,
+      "zones": [
+        "pier-fields",
+        "plumber-s-valley",
+        "tank-range",
+        "the-last-arch"
+      ],
+      "level": 72,
+      "role": "skirmisher",
+      "body": "lizard",
+      "bulk": 70,
+      "attributes": {
+        "might": 9,
+        "agility": 18,
+        "endurance": 9,
+        "perception": 16,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "sunward-lizard-jaws",
+          "name": "jaws",
+          "type": "basking-jaws",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "sunward-lizard-sun-dart",
+        "sunward-lizard-cool-bite"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "weakest",
+        "notes": "Keeps to the sunward face of its pier and goes round it with the sun, darting at what comes within reach and biting more slowly from the warm stone once the dart is spent."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "sunward-lizard-skin",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 224200,
+      "col_max": 227800,
+      "world": {
+        "hp": 3456,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A green lizard, one to a pier, that keeps to the sunward face and goes round the pier with the sun. It eats the flies that breed in the bats' dung and the midges off the Basin, and the sun is what it runs on.",
+      "tell": "It is quick while the sun is on it: the dart quickens it for a spell, and the bite after is slower, so the time to hit it is when the dart is spent. Its hide is thin against every kind of blow.",
+      "verbs": [
+        "darted at",
+        "snapped at",
+        "bit"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "rib-rat",
+      "name": "Rib Rat",
+      "plural": "Rib Rats",
+      "floor": 62,
+      "zones": [
+        "sluice-gallery"
+      ],
+      "level": 73,
+      "role": "skirmisher",
+      "body": "tailed-quadruped",
+      "bulk": 130,
+      "attributes": {
+        "might": 10,
+        "agility": 15,
+        "endurance": 9,
+        "perception": 13,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "rib-rat-teeth",
+          "name": "teeth",
+          "type": "chisel-teeth",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "rib-rat-strap-drag",
+        "rib-rat-pool-bite"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Waits in the shallow of a landing pool and comes out to bite at the straps of whoever passes, dragging back toward the water with them."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "rib-rat-pelt",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 226200,
+      "col_max": 229800,
+      "world": {
+        "hp": 3504,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A rat of the lagoon's rope-walk, come down the stair of the Castellum among the boat ribs and living badly on its wet landings. It is alone and wet, and it eats what the landing pools hold, the shrimp and the film and its own dead.",
+      "tell": "Alone in its pool it bites and drags at the straps of whoever stands at the edge, and the straps open under the drag. Its cousins above are a swarm that will not enter water; this one lives in it, so a fighter who steps into the pool to be rid of it finds it there.",
+      "verbs": [
+        "dragged at",
+        "bit from the pool at",
+        "gnawed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "landing-crab",
+      "name": "Landing Crab",
+      "plural": "Landing Crabs",
+      "floor": 62,
+      "zones": [
+        "sluice-gallery"
+      ],
+      "level": 73,
+      "role": "ambusher",
+      "body": "turtle",
+      "bulk": 60,
+      "attributes": {
+        "might": 13,
+        "agility": 8,
+        "endurance": 15,
+        "perception": 10,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "landing-crab-pincer",
+          "name": "pincer",
+          "type": "crab-pincer",
+          "power": 6,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 130
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 8,
+        "pierce": 8,
+        "blunt": 6,
+        "fire": 1
+      },
+      "moves": [
+        "landing-crab-boot-grip",
+        "landing-crab-pincer-snap"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits in the standing water of a landing with a claw open under the skin of the pool and closes it on the first boot to step in."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "landing-crab-shell",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "landing-crab-claw",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 227400,
+      "col_max": 231000,
+      "world": {
+        "hp": 3504,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A green crab as wide as a hand, left in the standing water of a landing by the floor above, where it grips a boot and does not let go. Its back is bare shell.",
+      "tell": "It grips a boot in the standing water and pins the foot there, so a party goes round the pool and not through it. A veteran of the Reach's crabs looks for splinters set in its shell and finds none, since this one wears nothing on its back; the shell is plain and hard and turns the cut and the thrust.",
+      "verbs": [
+        "gripped the boot of",
+        "held fast",
+        "pinched"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "pier-beetle",
+      "name": "Pier Beetle",
+      "plural": "Pier Beetles",
+      "floor": 62,
+      "zones": [
+        "pier-fields",
+        "plumber-s-valley",
+        "tank-range",
+        "the-approach",
+        "sluice-gallery"
+      ],
+      "level": 72,
+      "role": "bruiser",
+      "body": "insect",
+      "bulk": 250,
+      "attributes": {
+        "might": 14,
+        "agility": 9,
+        "endurance": 17,
+        "perception": 9,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "pier-beetle-shell",
+          "name": "shell",
+          "type": "beetle-shell",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 110
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 7,
+        "pierce": 6,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "pier-beetle-dung-shove",
+        "pier-beetle-case-ram"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Rolls the roost's dung into balls at the foot of a pier and shoves one into whatever comes between it and the ball."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "pier-beetle-wing-case",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 223000,
+      "col_max": 226600,
+      "world": {
+        "hp": 3456,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A dung beetle the size of a loaf that rolls the bats' dung from the foot of a pier into balls, in the thistle under every roost. The Voussoir Scorpion eats it, and it follows the Keystone Roller as a small cousin follows a great one.",
+      "tell": "It puts its head down behind a ball of dung and shoves, and the shove knocks a fighter off balance; its hard wing-cases turn the cut and the thrust better than the blow of a hammer. It is slow to turn and slower to give up the ball.",
+      "verbs": [
+        "shoved",
+        "rammed",
+        "bowled over"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "line-walker-ring-tap",
+      "name": "ring tap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "line-walker-hammer-lifted-to-the-ear",
+          "looks_like": "the sounding hammer lifted beside the lead cap and the head tilted to listen",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "line-walker-cap-turned-to-the-seam",
+          "looks_like": "the cap turning to one seam of the armour",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rang",
+        "tapped the seam of",
+        "sounded"
+      ],
+      "description": "The hammer comes up beside the cap, the head tilts, and the face comes down once on a seam of the armour to hear whether it rings true. A seam that does not ring opens."
+    },
+    {
+      "card": "move",
+      "id": "line-walker-second-tap",
+      "name": "second tap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "line-walker-hammer-lifted-to-the-ear",
+          "looks_like": "the sounding hammer lifted beside the lead cap and the head tilted to listen",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tapped again",
+        "rapped",
+        "struck the crack of"
+      ],
+      "description": "A shorter tap on the seam the first one found, struck as he passes and with no listening in it."
+    },
+    {
+      "card": "move",
+      "id": "leveller-plumb-drop",
+      "name": "plumb drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 36,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "leveller-bob-hung-over-the-fighter",
+          "looks_like": "the plumb bob hanging motionless over one fighter on its cord",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "leveller-bob-shadow-on-the-ground",
+          "looks_like": "the bob's shadow lying small and dark on the ground under it",
+          "specificity": 3
+        },
+        {
+          "at": 30,
+          "cue": "leveller-cord-run-through-the-fingers",
+          "looks_like": "the cord running out through the fingers",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped the plumb on",
+        "let fall the bob on",
+        "struck the ground at"
+      ],
+      "description": "After a long count of stillness the cord is let go and the bob falls on the place where the fighter stood. The lead of it breaks to a grey dust that is breathed in."
+    },
+    {
+      "card": "move",
+      "id": "leveller-bob-swing",
+      "name": "bob swing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "leveller-cord-swung-out-sideways",
+          "looks_like": "the cord swung out to one side from the hand",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung the plumb at",
+        "whipped the bob round",
+        "knocked"
+      ],
+      "description": "The bob is swung out sideways on a short length of the cord at whoever has come within it."
+    },
+    {
+      "card": "move",
+      "id": "pipe-layer-high-drop",
+      "name": "high drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pipe-layer-high-note-from-the-pipe",
+          "looks_like": "the pipe sounding high as it comes up off the shoulders",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "pipe-layer-pipe-raised-over-one-fighter",
+          "looks_like": "the length of pipe held up on end over a single fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "brought the pipe down on",
+        "dropped the length on",
+        "crushed under the pipe"
+      ],
+      "description": "The length of pipe is stood on end and brought down on one fighter, and the stamp along its side is driven into the ground with a ring. A grey dust comes off the lead."
+    },
+    {
+      "card": "move",
+      "id": "pipe-layer-low-sweep",
+      "name": "low sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pipe-layer-low-note-from-the-pipe",
+          "looks_like": "the pipe sounding low as it swings out from the shoulders",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "pipe-layer-pipe-flat-across-the-rank",
+          "looks_like": "the pipe level at the height of a knee, swinging across the front rank",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept the rank with the pipe",
+        "cleared the front with the length",
+        "bowled over"
+      ],
+      "description": "The whole length is swung flat across the front rank at the height of a knee, sounding low."
+    },
+    {
+      "card": "move",
+      "id": "spandrel-bat-crown-drop",
+      "name": "crown drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "spandrel-bat-ears-turned-down-from-the-spandrel",
+          "looks_like": "the big ears turning down out of the spandrel over the keystone",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "spandrel-bat-wings-folding-over-the-crown",
+          "looks_like": "the wings folding as it lets go of the stone",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "fell on",
+        "stooped from the spandrel at"
+      ],
+      "description": "The bat lets go of the roof of its hollow and falls with its wings shut, to bite a fighter standing under the keystone."
+    },
+    {
+      "card": "move",
+      "id": "spandrel-bat-climb-back",
+      "name": "climb back",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hasted",
+          "ticks": 80,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "spandrel-bat-ears-turned-down-from-the-spandrel",
+          "looks_like": "the big ears turning down out of the spandrel over the keystone",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit and rose",
+        "nipped on the climb",
+        "raked going up"
+      ],
+      "description": "A bite taken on the way back up, the bat quickened for the climb into its hollow."
+    },
+    {
+      "card": "move",
+      "id": "voussoir-scorpion-stone-tip",
+      "name": "stone tip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bogged",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "voussoir-scorpion-claws-under-the-block",
+          "looks_like": "the claws set under the edge of the block",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "voussoir-scorpion-block-rocking-on-its-hinge",
+          "looks_like": "the block rocking on the stones that hold it",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tipped the block under",
+        "dropped the stone on",
+        "sank into the hole"
+      ],
+      "description": "The scorpion lets the balanced block tip under a foot that stands on it, and the fighter goes in to the knee beside the hole."
+    },
+    {
+      "card": "move",
+      "id": "voussoir-scorpion-hole-sting",
+      "name": "hole sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "voussoir-scorpion-tail-rising-from-the-hole",
+          "looks_like": "the tail rising out of the hole beside the fallen block",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung the leg of",
+        "struck in the hole",
+        "drove the sting into"
+      ],
+      "description": "The tail comes up out of the burrow and the sting goes into the leg held fast beside it."
+    },
+    {
+      "card": "move",
+      "id": "silt-centipede-rake-flurry",
+      "name": "rake flurry",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2900,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "silt-centipede-line-of-back-in-the-silt",
+          "looks_like": "a pale line of back showing along the top of the silt",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "silt-centipede-silt-heaving-along-its-length",
+          "looks_like": "the silt heaving along the whole length of it",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "tore at",
+        "came up through the silt at"
+      ],
+      "description": "The centipede comes out of the silt in one rush, every leg raking, and goes over the fighter in a flurry."
+    },
+    {
+      "card": "move",
+      "id": "silt-centipede-leg-rake",
+      "name": "leg rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "silt-centipede-line-of-back-in-the-silt",
+          "looks_like": "a pale line of back showing along the top of the silt",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked at",
+        "scored",
+        "scraped"
+      ],
+      "description": "A single pass of the front legs along whatever is nearest, with the body still half in the silt."
+    },
+    {
+      "card": "move",
+      "id": "sunward-lizard-sun-dart",
+      "name": "sun dart",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 8,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 12,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hasted",
+          "ticks": 120,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sunward-lizard-throat-pulsing-on-the-warm-stone",
+          "looks_like": "the throat pulsing on a stone warm from the sun",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "darted at",
+        "snapped quick at",
+        "flashed in on"
+      ],
+      "description": "The lizard comes off the warm stone in a straight dart and its quickness stays with it for a short while after."
+    },
+    {
+      "card": "move",
+      "id": "sunward-lizard-cool-bite",
+      "name": "cool bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "bit slowly",
+        "snapped at",
+        "nipped"
+      ],
+      "description": "A slower bite from the edge of the warm stone, once the quickness of the dart has gone out of it."
+    },
+    {
+      "card": "move",
+      "id": "rib-rat-strap-drag",
+      "name": "strap drag",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rib-rat-head-low-at-the-pool-edge",
+          "looks_like": "the wet head held low at the edge of the pool",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dragged at the straps of",
+        "tore at",
+        "pulled the straps off"
+      ],
+      "description": "The rat bites into a strap and drags back toward the water with it, until the buckle gives."
+    },
+    {
+      "card": "move",
+      "id": "rib-rat-pool-bite",
+      "name": "pool bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "bit from the pool",
+        "snapped at",
+        "gnawed"
+      ],
+      "description": "A quick bite from the shallow of the pool at whatever stands at the edge of it."
+    },
+    {
+      "card": "move",
+      "id": "landing-crab-boot-grip",
+      "name": "boot grip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "landing-crab-claw-open-in-the-pool",
+          "looks_like": "one claw held open under the skin of the pool",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "landing-crab-claw-swinging-to-the-boot",
+          "looks_like": "the claw swinging in to the heel of a boot",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gripped the boot of",
+        "held fast",
+        "clamped on"
+      ],
+      "description": "The claw closes on a boot standing in the pool and does not open again."
+    },
+    {
+      "card": "move",
+      "id": "landing-crab-pincer-snap",
+      "name": "pincer snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "pinched",
+        "nipped"
+      ],
+      "description": "A quick snap of the free claw at whoever stands at the edge of the pool."
+    },
+    {
+      "card": "move",
+      "id": "pier-beetle-dung-shove",
+      "name": "dung shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pier-beetle-forelegs-braced-on-the-dung",
+          "looks_like": "the forelegs braced on a ball of dung and the head put down",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shoved",
+        "bowled over",
+        "pushed the ball into"
+      ],
+      "description": "The beetle puts its head down behind a ball of the roost's dung and shoves it into whatever stands in the way."
+    },
+    {
+      "card": "move",
+      "id": "pier-beetle-case-ram",
+      "name": "case ram",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "rammed",
+        "butted",
+        "shouldered"
+      ],
+      "description": "A short run at the ankles with the hard wing-cases lifted, the nearest thing the beetle has to a plain blow."
+    },
+    {
+      "card": "move",
+      "id": "keystone-roller-arch-run",
+      "name": "arch run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "keystone-roller-hind-legs-digging-in",
+          "looks_like": "the hind legs digging into the road behind the stone",
+          "specificity": 2
+        },
+        {
+          "at": 17,
+          "cue": "keystone-roller-stone-starting-down-the-arch",
+          "looks_like": "the stone beginning to move down the length of the arch",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rolled the stone over",
+        "ran the stone down",
+        "drove the keystone through"
+      ],
+      "description": "The beetle drives the keystone down the length of the Gate Arch over the front rank in one long run."
+    },
+    {
+      "card": "move",
+      "id": "keystone-roller-slow-turn",
+      "name": "slow turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "keystone-roller-stone-turning-at-the-far-end",
+          "looks_like": "the stone grinding round at the far end of the arch",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ground the stone against",
+        "turned the keystone into",
+        "swung wide against"
+      ],
+      "description": "At the far end of the run the stone is turned in a wide slow arc, and the edge of it takes anything that has followed."
+    },
+    {
+      "card": "move",
+      "id": "keystone-roller-flank-swing",
+      "name": "flank swing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "keystone-roller-forelegs-planted-for-the-pivot",
+          "looks_like": "the forelegs planted and the body pivoting on them",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "keystone-roller-stone-lifting-on-the-hind-legs",
+          "looks_like": "the stone lifting off the ground on the hind legs",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung the stone at",
+        "hammered the flank with",
+        "slammed the keystone into"
+      ],
+      "description": "The beetle pivots on its forelegs and swings the stone round on its hind legs in an arc that takes the flank of the line."
+    },
+    {
+      "card": "move",
+      "id": "keystone-roller-arc-sweep",
+      "name": "arc sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "keystone-roller-forelegs-planted-for-the-pivot",
+          "looks_like": "the forelegs planted and the body pivoting on them",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "keystone-roller-stone-trailing-low-round-the-body",
+          "looks_like": "the stone trailing low round the body",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept with the stone",
+        "cleared the flank with",
+        "scythed through"
+      ],
+      "description": "A second, lower turn of the stone, dragged round the body at the height of a shin."
+    },
+    {
+      "card": "move",
+      "id": "keystone-roller-behind-swing",
+      "name": "behind swing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "keystone-roller-forelegs-planted-for-the-pivot",
+          "looks_like": "the forelegs planted and the body pivoting on them",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "keystone-roller-stone-lifting-on-the-hind-legs",
+          "looks_like": "the stone lifting off the ground on the hind legs",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "keystone-roller-flank-swing",
+      "verbs": [
+        "swung the stone behind",
+        "caught the rear with",
+        "slammed the keystone into"
+      ],
+      "description": "The swing as the raid that goes round behind the beetle believes it to be, a pivot that leaves the stone's own place empty."
+    },
+    {
+      "card": "move",
+      "id": "curator-folded-jab",
+      "name": "folded jab",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "curator-click-of-the-first-joint",
+          "looks_like": "a single click from the rod and the shut length coming up",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "curator-stamp-chest-turned-to-the-raid",
+          "looks_like": "the stamp on the chest turning square to the raid",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "jabbed",
+        "drove the folded rod into",
+        "stabbed at"
+      ],
+      "description": "The rod is carried shut to an arm's length and driven out in a single jab, a click sounding at the moment the first joint opens."
+    },
+    {
+      "card": "move",
+      "id": "curator-plumb-swing",
+      "name": "plumb swing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "curator-plumb-swinging-out-from-the-left-hand",
+          "looks_like": "the plumb swinging out from the left hand on its cord",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung the plumb at",
+        "knocked with the bob",
+        "struck across"
+      ],
+      "description": "The plumb in the left hand is swung out on its cord at whoever is nearest, with the rod held back."
+    },
+    {
+      "card": "move",
+      "id": "curator-half-drawn-thrust",
+      "name": "half-drawn thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "curator-clicks-running-down-the-rod",
+          "looks_like": "three clicks running down the rod as the joints open",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "curator-rod-at-a-spear-s-length",
+          "looks_like": "the rod held out at the length of a spear",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "thrust the half-drawn rod through",
+        "speared",
+        "drove the rod at"
+      ],
+      "description": "The rod is drawn to the length of a spear with a run of clicks and thrust out over the front of the raid."
+    },
+    {
+      "card": "move",
+      "id": "curator-joint-click-sweep",
+      "name": "joint-click sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "curator-clicks-running-down-the-rod",
+          "looks_like": "three clicks running down the rod as the joints open",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "curator-rod-swinging-level-from-the-hip",
+          "looks_like": "the half-drawn rod swinging level from the hip",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept the raid with the rod",
+        "cleared the line with",
+        "clicked round through"
+      ],
+      "description": "The half-drawn rod is swung level from the hip across the front, each joint clicking as it passes."
+    },
+    {
+      "card": "move",
+      "id": "curator-measuring-reach",
+      "name": "measuring reach",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "curator-clicks-running-down-the-rod",
+          "looks_like": "three clicks running down the rod as the joints open",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "laid the rod along",
+        "measured out",
+        "pricked"
+      ],
+      "description": "A short extension of one more joint, laid along whoever stands at the edge of the spear's length."
+    },
+    {
+      "card": "move",
+      "id": "curator-whole-line-sweep",
+      "name": "whole-line sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        },
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "curator-nine-clicks-in-a-row",
+          "looks_like": "nine clicks sounding one after another down the rod",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "curator-rod-open-to-the-whole",
+          "looks_like": "the rod open to its whole length and swinging out",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung the whole line over",
+        "swept the room with",
+        "raked with the open rod"
+      ],
+      "description": "With all nine joints open the rod is swung the length of the room, a grey dust shaken off the lead by the sweep."
+    },
+    {
+      "card": "move",
+      "id": "curator-open-rod-drop",
+      "name": "open-rod drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "curator-nine-clicks-in-a-row",
+          "looks_like": "nine clicks sounding one after another down the rod",
+          "specificity": 2
+        },
+        {
+          "at": 17,
+          "cue": "curator-rod-raised-over-the-head-open",
+          "looks_like": "the open rod raised high over the lead head",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "brought the whole rod down on",
+        "crushed under the open line",
+        "drove the rod into the floor at"
+      ],
+      "description": "The rod, open to its whole length, is raised over the head and brought down on the line of the raid."
+    },
+    {
+      "card": "move",
+      "id": "curator-plumb-fall",
+      "name": "plumb fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 16,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "curator-plumb-swinging-out-from-the-left-hand",
+          "looks_like": "the plumb swinging out from the left hand on its cord",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "let the plumb fall on",
+        "dropped the bob at",
+        "struck down with"
+      ],
+      "description": "The plumb is let go from the left hand and falls on the place where a fighter stood, breaking a grey dust."
+    },
+    {
+      "card": "move",
+      "id": "curator-reach-stop",
+      "name": "reach stop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "curator-click-of-the-first-joint",
+          "looks_like": "a single click from the rod and the shut length coming up",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "curator-stamp-chest-turned-to-the-raid",
+          "looks_like": "the stamp on the chest turning square to the raid",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "curator-folded-jab",
+      "verbs": [
+        "jabbed",
+        "drove the folded rod into",
+        "stabbed at"
+      ],
+      "description": "The jab as a crew that stands one pace beyond the folded rod believes it to be, a thrust that stops at the length of the rod and does no more."
+    },
+    {
+      "card": "boss",
+      "id": "keystone-roller",
+      "title": "Keystone Roller",
+      "floor": 62,
+      "room": "the-approach",
+      "creature": {
+        "id": "keystone-roller",
+        "name": "Keystone Roller",
+        "plural": "Keystone Rollers",
+        "floor": 62,
+        "zones": [
+          "the-approach"
+        ],
+        "level": 72,
+        "role": "field-boss",
+        "body": "crawler",
+        "bulk": 3600,
+        "attributes": {
+          "might": 18,
+          "agility": 8,
+          "endurance": 19,
+          "perception": 10,
+          "will": 12,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "keystone-roller-stone",
+            "name": "stone",
+            "type": "slam",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 180
+          },
+          {
+            "id": "keystone-roller-mandibles",
+            "name": "mandibles",
+            "type": "mandible",
+            "power": 6,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 150
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 7,
+          "pierce": 7,
+          "blunt": 6,
+          "fire": 1
+        },
+        "moves": [
+          "keystone-roller-arch-run",
+          "keystone-roller-slow-turn",
+          "keystone-roller-flank-swing",
+          "keystone-roller-arc-sweep",
+          "keystone-roller-behind-swing"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Works the fallen keystone across the road under the Gate Arch with its back to the way it is going, and drives it down the arch over whoever stands in the road; hurt, it pivots on its forelegs and swings the stone round on its hind legs."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-legs",
+            "drop": "keystone-roller-s-hind-leg-claw",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 12096,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A scarab as big as an ox, working a fallen keystone the size of a hay-cart across the road at the foot of the Approach. It rolls as its kind does, with its hind legs and its back to the way it is going, so the stone is behind it; it began on a ball of the bats' dung from the arch above and went on adding silt and sinter until the ball closed round the keystone.",
+        "tell": "The stone is at its tail and its hind legs are on it, so a party that goes round behind the beetle goes to where it swings. In the first phase it drives the stone down the arch in a long run and turns it slowly at the far end, and in the second it pivots on its forelegs and swings the stone through the flank. Strike the hind legs and the claw comes away whole.",
+        "verbs": [
+          "rolled the stone over",
+          "swung the keystone at",
+          "drove down"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Stone Run",
+          "moves": [
+            "keystone-roller-arch-run",
+            "keystone-roller-slow-turn"
+          ],
+          "adds": {
+            "monster": "pier-beetle",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Drives the keystone down the length of the Gate Arch over the front rank in a long run and turns it slowly at the far end, while two pier beetles that follow it through the dung work at the party's ankles."
+        },
+        {
+          "below": 450,
+          "pattern": "The Swing",
+          "moves": [
+            "keystone-roller-flank-swing",
+            "keystone-roller-arc-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Stands its ground with the forelegs planted and swings the stone round on its hind legs in an arc that takes the flank, trailing it low round its body for a second turn."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Ball in Front",
+        "moves": [
+          "keystone-roller-behind-swing"
+        ]
+      },
+      "reward": "roller-wing-case-plate",
+      "recommended_party": 8,
+      "recommended_level": 73
+    },
+    {
+      "card": "boss",
+      "id": "curator",
+      "title": "Curator",
+      "floor": 62,
+      "room": "dividing-room",
+      "creature": {
+        "id": "curator",
+        "name": "Curator",
+        "plural": "Curators",
+        "floor": 62,
+        "zones": [
+          "dividing-room"
+        ],
+        "level": 73,
+        "role": "field-boss",
+        "body": "statue",
+        "bulk": 12000,
+        "attributes": {
+          "might": 20,
+          "agility": 9,
+          "endurance": 20,
+          "perception": 16,
+          "will": 17,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "curator-rod",
+            "name": "jointed rod",
+            "type": "slam",
+            "power": 9,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 240
+          },
+          {
+            "id": "curator-plumb",
+            "name": "plumb",
+            "type": "weighted-cord",
+            "power": 7,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 120
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 7,
+          "pierce": 8,
+          "blunt": 3,
+          "fire": 1
+        },
+        "moves": [
+          "curator-folded-jab",
+          "curator-plumb-swing",
+          "curator-half-drawn-thrust",
+          "curator-joint-click-sweep",
+          "curator-measuring-reach",
+          "curator-whole-line-sweep",
+          "curator-open-rod-drop",
+          "curator-plumb-fall",
+          "curator-reach-stop"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Holds the head of the Brine Stair from the room where the line was divided and fights by measure, the rod shut to an arm's length, then half drawn to a spear's, then open to the whole; every joint that opens clicks, and he does not leave the room."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "right-arm",
+            "drop": "curator-s-jointed-rod",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 31536,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A lead figure twice a man's height at the head of the Castellum's top stair, a folding rod of nine joints in one hand and a plumb in the other, and the line's stamp on his chest where a man would wear a chain. He holds the line from the room where it was divided, and nobody on the floor knows whose office he kept or whose stamp it is.",
+        "tell": "The click is the tell: every joint that opens is heard, one for the folded rod, a run of three for the half-drawn, and nine in a row for the open line. The rod is longer than it looks, since he opens a joint as he steps, so a raid that stands one pace beyond the folded length is within the half-drawn. His wounds are grey with lead dust that poisons; strike the right arm that holds the rod and the jointed rod comes away whole.",
+        "verbs": [
+          "measured out",
+          "opened a joint at",
+          "swept"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Folded",
+          "moves": [
+            "curator-folded-jab",
+            "curator-plumb-swing"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Carries the rod shut to the length of an arm and jabs with it a single click at a time, the plumb swinging out from the other hand at whoever stands near."
+        },
+        {
+          "below": 650,
+          "pattern": "Half Drawn",
+          "moves": [
+            "curator-half-drawn-thrust",
+            "curator-joint-click-sweep",
+            "curator-measuring-reach"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The joints open down the rod in a run of three until it is the length of a spear, and it is carried out over the front of the raid and swung level at the hip when the line stands close."
+        },
+        {
+          "below": 300,
+          "pattern": "The Whole Line",
+          "moves": [
+            "curator-open-rod-drop",
+            "curator-whole-line-sweep",
+            "curator-plumb-fall"
+          ],
+          "adds": {
+            "monster": "line-walker",
+            "count": 1,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Opens all nine joints with a click each, swings the rod the length of the room and brings it down on the line, while the inspector comes up the Brine Stair from his round to tap the armour of the raid."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Measured Reach",
+        "moves": [
+          "curator-reach-stop"
+        ]
+      },
+      "reward": "curators-nine-joint-rod",
+      "recommended_party": 20,
+      "recommended_level": 73
+    },
+    {
+      "card": "armor",
+      "id": "roller-wing-case-plate",
+      "name": "Roller Wing-Case Plate",
+      "floor": 62,
+      "rarity": "rare",
+      "slot": "torso",
+      "class": "scale",
+      "protection": {
+        "slash": 8,
+        "pierce": 9,
+        "blunt": 10,
+        "fire": 1
+      },
+      "coverage": 820,
+      "encumbrance": 7,
+      "durability": 430,
+      "buy_price": null,
+      "sell_price": 174000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "keystone-roller"
+        }
+      ],
+      "flavor": "A breastplate of the cast wing-cases of a great scarab, overlapped in rows on a backing of quilted wool and bound with lead wire, each plate rubbed dull by sinter and silt and the whole sounding like a struck jar when it is hit. The arch-menders say it turns a falling stone as the beetle turned the road."
+    }
+  ]
+}

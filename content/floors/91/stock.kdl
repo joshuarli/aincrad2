@@ -1,0 +1,19 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 91 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "byre-end-armorer" {
+    stock "Farm-Hide Jerkin" price=2050000
+    stock "Farm Hobnailed Boots" price=2400000
+    stock "Ash Board Shield" price=2250000
+}
+
+shelf "byre-end-smith" {
+    stock "Byre Hay-Fork" price=600000
+    stock "Farm Flail" price=625000
+    stock "Goad-Staff" price=590000
+    stock "Hedging Sickle" price=536418
+    stock "Headland Scythe" price=670522
+}
+

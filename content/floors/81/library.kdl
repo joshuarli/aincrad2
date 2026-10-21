@@ -1,0 +1,182 @@
+pack "world"
+
+item "Spar and Gaff" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 154000
+    sell-price 38500
+}
+
+book "Spar and Gaff" {
+    craft "carpentry"
+    teaches "shape-bristlecone-haft"
+    teaches "make-spar-pole"
+    teaches "make-fowlers-knife"
+    teaches "make-sinew-sling"
+    teaches "make-bristlecone-trestle"
+    teaches "make-hair-cord-rod"
+    min-proficiency 0
+    from how="shop" id="ropehead-general"
+    price 154000
+}
+
+item "Hook and Steel" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 220000
+    sell-price 55000
+}
+
+book "Hook and Steel" {
+    craft "smithing"
+    teaches "fit-gaff-fittings"
+    teaches "make-ledge-peg-maul"
+    teaches "make-lip-billhook"
+    teaches "make-pith-wick-lamp"
+    min-proficiency 0
+    from how="shop" id="ropehead-general"
+    price 220000
+}
+
+item "Down and Neck-Skin" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 154000
+    sell-price 38500
+}
+
+book "Down and Neck-Skin" {
+    craft "tailoring"
+    teaches "make-down-quilted-coat"
+    teaches "make-gannet-skin-cap"
+    teaches "make-neck-skin-cuffs"
+    teaches "make-rope-round"
+    min-proficiency 0
+    from how="shop" id="ropehead-general"
+    price 154000
+}
+
+item "The Ring Bench Slate" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 132000
+    sell-price 33000
+}
+
+book "The Ring Bench Slate" {
+    craft "cooking"
+    teaches "hot-stone-bannock"
+    teaches "mutton-and-chive"
+    teaches "tarn-boiled-eggs"
+    teaches "fulmar-and-sorrel"
+    teaches "salted-gannet-and-meal"
+    teaches "puffin-in-its-fat"
+    teaches "fulmar-broth"
+    min-proficiency 0
+    from how="shop" id="ropehead-general"
+    price 132000
+}
+
+item "Cress and Oil" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 154000
+    sell-price 38500
+}
+
+book "Cress and Oil" {
+    craft "mixing"
+    teaches "sour-sorrel-water"
+    min-proficiency 0
+    from how="shop" id="ropehead-general"
+    price 154000
+}
+
+item "Gland and Sheath" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Gland and Sheath" {
+    craft "smithing"
+    teaches "make-gland-fed-lamp"
+    teaches "make-bill-sheath-dirk"
+    min-proficiency 760
+    from how="chest" id="turf-smooth-lintel-store-box"
+    copies 2
+}
+
+item "Skin and Pinion" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Skin and Pinion" {
+    craft "tailoring"
+    teaches "make-neck-skin-jerkin"
+    teaches "make-skua-pinion-cap"
+    teaches "make-salt-scale-round"
+    teaches "make-grass-blade-rug"
+    teaches "make-skin-toe-curtains"
+    min-proficiency 760
+    from how="chest" id="foot-pools-porters-bench-box"
+    copies 1
+}
+
+item "Gaff and Quill" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Gaff and Quill" {
+    craft "carpentry"
+    teaches "make-wing-bone-gaff"
+    teaches "make-flight-feather-bow"
+    teaches "make-scale-float-rod"
+    teaches "make-whipped-rope-shelf"
+    min-proficiency 760
+    from how="quest" id="pelts-for-the-soles"
+}
+
+item "Egg and Tube" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Egg and Tube" {
+    craft "carpentry"
+    teaches "make-bill-tube-lance"
+    min-proficiency 890
+    from how="find" id="The Landing"
+    copies 1
+}
+
+item "The Cut, the Tarn and the Pools" {
+    rarity "common"
+    kind "book"
+    buy-price 88200
+    sell-price 22050
+}
+
+book "The Cut, the Tarn and the Pools" {
+    fact "The Ribbon Cut is in The Turf and begins a fresh day with seventy catches."
+    fact "Ribbon dace shoal in the brown water of the Cut and ribbon stickleback keep to its banks, and The Salt Dace takes cut midge bait in wind between hours 6 and 10."
+    fact "The Tarn is in Ropehead and begins a fresh day with one hundred catches."
+    fact "Dew char shoal over the pale shelf of the Tarn and dew perch hold under the overhang of the north bank, and The Long Char takes tarn shrimp bait in fog between hours 5 and 9."
+    fact "The Foot Pools are in The Foot Shingle and begin a fresh day with ninety catches."
+    fact "Foot minnow shoal in the white of the pools and foot flounder lie flat on it."
+    fact "Neither The Salt Dace nor The Long Char can be held on any rod but the Scale-Float Rod."
+    fact "Island sheep graze the Turf all day and all year and are taken on the ledges."
+    fact "Wall dove feed on the Turf in autumn and winter."
+    min-proficiency 0
+    from how="shop" id="ropehead-general"
+    price 88200
+}

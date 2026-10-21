@@ -1,0 +1,112 @@
+pack "world"
+
+// Imported from content cards.
+
+// The rim and the middle of the floor, white coral rock eaten by drip and salt into knife-edged fins and mushroom-capped pillars, waist-high and set so close that a person goes through them by the lanes the tortoises have worn. The Teeth saw along the lip, the Turf grows in the wet bands between the fins, and at the near end the ground runs down to the lip of the Cut Pits above Limeburn.
+location "The Blades" {
+    kind "field"
+    safe #false
+    level-min 92
+    level-max 93
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Blades"
+}
+
+// A belt of blade rock a long bowshot across between the two ends of the Flat, with the tortoises' Road worn a shell wide and a hand deep through it as the only footing, and at its mouth the Graze, a ring of cropped bare rock. Beyond it lie the Brine End, the Old Pits green and still under a skin of weed, the Troughs rimmed with salt, and the foot of the Blowhole.
+location "The Neck" {
+    kind "field"
+    safe #false
+    level-min 92
+    level-max 93
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The round room at the top of the Blowhole where the pillar meets the roof, with the pillar's shaft open in its floor, a well of black that goes down to the lens. Every heave sends a cold wet breath up it, and a fine salt rain falls in the room; a square well cut in the pale stone of the roof leads on up.
+location "The Wellhead" {
+    kind "boss"
+    safe #false
+    level-min 93
+    level-max 93
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A hollow in the Blades is covered with bleached tortoise shells, upturned and nested where old tortoises go to die. The hamlet takes nothing from it, does not speak of it, and tells children it is a pit.
+location "The Shell Field" {
+    kind "field"
+    safe #false
+    level-min 92
+    level-max 93
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A rope descends from the deepest Old Pit to a ledge beside open water under the Flat. The hall is dark, warm and clear; when the Blowhole thuds, the lens rises a hand up its wall and falls.
+location "The Under-Flat" {
+    kind "field"
+    safe #false
+    level-min 92
+    level-max 93
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-85-route-0" {
+    from "Limeburn"
+    to "The Blades"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-85-route-1" {
+    from "The Blades"
+    to "The Neck"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-85-route-2" {
+    from "The Shell Field"
+    to "The Blades"
+    minutes 25
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-85-labyrinth-door" {
+    from "The Blowhole Foot"
+    to "The Neck"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-85-route-3" {
+    from "The Neck"
+    to "The Under-Flat"
+    minutes 35
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Blades" {
+    group "Reef Tropicbird" count=2 weight=55
+    group "Coconut Crab" count=1 weight=45
+}
+

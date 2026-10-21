@@ -1,0 +1,167 @@
+pack "world"
+
+trap "lee-drift-hollow" {
+    location "Pier Fields"
+    kind "pit"
+    difficulty 450
+    describe "A drift of tufa grit heaped on the lee side of a lone pier over the mouth of a broken drain, that lies like the rest of the drift and gives under a boot to the knee, the grit running down the hole after the leg."
+}
+
+trap "sinter-terrace-crust" {
+    location "Plumber's Valley"
+    kind "pit"
+    difficulty 500
+    describe "A white terrace below a weeping joint, a step a hand high with a skin of water on it, whose crust has grown out over a hollow the water has undercut and breaks like biscuit under a heel."
+}
+
+trap "silt-over-the-crack" {
+    location "Tank Range"
+    kind "pit"
+    difficulty 550
+    describe "The fine pale silt of a Dry Tank lying smooth over a crack in the lining, that takes a boot to the thigh and holds it as the silt runs in round the leg."
+}
+
+trap "ringing-sinter-plates" {
+    location "The Approach"
+    kind "alarm"
+    difficulty 600
+    describe "A run of sinter plates laid thin in the dry channel beside the road, that ring under a heel and break, and the ring goes out along the arcade for as far as the arches carry it."
+}
+
+trap "fallen-arch-gap" {
+    location "The Last Arch"
+    kind "pit"
+    difficulty 650
+    describe "A gap in the walk where an arch has come down, the way across it marked by a last slab with a skin of grit over it that bears nothing and drops a boot into the air above the Reach."
+}
+
+trap "lead-dust-by-the-sluice" {
+    location "Sluice Gallery"
+    kind "gas"
+    difficulty 700
+    describe "A grey drift of lead dust in the floor of the north gallery beside the lead sluice, shed by a figure that was struck there long ago, that lifts in a cloud when it is trodden and is breathed in."
+}
+
+trap "ridged-silt-pit" {
+    location "Silt Chambers"
+    kind "pit"
+    difficulty 750
+    describe "The dry silt of a settling chamber ridged by the draught over a deeper pit, so that a boot goes through the ridge to the thigh and the silt closes over it."
+}
+
+trap "skiff-rib-across-the-landing" {
+    location "Brine Stair"
+    kind "snare"
+    difficulty 800
+    describe "A rib of black oak from a skiff, wedged across a landing at the height of a shin and white with salt, that takes a foot in the dusk of the stair and throws whoever carries it onto the step."
+}
+
+hidden-room "the-low-vault" {
+    location "Plumber's Valley"
+    difficulty 1250
+    describe "A chamber under the bed of the valley, reached by a stair behind a lead lid in the Stamper's Yard, where the seven live pipes run side by side in a vault with the dead pipes green beside them. A hand on a live pipe feels it shiver, cold, and the vault carries the sound of the whole line going by, a low even breath with no beginning."
+    quiet
+}
+
+hidden-room "stampers-yard-hearth" {
+    location "Plumber's Valley"
+    difficulty 1200
+    describe "The lead works on flat ground at the south lip of the valley, casting tables each a bed of sand the length of a man, a stone roller, and a hearth fired with Lentisk faggots under a hood of tufa, with a bench along the wall out of the wind where the gleaners sit."
+    rest
+}
+
+hidden-room "the-full-cistern" {
+    location "Tank Range"
+    difficulty 1300
+    describe "A vault at the south end of the range whose roof fell in and was sealed by the rubble, behind a wall of tufa with a damp stain at the height of a man and a single reed in its crack. A stone pulled from it shows a black pool, still, with a lead pipe-joint weeping into it from the dark overhead, and a pouch on the ledge that someone left."
+    cache col=15600
+}
+
+hidden-room "voussoir-hollow" {
+    location "The Last Arch"
+    difficulty 1400
+    describe "A hole dug under the largest of the fallen voussoirs of the Reach, the block balanced on a pebble over the mouth of it, with the husks of pier beetles heaped round the lip; a scorpion lies up in it out of the sun and does not give the place up."
+    lair "Voussoir Scorpion" count=1
+}
+
+chance-at "Pier Fields" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Plumber's Valley" {
+    happens "spring" odds=40
+    happens "met-in-the-dark" odds=25
+}
+
+chance-at "Tank Range" {
+    happens "cache" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "The Approach" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Last Arch" {
+    happens "met-in-the-dark" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "Sluice Gallery" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Silt Chambers" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Brine Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "pier-fields-plumb-case" {
+    location "Pier Fields"
+    describe "A case of Lentisk plank bound with plumb cord and wedged in the lee of a lone pier under a drift of grit, left by a cord-man of some levelling crew who took his mark and did not come back for the case."
+    searching-min 700
+    book "Ringing and Stinging"
+    col 44800
+}
+
+chest "plumbers-valley-vent-box" {
+    location "Plumber's Valley"
+    describe "A box of Lentisk wood sealed with pipe solder and let into the foot of a vent tower, where the stone has been chipped out to take it, with the stamp of the pipe pressed into its lid."
+    searching-min 820
+    book "Sheet Over Wool"
+    col 85400
+}
+
+chest "tank-range-silt-cache" {
+    location "Tank Range"
+    describe "A cache at the foot of the wall of a Dry Tank, under a slab and a shin's depth of silt, with a rag of cord through a hole in the slab, left by a gleaner who went in after a child and was not seen to come out."
+    searching-min 1100
+    gear "Lead-Sheet Cuffs"
+    col 196000
+}
+
+chest "the-sluice-gallery-spindle-box" {
+    location "Sluice Gallery"
+    describe "In the north gallery beside the lead sluice, behind the stone that houses its wheel, a box of lead sheet with the spindle of the sluice inside it, worn bright where a hand has turned it."
+    searching-min 900
+    key "Lead Sluice Spindle"
+    col 125700
+}
+
+chest "the-brine-stair-rib-box" {
+    location "Brine Stair"
+    describe "On a landing among the ribs of a skiff, black and white with salt, a box of oak with a hasp of lead, left there by whoever last carried a lamp up the flights to the head of the stair."
+    searching-min 1000
+    gear "Sheet-Lined Cap"
+    col 161000
+}

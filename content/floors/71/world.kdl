@@ -1,0 +1,156 @@
+pack "world"
+
+// Imported from content cards.
+
+// A low bank of red stone along the open edge of the floor, a stone's throw wide and crested with the biggest teak on it, broken on the south-west side by the Grey Fall, where the river of the terraces above comes over the lip in a grey curtain. The crowns lean in from the open side, the light is white and low, and the rattan thickets at the foot of the bank hold the combs of the hornets a hand above the water.
+location "The Teak Rim" {
+    kind "field"
+    safe #false
+    level-min 83
+    level-max 84
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Teak Rim"
+}
+
+// The teak between the Ford and the rim that the fellers have ringed with an axe, a cut a hand wide through bark and sapwood, and left standing two rains to die and dry. The ground under the white trunks is open, bare of leaf and strewn with fallen limbs, and between the stands the living forest keeps its leaf, rough above and pale and felted beneath.
+location "The Ringed Stands" {
+    kind "field"
+    safe #false
+    level-min 83
+    level-max 84
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Ringed Stands"
+}
+
+// The low ground between the Rise and the Catch, a brown sheet of warm water over grey mud for half the year and cracked plates of fresh silt for the other, with thickets of spined rattan standing in it. A boot is set down on a floor that cannot be seen; the combs of the hornets stand in stairs on the stems, each a hand above the one below.
+location "The Flood Flats" {
+    kind "field"
+    safe #false
+    level-min 83
+    level-max 84
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Flood Flats"
+}
+
+// A laterite bank a cart wide and a man's height above the flats that runs from the foot of the Rise to the Catch, its ends sunk under the flood and its middle mile dry in any water, with the White Stands of dead trunks standing on both sides of it like bone. By night the bark carries a pale green foxfire at the height of a hand, and the avenue is a double row of faint lamps.
+location "The Causeway" {
+    kind "field"
+    safe #false
+    level-min 83
+    level-max 84
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Causeway"
+}
+
+// The platform round the mouth of the shaft at the head of the Catch, where the warm air comes up out of the bores as steady as a held breath and the roof stone sweats above. The stair to the floor above begins here, beside the lip of the shaft, and the stone of the landing is never cold.
+location "Knot's Landing" {
+    kind "boss"
+    safe #false
+    level-min 84
+    level-max 84
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-71-route-0" {
+    from "Khorsen"
+    to "The Teak Rim"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-71-route-1" {
+    from "The Ringed Stands"
+    to "The Teak Rim"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-71-route-2" {
+    from "Khorsen"
+    to "The Ringed Stands"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-71-route-3" {
+    from "Kamthal"
+    to "The Ringed Stands"
+    minutes 55
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-71-route-4" {
+    from "Kamthal"
+    to "The Flood Flats"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-71-route-5" {
+    from "The Causeway"
+    to "The Flood Flats"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-71-labyrinth-door" {
+    from "Gate Ring"
+    to "The Causeway"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Teak Rim" {
+    group "Tent Bat" count=1 weight=26
+    group "Tent Bat" count=2 weight=13
+    group "Teak Tiger" count=1 weight=30
+    group "Rain Hornet" count=2 weight=20
+    group "Rain Hornet" count=3 weight=10
+}
+
+encounter-table "The Ringed Stands" {
+    group "Girdle Langur" count=2 weight=30
+    group "Girdle Langur" count=3 weight=15
+    group "Teak Tiger" count=1 weight=25
+    group "Tent Bat" count=1 weight=20
+    group "Tent Bat" count=2 weight=10
+}
+
+encounter-table "The Flood Flats" {
+    group "Snake Raft" count=1 weight=30
+    group "Rain Hornet" count=2 weight=15
+    group "Rain Hornet" count=3 weight=10
+    group "Rain Hornet" count=4 weight=5
+    group "Rain Leech" count=1 weight=40
+}
+
+encounter-table "The Causeway" {
+    group "Girdle Langur" count=2 weight=26
+    group "Girdle Langur" count=3 weight=13
+    group "Tent Bat" count=1 weight=20
+    group "Tent Bat" count=2 weight=10
+    group "Snake Raft" count=1 weight=30
+}
+

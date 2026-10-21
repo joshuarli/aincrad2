@@ -1,0 +1,595 @@
+{
+ "part": "floor-27-country",
+ "cards": [
+  {
+   "card": "zone",
+   "id": "the-face",
+   "name": "The Face",
+   "floor": 27,
+   "kind": "mountain",
+   "safe": false,
+   "hidden": false,
+   "level_min": 30,
+   "level_max": 31,
+   "description": "The rim wall of the floor, a cliff of cream tuff pocked from foot to lip with round doors and dove holes, the one wall on the floor that takes the sun; galleries a cart wide run along it on ledges cut in the cliff, the three slots of the Clefts open in it with their verges and terraces of silt, the wind sets along it, and a coo comes out of every hole.",
+   "connects": [
+    {
+     "to": "ronbaru",
+     "minutes": 15
+    },
+    {
+     "to": "shutdoor",
+     "minutes": 35
+    },
+    {
+     "to": "the-crown",
+     "minutes": 40
+    },
+    {
+     "to": "the-long-stair",
+     "minutes": 35
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "gallery-bat",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "lantern-moth",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "loft-weaver",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "honeycomb-centipede",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 15
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-crown",
+   "name": "The Crown",
+   "floor": 27,
+   "kind": "field",
+   "safe": false,
+   "hidden": false,
+   "level_min": 30,
+   "level_max": 31,
+   "description": "The bare top of the rock, a scabbed crust cracked in long seams a pace wide, with cones of harder cap-rock standing on it like candles and warm loose dust lying in the hollows; the crust rings underfoot, the cones throw shadows a hundred paces, and south of them the roof darkens and the Drip falls.",
+   "connects": [
+    {
+     "to": "the-face",
+     "minutes": 40
+    },
+    {
+     "to": "the-long-stair",
+     "minutes": 25
+    },
+    {
+     "to": "the-fallen-loft",
+     "minutes": 20
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "tuff-scorpion",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "cistern-spider",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    },
+    {
+     "monster": "guano-beetle",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "loft-weaver",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-long-stair",
+   "name": "The Long Stair",
+   "floor": 27,
+   "kind": "cave",
+   "safe": false,
+   "hidden": false,
+   "level_min": 30,
+   "level_max": 31,
+   "description": "The stair-streets of the Middle Rooms, tubes a shoulder wide with floors worn into dishes, round holes a body wide in every wall and doors of cut stone on edge in their grooves; a light-well lets down a coin of daylight at noon, and the doves coo behind every wall that is a loft.",
+   "connects": [
+    {
+     "to": "shutdoor",
+     "minutes": 20
+    },
+    {
+     "to": "the-face",
+     "minutes": 35
+    },
+    {
+     "to": "the-crown",
+     "minutes": 25
+    },
+    {
+     "to": "the-lower-city",
+     "minutes": 30
+    },
+    {
+     "to": "the-draught-room",
+     "minutes": 20
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "honeycomb-centipede",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "cell-kobold",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "door-kobold",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    },
+    {
+     "monster": "tuff-worm",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 25
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-lower-city",
+   "name": "The Lower City",
+   "floor": 27,
+   "kind": "cave",
+   "safe": false,
+   "hidden": false,
+   "level_min": 30,
+   "level_max": 31,
+   "description": "The core of the rock, where the lamp-lighters' city stands cold and still under the Needle: galleries with the lamp niches cut in their walls, passage-stones in every groove, and no light in it that someone did not carry; at its inner end the Foot Door, the largest door in the rock, shuts the way up.",
+   "connects": [
+    {
+     "to": "the-long-stair",
+     "minutes": 30
+    },
+    {
+     "to": "the-dung-stair",
+     "minutes": 15
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "lamp-kobold",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 30
+    },
+    {
+     "monster": "niche-lure",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 25
+    },
+    {
+     "monster": "dovecall",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 25
+    },
+    {
+     "monster": "door-kobold",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 2,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-draught-room",
+   "name": "The Draught Room",
+   "floor": 27,
+   "kind": "cave",
+   "safe": false,
+   "hidden": true,
+   "level_min": 30,
+   "level_max": 31,
+   "description": "The one room in the Middle Rooms with no dust in it, a plain cell between two round holes where the draught of the Rock runs through from wall to wall; a lamp lit in it leans half over, and the floor is swept clean to the stone.",
+   "connects": [
+    {
+     "to": "the-long-stair",
+     "minutes": 20
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "lantern-moth",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    },
+    {
+     "monster": "cell-kobold",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    },
+    {
+     "monster": "dovecall",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 30
+    }
+   ],
+   "encounters_per_hour": 2,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-fallen-loft",
+   "name": "The Fallen Loft",
+   "floor": 27,
+   "kind": "ruin",
+   "safe": false,
+   "hidden": true,
+   "level_min": 30,
+   "level_max": 31,
+   "description": "A cone whose cap fell in, leaving a loft open to the roof with its dung warm and five paces deep over the floor and wild cliff doves on the tiers; the light comes straight down it and the shut dark of the rock stops at its rim.",
+   "connects": [
+    {
+     "to": "the-crown",
+     "minutes": 20
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "guano-beetle",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    },
+    {
+     "monster": "gallery-bat",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "loft-weaver",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    }
+   ],
+   "encounters_per_hour": 2,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-lamp-gallery",
+   "name": "The Lamp Gallery",
+   "floor": 27,
+   "kind": "boss-room",
+   "safe": false,
+   "hidden": false,
+   "level_min": 31,
+   "level_max": 31,
+   "description": "The top of the Needle, a round gallery under the roof ringed with lamp niches a hand deep, each with a black stain of soot above it; one niche is clean, and the stair to the floor above climbs behind it.",
+   "connects": [],
+   "encounters": [],
+   "encounters_per_hour": 0,
+   "inn_price": null
+  },
+  {
+   "card": "weapon",
+   "id": "cutters-pick",
+   "name": "Cutter's Pick",
+   "type": "war-pick",
+   "floor": 27,
+   "rarity": "common",
+   "power": 11,
+   "channel": "pierce",
+   "accuracy": 2,
+   "penetration": 300,
+   "durability": 372,
+   "encumbrance": 7,
+   "upgrade_cap": 5,
+   "buy_price": 24000,
+   "sell_price": 8000,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "ronbaru-smith"
+    }
+   ],
+   "flavor": "The pick that cuts a room out of tuff, a bird-beaked head of hard steel on a shaft of apricot wood, shipped up the stair finished and ground at the town's lever-smith until the beak is as bright as a spoon; it cuts a house, and a wall is only a house not yet cut."
+  },
+  {
+   "card": "weapon",
+   "id": "block-adze",
+   "name": "Block Adze",
+   "type": "hand-axe",
+   "floor": 27,
+   "rarity": "common",
+   "power": 11,
+   "channel": "slash",
+   "accuracy": 0,
+   "penetration": 150,
+   "durability": 366,
+   "encumbrance": 4,
+   "upgrade_cap": 5,
+   "buy_price": 24400,
+   "sell_price": 8133,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "ronbaru-smith"
+    }
+   ],
+   "flavor": "The adze of the Cutting Yard, its blade set across the shaft to square a block of cut tuff before it is sold, with a hammer face on the poll for the wedges; iron is dear, and the blade has been ground to a hand's breadth."
+  },
+  {
+   "card": "weapon",
+   "id": "door-lever",
+   "name": "Door Lever",
+   "type": "staff",
+   "floor": 27,
+   "rarity": "common",
+   "power": 11,
+   "channel": "blunt",
+   "accuracy": 2,
+   "penetration": 40,
+   "durability": 360,
+   "encumbrance": 6,
+   "upgrade_cap": 5,
+   "buy_price": 24800,
+   "sell_price": 8266,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "ronbaru-smith"
+    }
+   ],
+   "flavor": "The iron lever that rolls a door-stone, as long as a hip and a hand, with a cranked end that goes through the hole in the stone and a pad of goat-hide at the other; every house keeps one by its stone and every household has had to be told to bring it."
+  },
+  {
+   "card": "weapon",
+   "id": "passage-spear",
+   "name": "Passage Spear",
+   "type": "spear",
+   "floor": 27,
+   "rarity": "common",
+   "power": 11,
+   "channel": "pierce",
+   "accuracy": 1,
+   "penetration": 140,
+   "durability": 350,
+   "encumbrance": 5,
+   "upgrade_cap": 5,
+   "buy_price": 25200,
+   "sell_price": 8400,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "ronbaru-smith"
+    }
+   ],
+   "flavor": "A short spear with a leaf of Holdweir steel on a haft of squared cedar, cut off at the length of a passage a shoulder wide, so that it can be thrust and drawn without touching either wall; the cedar came up the stair and is dearer than the steel."
+  },
+  {
+   "card": "weapon",
+   "id": "lamp-hook",
+   "name": "Lamp Hook",
+   "type": "billhook",
+   "floor": 27,
+   "rarity": "common",
+   "power": 11,
+   "channel": "slash",
+   "accuracy": 3,
+   "penetration": 110,
+   "durability": 358,
+   "encumbrance": 4,
+   "upgrade_cap": 5,
+   "buy_price": 25600,
+   "sell_price": 8533,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "ronbaru-smith"
+    }
+   ],
+   "flavor": "The hooked blade on a pole that the lamp-lighters used to lift a lamp from its niche and to cut its wick short; it hangs a lamp or draws a limb off line with the same turn of the wrist, and its pole is blackened to the hand."
+  },
+  {
+   "card": "weapon",
+   "id": "wedge-maul",
+   "name": "Wedge Maul",
+   "type": "hammer",
+   "floor": 27,
+   "rarity": "common",
+   "power": 11,
+   "channel": "blunt",
+   "accuracy": -2,
+   "penetration": 90,
+   "durability": 374,
+   "encumbrance": 8,
+   "upgrade_cap": 5,
+   "buy_price": 26000,
+   "sell_price": 8666,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "ronbaru-smith"
+    }
+   ],
+   "flavor": "A maul of apricot root with a stone-hard head, the weight of two loaves, made to drive wedges into a seam of tuff before the block is lifted; it comes down on a thing the way it comes down on a wedge."
+  },
+  {
+   "card": "weapon",
+   "id": "wick-knife",
+   "name": "Wick Knife",
+   "type": "knife",
+   "floor": 27,
+   "rarity": "common",
+   "power": 11,
+   "channel": "pierce",
+   "accuracy": 4,
+   "penetration": 170,
+   "durability": 352,
+   "encumbrance": 2,
+   "upgrade_cap": 5,
+   "buy_price": 26400,
+   "sell_price": 8800,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "ronbaru-smith"
+    }
+   ],
+   "flavor": "A thin knife with a hilt of apricot wood, made to trim a wick of twisted door-silk and to cut the pin out of a groove from the wrong side; it has done both of those more often than it has done anything else."
+  },
+  {
+   "card": "weapon",
+   "id": "apricot-pin-club",
+   "name": "Apricot Pin Club",
+   "type": "mace",
+   "floor": 27,
+   "rarity": "common",
+   "power": 11,
+   "channel": "blunt",
+   "accuracy": 0,
+   "penetration": 110,
+   "durability": 368,
+   "encumbrance": 7,
+   "upgrade_cap": 5,
+   "buy_price": 26800,
+   "sell_price": 8933,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "ronbaru-smith"
+    }
+   ],
+   "flavor": "A club turned from the thick end of the pin that lies in a door-groove, its knot of root left on the head for weight, black with the hands of the household that kept it; the pins are the only wood the floor grows and are burned only when the tree has stopped bearing."
+  },
+  {
+   "card": "weapon",
+   "id": "snuffers-pole",
+   "name": "Snuffer's Pole",
+   "type": "staff",
+   "floor": 27,
+   "rarity": "rare",
+   "power": 12,
+   "channel": "blunt",
+   "accuracy": 3,
+   "penetration": 120,
+   "durability": 376,
+   "encumbrance": 6,
+   "upgrade_cap": 5,
+   "buy_price": null,
+   "sell_price": 53500,
+   "sources": [
+    {
+     "how": "boss-reward",
+     "from": "sootwick-the-lamp-lord"
+    }
+   ],
+   "flavor": "A long pole of apricot wood blackened to the grain, with a cup of beaten brass at the head that closes over a flame, and a hard knob at the other end that is the only part of it a lamp-lighter ever had to clean; it goes through a fighter's guard as it goes through a lamp's glow."
+  },
+  {
+   "card": "armor",
+   "id": "felt-quilted-sleeves",
+   "name": "Felt-Quilted Sleeves",
+   "floor": 27,
+   "rarity": "common",
+   "slot": "arms",
+   "class": "cloth",
+   "protection": {
+    "slash": 4,
+    "pierce": 4,
+    "blunt": 5,
+    "fire": 1
+   },
+   "coverage": 780,
+   "encumbrance": 4,
+   "durability": 396,
+   "buy_price": 86000,
+   "sell_price": 28666,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "ronbaru-armorer"
+    }
+   ],
+   "flavor": "Sleeves of felt that came down the stair from the Wolf Plains, quilted over with dove down in rows of the household's own stitching and laced at the wrist; they turn a blow aside as a quilt does and are warm in the draught."
+  },
+  {
+   "card": "armor",
+   "id": "terebinth-tanned-gaiters",
+   "name": "Terebinth-Tanned Gaiters",
+   "floor": 27,
+   "rarity": "common",
+   "slot": "legs",
+   "class": "leather",
+   "protection": {
+    "slash": 5,
+    "pierce": 4,
+    "blunt": 5,
+    "fire": 0
+   },
+   "coverage": 800,
+   "encumbrance": 5,
+   "durability": 398,
+   "buy_price": 96000,
+   "sell_price": 32000,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "ronbaru-armorer"
+    }
+   ],
+   "flavor": "Gaiters of goat hide tanned pale yellow in terebinth bark, stiff as a board for the first month and laced to the knee; they are cut to a stair-street, with no more calf than a shoulder-wide passage lets a man swing."
+  }
+ ]
+}

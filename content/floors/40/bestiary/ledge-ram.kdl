@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Ledge Ram. The old male of the pillar herds, brown-fleeced and heavy in the neck, who fights the other rams across the gaps between the pillars on every dawn of the rut, so that the knock of horn on horn runs down the ravine like a mallet on a post.
+
+world {
+    monster "Ledge Ram" {
+        level 47
+        col-min 76800
+        col-max 78600
+        drop "Ledge Ram Fleece" chance=600 quantity=1
+        drop "Ledge Ram Horn" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "ledge-ram-forehoof-pawing-the-rock-once"
+    cue "ledge-ram-three-paces-backward"
+    cue "ledge-ram-horns-dipping-for-a-knock"
+
+    // The ram backs three paces from where it pawed and runs, and the butt drives whoever is in front of it back and leaves him reeling.
+    ability "ledge-ram-pawed-run" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "stunned" ticks=60
+            }
+        }
+        telegraph at=0 cue="ledge-ram-forehoof-pawing-the-rock-once" specificity=2
+        telegraph at=14 cue="ledge-ram-three-paces-backward" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The knock of horn on horn that runs down the ravine every dawn of the rut, given here to whatever is held up in front of the ram.
+    ability "ledge-ram-gap-knock" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=48
+            }
+        }
+        telegraph at=0 cue="ledge-ram-horns-dipping-for-a-knock" specificity=2
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    equipment "ledge-ram-horns" slot="jaws" natural=#true {
+        weapon family="butting-horn" power=6 channel="blunt" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "ledge-ram-pawed-run"
+        grants "ledge-ram-gap-knock"
+    }
+
+    equipment "ledge-ram-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    // He paws the rock once, always once, and backs three paces before he runs. The run is the blow: it drives the fighter in front of it back and can leave him stunned, so the heavy hit is the one to read. Between runs he knocks his head at the nearest man instead. The horn boss, if the horns are broken, comes away whole.
+    species "ledge-ram" body="ox" doctrine="mob" bulk=1100 tags="beast ox bruiser" mirrors-monster="Ledge Ram" {
+        attribute "might" 18
+        attribute "agility" 12
+        attribute "endurance" 15
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "ledge-ram-horns"
+        natural "ledge-ram-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "ledge-ram-forehoof-pawing-the-rock-once" "one forehoof drawn once across the rock"
+    term "cue" "ledge-ram-three-paces-backward" "the ram backing three paces from its mark"
+    term "cue" "ledge-ram-horns-dipping-for-a-knock" "the horns dipping to meet a rival's"
+    term "ability" "ledge-ram-pawed-run" "pawed run"
+    term "ability" "ledge-ram-gap-knock" "gap knock"
+    term "equipment" "ledge-ram-horns" "horns"
+    term "species" "ledge-ram" "ledge ram" plural="ledge rams"
+}

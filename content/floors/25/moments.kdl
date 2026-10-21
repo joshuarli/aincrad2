@@ -1,0 +1,334 @@
+pack "world"
+
+moment "Gold in the joints" {
+    title "Gold in the joints"
+    describe "In the weeks of the first frost soft needles a finger long come over the rim in the falls, in tufts of thirty or so, and lodge in the joints of the colonnade from the top down until the cliff is gilded to its foot. They are caught in the fleeces of the goats on the tops, and the Burn runs yellow for a week."
+    location "Cleft Steps"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 15
+    days 49 65535
+    notice 450
+    keepsake "Tuft of gold needles"
+}
+
+moment "The note in the paving" {
+    title "The note in the paving"
+    describe "The wind across the gaps of the colonnade gives one note, and on the Shelf it comes up through the paving into a boot, so that a person stands in it to the shin before he hears it. A cup set down on the black tops rings very faintly, a long way under every other sound."
+    location "Giltstein"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 20
+    days 0 65535
+    notice 450
+}
+
+moment "Small grey skies" {
+    title "Small grey skies"
+    describe "When the fog lifts off the Shelf the wet black tops of the paving hold the sky, each the width of a dinner plate, and the street between the houses is laid with small grey skies that slide as a person walks. A boot put down on one breaks it into rings."
+    location "Giltstein"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 14
+    days 14 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Falls torn white" {
+    title "Falls torn white"
+    describe "In a strong wind both falls of the Shelf leave the lip and are gone before they have fallen the height of a house, the water torn to a white smoke that the wind lays flat along the face of the cliff. The cloud below takes the smoke without a mark."
+    location "Giltstein"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 17
+    days 28 65535
+    notice 450
+    weather "wind"
+}
+
+moment "The drone sinks" {
+    title "The drone sinks"
+    describe "At dusk the wind drops and the one note of the columns sinks to a hum. The goats on the tops above stand as still as the stone they stand on, and a fleece tuft in a joint does not stir."
+    location "Cleft Steps"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 20
+    days 0 65535
+    notice 350
+}
+
+moment "Still behind the Dyke" {
+    title "Still behind the Dyke"
+    describe "In the lee of the Dyke the air is dead still and the mist lies in the lane, and a step in the Throat has no echo. The wind goes over the top of the wall with a long breath and does not come down."
+    location "Dyke Gap"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 7 16
+    days 21 65535
+    notice 350
+}
+
+moment "Fog on the Flat" {
+    title "Fog on the Flat"
+    describe "The cloud climbs the colonnade and lies over the Flat, and the boundary stones go one by one as a person walks, until the Dyke itself is lost twenty paces away. What is left is a low note that does not change, and which way it is louder."
+    location "Peat Flat"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 16
+    days 35 65535
+    notice 350
+    weather "fog"
+}
+
+moment "The pool at the back" {
+    title "The pool at the back"
+    describe "At the back of the cave, beyond the last hanging end of column, a black pool lies flat under a slow drip. The drone that fills the rest of the cave does not reach it, and a drop falling into it makes a ring that crosses the whole surface before the next."
+    location "Lamb Cave"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 0 23
+    days 56 65535
+    notice 350
+}
+
+moment "A lamb through the arch" {
+    title "A lamb through the arch"
+    describe "In a spate a lamb comes through the low arch where the Fold Burn goes under the Dyke, on its side in the water, and is set on its feet by the pool below. It shakes itself from the nose to the tail, bawls once at the wall it came through, and goes off down the burn."
+    location "Dyke Gap"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 18
+    days 14 65535
+    notice 350
+    weather "rain"
+}
+
+moment "The steelyard comes level" {
+    title "The steelyard comes level"
+    describe "On a weighing morning forty porters lift a sack of fleece to the long cedar arm of the steelyard, the weigher taps the weight-stone with his knuckle, and the arm comes level with a sound like a held breath let go. The next sack is already on its sling."
+    location "Giltstein"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 12
+    days 28 65535
+    notice 350
+}
+
+moment "A hare washing" {
+    title "A hare washing"
+    describe "At dusk a fell hare sits up in the heather at the margin of the moor, brown to the ears, and washes its face with both forefeet, one ear and then the other, with a care it gives to nothing else. It goes down to the grass when the face is clean."
+    location "Peat Flat"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 20
+    days 7 65535
+    notice 350
+}
+
+moment "Skuas on the bank" {
+    title "Skuas on the bank"
+    describe "Two skuas stand on the cut face of a peat bank with their backs to the wind and their wings half open, quarrelling over the same hole in the peat. One of them has a pellet in its beak and drops it when the other shouts."
+    location "Peat Flat"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 16
+    days 42 65535
+    notice 350
+    keepsake "Skua pellet"
+}
+
+moment "Mutton going dark" {
+    title "Mutton going dark"
+    describe "Along the lip the hung mutton goes from red to brown to black in the slatted wind-houses, and on a dry cold morning the whole row smells of salt and old fat and of the iron of the laths. The oldest sides ring when a knuckle is rapped on them."
+    location "Giltstein"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 11
+    days 0 65535
+    notice 350
+}
+
+moment "The dark ring" {
+    title "The dark ring"
+    describe "In the ring of rank dark grass at the edge of a fold, where the dung lies thickest and no ewe will graze, the blewits stand in a circle, lilac all through, with a smell of fruit that comes up before the cap is lifted. The lilac fades in an hour out of the ground."
+    location "The Folds"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 7 15
+    days 63 65535
+    notice 350
+}
+
+moment "The pot never taken off" {
+    title "The pot never taken off"
+    describe "The pot of mutton broth on the hearth of the Ground House is never taken off, and whoever comes in out of the fog is handed a bowl by the household that keeps the row without a question. The bowls are of column-end, hollowed, and kept warm on the hearthstone."
+    location "Stooping Ground"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 16 21
+    days 21 65535
+    notice 350
+}
+
+moment "Tea from the needles" {
+    title "Tea from the needles"
+    describe "Gold needles go into a black iron pot and are boiled until the water is the colour of old brass, and the room fills with a bitter resinous smell that is not any tree's on the floor. The drinker holds the cup at his chin, where the steam rises into his face."
+    location "Giltstein"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 22
+    days 49 65535
+    notice 350
+}
+
+moment "The setter at his stone" {
+    title "The setter at his stone"
+    describe "In the Shear-Setter's front room a man holds the blade of a shepherd's shears to a grindstone no bigger than a cheese, turning the edge a hair at a time and testing it on a thread of wool he drops onto it. The thread parts without a sound."
+    location "Giltstein"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 17
+    days 35 65535
+    notice 350
+}
+
+moment "Splicing a pole" {
+    title "Splicing a pole"
+    describe "A cedar pole is spliced from three short lengths, the ends scarfed and fitted, the join served with goat-hair cord drawn tight with a stick and the end tucked under. When it is stood up and struck with a fist it rings as one length."
+    location "Giltstein"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 15
+    days 14 65535
+    notice 350
+    keepsake "Cedar splice-end"
+}
+
+moment "Grooves in the Honing Floor" {
+    title "Grooves in the Honing Floor"
+    describe "The pavement of cut column tops under the wool barn is worn into long black grooves where the shears of many years have been set, polished like glass, and no two of them run alike. Each is a hand's breadth wide and deeper than a finger."
+    location "The Folds"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 28 65535
+    notice 350
+}
+
+moment "The Lowering Line sings" {
+    title "The Lowering Line sings"
+    describe "A sack comes down from Sack Ledge on the goat-hair rope paid out through the iron ring let into the rock, a man at the head and a man at the foot, and the rope sings in the ring a note a little below the drone. The man at the foot steps in to take the weight before the note stops."
+    location "Cleft Steps"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 0 65535
+    notice 350
+}
+
+moment "Six black boulders" {
+    title "Six black boulders"
+    describe "Just left of the slab at the Door a heap of boulders lies, three and two and one, each as big as a calf and six-sided on its faces like a fallen column-end, and black. Every other stone on the floor wears the grey and orange crust, and these are bare."
+    location "Dyke Gap"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 19
+    days 0 65535
+    notice 450
+    keepsake "Black column chip"
+}
+
+moment "Dusk at the foot of the Steps" {
+    title "Dusk at the foot of the Steps"
+    describe "A porter with a sack for the Steps stops at the bottom riser at dusk, looks up the cleft at the goats standing on their tops against the last light, and sets the sack down against the wall. He takes the lamp from its hook instead. The goats have not moved since he came."
+    location "Giltstein"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 20
+    days 7 65535
+    notice 350
+}
+
+moment "Waiting on the bank" {
+    title "Waiting on the bank"
+    describe "A peat-cutter caught on the Flat when the fog shuts sits down on the bank with his back to the wind and his spade across his knees, and does not move until the low note of the Dyke has gone steady in one ear. Then he stands and walks toward it."
+    location "Peat Flat"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 18
+    days 21 65535
+    notice 350
+    weather "fog"
+    keepsake "Cut of dry peat"
+}
+
+moment "Stooped to" {
+    title "Stooped to"
+    describe "A Yearling Giant at his boundary stone bends from his height until his face is level with a porter's, looks, and straightens. The porter does not move or speak until the giant has turned back to his heap."
+    location "Peat Flat"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 9 17
+    days 63 65535
+    notice 350
+}
+
+item "Tuft of gold needles" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Skua pellet" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Cedar splice-end" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Black column chip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Cut of dry peat" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}

@@ -1,0 +1,155 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 48 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Stair Yard Room" {
+    location "Lindarth"
+    rung "let-room"
+    rent-weekly 68000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room off the Stair Yard under the arch of the old first weir, with a bed built into a recess of the flint wall and a worn-out millstone for a doorstep, so that the lodger comes in over a stone another household has sat on."
+    drawback "The yard is crossed all day by ponies in strings and the loads for the brass house, and the lodger is woken before light by the first of them."
+}
+
+dwelling "Plank Walk Room" {
+    location "Lindarth"
+    rung "let-room"
+    rent-weekly 80200
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room over a plank walk that follows a carrier through the town, with a window on the water and a bed with a lamp at its head, as every plank walk has a lamp at each end."
+    drawback "The carrier talks all night under the floor, and the lodger learns by its pitch how the Head Weir stands."
+}
+
+dwelling "Bell Frame Room" {
+    location "Lindarth"
+    rung "let-room"
+    rent-weekly 105200
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room beside the frame in the Peal where every mill has hung a sample of its bell, with a window on the Meet and the four brooks lying side by side in one bed, white, grey, blue and brown."
+    drawback "The bells are struck by hand whenever a drinker names a mill, and the lodger sleeps to a note a minute."
+}
+
+dwelling "Hearth-Quern Room" {
+    location "Lindarth"
+    rung "let-room"
+    rent-weekly 130600
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "The back room of a miller's house where the household's quern stands on its bench, with a hearth-stone beside it that the flat cakes are baked on, and a bed in the warm angle of the wall."
+    drawback "The quern is turned by whoever is awake before the bread, and the lodger is the next on the list."
+}
+
+dwelling "Drowner's Cottage" {
+    location "Lindarth"
+    rung "lease"
+    rent-weekly 437300
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A cottage on the bank of a carrier with a sluice at its door, built of chalk block banded with flint and roofed in reed, with a kitchen under a slab hood, a cellar cut into the chalk for the winter's cakes and a bench where the sluice boards are mended."
+    drawback "The sluice is drawn at the Head Drowner's word, and the household is up in the night when the water is wanted on the panes."
+}
+
+dwelling "Miller's Terrace House" {
+    location "Lindarth"
+    rung "lease"
+    rent-weekly 489800
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A house on the gravel terrace above the drowning with a hatch at the front where flour is sold by the scoop, a rack under the beams for smoked trout and a larder cut deep into the chalk behind."
+    drawback "The mill runs a street away and the whole house hums with it, and the flour dust settles on everything the lodger owns."
+}
+
+dwelling "Cress Cutter's Room" {
+    location "Cressbeds"
+    rung "let-room"
+    rent-weekly 66800
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A low room against the wall of the Whitebrook village with a wet floor-board and a bed on a stone shelf, where the cutters who work the beds from first light sleep between the cutting and the sacking."
+    drawback "The cress is cut and sacked wet at dawn, and the lodger sleeps to the noise of the sacking."
+}
+
+dwelling "Wet Wall Room" {
+    location "Cressbeds"
+    rung "let-room"
+    rent-weekly 78000
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A dry room built into the vole wall on the stream side of a village, with its door facing the beds and its back to the water, where a lodger can hear a vole at the wall and be glad of it."
+    drawback "A mink is let alone on the bank until it takes a hen, and the lodger hears the hens when it does."
+}
+
+dwelling "Bed Edge Room" {
+    location "Cressbeds"
+    rung "let-room"
+    rent-weekly 110100
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room above the stepped beds of the Greybrook village, with a window on the six gravel basins falling away down the slope and the water running off clear at the foot to the brook."
+    drawback "In the cold weeks the heads steam, and the window is white from first light until the sun is high."
+}
+
+dwelling "Frost Steam Room" {
+    location "Cressbeds"
+    rung "let-room"
+    rent-weekly 126900
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room with a bench worn smooth by the bundles of cress, built on the lip of the Bluebrook village where the water runs the same cool in every month, so that the sill is wet with it in January and in June."
+    drawback "The cress is bundled on the bench at the foot of the bed, and a lodger who wants the bench waits for the bundles."
+}
+
+dwelling "Growers' House" {
+    location "Cressbeds"
+    rung "lease"
+    rent-weekly 426200
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of a household of growers, walled on the stream side against voles, with a kitchen where the cress is cooked through, a cellar cut into the chalk for the sacking and a bench in the yard where the knives are whetted."
+    drawback "The beds are cut by the household before light, and the house cooks everything through, however fresh the cress."
+}
+
+dwelling "Bed Walker's House" {
+    location "Cressbeds"
+    rung "lease"
+    rent-weekly 458300
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A low house of the Brownbrook village, whose stained beds sell for less, with a larder cut deep for the wet sacking and a rack along the roof where the trout are smoked."
+    drawback "The Brownbrook beds are stained and the house is paid less for them, and it counts what it has every night."
+}
+

@@ -1,0 +1,350 @@
+pack "world"
+
+moment "Thaw-tails on the lip" {
+    title "Thaw-tails on the lip"
+    describe "In the weeks of the thaw grey-yellow catkins begin to come over the rim from the floor above, silky when fresh and dusty yellow when they have shed, a few at a time on the wind and then in drifts, and they lie on the wet snow like fur cut from some animal."
+    location "The Fell Edge"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 12
+    days 0 65535
+    notice 450
+    keepsake "Thaw-tail"
+}
+
+item "Thaw-tail" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The plume off the lip" {
+    title "The plume off the lip"
+    describe "In every wind the top smokes. The snow lifts off the ridge in a long white plume and goes over the lip to fall on the floor below, where it is not expected and does not stay."
+    location "The Fell Edge"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 17
+    days 14 65535
+    notice 450
+    weather "wind"
+}
+
+moment "The Stalks glow from inside" {
+    title "The Stalks glow from inside"
+    describe "At the low noon the sun lights the ice from the side and the row of columns at the near end of the lake glows blue at its core, each with a shadow as long as a house lying across the sheet."
+    location "The Fell Edge"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 28 65535
+    notice 450
+    weather "clear"
+}
+
+moment "The lake talks" {
+    title "The lake talks"
+    describe "After dark the new ice grows with a long low boom that runs from one shore to the other and ends in a ringing crack, and from the Stalks comes a sound like a stick drawn along a fence."
+    location "Pole's Length"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 20 23
+    days 42 65535
+    notice 350
+}
+
+moment "The clicking stops" {
+    title "The clicking stops"
+    describe "The click of reindeer feet, which has gone on since the morning from somewhere out on the fells, stops in the quarter to the north. The rest goes on. In the gap a raven on a cairn goes quiet, then another."
+    location "Third Turn"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 14 19
+    days 0 65535
+    notice 350
+}
+
+moment "The hiss of the threads" {
+    title "The hiss of the threads"
+    describe "At first light a thin sound like rain on a roof comes in from far out on the lake, where the threads from the roof land, and the wind carries their spray to the shore as a haze that furs the poles of the Racks with rime before the sun is over the fells."
+    location "Pole's Length"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 8
+    days 14 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Smoke standing straight up" {
+    title "Smoke standing straight up"
+    describe "In the still of the afternoon the smoke from the huts of Holefast stands straight up from the stone above the shelf, a dozen grey stalks in a row, and the sound of an iron chisel on ice comes up the slope with it."
+    location "Worn Guard"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 14 17
+    days 28 65535
+    notice 350
+}
+
+moment "Rain on paper" {
+    title "Rain on paper"
+    describe "Under the crust of the flat there is a steady dry rustle like rain on paper, the passing of animals in their thousands, and the crust itself shivers a little over the runs. Nothing can be seen to move."
+    location "Closed Ring"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 0 23
+    days 42 65535
+    notice 350
+}
+
+moment "A stone for the cairn" {
+    title "A stone for the cairn"
+    describe "On the last fell top every walker adds a stone to the cairn, and the cairn is shoulder-high and the colour of the plates it is built of. A stone is picked from the shattered ground at the lip, carried to the cairn and set on the top."
+    location "The Fell Edge"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 18
+    days 0 65535
+    notice 400
+    keepsake "Cairn stone"
+}
+
+item "Cairn stone" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Stake to stake in the blizzard" {
+    title "Stake to stake in the blizzard"
+    describe "In a blizzard the antler stakes in their cairns every fifty paces, each with a rag tied on, are the only road, and a party walks from one to the next in a line with a hand on the rope and counts the paces to the following rag."
+    location "Third Turn"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 0 23
+    days 14 65535
+    notice 400
+    weather "snow"
+    keepsake "Stake rag"
+}
+
+item "Stake rag" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Ringing under the crook" {
+    title "Ringing under the crook"
+    describe "A fisher going out to the stakes strikes the shelf with the iron foot of his crook at every step and listens. A high clear ring is sound ice and a dull one is not, and a dull one is answered by a step to the side and the iron struck again."
+    location "Pole's Length"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 28 65535
+    notice 400
+}
+
+moment "The long line to the tor" {
+    title "The long line to the tor"
+    describe "From the plateau above Holefast the stakes run on in a line to the notch where the tor stands, a day and a half of rags on antler, each smaller than the last, with the last so far that it is a pinprick against the sky."
+    location "Worn Guard"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 9 15
+    days 42 65535
+    notice 400
+    weather "clear"
+}
+
+moment "The calves taste the catkins" {
+    title "The calves taste the catkins"
+    describe "In the weeks of the thaw the cows heavy in calf lick the drifts of fallen catkins, and the calves, born in those weeks, taste them before they taste grass, with their wet noses shoved into the grey fluff and their tails going."
+    location "Closed Ring"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 16
+    days 0 65535
+    notice 400
+}
+
+moment "A fox and a mitten" {
+    title "A fox and a mitten"
+    describe "A blue fox that has followed a party's trail half a day at a throw's distance stops at a mitten dropped in the snow, sits down to look at it, takes it by the thumb and trots away with it in the direction of the folds."
+    location "Third Turn"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 17
+    days 14 65535
+    notice 400
+}
+
+moment "A field of small dry clicks" {
+    title "A field of small dry clicks"
+    describe "From a ridge on the plateau a herd is heard before it is seen, a field of small dry clicks that crosses the snow from further than the animals can be seen, and a calf's click, higher than the cows', goes among them."
+    location "Worn Guard"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 18
+    days 28 65535
+    notice 400
+    weather "clear"
+}
+
+moment "The otter's slide" {
+    title "The otter's slide"
+    describe "On the black ice below the stakes the otter comes out of its hole, throws itself on its belly, and slides the length of the shelf on its own momentum with its forepaws held out in front, and goes in at the other end of the run with hardly a splash."
+    location "Pole's Length"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 10 15
+    days 42 65535
+    notice 400
+}
+
+moment "The blue cushion opens" {
+    title "The blue cushion opens"
+    describe "In the bare ring of gravel that the thaw melts round the foot of every column of the Stalks, a small blue cushion of a flower on a stalk as long as a thumb opens at the low noon, when the sun lights the ice, and shuts again within the hour. Nobody here has a name for it."
+    location "Sledgemark"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 56 65535
+    notice 500
+    weather "clear"
+    keepsake "Pressed blue cushion"
+}
+
+item "Pressed blue cushion" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Shed antler on the snow" {
+    title "Shed antler on the snow"
+    describe "Where the bulls have rubbed and shed after the rut the snow is littered with cast antler, brow tines and beams as white as bone with the dark of the root at one end, and the best are lifted and carried to the benches of Sledgemark."
+    location "Worn Guard"
+    occasion "forage"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 0 65535
+    notice 400
+    keepsake "Cast tine"
+}
+
+item "Cast tine" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Blocks cut from the crust" {
+    title "Blocks cut from the crust"
+    describe "In the hard cold a herder cuts blocks of crust with a long bone saw and stacks them in a half ring against the wind, three courses high, so that a lee is made in the open in the time it takes to boil a pot."
+    location "Closed Ring"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 14 65535
+    notice 400
+}
+
+moment "Tallow on the runners" {
+    title "Tallow on the runners"
+    describe "Over the door of the Lake House six pale runners of cast antler are nailed in two rows of three, each as long as a man and worn to a gloss along the underside, and a hand with a rag of tallow goes along them one after another. Not one has a mark of use on it."
+    location "Sledgemark"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 16
+    days 28 65535
+    notice 400
+}
+
+moment "Sinew drawn from the cull" {
+    title "Sinew drawn from the cull"
+    describe "On the Racks at the killing the sinew is drawn from the back of the cull, a hand's breadth of white cord from each animal, and dried on a pole until it is as hard as wire, to be pounded soft with a stone and split into threads for every purpose."
+    location "Sledgemark"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 42 65535
+    notice 400
+}
+
+moment "Raspberries on the hummock" {
+    title "Raspberries on the hummock"
+    describe "On the dry hummocks of the bog the arctic raspberries ripen in the weeks of the thaw, one red fruit to a stalk no higher than a hand, and the smell of them is stronger than the fruit's size allows."
+    location "Closed Ring"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 18
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Burbot on a hot stone" {
+    title "Burbot on a hot stone"
+    describe "At dusk at the stakes a fisher lays a split burbot on a stone taken hot from the hearth and the skin lifts and the smell of the fat comes across the whole shelf, and nobody in the camp is talking."
+    location "Pole's Length"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 16 20
+    days 14 65535
+    notice 400
+}
+
+moment "Crowberries after the frost" {
+    title "Crowberries after the frost"
+    describe "A mat of crowberry in the cracks of the fell tops, black and watery before the frost, turns sweet in a night, and a herder crouches over it with a cupped hand and eats them as fast as he can pick."
+    location "Third Turn"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 16
+    days 28 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Marrow cracked at the fire" {
+    title "Marrow cracked at the fire"
+    describe "A herder at a fire of dung on the lee of the gorge splits a reindeer shin-bone with the back of an axe, shakes the marrow out in one piece and eats it hot from his hand, with the steam coming off."
+    location "Back Drift"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 15 19
+    days 42 65535
+    notice 400
+}

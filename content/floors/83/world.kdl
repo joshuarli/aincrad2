@@ -1,0 +1,121 @@
+pack "world"
+
+// Imported from content cards.
+
+// The bank of black peat above the sealing beach, where Haulout stands, grown over with tussock: each plant a pedestal of its own dead leaf-bases a pace across and as high as a man's waist, the gullies between them knee-deep in peat water. Behind the houses the wallows steam on cold mornings, and the biggest pedestals along the Bank Walk are the skuas' nests.
+location "The Tussock Bank" {
+    kind "field"
+    safe #false
+    level-min 91
+    level-max 92
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Tussock Bank"
+}
+
+// The outer end of the shore, where a tussock hill worn to bare peat in a hundred paths holds the penguins' colony above the Sill. The Penguin Stair runs from it down to the one shelf of rock where a bird can walk into the water without surf, and beside the shelf lies the Leopard Pool, a deep reach of the brown bay behind the Sill, thick with kelp that creaks in the surge.
+location "The Leopard Pool" {
+    kind "field"
+    safe #false
+    level-min 91
+    level-max 92
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Leopard Pool"
+}
+
+// The inner half of the beach below the Bluff, grey sand and shingle slick with seal oil, running up to the Bluff's foot where the sea cave opens. The Beachmaster lies before the cave with his cows round him, and the bulls bellow down the length of the sand under the creak of the kelp.
+location "The Harem Sand" {
+    kind "boss"
+    safe #false
+    level-min 92
+    level-max 92
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A black pool sits in the deepest wallow hollow. It never freezes, and Wallow Cabbage grows around it too thick for a goose to cross; a thin skin of steam rises at dawn.
+location "The Warm Tarn" {
+    kind "field"
+    safe #false
+    level-min 91
+    level-max 92
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A cleft behind the Wet Wall holds the old bulls that have gone there to die for longer than the hamlet remembers. In the cold weeks sealers gather oil from the newest dead and ribs from the oldest; tussock grows over the oldest heaps.
+location "The Bone Gully" {
+    kind "field"
+    safe #false
+    level-min 91
+    level-max 92
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-83-route-0" {
+    from "Haulout"
+    to "The Tussock Bank"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-83-route-1" {
+    from "The Leopard Pool"
+    to "The Tussock Bank"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-83-labyrinth-door" {
+    from "The Surge Cave"
+    to "The Tussock Bank"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-83-route-2" {
+    from "The Tussock Bank"
+    to "The Warm Tarn"
+    minutes 25
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-83-route-3" {
+    from "The Bone Gully"
+    to "The Leopard Pool"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Tussock Bank" {
+    group "Wallow Heap" count=1 weight=55
+    group "Tussock Skua" count=1 weight=30
+    group "Tussock Skua" count=2 weight=15
+}
+
+encounter-table "The Leopard Pool" {
+    group "Rock Penguin" count=1 weight=38
+    group "Rock Penguin" count=2 weight=19
+    group "Tussock Skua" count=1 weight=28
+    group "Tussock Skua" count=2 weight=14
+}
+

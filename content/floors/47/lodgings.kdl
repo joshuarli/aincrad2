@@ -1,0 +1,157 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 47 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Rack Shelf Room" {
+    location "Floria"
+    rung "let-room"
+    rent-weekly 66200
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A shelf of a room under the roof racks of a house on Still Street, with a bed of cane and a bag of dried petals for a pillow, and the racks of drying flowers hanging at the height of the sleeper's face on every side."
+    drawback "The racks are tended at dawn from the roof and the lodger hears the tender's feet go over his bed."
+}
+
+dwelling "Stair-House Room" {
+    location "Floria"
+    rung "let-room"
+    rent-weekly 79400
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room in the round stair-house at the bottom of the lowest street, built against the dark stone wall of the stair with a window on the slope of coloured shelves."
+    drawback "The stair-house door has a bell on it for each arrival from below, and the room is on the same wall as the bell."
+}
+
+dwelling "Still Street Room" {
+    location "Floria"
+    rung "let-room"
+    rent-weekly 98700
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room over a still-yard on Still Street with a bench along the wall for the straining of flower water, warm through the floor from the brick hearth below and smelling of the flower on the fire."
+    drawback "A different door on the street steams a different flower each week, and the lodger's blankets take it up."
+}
+
+dwelling "Bark Paper Room" {
+    location "Floria"
+    rung "let-room"
+    rent-weekly 124600
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A long room over the market street where mulberry-bark paper is stacked in reams against the wall, with a bench in the window for sorting the sheets and a rack along the ridge where the pressed flowers are laid out to dry."
+    drawback "The presser's weights are shifted on the boards below from first light, and each shift is felt through the floor."
+}
+
+dwelling "Dyers' House" {
+    location "Floria"
+    rung "lease"
+    rent-weekly 421800
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house on Vat Row held by a dyer's household, with a doorstep stained in bands, a kitchen under a copper hood, a cellar cut in the green stone for the cakes and the sour petal wine, and a bench across the yard where hanks are wrung out."
+    drawback "The vats are lit before first light and the steam comes up the stair, and the house wakes the colour of the week."
+}
+
+dwelling "Presser's Stall House" {
+    location "Floria"
+    rung "lease"
+    rent-weekly 402300
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "The house of a presser with a stall let down from the front wall onto the market street for the sale of framed flowers, a rack under the beams for the sheets, a kitchen at the back and a larder cut into the green stone."
+    drawback "The presser is at the stall before the market opens, and the house is stepped through to reach it."
+}
+
+dwelling "Cake Stack Room" {
+    location "Copperbed"
+    rung "let-room"
+    rent-weekly 63900
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room cut off the end of a shed beside the stack where the copper cake is piled to wait for the stairs, with a plank bed and a wall green to the height of a man from the damp of the casting."
+    drawback "The cake is carted out at the change of shift and the barrows go past the door."
+}
+
+dwelling "Pay Table Loft" {
+    location "Copperbed"
+    rung "let-room"
+    rent-weekly 77200
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "The loft over the shed with the pay table, with a window on the hill's shoulder and the bell hung outside the sill where it can be reached from the bed."
+    drawback "The bell is rung at the change of every shift and the loft is not quiet again for the length of a breath."
+}
+
+dwelling "Seam Edge Room" {
+    location "Copperbed"
+    rung "let-room"
+    rent-weekly 97500
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room built against the face of the hill where the green seam breaks the surface, with a bench along the wall for the mending of picks and the seam itself showing in the ground a pace from the door."
+    drawback "The diggers file past the door to the working at every change and the picks ring on the bench next door."
+}
+
+dwelling "Slag Yard Room" {
+    location "Copperbed"
+    rung "let-room"
+    rent-weekly 121700
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room beside the smelting yard with a bench worn pale by the clay of the furnace linings and a floor of black glassy paving where the slag ran, warm through the wall from the furnaces."
+    drawback "The yard is cast on at the change of shift and the glassy slag rings in the barrow under the window."
+}
+
+dwelling "Gang Foreman's House" {
+    location "Copperbed"
+    rung "lease"
+    rent-weekly 398300
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of a foreman of the diggers on the shoulder of the hill, of green-stained stone with a kitchen that cooks on the furnace charcoal, a cellar dug into the hill for the water that comes in below a certain depth, and a bench by the door for the pay."
+    drawback "The gang is paid at the door on the day of the casting, and the house is full of the diggers' arguments about it."
+}
+
+dwelling "Charcoal Yard House" {
+    location "Copperbed"
+    rung "lease"
+    rent-weekly 384600
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A low house at the edge of the camp beside the stack of charcoal that comes up the stairs, with a larder cut into the hillside, a rack under the roof for hanging dried buck, and a kitchen that cooks on what the smelters leave."
+    drawback "The charcoal is weighed out in the yard at dawn and the dust of it gets into everything in the house."
+}
+

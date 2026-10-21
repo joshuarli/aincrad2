@@ -1,0 +1,599 @@
+{
+  "part": "floor-30-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-fell-edge",
+      "name": "The Fell Edge",
+      "floor": 30,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 34,
+      "level_max": 35,
+      "description": "The last fell top on the rim, a dome of shattered stone an hour and a half above Sledgemark, with a cairn that every walker has added a stone to and the snow laid in ridges away from the lip. In every wind the top smokes, the snow lifting off the ridge and going over the lip in a long plume, and the whole lake lies pale and dark below with the Stalks standing in a row at its near end.",
+      "connects": [
+        {
+          "to": "sledgemark",
+          "minutes": 40
+        },
+        {
+          "to": "closed-ring",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "fell-reindeer",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "blue-fox",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "snow-owl",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "track-raven",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "closed-ring",
+      "name": "Closed Ring",
+      "floor": 30,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 34,
+      "level_max": 35,
+      "description": "A sedge flat bared by the wind in the folds past the first pass, where a surveying party stepped into a herd of ring oxen to count them and was found there in the thaw. The cottongrass heads lean one way over the bare tussocks, the oxen stand in their ring on the flat, and the ground between the tussocks is loose snow to the knee.",
+      "connects": [
+        {
+          "to": "the-fell-edge",
+          "minutes": 35
+        },
+        {
+          "to": "third-turn",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "ring-ox",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "lemming-year",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "snow-weasel",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "blue-fox",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "third-turn",
+      "name": "Third Turn",
+      "floor": 30,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 34,
+      "level_max": 35,
+      "description": "The place where the road turns three times in a hundred paces above the first gorge, with an antler stake in a cairn at each turn and a rag tied on it. A raven sits on the cairn at every turn, and a party that has passed the third has been called to every wolf in an hour.",
+      "connects": [
+        {
+          "to": "closed-ring",
+          "minutes": 40
+        },
+        {
+          "to": "back-drift",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "track-raven",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "sledge-wolf",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "fell-reindeer",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "blue-fox",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "back-drift",
+      "name": "Back Drift",
+      "floor": 30,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 34,
+      "level_max": 35,
+      "description": "The great drift at the foot of the gorge, heaped by the wind in a bank higher than a house out of the lee of a boulder field, where a pack-sledge was pounced on out of its own lee and the lynx rode it a hundred paces. The snow under the bank is hollowed in scoops, and the roar of the Under Run comes down the gorge above it.",
+      "connects": [
+        {
+          "to": "third-turn",
+          "minutes": 45
+        },
+        {
+          "to": "worn-guard",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "snowbank-lynx",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "sledge-wolf",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "lemming-buzzard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "snow-weasel",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "worn-guard",
+      "name": "Worn Guard",
+      "floor": 30,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 34,
+      "level_max": 35,
+      "description": "A long bare plateau above Holefast with no fold on it, where a company marched all day under a falcon and never once saw it land. The crust is thin over plates of frost-shattered stone and rattles underfoot, and the antler stakes with rags tied on them run on every fifty paces toward the tor in the highest notch.",
+      "connects": [
+        {
+          "to": "back-drift",
+          "minutes": 45
+        },
+        {
+          "to": "holefast",
+          "minutes": 30
+        },
+        {
+          "to": "poles-length",
+          "minutes": 35
+        },
+        {
+          "to": "cutthrough",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "white-falcon",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "snow-owl",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "fell-reindeer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "lemming-buzzard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "poles-length",
+      "name": "Pole's Length",
+      "floor": 30,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 34,
+      "level_max": 35,
+      "description": "The hole in the shelf ice below the Held Sledge at Holefast where the otter lives, ringed by antler stakes at a pole's length from the water that nobody has stepped inside twice. The burbot lie in the black below the lip, the pale plate of the lake runs away beyond the stakes, and a kettle stands on the shelf above the hole.",
+      "connects": [
+        {
+          "to": "holefast",
+          "minutes": 15
+        },
+        {
+          "to": "worn-guard",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "ice-otter",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "ice-burbot",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "lemming-year",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "lemming-buzzard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "white-court",
+      "name": "White Court",
+      "floor": 30,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 35,
+      "level_max": 35,
+      "description": "A round hall at the top of Cutthrough with its walls rimed white to the top, a floor of old snow glazed by hooves, and in the middle a black pool frozen to the stone round which the old bull walks; the stair to the floor above goes up from the far side of the court.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "iron-headed-fish-spear",
+      "name": "Iron-Headed Fish-Spear",
+      "type": "spear",
+      "floor": 30,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 346,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 27540,
+      "sell_price": 9180,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sledgemark-smith"
+        }
+      ],
+      "flavor": "A spear with a shaft of cast antler as long as a man and a head of finished steel socketed on, barbed once on the near edge; the head came up seven stairs from Holdweir and is an inch of iron the fisher counts before he counts the shaft."
+    },
+    {
+      "card": "weapon",
+      "id": "chisel-backed-ice-pick",
+      "name": "Chisel-Backed Ice-Pick",
+      "type": "war-pick",
+      "floor": 30,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 210,
+      "durability": 364,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 28170,
+      "sell_price": 9390,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sledgemark-smith"
+        }
+      ],
+      "flavor": "A pick on a handle of fell birch with a pointed head to break the crust and a chisel on the back to cut the shelf ice, that the fishers carry from the hole to the track and swing at what comes between them."
+    },
+    {
+      "card": "weapon",
+      "id": "antler-hilted-skinning-knife",
+      "name": "Antler-Hilted Skinning Knife",
+      "type": "knife",
+      "floor": 30,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 28800,
+      "sell_price": 9600,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sledgemark-smith"
+        }
+      ],
+      "flavor": "A narrow knife ground from a Holdweir blade worn to a sliver, with a hilt of cast antler bound in sinew, kept for the cull on the Racks and carried in the same sheath the rest of the year."
+    },
+    {
+      "card": "weapon",
+      "id": "sinew-backed-birch-bow",
+      "name": "Sinew-Backed Birch Bow",
+      "type": "bow",
+      "floor": 30,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 190,
+      "durability": 352,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 29430,
+      "sell_price": 9810,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sledgemark-smith"
+        }
+      ],
+      "flavor": "A bow of fell birch no longer than a man, its back laid with strips of reindeer sinew and its string twisted from the same, that the herders draw at a wolf behind a column and at a bird that will not come down."
+    },
+    {
+      "card": "weapon",
+      "id": "herders-hand-axe",
+      "name": "Herder's Hand-Axe",
+      "type": "hand-axe",
+      "floor": 30,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 30060,
+      "sell_price": 10020,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sledgemark-smith"
+        }
+      ],
+      "flavor": "A short axe with a head of finished steel on a haft of dwarf birch root, kept for the few trees the fells allow and for the bone-hard drift that fills the lee of a sledge."
+    },
+    {
+      "card": "weapon",
+      "id": "herd-crook",
+      "name": "Herd Crook",
+      "type": "staff",
+      "floor": 30,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 30690,
+      "sell_price": 10230,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sledgemark-smith"
+        }
+      ],
+      "flavor": "A staff of fell birch as long as a herder, hooked at the head with a knot of antler to take a calf by the hind leg, and shod at the foot with iron to sound the ice; the herd is steered with it and the track is read with it."
+    },
+    {
+      "card": "weapon",
+      "id": "burbot-gaff",
+      "name": "Burbot Gaff",
+      "type": "harpoon",
+      "floor": 30,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 150,
+      "durability": 358,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 31320,
+      "sell_price": 10440,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sledgemark-smith"
+        }
+      ],
+      "flavor": "A short harpoon of antler with a barbed iron head on a cord of sinew, for the burbot that lies in the black of a hole and for what comes up the hole after it; the cord is made fast to the fisher's wrist."
+    },
+    {
+      "card": "weapon",
+      "id": "herd-loop-pole",
+      "name": "Herd Loop-Pole",
+      "type": "loop-pole",
+      "floor": 30,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 3,
+      "penetration": 70,
+      "durability": 370,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 31950,
+      "sell_price": 10650,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sledgemark-smith"
+        }
+      ],
+      "flavor": "A pole of birch as long as two men with a loop of plaited sinew at the head, to take a straying calf by the neck or a bull by a hind leg; it is a herder's tool before it is a weapon, and the old bull is never caught with it."
+    },
+    {
+      "card": "armor",
+      "id": "sinew-laced-hide-bracers",
+      "name": "Sinew-Laced Hide Bracers",
+      "floor": 30,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 99402,
+      "sell_price": 33134,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sledgemark-armorer"
+        }
+      ],
+      "flavor": "Bracers cut from the hide of a reindeer cow that has stood through a winter, smoked soft and laced up the forearm with sinew, and fitted with plates of cast antler along the outside of the arm that turn a blow and take the rime."
+    },
+    {
+      "card": "armor",
+      "id": "fur-wrapped-leggings",
+      "name": "Fur-Wrapped Leggings",
+      "floor": 30,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 110904,
+      "sell_price": 36968,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sledgemark-armorer"
+        }
+      ],
+      "flavor": "Leggings of reindeer hide with the fur turned in, wrapped at the shin in strips of hide against the drift and bound at the knee with a thong of sinew, to keep the loose depth in the lee of a drift out of the boot as far as it will."
+    },
+    {
+      "card": "weapon",
+      "id": "old-bulls-cast-rack-mace",
+      "name": "Old Bull's Cast Rack Mace",
+      "type": "mace",
+      "floor": 30,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 240,
+      "durability": 372,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 61900,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "whiterack-the-old-bull"
+        }
+      ],
+      "flavor": "The brow tine and the beam behind it of a rack cast by the bull that leads the herd, white and heavy as stone, bound with sinew at the grip and left with the point of the tine on the head; it has the weight of the old bull's neck behind it."
+    }
+  ]
+}

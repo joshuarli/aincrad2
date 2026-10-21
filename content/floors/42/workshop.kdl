@@ -1,0 +1,686 @@
+world {
+    material "Chewer Carton" {
+        stock "fibre"
+        worth 100
+    }
+
+    material "Soldier Resin Cake" {
+        stock "fibre"
+        worth 102
+    }
+
+    material "Alate Wing" {
+        stock "fibre"
+        worth 104
+    }
+
+    material "Builder Screen Shard" {
+        stock "bone"
+        worth 106
+    }
+
+    material "Ant Gaster Plate" {
+        stock "hide"
+        worth 108
+    }
+
+    material "Frill Lizard Skin" {
+        stock "hide"
+        worth 110
+    }
+
+    material "Thrower Sling Cord" {
+        stock "fibre"
+        worth 112
+    }
+
+    material "Roller Underhide" {
+        stock "hide"
+        worth 114
+    }
+
+    material "Wedge Eagle Pinion" {
+        stock "fibre"
+        worth 116
+    }
+
+    material "Death Adder Skin" {
+        stock "hide"
+        worth 118
+    }
+
+    material "Dikdik Hide" {
+        stock "hide"
+        worth 120
+    }
+
+    material "Gall Wasp Wing" {
+        stock "fibre"
+        worth 122
+    }
+
+    material "Chewer Jaw Plate" {
+        stock "bone"
+        worth 140
+    }
+
+    material "Builder Mandible" {
+        stock "bone"
+        worth 154
+    }
+
+    material "Ant Pincer" {
+        stock "bone"
+        worth 168
+    }
+
+    material "Frill Spine Ray" {
+        stock "bone"
+        worth 182
+    }
+
+    material "Termite Pot Shard" {
+        stock "bone"
+        worth 196
+    }
+
+    material "Roller Quill" {
+        stock "bone"
+        worth 210
+    }
+
+    material "Eagle Hind Talon" {
+        stock "bone"
+        worth 224
+    }
+
+    material "Death Adder Fang" {
+        stock "bone"
+        worth 238
+    }
+
+    item "Bitterbark Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Adder-Fang Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pellet Sling" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "sling"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Termite-Jaw Axe" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Ant-Pincer Pick" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tanned Mound Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Red Leather Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Lizard-Hide Bracers" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Roller-Quill Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Greybeard's Rope Barbel" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tank Cod's Plate Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Ochre Warden's Coat Slab" {
+        from how="boss-part" id="The Ochre Warden"
+        harvest part="right-arm" state="broken"
+        chance 1000
+    }
+
+    key "Cathedral Python's Jaw" {
+        from how="boss-part" id="The Cathedral Python"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "Wedge Eagle's Flight Feather" {
+        from how="drop" id="Wedge Eagle"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Glue Soldier's Snout" {
+        from how="drop" id="Glue Soldier"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Greybeard's Rope Barbel" {
+        from how="fish" id="The Spill Pool"
+        chance 1000
+    }
+
+    key "Tank Cod's Plate Scale" {
+        from how="fish" id="Redwash Tank"
+        chance 1000
+    }
+
+    recipe "shape-bitterbark-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Bitterbark and Adze"
+    }
+
+    recipe "fit-adze-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Iron and Kiln"
+    }
+
+    recipe "make-bitterbark-spear" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Bitterbark Spear" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Bitterbark and Adze"
+    }
+
+    recipe "make-adder-fang-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Adder-Fang Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Bitterbark and Adze"
+    }
+
+    recipe "make-pellet-sling" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Pellet Sling" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 614
+        fuel "hide" 214
+        part "fittings" 1
+        in-book "Red Hide and Quill"
+    }
+
+    recipe "make-termite-jaw-axe" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Termite-Jaw Axe" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Iron and Kiln"
+    }
+
+    recipe "make-ant-pincer-pick" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Ant-Pincer Pick" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Iron and Kiln"
+    }
+
+    recipe "make-tanned-mound-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Tanned Mound Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Red Hide and Quill"
+    }
+
+    recipe "make-red-leather-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Red Leather Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Red Hide and Quill"
+    }
+
+    recipe "make-lizard-hide-bracers" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Lizard-Hide Bracers" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Red Hide and Quill"
+    }
+
+    recipe "make-roller-quill-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Roller-Quill Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Red Hide and Quill"
+    }
+
+    item "Brick-Slab Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Brick-Slab Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-brick-slab-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Brick-Slab Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Bitterbark and Adze"
+    }
+
+    item "Pan Hearth Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Pan Hearth Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-pan-hearth-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Pan Hearth Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Iron and Kiln"
+    }
+
+    item "Swale-Reed Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Swale-Reed Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-ridge-reed-pole-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Swale-Reed Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Bitterbark and Adze"
+    }
+
+    item "Slab-Plated Jerkin" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-slab-plated-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Slab-Plated Jerkin" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Ochre Warden's Coat Slab" 1
+        in-book "Plaster and Hide"
+    }
+
+    item "Pinion-Fletched Spear" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pinion-fletched-spear" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Pinion-Fletched Spear" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Wedge Eagle's Flight Feather" 1
+        in-book "Pinion Work"
+    }
+
+    item "Resin-Ringed Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Resin-Ringed Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "Greybeard"
+        opens "The Tank Cod"
+    }
+
+    recipe "make-resin-ringed-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Resin-Ringed Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Glue Soldier's Snout" 1
+        in-book "The Ringed Rod"
+    }
+
+    item "Barbel-Rope Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Barbel-Rope Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-barbel-rope-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Barbel-Rope Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Greybeard's Rope Barbel" 1
+        ingredient "Lemon Reed" 2
+        ingredient-of "greens" 3
+        in-book "Reed and Ochre"
+    }
+
+    item "Jaw-Hooked Halberd" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-jaw-hooked-halberd" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Jaw-Hooked Halberd" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "Cathedral Python's Jaw" 1
+        key "Tank Cod's Plate Scale" 1
+        in-book "The Brooder's Halberd"
+    }
+}
+
+battle {
+    equipment "bitterbark-spear" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Bitterbark Spear" {
+        weapon family="spear" power=32 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "adder-fang-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Adder-Fang Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "pellet-sling" slot="main-hand" integrity=372 encumbrance=4 tags="able-to-parry" mirrors-item="Pellet Sling" {
+        weapon family="sling" power=32 channel="blunt" penetration=150 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "termite-jaw-axe" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Termite-Jaw Axe" {
+        weapon family="hand-axe" power=32 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "ant-pincer-pick" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Ant-Pincer Pick" {
+        weapon family="war-pick" power=32 channel="pierce" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "tanned-mound-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Tanned Mound Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "red-leather-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Red Leather Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "lizard-hide-bracers" slot="arms" integrity=410 encumbrance=4 mirrors-item="Lizard-Hide Bracers" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "roller-quill-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Roller-Quill Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    equipment "slab-plated-jerkin" slot="torso" integrity=440 encumbrance=8 mirrors-item="Slab-Plated Jerkin" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 10
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+    equipment "pinion-fletched-spear" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Pinion-Fletched Spear" {
+        weapon family="spear" power=34 channel="pierce" penetration=240 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "jaw-hooked-halberd" slot="main-hand" integrity=380 encumbrance=9 tags="able-to-parry" mirrors-item="Jaw-Hooked Halberd" {
+        weapon family="halberd" power=37 channel="slash" penetration=260 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+}
+
+text {
+    term "equipment" "bitterbark-spear" "Bitterbark Spear"
+    term "equipment" "adder-fang-knife" "Adder-Fang Knife"
+    term "equipment" "pellet-sling" "Pellet Sling"
+    term "equipment" "termite-jaw-axe" "Termite-Jaw Axe"
+    term "equipment" "ant-pincer-pick" "Ant-Pincer Pick"
+    term "equipment" "tanned-mound-jerkin" "Tanned Mound Jerkin"
+    term "equipment" "red-leather-cap" "Red Leather Cap"
+    term "equipment" "lizard-hide-bracers" "Lizard-Hide Bracers"
+    term "equipment" "roller-quill-cap" "Roller-Quill Cap"
+    term "equipment" "slab-plated-jerkin" "Slab-Plated Jerkin"
+    term "equipment" "pinion-fletched-spear" "Pinion-Fletched Spear"
+    term "equipment" "jaw-hooked-halberd" "Jaw-Hooked Halberd"
+}

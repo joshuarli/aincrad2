@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Honeydew Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 30600
+        sell-price 7650
+    }
+
+    remedy "Honeydew Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Velvet Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 36400
+        sell-price 9100
+    }
+
+    remedy "Velvet Broth" {
+        kind "slow-draught"
+        heals 3890
+    }
+
+    item "Berry Syrup Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 41900
+        sell-price 10475
+    }
+
+    remedy "Berry Syrup Antidote" {
+        kind "antidote"
+    }
+
+    item "Rim Wind Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 33500
+        sell-price 8375
+    }
+
+    remedy "Rim Wind Tonic" {
+        kind "tonic"
+    }
+
+    item "Damp Cake Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 34200
+        sell-price 8550
+    }
+
+    remedy "Damp Cake Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Horsehair Trace Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 37800
+        sell-price 9450
+    }
+
+    remedy "Horsehair Trace Net" {
+        kind "net"
+    }
+
+}
+battle {
+    item "honeydew-dressing" ability="bind-wound" mirrors-item="Honeydew Dressing"
+    item "velvet-broth" ability="drink-slow-draught" mirrors-item="Velvet Broth"
+    item "berry-syrup-antidote" ability="drink-antidote" mirrors-item="Berry Syrup Antidote"
+    item "rim-wind-tonic" ability="drink-tonic" mirrors-item="Rim Wind Tonic"
+    item "damp-cake-smoke-pot" ability="throw-smoke" mirrors-item="Damp Cake Smoke Pot"
+    item "horsehair-trace-net" ability="throw-net" mirrors-item="Horsehair Trace Net"
+}

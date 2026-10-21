@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Root Weaver. A small brown spider that strings its web between the roots that hang through a tube roof from the grove of a skylight above. The web moves when the root moves, and a tube breathes all day, so the roots never hang still.
+
+world {
+    monster "Root Weaver" {
+        level 65
+        col-min 164800
+        col-max 168900
+        drop "Root Weaver Silk" chance=600 quantity=1
+        drop "Root Weaver Fang" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "root-weaver-web-trembling-with-nobody-near"
+    cue "root-weaver-forelegs-drawing-back-on-the-root"
+
+    // The spider launches down the strands at the movement it has felt, and draws back along them afterward with its legs slow on the roots.
+    ability "root-weaver-strand-strike" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=44
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=100
+            }
+        }
+        telegraph at=0 cue="root-weaver-web-trembling-with-nobody-near" specificity=1
+        telegraph at=12 cue="root-weaver-forelegs-drawing-back-on-the-root" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A throw of sticky strand at the legs of the nearest fighter, from the middle of the web.
+    ability "root-weaver-strand-cast" tags="melee skill blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=96
+            }
+        }
+        telegraph at=0 cue="root-weaver-web-trembling-with-nobody-near" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "root-weaver-fangs" slot="jaws" natural=#true {
+        weapon family="spider-fangs" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "root-weaver-strand-strike"
+        grants "root-weaver-strand-cast"
+    }
+
+    equipment "root-weaver-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // Its strike is the big one and it is slow to draw back from it; that count is the opening. The poison in the bite is the antidote's work.
+    species "root-weaver" body="spider" doctrine="lurk" bulk=60 tags="spider ambusher" mirrors-monster="Root Weaver" {
+        attribute "might" 9
+        attribute "agility" 14
+        attribute "endurance" 8
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "root-weaver-fangs"
+        natural "root-weaver-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "root-weaver-web-trembling-with-nobody-near" "a web trembling with nobody near it"
+    term "cue" "root-weaver-forelegs-drawing-back-on-the-root" "the forelegs drawing back on the root"
+    term "ability" "root-weaver-strand-strike" "strand strike"
+    term "ability" "root-weaver-strand-cast" "strand cast"
+    term "equipment" "root-weaver-fangs" "fangs"
+    term "species" "root-weaver" "root weaver" plural="root weavers"
+}

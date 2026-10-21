@@ -1,0 +1,349 @@
+{
+  "part": "floor-88-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-salt-fields",
+      "floor": 88,
+      "name": "The Salt Fields",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 94,
+      "level_max": 95,
+      "description": "The clean crust between the Salt Lip and the Heave, split into pale plates whose seams ring under a cutter's bar. Stakes mark the lanes through the glare; leave one and the Soft may give way to brine, while the high sun erases the shadows that show a Salt Cat on the ridge.",
+      "connects": [
+        {
+          "to": "lipside",
+          "minutes": 20
+        },
+        {
+          "to": "the-isle",
+          "minutes": 60
+        },
+        {
+          "to": "the-crystal-room",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "salt-cat",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-isle",
+      "floor": 88,
+      "name": "The Isle",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 94,
+      "level_max": 95,
+      "description": "Pale pitted rock rises from the crust, ringed at its foot by the Fringe's salt grass and peat. The Wool Camp's pens stand on the north side; the vicuñas graze nearby, and the stair in the rock's fault climbs through the Hollows and the Rime Gallery to the Open Stair.",
+      "connects": [
+        {
+          "to": "the-salt-fields",
+          "minutes": 60
+        },
+        {
+          "to": "lipside",
+          "minutes": 90
+        },
+        {
+          "to": "the-salar-tower",
+          "minutes": 30
+        },
+        {
+          "to": "the-dead-cushion",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "vicuna-stud",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 55
+        },
+        {
+          "monster": "salt-cat",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 45
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "lip-condor-ledge",
+      "floor": 88,
+      "name": "The Lip Condor's Ledge",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 95,
+      "level_max": 95,
+      "description": "A narrow ledge above the Open Stair, under the roof and open to the drop on one side. The Lip Condor stands where the last flight meets the rock, wings mantled over the steps.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "salt-cutting-pick",
+      "name": "Salt Pick",
+      "type": "ice-axe",
+      "floor": 88,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 170,
+      "durability": 360,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 500000,
+      "sell_price": 166666,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lipside-smith"
+        }
+      ],
+      "flavor": "A short steel point set on llama shin-bone, balanced for prying a plate up at its seam without breaking the sixth."
+    },
+    {
+      "card": "weapon",
+      "id": "lipside-cutter-axe",
+      "name": "Cutter's Axe",
+      "type": "hand-axe",
+      "floor": 88,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 370,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 540000,
+      "sell_price": 180000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lipside-smith"
+        }
+      ],
+      "flavor": "A compact iron axe with a broad head, carried by cutters to split a lifted plate in six measured pieces."
+    },
+    {
+      "card": "weapon",
+      "id": "wool-camp-herder-staff",
+      "name": "Herder's Staff",
+      "type": "staff",
+      "floor": 88,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 0,
+      "durability": 350,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 480000,
+      "sell_price": 160000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lipside-smith"
+        }
+      ],
+      "flavor": "A bristlecone staff shod with iron at the end, used to keep a llama string in line and a puma at reach."
+    },
+    {
+      "card": "armor",
+      "id": "llama-felt-mittens",
+      "name": "Llama-Felt Mittens",
+      "floor": 88,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "cloth",
+      "protection": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 3,
+      "durability": 395,
+      "buy_price": 1650000,
+      "sell_price": 550000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lipside-armorer"
+        }
+      ],
+      "flavor": "Thick pressed llama felt stitched over hide, closed at the wrist against the Low Cold and stiff enough to turn a glancing claw."
+    },
+    {
+      "card": "armor",
+      "id": "salt-felt-boots",
+      "name": "Salt-Felt Boots",
+      "floor": 88,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 0
+      },
+      "coverage": 820,
+      "encumbrance": 5,
+      "durability": 400,
+      "buy_price": 1780000,
+      "sell_price": 593333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lipside-armorer"
+        }
+      ],
+      "flavor": "Felt folded over a hide sole, sealed with brine so the teeth of the crust take longer to cut through."
+    },
+    {
+      "card": "weapon",
+      "id": "wool-camp-sling",
+      "name": "Wool-Sling",
+      "type": "sling",
+      "floor": 88,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 0,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 520000,
+      "sell_price": 173333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lipside-smith"
+        }
+      ],
+      "flavor": "A sling of tightly twisted llama wool, carried at the Camp to turn a small stone at a fox or viscacha."
+    },
+    {
+      "card": "armor",
+      "id": "lipside-pressed-felt-coat",
+      "name": "Pressed-Felt Coat",
+      "floor": 88,
+      "rarity": "common",
+      "slot": "torso",
+      "class": "cloth",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 0
+      },
+      "coverage": 820,
+      "encumbrance": 6,
+      "durability": 400,
+      "buy_price": 1850000,
+      "sell_price": 616666,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lipside-armorer"
+        }
+      ],
+      "flavor": "Pressed felt quilted over llama hide and stiffened in brine against the Low Cold."
+    },
+    {
+      "card": "armor",
+      "id": "bone-hoop-felt-shield",
+      "name": "Bone-Hoop Felt Shield",
+      "floor": 88,
+      "rarity": "common",
+      "slot": "shield",
+      "class": "cloth",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 390,
+      "buy_price": 1950000,
+      "sell_price": 650000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lipside-armorer"
+        }
+      ],
+      "flavor": "Pressed felt stretched over a bone hoop, stiffened in brine and held between the bearer and a blow."
+    },
+    {
+      "card": "zone",
+      "id": "the-crystal-room",
+      "floor": 88,
+      "name": "The Crystal Room",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 94,
+      "level_max": 95,
+      "description": "Under the Heave's tallest ridge, a crack enters a hollow roofed by one plate. Salt crystals grow from its floor and walls as long as an arm; walkers caught by the Low Cold shelter there, though the Market does not speak of it.",
+      "inn_price": null,
+      "encounters_per_hour": 0,
+      "encounters": [],
+      "connects": [
+        {
+          "to": "the-salt-fields",
+          "minutes": 30
+        }
+      ]
+    },
+    {
+      "card": "zone",
+      "id": "the-dead-cushion",
+      "floor": 88,
+      "name": "The Dead Cushion",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 94,
+      "level_max": 95,
+      "description": "A house-wide Isle Cushion grows on the Isle's leeward slope. Its middle has died grey while its rim stays green; the Camp does not point it out, and nobody has cut a block from it.",
+      "inn_price": null,
+      "encounters_per_hour": 0,
+      "encounters": [],
+      "connects": [
+        {
+          "to": "the-isle",
+          "minutes": 25
+        }
+      ]
+    }
+  ]
+}

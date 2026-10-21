@@ -1,0 +1,223 @@
+pack "world"
+
+// Imported from content cards.
+
+// The tops of one great bundle of columns that slipped in stages and left a stair for someone twice a man's height, climbed on hands and boots and the iron stirrups let into the risers; the Burn falls in the cleft beside it, the spray keeps every tread wet, and goats stand on the tops above.
+location "Cleft Steps" {
+    kind "field"
+    safe #false
+    level-min 28
+    level-max 29
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Cleft Steps"
+}
+
+// The near pasture, a belt of moor and turf between the head of the Steps and the Dyke: cotton-grass and sedge over peat, a little heather, and a boundary stone at every rise with a heap at its foot; the town cuts peat here in the warm weeks and the fog lies on it for hours.
+location "Peat Flat" {
+    kind "field"
+    safe #false
+    level-min 28
+    level-max 29
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Peat Flat"
+}
+
+// Where the Dyke, three men high and built of column-ends and turf courses, is cut by a lane through its thickness: an upright slab set across the near mouth with a body's width open either side, a niche in the wall of the Throat beyond it, and a low arch where the Fold Burn goes under. The air behind the Dyke is dead still and the mist lies.
+location "Dyke Gap" {
+    kind "field"
+    safe #false
+    level-min 28
+    level-max 29
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Dyke Gap"
+}
+
+// The great stone rings behind the Dyke where the flocks gather, each wall as high as the Dyke and a hollowed column top at every gate for salt; beyond them lie a pavement of cut tops under the wool barn and, along the far band, cairns of boulders sorted by size.
+location "The Folds" {
+    kind "field"
+    safe #false
+    level-min 28
+    level-max 29
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Folds"
+}
+
+// A cave behind the fall of the Fold Burn where it leaves the colonnade, roofed in column-ends that hang like organ pipes; the ledge is dry, and the drone of the wind in the gaps is so loud there that the note is a pressure on the chest.
+location "Lamb Cave" {
+    kind "field"
+    safe #false
+    level-min 28
+    level-max 29
+    hidden #true
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Lamb Cave"
+}
+
+// The hollow in the lee of the Last Column where the gold needles pile in the weeks of the frost, a foot deep and dry; the peat-cutters sleep in it when the fog shuts the Flat, and the turf under the drift is worked in lines by moles.
+location "Needle Drift" {
+    kind "field"
+    safe #false
+    level-min 28
+    level-max 29
+    hidden #true
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Needle Drift"
+}
+
+// A hall at the top of the Measuring Stair: a ring of column tops cut flat, each at a stride's difference of height where a giant once stood against it, running up like a stair to the highest, which touches the roof; a heap of stones as big as calves lies beside it, and the ring is open on the side toward the Dyke.
+location "The Tops" {
+    kind "boss"
+    safe #false
+    level-min 29
+    level-max 29
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-25-route-0" {
+    from "Cleft Steps"
+    to "Giltstein"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-25-route-1" {
+    from "Cleft Steps"
+    to "Peat Flat"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-25-route-2" {
+    from "Cleft Steps"
+    to "Lamb Cave"
+    minutes 25
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-25-route-3" {
+    from "Peat Flat"
+    to "Stooping Ground"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-25-route-4" {
+    from "Dyke Gap"
+    to "Peat Flat"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-25-route-5" {
+    from "Dyke Gap"
+    to "Stooping Ground"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-25-route-6" {
+    from "Dyke Gap"
+    to "The Folds"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-25-route-7" {
+    from "Dyke Gap"
+    to "Needle Drift"
+    minutes 20
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-25-labyrinth-door" {
+    from "Dyke Gap"
+    to "The Joint Stair"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "Cleft Steps" {
+    group "Basalt Goat" count=1 weight=22
+    group "Basalt Goat" count=2 weight=15
+    group "Basalt Goat" count=3 weight=7
+    group "Moor Skua" count=1 weight=16
+    group "Moor Skua" count=2 weight=8
+    group "Yearling Giant" count=1 weight=20
+    group "Fold Ewe" count=1 weight=6
+    group "Fold Ewe" count=2 weight=3
+}
+
+encounter-table "Peat Flat" {
+    group "Yearling Giant" count=1 weight=23
+    group "Yearling Giant" count=2 weight=11
+    group "Moor Skua" count=1 weight=20
+    group "Moor Skua" count=2 weight=10
+    group "Hill Mole" count=1 weight=35
+}
+
+encounter-table "Dyke Gap" {
+    group "Wall Giant" count=1 weight=30
+    group "Fold Dog" count=1 weight=12
+    group "Fold Dog" count=2 weight=8
+    group "Fold Dog" count=3 weight=4
+    group "Hound-Keeper" count=1 weight=20
+    group "Keeper's Hound" count=1 weight=16
+    group "Keeper's Hound" count=2 weight=8
+}
+
+encounter-table "The Folds" {
+    group "Fold Giant" count=1 weight=16
+    group "Fold Giant" count=2 weight=8
+    group "Fold Ewe" count=3 weight=20
+    group "Fold Ewe" count=4 weight=10
+    group "Cairn Thrower" count=1 weight=20
+    group "Shearer Giant" count=1 weight=25
+}
+
+encounter-table "Lamb Cave" {
+    group "Fold Ewe" count=1 weight=16
+    group "Fold Ewe" count=2 weight=8
+    group "Basalt Goat" count=1 weight=20
+    group "Basalt Goat" count=2 weight=10
+    group "Fleece Ram" count=1 weight=20
+    group "Fold Dog" count=1 weight=16
+    group "Fold Dog" count=2 weight=8
+}
+
+encounter-table "Needle Drift" {
+    group "Moor Skua" count=1 weight=20
+    group "Moor Skua" count=2 weight=10
+    group "Hill Mole" count=1 weight=35
+    group "Yearling Giant" count=1 weight=35
+}
+

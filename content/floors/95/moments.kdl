@@ -1,0 +1,25 @@
+pack "world"
+
+moment "The pane mark" {
+    title "The pane mark"
+    describe "A mark cut from the inside face of the mended light reads backwards through the Glass End. Dust gathers in its grooves, and the stokers wipe it clean with the rest of the glass."
+    location "The Long Range"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 19
+    days 0 65535
+    notice 420
+}
+
+moment "Straw on the grating" {
+    title "Straw on the grating"
+    describe "A clean straw stalk lies across the warm iron grate. Its grain is pale as candle wax, and the draught pulls at it until it points toward the cold end of the house."
+    location "The Stove-House"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 18
+    days 0 65535
+    notice 420
+}

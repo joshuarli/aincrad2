@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The hob's flail, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A short flail swung one-handed: a plain flick of the swingle and none of a thresher's rounds.
+    family "thresher-flail" {
+        ability "flail-flick"
+    }
+
+    // The swingle is whipped round on its strap and cracked against the arm or the head.
+    ability "flail-flick" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=17
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=-2 channel="blunt"
+    }
+}
+
+text {
+    term "family" "thresher-flail" "hob's flail"
+    term "ability" "flail-flick" "flick of the swingle"
+    verbs "thresher-flail" family="thresher-flail" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "flicked" "rapped" "cracked"
+        tier 2 "flicked" "rapped" "cracked"
+        tier 3 "flicked" "rapped" "cracked"
+        finisher "struck down" "felled"
+    }
+}

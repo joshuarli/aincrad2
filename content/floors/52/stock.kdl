@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 52 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "ochre-row-apothecary" {
+    stock "Gum and Ochre Poultice" price=29400
+    stock "Dried Hopper Broth" price=35000
+    stock "Weep Water Cordial" price=40200
+    stock "Hot Slab Tonic" price=32200
+    stock "Needle Gum Smoke Pot" price=32900
+    stock "Sinew-Knotted Net" price=36300
+}
+
+shelf "ochre-row-armorer" {
+    stock "Ochre-Dressed Sleeves" price=306000
+    stock "Slab Boots" price=327000
+}
+
+shelf "ochre-row-smith" {
+    stock "Pit-Head Pick" price=80400
+    stock "Ironstone-Headed Spear" price=82500
+    stock "Pit Prop Bar" price=84600
+    stock "Mark Maul" price=86700
+    stock "Up-Stair Sword" price=88800
+    stock "Hummock Cutter's Hook" price=90900
+    stock "Limb Hatchet" price=93000
+}
+

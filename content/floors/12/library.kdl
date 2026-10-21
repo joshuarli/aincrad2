@@ -1,0 +1,184 @@
+pack "world"
+
+item "Ground to a Sliver" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 7573
+    sell-price 1893
+}
+
+book "Ground to a Sliver" {
+    craft "smithing"
+    teaches "make-hedge-slasher"
+    teaches "make-hedge-cutlass"
+    teaches "make-tusk-pointed-spear"
+    teaches "make-olive-hafted-billhook"
+    teaches "make-shuttered-lane-lantern"
+    teaches "fit-ground-billhook-fittings"
+    min-proficiency 0
+    from how="shop" id="cross-general"
+    price 7573
+}
+
+item "Alder and Hemp" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 5303
+    sell-price 1325
+}
+
+book "Alder and Hemp" {
+    craft "tailoring"
+    teaches "make-alder-hide-jerkin"
+    teaches "make-hemp-quilt-cap"
+    teaches "make-marten-brush-cap"
+    teaches "make-silk-lined-gloves"
+    teaches "make-hemp-rag-rug"
+    min-proficiency 0
+    from how="shop" id="cross-general"
+    price 5303
+}
+
+item "The Laying Supper" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 4543
+    sell-price 1135
+}
+
+book "The Laying Supper" {
+    craft "cooking"
+    teaches "cross-rabbit-in-cider"
+    teaches "press-baked-apples"
+    teaches "cabbage-and-bean-pottage"
+    teaches "pomace-smoked-perch"
+    teaches "bream-in-verjuice"
+    teaches "cobnut-and-apple-tart"
+    teaches "roe-haunch-with-haws"
+    teaches "pigeon-stewed-with-pears"
+    teaches "eel-stewed-in-cider"
+    teaches "the-friday-table"
+    min-proficiency 0
+    from how="shop" id="cross-general"
+    price 4543
+}
+
+item "Cider and Verjuice" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 5301
+    sell-price 1325
+}
+
+book "Cider and Verjuice" {
+    craft "mixing"
+    teaches "cross-small-cider"
+    teaches "press-perry"
+    teaches "old-vinegar-rag"
+    min-proficiency 0
+    from how="shop" id="cross-general"
+    price 5301
+}
+
+item "The Lanes and Their Waters" {
+    rarity "common"
+    kind "book"
+    buy-price 3029
+    sell-price 757
+}
+
+book "The Lanes and Their Waters" {
+    fact "Sedley's Leat is at Sedley's Cross and begins a fresh day with one hundred and thirty catches."
+    fact "Leat eel comes to the line between hours 19 and 23."
+    fact "Sedley's Eel takes sow fat bait on a wet night between hours 20 and 23."
+    fact "Quarrie's Pond is at Quarrie's Press and begins a fresh day with one hundred catches."
+    fact "Press perch bites between hours 5 and 9."
+    fact "Corbet's Moat is at Corbet's Garth and begins a fresh day with seventy catches."
+    fact "Moat pike takes the line between hours 5 and 9."
+    fact "The Friday Carp takes garth snail bait in overcast weather between hours 11 and 15."
+    fact "Neither Sedley's Eel nor the Friday Carp can be held on any rod but Corbet's Rod."
+    fact "Bank Rabbit keeps to Hayward's Closes all year, and Orchard Pigeon comes to Quarrie's Orchard in autumn."
+    fact "Lane Roe comes out at Hayward's Closes between hours 5 and 8, and only a hunting bow takes it."
+    min-proficiency 0
+    from how="shop" id="cross-general"
+    price 3029
+}
+
+item "The Tally Irons" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Tally Irons" {
+    craft "smithing"
+    teaches "make-tally-irons"
+    min-proficiency 760
+    from how="quest" id="iron-for-the-cross-forge"
+}
+
+item "Elm and Ash" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Elm and Ash" {
+    craft "carpentry"
+    teaches "make-hedge-rod"
+    teaches "make-corbets-rod"
+    teaches "make-elm-board-table"
+    teaches "shape-pollard-haft"
+    min-proficiency 760
+    from how="chest" id="undercroft-cask-rack"
+    copies 1
+}
+
+item "The Sett and the Bank" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Sett and the Bank" {
+    craft "smithing"
+    teaches "make-sett-claw-billhook"
+    teaches "make-eel-bound-flail"
+    min-proficiency 760
+    from how="chest" id="screens-black-flue-box"
+    copies 2
+}
+
+item "A Winter Collar" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "A Winter Collar" {
+    craft "tailoring"
+    teaches "make-winter-otter-mantle"
+    teaches "make-scale-vambraces"
+    min-proficiency 760
+    from how="chest" id="gallery-latch-case"
+    copies 1
+}
+
+item "The Keeping of the Hall" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Keeping of the Hall" {
+    craft "smithing"
+    teaches "make-gateless-billhook"
+    min-proficiency 890
+    from how="find" id="The Great Chamber"
+    copies 1
+}

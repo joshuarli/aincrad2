@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The osprey talons, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Spiny-soled feet with a reversible outer toe, made to hold a slippery fish: they close on what they strike and do not slide off.
+    family "osprey-talons" {
+        ability "plunge-grip"
+        ability "osprey-talons-break-off"
+    }
+
+    // The feet driven down in a plunge from the height with the toes turned out, two forward and two back.
+    ability "plunge-grip" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="pierce"
+    }
+
+    // The osprey beats up and out over open water with the wet streaming off it, and hangs there until it chooses to come again.
+    ability "osprey-talons-break-off" tags="melee utility pointed natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "osprey-talons" "osprey talons"
+    term "ability" "plunge-grip" "plunging grip"
+    term "ability" "osprey-talons-break-off" "climb back over the water"
+    verbs "osprey-talons" family="osprey-talons" {
+        tier 0 "pricked" "grazed"
+        tier 1 "gripped" "plunged onto" "hooked"
+        tier 2 "gripped" "plunged onto" "hooked"
+        tier 3 "gripped" "plunged onto" "hooked"
+        finisher "ran through" "felled"
+    }
+}

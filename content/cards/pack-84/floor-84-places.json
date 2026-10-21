@@ -1,0 +1,463 @@
+{
+  "part": "floor-84-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "net-floor",
+      "name": "The Net Floor",
+      "floor": 84,
+      "labyrinth": "net-floor",
+      "order": 1,
+      "level_min": 92,
+      "level_max": 93,
+      "stair_difficulty": 540,
+      "barred_by": "the-buried-adder",
+      "describe": "The lowest storey of the Net House, a hall of four aisles with every aisle hung from the rafters with the dead nets of the hamlet, some sixty of them, so that it is a hall of curtains. The oldest are grey and stiff as boards, the hall smells of cord and salt, and the dry cord ticks as the draught moves it.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "sidewinder",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "net-floor-hem-box"
+      ],
+      "holds": "The way on is the one aisle whose nets are dark and limp at the hem, down which the damp draught of the stair comes from above."
+    },
+    {
+      "card": "level",
+      "id": "pink-stair",
+      "name": "The Pink Stair",
+      "floor": 84,
+      "labyrinth": "net-floor",
+      "order": 2,
+      "level_min": 92,
+      "level_max": 93,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "The second storey, a stair built into the thickness of the walls that climbs the four sides in turn. Every flight is furred white with salt from the fog that has come in at the west arches, and the stone is cold to the hand.",
+      "ground": [
+        "narrow"
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "chests": [
+        "pink-stair-tread-box"
+      ],
+      "holds": "The way on is the one flight whose treads are scuffed pink, where coral grit comes down on the soles and the draught and a hand drawn along a tread comes away with a fine pink dust."
+    },
+    {
+      "card": "level",
+      "id": "sand-gallery",
+      "name": "The Sand Gallery",
+      "floor": 84,
+      "labyrinth": "net-floor",
+      "order": 3,
+      "level_min": 92,
+      "level_max": 93,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "The third storey, a gallery along the west wall open to the fog in a row of arches, its floor drifted sand to the ankle with coral needles in it by the thousand, stuck point-up where the draught from above has blown them in.",
+      "ground": [
+        "loose-footing",
+        "open"
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "chests": [
+        "sand-gallery-groove-box"
+      ],
+      "holds": "The way on is where the single groove a shell wide goes across the sand, from the stair head to the landing at the far end, where the stair to the Loft rises beside the tortoise."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-dunes",
+      "ground": [
+        "loose-footing",
+        "overlooked"
+      ],
+      "note": "The sand is soft and dry on the crests and gives under a boot, and the slip faces and the crescents' horns are a step above the lee, where a fighter stands higher than the one below."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-fields",
+      "ground": [
+        "loose-footing",
+        "open"
+      ],
+      "note": "The gravel rolls underfoot and the stones tick together, lichen on top of it is crisp at noon and a slick film in the fog, and there is nothing to stand behind but the next net-pole."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 84,
+      "of": [
+        {
+          "creature": "sidewinder",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "dune-scorpion",
+          "kinds": [
+            "scorpion"
+          ]
+        },
+        {
+          "creature": "the-buried-adder",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "the-standing-beetle",
+          "kinds": [
+            "insect"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "palm-cord-binding",
+      "name": "Palm-Cord Binding",
+      "floor": 84,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A length of palm-fibre cord, soaked in net-water and wound tight over a cut, that stops a bleeding and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 135700,
+      "sold_by": [
+        "fog-netline-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 8
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "salt-sore-seal-oil",
+      "name": "Salt-Sore Seal Oil",
+      "floor": 84,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Seal oil carried up from Haulout, warmed with rendered fat and rubbed into a sore the salt has cracked, that mends a little at a time in the hours after.",
+      "heals": 6060,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 158700,
+      "sold_by": [
+        "fog-netline-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "red-meat",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "net-water-sting-cloth",
+      "name": "Net-Water Sting Cloth",
+      "floor": 84,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "A cloth wetted with the day's net-water and laid on a sting, that treats a poisoning and keeps the next from taking hold for a while.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 209500,
+      "sold_by": [
+        "fog-netline-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 4
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "throat-steep",
+      "name": "Throat Steep",
+      "floor": 84,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "A steep of the dried flowers of the Line's stones, sweet and warm, that eases a throat the salt has dried and gives back the breath of a fighter who has run the dunes.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 178500,
+      "sold_by": [
+        "fog-netline-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "fog-beard-smoke-pot",
+      "name": "Fog Beard Smoke Pot",
+      "floor": 84,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A clay pot of dry Fog Beard with a live coal in the heart of it. It is thrown at the feet of a snake or a party, and the pot cracks and the beard goes up in a smoke that shuts the eyes of whatever is standing in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 144600,
+      "sold_by": [
+        "fog-netline-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "cord-mesh-throw-net",
+      "name": "Cord-Mesh Throw Net",
+      "floor": 84,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A square of the cord the netters knot for the Line, a bead at every finger's breadth, with coral needles bound along the rim for weight; cast over a fighter, it tangles the limbs and holds him for a few moments.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 157500,
+      "sold_by": [
+        "fog-netline-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "netline-peg-wall-room",
+      "name": "Peg-Wall Room",
+      "floor": 84,
+      "zone": "netline",
+      "rung": "let-room",
+      "rent_weekly": 395000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room built against the east wall of the Cup Board, behind the bristlecone plank with its forty-one pegs, with a bed-shelf, a window the width of a hand and the sound of the cups being measured through the boards.",
+      "drawback": "The Tallier comes in at first light with each net's reading and moves the pegs one by one, and the whole wall knocks."
+    },
+    {
+      "card": "dwelling",
+      "id": "netline-cord-shed-loft",
+      "name": "Cord Shed Loft",
+      "floor": 84,
+      "zone": "netline",
+      "rung": "let-room",
+      "rent_weekly": 440000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A loft over the Cord Shed, floored on piled needles and netting, where palm-fibre cord is cut and coiled below and hangs from the rafters in hanks.",
+      "drawback": "The needles shift in the walls when the wind turns, and the lodger hears them tick against each other all night."
+    },
+    {
+      "card": "dwelling",
+      "id": "netline-tank-steps-room",
+      "name": "Tank Steps Room",
+      "floor": 84,
+      "zone": "netline",
+      "rung": "let-room",
+      "rent_weekly": 520000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room cut off the top of the steps down to the Tank under the Net House, with its door to the stair wall where the depth marks of the years are scratched and one window on the first stones of the Line.",
+      "drawback": "The cold of the cistern climbs the steps to the door, and the damp that comes with it beads on the lodger's bedding."
+    },
+    {
+      "card": "dwelling",
+      "id": "netline-shell-row-end-room",
+      "name": "Shell Row End Room",
+      "floor": 84,
+      "zone": "netline",
+      "rung": "let-room",
+      "rent_weekly": 640000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room in the last Shell of the ring on the dunes' side, a ring of dune-stone one course high under half a tortoise shell set dome-up, with a bench of piled needles along the curve and a smoke-hole cut in the crown.",
+      "drawback": "It stands on the side of the ring away from the Net House wall, and the wind that the wall holds off the others comes straight in at the door-flap."
+    },
+    {
+      "card": "dwelling",
+      "id": "netline-dye-vat-house",
+      "name": "Dye Vat House",
+      "floor": 84,
+      "zone": "netline",
+      "rung": "lease",
+      "rent_weekly": 2590000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house at the edge of the ring with a kitchen under a shell, a rack for drying the cakes of lichen dye and a counter in the window where they are sold, the vats of lime and ash standing in a row along the back wall.",
+      "drawback": "The dye ferments a month in covered bowls, and the whole house smells of it from the first bowl to the last cake."
+    },
+    {
+      "card": "dwelling",
+      "id": "netline-net-minders-long-shell",
+      "name": "Net-Minders' Long Shell",
+      "floor": 84,
+      "zone": "netline",
+      "rung": "lease",
+      "rent_weekly": 2300000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A long house of a household of net-minders, two shells joined at the ring with a kitchen under a smoke-hole, a cellar cut down beside the Tank's dry bay for the year's flour and a bench along the wall of dune-stone.",
+      "drawback": "The house keeps the nets of three households' worth of poles on its walls, and a pole is carried in at every thick fog."
+    },
+    {
+      "note": "A dune horn hides the bowl from the wind; loose beetle shells cover the sand where larks nest.",
+      "zone": "bone-lee",
+      "ground": [
+        "overlooked",
+        "loose-footing"
+      ],
+      "card": "zone-ground"
+    },
+    {
+      "note": "The Cold Slip pools in the gravel bowl, where frost and wet lichen make the ground slick beneath the resting hares.",
+      "zone": "rime-hollow",
+      "ground": [
+        "slick",
+        "loose-footing"
+      ],
+      "card": "zone-ground"
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+pack "world"
+
+// Imported from content cards.
+
+// The strip of road-ends and outfalls along the lip of the floor, where each of the twelve roads stops at the edge and its column turns back with the load. Six notches are cut in the rim, one for every second road, and the water of the Long Ditch goes over them in threads; the rim cutters bite round discs from the scrub, and palms stand in rows along the water.
+location "The Spouts" {
+    kind "field"
+    safe #false
+    level-min 53
+    level-max 54
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Spouts"
+}
+
+// The guides' round: the First Road, straight from the Road Gate over rise and dip, a cart wide and swept to the bare clay, glazed by feet and edged on both sides with a kerb of cut stems. The column goes down its middle three bodies broad, and beyond the kerb the crust rings under a boot and holds, and rings differently where it will not.
+location "The First Road" {
+    kind "field"
+    safe #false
+    level-min 53
+    level-max 54
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The First Road"
+}
+
+// The cleared circles round the barns of the middle plain, bare red dust a bowshot across, where the winged queens wait. Each barn is a nest-hill heaped from its own spoil and pocked with mouths, the upper ones rimmed in grey spent fungus, and at the edge of a plaza a pit of white sand shows through the crust under a skin of dust that fills a footprint at once.
+location "The Barn Plazas" {
+    kind "field"
+    safe #false
+    level-min 53
+    level-max 54
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Barn Plazas"
+}
+
+// Three mounds the size of a house at the end of the East Road, short of the Hill, black, light and sweet, where the Undertakers carry the dead of the Hill and its spent garden. The old face on the windward side is a year weathered and dry; the new face is wet and sharp with rot and is the Undertakers' to work.
+location "The Black Heaps" {
+    kind "field"
+    safe #false
+    level-min 53
+    level-max 54
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Black Heaps"
+}
+
+// A fine yellow rain a quarter mile across, mostly mist by the time it lands, that comes through the roof of the floor and never stops. The ants have cut a basin at its foot with clay gates that let the water into the Head Ditch, and the underside of the floor above is stained in long runs of rust, yellow and violet like a dyer's wall.
+location "Yellowfall" {
+    kind "field"
+    safe #false
+    level-min 53
+    level-max 54
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Yellowfall"
+}
+
+// The road from the far gate of the post-house yard at Sourpost to the Last Ditch, a mile of bare clay that ends at the Ant Bridge. The ditch is dry, deeper than three men and a cart and a half across, its sides sheer and combed smooth, and at the bottom it shines like black water; beyond it the mound of the Hill stands against the sky.
+location "The Tower Road" {
+    kind "field"
+    safe #false
+    level-min 53
+    level-max 54
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Tower Road"
+}
+
+// The oldest garden hall of the Hill, grey and wide, floored with the pressed grey of old comb and hung with comb to the roof, where the queen of the colony lies on her bed of fungus and does not stir. The only colour in it is a drift of petals fallen from the shaft in the roof, where the stair goes up past a black beam with a row of round holes bored in it.
+location "The Chamber" {
+    kind "boss"
+    safe #false
+    level-min 54
+    level-max 54
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-46-route-0" {
+    from "Redwalk"
+    to "The Spouts"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-46-route-1" {
+    from "The First Road"
+    to "The Spouts"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-46-route-2" {
+    from "Redwalk"
+    to "The First Road"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-46-route-3" {
+    from "The Barn Plazas"
+    to "The First Road"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-46-route-4" {
+    from "The Barn Plazas"
+    to "The Black Heaps"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-46-route-5" {
+    from "The Barn Plazas"
+    to "Yellowfall"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-46-route-6" {
+    from "The Black Heaps"
+    to "The Tower Road"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-46-route-7" {
+    from "Sourpost"
+    to "Yellowfall"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-46-route-8" {
+    from "The Tower Road"
+    to "Yellowfall"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-46-route-9" {
+    from "Sourpost"
+    to "The Tower Road"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-46-labyrinth-door" {
+    from "The Nursery"
+    to "The Tower Road"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Spouts" {
+    group "Leaf Bearer" count=3 weight=26
+    group "Leaf Bearer" count=4 weight=13
+    group "Road Viper" count=1 weight=26
+    group "Road Viper" count=2 weight=13
+    group "Cutter Major" count=1 weight=13
+    group "Cutter Major" count=2 weight=6
+}
+
+encounter-table "The First Road" {
+    group "Leaf Bearer" count=3 weight=20
+    group "Leaf Bearer" count=4 weight=10
+    group "Cutter Major" count=1 weight=16
+    group "Cutter Major" count=2 weight=8
+    group "Road Viper" count=1 weight=16
+    group "Road Viper" count=2 weight=8
+    group "Ant Guest" count=1 weight=13
+    group "Ant Guest" count=2 weight=6
+}
+
+encounter-table "The Barn Plazas" {
+    group "Nuptial Queen" count=1 weight=20
+    group "Funnel Digger" count=1 weight=20
+    group "Funnel Digger" count=2 weight=10
+    group "Trail Scout" count=1 weight=16
+    group "Trail Scout" count=2 weight=8
+    group "Garden Tender" count=1 weight=12
+    group "Garden Tender" count=2 weight=8
+    group "Garden Tender" count=3 weight=4
+}
+
+encounter-table "The Black Heaps" {
+    group "Undertaker" count=1 weight=26
+    group "Undertaker" count=2 weight=13
+    group "Ant Guest" count=1 weight=20
+    group "Ant Guest" count=2 weight=10
+    group "Garden Tender" count=1 weight=15
+    group "Garden Tender" count=2 weight=10
+    group "Garden Tender" count=3 weight=5
+}
+
+encounter-table "Yellowfall" {
+    group "Cutter Major" count=1 weight=20
+    group "Cutter Major" count=2 weight=10
+    group "Garden Tender" count=1 weight=15
+    group "Garden Tender" count=2 weight=10
+    group "Garden Tender" count=3 weight=5
+    group "Leaf Bearer" count=3 weight=16
+    group "Leaf Bearer" count=4 weight=8
+    group "Trail Scout" count=1 weight=10
+    group "Trail Scout" count=2 weight=5
+}
+
+encounter-table "The Tower Road" {
+    group "Leaf Bearer" count=3 weight=20
+    group "Leaf Bearer" count=4 weight=10
+    group "Trail Scout" count=1 weight=16
+    group "Trail Scout" count=2 weight=8
+    group "Ant-Mimic Spider" count=1 weight=25
+    group "Road Viper" count=1 weight=13
+    group "Road Viper" count=2 weight=6
+}
+

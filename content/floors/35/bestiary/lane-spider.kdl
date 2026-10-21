@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Lane Spider. A sheet spider of the floor above that has strung the leaf-lined turn of the stair and bites from the wall. Out of its country it has only the one turn to hunt and no moth to eat, and it lives on the mice that the leaf draws in.
+
+world {
+    monster "Lane Spider" {
+        level 40
+        col-min 59600
+        col-max 60900
+        drop "Lane Spider Silk" chance=600 quantity=1
+        drop "Lane Spider Fang" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "lane-spider-curled-leaves-hanging-at-head-height"
+    cue "lane-spider-sheet-sagging-over-the-leader"
+    cue "lane-spider-shadow-moving-on-the-wall"
+    cue "lane-spider-fangs-turning-out-from-the-wall"
+
+    // The sheet over the turn of the stair comes down over the leader of the file, and the spider with it.
+    ability "lane-spider-sheet-drop" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=2 recovery=38
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "netted" ticks=88
+            }
+        }
+        telegraph at=0 cue="lane-spider-curled-leaves-hanging-at-head-height" specificity=1
+        telegraph at=14 cue="lane-spider-sheet-sagging-over-the-leader" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // From the wall of the turn the spider bites the fighter in the net once and goes back along the wall.
+    ability "lane-spider-wall-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=1 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=55
+            }
+        }
+        telegraph at=0 cue="lane-spider-shadow-moving-on-the-wall" specificity=2
+        telegraph at=8 cue="lane-spider-fangs-turning-out-from-the-wall" specificity=3
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "lane-spider-fangs" slot="jaws" natural=#true {
+        weapon family="spider-fangs" power=4 channel="pierce" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "lane-spider-sheet-drop"
+        grants "lane-spider-wall-bite"
+    }
+
+    equipment "lane-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // A few curled leaves hang in the air at head height before it. It nets the leader of a file and bites from the wall, and it has nothing for the fighters past it, so let the leader be a fighter with a knife to cut the net and keep the file moving.
+    species "lane-spider" body="spider" doctrine="lurk" bulk=800 tags="spider ambusher" mirrors-monster="Lane Spider" {
+        attribute "might" 12
+        attribute "agility" 14
+        attribute "endurance" 11
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lane-spider-fangs"
+        natural "lane-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lane-spider-curled-leaves-hanging-at-head-height" "a few curled leaves hanging in the air at head height"
+    term "cue" "lane-spider-sheet-sagging-over-the-leader" "the sheet sagging over the leader of the file"
+    term "cue" "lane-spider-shadow-moving-on-the-wall" "a shadow moving on the wall of the turn"
+    term "cue" "lane-spider-fangs-turning-out-from-the-wall" "the fangs turning out from the wall"
+    term "ability" "lane-spider-sheet-drop" "sheet drop"
+    term "ability" "lane-spider-wall-bite" "wall bite"
+    term "equipment" "lane-spider-fangs" "fangs"
+    term "species" "lane-spider" "lane spider" plural="lane spiders"
+}

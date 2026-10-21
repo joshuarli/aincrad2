@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Hungry Bear. A bear out of the den with the first thaw before the green is up, thin to the ribs, that has learned the way is where food comes from. It walks onto the planks in front of a party and stops to eat anything thrown to it.
+
+world {
+    monster "Hungry Bear" {
+        level 32
+        col-min 45000
+        col-max 47000
+        drop "Thin Bear Hide" chance=600 quantity=1
+        drop "Muskeg Bear Claw" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "hungry-bear-nose-lifting-toward-a-pack"
+    cue "hungry-bear-paw-hooking-a-strap"
+    cue "hungry-bear-ribs-heaving"
+
+    // A paw hooks the strap of the pack on a fighter's back and drags, because the pack is where the bread is.
+    ability "hungry-bear-pack-snatch" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 channel="slash" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=20
+            }
+        }
+        telegraph at=0 cue="hungry-bear-nose-lifting-toward-a-pack" specificity=1
+        telegraph at=8 cue="hungry-bear-paw-hooking-a-strap" specificity=3
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // The last of what it has goes into one lunge, all weight and no aim.
+    ability "hungry-bear-starved-lunge" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=1 channel="slash"
+        telegraph at=0 cue="hungry-bear-ribs-heaving" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "hungry-bear-paws" slot="jaws" natural=#true {
+        weapon family="starved-bear-paws" power=5 channel="slash" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "hungry-bear-pack-snatch"
+        grants "hungry-bear-starved-lunge"
+    }
+
+    equipment "hungry-bear-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 4
+        }
+    }
+
+    // It is the first bear and the easiest, and it fights to eat: its nose goes to the fighter who carries bread, and a ration thrown wide of the planks draws it off for a breath. The carriers carry bread for it and call that their toll.
+    species "hungry-bear" body="quadruped" doctrine="bold" bulk=2200 tags="beast quadruped fodder" mirrors-monster="Hungry Bear" {
+        attribute "might" 17
+        attribute "agility" 8
+        attribute "endurance" 16
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hungry-bear-paws"
+        natural "hungry-bear-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hungry-bear-nose-lifting-toward-a-pack" "the nose lifting toward a pack"
+    term "cue" "hungry-bear-paw-hooking-a-strap" "the paw hooking a strap"
+    term "cue" "hungry-bear-ribs-heaving" "the ribs heaving once"
+    term "ability" "hungry-bear-pack-snatch" "pack snatch"
+    term "ability" "hungry-bear-starved-lunge" "starved lunge"
+    term "equipment" "hungry-bear-paws" "paws"
+    term "species" "hungry-bear" "hungry bear" plural="hungry bears"
+}

@@ -1,0 +1,19 @@
+pack "world"
+
+game "Run Hare" {
+    location "Lower Tunnels"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 160
+    hide 1
+}
+
+game "Mould Pheasant" {
+    location "Spring Heads"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 230
+    season "autumn"
+}

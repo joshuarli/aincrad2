@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Black Snapper. A snapping turtle under a black pool, as broad as a cart wheel, that lies so still on the bottom that moss grows on her back. She comes up to breathe in a ring of water with only a nostril showing, which every cutter on the floor has seen and none has forgotten.
+
+world {
+    monster "Black Snapper" {
+        level 15
+        col-min 31800
+        col-max 34600
+        drop "Snapper Scute" chance=380 quantity=1
+    }
+}
+
+battle {
+    cue "black-snapper-nostril-ring"
+    cue "black-snapper-shell-breaking-water"
+    cue "black-snapper-beak-gaping"
+
+    // The snapper rises under a fighter standing at the lip, takes a leg in the beak and closes it once, slowly, with a weight that breaks the limb across, and sinks with it; the pool takes a long time to give her back.
+    ability "black-snapper-pool-bite" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=170
+            }
+        }
+        effect "apply-status" "dodging" ticks=120 who="actor"
+        telegraph at=0 cue="black-snapper-nostril-ring" specificity=1
+        telegraph at=14 cue="black-snapper-shell-breaking-water" specificity=2
+        telegraph at=24 cue="black-snapper-beak-gaping" specificity=3
+        cooldown 400
+    }
+
+    // Between bites the snapper lifts her shell into a fighter's shins and shoves, a heave of the whole back that moves him a pace along the lip and does no more than that.
+    ability "black-snapper-shell-ram" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=30
+            }
+        }
+        telegraph at=0 cue="black-snapper-nostril-ring" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "black-snapper-beak" slot="jaws" natural=#true {
+        weapon family="bite" power=6 channel="blunt" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "black-snapper-pool-bite"
+        grants "black-snapper-shell-ram"
+    }
+
+    equipment "black-snapper-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 9
+            protection "pierce" 9
+            protection "blunt" 2
+            protection "fire" 3
+        }
+    }
+
+    // Nothing happens until a fighter wades in or stands at the lip, and then comes one slow bite that crushes a limb; edges skate off her shell and a hammer cracks it, and she is a long time coming back.
+    species "black-snapper" body="turtle" doctrine="lurk" bulk=1500 tags="turtle elite" mirrors-monster="Black Snapper" {
+        attribute "might" 15
+        attribute "agility" 5
+        attribute "endurance" 14
+        attribute "perception" 8
+        attribute "experience" 15
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "black-snapper-beak"
+        natural "black-snapper-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "black-snapper-nostril-ring" "a ring of water with a single nostril showing in the middle of it"
+    term "cue" "black-snapper-shell-breaking-water" "the shell breaking the water as the head draws in"
+    term "cue" "black-snapper-beak-gaping" "the beak gaping under the surface"
+    term "ability" "black-snapper-pool-bite" "pool bite"
+    term "ability" "black-snapper-shell-ram" "shell shove"
+    term "equipment" "black-snapper-beak" "beak"
+    term "species" "black-snapper" "black snapper" plural="black snappers"
+}

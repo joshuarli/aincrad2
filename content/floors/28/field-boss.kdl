@@ -1,0 +1,216 @@
+// Imported from content cards.
+// The Sod Worm, the field boss of floor 28, whose fall opens the way into its labyrinth. A worm as long as a cart that lies in the pool at the mouth of the hole where the river goes under, the creature the felt-makers' tale warns children of: it hears one beater and not a hundred, and it listens for the one who listens.
+
+world {
+    pattern "Under the Grass" {
+    }
+
+    pattern "Up" {
+    }
+
+    pattern "The Ridge Line" {
+    }
+
+    boss "The Sod Worm" {
+        location "The Shoulder"
+        sentinel "Burrow Suslik"
+        reward "Worm Ridge Targe"
+        recommended-power 5120
+        xp 22000
+        col 110880
+        raid-min-level 31
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Under the Grass" hp=859
+        phase 2 below-hp=450 pattern="Up" hp=702
+    }
+}
+
+battle {
+    cue "the-sod-worm-turf-ridge-running"
+    cue "the-sod-worm-ridge-bowing-the-tussocks"
+    cue "the-sod-worm-ridge-stopped-dead"
+    cue "the-sod-worm-sod-cracking-upward"
+    cue "the-sod-worm-whole-body-surfacing"
+    cue "the-sod-worm-plated-head-drawing-back"
+    cue "the-sod-worm-plated-head-dropping"
+    cue "the-sod-worm-body-bending-round-the-party"
+    cue "the-sod-worm-ridge-slewing-off-the-line"
+
+    // The worm runs under the turf as a ridge and heaves the ground up against the nearest fighter's heels.
+    ability "the-sod-worm-ridge-run" tags="melee skill blunt natural under-the-grass" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=35
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="the-sod-worm-turf-ridge-running" specificity=1
+        telegraph at=10 cue="the-sod-worm-ridge-bowing-the-tussocks" specificity=2
+        interrupt by="stagger"
+    }
+
+    // The held breath of the stopped ridge, then the whole worm coming up under the fighter the ridge has stopped beneath.
+    ability "the-sod-worm-up-strike" tags="melee heavy blunt natural under-the-grass" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "off-balance" ticks=108
+            }
+        }
+        telegraph at=0 cue="the-sod-worm-turf-ridge-running" specificity=1
+        telegraph at=16 cue="the-sod-worm-ridge-stopped-dead" specificity=2
+        telegraph at=24 cue="the-sod-worm-sod-cracking-upward" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // The plated head swung back and brought down on a fighter's chest, with the worm's whole length behind it.
+    ability "the-sod-worm-plate-ram" tags="melee heavy blunt natural up" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "staggered" ticks=48
+            }
+        }
+        telegraph at=0 cue="the-sod-worm-whole-body-surfacing" specificity=1
+        telegraph at=16 cue="the-sod-worm-plated-head-drawing-back" specificity=2
+        telegraph at=24 cue="the-sod-worm-plated-head-dropping" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // The body of the worm laid out on the surface and swung round in a circle, to sweep everyone on the near side of it.
+    ability "the-sod-worm-surface-coil" tags="melee area blunt natural up" {
+        intent "damage" "area"
+        phases startup=20 resolve=2 recovery=32
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="the-sod-worm-whole-body-surfacing" specificity=1
+        telegraph at=12 cue="the-sod-worm-body-bending-round-the-party" specificity=2
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // The strike that comes up under the fighter who has stepped out of the ridge's line, since the ridge only ever showed where the worm had been.
+    ability "the-sod-worm-line-strike" tags="melee heavy blunt natural the-ridge-line" {
+        intent "damage" "single"
+        phases startup=36 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3600 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "off-balance" ticks=108
+            }
+        }
+        telegraph at=0 cue="the-sod-worm-turf-ridge-running" specificity=1
+        telegraph at=18 cue="the-sod-worm-ridge-slewing-off-the-line" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "the-sod-worm-plated-head" slot="jaws" natural=#true {
+        weapon family="horn" power=6 channel="blunt" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-sod-worm-ridge-run"
+        grants "the-sod-worm-up-strike"
+        grants "the-sod-worm-plate-ram"
+        grants "the-sod-worm-surface-coil"
+        grants "the-sod-worm-line-strike"
+    }
+
+    equipment "the-sod-worm-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    // A ridge of turf that stops is the held breath before the strike, and the strike comes up under the nearest fighter. Break the head plate and the plated head has nothing left to fight with; the plate comes away whole.
+    species "the-sod-worm" body="burrower" doctrine="bold" bulk=5000 tags="burrower boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 11
+        attribute "endurance" 18
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1049
+        scale "blood" 786
+        scale "shock" 524
+        scale "poise" 524
+        natural "the-sod-worm-plated-head"
+        natural "the-sod-worm-hide"
+        ability "advance"
+    }
+
+    // Travels as a ridge of turf under the tussocks and runs at the nearest fighter, and the ridge sets the susliks of the holes it crosses biting at the ankles; between strikes it runs the ridge several times, and the ridge that stops is the one before the strike.
+    doctrine "the-sod-worm-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-sod-worm-up-strike" target="highest(threat)"
+        rule do="the-sod-worm-ridge-run" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Comes out of the turf whole and fights on the surface, the plated head swung back and brought down, and between blows the body laid round the party in an arc.
+    doctrine "the-sod-worm-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-sod-worm-plate-ram" target="highest(threat)"
+        rule do="the-sod-worm-surface-coil"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Sod Worm" species="the-sod-worm" sentinel="burrow-suslik" {
+        phase below=1000 doctrine="the-sod-worm-phase-1" {
+            reinforcement species="burrow-suslik" count=2
+        }
+        phase below=450 doctrine="the-sod-worm-phase-2" {
+        }
+        pattern "Under the Grass" tag="under-the-grass"
+        pattern "Up" tag="up"
+        pattern "The Ridge Line" tag="the-ridge-line"
+        drop part="snout" item="Sod Worm's Head Plate"
+    }
+}
+
+text {
+    term "cue" "the-sod-worm-turf-ridge-running" "a ridge of turf running under the grass toward the nearest fighter"
+    term "cue" "the-sod-worm-ridge-bowing-the-tussocks" "the tussocks bowing over the ridge as it passes"
+    term "cue" "the-sod-worm-ridge-stopped-dead" "the ridge stopping dead under a fighter's boots"
+    term "cue" "the-sod-worm-sod-cracking-upward" "the sod cracking upward in a star"
+    term "cue" "the-sod-worm-whole-body-surfacing" "the whole length of the worm rolling up out of the turf"
+    term "cue" "the-sod-worm-plated-head-drawing-back" "the plated head drawing back along the body"
+    term "cue" "the-sod-worm-plated-head-dropping" "the plated head dropping to the level of a fighter's chest"
+    term "cue" "the-sod-worm-body-bending-round-the-party" "the body bending round in an arc toward the party"
+    term "cue" "the-sod-worm-ridge-slewing-off-the-line" "the ridge slewing off its line and under the fighter who stepped aside"
+    term "ability" "the-sod-worm-ridge-run" "ridge run"
+    term "ability" "the-sod-worm-up-strike" "up strike"
+    term "ability" "the-sod-worm-plate-ram" "plate ram"
+    term "ability" "the-sod-worm-surface-coil" "surface coil"
+    term "ability" "the-sod-worm-line-strike" "line strike"
+    term "equipment" "the-sod-worm-plated-head" "plated head"
+    term "species" "the-sod-worm" "the sod worm" plural="sod worms"
+}

@@ -1,0 +1,40 @@
+pack "world"
+
+material "Salt Cat's Pelt" {
+    stock "hide"
+    worth 2400
+}
+
+key "Salt Cat's Ear Tuft" {
+    from how="drop" id="Salt Cat"
+    harvest part="head" state="broken"
+    chance 300
+}
+
+key "Vicuña Stud's Hoof" {
+    from how="drop" id="Vicuña Stud"
+    harvest part="left-hindleg" state="broken"
+    chance 300
+}
+
+key "Salt Puma's Haunch Sinew" {
+    from how="boss-part" id="The Salt Puma"
+    harvest part="left-hindleg" state="broken"
+    chance 1000
+}
+
+key "Lip Condor's Wing Quill" {
+    from how="boss-part" id="The Lip Condor"
+    harvest part="left-wing" state="broken"
+    chance 1000
+}
+
+key "Mirror Fish's Scale" {
+    from how="fish" id="The Rain-Lake"
+    chance 1000
+}
+
+key "Blue Eye's Scale" {
+    from how="fish" id="The Eyes"
+    chance 1000
+}

@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Brown Monitor. A monitor three paces from nose to tail, grey-brown as the grass over the Tor's red clay, with a tongue that tastes at ten paces. It bites once and follows the fighter whose wound stays open.
+
+world {
+    monster "Brown Monitor" {
+        level 92
+        col-min 580828
+        col-max 591000
+        drop "Brown Monitor Hide" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "brown-monitor-jaw-drawing"
+    cue "brown-monitor-tongue-tasting"
+
+    // The lower jaw snaps shut on the nearest fighter and leaves the cut open.
+    ability "brown-monitor-open-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=1 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=112
+            }
+        }
+        telegraph at=0 cue="brown-monitor-jaw-drawing" specificity=2
+        telegraph at=14 cue="brown-monitor-tongue-tasting" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The monitor takes a short bite at the fighter who has drawn its attention.
+    ability "brown-monitor-returning-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="brown-monitor-jaw-drawing" specificity=1
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    equipment "brown-monitor-jaws" slot="jaws" natural=#true {
+        weapon family="basking-jaws" power=6 channel="pierce" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "brown-monitor-open-bite"
+        grants "brown-monitor-returning-bite"
+    }
+
+    equipment "brown-monitor-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // The lane in the grass ends with a tongue tasting at its far end; bind the wound and the monitor loses the trail.
+    species "brown-monitor" body="lizard" doctrine="harry" bulk=1400 tags="lizard bruiser" mirrors-monster="Brown Monitor" {
+        attribute "might" 16
+        attribute "agility" 8
+        attribute "endurance" 18
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "brown-monitor-jaws"
+        natural "brown-monitor-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "brown-monitor-jaw-drawing" "the lower jaw loosening from the grass"
+    term "cue" "brown-monitor-tongue-tasting" "the tongue testing the air"
+    term "ability" "brown-monitor-open-bite" "open bite"
+    term "ability" "brown-monitor-returning-bite" "returning bite"
+    term "equipment" "brown-monitor-jaws" "slimy lower jaw"
+    term "species" "brown-monitor" "brown monitor" plural="brown monitors"
+}

@@ -1,0 +1,132 @@
+// Imported from content cards.
+// The weapons and armor of floor 86: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A spear with a shaft of dead bristlecone, straight in the grain and polished silver by the blown dust, and an iron head carried up the stair and wound at the socket with cord. The shaft does not warp, split or rot, and it is the one part of the spear that was never bought.
+    item "Bristlecone Shaft Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 348
+        buy-price 462000
+        sell-price 154000
+    }
+
+    // An adze with a head of steel from the forges of Dukhmalt on a bent haft of dead bristlecone, carried up the stair in the cutters' packs and kept sharp on the edge of the Slab.
+    item "Cutters' Yard Adze" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 489000
+        sell-price 163000
+    }
+
+    // A maul whose head is a knot of the Taproot's own root, hard with resin and heavy as the closing of the Hold, set on a haft of dead bristlecone and bound at the neck with a strip of living bark.
+    item "Hold-Root Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "maul"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 960000
+    }
+
+    // A hood of black felt sewn over with plates of bark from a dead strip, and round the opening a ring of the Keening Raven's own quills laid like scales, so that a blow slides off the crown of the head the way the wind slides off the silver trunks.
+    item "Quill-Ringed Hood" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 27
+        durability 400
+        buy-price 0
+        sell-price 562950
+    }
+
+    // Sleeves of deer hide that came up the stair from Drinkwater, cut long to the shoulder and ending in gloves that are rubbed with resin to a grip, worn by the gatherers who put a hand into a crack or against a trunk.
+    item "Resin-Gloved Deer-Hide Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 1590000
+        sell-price 530000
+    }
+
+    // Gaiters of deer hide lined with the felt of Lipside and strapped under the knee over a second pair of boot-soles, for a walker who crosses the clints and the planks every day.
+    item "Felt-Lined Hide Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 1704000
+        sell-price 568000
+    }
+
+}
+
+battle {
+    equipment "bristlecone-shaft-spear" slot="main-hand" integrity=348 encumbrance=5 tags="able-to-parry" mirrors-item="Bristlecone Shaft Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=190 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "cutters-yard-adze" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Cutters' Yard Adze" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "hold-root-maul" slot="main-hand" integrity=372 encumbrance=9 mirrors-item="Hold-Root Maul" {
+        weapon family="maul" power=35 channel="blunt" penetration=160 reach=0 hands=2 block=4
+    }
+
+    equipment "quill-ringed-hood" slot="head" integrity=400 encumbrance=5 mirrors-item="Quill-Ringed Hood" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 9
+            protection "pierce" 9
+            protection "blunt" 8
+        }
+    }
+
+    equipment "resin-gloved-deer-hide-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Resin-Gloved Deer-Hide Sleeves" {
+        armor layer=1 {
+            covers "arm" 790
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "felt-lined-hide-gaiters" slot="legs" integrity=396 encumbrance=5 mirrors-item="Felt-Lined Hide Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "bristlecone-shaft-spear" "Bristlecone Shaft Spear"
+    term "equipment" "cutters-yard-adze" "Cutters' Yard Adze"
+    term "equipment" "hold-root-maul" "Hold-Root Maul"
+    term "equipment" "quill-ringed-hood" "Quill-Ringed Hood"
+    term "equipment" "resin-gloved-deer-hide-sleeves" "Resin-Gloved Deer-Hide Sleeves"
+    term "equipment" "felt-lined-hide-gaiters" "Felt-Lined Hide Gaiters"
+}

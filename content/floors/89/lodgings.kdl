@@ -1,0 +1,84 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 89 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Breath-Stone Room" {
+    location "Streamfoot"
+    rung "let-room"
+    rent-weekly 600000
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A room in a low stone house against the Pillar, roofed with felt over bristlecone poles and weighted with three-faced stones. A bench runs beneath the slit window, which looks along the Last Valley to the Notch Wall."
+    drawback "The Breath Stones are outside the door, and every carrier sits there before the last walk into the hamlet."
+}
+
+dwelling "Year-Wall Room" {
+    location "Streamfoot"
+    rung "let-room"
+    rent-weekly 750000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room whose window opens on the Year Wall, where every flat stone carries the notches of one year's running water and a child's age is told by the stone it was born under."
+    drawback "The wall is the hamlet's calendar, so someone comes to count its notches outside the window at first light."
+}
+
+dwelling "Header-Side Room" {
+    location "Streamfoot"
+    rung "let-room"
+    rent-weekly 536000
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A felt-roofed room close to the long Header tank, where the channel reaches the troughs before turning along the terrace."
+    drawback "The overflow runs under the sill in the weeks the stream is up, and the stone floor stays cold afterward."
+}
+
+dwelling "Pillar-Lee House" {
+    location "Streamfoot"
+    rung "lease"
+    rent-weekly 3500000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "bench"
+    furnish-slots 6
+    describe "A stone house near the Header, with a narrow kitchen and a row of mortar troughs where Stream Mat grows from the tank's overflow."
+    drawback "When the first water comes, every household comes to the Header and the channel runs past the door day and night."
+}
+
+dwelling "Collar Carriers' House" {
+    location "Streamfoot"
+    rung "lease"
+    rent-weekly 3260000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "A long room on the terrace beside the Collar, built for the carriers who bring felt, salt and cushion fuel up from Lipside and take grit and whetstones back down."
+    drawback "The stair draws air through the room and carries the smell of wool and salt into every stored sack."
+}
+
+dwelling "Sill Room Inn" {
+    location "Streamfoot"
+    rung "let-room"
+    rent-weekly 900000
+    beds 5
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "view"
+    furnish-slots 8
+    describe "A broad house against the Pillar's black dolerite, with a cellar cut into the warm foot of the rock and a window over the Collar where the stair comes up from below."
+    drawback "The dry draught from the Shaft reaches the hearth even when both valley winds have gone still."
+}
+

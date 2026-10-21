@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The chisel teeth, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Two long orange incisors, kept sharp by the wood they cut, that shear through a strap, a guard or a shin with the same stroke.
+    family "chisel-teeth" {
+        ability "chisel-bite"
+    }
+
+    // The two orange incisors set in the flesh like a pair of chisels and rocked sideways, so that a leather guard goes through like a strip of bark.
+    ability "chisel-bite" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1050 channel="pierce"
+    }
+}
+
+text {
+    term "family" "chisel-teeth" "chisel teeth"
+    term "ability" "chisel-bite" "chisel bite"
+    verbs "chisel-teeth" family="chisel-teeth" {
+        tier 0 "pricked" "grazed"
+        tier 1 "gnawed" "sheared" "chiselled into"
+        tier 2 "gnawed" "sheared" "chiselled into"
+        tier 3 "gnawed" "sheared" "chiselled into"
+        finisher "ran through" "felled"
+    }
+}

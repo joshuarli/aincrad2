@@ -1,0 +1,465 @@
+pack "world"
+
+item "Dried Table Cap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 1470
+    sell-price 367
+}
+
+ingredient "Dried Table Cap" {
+    group "mushroom"
+    from how="shop" id="crownless-grocer"
+}
+
+item "Pickers' Roast Bean" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 390
+    sell-price 97
+}
+
+ingredient "Pickers' Roast Bean" {
+    group "spice"
+    from how="shop" id="sunless-grocer"
+}
+
+item "Spruce Resin Lump" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 460
+    sell-price 115
+}
+
+ingredient "Spruce Resin Lump" {
+    group "spice"
+    from how="quest" id="skins-for-the-soak-yard"
+}
+
+item "Cap Grub Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 510
+    sell-price 127
+}
+
+ingredient "Cap Grub Bait" {
+    group "bait"
+    from how="shop" id="sunless-general"
+}
+
+item "Log Gnat Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 510
+    sell-price 127
+}
+
+ingredient "Log Gnat Bait" {
+    group "bait"
+    from how="forage" id="The Windfall"
+    raw-risk "food-poisoned"
+}
+
+item "Pickled Honey Stalk" {
+    rarity "common"
+    kind "food"
+    buy-price 7200
+    sell-price 1800
+}
+
+dish "Pickled Honey Stalk" {
+    savour "greens"
+    price 7200
+    keeps #true
+}
+
+recipe "pickled-honey-stalk" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pickled Honey Stalk" qty=1
+    difficulty 466
+    minutes 70
+    ingredient "Honey Stalk" 2
+    ingredient "Salt" 2
+    step "boil"
+    servings 3
+    in-book "The Tinder Hand Board"
+}
+
+item "Soaked Acorn Loaf" {
+    rarity "common"
+    kind "food"
+    buy-price 7140
+    sell-price 1785
+}
+
+dish "Soaked Acorn Loaf" {
+    savour "grain"
+    price 7140
+    keeps #true
+}
+
+recipe "soaked-acorn-loaf" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Soaked Acorn Loaf" qty=1
+    difficulty 462
+    minutes 70
+    ingredient "Knoll Acorn" 3
+    ingredient "Flour" 1
+    ingredient "Salt" 1
+    step "soak"
+    servings 4
+    in-book "The Tinder Hand Board"
+}
+
+item "Puffball Slices in Oil" {
+    rarity "common"
+    kind "food"
+    buy-price 7260
+    sell-price 1815
+}
+
+dish "Puffball Slices in Oil" {
+    savour "greens"
+    price 7260
+}
+
+recipe "puffball-slices-in-oil" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Puffball Slices in Oil" qty=1
+    difficulty 464
+    minutes 50
+    ingredient "Windfall Puffball" 2
+    ingredient "Cooking Oil" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Tinder Hand Board"
+}
+
+item "Oyster Shelf Stew" {
+    rarity "common"
+    kind "food"
+    buy-price 7320
+    sell-price 1830
+}
+
+dish "Oyster Shelf Stew" {
+    savour "greens"
+    price 7320
+}
+
+recipe "oyster-shelf-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Oyster Shelf Stew" qty=1
+    difficulty 468
+    minutes 80
+    ingredient "Log Oyster" 2
+    ingredient "Moss Garlic" 1
+    ingredient "Flour" 1
+    ingredient "Salt" 1
+    servings 4
+    in-book "The Tinder Hand Board"
+}
+
+item "Grouse with Acorn" {
+    rarity "common"
+    kind "food"
+    buy-price 7380
+    sell-price 1845
+}
+
+dish "Grouse with Acorn" {
+    savour "red-meat"
+    price 7380
+}
+
+recipe "grouse-with-acorn" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Grouse with Acorn" qty=1
+    difficulty 470
+    minutes 80
+    ingredient "Game Bird" 2
+    ingredient "Knoll Acorn" 1
+    ingredient "Salt" 1
+    step "soak"
+    servings 3
+    in-book "The Tinder Hand Board"
+}
+
+item "Hare with Moss Garlic" {
+    rarity "common"
+    kind "food"
+    buy-price 7320
+    sell-price 1830
+}
+
+dish "Hare with Moss Garlic" {
+    savour "red-meat"
+    price 7320
+}
+
+recipe "hare-with-moss-garlic" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Hare with Moss Garlic" qty=1
+    difficulty 468
+    minutes 80
+    ingredient "Field Hare" 2
+    ingredient "Moss Garlic" 2
+    ingredient "Cooking Oil" 1
+    servings 3
+    in-book "The Tinder Hand Board"
+}
+
+item "Carp in Moss Garlic" {
+    rarity "common"
+    kind "food"
+    buy-price 7200
+    sell-price 1800
+}
+
+dish "Carp in Moss Garlic" {
+    savour "fish"
+    price 7200
+}
+
+recipe "carp-in-moss-garlic" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Carp in Moss Garlic" qty=1
+    difficulty 462
+    minutes 60
+    ingredient "Tea Carp" 2
+    ingredient "Moss Garlic" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Tinder Hand Board"
+}
+
+item "Roach Fried in Oil" {
+    rarity "common"
+    kind "food"
+    buy-price 7420
+    sell-price 1855
+}
+
+dish "Roach Fried in Oil" {
+    savour "fish"
+    price 7420
+}
+
+recipe "roach-fried-in-oil" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Roach Fried in Oil" qty=1
+    difficulty 468
+    minutes 40
+    ingredient "Cistern Roach" 2
+    ingredient "Cooking Oil" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Tinder Hand Board"
+}
+
+item "Truffle on Bread" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 22900
+    sell-price 5725
+}
+
+dish "Truffle on Bread" {
+    savour "grain"
+    price 22900
+}
+
+recipe "truffle-on-bread" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Truffle on Bread" qty=1
+    difficulty 650
+    minutes 50
+    ingredient "Knoll Truffle" 1
+    ingredient "Flour" 2
+    ingredient "Salt" 1
+    servings 2
+    in-book "The Tinder Hand Board"
+}
+
+item "Bolete Pan" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 23260
+    sell-price 5815
+}
+
+dish "Bolete Pan" {
+    savour "greens"
+    price 23260
+}
+
+recipe "bolete-pan" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Bolete Pan" qty=1
+    difficulty 655
+    minutes 60
+    ingredient "Knoll Bolete" 2
+    ingredient "Cooking Oil" 1
+    ingredient "Moss Garlic" 1
+    servings 3
+    in-book "The Tinder Hand Board"
+}
+
+item "Roe with Raspberry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 21850
+    sell-price 5462
+}
+
+dish "Roe with Raspberry" {
+    savour "red-meat"
+    price 21850
+}
+
+recipe "roe-with-raspberry" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Roe with Raspberry" qty=1
+    difficulty 652
+    minutes 100
+    ingredient "Venison" 2
+    ingredient "Gap Raspberry" 1
+    ingredient "Salt" 1
+    servings 4
+    in-book "The Tinder Hand Board"
+}
+
+item "Run Pot" {
+    rarity "rare"
+    kind "food"
+    buy-price 37010
+    sell-price 9252
+}
+
+dish "Run Pot" {
+    savour "fish"
+    price 37010
+}
+
+recipe "run-pot" {
+    craft "cooking"
+    station "kitchen"
+    tier "rare"
+    makes "Run Pot" qty=1
+    difficulty 838
+    minutes 90
+    ingredient "Run Bullhead" 2
+    ingredient "Run Minnow" 1
+    ingredient "Tea Loach" 1
+    ingredient "Knoll Truffle" 1
+    ingredient "Salt" 1
+    servings 4
+    in-book "The Tinder Hand Board"
+}
+
+item "The Six Seats" {
+    rarity "epic"
+    kind "food"
+    buy-price 37010
+    sell-price 9252
+}
+
+dish "The Six Seats" {
+    savour "fish"
+    price 37010
+}
+
+recipe "the-six-seats" {
+    craft "cooking"
+    station "kitchen"
+    tier "epic"
+    makes "The Six Seats" qty=1
+    difficulty 950
+    minutes 100
+    ingredient "The Seat Carp" 1
+    ingredient "The Lamp Bream" 1
+    ingredient "Knoll Truffle" 2
+    ingredient "Moss Garlic" 2
+    ingredient "Dried Table Cap" 2
+    ingredient "Windfall Puffball" 2
+    servings 6
+    in-book "The Tinder Hand Board"
+}
+
+recipe "fried-caps-with-moss-garlic" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fried Caps with Moss Garlic" qty=1
+    difficulty 464
+    minutes 60
+    ingredient "Table Cap" 2
+    ingredient "Moss Garlic" 1
+    ingredient "Cooking Oil" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Tinder Hand Board"
+}
+
+recipe "table-cap-soup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Table Cap Soup" qty=1
+    difficulty 466
+    minutes 90
+    ingredient "Dried Table Cap" 2
+    ingredient "Moss Garlic" 1
+    ingredient "Salt" 1
+    servings 4
+    in-book "The Tinder Hand Board"
+}
+
+recipe "gap-cordial" {
+    craft "mixing"
+    station "cellar"
+    tier "uncommon"
+    makes "Gap Cordial" qty=1
+    difficulty 640
+    minutes 60
+    ingredient "Gap Raspberry" 6
+    ingredient "Sugar" 1
+    batch-days 10
+    ages #true
+    needs-cask #true
+    in-book "The Cup and the Roast"
+}
+
+recipe "pickers-roast" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Pickers' Roast" qty=1
+    difficulty 452
+    minutes 25
+    ingredient "Pickers' Roast Bean" 3
+    in-book "The Cup and the Roast"
+}

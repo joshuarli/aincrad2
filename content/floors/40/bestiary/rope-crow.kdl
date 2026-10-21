@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Rope Crow. A black, bold crow that sits on the hoist ropes in rows, eating the grubs the Bast Moth leaves in the rope ends, and the carrion on the goat ledges; the keeps let it be. It has found out that a weapon can be carried.
+
+world {
+    monster "Rope Crow" {
+        level 46
+        col-min 76300
+        col-max 77900
+        drop "Rope Crow Quill" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "rope-crow-head-cocked-at-a-hilt"
+    cue "rope-crow-wings-half-open-on-the-rope"
+
+    // The crow drops from its rope onto the hand that holds the weapon and strikes at the hilt, and the fighter's grip is jarred and his swing goes wide for some breaths.
+    ability "rope-crow-hilt-snatch" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "shaken" ticks=126
+            }
+        }
+        telegraph at=0 cue="rope-crow-head-cocked-at-a-hilt" specificity=1
+        telegraph at=10 cue="rope-crow-wings-half-open-on-the-rope" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A hard peck, the same that frees a grub from a rope end, put into the back of a hand or the eye of a hood.
+    ability "rope-crow-rope-end-peck" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=64
+            }
+        }
+        telegraph at=0 cue="rope-crow-head-cocked-at-a-hilt" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "rope-crow-bill" slot="jaws" natural=#true {
+        weapon family="crow-bill" power=4 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "rope-crow-hilt-snatch"
+        grants "rope-crow-rope-end-peck"
+    }
+
+    equipment "rope-crow-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // It sits with its head cocked at a hilt, from a rope at a basket's height, and what it does comes in one snatch at the hand, and a fighter so snatched at is shaken and swings worse for some breaths. Keep the wounded hand out of the second peck.
+    species "rope-crow" body="bird" doctrine="harry" bulk=70 tags="bird skirmisher" mirrors-monster="Rope Crow" {
+        attribute "might" 8
+        attribute "agility" 17
+        attribute "endurance" 9
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rope-crow-bill"
+        natural "rope-crow-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "rope-crow-head-cocked-at-a-hilt" "the head cocked at a hilt"
+    term "cue" "rope-crow-wings-half-open-on-the-rope" "the wings half open on the rope"
+    term "ability" "rope-crow-hilt-snatch" "hilt snatch"
+    term "ability" "rope-crow-rope-end-peck" "rope-end peck"
+    term "equipment" "rope-crow-bill" "bill"
+    term "species" "rope-crow" "rope crow" plural="rope crows"
+}

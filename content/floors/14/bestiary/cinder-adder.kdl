@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Cinder Adder. An adder black with ash that lives in the peat heaps still smouldering under the flue-mouths of the kiln, the peat adder's reverse: it is quickest where it is hottest. Peat ash keeps its fire in its heart for years, and the adder lies against that.
+
+world {
+    monster "Cinder Adder" {
+        level 15
+        col-min 22200
+        col-max 23200
+        drop "Cinder Skin" chance=520 quantity=1
+        drop "Ember Fang" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "cinder-adder-ash-stirring"
+    cue "cinder-adder-ash-lifting"
+
+    // A black head comes out of the heap, bites and goes back into it faster than a fighter can follow, and the ash closes over the place so that the next stroke lands on a pile of cinders.
+    ability "cinder-adder-ash-strike" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=16
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=70
+            }
+        }
+        effect "apply-status" "dodging" ticks=70 who="actor"
+        telegraph at=0 cue="cinder-adder-ash-stirring" specificity=1
+        telegraph at=5 cue="cinder-adder-ash-lifting" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    // The bite of a snake that has lain on smouldering ash for years, a hot jab that leaves a burn round the fang marks as well as the venom.
+    ability "cinder-adder-ember-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=16
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "burning" ticks=28
+            }
+        }
+        telegraph at=0 cue="cinder-adder-ash-stirring" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "cinder-adder-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "cinder-adder-ash-strike"
+        grants "cinder-adder-ember-bite"
+    }
+
+    equipment "cinder-adder-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 1
+            protection "fire" 8
+        }
+    }
+
+    // You fight a heap and not an adder: it bites and is back in the ash before a cut can follow, so strike the heap as it bites and never stand on the warm ash longer than the fight needs.
+    species "cinder-adder" body="serpent" doctrine="duelist" bulk=220 tags="serpent skirmisher" mirrors-monster="Cinder Adder" {
+        attribute "might" 8
+        attribute "agility" 13
+        attribute "endurance" 7
+        attribute "perception" 11
+        attribute "experience" 15
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cinder-adder-fangs"
+        natural "cinder-adder-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cinder-adder-ash-stirring" "the ash heap stirring where there is no wind"
+    term "cue" "cinder-adder-ash-lifting" "a black head lifting out of the ash"
+    term "ability" "cinder-adder-ash-strike" "ash strike"
+    term "ability" "cinder-adder-ember-bite" "ember bite"
+    term "equipment" "cinder-adder-fangs" "fangs"
+    term "species" "cinder-adder" "cinder adder" plural="cinder adders"
+}
