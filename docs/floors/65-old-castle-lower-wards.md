@@ -3,9 +3,9 @@
 Yew, chapel yard and crypt at the foot of a keep, and a household of the dead that still keeps its night. The feared
 floor of the Old Works: the fear is of the ground, and of whose ground it is.
 
-This book comes before the floor's content: there is no directory for floor 65 in the tree and `content/pack.kdl` does
-not list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [61-70-stratum.md](61-70-stratum.md);
-the words, cards and KDL are written from here, and this page keeps the design reasons they will not state.
+The KDL and cards are present under `content/floors/65` and `content/cards/pack-65`, but floor 65 is not listed in
+`content/pack.kdl`. This book keeps details the content does not state; its interfaces follow [SPINE.md](SPINE.md)
+and its roster follows [61-70-stratum.md](61-70-stratum.md).
 
 ## The country
 

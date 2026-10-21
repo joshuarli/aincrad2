@@ -3,9 +3,9 @@
 One water carried across a dry floor: under the valleys in lead, and over the rim on a single arch. The quiet floor of
 the Old Works, where nothing lives that can do without a drink and the figures made to keep the line are still at it.
 
-This book is written ahead of its content: the floor has no directory in the tree and is not in `content/pack.kdl`. The
-interfaces it keeps are [SPINE.md](SPINE.md)'s and its roster is [61-70-stratum.md](61-70-stratum.md)'s; the words,
-cards and KDL come after it and do not restate what it decides.
+The KDL and cards are present under `content/floors/62` and `content/cards/pack-62`, but floor 62 is not listed in
+`content/pack.kdl`. This book keeps details the content does not state; its interfaces follow [SPINE.md](SPINE.md)
+and its roster follows [61-70-stratum.md](61-70-stratum.md).
 
 ## The country
 

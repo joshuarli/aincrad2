@@ -3,9 +3,9 @@
 One clear lake held at its mark by a gate, a white city at its foot, and a bell that gives the hour the lake gives it.
 Rich country, kept by marble men at their posts.
 
-This book is written ahead of its content: the floor has no directory in the tree and is not in `content/pack.kdl`.
-The interfaces it keeps are [SPINE.md](SPINE.md)'s and its roster is [61-70-stratum.md](61-70-stratum.md)'s; the
-words, cards and KDL come after it and do not restate what it decides.
+The KDL and cards are present under `content/floors/61` and `content/cards/pack-61`, but floor 61 is not listed in
+`content/pack.kdl`. This book keeps details the content does not state; its interfaces follow [SPINE.md](SPINE.md)
+and its roster follows [61-70-stratum.md](61-70-stratum.md).
 
 ## The country
 

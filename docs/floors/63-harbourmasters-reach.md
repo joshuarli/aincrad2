@@ -3,9 +3,9 @@
 A brick harbour drowned to its doorsteps on old salt pans, with glass made on its islands and sweet water lying over
 brine. Plain country, crossed by plank and by wading, and kept by a chain.
 
-This book comes before the floor's content: there is no directory for floor 63 in the tree and `content/pack.kdl` does
-not list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [61-70-stratum.md](61-70-stratum.md);
-the words, cards and KDL are written from here, and this page keeps the design reasons they will not state.
+The KDL and cards are present under `content/floors/63` and `content/cards/pack-63`, but floor 63 is not listed in
+`content/pack.kdl`. This book keeps details the content does not state; its interfaces follow [SPINE.md](SPINE.md)
+and its roster follows [61-70-stratum.md](61-70-stratum.md).
 
 ## The country
 
