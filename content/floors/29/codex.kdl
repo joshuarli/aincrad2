@@ -58,7 +58,7 @@ creature "Spruce Marten" {
     eats "Squirrels and Voles" "Fool Hen Eggs and Berries"
 }
 creature "Plank Moose" {
-    says "The moose in the way. It stands belly-deep in the black water beside the plank way, still as a stump, and does nothing at all until the planks shake; then it comes out onto them, in front of a party or behind, and shoulders. The way is the whole of its ground and the step is what wakes it: a party that crosses at the carrier's shuffle is not noticed and a party that comes at a run is met. Floor 22's Shore Moose fights only from its water; this one comes out of it onto the planks."
+    says "A broad moose stands belly-deep in black water beside the plank way, still as a stump. Show its whole body in calm three-quarter side view, with the wet planks beside it. It does nothing until the planks shake, then comes onto them and shoulders a passer. The way is the whole of its ground and the step is what wakes it: a party that crosses at the carrier's shuffle is not noticed and a party that comes at a run is met. Floor 22's Shore Moose fights only from its water; this one comes out of it onto the planks."
     sign "A wallow of trodden sedge at the pool's edge and a smear of white mud from the Salt Hole on a flank."
     eats "Pondweed, Horsetail and Willow"
 }
