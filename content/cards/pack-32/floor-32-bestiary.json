@@ -10,7 +10,7 @@
       "zones": [
         "the-long-line",
         "the-rills",
-        "root-curtain"
+        "redpeel-chamber"
       ],
       "level": 36,
       "role": "ambusher",
@@ -89,7 +89,7 @@
       "zones": [
         "the-rills",
         "the-three-limbs",
-        "root-curtain"
+        "redpeel-chamber"
       ],
       "level": 37,
       "role": "guardian",
@@ -173,7 +173,7 @@
       "zones": [
         "ridgeless",
         "the-rills",
-        "root-curtain"
+        "redpeel-chamber"
       ],
       "level": 36,
       "role": "ambusher",
@@ -254,7 +254,7 @@
         "the-noon-racks",
         "the-long-line",
         "the-three-limbs",
-        "root-curtain"
+        "redpeel-chamber"
       ],
       "level": 36,
       "role": "skirmisher",
@@ -345,7 +345,7 @@
         "ridgeless",
         "the-noon-racks",
         "the-bridge",
-        "root-curtain"
+        "redpeel-chamber"
       ],
       "level": 36,
       "role": "swarm",
@@ -425,7 +425,7 @@
         "the-rills",
         "the-bridge",
         "the-three-limbs",
-        "root-curtain"
+        "redpeel-chamber"
       ],
       "level": 37,
       "role": "ambusher",
@@ -846,7 +846,7 @@
       "plural": "Step Leeches",
       "floor": 32,
       "zones": [
-        "root-curtain"
+        "redpeel-chamber"
       ],
       "level": 36,
       "role": "ambusher",
@@ -923,7 +923,7 @@
       "plural": "Clay Centipedes",
       "floor": 32,
       "zones": [
-        "root-curtain"
+        "redpeel-chamber"
       ],
       "level": 37,
       "role": "ambusher",

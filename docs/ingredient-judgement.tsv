@@ -1191,7 +1191,7 @@ The Shaft Carp	fish	37	safe-raw				Safe raw; no species-specific raw hazard beyo
 The Lime Sucker	fish	37	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Plank Turtle	red-meat	38	dangerous-unless-prepared	food-poisoned		cook-through	Raw turtle flesh carries salmonella from the water and must be cooked through
 Bullfrog Legs	red-meat	38	dangerous-unless-prepared	food-poisoned		cook-through	Raw frog legs carry gut germs and are fried or boiled through before they are eaten
-Farbank Fry-Oil	spice	38	safe-raw				Safe raw; analogue: whitefish oil
+Farbank Whitefish Oil	spice	38	safe-raw				Safe raw; analogue: whitefish oil
 Lane Lily Meal	grain	38	safe-raw				Safe raw; analogue: parched seed meal
 Peat Midge Bait	bait	38	dangerous-unless-prepared	food-poisoned		cook-through	Raw midge paste carries the gut germs of standing water and is not eaten uncooked
 Tea Shrimp Bait	bait	38	dangerous-unless-prepared	food-poisoned		cook-through	Raw shrimp from the tea water carry the gut germs of the swamp and are boiled through before a person eats them
@@ -1380,7 +1380,7 @@ Pale Tea	spice	49	safe-raw				Safe raw; analogue: white tea
 Gold Tea	spice	49	safe-raw				Safe raw; analogue: oolong tea
 Grey Tea	spice	49	safe-raw				Safe raw; analogue: green tea
 Rose Tea	spice	49,50	safe-raw				Safe raw; analogue: black tea
-Tea Seed Oil	spice	49	safe-raw				Safe raw; analogue: camellia seed oil
+Myujen Tea Oil	spice	49	safe-raw				Safe raw; analogue: camellia seed oil
 Shade Cardamom	spice	49	safe-raw				Safe raw; analogue: green cardamom
 Hill Orange	fruit	49	safe-raw				Safe raw; analogue: mandarin orange
 Prickle Orange	fruit	49	poisonous-raw	poisoning		none	Prickle orange is a look-alike of the hill orange whose fruit holds a nightshade poison that peeling does not take out, and it poisons whoever eats it, raw or cooked.

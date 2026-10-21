@@ -94,7 +94,7 @@ vendor "myujen-grocer" {
     stock "Flour" price=70
     stock "Salt" price=210
     stock "Rice" price=1420
-    stock "Tea Seed Oil" price=410
+    stock "Myujen Tea Oil" price=410
     stock "Wall Sorrel Seed" price=5
     stock "Taro Sets" price=6
 }
@@ -142,7 +142,7 @@ vendor "fireleaf-grocer" {
     smith #false
     stock "Flour" price=72
     stock "Salt" price=216
-    stock "Tea Seed Oil" price=396
+    stock "Myujen Tea Oil" price=396
     stock "Pale Tea" price=1120
     stock "Gold Tea" price=1290
     stock "Grey Tea" price=1190
