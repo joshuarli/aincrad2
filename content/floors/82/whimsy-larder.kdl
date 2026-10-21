@@ -45,7 +45,7 @@ item "Shelf Gourd" {
 
 ingredient "Shelf Gourd" {
     group "fruit"
-    from how="forage" id="Drinkwater"
+    from how="garden"
 }
 
 item "Plain Gourd" {
@@ -56,9 +56,13 @@ item "Plain Gourd" {
 }
 
 ingredient "Plain Gourd" {
-    group "fruit"
-    from how="forage" id="The Brown"
-    raw-risk "violent-sickness"
+    from how="garden"
+}
+
+find "Shelf Gourd" {
+    location "Drinkwater"
+    hours 0 23
+    look-alike "Plain Gourd" outcome="poisonous" difficulty=580 chance=300 harm="violent-sickness" trained="Shelf Gourd has a pale, smooth rind and grows on the cold north shelves of the Tor; Plain Gourd is bitter, grows among it, and causes violent sickness even after cooking."
 }
 
 item "Mud Orache" {
@@ -96,5 +100,5 @@ ingredient "Grass Locust" {
     group "bait"
     from how="forage" id="The Brown"
     raw-risk "food-poisoned"
-    prepare "boil"
+    prepare "cook-through"
 }

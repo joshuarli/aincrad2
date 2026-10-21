@@ -370,8 +370,9 @@ comes up when flakes from the Lip blow up the basin; the green band is not grown
 
 | Name | Group | Verdict | Why |
 |---|---|---|---|
-| Stream Mat | greens | dangerous-unless-prepared, food-poisoned, soak | the orange-black felt of the stream bed, whose dry months leave it full of salt and grit that a soak takes out |
-| Lake Mat | greens | poisonous-raw, violent-sickness, no preparation | the purple-black slime of the Lake's margin, taken for the Stream Mat |
+| Stone Coney Meat | game | dangerous-unless-prepared, violent-sickness, 400, cook-through | Wild hare can carry rabbit fever; Stone Coney meat is cooked through. |
+| Stream Mat | greens | dangerous-unless-prepared, food-poisoned, soak | Raw Stream Mat causes the food-poisoned condition; a soak takes it out before the mat is simmered. |
+| Lake Mat | — | poisonous-raw, violent-sickness, no preparation | Raw Lake Mat carries the violent-sickness condition; cooking does not make it safe. |
 | Thaw Killifish, Thaw Loach, Lid Char, Lid Minnow, Brine Pupfish, Brine Goby, The Bottom Char, The Ice Fry | fish | safe-raw | the general parasite caution only |
 
 ## The First Company

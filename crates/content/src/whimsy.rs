@@ -45,9 +45,9 @@ impl crate::Content {
     pub fn validate_countryside(&self)->Result<(),String> {
         if !self.countryside.rules.is_empty()&&self.fare.is_none() {return Err("countryside foods require fare rules".into());}
         for rule in &self.countryside.rules {let required=match rule.kind {SmallRuleKind::EndsHangover=>Some("hungover"),SmallRuleKind::SettlesStomach=>Some("food-poisoned"),_=>None};if required.is_some_and(|name|!self.conditions.iter().any(|condition|condition.name==name)) {return Err("countryside remedy requires its named condition".into());}}
-        let mut items=std::collections::BTreeSet::new();
+        let mut rules=std::collections::BTreeSet::new();
         for rule in &self.countryside.rules {
-            if rule.item.index()>=self.items.len()||!items.insert(rule.item)||rule.condition.is_some_and(|kind|kind.index()>=self.conditions.len()) {return Err("invalid or duplicate countryside item rule".into());}
+            if rule.item.index()>=self.items.len()||!rules.insert(rule.item)||rule.condition.is_some_and(|kind|kind.index()>=self.conditions.len()) {return Err("invalid or duplicate countryside item rule".into());}
             use SmallRuleKind::*;
             let valid=match rule.kind {FillsMore=>(2..=3).contains(&rule.amount),GivesLight=>(30..=120).contains(&rule.amount),Warms|SharpensNotice|KeepsWalking=>(120..=360).contains(&rule.amount),Wakes=>(120..=240).contains(&rule.amount),_=>rule.amount==0};
             let conditioned=matches!(rule.kind,SoundSleep|GivesLight|SteadiesNerve|LiftsTable|Warms|Wakes|SharpensNotice|KeepsWalking);
@@ -60,7 +60,7 @@ impl crate::Content {
         for find in &self.countryside.finds {
             let source=self.ingredients.iter().find(|raw|raw.item==find.item).map(|raw|raw.from);
             let origin=match source {
-                Some(crate::Origin::Forage(location))=>location==find.location&&items.contains(&find.item),
+                Some(crate::Origin::Forage(location))=>location==find.location,
                 Some(crate::Origin::Garden)=>find.lookalike.as_ref().is_some_and(|double|garden_pair_at(find.item,double.item,find.location)),
                 _=>false,
             };

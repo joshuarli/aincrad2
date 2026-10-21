@@ -10,6 +10,8 @@ item "Stone Coney Meat" {
 ingredient "Stone Coney Meat" {
     group "game"
     from how="game" id="Stone Coney"
+    raw-risk "violent-sickness" chance=400
+    prepare "cook-through"
 }
 
 item "Stream Mat" {
@@ -34,9 +36,7 @@ item "Lake Mat" {
 }
 
 ingredient "Lake Mat" {
-    group "greens"
-    from how="forage" id="The Net Valley"
-    raw-risk "violent-sickness"
+    from how="garden"
 }
 
 item "Facet Lichen" {
@@ -97,6 +97,7 @@ recipe "coney-dumplings" {
     ingredient "Stone Coney Meat" 2
     ingredient "Flour" 2
     ingredient "Salt" 1
+    step "cook-through"
     servings 3
     in-book "Streamfoot's Cook-Stone"
 }

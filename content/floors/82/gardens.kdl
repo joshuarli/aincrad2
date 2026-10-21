@@ -23,4 +23,5 @@ crop "Shelf Gourd" {
     season "autumn" yield=800
     thirst 6
     blight 5
+    stray "Plain Gourd" chance=120
 }

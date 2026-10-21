@@ -1,1 +1,7 @@
 pack "world"
+
+find "Stream Mat" {
+    location "Streamfoot"
+    hours 0 23
+    look-alike "Lake Mat" outcome="poisonous" difficulty=580 chance=300 harm="violent-sickness" trained="Stream Mat is an orange-black felt that wakes in the dry stream bed with the first water; Lake Mat grows beside it on the lake margin, purple-black and slimy, and its poison survives cooking."
+}

@@ -18,7 +18,9 @@ A **moment** (`moment` in a floor's `moments.kdl`) is a small discovery made whi
 unhurried. It names a place, an occasion (`walk`, `forage`, `fish`, `vista`, `evening`),
 hours (a range may run past midnight), run days, optionally a weather, a `notice`
 threshold, a temperament (a trait at or above a value), a keepsake and whether it is a
-song. Every built floor authors the same shape: four moments of each flavour.
+song. Day bounds use elapsed simulation days rather than a recurring day of the year, so a
+book's annual observance remains descriptive unless another rule models it. Every built
+floor authors the same shape: four moments of each flavour.
 
 - **When.** Discovery is checked only when an episode finishes (`complete_whimsy`): travel
   is a walk, foraging and fishing are themselves, a pastime at a vista is a vista, any other
@@ -121,9 +123,10 @@ a replacement always leaves at least one record of each kind.
 
 ## 4. A larder and a countryside with personality
 
-Named things, each with one small rule (`find` for wild finds, `fare-rule` for true fares;
-the rule set is `SmallRuleKind` in `crates/content/src/whimsy.rs`), a place and a time it is
-found, and often a look-alike. Every built floor authors its own finds and fares in
+Named things have a place and a time they are found, and often a look-alike. A wild find may
+also have a small effect; `fare-rule` gives that effect to a true fare, and `find` may describe
+a wild find without one. The rule set is `SmallRuleKind` in
+`crates/content/src/whimsy.rs`. Every built floor authors its own finds and fares in
 `whimsy-larder.kdl`; the list lives there. A Big Apple fills twice an apple and takes two
 pack places, a Thunder Plum is found only the morning after a storm, a Sleepy Pear makes any
 bed sound, Moon Milk is drawn only at night and lowers a cooked dish a grade.

@@ -237,8 +237,8 @@ are not known to.
 
 People eat venison, quail, seed cake, gourd, orache and sap, the palm heart when the wind gives one, and every fish;
 flour, steel, cloth and stockfish come up the stair. They eat no monitor and no hatchling, since the meat is foul with
-what it ate. What kills them is the wound left open, the plain after the third hour, the Plain Gourd in a pot of Shelf
-Gourd, the Mud's far-end water drunk for want of the Cup's, and a night in the grass with nothing on the legs.
+what it ate. What kills them is the wound left open, the plain after the third hour, a mouthful of Plain Gourd taken for
+Shelf Gourd, the Mud's far-end water drunk for want of the Cup's, and a night in the grass with nothing on the legs.
 
 ## What lives here
 
@@ -378,11 +378,11 @@ Mud Orache, Palm Heart and Gale Strap gathered wild. Dishes that keep: Seed Cake
 | Palm Heart | greens | safe-raw | the tender bud of a thrown Fan Palm |
 | Stand Sap | sweet | safe-raw | the sap of the Fan Palm's flower stalk, before it ferments |
 | Shelf Gourd | fruit | safe-raw | the young pale gourd of the Tor shelves, picked before the rind sets |
-| Plain Gourd | fruit | poisonous-raw, violent-sickness, no preparation | the wild bitter gourd of the plain, which doubles the body over and is taken for the Shelf Gourd |
+| Plain Gourd | — | poisonous-raw, violent-sickness, no preparation | Taken for Shelf Gourd, it causes violent sickness even after cooking. |
 | Mud Orache | greens | safe-raw | the grey salt leaf of the Mud's shore |
 | Gale Strap | greens | safe-raw | the dried kelp strap, chewed or soaked: salt and sea only |
-| Grass Locust | bait | dangerous-unless-prepared, food-poisoned, cook-through | raw locust holds gut germs and is roasted |
-| Run Mudfish | fish | dangerous-unless-prepared, food-poisoned, cook-through | dug from drying mud, it holds what the mud held |
+| Grass Locust | bait | dangerous-unless-prepared, food-poisoned, cook-through | Raw locust carries gut germs and must be cooked through. |
+| Run Mudfish | fish | dangerous-unless-prepared, food-poisoned, 400, boil | The mudfish of the Wet Run must be boiled before it is eaten. |
 | Cup Bleak, Mud Silverside, Mud Tilapia, The White Back, The Bed Sleeper | fish | safe-raw | the general parasite caution only |
 
 ## The First Company
@@ -439,7 +439,3 @@ come over the sill when he is fed. The part it has wrong is why.
   up for monitor hide and fibre; 83's Sill and gales are the cord and the wet season, its Stair Stone breathes the cold
   that leaves the Roof Stair, its straps are these straps, and its ash and oil go down for hide, venison and fibre;
   Netline passes Limeburn's lime down and takes fibre and monitor hide; Drywood takes deer hide and sends bristlecone.
-- **Against the ingredient look-alike contract.** Plain Gourd grows among Shelf Gourd and is poisonous, including after
-  it is cooked. The look-alike contract requires a named cooked-as dish, but this book names no such dish or recipe. The
-  garden therefore records no stray look-alike until the content contract can express the poisoning without inventing
-  a dish.

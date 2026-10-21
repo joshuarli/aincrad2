@@ -21,4 +21,5 @@ crop "Stream Mat" {
     hardy #true
     thirst 2
     blight 4
+    stray "Lake Mat" chance=120
 }

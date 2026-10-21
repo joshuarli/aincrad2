@@ -655,6 +655,15 @@ fn a_garden_crop_and_its_poisonous_stray_can_form_a_lookalike_without_a_forage_e
 }
 
 #[test]
+fn a_forage_find_does_not_require_a_small_item_effect() {
+    let fixture=Fixture::new();
+    let mut pack=crate::compile(&fixture.dir).unwrap();
+    let item=pack.countryside.finds.iter().find(|find|pack.ingredients.iter().any(|ingredient|ingredient.item==find.item&&matches!(ingredient.from,a2_content::Origin::Forage(_)))&&pack.countryside.rules.iter().any(|rule|rule.item==find.item)).unwrap().item;
+    pack.countryside.rules.retain(|rule|rule.item!=item);
+    pack.validate_countryside().unwrap();
+}
+
+#[test]
 fn poisonous_lookalikes_have_no_cooked_dish_and_cannot_enter_food_recipes() {
     let fixture=Fixture::new();
     let mut pack=crate::compile(&fixture.dir).unwrap();
