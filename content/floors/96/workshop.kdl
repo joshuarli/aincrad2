@@ -10,7 +10,7 @@ world {
     }
     key "Rack Kobold's Hook" {
         from how="drop" id="Rack Kobold"
-        harvest part="arm" state="broken"
+        harvest part="right-arm" state="broken"
         chance 600
     }
     key "Straw Bear's Ice Plate" {

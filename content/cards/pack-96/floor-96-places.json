@@ -9,15 +9,16 @@
       "labyrinth": "the-doors",
       "order": 1,
       "level_min": 98,
-      "level_max": 98,
-      "stair_difficulty": 720,
+      "level_max": 99,
+      "stair_difficulty": 620,
       "barred_by": "straw-bear",
       "describe": "A lobby in the Armoury with three doors copied from the ice-house passage. Two leather draught-flaps hang still over blind store-rooms; the third stands flat in the cold air rising up the true stair.",
       "ground": [
-        "narrow"
+        "narrow",
+        "dark"
       ],
       "encounters": [],
-      "encounters_per_hour": 0,
+      "encounters_per_hour": 2,
       "chests": [],
       "holds": "The true door is the one whose leather flap stands out flat from its sill in the draught."
     },
@@ -30,7 +31,7 @@
       "order": 2,
       "level_min": 98,
       "level_max": 99,
-      "stair_difficulty": 760,
+      "stair_difficulty": 660,
       "barred_by": null,
       "describe": "A hall of pole-arm racks in long aisles. The kobolds keep their rounds along the true way, where every pike sits in its slot and each butt rests on its mat.",
       "ground": [
@@ -56,22 +57,23 @@
       "floor": 96,
       "labyrinth": "the-doors",
       "order": 3,
-      "level_min": 99,
+      "level_min": 98,
       "level_max": 99,
-      "stair_difficulty": 800,
+      "stair_difficulty": 700,
       "barred_by": null,
       "describe": "A high gallery of sword wheels and fans. Four stairs rise from it; frost furrows the blades on the one that reaches the Quench Gallery.",
       "ground": [
-        "narrow"
+        "narrow",
+        "overlooked"
       ],
       "encounters": [],
-      "encounters_per_hour": 0,
+      "encounters_per_hour": 2,
       "chests": [],
       "holds": "Climb the stair whose blades are furred white with frost; the others are bare."
     },
     {
       "card": "zone-ground",
-      "zone": "the-butts",
+      "zone": "armourers-butts",
       "ground": [
         "open",
         "loose-footing"
@@ -91,7 +93,8 @@
       "card": "zone-ground",
       "zone": "ice-yard",
       "ground": [
-        "loose-footing"
+        "loose-footing",
+        "narrow"
       ],
       "note": "Loose straw hides the paving by the Yard Door and gives under a step; the pond quay is slick with ice in the cold half of the year."
     },
@@ -145,7 +148,7 @@
       "making": {
         "craft": "mixing",
         "station": "kitchen",
-        "difficulty": 500,
+        "difficulty": 510,
         "minutes": 60,
         "makes_qty": 2,
         "ingredients": [
@@ -184,7 +187,7 @@
       "making": {
         "craft": "mixing",
         "station": "kitchen",
-        "difficulty": 520,
+        "difficulty": 510,
         "minutes": 70,
         "makes_qty": 2,
         "ingredients": [
@@ -223,7 +226,7 @@
       "making": {
         "craft": "mixing",
         "station": "kitchen",
-        "difficulty": 540,
+        "difficulty": 510,
         "minutes": 60,
         "makes_qty": 2,
         "ingredients": [
@@ -262,7 +265,7 @@
       "making": {
         "craft": "mixing",
         "station": "kitchen",
-        "difficulty": 560,
+        "difficulty": 510,
         "minutes": 60,
         "makes_qty": 2,
         "ingredients": [
@@ -282,15 +285,23 @@
       }
     },
     {
-      "card": "utility-tool",
+      "card": "field-tool",
       "id": "ice-house-ice-hook",
       "name": "Ice-House Ice Hook",
       "floor": 96,
       "rarity": "common",
+      "kind": "hook",
+      "describe": "A yew-shafted hook with an iron head, used to draw a cut block along the channel to the Slide. In a fight its point can pull a fighter off balance.",
+      "puts": "off-balance",
+      "lasts_ticks": 180,
+      "price": 260000,
+      "sold_by": [
+        "ice-counter"
+      ],
       "making": {
-        "craft": "smithing",
-        "station": "forge",
-        "difficulty": 560,
+        "craft": "metalwork",
+        "station": "anvil",
+        "difficulty": 510,
         "minutes": 90,
         "makes_qty": 1,
         "ingredients": [],
@@ -302,27 +313,30 @@
         ],
         "parts": [
           {
-            "id": "haft",
+            "id": "Mound Yew",
             "qty": 1
           }
         ]
-      },
-      "describe": "A yew-shafted hook with an iron head, used to draw a cut block along the channel to the Slide.",
-      "sold_by": [
-        "ice-counter"
-      ],
-      "price": 260000
+      }
     },
     {
-      "card": "utility-tool",
+      "card": "field-tool",
       "id": "ice-cutting-chisel",
       "name": "Ice-Cutting Chisel",
       "floor": 96,
       "rarity": "common",
+      "kind": "knife",
+      "describe": "A short iron chisel for scoring the pond into squares before the saw enters the ice. The same edge can cut a leather tie or open a frozen seam.",
+      "puts": "bleeding",
+      "lasts_ticks": 120,
+      "price": 280000,
+      "sold_by": [
+        "ice-counter"
+      ],
       "making": {
-        "craft": "smithing",
-        "station": "forge",
-        "difficulty": 580,
+        "craft": "metalwork",
+        "station": "anvil",
+        "difficulty": 510,
         "minutes": 90,
         "makes_qty": 1,
         "ingredients": [],
@@ -334,16 +348,11 @@
         ],
         "parts": [
           {
-            "id": "grip",
+            "id": "Mound Yew",
             "qty": 1
           }
         ]
-      },
-      "describe": "A short iron chisel for scoring the pond into squares before the saw enters the ice. The same edge can cut a leather tie or open a frozen seam.",
-      "sold_by": [
-        "ice-counter"
-      ],
-      "price": 280000
+      }
     }
   ]
 }
