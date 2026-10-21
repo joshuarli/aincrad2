@@ -3,10 +3,10 @@
   "cards": [
     {
       "card": "level",
-      "id": "root-curtain",
-      "name": "Root Curtain",
+      "id": "redpeel-chamber",
+      "name": "Redpeel Chamber",
       "floor": 32,
-      "labyrinth": "root-curtain",
+      "labyrinth": "redpeel-stair",
       "order": 1,
       "level_min": 36,
       "level_max": 37,
@@ -39,7 +39,7 @@
       ],
       "encounters_per_hour": 2,
       "chests": [
-        "root-curtain-hollow-root-cache"
+        "redpeel-chamber-hollow-root-cache"
       ],
       "holds": "The way on is the arch whose roots lift and fall a little, because the draught of the stair above is moving them."
     },
@@ -48,7 +48,7 @@
       "id": "cup-gallery",
       "name": "Cup Gallery",
       "floor": 32,
-      "labyrinth": "root-curtain",
+      "labyrinth": "redpeel-stair",
       "order": 2,
       "level_min": 36,
       "level_max": 37,
@@ -96,7 +96,7 @@
       "id": "three-mouths",
       "name": "Three Mouths",
       "floor": 32,
-      "labyrinth": "root-curtain",
+      "labyrinth": "redpeel-stair",
       "order": 3,
       "level_min": 36,
       "level_max": 37,

@@ -171,7 +171,7 @@ people on the floor who see the sky as a habit. Skyless thinks them odd, and the
 **The Redpeel Stair** is the tower, in the clearing on the far side of the gorge: a hollow redpeel
 the width of a house, the oldest tree on the floor, its heart rotted out and a stone stair, which
 the tree grew round, standing in the hollow, with cloud pouring down the shaft. It is climbed in
-three levels, each keeping its way on behind a small tell. **The Root Curtain** is a round chamber
+three levels, each keeping its way on behind a small tell. **The Redpeel Chamber** is a round chamber
 hung to the floor with roots, every arch a curtain alike; the way on is the arch whose roots lift
 and fall a little, because the draught of the stair above is moving them. **The Cup Gallery** is a
 spiral ledge round the shaft wall, thick with rain cups the Cup Frogs sing from, the moss the same

@@ -331,7 +331,7 @@ world {
     }
 
     key "Hollow Cane Stave" {
-        from how="chest" id="root-curtain-hollow-root-cache"
+        from how="chest" id="redpeel-chamber-hollow-root-cache"
         chance 1000
     }
 

@@ -43,7 +43,7 @@ trap "limb-rim-sting" {
 }
 
 trap "clay-slick-step" {
-    location "Root Curtain"
+    location "Redpeel Chamber"
     kind "pit"
     difficulty 700
     describe "A step by the wall where the roots have pushed a seam of wet clay through the stone, greased smooth as soap, that carries a boot out from under its owner and down the flight."
@@ -121,7 +121,7 @@ chance-at "The Three Limbs" {
     happens "spring" odds=30
 }
 
-chance-at "Root Curtain" {
+chance-at "Redpeel Chamber" {
     happens "met-in-the-dark" odds=60
     happens "collapsed-passage" odds=30
 }
@@ -154,8 +154,8 @@ chest "long-line-post-box" {
     col 19750
 }
 
-chest "root-curtain-hollow-root-cache" {
-    location "Root Curtain"
+chest "redpeel-chamber-hollow-root-cache" {
+    location "Redpeel Chamber"
     describe "Behind the one arch whose roots do not move, in a hollow between two of them, a cache is bound shut with root fibre: a length of hollow cane the length of a forearm, sealed at both ends, left by someone who knew how the way on was told."
     searching-min 900
     key "Hollow Cane Stave"

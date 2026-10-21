@@ -325,8 +325,8 @@
     },
     {
       "card": "weapon",
-      "id": "woodward-stake-mallet",
-      "name": "Stake-Mallet",
+      "id": "ash-stake-mallet",
+      "name": "Ash Stake Mallet",
       "type": "mace",
       "floor": 94,
       "rarity": "common",

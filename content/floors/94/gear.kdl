@@ -43,7 +43,7 @@ world {
     }
 
     // A short ash-handled mallet for driving the Walk’s numbered stakes into the leaf mould.
-    item "Stake-Mallet" {
+    item "Ash Stake Mallet" {
         rarity "common"
         kind "weapon"
         weapon-type "mace"
@@ -130,7 +130,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "woodward-stake-mallet" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Stake-Mallet" {
+    equipment "woodward-stake-mallet" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Ash Stake Mallet" {
         weapon family="mace" power=31 channel="blunt" penetration=145 reach=0 hands=1 block=4
     }
 
@@ -181,7 +181,7 @@ text {
     term "equipment" "pole-pruner" "Pole Pruner"
     term "equipment" "woodward-billhook" "Billhook"
     term "equipment" "grafting-knife" "Grafting Knife"
-    term "equipment" "woodward-stake-mallet" "Stake-Mallet"
+    term "equipment" "woodward-stake-mallet" "Ash Stake Mallet"
     term "equipment" "mattock" "Mattock"
     term "equipment" "woodward-apron" "Woodward's Apron"
     term "equipment" "woodward-gaiters" "Woodward's Gaiters"

@@ -149,7 +149,7 @@ edge "floor-32-route-6" {
 }
 
 edge "floor-32-labyrinth-door" {
-    from "Root Curtain"
+    from "Redpeel Chamber"
     to "The Three Limbs"
     minutes 20
     hidden #false

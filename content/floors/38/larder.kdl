@@ -26,14 +26,14 @@ world {
         raw-risk "food-poisoned"
     }
 
-    item "Farbank Fry-Oil" {
+    item "Farbank Whitefish Oil" {
         rarity "uncommon"
         kind "ingredient"
         buy-price 1560
         sell-price 390
     }
 
-    ingredient "Farbank Fry-Oil" {
+    ingredient "Farbank Whitefish Oil" {
         group "spice"
         from how="shop" id="bottomless-grocer"
     }
@@ -113,7 +113,7 @@ world {
         minutes 70
         ingredient "Lane Pike" 2
         ingredient "Lane Lily" 2
-        ingredient "Farbank Fry-Oil" 1
+        ingredient "Farbank Whitefish Oil" 1
         ingredient "Salt" 1
         servings 3
         in-book "The Turned Hull Board"
@@ -139,7 +139,7 @@ world {
         difficulty 462
         minutes 40
         ingredient "Bullfrog Legs" 2
-        ingredient "Farbank Fry-Oil" 1
+        ingredient "Farbank Whitefish Oil" 1
         ingredient "Salt" 1
         servings 3
         in-book "The Turned Hull Board"
@@ -219,7 +219,7 @@ world {
         difficulty 462
         minutes 60
         ingredient "Mat Cattail" 3
-        ingredient "Farbank Fry-Oil" 1
+        ingredient "Farbank Whitefish Oil" 1
         ingredient "Salt" 1
         servings 3
         in-book "The Turned Hull Board"

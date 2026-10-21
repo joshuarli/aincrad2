@@ -325,7 +325,7 @@ Design reasons the content does not state:
   on 98 and six from the Mew Loft on 99, barred and whole, for the fletching of the hunting bow. Ore steel comes up thirty-eight from Granzam on
   55, for the shovel-blades, the pale-bills and the bands of the Pale, and a hard edge for a knife comes up seventy from Holdweir
   on 23. Felt comes up sixty-five from Quarrel Ford on 28, with horsehair rope, for the coats and the boots, and sinew for
-  bowstrings sixty-three from Sledgemark on 30. Stockfish comes up thirty-five from Stockfish Sound on 58, and cheese, butter
+  bowstrings sixty-three from Sledgemark on 30. Run stockfish comes up thirty-five from Stockfish Sound on 58, and cheese, butter
   and tallow for the lamps thirty-six from Marten on 57. Specimen timber of ash and yew comes down one from the windfall of 94 for
   shafts, hafts and bow staves. Felt, sinew and a hard edge are the dear things.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open.

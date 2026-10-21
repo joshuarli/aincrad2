@@ -90,14 +90,14 @@ ingredient "Pine Hotcap" {
     raw-risk "violent-sickness"
 }
 
-item "Stockfish" {
+item "Run Stockfish" {
     rarity "common"
     kind "ingredient"
     buy-price 12000
     sell-price 3000
 }
 
-ingredient "Stockfish" {
+ingredient "Run Stockfish" {
     group "fish"
     from how="shop"
 }
@@ -144,7 +144,7 @@ recipe "stockfish-and-cheese" {
     makes "Stockfish and Cheese" qty=1
     difficulty 440
     minutes 45
-    ingredient "Stockfish" 2
+    ingredient "Run Stockfish" 2
     ingredient "Cheese" 1
     servings 2
 }

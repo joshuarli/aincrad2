@@ -412,7 +412,7 @@ fried tea-oil dishes and the broth are eaten at once. Rows for `docs/ingredient-
 | Flush Leaf | greens | safe-raw | the bud and two leaves of the flush |
 | Oldleaf Tea | spice | safe-raw | the wild tea of the gully, dry, bitter and strong |
 | Pale Tea, Gold Tea, Grey Tea, Rose Tea | spice | safe-raw | fired tea of the four mists, dry |
-| Tea Seed Oil | spice | safe-raw | the pressed oil, the floor's fat |
+| Myujen Tea Oil | spice | safe-raw | the pressed oil, the floor's fat |
 | Shade Cardamom | spice | safe-raw | red pod of the shade tree's understory |
 | Hill Orange | fruit | safe-raw | small sour orange of the lowest hedges |
 | Prickle Orange | fruit | poisonous-raw, poisoning, no preparation | spined nightshade fruit, the size and colour of the orange |

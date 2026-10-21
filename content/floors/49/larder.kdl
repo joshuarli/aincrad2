@@ -1,11 +1,11 @@
 world {
-    item "Tea Seed Oil" {
+    item "Myujen Tea Oil" {
         rarity "common"
         kind "ingredient"
         buy-price 410
         sell-price 102
     }
-    ingredient "Tea Seed Oil" {
+    ingredient "Myujen Tea Oil" {
         group "spice"
         from how="shop" id="myujen-grocer"
     }
@@ -119,7 +119,7 @@ world {
         difficulty 466
         minutes 60
         ingredient "Flush Leaf" 3
-        ingredient "Tea Seed Oil" 1
+        ingredient "Myujen Tea Oil" 1
         ingredient "Salt" 1
         servings 4
         in-book "The Door House Board"
@@ -133,7 +133,7 @@ world {
         difficulty 462
         minutes 70
         ingredient "Step Taro" 3
-        ingredient "Tea Seed Oil" 1
+        ingredient "Myujen Tea Oil" 1
         ingredient "Salt" 1
         step "boil"
         servings 4
@@ -159,7 +159,7 @@ world {
         difficulty 466
         minutes 60
         ingredient "Field Hare" 2
-        ingredient "Tea Seed Oil" 1
+        ingredient "Myujen Tea Oil" 1
         ingredient "Salt" 1
         servings 3
         in-book "The Door House Board"
@@ -184,7 +184,7 @@ world {
         difficulty 468
         minutes 60
         ingredient "Game Bird" 2
-        ingredient "Tea Seed Oil" 1
+        ingredient "Myujen Tea Oil" 1
         ingredient "Hill Orange" 1
         servings 3
         in-book "The Door House Board"
@@ -209,7 +209,7 @@ world {
         difficulty 470
         minutes 70
         ingredient "Venison" 2
-        ingredient "Tea Seed Oil" 1
+        ingredient "Myujen Tea Oil" 1
         ingredient "Shade Cardamom" 1
         servings 3
         in-book "The Door House Board"
@@ -284,7 +284,7 @@ world {
         difficulty 470
         minutes 80
         ingredient "Throat Eel" 2
-        ingredient "Tea Seed Oil" 1
+        ingredient "Myujen Tea Oil" 1
         ingredient "Wall Sorrel" 1
         servings 3
         in-book "The Door House Board"
@@ -390,7 +390,7 @@ world {
         ingredient "The Day Carp" 1
         ingredient "Longpole" 1
         ingredient "Rice" 3
-        ingredient "Tea Seed Oil" 1
+        ingredient "Myujen Tea Oil" 1
         ingredient "Hill Orange" 2
         servings 12
         in-book "The Door House Board"

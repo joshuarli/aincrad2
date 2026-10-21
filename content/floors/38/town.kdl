@@ -95,7 +95,7 @@ vendor "bottomless-grocer" {
     stock "Flour" price=46
     stock "Salt" price=72
     stock "Plank Turtle" price=980
-    stock "Farbank Fry-Oil" price=1560
+    stock "Farbank Whitefish Oil" price=1560
     stock "Mat Cattail Sets" price=5
     stock "Lane Heart Sets" price=4
     stock "Hoops and Hinges" price=180
@@ -149,7 +149,7 @@ vendor "landless-grocer" {
     stock "Flour" price=49
     stock "Salt" price=77
     stock "Plank Turtle" price=1010
-    stock "Farbank Fry-Oil" price=1620
+    stock "Farbank Whitefish Oil" price=1620
     stock "Mat Cattail Sets" price=5
     stock "Lane Heart Sets" price=4
     stock "Hoops and Hinges" price=180

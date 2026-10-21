@@ -437,14 +437,14 @@ world {
         in-book "Iron and Kiln"
     }
 
-    item "Reed-Pole Rod" {
+    item "Swale-Reed Rod" {
         rarity "uncommon"
         kind "tool"
         buy-price 0
         sell-price 0
     }
 
-    tool "Reed-Pole Rod" {
+    tool "Swale-Reed Rod" {
         kind "rod"
         grade-shift 0
     }
@@ -453,7 +453,7 @@ world {
         craft "carpentry"
         station "bench"
         tier "uncommon"
-        makes "Reed-Pole Rod" qty=1
+        makes "Swale-Reed Rod" qty=1
         difficulty 640
         minutes 160
         fuel "wood" 614

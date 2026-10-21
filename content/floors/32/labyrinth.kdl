@@ -5,7 +5,7 @@ pack "world"
 // ground of each of the floor's places is.
 
 // A round chamber at the foot of the hollow redpeel, hung from the roof to the floor with roots so that every arch looks like every other. The lowest steps are slick with the wet clay the roots have pushed through the wall, and a leech sits on every third.
-location "Root Curtain" {
+location "Redpeel Chamber" {
     kind "labyrinth"
     safe #false
     level-min 36
@@ -14,7 +14,7 @@ location "Root Curtain" {
     encounters-per-hour 2
     spawn-pool 24
     respawn-per-hour 6
-    encounter-table "Root Curtain"
+    encounter-table "Redpeel Chamber"
 }
 
 // A spiral ledge cut round the wall of the shaft, thick with rain cups that the Cup Frogs sing from and with moss that is the same all the way round, while cloud pours down the shaft past the lip of the ledge.
@@ -44,7 +44,7 @@ location "Three Mouths" {
 }
 
 edge "floor-32-level-1-stair" {
-    from "Root Curtain"
+    from "Redpeel Chamber"
     to "Cup Gallery"
     minutes 30
     hidden #true
@@ -67,7 +67,7 @@ edge "floor-32-level-3-stair" {
     encounter-rate 0
 }
 
-encounter-table "Root Curtain" {
+encounter-table "Redpeel Chamber" {
     group "Step Leech" count=1 weight=26
     group "Step Leech" count=2 weight=13
     group "Dew Spider" count=1 weight=20
@@ -98,9 +98,9 @@ encounter-table "Three Mouths" {
     group "Veil Moth" count=4 weight=6
 }
 
-labyrinth "Root Curtain" {
+labyrinth "Redpeel Stair" {
     entrance "floor-32-labyrinth-door"
-    level "Root Curtain" stair="floor-32-level-1-stair" difficulty=540 barred-by="Old Mossback" {
+    level "Redpeel Chamber" stair="floor-32-level-1-stair" difficulty=540 barred-by="Old Mossback" {
         describe "A round chamber at the foot of the hollow redpeel, hung from the roof to the floor with roots so that every arch looks like every other. The lowest steps are slick with the wet clay the roots have pushed through the wall, and a leech sits on every third."
         holds "The way on is the arch whose roots lift and fall a little, because the draught of the stair above is moving them."
     }
@@ -150,7 +150,7 @@ ground "The Three Limbs" {
     note "A bare wet clearing with the root of the stair in the middle of it, and over it three great limbs hung with moss and rain cups; everything in the clearing is under a limb, and nothing on the limbs is hidden from the clearing but by its own moss."
 }
 
-ground "Root Curtain" {
+ground "Redpeel Chamber" {
     is "narrow"
     is "dark"
 }
