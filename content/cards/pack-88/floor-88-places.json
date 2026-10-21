@@ -1,0 +1,426 @@
+{
+  "part": "floor-88-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "the-hollows",
+      "name": "The Hollows",
+      "floor": 88,
+      "labyrinth": "the-salar-tower",
+      "order": 1,
+      "level_min": 94,
+      "level_max": 95,
+      "stair_difficulty": 800,
+      "barred_by": null,
+      "describe": "A round hall in the Isle's base, full of holes and five passages. Fine ripples in the salt dust point up the one passage beside the stair.",
+      "ground": [
+        "dim",
+        "loose-footing"
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "chests": [],
+      "holds": "Follow the passage where dust ripples uphill."
+    },
+    {
+      "card": "level",
+      "id": "the-rime-gallery",
+      "name": "The Rime Gallery",
+      "floor": 88,
+      "labyrinth": "the-salar-tower",
+      "order": 2,
+      "level_min": 94,
+      "level_max": 95,
+      "stair_difficulty": 840,
+      "barred_by": null,
+      "describe": "A long gallery across a fault, with roof-high cracks full of finger-thick ice. One crack is clear as glass, beside the stair.",
+      "ground": [
+        "narrow",
+        "cold"
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "chests": [],
+      "holds": "The clear crack marks the stair upward."
+    },
+    {
+      "card": "level",
+      "id": "the-open-stair",
+      "name": "The Open Stair",
+      "floor": 88,
+      "labyrinth": "the-salar-tower",
+      "order": 3,
+      "level_min": 95,
+      "level_max": 95,
+      "stair_difficulty": 880,
+      "barred_by": "lip-condor",
+      "describe": "A broad flight cut in the Isle's windward face, open over a drop. A dark pebble lies in the lee of each riser; the last marks the way toward the Collar.",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "chests": [],
+      "holds": "Follow the pebble in the lee of the last riser."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-fields",
+      "ground": [
+        "broken",
+        "high"
+      ],
+      "note": "The Heave's plates stand in chest-high broken ridges; the high crests overlook a lane of hollow crust."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-isle",
+      "ground": [
+        "soft",
+        "open"
+      ],
+      "note": "The Eye rings are rotten crust that gives underfoot, while the surrounding open crust offers no cover from glare."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 88,
+      "of": [
+        {
+          "creature": "salt-cat",
+          "kinds": [
+            "cat"
+          ]
+        },
+        {
+          "creature": "vicuna-stud",
+          "kinds": [
+            "hoofed"
+          ]
+        },
+        {
+          "creature": "salt-puma",
+          "kinds": [
+            "cat"
+          ]
+        },
+        {
+          "creature": "lip-condor",
+          "kinds": [
+            "bird"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "cushion-resin-dressing",
+      "name": "Cushion Resin Dressing",
+      "floor": 88,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Isle cushion resin pressed over a cut stops bleeding.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 180000,
+      "sold_by": [
+        "lipside-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 4
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "llama-fat-rub",
+      "name": "Llama Fat Rub",
+      "floor": 88,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Warm llama fat eases cracked skin and braces the body against cold.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 650,
+      "price": 195000,
+      "sold_by": [
+        "lipside-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 520,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fat",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "wet-felt-eye-wrap",
+      "name": "Wet Felt Eye Wrap",
+      "floor": 88,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Clean wet felt over the eyes relieves pain from salt glare.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "blinded",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 210000,
+      "sold_by": [
+        "lipside-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 520,
+        "minutes": 45,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 3
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "hot-brine-chilblain-soak",
+      "name": "Hot Brine Chilblain Soak",
+      "floor": 88,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "A hot brine soak restores health gradually.",
+      "heals": 4200,
+      "over_ticks": 1800,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 240000,
+      "sold_by": [
+        "lipside-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 540,
+        "minutes": 75,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fuel",
+            "amount": 3
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "llama-wool-eye-veil",
+      "name": "Llama-Wool Eye Veil",
+      "floor": 88,
+      "rarity": "common",
+      "kind": "veil",
+      "describe": "A close woven strip of llama wool worn against salt glare.",
+      "puts": "focused",
+      "lasts_ticks": 600,
+      "price": 162000,
+      "sold_by": [
+        "lipside-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 480,
+        "minutes": 45,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "eye-ring-probe",
+      "name": "Eye-Ring Probe",
+      "floor": 88,
+      "rarity": "common",
+      "kind": "probe",
+      "describe": "A hooked bone probe tests whether an Eye ring is sound or soft over brine.",
+      "puts": "revealed",
+      "lasts_ticks": 300,
+      "price": 175000,
+      "sold_by": [
+        "lipside-apothecary"
+      ],
+      "making": {
+        "craft": "carpentry",
+        "station": "workbench",
+        "difficulty": 500,
+        "minutes": 35,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "lipside-frame-let-room",
+      "name": "Frame-Side Let Room",
+      "floor": 88,
+      "zone": "lipside",
+      "rung": "let-room",
+      "rent_weekly": 463335,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room under the town frame, looking across the square to the salt wall.",
+      "drawback": "The frame poles hum when wind sounds across the Heave."
+    },
+    {
+      "card": "dwelling",
+      "id": "lipside-gauge-room",
+      "name": "Gauge-Keeper Room",
+      "floor": 88,
+      "zone": "lipside",
+      "rung": "let-room",
+      "rent_weekly": 579225,
+      "price": null,
+      "beds": 4,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A broad room behind the Gauge with a shelf for tally marks.",
+      "drawback": "The shutter is kept open for morning light."
+    },
+    {
+      "card": "dwelling",
+      "id": "lipside-cord-house",
+      "name": "Cord House Let Room",
+      "floor": 88,
+      "zone": "lipside",
+      "rung": "let-room",
+      "rent_weekly": 772230,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room in the Cord-keepers house at the marked lane end.",
+      "drawback": "Its keeper rises before first light to check the Cord."
+    },
+    {
+      "card": "dwelling",
+      "id": "lipside-bell-house",
+      "name": "Bell House Let Room",
+      "floor": 88,
+      "zone": "lipside",
+      "rung": "let-room",
+      "rent_weekly": 859060,
+      "price": null,
+      "beds": 4,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A heated room above the bell that carries over town and Camp.",
+      "drawback": "The bell sounds at both ends of the salt cut."
+    },
+    {
+      "card": "dwelling",
+      "id": "lipside-wall-house",
+      "name": "Wall House",
+      "floor": 88,
+      "zone": "lipside",
+      "rung": "lease",
+      "rent_weekly": 2277340,
+      "price": null,
+      "beds": 4,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A salt-block house against the inner bank, with a cool cellar and splitting bench.",
+      "drawback": "Salt dust settles on every shelf."
+    },
+    {
+      "card": "dwelling",
+      "id": "lipside-market-lease",
+      "name": "Market Buyer House",
+      "floor": 88,
+      "zone": "lipside",
+      "rung": "lease",
+      "rent_weekly": 7413990,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 7,
+      "describe": "A large salt-block house off the Market, with a cool cellar for flour and salt and a kitchen for buyers who stay through the cut.",
+      "drawback": "The Market opens before first light during the salt cut."
+    }
+  ]
+}

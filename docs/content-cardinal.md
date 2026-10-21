@@ -215,8 +215,10 @@ these kinds:
   larder, materials, gear, recipes, books, chests, towns, dwellings and the cast
   (`crates/cards/src/life.rs`). Parts: `shared-rules`, `shared-larder`, `shared-cast` and
   `floor-01` to `floor-10`. A life card writes every field, `null` where it has nothing to say.
-  Ingredient origins compile to `Origin`: `forage` names a field location, `game` names a
-  game animal, and `garden` has no id because a crop declares its yield.
+  Ingredient origins compile to `Origin`: `forage` names a compiled field location, `game`
+  names an animal in the compiled game inventory, and `garden` has no id because a crop
+  declares its yielded item. An arsenal card's forage source may also name a field-kind
+  `zone` card in the same pack.
 - A **frontier pack** rewrites floors of an arsenal pack and adds what they lack to be climbed
   (`crates/cards/src/frontier.rs`). It is read beside the arsenal pack it rewrites, as one pack in
   two directories, or in one if the arsenal parts are in it. A floor from the second to the tenth
@@ -369,7 +371,9 @@ Every step builds against the tree as it stands, so the order is the order below
    ladder, to the nearest 10, and the field boss two fifths of that. Each technique a boss writes in its
    own file carries the tag of the pattern of every phase that throws it, which is what a briefing about
    that pattern teaches; a technique shared with another creature is written with that creature and
-   cannot, so the import names each pattern no written technique carries.
+   cannot, so the import names each pattern no written technique carries. Each phase's reinforcement list
+   compiles to species-specific `reinforcement` children; first-phase entries join encounter setup, and
+   later entries arrive at their phase threshold.
    A boss is as hard to kill as floors 2 to 10 were tuned to make theirs, which the importer applies to
    the card's hit points on a floor above the tenth: its phases divide half of a floor boss's `hp` and
    five sixteenths of a field boss's, and its `scale "vitality"` is that share at 48 hit points a level

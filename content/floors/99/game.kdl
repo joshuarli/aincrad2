@@ -1,0 +1,19 @@
+pack "world"
+
+game "Roof Pheasant" {
+    location "The Cote Leads"
+    meat "Game Bird"
+    stock 7
+    regrow 2
+    wariness 430
+    from-hour 5
+    to-hour 8
+}
+
+game "Hutch Rabbit" {
+    location "The Hutch Court"
+    meat "Field Hare"
+    stock 9
+    regrow 2
+    wariness 250
+}

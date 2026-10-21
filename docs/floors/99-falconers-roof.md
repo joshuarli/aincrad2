@@ -4,8 +4,7 @@ A lead roof under the palace, a rail of gulls at its lip, a long low house of ho
 house where climbers keep a lure on a cord by the door. The plain floor of the Crown and the last below the Ruby Palace: nothing
 on it is wicked, and the danger is what a household flew its birds at, which was whatever ran.
 
-This book comes before the floor's content: there is no directory for floor 99 in the tree and `content/pack.kdl` does not list
-it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [91-100-stratum.md](91-100-stratum.md); the words, cards
+Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [91-100-stratum.md](91-100-stratum.md); the words, cards
 and KDL are written from here, and this page keeps the design reasons they will not state.
 
 ## The country
@@ -369,6 +368,10 @@ ribbons.
   birds in the sun; lead-sheeted palace roofs with rolls, drips, box gutters and spouts; and a rank of gulls kept as an ornament. The
   departures are that the whole floor is a roof; that there is no net and the birds are free; that the whole stock moults on one night;
   that the falcons stoop at whoever runs; and that a lure hangs by the door as a tally.
+- **Card limits.** The country card calls the book's Ridge **The Roof Ridge** to distinguish it from the Ridge on floor 42. The
+  imported game model has one time window, so the Roof Pheasant's dawn window represents the dawn and dusk hunts. Its field-tool
+  model offers only smoke-blind and netted effects; the swing-cord and cadge-pole use those effects, and the cards place both tools
+  with the apothecary as the shelf checker requires.
 - **Canon.** Nothing: floor 99 has no place in the source, and Falconer's Roof is the stratum's name. The one canon anchor above it,
   the Ruby Palace of 100, this book does not describe.
 - **Against the stratum sketch.** The roster, the bosses and their false stories, the trade and the tower are as the sketch gives

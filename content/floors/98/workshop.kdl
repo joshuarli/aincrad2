@@ -1,0 +1,243 @@
+pack "world"
+
+world {
+    material "Cage Leopard Fur" {
+        stock "hide"
+        worth 190
+    }
+
+    material "Lamp Handler's Copper Wick" {
+        stock "metal"
+        worth 210
+    }
+
+    material "Basket Cobra's Shed Skin" {
+        stock "hide"
+        worth 180
+    }
+
+    material "Lure Falcon Feather" {
+        stock "fibre"
+        worth 205
+    }
+
+    material "Ape Coat Hair" {
+        stock "fibre"
+        worth 325
+    }
+
+    material "Tiger Guard Hair" {
+        stock "fibre"
+        worth 350
+    }
+}
+
+world {
+    item "Cage Leopard's Claw" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    key "Cage Leopard's Claw" {
+        from how="drop" id="Cage Leopard"
+        harvest part="foreclaws" state="broken"
+        chance 300
+    }
+
+    item "Lamp Handler's Hood" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    key "Lamp Handler's Hood" {
+        from how="drop" id="Lamp Handler"
+        harvest part="lamp" state="broken"
+        chance 300
+    }
+
+    item "Basket Cobra's Hood Scale" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    key "Basket Cobra's Hood Scale" {
+        from how="drop" id="Basket Cobra"
+        harvest part="hood" state="broken"
+        chance 300
+    }
+
+    item "Lure Falcon's Pinion" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    key "Lure Falcon's Pinion" {
+        from how="drop" id="Lure Falcon"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    item "Coated Ape's Key Ring" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    key "Coated Ape's Key Ring" {
+        from how="boss-part" id="The Coated Ape"
+        harvest part="key-ring" state="broken"
+        chance 1000
+    }
+
+    item "Gallery Tiger's Forepaw" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    key "Gallery Tiger's Forepaw" {
+        from how="boss-part" id="The Gallery Tiger"
+        harvest part="near-forepaw" state="broken"
+        chance 1000
+    }
+
+    item "Ringed Carp's Copper Ring" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    key "Ringed Carp's Copper Ring" {
+        from how="fish" id="The Feeder Ponds"
+        chance 1000
+    }
+
+    item "Vault Pike's Grate Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    key "Vault Pike's Grate Scale" {
+        from how="fish" id="The Drop Vault"
+        chance 1000
+    }
+
+    item "Keeper's Catch-Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "loop-pole"
+        attack 226
+        per-plus 4
+        max-plus 6
+        durability 490
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Keeper's Snake Fork" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 226
+        per-plus 4
+        max-plus 6
+        durability 475
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Copper Lamp-Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 226
+        per-plus 4
+        max-plus 6
+        durability 480
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Feed-House Cleaver" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 226
+        per-plus 4
+        max-plus 6
+        durability 462
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Keeper's Hay-Fork" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "spear"
+        attack 230
+        per-plus 4
+        max-plus 9
+        durability 488
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Wicker Cage Lid" {
+        rarity "common"
+        kind "armor"
+        armor-slot "shield"
+        defense 37
+        durability 442
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Goat-Hide Gauntlets" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 32
+        durability 472
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Leather Apron over Felt" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "torso"
+        defense 39
+        durability 520
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Court Rabbit Loop" {
+        rarity "common"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Court Rabbit Loop" {
+        kind "game"
+        grade-shift 0
+        opens "Field Hare"
+    }
+
+    item "Feed Fowl Throwing-Stick" {
+        rarity "common"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Feed Fowl Throwing-Stick" {
+        kind "game"
+        grade-shift 0
+        opens "Game Bird"
+    }
+}

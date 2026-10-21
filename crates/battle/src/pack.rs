@@ -130,14 +130,41 @@ pub struct BossPhase {
     /// first phase is the one the fight opens in.
     pub below: i32,
     pub doctrine: DoctrineId,
-    /// How many of the world boss's sentinels arrive when the phase begins.
-    pub adds: u16,
-    /// If not zero, that many arrive for every this many who came against the boss, and
-    /// a company smaller than this meets the boss alone.
-    pub adds_per: u16,
+    /// The distinct species that enter when this phase begins.
+    pub reinforcements: Vec<BossReinforcement>,
     /// A lasting status the phase puts on the boss (an enrage).
     pub status: Option<StatusId>,
     pub ground: Option<crate::tempo::Ground>,
+}
+
+/// One species and the number that arrives with a boss phase.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct BossReinforcement {
+    pub species: SpeciesId,
+    pub count: u16,
+    pub per_raiders: u16,
+}
+
+impl BossPhase {
+    /// Build this phase's arriving combatants, advancing `next` for each actor.
+    pub fn arrivals(&self, pack: &BattlePack, side: SideId, next: &mut u16, against: usize) -> Vec<crate::setup::CombatantSetup> {
+        use crate::setup::{CombatantSetup, Equipped};
+        let mut arrivals = Vec::new();
+        for reinforcement in &self.reinforcements {
+            let species_id = reinforcement.species;
+            let species = &pack.species[species_id.index()];
+            let count = if reinforcement.per_raiders == 0 { usize::from(reinforcement.count) } else { usize::from(reinforcement.count) * (against / usize::from(reinforcement.per_raiders)) };
+            for _ in 0..count {
+                let equipment = species.loadout.iter().map(|&equipment| { let def = &pack.equipment[equipment.index()]; Equipped {visor_open:false,part:None, slot: def.slot, equipment, integrity: def.integrity, quality: 1000, provenance: 0 } }).collect();
+                arrivals.push(CombatantSetup {initial_life:None,stabilized_ticks:0,damage_origin:None,origins:Vec::new(),next_injury:0,
+                    id: ActorId(*next), side, species: species_id, body: species.body, attributes: Vec::new(), build: Default::default(), equipment, consumables: Vec::new(), qualities: Vec::new(), injuries: Vec::new(),
+                    start_shares: Vec::new(), start_gauges: Vec::new(), start_statuses: Vec::new(), order_scope:crate::setup::OrderScope::Side, orders: Vec::new(), company: None, bonds: Vec::new(), nerve: None, knowledge: Vec::new(), doctrine: species.doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
+                });
+                *next += 1;
+            }
+        }
+        arrivals
+    }
 }
 
 impl SpeciesDef {
@@ -151,7 +178,7 @@ impl BossBridge {
     /// the script, so the log records it as authored and not as anyone's doing.
     pub fn script(&self, pack: &BattlePack, boss: ActorId, side: SideId, next: u16, against: usize) -> Vec<crate::setup::ScriptStep> {
         use crate::expr::{Op, Predicate, Quantity};
-        use crate::setup::{CombatantSetup, Equipped, ScriptAction, ScriptStep, ScriptWhen};
+        use crate::setup::{ScriptAction, ScriptStep, ScriptWhen};
         let mut steps = Vec::new();
         let mut arriving = next;
         for (index, phase) in self.phases.iter().enumerate().skip(1) {
@@ -164,16 +191,8 @@ impl BossBridge {
                 if let Some(ground) = previous { steps.push(ScriptStep { when: when(), action: ScriptAction::Effect(boss, Effect::Zone { state: pack.core.ground[ground.index()].expect("boss phase ground has a core binding"), present: false }) }); }
                 if let Some(ground) = phase.ground { steps.push(ScriptStep { when: when(), action: ScriptAction::Effect(boss, Effect::Zone { state: pack.core.ground[ground.index()].expect("boss phase ground has a core binding"), present: true }) }); }
             }
-            let Some(sentinel) = self.sentinel else { continue; };
-            let species = &pack.species[sentinel.index()];
-            let arrive = if phase.adds_per == 0 { usize::from(phase.adds) } else { usize::from(phase.adds) * (against / usize::from(phase.adds_per)) };
-            for _ in 0..arrive {
-                let equipment = species.loadout.iter().map(|&equipment| { let def = &pack.equipment[equipment.index()]; Equipped {visor_open:false,part:None, slot: def.slot, equipment, integrity: def.integrity, quality: 1000, provenance: 0 } }).collect();
-                steps.push(ScriptStep { when: when(), action: ScriptAction::Spawn(Box::new(CombatantSetup {initial_life:None,stabilized_ticks:0,damage_origin:None,origins:Vec::new(),next_injury:0,
-                    id: ActorId(arriving), side, species: sentinel, body: species.body, attributes: Vec::new(), build: Default::default(), equipment, consumables: Vec::new(), qualities: Vec::new(), injuries: Vec::new(),
-                    start_shares: Vec::new(), start_gauges: Vec::new(), start_statuses: Vec::new(), order_scope:crate::setup::OrderScope::Side, orders: Vec::new(), company: None, bonds: Vec::new(), nerve: None, knowledge: Vec::new(), doctrine: species.doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
-                })) });
-                arriving += 1;
+            for actor in phase.arrivals(pack, side, &mut arriving, against) {
+                steps.push(ScriptStep { when: when(), action: ScriptAction::Spawn(Box::new(actor)) });
             }
         }
         steps
@@ -183,6 +202,25 @@ impl BossBridge {
 #[cfg(test)]
 mod boss_bridge_tests {
     use super::*;
+
+    #[test]
+    fn later_phase_spawns_each_authored_species() {
+        let mut pack=BattlePack::default();
+        pack.species=vec![SpeciesDef::default(),SpeciesDef::default()];
+        let bridge=BossBridge {phases:vec![
+            BossPhase {below:1000,doctrine:DoctrineId(0),..Default::default()},
+            BossPhase {below:500,doctrine:DoctrineId(0),reinforcements:vec![
+                BossReinforcement {species:SpeciesId(0),count:2,per_raiders:0},
+                BossReinforcement {species:SpeciesId(1),count:1,per_raiders:0},
+            ],..Default::default()},
+        ],..Default::default()};
+        let script=bridge.script(&pack,ActorId(1),SideId(0),2,1);
+        let arrivals:Vec<_>=script.iter().filter_map(|step|match &step.action {
+            crate::setup::ScriptAction::Spawn(actor)=>Some((actor.species,actor.id)),
+            _=>None,
+        }).collect();
+        assert_eq!(arrivals,[(SpeciesId(0),ActorId(2)),(SpeciesId(0),ActorId(3)),(SpeciesId(1),ActorId(4))]);
+    }
 
     #[test]
     fn phase_ground_changes_are_scripted_in_battle_state() {

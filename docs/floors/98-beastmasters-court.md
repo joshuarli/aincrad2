@@ -365,3 +365,12 @@ doorway at the Cutting hour, and the cutter reads the hour off it.
   the Aviary Stair, sends feathers over the rim and water by a lead pipe, and buys what it eats and its tools and rope from below, past the Feeding House's door.
 - **Against the spine.** None. The lead pipe, the moat overflow through the roof to the fountains of 97, the single feathers, the hair, the tower's
   feathers and cry, the sound of the calls, the Keeper's Gallery at morning, the feeding and the cage door are the spine's.
+- **Content limits.** The game model cannot express the rabbit's morning and evening windows or the hens' cold-season dusk as two separate hours;
+  `game.kdl` makes the rabbit available year-round and uses 17 to 23 for the hens. It can represent the loop and throwing-stick as game tools, but the
+  remedy card model has no effect for taking the flower's smell off a hand or a named claw-rake salve; its closest available effects stand in for those
+  two medicines. The book names the Bedding Loft as one inn with two rows of ticks and blankets, but gives no bed total or let-room/lease split, so the
+  pack leaves dwelling cards and tenure estimates out and prices the inn through the Receiving Yard. The shop card set leaves out the leather apron
+  model. Since Floor 40 already has an item named Goat Tallow, the grocer's purchase is named Feed Goat Tallow here. The Fish of Legend are registered
+  as rare catches because the water data cannot name them without a catch entry. The boss phase model cannot make the Coated Ape's reinforcement depend
+  on an intact key ring or make the Gallery Tiger lose only its rail slam when the near forepaw breaks; the pack keeps one formal reinforcement phase
+  and records both parts without changing those phase or move rules.

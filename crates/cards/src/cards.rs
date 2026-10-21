@@ -514,12 +514,32 @@ pub struct Phase {
     /// What people call what it does in this phase: "Axe and Buckler".
     pub pattern: String,
     pub moves: Vec<String>,
-    pub adds: Option<Reinforcement>,
+    #[serde(default, deserialize_with = "deserialize_reinforcements")]
+    pub adds: Vec<Reinforcement>,
     /// A status the phase puts on the boss, if any (an enrage).
     pub status: Option<String>,
     pub ground: Option<BattleGround>,
     /// How its fighting changes, in plain words.
     pub behavior: String,
+}
+
+fn deserialize_reinforcements<'de, D>(deserializer: D) -> Result<Vec<Reinforcement>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Input {
+        Many(Vec<Reinforcement>),
+        One(Reinforcement),
+        Null(()),
+    }
+
+    match Input::deserialize(deserializer)? {
+        Input::Many(reinforcements) => Ok(reinforcements),
+        Input::One(reinforcement) => Ok(vec![reinforcement]),
+        Input::Null(()) => Ok(Vec::new()),
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -636,6 +656,12 @@ pub struct VendorCard {
 /// What kind of ground a zone is, as the world pack has it.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum Ground { Town, Village, Field, Labyrinth, BossRoom }
+
+impl ZoneKind {
+    pub(crate) fn world_ground(self) -> Ground {
+        match self { ZoneKind::Town => Ground::Town, ZoneKind::Village => Ground::Village, ZoneKind::Labyrinth => Ground::Labyrinth, ZoneKind::BossRoom => Ground::BossRoom, _ => Ground::Field }
+    }
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Zone {
@@ -1026,7 +1052,8 @@ pub fn check(parts: &[PackPart], have: &Inventory) -> Vec<String> {
                             if !kinds.iter().any(|kind| known(*kind, from)) { wrong(own.0, own.1, format!("its source `{from}` is not defined here or in what exists")); }
                         }
                         SourceKind::Starting => wrong(own.0, own.1, format!("its starting source `{from}` names nothing")),
-                        SourceKind::Forage if !have.zones.iter().any(|zone| zone.id == *from && zone.ground == Ground::Field) => wrong(own.0, own.1, format!("its forage source `{from}` is not a field that exists")),
+                        SourceKind::Forage if !have.zones.iter().any(|zone| zone.id == *from && zone.ground == Ground::Field)
+                            && !parts.iter().flat_map(|part| &part.cards).any(|card| matches!(card, Card::Zone(zone) if zone.id == *from && zone.kind.world_ground() == Ground::Field)) => wrong(own.0, own.1, format!("its forage source `{from}` is not a field that exists")),
                         SourceKind::Game if !have.games.iter().any(|game| game.id == *from) => wrong(own.0, own.1, format!("its game source `{from}` is not a game animal that exists")),
                         SourceKind::Garden => wrong(own.0, own.1, format!("its garden source `{from}` names nothing; a crop names what the garden yields")),
                         SourceKind::Forage | SourceKind::Game => {}
@@ -1180,7 +1207,7 @@ pub fn check(parts: &[PackPart], have: &Inventory) -> Vec<String> {
                     if card.phases.len() < 2 || card.phases[0].below != 1000 || card.phases.windows(2).any(|pair| pair[1].below >= pair[0].below) { wrong(own.0, own.1, "phases start at 1000 and each begins lower than the one before".to_owned()); }
                     for phase in &card.phases {
                         for id in &phase.moves { refer!(own, id, "move", Kind::Move); if !card.creature.moves.contains(id) { wrong(own.0, own.1, format!("phase \"{}\" uses `{id}`, which the creature does not have", phase.pattern)); } }
-                        if let Some(adds) = &phase.adds { refer!(own, &adds.monster, "reinforcement", Kind::Monster); }
+                        for adds in &phase.adds { refer!(own, &adds.monster, "reinforcement", Kind::Monster); }
                         if let Some(status) = &phase.status { refer!(own, status, "status", Kind::Status); }
                     }
                     if usize::from(card.rumor.phase) == 0 || usize::from(card.rumor.phase) > card.phases.len() { wrong(own.0, own.1, "the rumor is about a phase the boss does not have".to_owned()); }
@@ -1267,6 +1294,22 @@ pub fn files(dir: &std::path::Path) -> Result<Vec<std::path::PathBuf>, String> {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+
+    #[test]
+    fn phase_reinforcements_read_legacy_shapes_and_write_lists() {
+        let item = r#"{"monster":"plough-team","count":1,"per_raiders":0}"#;
+        for (input, expected) in [
+            (r#"{"below":1000,"pattern":"Yard","moves":[],"adds":null,"status":null,"ground":null,"behavior":"holds the field"}"#.to_owned(), 0),
+            (format!(r#"{{"below":1000,"pattern":"Yard","moves":[],"adds":{item},"status":null,"ground":null,"behavior":"holds the field"}}"#), 1),
+            (format!(r#"{{"below":1000,"pattern":"Yard","moves":[],"adds":[{item},{item}],"status":null,"ground":null,"behavior":"holds the field"}}"#), 2),
+        ] {
+            let phase: Phase = serde_json::from_str(&input).unwrap();
+            assert_eq!(phase.adds.len(), expected);
+            let encoded = serde_json::to_value(phase).unwrap();
+            assert!(encoded["adds"].is_array());
+            assert_eq!(encoded["adds"].as_array().unwrap().len(), expected);
+        }
+    }
 
     /// What the shipped packs hold, compiled once.
     pub(crate) fn inventory() -> &'static Inventory {
@@ -1369,6 +1412,30 @@ pub(crate) mod tests {
             let parts = sample(&[("\"how\": \"shop\", \"from\": \"urbus-smith\" }], \"flavor\": \"Light", &format!("{source} }}], \"flavor\": \"Light"))]);
             assert!(check(&parts, first_floor()).iter().any(|problem| problem.contains(expected)));
         }
+    }
+
+    #[test]
+    fn forage_may_name_a_field_zone_from_the_same_pack() {
+        let mut parts = sample(&[]);
+        let mut field = parts[1].cards.iter().find_map(|card| match card { Card::Zone(zone) if zone.kind == ZoneKind::Field => Some(zone.clone()), _ => None }).expect("the sample has a field zone");
+        field.id = "pack-field".to_owned();
+        field.name = "Pack Field".to_owned();
+        parts[1].cards.push(Card::Zone(field));
+        let mut town = parts[1].cards.iter().find_map(|card| match card { Card::Zone(zone) if zone.kind == ZoneKind::Town => Some(zone.clone()), _ => None }).expect("the sample has a town zone");
+        town.id = "pack-town".to_owned();
+        town.name = "Pack Town".to_owned();
+        parts[1].cards.push(Card::Zone(town));
+        {
+            let Some(Card::Weapon(weapon)) = parts[1].cards.iter_mut().find(|card| matches!(card, Card::Weapon(card) if card.id == "wind-fleuret")) else { panic!("the sample has its wind fleuret") };
+            weapon.sources = vec![Source { how: SourceKind::Forage, from: Some("pack-field".to_owned()) }];
+        }
+
+        let problems = check(&parts, first_floor());
+        assert!(problems.iter().all(|problem| !problem.contains("forage source `pack-field`")), "{problems:#?}");
+        let Some(Card::Weapon(weapon)) = parts[1].cards.iter_mut().find(|card| matches!(card, Card::Weapon(card) if card.id == "wind-fleuret")) else { panic!("the sample has its wind fleuret") };
+        weapon.sources = vec![Source { how: SourceKind::Forage, from: Some("pack-town".to_owned()) }];
+        let problems = check(&parts, first_floor());
+        assert!(problems.iter().any(|problem| problem.contains("forage source `pack-town` is not a field")), "{problems:#?}");
     }
 
     #[test]

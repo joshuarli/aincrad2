@@ -1,0 +1,16 @@
+pack "world"
+
+item "The Book of Tracks" {
+    rarity "common"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Book of Tracks" {
+    fact "The Tracker draws each print found in the snow at its size and dates the page."
+    fact "The Under-Keeper says to keep to the ride, bind a cut before passing the Gate, and leave the steam."
+    min-proficiency 0
+    from how="find" id="Park Lodge"
+    copies 1
+}

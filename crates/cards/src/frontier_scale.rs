@@ -157,6 +157,8 @@ pub struct Volume {
     pub creatures: usize,
     pub field_boss: bool,
     pub settlements: usize,
+    pub zone_cards: usize,
+    pub fresh_creatures: usize,
 }
 
 fn share_of_floor_ten(of_floor_ten: usize, creatures: usize) -> usize {
@@ -177,20 +179,26 @@ impl Volume {
             86..=87 => 3,
             88..=89 => 2,
             90 => 3,
-            91..=99 => 6,
-            PALACE_FLOOR => 1,
+            91 => 6,
+            92 => 4,
+            93 => 3,
+            94..=95 => 4,
+            96 => 2,
+            97..=100 => 3,
             _ => return None,
         };
-        Some(Volume { creatures, field_boss: floor != PALACE_FLOOR, settlements: if floor <= TWO_SETTLEMENT_FLOORS_END { 2 } else { 1 } })
+        let zone_cards=if floor>=91 {3} else {share_of_floor_ten(FLOOR_TEN_ZONES,creatures).max(2)};
+        let fresh_creatures=if floor>=91 {0} else {creatures.saturating_sub(1).min(2)};
+        Some(Volume { creatures, field_boss: floor != PALACE_FLOOR, settlements: if floor <= TWO_SETTLEMENT_FLOORS_END { 2 } else { 1 }, zone_cards, fresh_creatures })
     }
 
-    pub fn zones(self) -> usize { share_of_floor_ten(FLOOR_TEN_ZONES, self.creatures).max(2) }
+    pub fn zones(self) -> usize { self.zone_cards }
     pub fn weapons(self) -> usize { share_of_floor_ten(FLOOR_TEN_WEAPONS, self.creatures).max(3) }
     pub fn let_rooms(self) -> usize { SETTLEMENT_LET_ROOMS * self.settlements }
     pub fn leases(self) -> usize { SETTLEMENT_LEASES * self.settlements }
     pub fn beds(self) -> u32 { SETTLEMENT_BEDS * u32::try_from(self.settlements).expect("settlements are few") }
     pub fn bosses(self) -> usize { 1 + usize::from(self.field_boss) }
-    pub fn fresh_creatures(self) -> usize { self.creatures.saturating_sub(1).min(2) }
+    pub fn fresh_creatures(self) -> usize { self.fresh_creatures }
     pub fn moves(self) -> usize { 2 * self.creatures + 5 * usize::from(self.field_boss) + 9 }
 }
 pub type Asked = Vec<(&'static str, usize)>;
@@ -379,19 +387,32 @@ mod tests {
     }
 
     #[test]
-    fn each_islands_floor_uses_its_authored_ordinary_creature_count() {
+    fn each_floor_uses_its_authored_ordinary_creature_count() {
         for (floor, creatures) in [(81, 5), (82, 3), (83, 3), (84, 2), (85, 2), (86, 3), (87, 3), (88, 2), (89, 2), (90, 3)] {
             assert_eq!(Volume::of(floor).unwrap().creatures, creatures, "floor {floor}");
             assert_eq!(count(floor, "bestiary", "monster"), creatures, "floor {floor}");
         }
         assert_eq!(Volume::of(81).unwrap().moves(), 24);
-        for (floor, creatures) in [(11, 13), (30, 13), (31, 12), (50, 12), (51, 11), (60, 11), (61, 10), (70, 10), (71, 8), (80, 8), (91, 6), (99, 6), (100, 1)] {
+        for (floor, creatures) in [(11, 13), (30, 13), (31, 12), (50, 12), (51, 11), (60, 11), (61, 10), (70, 10), (71, 8), (80, 8)] {
             assert_eq!(count(floor, "bestiary", "monster"), creatures, "floor {floor}");
         }
+        for (floor, creatures) in [(91, 6), (92, 4), (93, 3), (94, 4), (95, 4), (96, 2), (97, 3), (98, 3), (99, 3), (100, 3)] {
+            let volume = Volume::of(floor).unwrap();
+            assert_eq!(volume.creatures, creatures, "floor {floor}");
+            assert_eq!(volume.fresh_creatures(), 0, "floor {floor}");
+            assert_eq!(volume.zones(), 3, "floor {floor}");
+            assert_eq!(count(floor, "bestiary", "monster"), creatures, "floor {floor}");
+            assert_eq!(count(floor, "country", "zone"), 3, "floor {floor}");
+            assert_eq!(count(floor, "places", "zone-ground"), 3, "floor {floor}");
+        }
+        assert!(!Volume::of(100).unwrap().field_boss);
+        let crown=volume_table(RequestedFloors::new(91,100).unwrap());
+        assert!(crown.contains("| 91 | 6 | 6 | yes | 1 | 3 | 3 |"));
+        assert!(crown.contains("| 100 | 3 | 3 | no | 1 | 3 | 3 |"));
         assert_eq!(count(50, "bestiary", "boss"), 2);
         assert_eq!(count(50, "bestiary", "move"), 2 * 12 + 5 + 9);
         assert_eq!(count(50, "bestiary", "weapon armor"), 1);
-        assert_eq!((count(100, "bestiary", "boss"), count(100, "bestiary", "move"), count(100, "bestiary", "weapon armor")), (1, 11, 0));
+        assert_eq!((count(100, "bestiary", "boss"), count(100, "bestiary", "move"), count(100, "bestiary", "weapon armor")), (1, 15, 0));
     }
 
     #[test]

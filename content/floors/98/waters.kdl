@@ -1,0 +1,99 @@
+pack "world"
+
+item "Moat Rudd" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 21500
+    sell-price 21500
+}
+
+fish "Moat Rudd" {}
+
+item "Moat Tench" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 22800
+    sell-price 22800
+}
+
+fish "Moat Tench" {}
+
+item "Feeder Carp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 23600
+    sell-price 23600
+}
+
+fish "Feeder Carp" {}
+
+item "Feeder Bream" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 24200
+    sell-price 24200
+}
+
+fish "Feeder Bream" {}
+
+item "Vault Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 25100
+    sell-price 25100
+}
+
+fish "Vault Loach" {}
+
+item "The Ringed Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 2668000
+    sell-price 2668000
+}
+
+fish "The Ringed Carp" {
+    named #true
+    strength 950
+    lore "Said to wear a copper ring through its gill from the household's last counting, and to have been the first fish put in the Feeder Ponds. Nobody has landed it."
+}
+
+item "The Vault Pike" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 2668000
+    sell-price 2668000
+}
+
+fish "The Vault Pike" {
+    named #true
+    strength 950
+    lore "Said to lie under the Drop Vault's grates in the dark, as long as the vault is wide, and to be seen once a year when the moats are low. Nobody has landed it."
+}
+
+water "The Moats" {
+    location "Outer Way"
+    describe "Brick-lined moats ring the courts, each a boat's length wide and deeper than a person. Fish from a bridge-head with a float and a thread of horsehair: Moat Rudd feed on duckweed, and Moat Tench work the brick footings."
+    stock-per-day 90
+    catch "Moat Rudd" weight=520 min-proficiency=0
+    catch "Moat Tench" weight=480 min-proficiency=400
+}
+
+water "The Feeder Ponds" {
+    location "Basking Court"
+    describe "Three stone ponds stand behind the Hen Run. Fish them from the kerb with a hook and crust; Feeder Carp and Feeder Bream take weed and food from the bottom."
+    stock-per-day 70
+    named-fish "The Ringed Carp"
+    catch "Feeder Carp" weight=520 min-proficiency=0
+    catch "Feeder Bream" weight=479 min-proficiency=400
+    catch "The Ringed Carp" weight=1 min-proficiency=950
+}
+
+water "The Drop Vault" {
+    location "Drop Vault"
+    describe "Three grated drops break the floor where the Ring Drain falls toward 97. Lower a lantern into the dark and fish the gravel below the grates with bent wire for the Vault Loach."
+    stock-per-day 50
+    named-fish "The Vault Pike"
+    catch "Vault Loach" weight=999 min-proficiency=0
+    catch "The Vault Pike" weight=1 min-proficiency=950
+}

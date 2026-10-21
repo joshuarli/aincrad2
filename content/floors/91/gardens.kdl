@@ -1,0 +1,36 @@
+pack "world"
+
+item "Headland Oats Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 0
+    sell-price 0
+}
+
+item "Fold Sloe Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 0
+    sell-price 0
+}
+
+crop "Headland Oats" {
+    seed "Headland Oats Seed"
+    days 100
+    yield 3
+    season "summer" yield=1000
+    hardy #true
+    thirst 4
+    blight 4
+}
+
+crop "Fold Sloe" {
+    seed "Fold Sloe Seed"
+    days 120
+    yield 3
+    season "spring" yield=1000
+    hardy #true
+    thirst 4
+    blight 5
+    stray "Fold Privet" chance=120
+}

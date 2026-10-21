@@ -1,0 +1,21 @@
+pack "world"
+
+game "Box Hare" {
+    location "The Box Walks"
+    meat "Field Hare"
+    stock 10
+    regrow 2
+    wariness 300
+}
+
+game "Gutter Pigeon" {
+    location "The Straw Walk"
+    meat "Game Bird"
+    stock 8
+    regrow 2
+    wariness 260
+    from-hour 17
+    to-hour 20
+    season "autumn"
+    season "winter"
+}

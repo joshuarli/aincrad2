@@ -1,0 +1,412 @@
+{
+  "part": "floor-99-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "mews-perch-hall",
+      "name": "The Perch Hall",
+      "floor": 99,
+      "labyrinth": "the-mews",
+      "order": 1,
+      "level_min": 99,
+      "level_max": 99,
+      "stair_difficulty": 590,
+      "barred_by": "the-roof-runner",
+      "describe": "The long ground floor of the Mews, with perches down both walls and a hood on a peg beneath each. Four aisles have white floors under the perches; the fifth is clean where cold air comes down from the stair.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "lure-falcon",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 55
+        },
+        {
+          "monster": "roof-tortoise",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 45
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the clean fifth aisle, where the cold air comes down from the stair."
+    },
+    {
+      "card": "level",
+      "id": "mews-cadge-room",
+      "name": "The Cadge Room",
+      "floor": 99,
+      "labyrinth": "the-mews",
+      "order": 2,
+      "level_min": 99,
+      "level_max": 100,
+      "stair_difficulty": 630,
+      "barred_by": null,
+      "describe": "A garret hung with cadges, the frames on which falcons were carried to the field. Four flights climb from it; three servant's bells hang green and still, while the bright bell on the draught-struck flight gives four small strokes and stops.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "lure-falcon",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 55
+        },
+        {
+          "monster": "perch-gull",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 45
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The bright bell flight gives four small strokes and then nothing, again and again; it is the flight that climbs."
+    },
+    {
+      "card": "level",
+      "id": "mews-leads-stair",
+      "name": "The Leads Stair",
+      "floor": 99,
+      "labyrinth": "the-mews",
+      "order": 3,
+      "level_min": 100,
+      "level_max": 100,
+      "stair_difficulty": 670,
+      "barred_by": null,
+      "describe": "The narrow stair in the Mews gable, climbed in the dark. A red lantern hangs on the wall above the hatch to the Nest Leads, where the air comes down cold and clean.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "perch-gull",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The red lantern hangs above the hatch at the head of the stair."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-weathering-ground",
+      "ground": [
+        "open"
+      ],
+      "note": "The paved ground and block perches are dry in the lee of the Mews, but the warm lead bays at the edge are where the tortoise settles."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-hutch-court",
+      "ground": [
+        "loose-footing"
+      ],
+      "note": "Old stone hutches make narrow lanes through the court, and rabbits move through their wall gaps."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-cote-leads",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The sloping lead sheets and their raised rolls give little footing where the doves settle."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-roof-ridge",
+      "ground": [
+        "narrow"
+      ],
+      "note": "The raised cedar and lead walk is two strides wide with no rail; a gust takes a fighter toward the lip."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-weather-wall",
+      "ground": [
+        "open"
+      ],
+      "note": "The wall breaks the gusts from the ridge but leaves the rim and its perch rail open to the drop."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-spout-court",
+      "ground": [
+        "open"
+      ],
+      "note": "The flags are slick where the spouts curtain water into the Pool, and the gulls see a person who stands at the rail."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-feather-drift",
+      "ground": [
+        "loose-footing"
+      ],
+      "note": "The moult feathers hide the gutter rolls and drips beneath a waist-deep drift."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-shaded-bay",
+      "ground": [
+        "slick"
+      ],
+      "note": "The cold bay's lead bloom is a coin thick and slick as soap."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 99,
+      "of": [
+        {
+          "creature": "lure-falcon",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "perch-gull",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "roof-tortoise",
+          "kinds": [
+            "reptile"
+          ]
+        },
+        {
+          "creature": "the-roof-runner",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "the-roof-albatross",
+          "kinds": [
+            "bird"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "stonecrop-burn-dressing",
+      "name": "Stonecrop Burn Dressing",
+      "floor": 99,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Roof Stonecrop bruised into a cool green dressing and bound over a burn. It soothes the hand burned on a tortoise shell.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 276020,
+      "sold_by": [
+        "mew-loft-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 620,
+        "minutes": 35,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "greens",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "honey-gauze",
+      "name": "Honey-Gauze",
+      "floor": 99,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Honey from the Stove-House spread on clean gauze and laid over a scrape, where it holds the skin closed while the wound mends slowly.",
+      "heals": 8010,
+      "over_ticks": 1800,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 330225,
+      "sold_by": [
+        "mew-loft-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 620,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "mustard-chest-plaster",
+      "name": "Mustard Chest Plaster",
+      "floor": 99,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Silt Mustard bruised and tied in a warm cloth, held to the chest until its peppery heat brings a full breath.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": null,
+      "gives": "braced",
+      "lasts_ticks": 600,
+      "price": 276020,
+      "sold_by": [
+        "mew-loft-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 600,
+        "minutes": 30,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "lead-clear-steep",
+      "name": "Lead-Clear Steep",
+      "floor": 99,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "A steep of clean herbs carried up from below, taken when lead bloom or Lead Spurge has been swallowed. It clears poisoning.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 389504,
+      "sold_by": [
+        "mew-loft-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 630,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "greens",
+            "amount": 3
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "swing-cord",
+      "name": "Swing-Cord",
+      "floor": 99,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A fathom and a half of hair rope with a leather pad stuffed with felt and dressed in moult feathers. Swinging it draws the Lure Falcon's stoop away from a runner.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 400,
+      "price": 990675,
+      "sold_by": [
+        "mew-loft-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 620,
+        "minutes": 50,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "cadge-pole-tool",
+      "name": "Cadge-Pole Tool",
+      "floor": 99,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A cadge pole, long ash haft and forked iron head, useful for holding a bird at the far end of its reach.",
+      "puts": "netted",
+      "lasts_ticks": 200,
+      "price": 792540,
+      "sold_by": [
+        "mew-loft-apothecary"
+      ],
+      "making": {
+        "craft": "carpentry",
+        "station": "workbench",
+        "difficulty": 590,
+        "minutes": 55,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 5
+          }
+        ],
+        "parts": []
+      }
+    }
+  ]
+}

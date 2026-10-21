@@ -1,0 +1,1406 @@
+{
+  "part": "floor-98-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "cage-leopard",
+      "name": "Cage Leopard",
+      "plural": "Cage Leopards",
+      "floor": 98,
+      "zones": [
+        "outer-way"
+      ],
+      "level": 99,
+      "role": "skirmisher",
+      "body": "tailed-quadruped",
+      "bulk": 820,
+      "attributes": {
+        "might": 14,
+        "agility": 18,
+        "endurance": 13,
+        "perception": 17,
+        "will": 10,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "cage-leopard-claws",
+          "name": "claws",
+          "type": "trap-lynx-claws",
+          "power": 6,
+          "channel": "slash",
+          "accuracy": 3,
+          "penetration": 180
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 1
+      },
+      "moves": [
+        "pack-rake",
+        "cage-leopard-corner-rake"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "It walks the same eleven steps in order and uses its rake when the pace brings it to the corner bars."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "foreclaws",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "Cage Leopard Fur",
+          "chance": 580,
+          "quantity": 1
+        },
+        {
+          "item": "Cage Leopard's Claw",
+          "chance": 300,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1267885,
+      "col_max": 1321000,
+      "world": {
+        "hp": 4752,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A lean leopard kept in one stone den, whose open door leads only to the eleven paces it has always walked. Its shoulder passes the polished corner bar at the same step on every circuit, and it rakes whoever waits there.",
+      "tell": "Count the hollows in a den's worn loop and watch the corner bar; a leopard strikes only when its pace brings it there. Breaking its foreclaws takes the rake away.",
+      "verbs": [
+        "raked",
+        "cut at",
+        "clawed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lamp-handler",
+      "name": "Lamp Handler",
+      "plural": "Lamp Handlers",
+      "floor": 98,
+      "zones": [
+        "outer-way"
+      ],
+      "level": 99,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 1050,
+      "attributes": {
+        "might": 13,
+        "agility": 13,
+        "endurance": 15,
+        "perception": 15,
+        "will": 14,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "lamp-handler-pole",
+          "name": "lamp pole",
+          "type": "scarecrow-pole",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 1,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 1
+      },
+      "moves": [
+        "pole-thrust",
+        "lamp-handler-hooded-thrust"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 550,
+        "retreat_below": 200,
+        "focus": "threat",
+        "notes": "It closes behind the hooded lamp and thrusts at the fighter the tilted hood marks; away from its glow it moves slowly."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "lamp",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "Lamp Handler's Copper Wick",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "Lamp Handler's Hood",
+          "chance": 300,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1280000,
+      "col_max": 1348000,
+      "world": {
+        "hp": 4752,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A lizard-man in a leather apron carries a hooded copper lamp on an ash pole, keeping the warmth of noon wherever he goes. The light makes his step quick and the space beyond it leaves him slow.",
+      "tell": "The lamp's hood tilts toward the person he means to strike, and the patch of glow follows it. Break the lamp from its pole and the glow goes out.",
+      "verbs": [
+        "thrust",
+        "jabbed",
+        "struck with the pole"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "basket-cobra",
+      "name": "Basket Cobra",
+      "plural": "Basket Cobras",
+      "floor": 98,
+      "zones": [
+        "outer-way"
+      ],
+      "level": 99,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 210,
+      "attributes": {
+        "might": 12,
+        "agility": 18,
+        "endurance": 10,
+        "perception": 18,
+        "will": 13,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "basket-cobra-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 300
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "bite",
+        "basket-cobra-answering-strike"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "It rises from an open basket and strikes the loudest voice; a silent party is passed, and a reed pipe draws the strike to itself."
+      },
+      "group_min": 1,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "hood",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "Basket Cobra's Shed Skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "Basket Cobra's Hood Scale",
+          "chance": 300,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1291000,
+      "col_max": 1372000,
+      "world": {
+        "hp": 4752,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A cobra kept in a wicker basket until the keeper's reed pipe was the only sound it answered. With its lid off it rises toward the loudest voice in the Snake House and strikes the mouth that made it.",
+      "tell": "A spread hood turns toward the loudest speaker. Blowing the reed pipe gives the cobra a louder voice to follow; silence leaves it resting in its basket.",
+      "verbs": [
+        "bit",
+        "struck",
+        "fanged"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lure-falcon",
+      "name": "Lure Falcon",
+      "plural": "Lure Falcons",
+      "floor": 98,
+      "zones": [
+        "feed-tower",
+        "keeper-gallery"
+      ],
+      "level": 100,
+      "role": "ambusher",
+      "body": "bird",
+      "bulk": 930,
+      "attributes": {
+        "might": 14,
+        "agility": 20,
+        "endurance": 12,
+        "perception": 20,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lure-falcon-talons",
+          "name": "talons",
+          "type": "saker-talons",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 5,
+          "penetration": 220
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "skid-strike",
+        "lure-falcon-running-stoop"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 600,
+        "retreat_below": 150,
+        "focus": "threat",
+        "notes": "It stoops at the back of whoever runs down the tower stair; a standing fighter is passed over, and a swinging cord or cloak draws the stoop to it."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "Lure Falcon Feather",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "Lure Falcon's Pinion",
+          "chance": 300,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1320000,
+      "col_max": 1399323,
+      "world": {
+        "hp": 4800,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A roof falcon with a leather jess trailing from one leg, flown from the aviary above and now loose in the Feed Tower. It stoops at anyone running down the stair and ignores a party that keeps its feet.",
+      "tell": "A thin whistle runs along the rafters, and a high shadow crosses the stair. Stop running or swing a cloak or cord to give the falcon a lure; breaking its left wing takes away its stoop.",
+      "verbs": [
+        "stooped",
+        "struck",
+        "clipped"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-coated-ape",
+      "title": "The Coated Ape",
+      "floor": 98,
+      "room": "key-yard",
+      "creature": {
+        "id": "the-coated-ape",
+        "name": "The Coated Ape",
+        "plural": "Coated Apes",
+        "floor": 98,
+        "zones": [
+          "key-yard"
+        ],
+        "level": 99,
+        "role": "field-boss",
+        "body": "humanoid",
+        "bulk": 1450,
+        "attributes": {
+          "might": 17,
+          "agility": 15,
+          "endurance": 16,
+          "perception": 18,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "coated-ape-fists",
+            "name": "fists",
+            "type": "ape-fists",
+            "power": 7,
+            "channel": "blunt",
+            "accuracy": 2,
+            "penetration": 160
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 3,
+          "pierce": 3,
+          "blunt": 2,
+          "fire": 1
+        },
+        "moves": [
+          "coated-ape-cage-latch",
+          "coated-ape-key-rattle",
+          "coated-ape-coat-grab",
+          "coated-ape-ring-sweep",
+          "coated-ape-broken-keys"
+        ],
+        "behavior": {
+          "doctrine": "skilled",
+          "boldness": 700,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "It opens a cage by hand in the Round, then raises its key ring in the Rattle to call the two Lamp Handlers from across the Spoke."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "key-ring",
+            "drop": "Coated Ape's Key Ring",
+            "disables": []
+          }
+        ],
+        "drops": [
+          {
+            "item": "Ape Coat Hair",
+            "chance": 600,
+            "quantity": 1
+          }
+        ],
+        "col_min": 1267885,
+        "col_max": 1321000,
+        "world": {
+          "hp": 17000,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "An old male ape in the Beastmaster's long brown coat wears the household's keys on a cord. He opens the cage bolts with his hands, and the ring is a call that brings the handlers from the Basking Court.",
+        "tell": "The coat opens at the throat before the ape reaches a cage; the ring rises before the two handlers answer.",
+        "verbs": [
+          "grabbed",
+          "swung the ring at",
+          "struck"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Round",
+          "moves": [
+            "coated-ape-cage-latch",
+            "coated-ape-coat-grab",
+            "coated-ape-ring-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "It walks the Short Cages and opens one leopard cage; the leopard joins the fight.",
+          "ground": null
+        },
+        {
+          "below": 500,
+          "pattern": "The Rattle",
+          "moves": [
+            "coated-ape-key-rattle",
+            "coated-ape-broken-keys"
+          ],
+          "adds": {
+            "monster": "lamp-handler",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "When the ring rises, the two Lamp Handlers answer from the Basking Court.",
+          "ground": null
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Keys",
+        "moves": [
+          "coated-ape-broken-keys"
+        ]
+      },
+      "reward": "Coated Ape's Key Ring",
+      "recommended_party": 1,
+      "recommended_level": 99
+    },
+    {
+      "card": "boss",
+      "id": "the-gallery-tiger",
+      "title": "The Gallery Tiger",
+      "floor": 98,
+      "room": "the-long-hundred",
+      "creature": {
+        "id": "the-gallery-tiger",
+        "name": "The Gallery Tiger",
+        "plural": "Gallery Tigers",
+        "floor": 98,
+        "zones": [
+          "the-long-hundred"
+        ],
+        "level": 100,
+        "role": "field-boss",
+        "body": "tailed-quadruped",
+        "bulk": 3600,
+        "attributes": {
+          "might": 19,
+          "agility": 18,
+          "endurance": 18,
+          "perception": 19,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "gallery-tiger-claws",
+            "name": "foreclaws",
+            "type": "great-cat-claws",
+            "power": 9,
+            "channel": "slash",
+            "accuracy": 5,
+            "penetration": 260
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 4,
+          "blunt": 4,
+          "fire": 2
+        },
+        "moves": [
+          "gallery-tiger-pace-turn",
+          "gallery-tiger-rail-slam",
+          "gallery-tiger-return-bite",
+          "gallery-tiger-shadow-rake",
+          "gallery-tiger-fixed-count",
+          "gallery-tiger-loop-rake",
+          "gallery-tiger-rail-feint",
+          "gallery-tiger-cloud-pounce",
+          "pounce-rake"
+        ],
+        "behavior": {
+          "doctrine": "skilled",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "It walks the hundred paces in The Pace, turns at both ends and meets the raid as it comes; in The Rail it climbs the coping, slams whoever is there and bites on the return."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "near-forepaw",
+            "drop": "Gallery Tiger's Forepaw",
+            "disables": []
+          }
+        ],
+        "drops": [
+          {
+            "item": "Tiger Guard Hair",
+            "chance": 600,
+            "quantity": 1
+          }
+        ],
+        "col_min": 1360000,
+        "col_max": 1399323,
+        "world": {
+          "hp": 48000,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The tiger raised by the Beastmaster and never caged keeps the Long Hundred, walking it from the Tiger Gate to the Aviary Stair. It goes up onto the cloud-side coping and fights from the rail, where its shadow runs ahead on the cloud.",
+        "tell": "In The Pace, watch the shadow crossing the cloud to see the tiger's direction a round early. In The Rail, the near forepaw drives the slam; break it and the tiger can no longer fight from the coping.",
+        "verbs": [
+          "raked",
+          "slammed",
+          "bit",
+          "turned"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Pace",
+          "moves": [
+            "gallery-tiger-pace-turn",
+            "gallery-tiger-shadow-rake",
+            "gallery-tiger-fixed-count",
+            "gallery-tiger-loop-rake"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "It walks from end to end, turns at the Tiger Gate and the Aviary Stair, and fights as it comes.",
+          "ground": null
+        },
+        {
+          "below": 500,
+          "pattern": "The Rail",
+          "moves": [
+            "gallery-tiger-rail-slam",
+            "gallery-tiger-return-bite",
+            "gallery-tiger-rail-feint",
+            "gallery-tiger-cloud-pounce"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "It climbs the coping and slams from the rail, then bites on its return.",
+          "ground": null
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Fixed Loop",
+        "moves": [
+          "gallery-tiger-fixed-count",
+          "gallery-tiger-loop-rake"
+        ]
+      },
+      "reward": "Gallery Tiger's Forepaw",
+      "recommended_party": 3,
+      "recommended_level": 100
+    },
+    {
+      "card": "move",
+      "id": "cage-leopard-corner-rake",
+      "name": "rake at the cage corner",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1450,
+      "accuracy": 4,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 13,
+      "cooldown": 66,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cage-leopard-pace-nears-corner",
+          "looks_like": "the leopard's shoulders nearing the polished bar",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "cage-leopard-turns-at-corner",
+          "looks_like": "the leopard turning into the cage corner",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "tore at",
+        "cut"
+      ],
+      "description": "At the eleventh step the leopard turns against the corner bar and rakes the fighter waiting there."
+    },
+    {
+      "card": "move",
+      "id": "lamp-handler-hooded-thrust",
+      "name": "thrust from the lamp's glow",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 4,
+      "startup": 13,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 14,
+      "cooldown": 54,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lamp-handler-hood-tilts",
+          "looks_like": "the lamp hood tilting toward one fighter",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "lamp-handler-pole-levels",
+          "looks_like": "the pole leveled in the lit patch",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "thrust",
+        "jabbed",
+        "drove the pole at"
+      ],
+      "description": "The handler thrusts along the ash pole while the tilted hood keeps its patch of light on the target."
+    },
+    {
+      "card": "move",
+      "id": "basket-cobra-answering-strike",
+      "name": "strike at the loud voice",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 5,
+      "startup": 12,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 14,
+      "cooldown": 60,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "basket-cobra-hood-faces-voice",
+          "looks_like": "the spread hood turning toward a voice",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "basket-cobra-neck-draws-back",
+          "looks_like": "the cobra's neck drawing back from its basket",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "bit",
+        "fanged"
+      ],
+      "description": "The cobra launches from its basket at the loudest voice in the room."
+    },
+    {
+      "card": "move",
+      "id": "lure-falcon-running-stoop",
+      "name": "stoop at the runner",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 6,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 15,
+      "cooldown": 70,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lure-falcon-whistle-in-rafter",
+          "looks_like": "a thin whistle above the stair",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "lure-falcon-shadow-crosses-stair",
+          "looks_like": "a shadow crossing the stair",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped",
+        "struck",
+        "clipped"
+      ],
+      "description": "It drops from above at the back of a fighter running down the stair."
+    },
+    {
+      "card": "move",
+      "id": "coated-ape-cage-latch",
+      "name": "work the cage bolt",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1350,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 5,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "summon",
+          "monster": "cage-leopard",
+          "count": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "coated-ape-coat-opens-at-throat",
+          "looks_like": "the brown coat opening at the throat",
+          "specificity": 2
+        },
+        {
+          "at": 7,
+          "cue": "coated-ape-hand-finds-bolt",
+          "looks_like": "one hand finding the cage bolt",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [],
+      "description": "The ape works a cage bolt by hand and releases the leopard inside."
+    },
+    {
+      "card": "move",
+      "id": "coated-ape-key-rattle",
+      "name": "shake the key ring",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1350,
+      "accuracy": 4,
+      "startup": 18,
+      "active": 1,
+      "recovery": 28,
+      "stamina": 13,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "coated-ape-ring-lifts",
+          "looks_like": "the ring lifting from the ape's coat",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "coated-ape-keys-rattle",
+          "looks_like": "the keys rattling above its head",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [],
+      "description": "The ape raises and shakes the keys as the two handlers answer the call of The Rattle."
+    },
+    {
+      "card": "move",
+      "id": "coated-ape-coat-grab",
+      "name": "grab through the coat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1350,
+      "accuracy": 3,
+      "startup": 13,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 14,
+      "cooldown": 50,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 40,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "coated-ape-coat-opens-at-throat",
+          "looks_like": "the brown coat opening at the throat",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "coated-ape-arms-fold-forward",
+          "looks_like": "the ape's arms folding in",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "grabbed",
+        "heaved",
+        "struck"
+      ],
+      "description": "It catches a fighter through the loose front of the coat and wrenches them off balance."
+    },
+    {
+      "card": "move",
+      "id": "coated-ape-ring-sweep",
+      "name": "sweep with the ring",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 2,
+      "startup": 27,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 16,
+      "cooldown": 155,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "coated-ape-ring-lifts",
+          "looks_like": "the ring lifting from the ape's coat",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "coated-ape-arm-swings-wide",
+          "looks_like": "the arm swinging wide across the yard",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "struck",
+        "clipped"
+      ],
+      "description": "The ape sweeps its ring hand across the Key Yard in a wide blow."
+    },
+    {
+      "card": "move",
+      "id": "coated-ape-broken-keys",
+      "name": "rattle the broken keys",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 1,
+      "startup": 15,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 12,
+      "cooldown": 62,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "coated-ape-ring-lifts",
+          "looks_like": "the ring lifting from the ape's coat",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "coated-ape-empty-cord-shakes",
+          "looks_like": "the empty cord shaking in its fist",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "coated-ape-key-rattle",
+      "verbs": [
+        "swung",
+        "struck with",
+        "rattled at"
+      ],
+      "description": "With the ring gone, the ape strikes with the empty cord and hand; no cage answers."
+    },
+    {
+      "card": "move",
+      "id": "gallery-tiger-pace-turn",
+      "name": "turn at the end of the Hundred",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 4,
+      "startup": 15,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 14,
+      "cooldown": 56,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gallery-tiger-shadow-runs-ahead",
+          "looks_like": "the tiger's shadow running ahead over the cloud",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "gallery-tiger-turns-at-end",
+          "looks_like": "the tiger turning at one end of the walk",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "turned and raked",
+        "cut at",
+        "struck"
+      ],
+      "description": "At either end of the Long Hundred the tiger turns into the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "gallery-tiger-rail-slam",
+      "name": "slam from the coping",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 5,
+      "startup": 28,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 17,
+      "cooldown": 180,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 50,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gallery-tiger-paw-sets-on-coping",
+          "looks_like": "the near forepaw setting on the coping",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "gallery-tiger-drops-from-rail",
+          "looks_like": "the tiger dropping from the rail",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slammed",
+        "drove back",
+        "struck down"
+      ],
+      "description": "From the narrow coping, the tiger drops its weight on the walk and pushes everyone in reach away."
+    },
+    {
+      "card": "move",
+      "id": "gallery-tiger-return-bite",
+      "name": "bite on the return",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1550,
+      "accuracy": 4,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 14,
+      "cooldown": 64,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gallery-tiger-shadow-runs-ahead",
+          "looks_like": "the tiger's shadow running ahead over the cloud",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "gallery-tiger-returns-along-coping",
+          "looks_like": "the tiger returning along the coping",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "caught",
+        "snapped at"
+      ],
+      "description": "The tiger bites at the fighter beside the rail as it comes back along the coping."
+    },
+    {
+      "card": "move",
+      "id": "gallery-tiger-shadow-rake",
+      "name": "rake along the rail",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 4,
+      "startup": 16,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 14,
+      "cooldown": 75,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gallery-tiger-shadow-runs-ahead",
+          "looks_like": "the tiger's shadow running ahead over the cloud",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "gallery-tiger-near-paw-lifts",
+          "looks_like": "the near forepaw lifting from the rail",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "cut",
+        "clawed"
+      ],
+      "description": "The tiger rakes along the coping as it passes a fighter on the walk."
+    },
+    {
+      "card": "move",
+      "id": "gallery-tiger-fixed-count",
+      "name": "counted turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2450,
+      "accuracy": 3,
+      "startup": 25,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 16,
+      "cooldown": 170,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 45,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gallery-tiger-shadow-runs-ahead",
+          "looks_like": "the tiger's shadow running ahead over the cloud",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "gallery-tiger-counted-steps",
+          "looks_like": "the tiger taking measured steps to a fixed mark",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "gallery-tiger-pace-turn",
+      "verbs": [
+        "struck",
+        "swept",
+        "drove back"
+      ],
+      "description": "A false fixed-loop technique: the tiger appears to follow a measured count and strikes at its expected corner."
+    },
+    {
+      "card": "move",
+      "id": "gallery-tiger-loop-rake",
+      "name": "rake at the counted corner",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1450,
+      "accuracy": 4,
+      "startup": 14,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 14,
+      "cooldown": 60,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gallery-tiger-shadow-runs-ahead",
+          "looks_like": "the tiger's shadow running ahead over the cloud",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "gallery-tiger-nears-counted-corner",
+          "looks_like": "the tiger nearing the corner its count predicts",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "gallery-tiger-pace-turn",
+      "verbs": [
+        "raked",
+        "cut",
+        "clawed"
+      ],
+      "description": "A false fixed-loop technique: it rakes at the corner where a counted pace would bring it."
+    },
+    {
+      "card": "move",
+      "id": "gallery-tiger-rail-feint",
+      "name": "feint from the coping",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1350,
+      "accuracy": 4,
+      "startup": 13,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 13,
+      "cooldown": 65,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gallery-tiger-paw-sets-on-coping",
+          "looks_like": "the near forepaw setting on the coping",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "gallery-tiger-withdraws-rail-paw",
+          "looks_like": "the paw drawing back from the coping",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "gallery-tiger-rail-slam",
+      "verbs": [
+        "feinted",
+        "raked",
+        "clawed"
+      ],
+      "description": "The tiger feints a drop from the rail and cuts at the fighter waiting below."
+    },
+    {
+      "card": "move",
+      "id": "gallery-tiger-cloud-pounce",
+      "name": "pounce from the cloud rail",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2800,
+      "accuracy": 5,
+      "startup": 29,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 17,
+      "cooldown": 190,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gallery-tiger-paw-sets-on-coping",
+          "looks_like": "the near forepaw setting on the coping",
+          "specificity": 2
+        },
+        {
+          "at": 21,
+          "cue": "gallery-tiger-pounces-over-rail",
+          "looks_like": "the tiger pouncing across the rail",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "gallery-tiger-rail-slam",
+      "verbs": [
+        "pounced",
+        "slammed",
+        "drove back"
+      ],
+      "description": "The tiger launches from the coping onto the Gallery and knocks the line apart."
+    }
+  ]
+}

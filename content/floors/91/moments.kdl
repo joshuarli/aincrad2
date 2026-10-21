@@ -1,0 +1,23 @@
+pack "world"
+
+moment "A Hand on the Figure" {
+    title "A Hand on the Figure"
+    describe "At the Gatehouse, a person crossing the bridge lays a hand on the figure's shoulder as they go. Its face has worn flat at the height of a raised hand, while the shoulder shines where the households touch it. The households call the figure a drover. The pale flagstone at its feet is clean against the dark passage."
+    location "The Outer Bank"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    days 0 65535
+    notice 400
+}
+
+moment "Polished Plum Stones" {
+    title "Polished Plum Stones"
+    describe "A handful of smooth plum stones lies in the lime on the Lantern sill beside a pruning knife rusted open in the flight-hole crack and twigs bent into a fan. The household reads the stones as fruit growing above the Dovecote."
+    location "The Lantern"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    days 0 65535
+    notice 400
+}

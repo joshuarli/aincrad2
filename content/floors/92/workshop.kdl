@@ -1,0 +1,152 @@
+pack "world"
+
+world {
+    material "Prunings" {
+        stock "wood"
+        worth 120
+    }
+
+    material "Flax Canvas" {
+        stock "fibre"
+        worth 132
+    }
+
+    material "Goose Down" {
+        stock "fibre"
+        worth 126
+    }
+
+    key "Pruner Hob Hook-Blade" {
+        from how="drop" id="Pruner Hob"
+        harvest part="right-hand" state="broken"
+        chance 300
+    }
+
+    key "Larder Mouse Cut Cord" {
+        from how="drop" id="Larder Mouse"
+        chance 300
+    }
+
+    key "Bean Frame Longest Bine" {
+        from how="drop" id="Bean Frame"
+        harvest part="left-vine" state="broken"
+        chance 300
+    }
+
+    key "Plum Hornet Grey Paper" {
+        from how="drop" id="Plum Hornet"
+        chance 300
+    }
+
+    key "Prize Marrow Rosette" {
+        from how="boss-part" id="The Prize Marrow"
+        harvest part="stalk" state="broken"
+        chance 1000
+    }
+
+    key "Store Hall Key" {
+        from how="drop" id="The Larder Hob"
+        chance 1000
+    }
+
+    item "Quilted Setting Coat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 23
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Waxed Still-Room Apron" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 19
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Basket-Lid Round" {
+        rarity "common"
+        kind "armor"
+        armor-slot "shield"
+        defense 24
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-quilted-setting-coat" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Quilted Setting Coat" qty=1
+        difficulty 460
+        minutes 100
+        fuel "fibre" 760
+        fuel "wood" 140
+        part "fittings" 1
+    }
+
+    recipe "make-waxed-still-room-apron" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Waxed Still-Room Apron" qty=1
+        difficulty 480
+        minutes 80
+        fuel "fibre" 700
+        fuel "wood" 100
+        part "fittings" 1
+    }
+
+    recipe "make-basket-lid-round" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Basket-Lid Round" qty=1
+        difficulty 480
+        minutes 90
+        fuel "wood" 580
+        fuel "fibre" 170
+        part "fittings" 1
+    }
+}
+
+battle {
+    equipment "quilted-setting-coat" slot="torso" integrity=400 encumbrance=7 mirrors-item="Quilted Setting Coat" {
+        armor layer=1 {
+            covers "torso" 800
+            covers "arm" 300
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 4
+        }
+    }
+    equipment "waxed-still-room-apron" slot="torso" integrity=400 encumbrance=4 mirrors-item="Waxed Still-Room Apron" {
+        armor layer=1 {
+            covers "torso" 450
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+    equipment "basket-lid-round" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Basket-Lid Round" {
+        armor layer=2 {
+            covers "arm" 400
+            covers "torso" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+}
+
+text {
+    term "equipment" "quilted-setting-coat" "Quilted Setting Coat"
+    term "equipment" "waxed-still-room-apron" "Waxed Still-Room Apron"
+    term "equipment" "basket-lid-round" "Basket-Lid Round"
+}

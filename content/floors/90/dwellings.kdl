@@ -1,0 +1,15 @@
+pack "world"
+
+dwelling "Lid Row House" {
+    location "Claypit"
+    rung "lease"
+    rent-weekly 2920000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "bench"
+    furnish-slots 6
+    describe "A hollow at the end of the Lid Row, with a kitchen under a clay hood, a cool larder cut into the back and a bench for keeping pots before they go to the Shelf. Its cistern lies just outside the door, under its own marked lid."
+    drawback "When the rain comes, every pot and cistern lid is out in the open, and the household sleeps on the Brick Floor until the work is done."
+}

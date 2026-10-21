@@ -1,0 +1,116 @@
+pack "world"
+
+material "Roof Pheasant Feather" {
+    stock "fibre"
+    worth 453
+}
+
+material "Hutch Rabbit Hide" {
+    stock "hide"
+    worth 458
+}
+
+material "Bath Shrimp Shell" {
+    stock "bone"
+    worth 463
+}
+
+item "Cadge-Pole" {
+    rarity "common"
+    kind "weapon"
+    weapon-type "staff"
+    attack 123
+    per-plus 4
+    max-plus 6
+    durability 370
+    buy-price 0
+    sell-price 0
+}
+
+item "Gutter-Rake" {
+    rarity "common"
+    kind "weapon"
+    weapon-type "halberd"
+    attack 123
+    per-plus 4
+    max-plus 6
+    durability 372
+    buy-price 0
+    sell-price 0
+}
+
+item "Roofer's Lead Mallet" {
+    rarity "uncommon"
+    kind "weapon"
+    weapon-type "hammer"
+    attack 127
+    per-plus 4
+    max-plus 9
+    durability 390
+    buy-price 0
+    sell-price 0
+}
+
+item "Fowling Bow" {
+    rarity "uncommon"
+    kind "weapon"
+    weapon-type "bow"
+    attack 127
+    per-plus 4
+    max-plus 9
+    durability 380
+    buy-price 0
+    sell-price 0
+}
+
+item "Mews Knife" {
+    rarity "common"
+    kind "weapon"
+    weapon-type "knife"
+    attack 123
+    per-plus 4
+    max-plus 6
+    durability 360
+    buy-price 0
+    sell-price 0
+}
+
+item "Feather-Quilted Hide Coat" {
+    rarity "common"
+    kind "armor"
+    armor-slot "torso"
+    defense 27
+    durability 460
+    buy-price 0
+    sell-price 0
+}
+
+item "Falconer's Hood" {
+    rarity "common"
+    kind "armor"
+    armor-slot "head"
+    defense 21
+    durability 430
+    buy-price 0
+    sell-price 0
+}
+
+item "Deer-Hide Gauntlets" {
+    rarity "uncommon"
+    kind "armor"
+    armor-slot "arms"
+    defense 26
+    durability 440
+    buy-price 0
+    sell-price 0
+}
+
+item "Ash Hoop Shield" {
+    rarity "uncommon"
+    kind "armor"
+    armor-slot "shield"
+    defense 29
+    durability 450
+    buy-price 0
+    sell-price 0
+}

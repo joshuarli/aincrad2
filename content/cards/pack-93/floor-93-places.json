@@ -1,0 +1,147 @@
+{
+  "part": "floor-93-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "the-hunting-tower",
+      "name": "The Beaters' Hall",
+      "floor": 93,
+      "labyrinth": "the-hunting-tower",
+      "order": 1,
+      "level_min": 96,
+      "level_max": 97,
+      "stair_difficulty": 520,
+      "barred_by": "head-parker",
+      "describe": "Five low doors stand in the stone hall beneath the beaters' clappers and horns. Four thresholds bear deer slots and open on cupboards or a dead stair; the fifth has a clean flag and a steep stair with a rope rail.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "chests": [],
+      "holds": "The fifth door has no deer slot and a clean flag at its sill; its steep stair has the rope rail."
+    },
+    {
+      "card": "level",
+      "id": "bell-stair",
+      "name": "The Bell Stair",
+      "floor": 93,
+      "labyrinth": "the-hunting-tower",
+      "order": 2,
+      "level_min": 97,
+      "level_max": 98,
+      "stair_difficulty": 560,
+      "barred_by": null,
+      "describe": "Three flights leave each landing around the frozen bronze bell. Two ropes are stiff with rime; a grey gibbon with a pouch hangs from the third rope, soft and dark with handling.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "seed-ape",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 1,
+      "chests": [],
+      "holds": "The flight with the soft, dark rope is the way up."
+    },
+    {
+      "card": "level",
+      "id": "watching-floor",
+      "name": "The Watching Floor",
+      "floor": 93,
+      "labyrinth": "the-hunting-tower",
+      "order": 3,
+      "level_min": 97,
+      "level_max": 98,
+      "stair_difficulty": 600,
+      "barred_by": null,
+      "describe": "Snow drifts to the sills of eight arches under the lead roof. Two rising stairs are bare and frosted; the third has one each of red, yellow and brown leaves blown down from above.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "chests": [],
+      "holds": "The stair strewn with leaves is the way on to Winter Hall."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "park-lodge",
+      "ground": [
+        "open"
+      ],
+      "note": "The Lodge stands just inside the Gate on a paved court beside the Dog Yard."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "park-pale",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "note": "A hip-high rail marks the snow-covered lip; the cornice continues beyond it over the drop."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-middle",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The rides are packed and squeak underfoot; the lawns crust over waist-deep snow and the belt lee takes a person to the waist."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-close",
+      "ground": [
+        "open",
+        "deep-water"
+      ],
+      "note": "Brook steam hides the channel where undercut banks leave only a narrow bridge of snow between a boot and the warm water."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "hart-hollow",
+      "ground": [
+        "narrow",
+        "wooded"
+      ],
+      "note": "A basin under the Close's lee remains bare beneath thick, warm steam."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "buried-ride",
+      "ground": [
+        "narrow",
+        "wooded"
+      ],
+      "note": "The unworked ride is drifted to the lowest pine boughs and ends at the old post."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 93,
+      "of": [
+        {
+          "creature": "head-parker",
+          "kinds": [
+            "giant"
+          ]
+        },
+        {
+          "creature": "unhunted-stag",
+          "kinds": [
+            "beast",
+            "ox"
+          ]
+        }
+      ]
+    }
+  ]
+}
