@@ -7,7 +7,13 @@ test_root="$root/.work/tmp/floor-check-tests-$$"
 fixture=$test_root/repo
 output=$test_root/output
 wrapper=$test_root/bin
-bin=${A2_BIN:-$root/.work/bin}
+if [ -n "${A2_BIN:-}" ]; then
+  bin=$A2_BIN
+elif [ -x "$root/target/iteration/a2-cardinal" ] && [ -x "$root/target/iteration/a2-cards" ]; then
+  bin=target/iteration
+else
+  bin=.work/bin
+fi
 case $bin in
   /*) ;;
   *) bin=$root/$bin ;;
