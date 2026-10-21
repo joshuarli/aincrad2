@@ -299,7 +299,7 @@ Design reasons the content does not state:
   house there. Block salt comes up eleven from Lipside on 88, for the stockfish and the pie. Stockfish comes up forty-one from
   Stockfish Sound on 58. Steel comes up twenty-seven from Dukhmalt on 72, for imping needles, nails, mallet-heads and the hooks of the
   cadge-poles. Lead sheet comes up thirty-seven from the Stamper's Yard on 62, to mend the roof it lives on. Hair rope for the
-  Cooking Oil comes up four from Ronbaru's Oil Store on 27. Hair rope for the swing-cords and lamp oil come up eighteen from
+  Cooking Oil comes up seventy-two stairs from Ronbaru's Oil Store on 27. Hair rope for the swing-cords and lamp oil come up eighteen from
   Ropehead on 81. Coal comes up forty-four from Granzam on 55, for the Loft's stove.
   Deer hide for gloves, jesses and hoods comes up six from Park Lodge on 93, and specimen timber of ash and yew for poles, bow staves
   and cadge-frames five from the Potting Shed on 94. Wax and honey come up four from the Stove-House on 95, ice three from the
