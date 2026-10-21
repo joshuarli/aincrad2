@@ -221,7 +221,7 @@ impl Volume {
             83..=86 => (4, 2, 6),
             87 => (0, 0, 0),
             88 => (4, 0, 6),
-            89 => (4, 2, 6),
+            89 => (1, 0, 6),
             90 => (2, 1, 6),
             91 => (0, 0, 0),
             92 => (4, 0, 0),
@@ -476,6 +476,12 @@ mod tests {
         assert_eq!(count(87, "bestiary", "move"), 15);
         assert_eq!(count(87, "country", "weapon"), 0);
         assert_eq!(count(87, "country", "armor"), 0);
+    }
+
+    #[test]
+    fn floor_89_requests_only_its_battle_usable_bandage() {
+        assert_eq!(count(89, "places", "remedy"), 1);
+        assert_eq!(count(89, "places", "field-tool"), 0);
     }
 
     #[test]

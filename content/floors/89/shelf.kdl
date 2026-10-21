@@ -13,68 +13,7 @@ world {
         condition "dressed"
     }
 
-    item "Stream Mat Broth" {
-        rarity "common"
-        kind "consumable"
-        buy-price 204000
-        sell-price 51000
-    }
-
-    remedy "Stream Mat Broth" {
-        kind "slow-draught"
-        heals 6410
-    }
-
-    item "Salt-Water Eye Wash" {
-        rarity "common"
-        kind "consumable"
-        buy-price 236000
-        sell-price 59000
-    }
-
-    remedy "Salt-Water Eye Wash" {
-        kind "antidote"
-    }
-
-    item "Coney Seed Balm" {
-        rarity "common"
-        kind "consumable"
-        buy-price 278000
-        sell-price 69500
-    }
-
-    remedy "Coney Seed Balm" {
-        kind "tonic"
-    }
-
-    item "Grit-Cloud Pot" {
-        rarity "common"
-        kind "consumable"
-        buy-price 170000
-        sell-price 42500
-    }
-
-    remedy "Grit-Cloud Pot" {
-        kind "smoke-pot"
-    }
-
-    item "Felt Capture Loop" {
-        rarity "common"
-        kind "consumable"
-        buy-price 194000
-        sell-price 48500
-    }
-
-    remedy "Felt Capture Loop" {
-        kind "net"
-    }
-
 }
 battle {
     item "felt-eye-wrap" ability="bind-wound" mirrors-item="Felt Eye Wrap"
-    item "stream-mat-broth" ability="drink-slow-draught" mirrors-item="Stream Mat Broth"
-    item "salt-water-eye-wash" ability="drink-antidote" mirrors-item="Salt-Water Eye Wash"
-    item "coney-seed-balm" ability="drink-tonic" mirrors-item="Coney Seed Balm"
-    item "grit-cloud-pot" ability="throw-smoke" mirrors-item="Grit-Cloud Pot"
-    item "felt-capture-loop" ability="throw-net" mirrors-item="Felt Capture Loop"
 }

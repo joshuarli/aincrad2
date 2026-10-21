@@ -396,13 +396,10 @@ more, and the book writes what Streamfoot says.
 
 ## Where this departs
 
-- **The second field tool.** Streamfoot's felt capture loop comes from the book's coney snare. The required field-tool pair has no other named implement in the book, so the content adds a small pot of grub cast that breaks on the flags and raises a choking cloud; this is not a Streamfoot custom or an item in the floor's trade.
-- **The fourth remedy.** The required count uses Stream Mat broth as a slow restorative. It uses the soup already described in the book and adds no new recipe.
-- **The eye-wash card effect.** The floor book gives salt water for grit in an eye. The card format has no eye condition, so the remedy uses the supported antidote effect for a poisoned fighter.
-- **The seed balm effect.** The book rubs the flower's oily seed into cracked skin. Its remedy card uses the supported tonic effect, braced, to represent relief after the dry-cold walk.
+- **Noncombat practices.** The felt-cord loop is a coney snare, while the eye wash and seed balm treat grit and cracked skin. The battle-item schema has no hunting action, eye-irritation condition or cracked-skin treatment, so only the felt bandage is a remedy card. The other practices remain in the book without invented battle effects.
+- **The soup.** Stream Mat soup is a meal with its own cooking recipe, not a slow restorative. It remains Black Stream-Mat Soup in the larder; there is no separate Stream Mat Broth remedy.
 - **The drink's name.** Floor 88 already uses Salt Tea, so Streamfoot's version is named Ridge Salt Tea to keep the two floor items distinct.
 - **The third shop weapon.** The book gives the Whet Bench three weapons, but the floor's card count leaves room for only two shop weapons beside the Grinder's reward. The Notch Wall Hook is hand-authored plain gear and is sold by the Whet Bench.
-- **Carded stock.** The required remedy and field-tool cards use the Whet Bench as their seller because it is Streamfoot's one named shop; the book names its equipment but does not describe those other goods there.
 - **Its real country.** The dry valleys of Antarctica: wind-cut stone on a pavement, pebbles of three faces, ground that
   splits in polygons and fills with grit, a stream that runs for a few weeks from a store of ice, a lake under a lid
   with fresh water over brine, a brine pool that does not freeze, a sandstone with a green line of lichen inside it, a
