@@ -9,13 +9,13 @@
       "labyrinth": "the-doors",
       "order": 1,
       "level_min": 98,
-      "level_max": 98,
-      "stair_difficulty": 720,
+      "level_max": 99,
+      "stair_difficulty": 620,
       "barred_by": "straw-bear",
       "describe": "A lobby in the Armoury with three doors copied from the ice-house passage. Two leather draught-flaps hang still over blind store-rooms; the third stands flat in the cold air rising up the true stair.",
       "ground": [
         "narrow",
-        "cold"
+        "dark"
       ],
       "encounters": [],
       "encounters_per_hour": 2,
@@ -31,7 +31,7 @@
       "order": 2,
       "level_min": 98,
       "level_max": 99,
-      "stair_difficulty": 760,
+      "stair_difficulty": 660,
       "barred_by": null,
       "describe": "A hall of pole-arm racks in long aisles. The kobolds keep their rounds along the true way, where every pike sits in its slot and each butt rests on its mat.",
       "ground": [
@@ -57,14 +57,14 @@
       "floor": 96,
       "labyrinth": "the-doors",
       "order": 3,
-      "level_min": 99,
+      "level_min": 98,
       "level_max": 99,
-      "stair_difficulty": 800,
+      "stair_difficulty": 700,
       "barred_by": null,
       "describe": "A high gallery of sword wheels and fans. Four stairs rise from it; frost furrows the blades on the one that reaches the Quench Gallery.",
       "ground": [
         "narrow",
-        "cold"
+        "overlooked"
       ],
       "encounters": [],
       "encounters_per_hour": 2,
@@ -73,7 +73,7 @@
     },
     {
       "card": "zone-ground",
-      "zone": "the-butts",
+      "zone": "armourers-butts",
       "ground": [
         "open",
         "loose-footing"
@@ -93,8 +93,8 @@
       "card": "zone-ground",
       "zone": "ice-yard",
       "ground": [
-        "soft",
-        "slippery"
+        "loose-footing",
+        "narrow"
       ],
       "note": "Loose straw hides the paving by the Yard Door and gives under a step; the pond quay is slick with ice in the cold half of the year."
     },
@@ -148,7 +148,7 @@
       "making": {
         "craft": "mixing",
         "station": "kitchen",
-        "difficulty": 500,
+        "difficulty": 510,
         "minutes": 60,
         "makes_qty": 2,
         "ingredients": [
@@ -187,7 +187,7 @@
       "making": {
         "craft": "mixing",
         "station": "kitchen",
-        "difficulty": 520,
+        "difficulty": 510,
         "minutes": 70,
         "makes_qty": 2,
         "ingredients": [
@@ -226,7 +226,7 @@
       "making": {
         "craft": "mixing",
         "station": "kitchen",
-        "difficulty": 540,
+        "difficulty": 510,
         "minutes": 60,
         "makes_qty": 2,
         "ingredients": [
@@ -265,7 +265,7 @@
       "making": {
         "craft": "mixing",
         "station": "kitchen",
-        "difficulty": 560,
+        "difficulty": 510,
         "minutes": 60,
         "makes_qty": 2,
         "ingredients": [
@@ -301,7 +301,7 @@
       "making": {
         "craft": "metalwork",
         "station": "anvil",
-        "difficulty": 560,
+        "difficulty": 510,
         "minutes": 90,
         "makes_qty": 1,
         "ingredients": [],
@@ -336,7 +336,7 @@
       "making": {
         "craft": "metalwork",
         "station": "anvil",
-        "difficulty": 580,
+        "difficulty": 510,
         "minutes": 90,
         "makes_qty": 1,
         "ingredients": [],

@@ -8,8 +8,8 @@
       "plural": "Mail Hounds",
       "floor": 96,
       "zones": [
-        "rack-hall",
-        "great-court"
+        "armourers-butts",
+        "rack-walk"
       ],
       "level": 98,
       "role": "guardian",
@@ -59,13 +59,13 @@
       "breakable": [
         {
           "part": "body",
-          "drop": null,
+          "drop": "mail-hound-s-coat-ring",
           "disables": []
         }
       ],
       "drops": [
         {
-          "item": "mail-hound-coat-ring",
+          "item": "mail-hound-s-coat-ring",
           "chance": 600,
           "quantity": 1
         }
@@ -93,7 +93,7 @@
       "floor": 96,
       "zones": [
         "rack-walk",
-        "pike-hall"
+        "the-doors"
       ],
       "level": 98,
       "role": "skirmisher",
@@ -142,14 +142,14 @@
       "weak_to": [],
       "breakable": [
         {
-          "part": "arm",
-          "drop": null,
+          "part": "right-arm",
+          "drop": "rack-kobold-s-hook",
           "disables": []
         }
       ],
       "drops": [
         {
-          "item": "rack-kobold-hook",
+          "item": "rack-kobold-s-hook",
           "chance": 600,
           "quantity": 1
         }
@@ -299,7 +299,7 @@
       "user": "natural",
       "kind": "skill",
       "channel": "blunt",
-      "damage": 1250,
+      "damage": 1400,
       "accuracy": 1,
       "startup": 11,
       "active": 2,
@@ -392,21 +392,15 @@
         "breakable": [
           {
             "part": "ice-coat",
-            "drop": "straw-bears-ice-plate",
+            "drop": "straw-bear-s-ice-plate",
             "disables": []
           }
         ],
-        "drops": [
-          {
-            "item": "straw-bears-ice-plate",
-            "chance": 1000,
-            "quantity": 1
-          }
-        ],
-        "col_min": 1150006,
-        "col_max": 1269224,
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
         "world": {
-          "hp": 4752,
+          "hp": 16500,
           "attack": 0,
           "defense": 0
         },
@@ -453,9 +447,9 @@
           "straw-bear-rake"
         ]
       },
-      "reward": "straw-bears-ice-plate",
-      "recommended_party": 1,
-      "recommended_level": 98
+      "reward": "straw-bear-s-ice-plate",
+      "recommended_party": 6,
+      "recommended_level": 99
     },
     {
       "card": "boss",
@@ -526,21 +520,15 @@
         "breakable": [
           {
             "part": "crest",
-            "drop": "quench-wyverns-steel-blue-plume",
+            "drop": "quench-wyvern-s-steel-blue-plume",
             "disables": []
           }
         ],
-        "drops": [
-          {
-            "item": "quench-wyverns-steel-blue-plume",
-            "chance": 1000,
-            "quantity": 1
-          }
-        ],
-        "col_min": 1150006,
-        "col_max": 1269224,
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
         "world": {
-          "hp": 4752,
+          "hp": 42000,
           "attack": 0,
           "defense": 0
         },
@@ -601,8 +589,8 @@
           "quench-wyvern-tempered-claw"
         ]
       },
-      "reward": "quench-wyvern-steel-blue-plume",
-      "recommended_party": 3,
+      "reward": "quench-wyvern-s-steel-blue-plume",
+      "recommended_party": 18,
       "recommended_level": 99
     },
     {
