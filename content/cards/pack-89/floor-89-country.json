@@ -50,7 +50,7 @@
           "minutes": 35
         },
         {
-          "to": "the-lattice",
+          "to": "the-pillar",
           "minutes": 75
         }
       ],
@@ -171,14 +171,14 @@
       "slot": "head",
       "class": "hide",
       "protection": {
-        "slash": 3,
-        "pierce": 3,
-        "blunt": 3,
-        "fire": 0
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
       },
       "coverage": 830,
-      "encumbrance": 2,
-      "durability": 360,
+      "encumbrance": 3,
+      "durability": 400,
       "buy_price": 1660000,
       "sell_price": 553333,
       "sources": [
