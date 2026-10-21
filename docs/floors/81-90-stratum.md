@@ -337,10 +337,10 @@ stands. The raised arms are the answer to a challenge, and he accepts it.
 
 Rim: the Fog Line. Middle: the lichen fields and the dunes. Core: the Net House, a stone tower at
 the end of the line of stones, hung with dead nets. Tower: the Net House, which holds no stray: what
-it shows of 85 is sharp coral underfoot and a tortoise on a landing, and the tortoise is no
-creature of the roster: it fights nothing, and the book may make it a moment. Two ordinary
+it shows of 85 is sharp coral underfoot and a tortoise on a landing, a noncombat tower sighting
+from 85, not a stray or a floor-84 roster creature. Two ordinary
 creatures, each of which only this ground makes the way it does: the Fog's other living things
-are the fog beetle, which is the hamlet's water and not a creature to fight, and the lichen. The
+are the Fog Beetle, a noncombat species that is not game, and the lichen. The
 dunes are `broken` ground; the fog is `mist` (the zone state the sketch of the Last Charted proposes,
 on floor 78, for the Fog Gecko).
 
@@ -873,7 +873,8 @@ For the floor-book lanes.
     as game). 82: a serpent (floor 43's Spit Cobra); the deer (game).
   - 83: a fur seal in the kelp (floor 58's Skerry Seal) and a bull that slams (the Haul-Out Bull).
   - 84: a chameleon (floor 77's Spiny Chameleon); the fog beetle that stands on its head (floor
-    18's Pan Beetle), left as the hamlet's water; the tortoise on the landing, left as an object.
+    18's Pan Beetle), left as the hamlet's water and not game; the tortoise on the landing, a
+    noncombat tower sighting rather than a stray or roster creature.
   - 85: a tortoise that never begins (floor 80's Dome Tortoise), a skink that comes to blood (the
     Blood Finch), a frigatebird that takes from a hand (the Black Kite of 50).
   - 87: a roof of glowing threads (floor 79's Glow Spider). 88: a crowd that trips (the Litter
@@ -906,8 +907,8 @@ For the floor-book lanes.
   - 81, 82, 85, 88: the sheep, the deer, the tortoises and the viscachas and vicuñas are game or
     fighters of one floor only; the kin column lists them as branches.
   - 82: the serpents are not written. 83: the beetle and the fur seals are not written.
-  - 84: the lizards are not written; the beetle is game. 85: the lizards are not written; the
-    tortoise is the field boss.
+  - 84: the lizards are not written; the beetle is a noncombat species, not game. 85: the lizards
+    are not written; the tortoise is the field boss.
   - 86: adds a swiftlet in the tower (bats and moths), which the column does not list.
   - 87: adds the roof centipede (scorpions, centipedes and beetles), which the column does not list;
     things that pass for something else, and the bats, are not written.

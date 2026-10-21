@@ -98,8 +98,8 @@ glass beads on 62 and white sinter on 61. The lime blossom that falls on floor 6
 **Quiet, feared, rich.** What each is, in the creatures:
 
 - **Floor 62 is quiet** because nothing lives where there is nothing to drink, and what lives there is made
-  or holds one place. Of its nine creatures three are lead keepers on their rounds and marks, four are
-  animals under a crown, a stone, silt or a sunward pier, and two are strays in the tower. None follows a
+  or holds one place. Of its ten creatures three are lead keepers on their rounds and marks, five are
+  animals under crowns, stones, silt or sunward piers, and two are strays in the tower. None follows a
   party out of its ground, and the Line Walker, which walks, is walked away from by stepping off its path.
 - **Floor 65 is feared**, and the fear is of the ground and the dark before it is of anything that lives
   there: the slam of a door-leaf in a gate-arch, a hound that strikes from the edge of the lamp, a vent
@@ -222,8 +222,8 @@ and 97.
 
 ## 4. The creatures
 
-Ten ordinary creatures a floor, nine on the quiet floor and on 67, 68 and 70, then the field boss and the floor boss with the
-false story told about each. A false story begins like a true technique: what the raid believes comes
+Ten ordinary creatures a floor, then the field boss and the floor boss with the false story told about
+each. A false story begins like a true technique: what the raid believes comes
 first, then what happens. "Tower" marks the stray of the floor above that the labyrinth holds; two to a
 floor, each a cousin whose country has taught a veteran something partly right. Zones are rim, middle and
 core, as law 2 of CASTLE.md. Every man-shaped keeper is held together by one pin at the nape, which a book
@@ -265,7 +265,7 @@ twice on one mark, so the raid stands in the print of the last stamp. It falls f
 ### Floor 62: Curator's Arcades (levels 72 to 73)
 
 Rim: the Last Arch. Middle: the arcades and the dry valleys. Core: the Castellum. Tower: the Castellum,
-where the line was divided. The quiet floor: nine creatures, and none of them follows a party out of its
+where the line was divided. The quiet floor: ten creatures, and none of them follows a party out of its
 ground.
 
 | Creature | Lineage; where | What it is here | How it fights |
@@ -279,6 +279,7 @@ ground.
 | **Sunward Lizard** | lizards; the sun faces of the piers | A green lizard on the sunward face of a pier, one to a pier | Quick while the sun is on it and slow when a fighter's shadow falls across it: a fighter who stands between it and the light slows it for as long as he stays there |
 | **Rib Rat** | gnawers and swarms; tower | A rat of the lagoon rope-walk, come up the stair among the boat ribs and lying in the standing water of a landing | Alone and wet it bites and drags at straps (armour opens) from the water; its cousins below are a swarm that will not enter water, and a veteran who knows that will step into the water to be rid of this one and find it there |
 | **Landing Crab** | crabs and turtles; tower | A green crab as wide as a hand, left in the standing water of a landing | Grips a boot and does not let go (pinned) and is slow to be shaken off; a veteran of the Reach's crabs will look for splinters in its shell and find a bare back |
+| **Pier Beetle** | scorpions, centipedes and beetles; the thistle under pier roosts | A dung beetle the size of a loaf that rolls bats' dung from the foot of a pier into balls | Puts its head down behind a dung ball and shoves whoever comes between it and the ball (off-balance); its hard wing-cases turn cuts and thrusts |
 
 **Field boss: The Keystone Roller** (scorpions, centipedes and beetles). A scarab as big as an ox in the
 lowest arch of the Castellum's approach, working a fallen keystone the size of a hay-cart across the floor.
@@ -437,7 +438,7 @@ what holds him, as it holds every harness on the wall.
 ### Floor 67: Steward's Halls (levels 78 to 79)
 
 Rim: the Open Hall. Middle: the store courts and the galleries. Core: the Muniment Tower in the heart of the
-great fig. Tower: the Muniment Tower. Nine creatures: the Bloom's langurs already swing and leap over the
+great fig. Tower: the Muniment Tower. Ten creatures: the Bloom's langurs already swing and leap over the
 rank, and 67 keeps of the apes only the jars and the king.
 
 | Creature | Lineage; where | What it is here | How it fights |
@@ -451,6 +452,7 @@ rank, and 67 keeps of the apes only the jars and the king.
 | **Rail Naga** | statues and keepers (stone); the causeway rail | A serpent of seven heads cut in stone along the balustrade of the causeway, a head at every post | Each head strikes in turn at the fighter nearest it as he passes, one blow a head down the length of the causeway; a head broken is a post gone silent, and a party that keeps off the paving, at the causeway's foot, is out of the heads' reach |
 | **Seat Eaglet** | birds of prey and carrion; tower | A young eagle perched on a cut seat in the stair, still downy at the neck | Stoops from one side only, once (stunned), and cannot climb back for a long count; its elders above stoop in pairs from opposite sides, and a veteran who waits for the second finds there is none |
 | **Seat Viper** | serpents; tower | A viper basking on the warm stone of the cut seats in the stair | Strikes at a fighter who sits or rests a hand on a seat (poisoned); its cousin in the cleft lies in a vapour, and this one lies in the day's heat that the seat has kept |
+| **Hall Parakeet** | birds of prey and carrion; the fruiting figs of the galleries | A green parakeet with a hooked red beak that nests in the root hollows and feeds on figs and floss-seed | The flock goes quiet, then rises together against whoever stands beneath the fruiting crown; a fighter who leaves the tree's shade is safe |
 
 **Field boss: The Troop King** (apes). The oldest male of the store courts' langurs, a grey ape as big as an
 ox, who sits on a heap of carved stone in Pantler's Court, where the first stair of the Muniment Tower
@@ -471,11 +473,12 @@ down is the roof.
 ### Floor 68: Choragus Crags (levels 79 to 80)
 
 Rim: the Top Row. Middle: the goat terraces, the theatre and the stoa. Core: the spring and the Tripod
-Tower. Tower: the Tripod Tower. Nine creatures.
+Tower. Tower: the Tripod Tower. Ten creatures.
 
 | Creature | Lineage; where | What it is here | How it fights |
 |---|---|---|---|
 | **Stage Buck** | cattle and goats; the theatre's orchestra | The old he-goat who stands on the stage and has the orchestra to himself, in rut for as long as anyone remembers | His reek fills the orchestra and fighters close to him retch (winded); the horns come out of the stink at whoever is nearest, and a party that fights him from the upper rows, out of the reek, finds him only an old goat that will not climb |
+| **Fold Goat** | cattle and goats; the Row's herds | A black-and-white, belled goat that grazes kermes scrub and Step Grass and sleeps in the upper rows at dusk | Keeps with its herd and bolts when one falls; when cornered or left alone, it rears and heaves with its whole body |
 | **Crag Eagles** | birds of prey and carrion; the crag over the theatre | A pair of eagles, one on each rim of the crag, that meet over the orchestra | Stoop from opposite sides in the same count, one at the front rank and one at the rear (stunned both), so that a party spread out is struck twice and a party gathered close takes both on one fighter; they stoop together or not at all, and a struck one breaks the pair |
 | **Cleft Viper** | serpents; the cleft where the vapour rises | A viper in the rock cleft under the stage, in the vapour | Lies in the vapour and strikes at whoever leans over the cleft (poisoned); a fighter who steps into the vapour is slowed for as long as he stands in it |
 | **Prompter** | statues and keepers (bronze); the prompt-box in the stage | A bronze figure crouched in the prompt-box hollow in the stage floor with a scroll, only its head above the boards | Reads the next cue aloud and the other keepers of the stage move on it, the Mask Bearer turning its mask and the Chorus taking its step; killed first, they lose the beat (staggered) and fight out of time; it never leaves its box, and it is the least armoured thing on the stage |
@@ -538,7 +541,7 @@ so the raid holds it. It is his, and the blow lands on whoever stands there.
 ### Floor 70: Water-Reeve's Oasis (levels 82 to 83)
 
 Rim: the Orchard Wall. Middle: the date gardens, the channels and the tally boards. Core: the Mother Well
-and the Wind Tower. Tower: the Wind Tower. Nine creatures.
+and the Wind Tower. Tower: the Wind Tower. Ten creatures.
 
 | Creature | Lineage; where | What it is here | How it fights |
 |---|---|---|---|
@@ -549,6 +552,7 @@ and the Wind Tower. Tower: the Wind Tower. Nine creatures.
 | **Channel Skimmer** | bats and moths; the open channels | A long-winged bat that drinks on the wing from the channels | Flies the channel's length at the height of a wader's shin (hamstrung), many passes; a fighter on the bank is not struck |
 | **Wall Hornet** | wasps and hornets; the mud-brick of the garden walls | A hornet that nests in the mud brick of the garden walls, whose stripes drink the sun, the wall the only cover an oasis has | Stings from the bricks a fighter who takes cover against the wall or leans on it (poisoned), the whole wall at once; a fighter in the open is not touched, and a party that fights with its back to a wall has chosen the nest |
 | **Palm Squirrel** | gnawers and swarms; the crowns of the date palms | A striped squirrel that lives in the crown of a palm and eats the dates, with the stones in a heap below | Spits the stones of the dates it eats at a fighter's face from the crown (dazed), many and small; it never comes down, and a fighter out from under the crown is out of its range |
+| **Shaft Gerbil** | gnawers and swarms; the spoil mounds at the shafts | A pale desert rodent with a tufted tail that lives in the spoil and eats seeds, fallen dates and date-moth cocoons | The colony bursts from its holes under the nearest fighter's feet (off-balance), then flicks grit into the eyes |
 | **Teak Cub** | cats; tower | A cub of the striped cats above, fallen into the stair among teak leaves, the size of a hound, its stripes still soft | Comes at a fighter from behind in one pounce and goes (downed); it is a cat and so alone, and a party that backs away from it is not followed |
 | **Rain Leech** | leeches and biting flies; tower | A land leech as long as a finger, in the stair where the rain of the floor above comes in as a leak | Drops from the lintel to the neck of a fighter and drains (bleeding) until it is burnt or salted off |
 
@@ -1045,7 +1049,8 @@ For the floor-book lanes.
   Tollman who yields; the sinking bowl as the motif and the hour of the lake as Selmburg's one thing; the
   lords as the office-keepers of their floors, except a living master on 63 and a fig on 67; the Roller's
   stone behind it; the Wall Rider on a walk a pace and a half wide; the Troop King's chain of office; the
-  Seneschal's halt; nine creatures on 62, 67, 68 and 70; the Quay Egret as a waterbird among statues; the
+  Seneschal's halt; the ten-creature rosters on 62, 67, 68 and 70, with the Pier Beetle, Hall Parakeet,
+  Fold Goat and Shaft Gerbil as their tenth species; the Quay Egret as a waterbird among statues; the
   Slope Worm as the thing the sand sings for; the Old Porcupine as a field boss; Selmburg as the one forge of
   salvage; and the tower forms (a chancery, a castellum, a custom house, a pump tower, a
   charnel stair, a banner tower, a muniment tower, a choragic monument, a treasury, a wind tower).
