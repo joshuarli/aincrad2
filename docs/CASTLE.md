@@ -518,6 +518,6 @@ have nothing in the source and are ours.
 
 1. **"A day of the year"** (section 9). The world keeps one 365-day year with five
    feast days (`calendar.kdl`) and four seasons (`garden.kdl`), shared by every floor. A
-   floor's own day of the year lives in its book and its moments, and nothing in the world
-   marks it.
+   floor's own day of the year is recorded in its book and moments, including floors 11 to
+   100, but nothing in the world marks it.
 2. **Themes marked †** are from memory of the source and unchecked.

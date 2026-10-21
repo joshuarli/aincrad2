@@ -246,7 +246,7 @@ house; the **Mad Dog** is a pariah dog that drank at a drain mouth in a bad year
 the water carries. The **Awning Langur** eats wall fig and the flowers of the lane trees, the **Chilli
 Macaque** whatever a stall holds, and the **Hired Langur** what the city leaves at the foot of the High
 Roofs. The **Fallen Kite** is the grub of a bagworm moth: it eats dead kites' paper and lac glue, and
-takes the pigeons that come for the grit in its string. The **Clinker Kobold** and the **Coppice Boar**
+takes the pigeons that come for the grit in its string. The **Stair Kobold** and the **Cinder Boar**
 are strays of the floor above, living on the charcoal sacks of the hoists and on cinders; the **Long
 Coat** is the rats, crows and mynahs of the Counting Tower, under a coat.
 
@@ -306,10 +306,11 @@ kite fights and so threaded with flint and lac. Pigeons need grit and come to th
 string takes the pigeon. Whoever picks it up finds the string alive: it wraps the hand and cuts it
 (bleeding, netted). The city's children know to leave a fallen kite lying.
 
-**Strays of the tower.** The **Clinker Kobold** is a kobold of the slag hills above, with a charcoal
-basket on its back. It throws hot clinker from behind a stair turn (burning) and runs for the next turn.
-The **Coppice Boar** is a boar of the cut woods rooting in the cinders of the stair; its charge throws
-grit across the band (dust-choked).
+**Strays of the tower.** The **Stair Kobold**, called a Clinker Kobold on its native floor, is a kobold
+of the slag hills above, with a charcoal basket on its back. It throws hot clinker from behind a stair
+turn (burning) and runs for the next turn. The **Cinder Boar**, called a Coppice Boar on its native
+floor, is a boar of the cut woods rooting in the cinders of the stair; its charge throws grit across the
+band (dust-choked).
 
 ### The field boss
 
@@ -475,9 +476,8 @@ one the hands have worn.
   are places inside those zones and not zones. The Counting Tower's three levels are the Vault, the Ledger Floor and
   the Weighing Room, and the boss room is Counter Bay, the end of the Weighing Room behind the counter. The stair
   comes up from floor 49's boss room, The Twelfth Oven.
-- **Names.** The tower's strays are the Stair Kobold and the Cinder Boar, not the Clinker Kobold and the Coppice
-  Boar: floor 51's cards already hold creatures with those ids, and the stratum page left it to floor 51 to adopt or
-  rename them.
+- **Names.** Floor 50 calls its tower strays Stair Kobold and Cinder Boar to distinguish them from the native-floor
+  names Clinker Kobold and Coppice Boar on floor 51. The names refer to the same lineages, not duplicate creatures.
 - **What a card cannot say.** The card format has no `support` role, so the Chilli Macaque is a skirmisher. A
   move cannot put `disarmed` on its target, so the Black Kite's dive and the Long Coat's bite leave the hand
   `shaken`; a move cannot put `winded` on its user, so the Mad Dog's rush is a heavy with the longest recovery the

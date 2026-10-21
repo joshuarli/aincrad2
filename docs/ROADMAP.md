@@ -120,9 +120,9 @@ Directions for after port cutover and qualification.
   KDL corpus strains ([content-cardinal.md](content-cardinal.md)); 2,000 to 10,000
   players; emergent culture; optional non-authoritative LLM dialogue realization with a
   template fallback. Gate: biographies on floor 20 read as well as on floor 1.
-- **The full castle.** The ascent campaign writes floors 11 to 100 from
-  [CASTLE.md](CASTLE.md), but the runtime pack stays at floors 1 to 10 while lower floors
-  remain uncalibrated ([campaign](CAMPAIGN-ASCENT-CONTENT.md)). The levels and prices for
+- **The full castle.** The ascent campaign has authored and reviewed floors 11 to 100
+  from [CASTLE.md](CASTLE.md). The runtime pack stays at floors 1 to 10 while the frontier
+  remains uncalibrated ([campaign](CAMPAIGN-ASCENT-CONTENT.md)). The levels and prices for
   all floors are in [LADDER.md](LADDER.md). Realm lifecycle and admission, chronicle and
   snapshot compaction, and a public benchmark mode where AI agents live in Aincrad also
   remain unbuilt.

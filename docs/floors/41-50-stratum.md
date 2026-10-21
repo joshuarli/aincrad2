@@ -593,8 +593,8 @@ are the weighing room, the ledger floor and the vault. The rich floor, and the s
 | **Chilli Macaque** | apes; stalls | support | Throws chilli from a stall sack at a band three bands off (dust-choked). Knock the sack from its hands (disarmed) and it throws stones, which are nothing |
 | **Mad Dog** | wolves and hounds; lanes | bruiser | A pariah dog gone mad: berserk from the first moment, hard-hitting and unguarded, and it never leaves. Stay out of its reach and it spends itself (winded); a bite is a fever that ticks (poisoned) |
 | **Fallen Kite** | things that pass for something else; roofs | ambusher | Lies on a roof or in a lane as a kite that has come down, its string trailing. Whoever picks it up finds the string alive: it wraps the hand and cuts it (bleeding, netted). The city's children know to leave a fallen kite lying |
-| **Clinker Kobold** | kobolds; tower | skirmisher | A kobold of the slag hills with a charcoal basket. It throws hot clinker from behind a stair turn (burning) and runs |
-| **Coppice Boar** | boars; tower | bruiser | A boar of the coppice rooting in the cinders of the stair. Its charge throws grit across the band (dust-choked) |
+| **Stair Kobold** | kobolds; tower | skirmisher | A kobold of the slag hills with a charcoal basket. It throws hot clinker from behind a stair turn (burning) and runs |
+| **Cinder Boar** | boars; tower | bruiser | A boar of the coppice rooting in the cinders of the stair. Its charge throws grit across the band (dust-choked) |
 
 **Field boss: The Hired Langur** (apes). A langur as big as a bear, hired by the city to hold
 its roofs against the macaques, with a collar of brass bells and a keeper who is not there. In
@@ -831,7 +831,7 @@ The first two are the Lakes'.
 - **A creature's reach.** The importer writes `reach` on a named player weapon and never on a creature's
   natural weapon, so every thrown blow selects at its own band. The thirteen throwers (Glue Soldier, Pot Thrower,
   Spit Cobra, Landing Worm, Silkworm, Garden Tender, Bolas Spider, Chorus Frog, Bloom Bat, Bone Vulture, Rod
-  Fencer, Chilli Macaque and Clinker Kobold) wait for the party to come to their band until it does.
+  Fencer, Chilli Macaque and Stair Kobold) wait for the party to come to their band until it does.
 - **A step back.** No species holds `withdraw`, so a harrier's break-off is a dodging stance.
 - **A status on another fighter read by a doctrine.** Pile-on cannot follow a crowd's marks (above).
 - **Stacking and cleansing in a card.** `beset` is kept by hand; the beater cannot clear it.
@@ -1046,8 +1046,8 @@ is held and used by no creature). The 40 that exist and are reused are the stock
 | Chilli Macaque | support | thrower | `langur-hands` | grab and cuff |
 | Mad Dog | bruiser | mob | `bite` | bite |
 | Fallen Kite | ambusher | lurk | `weighted-cord` | lash of the weighted cord |
-| Clinker Kobold | skirmisher | thrower | `thrown-lamp` | lamp hurl (burning) |
-| Coppice Boar | bruiser | mob | `boar-tusk` | gore with the tusks |
+| Stair Kobold | skirmisher | thrower | `thrown-lamp` | lamp hurl (burning) |
+| Cinder Boar | bruiser | mob | `boar-tusk` | gore with the tusks |
 
 ### Bosses and the part a weapon rides
 
@@ -1082,7 +1082,7 @@ Floor 40's tower shows floor 41 and is the Deep Woods' to write.
 | 47 | the Stem: a flower stalk as thick as a tower with a stair in its pith | 48: running water in the walls, an abandoned millstone, hammer scale on the stairs. Half true: the water is a trickle here, and above it is clear, cold and quick | Seep Vole, Stair Crayfish |
 | 48 | the Great Mill: seven floors, the wheel's axle coming up through the top loft | 49: tea-dark damp, mist drifting in the stairwells, terraced steps. Half true: the mist is a damp here, and above it is the weather of the floor | Stair Cat, Stair Looper |
 | 49 | the Firing House: a tea factory of withering loft, rolling hall and firing room | 50: rats in the stair drains, dogs, pigeons, paper in the corners. Half true: the rats are strays here, and above they are a population with streets | Drain Rat, Landing Dog |
-| 50 | the Counting Tower: the weighing room, the ledger floor and the vault | 51: slag clinker on the stairs, charcoal, the smell of a furnace. Half true: the clinker is a stair's here, and above whole hills are heaps of it with coppice woods cut in rounds | Clinker Kobold, Coppice Boar |
+| 50 | the Counting Tower: the weighing room, the ledger floor and the vault | 51: slag clinker on the stairs, charcoal, the smell of a furnace. Half true: the clinker is a stair's here, and above whole hills are heaps of it with coppice woods cut in rounds | Stair Kobold, Cinder Boar |
 
 ## 9. Process notes
 
@@ -1096,8 +1096,8 @@ For the floor-book lanes.
   page returned no hit in `content/` or elsewhere in `docs/` when it was written, except the
   source's Floria, Lindarth, Myujen and Algade, the common word `undertaker` in floor 1's book
   and a long coat in floor 3's codex, neither of which names a creature. The strays
-  of the Iron and Ice floor (the Clinker Kobold and Coppice Boar) are named here for floor
-  51's kobolds and boars, whose stratum sketch should adopt or rename them.
+  of the Iron and Ice floor (the Clinker Kobold and Coppice Boar) are locally named Stair Kobold
+  and Cinder Boar here; the native-floor names remain on floor 51.
 - **Checks.** `mdtool check --untracked docs/floors/41-50-stratum.md`; no `cargo`.
 - **Beyond the spine's kin list.** The towers' strays carry lineages the floor itself does
   not list: termites and a pangolin on 41, a dikdik and a gall cluster on 42, bees and a buzzard on

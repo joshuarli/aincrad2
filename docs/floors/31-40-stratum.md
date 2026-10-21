@@ -933,8 +933,8 @@ Reused as they are: `bite`, `boar-tusk`, `wing-buffet`, `snake-coil`, `pecking-b
 |---|---|---|---|---|
 | Park Stag | rutter | herd | `antler-rack` | nudge of the tines |
 | Hind | stampede | herd | `deer-hooves` | kick of the forehoof |
-| Kennel Hound | bayer | wolf-pack | `bite` | bite |
-| Herd Wolf | weakest-taker | wolf-pack | `bite` | bite |
+| Kennel Hound | bayer | harry | `bite` | bite |
+| Herd Wolf | weakest-taker | harry | `bite` | bite |
 | Bracken Boar | absorber | mob | `boar-tusk` | gore with the tusks |
 | Pannage Pig | line charger | mob | `boar-tusk` | gore with the tusks |
 | Hollow Pollard | swallower | lurk | `treant-limbs` | swing of the limb |
