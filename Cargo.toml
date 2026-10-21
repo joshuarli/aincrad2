@@ -83,6 +83,3 @@ incremental = true
 [profile.iteration-test]
 inherits = "iteration"
 debug-assertions = true
-
-[patch.crates-io]
-laputa-hyper-futures-lite = { path = "../h12tiny/crates/laputa-hyper-futures-lite" }
