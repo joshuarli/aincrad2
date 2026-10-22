@@ -518,7 +518,11 @@ runs/<name>/
 
 The chronicle and the propagation records are append-only and are the bulk of a long
 run's state, so they are stored once, in `chronicle.bin` and `propagation.bin`, and no
-checkpoint holds them. A daily, final or floor checkpoint (`A2C2`) is a head (the world's
+checkpoint holds them. `World.propagation` uses `PropagationHistory`, which seals 4,096
+records into independently compressed chunks. Its sequence serialization remains the
+flat `Vec<PropagationRecord>` sequence, so snapshots and `propagation.bin` keep their
+existing postcard bytes. The in-memory field's Rust type changes. A daily, final or floor
+checkpoint (`A2C2`) is a head (the world's
 `SAVE_FORMAT`; for each history, its length at that moment and the BLAKE3 digest of its
 items' postcard encodings, one after another; the BLAKE3 digest of the body) followed by
 the body, the postcard `World` with both histories empty. Its size follows the live
@@ -550,8 +554,11 @@ already-bound packs are shared rather than rebound, and the invariants the run v
 before writing that state are not validated again. Such a state never leaves the reader and
 is never a replay boundary; replay, `saved_day` and floors take the full restore. The initial snapshot
 `d000.bin` stays a complete `World`. `chronicle.bin` stores the history through the lossless `A2CH` codec: a
-version and content fingerprint, first-appearance dictionaries, and reversible integer
-distances for times and causal references. Dictionaries live outside `World`; canonical
+version and content fingerprint, first-appearance dictionaries, reversible integer
+distances for times and causal references. Version 4 compresses the complete encoded
+payload with Zstandard; the bounded reader also accepts DEFLATE version 3 and
+uncompressed version 2 files and rejects decoded payloads above 512 MiB and trailing
+compressed bytes. Dictionaries live outside `World`; canonical
 serialization and hashing are unchanged, and only the initial snapshot keeps the raw
 chronicle.
 
@@ -632,7 +639,7 @@ the next table.
 
 | Component | Backing bound |
 |---|---|
-| Beliefs | `belief-limit` (480 shipped; structural ceiling `MAX_BELIEFS` 768), per-kind caps (deed and luck beliefs 24 each). Eviction chooses victims before inserting, so a full cap triggers no temporary growth. Evidence per belief: original observation time, one known root plus four supporting roots, the latest delivery identity plus four recent receipt keys, a saturating repetition count, personally observed deed units; auditor-only origin and the 8 B event that taught the belief never reach a controller view. A belief is 188 B (T), 136 B of it evidence. Vector spare capacity is counted |
+| Beliefs | `belief-limit` (480 shipped; structural ceiling `MAX_BELIEFS` 768), per-kind caps (deed and luck beliefs 24 each). Eviction chooses victims before inserting, so a full cap triggers no temporary growth; gradual growth reserves 32 belief slots at a time. Evidence per belief: original observation time, one known root plus four supporting roots, the latest delivery identity plus four recent receipt keys, a saturating repetition count, personally observed deed units; auditor-only origin and the 8 B event that taught the belief never reach a controller view. A belief is 188 B (T), 136 B of it evidence. Vector spare capacity is counted |
 | Incidents | `incident-limit` (64 shipped; 0 keeps none), with a cap of its own per kind where one is authored (`kept-word` 12, `broke-word` 16). An incident is 176 B (T), 136 B of it evidence, and the event it was learned at 8 B (T) in a vector beside it, never shown to a controller: 184 B each, 11,776 B at the shipped bound. Room is made before an arrival is put in and capacity is reserved no further than the bound, so a full store's backing is exactly the bound (T) |
 | Impressions | `impression-limit` (16 shipped; 0 holds none). An impression is 88 B (T): two ids and the keys of up to four supporting incidents at 20 B each, never a copy of an incident. 1,408 B at the shipped bound; the list is reserved only as far as the most it has held |
 | Presumed | `presumed-limit` (4 shipped; 0 presumes nothing), per relationship. An entry is 24 B (T): a fact with the value the holder last knew the other to have it, or the 20 B key of an act, and when. At the shipped bound, up to 4 entries on each of up to 64 relationships, 6,144 B beside the 3,584 B the edges grew by; a relationship's ring is reserved no further than the bound |
@@ -654,7 +661,7 @@ the next table.
 | Romance backing | ≤8 courtships (20 B), ≤8 evidence records (40 B), own marriage-history refs at 4 B |
 | Journal and ways | `Whimsy` adds 56 B inline; sorted `JournalFirst` 8 B each, bounded by authored moments, dishes, fish, plants, places and songs; ≤5 active ways of 4 B |
 | Day marks | `DayMark` 8 B (T) per day decided on, room taken 32 at a time: 2,920 B after a year |
-| Cognition metrics | duration-frequency map (distinct completed intention durations), a daily persistence vector (grows with run length), the current day's intention vector. Causal snapshot state, never controller input |
+| Cognition metrics | sorted duration-frequency vector (distinct completed intention durations, serialized as the former map), a daily persistence vector (grows with run length), the current day's intention vector. Causal snapshot state, never controller input |
 | Renown backing | deed counts 4 B per authored kind (allocated on first deed), floors where the person read their own posted name 1 B each, per-town publication receipts 8 B each |
 | Armor, wealth, identity | no heap |
 | Live session control | per retained player: a `Control`, a current opportunity slot, queued intentions with turn buffers, an observed-debit watermark and the world's gross-debit counter (8 B each), and a consent projection. Plans are bounded to 5 activity categories, 64 destinations, 32 exact instant acts, 32 commitments and 64 resource ceilings. `GameSession::resident_state_bytes` counts all of it, including future inputs and decision/input logs, separately from the world's census |
@@ -673,7 +680,8 @@ the next table.
 | Bands and guilds | `Group` inline (bound ≤ 768 B, T), retained after dissolution; guild and band membership are bounded in `guilds.rs` (members, offices, works, standards, squads, claims, stances, commands, visitor grants), ledger entries 40 B each (T) ≤ `LEDGER_ENTRIES` 16, carried-loot refs 4 B, household `Lot` 20 B. Every nested capacity counts in `state_allocation_bound`. Dissolution releases the backing |
 | Traps and rooms | `TrapState` 12 B, `RoomState` 16 B per pack entry (T) |
 | Combat and misinformation metrics | two ordered maps (encounter bands, victories by level); three inline `u32` counters. Passive |
-| Propagation records | 32 B each (T) |
+| Propagation history | 32 B per pending record (T); completed 4,096-record chunks use compressed backing | `World.propagation` is a `PropagationHistory`; its allocation bound counts pending record capacity, chunk headers and compressed bytes. Its serialized sequence remains compatible with the former flat record vector |
+| Commitment history | complete terminal pages of 256 records use compressed backing; the newest 64 records remain mutable | `CommitmentHistory.commitments` is a `CommitmentStore`; ordered readers preserve dense IDs and its serialized sequence remains compatible with the former flat record vector |
 | Taverns | one 88 B `Tavern` per town: keeper, rent day, takings, standing, regulars (`Regular` rows ≤ `tavern_regulars`), credit list (≤ `tab_patrons`), guild; both limits are world physics in `calibration.rs`. A tab is an ordinary commitment |
 | Songs | `World.songs`: 24 B per song, ≤ `songs-per-town` (`rules/world/bar.kdl`) per town; capacity grows in history steps. A song teaches a deed people already have room for, adding no belief store |
 | Standing batches | `Vec<Batch>`: at most `MAX_BATCHES` (4) per living person; what is drawn from a vintage is followed as a 20 B `Lot` (T) |

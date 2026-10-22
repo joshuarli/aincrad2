@@ -92,7 +92,7 @@ pub struct World {
     pub fights:Vec<crate::bridge::FightRecord>, pub fight_count:u32,
     /// The expeditions the run holds, ascending by id: every one that is out and the ended ones that weighed something. How many
     /// ever began, which of the ended keep their logs (ascending), and every ended one counted.
-    pub expeditions:Vec<crate::expedition::Expedition>, pub expedition_count:u32, pub told:Vec<ExpeditionId>, pub outings:crate::expedition::OutingCounts, pub propagation:Vec<PropagationRecord>,
+    pub expeditions:Vec<crate::expedition::Expedition>, pub expedition_count:u32, pub told:Vec<ExpeditionId>, pub outings:crate::expedition::OutingCounts, pub propagation:PropagationHistory,
     pub storylet_cooldowns:BTreeMap<(StoryletId,[u32;4]),SimTime>,
     pub ended:Option<EndReason>, pub input_log:Vec<InputRecord>, pub pending:Option<PendingDecision>,
     /// The fight the pending decision is about, when it is a choice inside one, and the
@@ -209,7 +209,7 @@ impl World {
             players:Vec::new(),items:Vec::new(),groups:Vec::new(),parties:Vec::new(),raids:Vec::new(),standing:CommitmentHistory::default(),marriages:Vec::new(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
-            work:Default::default(),weather_history:[None;2],weather_day:None,market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),registries:Vec::new(),fame_totals:vec![0;usize::from(content.population.count)],fame_days:vec![vec![FameDay {day:0,fame:0}];usize::from(content.population.count)],fame_start_days:vec![0;usize::from(content.population.count)],goal_events:Vec::new(),career_events:Vec::new(),wedding_events:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:Vec::new(),
+            work:Default::default(),weather_history:[None;2],weather_day:None,market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),registries:Vec::new(),fame_totals:vec![0;usize::from(content.population.count)],fame_days:vec![vec![FameDay {day:0,fame:0}];usize::from(content.population.count)],fame_start_days:vec![0;usize::from(content.population.count)],goal_events:Vec::new(),career_events:Vec::new(),wedding_events:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:PropagationHistory::default(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
             trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,tallies:crate::instrumentation::Tallies::new(content.bosses.len()),ledger:crate::ledger::Ledger::new(content.items.len()),decision_scratch:Default::default(),live_commitments:Default::default(),replay_checks:Default::default(),waiting_parties:Default::default(),tuning_trace:Default::default(),combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
             moments:vec![Default::default();content.moments.len()],waters:crate::life::larder::waters(&content),game:crate::life::game::game_stocks(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),apprenticeships:Vec::new(),songs:Vec::new(),traps:crate::dungeon::traps(&content),rooms:crate::dungeon::rooms(&content),first_made:Vec::new(),lots:Vec::new(),cook_offs:Vec::new(),dwellings:crate::life::home::dwellings(&content),garden:crate::life::garden::gardens(&content),taverns:crate::life::tavern::taverns(&content),patronage:Default::default(),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
@@ -389,15 +389,23 @@ impl World {
         }
     }
     pub(crate) fn schedule(&mut self,time:SimTime,event:EventKind) {assert!(time>=self.time,"events cannot travel backward");self.seq=self.seq.checked_add(1).expect("scheduler sequence exhausted");self.queue.insert((time,self.seq),event);}
-    pub fn finish_stalled(&mut self) {if self.ended.is_none()&&self.pending.is_none(){self.finish(EndReason::Stalled);}
+    pub fn finish_stalled(&mut self) {if self.ended.is_none()&&self.pending.is_none(){self.finish(EndReason::Stalled);self.standing.commitments.seal_all_terminal();}
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
     }
     pub(crate) fn finish(&mut self,reason:EndReason) {
         if self.ended.is_some(){return;}
         let invitations:Vec<_>=self.standing.commitments.iter().filter(|invitation|crate::relationships::romantic(&invitation.proposal)&&matches!(invitation.phase,CPhase::Proposed|CPhase::Open)).map(|invitation|(invitation.created_by,invitation.id)).collect();
         for (player,id) in invitations {self.interrupt_romantic(player,id);}
-        for raw in 0..self.standing.commitments.len(){let id=CommitmentId(u32::try_from(raw).expect("commitments fit"));let phase=self.standing.commitments[raw].phase.clone();let pending:Vec<_>=self.standing.commitments[raw].obligations.iter().enumerate().filter_map(|(index,o)|(o.status==OStatus::Pending).then_some(index)).collect();for index in pending{self.terminal_obligation(id,index,OStatus::Void);}
-        if phase==CPhase::Proposed{self.standing.commitments[raw].phase=CPhase::Expired;}else if phase==CPhase::Open{self.standing.commitments[raw].phase=CPhase::Closed;}}
+        let outstanding:Vec<_>=self.standing.commitments.iter().filter_map(|commitment| {
+            let phase=commitment.phase.clone();
+            let pending:Vec<_>=commitment.obligations.iter().enumerate().filter_map(|(index,obligation)|(obligation.status==OStatus::Pending).then_some(index)).collect();
+            (!pending.is_empty()||matches!(phase,CPhase::Proposed|CPhase::Open)).then_some((commitment.id,phase,pending))
+        }).collect();
+        for (id,phase,pending) in outstanding {
+            for index in pending {self.terminal_obligation(id,index,OStatus::Void);}
+            let commitment=self.standing.commitments.get_mut(id.index()).expect("an outstanding commitment remains mutable");
+            if phase==CPhase::Proposed {commitment.phase=CPhase::Expired;}else if phase==CPhase::Open {commitment.phase=CPhase::Closed;}
+        }
         for group in &mut self.groups {group.guild.backing_promises.clear();}
         for player in &mut self.players {if let Some(member)=player.group.as_mut(){member.backing=None;}}
         let value=match &reason{EndReason::FloorCleared {..}=>1,EndReason::AllDead=>2,EndReason::Stalled=>3};self.ended=Some(reason);if !self.content.chronicle_kinds.is_empty(){self.record(Receipt::RunEnded {outcome:value},self.content.population.start);}
@@ -498,6 +506,7 @@ impl World {
             if !self.players.is_empty()&&self.players.iter().all(|p|!p.is_alive()){self.finish(EndReason::AllDead);}
         }
         self.scheduler_minute=minute;self.scheduler_decided=u32::try_from(decided).expect("decision guard fits");self.scheduler_watched=watched;
+        if self.ended.is_some(){self.standing.commitments.seal_all_terminal();}else{self.standing.commitments.seal_terminal();}
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         work
     }
@@ -586,7 +595,8 @@ impl World {
                 if let Some(plan)=planner.mind.intention.as_ref() {
                     causes.extend(plan.assumptions.iter().filter_map(|assumption|planner.beliefs.binary_search_by_key(&FactKey::from(&assumption.fact),|belief|belief.key).ok().and_then(|at|planner.beliefs[at].learned_event)).map(crate::receipt::event_reason));
                 }
-                let event=self.record_with_causes(Receipt::IntentionChange {planner:player,active:i32::from(intention.is_some()),method},self.players[player.index()].body.location,Some(causes),Vec::new(),None);
+                let reasons=self.players[player.index()].mind.intention.as_ref().map(|plan|plan.reasons.iter().cloned().collect()).unwrap_or_default();
+                let event=self.record_with_causes(Receipt::IntentionChange {planner:player,active:i32::from(intention.is_some()),method},self.players[player.index()].body.location,Some(reasons),causes,None);
                 if intention.is_some() {self.players[player.index()].mind.intention.record_adoption(event);}
             }
             let held=std::mem::take(&mut self.players[player.index()].mind);

@@ -273,7 +273,7 @@ impl World {
     // Only the recipient's own reply can inspect whether a purchased account
     // would contradict what they hold. Offering it reveals none of that knowledge.
     pub(crate) fn validate_bribe_acceptance(&self,promise:CommitmentId)->Result<(),Failure> {
-        let commitment=&self.standing.commitments[promise.index()];
+        let commitment=&self.standing.commitments.get(promise.index()).expect("commitment ID is valid");
         if let Proposal::Bribe {purpose:BribePurpose::FalseWitness {fact,value},..}=&commitment.proposal {
             if self.knowledge_of(commitment.recipient,&FactKey::from(fact)).is_some_and(|held|held.value==*value) {return Err(Failure::InvalidParams);}
         }
@@ -281,14 +281,14 @@ impl World {
     }
 
     pub fn bribe_refused(&mut self,promise:CommitmentId) {
-        let commitment=&self.standing.commitments[promise.index()];let Proposal::Bribe {amount,purpose,..}=&commitment.proposal else {return;};let (briber,witness)=(commitment.created_by,commitment.recipient);
+        let commitment=&self.standing.commitments.get(promise.index()).expect("commitment ID is valid");let Proposal::Bribe {amount,purpose,..}=&commitment.proposal else {return;};let (briber,witness)=(commitment.created_by,commitment.recipient);
         let evidence=self.bribe_answer_evidence(witness,briber,*amount,purpose);
         let event=self.record_weighed(Receipt::BribeRefused {briber,witness,promise,amount:i32::try_from(*amount).expect("bribe fits")},self.players[witness.index()].body.location,witness,evidence,commitment.receipt.map(cause).into_iter().collect());
         self.teach_crime(event,briber,"briber",&[witness]);
     }
     pub fn settle_bribe(&mut self,promise:CommitmentId) {
         if self.crimes.bribes.iter().any(|bribe|bribe.commitment==promise) {return;}
-        let commitment=self.standing.commitments[promise.index()].clone();
+        let commitment=self.standing.commitments.get(promise.index()).expect("commitment ID is valid").clone();
         let Proposal::Bribe {amount,purpose,at,..}=commitment.proposal else {return;};
         if commitment.phase!=CPhase::Open||self.time<commitment.window.start||self.time>commitment.window.end {return;}
         let (briber,taker)=(commitment.created_by,commitment.recipient);

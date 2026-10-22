@@ -86,7 +86,7 @@ impl World {
         self.commit_proposal(teacher,pupil,Proposal::Lesson {recipe,fee,at,window:window.clone()},(window.clone(),Some(at),obligations),None)
     }
     pub(crate) fn settle_lesson(&mut self,id:CommitmentId) {
-        let commitment=self.standing.commitments[id.index()].clone();
+        let commitment=self.standing.commitments.get(id.index()).expect("commitment ID is valid").clone();
         let Proposal::Lesson {recipe,fee,..}=commitment.proposal else {unreachable!("only a lesson is settled as one");};
         let (teacher,pupil)=(commitment.created_by,commitment.recipient);
         if self.time<commitment.window.start.plus_minutes(self.guild_lesson_minutes(pupil)) {return;}
@@ -126,7 +126,7 @@ impl World {
     /// The two halves of a loan, each when both are at the place: the thing is handed
     /// over, and it is handed back once it has been read or the loan has run out.
     pub(crate) fn settle_loan(&mut self,id:CommitmentId) {
-        let commitment=self.standing.commitments[id.index()].clone();
+        let commitment=self.standing.commitments.get(id.index()).expect("commitment ID is valid").clone();
         let Proposal::Loan {item,..}=commitment.proposal else {unreachable!("only a loan is settled as one");};
         let (lender,borrower)=(commitment.created_by,commitment.recipient);
         let location=self.players[lender.index()].body.location;
@@ -351,7 +351,7 @@ mod tests {
         assert!(world.knows_recipe(borrower,BLADE)&&!world.knows_recipe(lender,BLADE));
         assert_eq!((told(&world,ChronicleName::BookLent).len(),told(&world,ChronicleName::BookReturned).len()),(1,1));
         let commitment=*world.players[lender.index()].standing.commitments.last().unwrap();
-        assert!(world.standing.commitments[commitment.index()].obligations.iter().all(|duty|duty.status==OStatus::Met));
+        assert!(world.standing.commitments.get(commitment.index()).expect("commitment ID is valid").obligations.iter().all(|duty|duty.status==OStatus::Met));
         world.validate_invariants().unwrap();
     }
 

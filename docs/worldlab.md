@@ -170,7 +170,15 @@ event IDs (not array offsets), boss-attempt events among them.
 
 **Propagation records.** For tracked facts ([knowledge-and-social.md
 §4](knowledge-and-social.md#propagation-tracking)) a separate stream beside the chronicle holds
-`(time, learner, fact key, value, confidence, source, hops)`, about 36 B each.
+`(time, learner, fact key, value, confidence, source, hops)`. Each record is 32 B in memory;
+`World.propagation` seals complete groups of 4,096 into compressed chunks while its serialized
+sequence stays byte-compatible with the earlier flat record vector. The memory gate counts this
+compressed backing and the pending records.
+
+`CommitmentHistory.commitments` is a `CommitmentStore`: it seals complete terminal pages of 256
+records while keeping the newest 64 records mutable. Ordered readers preserve dense IDs, and the
+flat sequence serialization remains byte-compatible with the former `Vec<Commitment>` field.
+The memory gate counts compressed page backing and the details of live records.
 
 ## 2. Commands
 
@@ -248,7 +256,9 @@ Packs and snapshots are postcard behind a format header; `inputs.log` is length-
 frames. Daily, final and floor checkpoints use an `A2C2` envelope: the world without its chronicle
 and propagation records, with each history's prefix length and digest and a digest of the body;
 loading combines their state with those prefixes of the shared `chronicle.bin` (the lossless `A2CH`
-dictionary encoding) and `propagation.bin`, refusing a prefix whose digest differs, then validates
+dictionary encoding, compressed in version 4; DEFLATE version 3 and uncompressed version 2 remain
+readable) and `propagation.bin`,
+refusing a prefix whose digest differs, then validates
 the invariants ([architecture.md](architecture.md) §10). A checkpoint in the retired `A2CP` layout is
 refused by name. A
 floor is completed when the pack's boss for it is recorded cleared; its snapshot is the world at the
@@ -1272,14 +1282,20 @@ wonders** are cards in the order first seen. A person's sheet has no journal of 
 
 ### Size and scaling
 
-The export is one self-contained file whose bytes are mostly sheets. A sheet is stored once however many tabs open it, so
-the page grows with listed entities, not tabs times entities. What bounds it: **scoped tabs** (a floor's tab lists only
-its stretch and its floor's places) and **per-tab budgets** in `report/sheets.rs`: `LISTED_PLAYERS` (200) people get a
-directory row and a sheet by the tab's standings (the directory says how many are not listed), `FACT_SHEETS` (16),
-`FIGHT_SHEETS` (5) kept fights other than boss fights, by kind then most fighters, with every boss attempt besides,
-`BAND_SHEETS` (24) and `EXPEDITION_SHEETS` (24); a mention of something with no sheet is plain text. Anchors are stored as
-`<a data-ref="p3">` (`anchors.rs`) and links inside a blow's calculation are built only when opened (`deferred-ref.js`). The
-story, panels and Floor guide still grow with tabs, so a run of tens of floors is not yet a file a browser should open.
+The export is one self-contained file. Most bytes belong to its sheets. Each sheet is stored once across all tabs, so the
+page grows with listed entities, not tabs times entities. Each floor tab lists only its stretch and floor places.
+
+`report/sheets.rs` bounds several per-tab lists. `LISTED_PLAYERS` (200) gives people a directory row and a sheet by the
+tab's standings. The directory says how many people are not listed. `FACT_SHEETS` (16) limits fact sheets. `FIGHT_SHEETS`
+(5) limits kept fights other than boss fights. Every boss attempt gets a sheet. `BAND_SHEETS` (24) and
+`EXPEDITION_SHEETS` (24) limit bands and expeditions. An item kind with positive inventory, a lot, an equipped item,
+a fight reward, a recorded cooking or fishing bout, or a recorded first dish, fish, or plant has a sheet; other
+item-kind mentions are plain text. Unchanged gear without its own story opens its kind's shared sheet when present;
+otherwise it is plain text. An upgraded, graded, damaged, or storied instance keeps its own sheet.
+
+Anchors are stored as `<a data-ref="p3">` (`anchors.rs`). Links inside a blow's calculation are built only when opened
+(`deferred-ref.js`). The story, panels and Floor guide still grow with tabs, so a run of tens of floors is not yet a file a
+browser should open.
 
 ## 10. Weekly world series
 

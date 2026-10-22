@@ -28,6 +28,49 @@ use crate::told::{Entity,Told};
 use crate::ties::{Bond,Ties};
 use crate::why::{Decision,Decisions,reach};
 
+pub(crate) fn biography_choice_line(world:&World,event:&ChronicleEvent,goal:&ChronicleEvent,fact:Option<FactKey>)->Option<Told> {
+    let actor=*event.actors.first()?;
+    let method=event.second.and_then(|id|u16::try_from(id).ok()).map(MethodId).and_then(|id|world.content.methods.get(id.index()))?;
+    let goal_name=world.domain_words(ChronicleDomain::Goal,goal.value)?;
+    let who=Told::naming(world.player_name(actor),Entity::Player(actor));
+    let day=Told::from(goal.time.day().to_string());
+    let goal=Told::from(goal_name);
+    Some(if let Some(fact)=fact {
+        let goal=Told::fill("motive-goal",world.telling.template("motive-goal")?.text.as_str(),&[("{who}",who.clone()),("{goal}",goal),("{day}",day)]);
+        let belief=Told::fill("reason-belief-held",world.telling.template("reason-belief-held")?.text.as_str(),&[("{fact}",Told::from(world.fact_words(fact)))]);
+        let choice=Told::fill("motive-chose",world.telling.template("motive-chose")?.text.as_str(),&[("{who}",who),("{method}",Told::from(method.says.clone())),("{for}",belief)]);
+        let mut line=goal;line.push(" ");line.push(choice);line
+    } else {
+        Told::fill("motive-pursued-choice",world.telling.template("motive-pursued-choice")?.text.as_str(),&[("{who}",who),("{goal}",goal),("{day}",day),("{method}",Told::from(method.says.clone()))])
+    })
+}
+
+pub(crate) fn biography_goal_span_line(world:&World,event:&ChronicleEvent,goal:&ChronicleEvent)->Option<Told> {
+    let actor=*event.actors.first()?;
+    let outcome=match world.content.runtime.chronicle_name(event.kind)? {ChronicleName::GoalAchieved=>"achieved it",ChronicleName::GoalAbandoned=>"let it go",_=>return None};
+    let who=Told::naming(world.player_name(actor),Entity::Player(actor));
+    let start=Told::from(goal.time.day().to_string());
+    let end=Told::from(event.time.day().to_string());
+    let goal=Told::from(world.domain_words(ChronicleDomain::Goal,goal.value)?);
+    Some(Told::fill("motive-goal-span",world.telling.template("motive-goal-span")?.text.as_str(),&[("{who}",who),("{goal}",goal),("{start}",start),("{end}",end),("{outcome}",Told::from(outcome))]))
+}
+
+fn fact_value(content:&Content,world:&World,key:FactKey,value:i32)->Option<String> {
+    let definition=&content.facts[key.kind.index()];
+    if let Some(domain)=definition.value.domain() {
+        let said=world.domain_words(domain,value)?;
+        return Some(if definition.value==FactType::Deed {lower_first(&said)} else {said});
+    }
+    Some(match definition.value {
+        FactType::Bool=>if value!=0 {"so".into()} else {"not so".into()},
+        FactType::Level=>format!("level {value}"),
+        FactType::Minutes=>format!("{value} minutes"),
+        FactType::Col=>format!("{value} col"),
+        FactType::Time=>format!("day {}",a2_base::SimTime(u32::try_from(value).ok()?).day()),
+        _=>value.to_string(),
+    })
+}
+
 /// The most sentences, and words in all, a digest may hold.
 pub const MAX_SENTENCES:usize=4;
 pub const MAX_WORDS:usize=75;
@@ -432,6 +475,13 @@ impl<'a,'b> Motive<'a,'b> {
                 clauses.push(Clause {weight:reason.weight,told,provenance,temperament});
             }
         }
+        let mut distinct:Vec<Clause>=Vec::with_capacity(clauses.len());
+        for clause in clauses {
+            if let Some(known)=distinct.iter_mut().find(|known|known.weight.signum()==clause.weight.signum()&&known.told==clause.told) {
+                if clause.weight.unsigned_abs()>known.weight.unsigned_abs() {*known=clause;}
+            } else {distinct.push(clause);}
+        }
+        let clauses=distinct;
         let heaviest=|a:&Clause,b:&Clause|b.weight.abs().cmp(&a.weight.abs());
         let (mut for_it,against):(Vec<_>,Vec<_>)=clauses.into_iter().partition(|clause|clause.weight>=0);
         for_it.sort_by(heaviest);
@@ -523,7 +573,11 @@ impl<'a,'b> Motive<'a,'b> {
     /// What a person believed of a fact at the time of an event: the value of their latest record of it.
     fn believed_value(&self,actor:PlayerId,key:FactKey,event:&ChronicleEvent)->Option<i32> {
         // Only what the person themselves came to hold can be what they believed, so their own records are read back from the newest.
-        self.learned[actor.index()].iter().rev().map(|at|&self.world.propagation[*at as usize]).find(|record|record.key()==key&&record.time<=event.time).map(|record|record.value)
+        let mut reader=self.world.propagation.reader();
+        for at in self.learned[actor.index()].iter().rev() {
+            if let Some(record)=reader.get(*at as usize)&&record.key()==key&&record.time<=event.time {return Some(record.value);}
+        }
+        None
     }
     /// What a fact is about, its first and second argument: a person linked, anything else in plain words.
     fn fact_args(&self,key:FactKey)->(Told,Told) {
@@ -540,19 +594,7 @@ impl<'a,'b> Motive<'a,'b> {
     }
     /// A value of a fact in words.
     fn fact_value(&self,key:FactKey,value:i32)->Option<String> {
-        let definition=&self.content.facts[key.kind.index()];
-        if let Some(domain)=definition.value.domain() {
-            let said=self.world.domain_words(domain,value)?;
-            return Some(if definition.value==FactType::Deed {lower_first(&said)} else {said});
-        }
-        Some(match definition.value {
-            FactType::Bool=>if value!=0 {"so".into()} else {"not so".into()},
-            FactType::Level=>format!("level {value}"),
-            FactType::Minutes=>format!("{value} minutes"),
-            FactType::Col=>format!("{value} col"),
-            FactType::Time=>format!("day {}",a2_base::SimTime(u32::try_from(value).ok()?).day()),
-            _=>value.to_string(),
-        })
+        fact_value(self.content,self.world,key,value)
     }
 
     /// How the memory a reason names reads: by its kind where the person still holds it as it was, and otherwise by its sign.
@@ -956,7 +998,7 @@ mod tests {
         let mut asked=0;
         for event in world.chronicle.iter().step_by(1009).take(200) {
             for record in world.propagation.iter().step_by(1997).take(12) {
-                let scanned=world.propagation.iter().rev().find(|known|known.learner==record.learner&&known.key()==record.key()&&known.time<=event.time).map(|known|known.value);
+                let scanned=world.propagation.iter_rev().find(|known|known.learner==record.learner&&known.key()==record.key()&&known.time<=event.time).map(|known|known.value);
                 assert_eq!(motive.believed_value(record.learner,record.key(),event),scanned);
                 asked+=1;
             }
@@ -979,6 +1021,21 @@ mod tests {
         let title=content.conditions[0].title.to_lowercase();
         assert!(want.told.text.contains(&format!("was {title}"))&&want.told.text.contains(", though they went by how "),"what weighed against comes first and what weighed for after the though: {}",want.told.text);
         assert!(want.told.text.find(&format!("was {title}")).unwrap()<want.told.text.find("though").unwrap());
+    }
+
+    #[test]
+    fn repeated_reason_clauses_are_told_once() {
+        let (content,world)=twelve_days();
+        let (decisions,ties,notable)=(Decisions::new(world.players.len(),&[]),Ties::new(world,content),Reckoning::new(world,content));
+        let index=CauseIndex::new(world);
+        let motive=Motive::new(world,&decisions,&ties,&notable,&index);
+        let change=content.runtime.chronicle(ChronicleName::IntentionChange).unwrap();
+        let mut event=world.chronicle.iter().find(|event|event.kind==change&&event.actors.len()==1&&event.second.is_some_and(|method|usize::try_from(method).is_ok_and(|method|method<content.methods.len()))).expect("someone changed plan in twelve days").clone();
+        let actor=event.actors[0];let about=world.players.iter().find(|person|person.id!=actor).expect("another person").id;
+        event.reasons=(0..3).map(|slot|Reason {reference:ReasonRef::Memory {about,slot},weight:100}).collect();
+        let digest=motive.digest(&event);
+        let want=digest.lines.iter().find(|line|line.slot==Slot::Want).expect("the plan's reasons are told");
+        assert_eq!(want.told.text.matches("thought well of").count(),1,"{}",want.told.text);
     }
 
     /// The intention changes of a run whose plan came of a goal adopted for nothing but temperament, with the digest told for each.

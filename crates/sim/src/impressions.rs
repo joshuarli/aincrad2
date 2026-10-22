@@ -147,7 +147,7 @@ pub(crate) mod tests {
             world.propose(them,wronged,a2_protocol::Proposal::Meet {at:town,window},None).unwrap();
             let message=*world.players[wronged.index()].standing.inbox.last().unwrap();world.reply(wronged,message,true).unwrap();
             let promise=world.standing.commitments.last().unwrap().id;
-            let duty=|world:&World,who:PlayerId|world.standing.commitments[promise.index()].obligations.iter().position(|duty|duty.who==who).unwrap();
+            let duty=|world:&World,who:PlayerId|world.standing.commitments.get(promise.index()).expect("commitment ID is valid").obligations.iter().position(|duty|duty.who==who).unwrap();
             let (came,stayed_away)=(duty(&world,wronged),duty(&world,them));
             world.terminal_obligation(promise,came,crate::state::OStatus::Met);
             world.terminal_obligation(promise,stayed_away,crate::state::OStatus::Broken(crate::state::BreakReason::NoShow));
@@ -246,7 +246,7 @@ pub(crate) mod tests {
                 world.propose(THEM,HOLDER,a2_protocol::Proposal::Meet {at:town,window},None).unwrap();
                 let message=*world.players[HOLDER.index()].standing.inbox.last().unwrap();world.reply(HOLDER,message,true).unwrap();
                 let promise=world.standing.commitments.last().unwrap().id;
-                let duty=|world:&World,who:PlayerId|world.standing.commitments[promise.index()].obligations.iter().position(|duty|duty.who==who).unwrap();
+                let duty=|world:&World,who:PlayerId|world.standing.commitments.get(promise.index()).expect("commitment ID is valid").obligations.iter().position(|duty|duty.who==who).unwrap();
                 let (came,stayed_away)=(duty(world,HOLDER),duty(world,THEM));
                 world.terminal_obligation(promise,came,crate::state::OStatus::Met);
                 world.terminal_obligation(promise,stayed_away,crate::state::OStatus::Broken(crate::state::BreakReason::NoShow));

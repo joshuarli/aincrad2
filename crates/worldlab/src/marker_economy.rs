@@ -184,7 +184,7 @@ fn payment_delta(now: &World, before: &World) -> (i64, i64) {
     for commitment in &now.standing.commitments {
         let prior = before.standing.commitments.get(commitment.id.index());
         for (index, obligation) in commitment.obligations.iter().enumerate() {
-            if obligation.status != OStatus::Met || prior.and_then(|old|old.obligations.get(index)).is_some_and(|old|old.status==OStatus::Met) { continue; }
+            if obligation.status != OStatus::Met || prior.as_ref().and_then(|old|old.obligations.get(index)).is_some_and(|old|old.status==OStatus::Met) { continue; }
             let amount = match &obligation.duty {
                 Duty::Pay(amount) => i64::from(*amount),
                 Duty::Give(bundle) => bundle.goods.iter().filter_map(|good|match good {Good::Col {amount}=>Some(i64::from(*amount)),_=>None}).sum(),
@@ -216,7 +216,7 @@ pub(super) fn food_exchanges(now: &World, before: Option<&World>) -> i64 {
         let Proposal::Exchange {give,want,..} = &commitment.proposal else { continue; };
         let prior = before.and_then(|before|before.standing.commitments.get(commitment.id.index()));
         for (index, obligation) in commitment.obligations.iter().enumerate() {
-            if obligation.status != OStatus::Met || prior.and_then(|old|old.obligations.get(index)).is_some_and(|old|old.status==OStatus::Met) { continue; }
+            if obligation.status != OStatus::Met || prior.as_ref().and_then(|old|old.obligations.get(index)).is_some_and(|old|old.status==OStatus::Met) { continue; }
             let amount = match &obligation.duty {
                 Duty::Pay(amount) => i64::from(*amount),
                 Duty::Give(bundle) => bundle.goods.iter().filter_map(|good|match good {Good::Col {amount}=>Some(i64::from(*amount)),_=>None}).sum(),

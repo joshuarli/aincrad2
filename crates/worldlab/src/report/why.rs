@@ -166,7 +166,7 @@ impl<'a> Ctx<'a> {
                 }
             },
             ReasonRef::Memory {about,..}=>say("reason-memory",&[("{other}",person(*about))]),
-            ReasonRef::Commitment(promise)=>say("reason-commitment",&[("{day}",self.saved.world.standing.commitments[promise.index()].created.day().to_string())]),
+            ReasonRef::Commitment(promise)=>say("reason-commitment",&[("{day}",self.saved.world.standing.commitments.get(promise.index()).expect("commitment ID is valid").created.day().to_string())]),
             ReasonRef::Event(cause)=>{
                 let cause=self.event(*cause);
                 // The plan a decision was made under is the event that recorded taking it up.
@@ -263,7 +263,7 @@ impl<'a> Ctx<'a> {
         }).collect();
         if !causes.is_empty() {recorded.push(self.say_html("why-recorded-caused",&[("{causes}",join(&causes))]));}
         for reason in &event.reasons {
-            if let ReasonRef::Commitment(promise)=&reason.reference {recorded.push(self.say_html("why-recorded-promise",&[("{day}",self.saved.world.standing.commitments[promise.index()].created.day().to_string())]));}
+            if let ReasonRef::Commitment(promise)=&reason.reference {recorded.push(self.say_html("why-recorded-promise",&[("{day}",self.saved.world.standing.commitments.get(promise.index()).expect("commitment ID is valid").created.day().to_string())]));}
         }
         self.say_html("why-unrecorded",&[("{recorded}",join(&recorded))])
     }

@@ -46,7 +46,7 @@ template "death-mourned-few" { text "{names} mourned them." }
 template "death-more" { text "{count} other things recorded in that scene" }
 template "death-more-one" { text "One other thing recorded in that scene" }
 
-template "obit-known" { text "They are remembered for this: {line}" }
+template "obit-known" { text "They are remembered for this. {line}" }
 
 template "after-room" { text "{who} took the room they had slept in." }
 template "after-course" { text "{who} changed their way of getting by within days." }

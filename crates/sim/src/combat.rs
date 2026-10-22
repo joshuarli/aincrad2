@@ -596,7 +596,7 @@ impl World {
         }
         for survivor in survivors {self.apply_drift(survivor,DriftName::PartyMemberDied);self.relation_effect(survivor,id,RelRuleName::PartyMemberDied,event,None);self.learn_death(survivor,id);self.strain(survivor,a2_content::stats::StressCauseName::SawDeath);}
         let commitments:Vec<_>=self.standing.commitments.iter().filter(|c|!matches!(c.proposal,a2_protocol::Proposal::Membership)&&matches!(c.phase,CPhase::Proposed|CPhase::Open)&&c.obligations.iter().any(|o|o.who==id)).map(|c|c.id).collect();
-        for cid in commitments {let signup=matches!(self.standing.commitments[cid.index()].proposal,a2_protocol::Proposal::RaidSignup {..});let indices:Vec<_>=self.standing.commitments[cid.index()].obligations.iter().enumerate().filter(|(_,o)|o.status==OStatus::Pending&&(!signup||o.who==id)).map(|(index,_)|index).collect();for index in indices {self.terminal_obligation(cid,index,OStatus::Void);}}
+        for cid in commitments {let signup=matches!(self.standing.commitments.get(cid.index()).expect("commitment ID is valid").proposal,a2_protocol::Proposal::RaidSignup {..});let indices:Vec<_>=self.standing.commitments.get(cid.index()).expect("commitment ID is valid").obligations.iter().enumerate().filter(|(_,o)|o.status==OStatus::Pending&&(!signup||o.who==id)).map(|(index,_)|index).collect();for index in indices {self.terminal_obligation(cid,index,OStatus::Void);}}
         self.life_death(id);
         // Last, so that everything their death set going is told as part of the outing they died on.
         self.expedition_lost(id);

@@ -367,7 +367,7 @@ mod tests {
         let first=call(&mut world,boss,10,CPhase::Closed,&[(0,OStatus::Met),(1,OStatus::Met),(2,OStatus::Broken(a2_sim::BreakReason::NoShow))]);
         call(&mut world,boss,20,CPhase::Closed,&[(3,OStatus::Withdrawn)]);
         let unrelated=call(&mut world,other,30,CPhase::Closed,&[(4,OStatus::Met),(5,OStatus::Met)]);
-        world.standing.commitments[first.index()].obligations.push(a2_sim::Obligation {who:PlayerId(4),duty:Duty::Pay(5),status:OStatus::Met});
+        world.standing.commitments.get_mut(first.index()).expect("commitment remains mutable").obligations.push(a2_sim::Obligation {who:PlayerId(4),duty:Duty::Pay(5),status:OStatus::Met});
         muster(&mut world,first,120,&[0,1]);muster(&mut world,first,125,&[0,1]);muster(&mut world,unrelated,130,&[4,5]);
         world.players[0].life=a2_sim::Life::Dead {at:a2_base::SimTime(150),event:a2_base::ids::EventId(0)};
         let evidence=coordination(&world,boss,0).unwrap();
@@ -399,9 +399,9 @@ mod tests {
         let mut clear=coordination_world();let boss=clear.content.floors[0].boss.unwrap();
         let formed=call(&mut clear,boss,10,CPhase::Closed,&[(0,OStatus::Met),(1,OStatus::Met)]);muster(&mut clear,formed,120,&[0,1]);
         let pending=call(&mut clear,boss,190,CPhase::Open,&[(2,OStatus::Pending)]);
-        clear.standing.commitments[pending.index()].window=a2_protocol::Window {start:a2_base::SimTime(250),end:a2_base::SimTime(280)};
-        let mut later=clear.clone();later.time=a2_base::SimTime(300);later.standing.commitments[pending.index()].phase=CPhase::Closed;
-        later.standing.commitments[pending.index()].obligations[0].status=OStatus::Met;muster(&mut later,pending,250,&[2]);
+        clear.standing.commitments.get_mut(pending.index()).expect("commitment remains mutable").window=a2_protocol::Window {start:a2_base::SimTime(250),end:a2_base::SimTime(280)};
+        let mut later=clear.clone();later.time=a2_base::SimTime(300);later.standing.commitments.get_mut(pending.index()).expect("commitment remains mutable").phase=CPhase::Closed;
+        later.standing.commitments.get_mut(pending.index()).expect("commitment remains mutable").obligations[0].status=OStatus::Met;muster(&mut later,pending,250,&[2]);
         let mut saved=saved_coordination(later,Some(clear));let progression=Value::Null;
         let context=super::super::balance_markers::Context {saved:&saved,events:None,trace_from_minute:None,passive_gate_records:false,progression:&progression,days:&[]};
         let rows=coordination_readings(&context).unwrap();

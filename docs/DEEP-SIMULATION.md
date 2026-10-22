@@ -1,11 +1,17 @@
 # Deep simulation
 
-## Next: share a held incident in the text client
+## Completed: share a held incident in the text client
 
-**Status: ready to implement; no follow-up code has landed.** Add an `incidents`
-inspection and `tell-incident PLAYER KIND DOER TARGET-OR-NONE DAY` to
-`worldlab play`. This is the next development task in aincrad2; aincrad3 is paused.
-Complete this one client feature before selecting another simulation change.
+**Status: complete.** `worldlab play` now displays the player's held incidents and
+accepts `tell-incident PLAYER KIND DOER TARGET-OR-NONE DAY`. The command uses only the
+player's observation, queues the selected claim without replacing its doer and submits
+it through the existing action loop. JSON inspection returns the existing incident
+list. Focused parser and reader tests, the existing incident propagation and rejection
+tests, and the iteration build pass. The text client's internal inspection enum has a
+new `Incidents` variant. There is no external API, protocol, saved-state or
+incident-format change.
+
+The original deep-simulation implementation closed on 2026-10-12. Aincrad3 is paused.
 The unfinished Lean verification work is not a prerequisite; retain the existing
 verification, determinism and subjective-view guards.
 
@@ -18,9 +24,8 @@ input and muster briefings are already built. Their contracts belong in
 ### Why this task remains
 
 The protocol already carries the controller's own incidents, and `Act::Tell`
-accepts incident assertions. The text parser fills `incidents` with an empty
-vector for both introduction and fact telling; the reader has no incidents
-inspection. Complete JSON turns can already use the existing incident contract.
+accepts incident assertions. Complete JSON turns continue to use that existing
+incident contract.
 
 | Part | Owner |
 |---|---|
@@ -31,7 +36,7 @@ inspection. Complete JSON turns can already use the existing incident contract.
 | Existing propagation and rejection tests | [incidents.rs](../crates/sim/src/incidents.rs) |
 | User instructions | [Text client](protocol.md#8-the-text-client-worldlab-play) |
 
-### Implement
+### Delivered
 
 1. Add `Inspect::Incidents` and the `incidents` command. Human output must provide
    the kind name, doer ID, target ID or `none`, day, source and status needed to

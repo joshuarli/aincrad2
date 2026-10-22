@@ -135,8 +135,11 @@ pub(super) fn condition(view: &Deliberation, content: &Content, goal: &GoalStatu
         Condition::FatigueHigh => view.me.fatigue >= content.tuning.emergency_fatigue || hunt_fatigue_budget_exhausted(view, content),
         Condition::CraftUnslotted => practised_skill(view, content).is_none_or(|id| !view.me.skills.iter().any(|s| s.skill == id)),
         Condition::FriendUnavailable => {
-            let id = match &goal.origin { GoalOrigin::Relationship(player) => Some(*player), _ => friend(view) };
-            id.is_none_or(|id| !view.relationships.with(id).is_some_and(|r| r.friend && r.affinity > 0 && !r.dead))
+            match &goal.origin {
+                GoalOrigin::Relationship(player) => !view.relationships.with(*player).is_some_and(|r| r.friend && r.affinity > 0 && !r.dead),
+                GoalOrigin::Career(_) if content.runtime.goal(GoalName::KeepCompany) == Some(goal.kind) => false,
+                _ => friend(view).is_none_or(|id| !view.relationships.with(id).is_some_and(|r| r.friend && r.affinity > 0 && !r.dead)),
+            }
         }
         Condition::NoUpgradePath => best_smith(view, content).is_none() && skill_id(content, SkillName::Smithing).is_none_or(|id| !view.me.skills.iter().any(|s| s.skill == id))
             && npc_smith_location(view, content).is_none(),
@@ -464,6 +467,30 @@ mod tests {
         let (mind, _, transitions) = review_with_transitions(&actor, &content);
         assert!(mind.goals.is_empty());
         assert!(transitions.iter().any(|transition| matches!(transition, GoalTransition::Abandoned(_))));
+    }
+
+    #[test]
+    fn career_company_goal_does_not_abandon_itself_while_looking_for_a_friend() {
+        let mut content=pack();
+        let goal=GoalKindId(1);let method=MethodId(1);let hang_out=VerbId(2);
+        content.goals.push(GoalDef {id:goal,name:"keep-company".into(),complete:"ongoing".into(),abandon_after_failures:3,abandon_if:vec![GoalAbandonDef {condition:"friend-unavailable".into(),days:0}],methods:vec![method]});
+        content.careers[0].goals.push((goal,600));
+        content.verbs.push(VerbDef {id:hang_out,name:"hang-out".into(),kind:VerbKind::Action,resolver:"hang-out".into(),describe:String::new(),min_minutes:30,max_minutes:120,fatigue_per_hour:0,learns:Vec::new(),chronicles:Vec::new()});
+        content.methods.push(MethodDef {id:method,name:"meet-company".into(),goal,min_minutes:60,considerations:Vec::new(),steps:vec![StepDef {operator:StepOperator::Verb(hang_out),selector:None,argument:None,until:None}],says:String::new()});
+        let mut actor=view();actor.mind=review(&actor,&content);
+        let held=actor.mind.goals.iter().find(|held|held.kind==goal).expect("the career offers Keep Company");
+        assert_eq!(held.origin,GoalOrigin::Career(CareerId(0)));
+        actor.time.day=1;
+        let (mind,_,transitions)=review_with_transitions(&actor,&content);
+        assert!(mind.goals.iter().any(|held|held.kind==goal),"a career goal can use a tavern to meet someone before it has a friend");
+        assert!(!transitions.iter().any(|transition|matches!(transition,GoalTransition::Abandoned(held) if held.kind==goal)));
+
+        let mut relationship_goal=actor;
+        relationship_goal.mind.goals.iter_mut().find(|held|held.kind==goal).expect("the career offers Keep Company").origin=GoalOrigin::Relationship(PlayerId(1));
+        relationship_goal.time.day=1;
+        let (mind,_,transitions)=review_with_transitions(&relationship_goal,&content);
+        assert!(!mind.goals.iter().any(|held|held.kind==goal && matches!(held.origin,GoalOrigin::Relationship(PlayerId(1)))),"a goal for a specific unavailable friend should end");
+        assert!(transitions.iter().any(|transition|matches!(transition,GoalTransition::Abandoned(held) if held.kind==goal && matches!(held.origin,GoalOrigin::Relationship(PlayerId(1))))));
     }
 
     #[test]

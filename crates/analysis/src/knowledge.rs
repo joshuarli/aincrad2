@@ -93,7 +93,7 @@ pub fn costs(world:&World,content:&Content)->Vec<Cost> {
             let Some(key)=cause.fact else {continue;};
             let Some(believed)=cause.second else {continue;};
             // Whose word it was: the last telling of that value to them before they acted on it, or how they hold it still.
-            let told=world.propagation.iter().rev().find(|record|record.learner==victim&&record.key()==key&&record.value==believed&&record.time<=cause.time).map(|record|record.source())
+            let told=world.propagation.iter_rev().find(|record|record.learner==victim&&record.key()==key&&record.value==believed&&record.time<=cause.time).map(|record|record.source())
                 .or_else(||world.players[victim.index()].beliefs.iter().find(|belief|belief.key==key&&belief.value==believed).map(|belief|belief.source.clone()));
             found.push(Cost {key,victim,harm:event.id,time:event.time,hp:u32::try_from(event.value.max(0)).expect("harm fits"),died,believed,actual:cause.value,from:told.and_then(|source|match source {Source::Told(by)=>Some(by),_=>None})});
         }

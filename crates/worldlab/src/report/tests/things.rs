@@ -249,10 +249,12 @@ fn the_strip_leaves_out_a_thing_whose_story_is_only_the_ordinary_traffic_of_a_ru
 
 #[test]
 fn a_weapon_that_is_sold_says_its_price_and_not_its_wear_in_the_strip_of_facts() {
-    let saved=fixture();let ctx=context(&saved);
+    let mut saved=fixture();
     let weapon=saved.world.players[0].weapon.unwrap();
     let kind=saved.world.items[weapon.index()].kind;
     assert!(saved.content.items[kind.index()].buy_price>0,"the fixture's weapon is one a shop sells");
+    saved.world.players[0].inventory.insert(kind,1);
+    let ctx=context(&saved);
     for target in [Ref::Gear(weapon),Ref::Kind(kind)] {
         let sheet=sheet(&ctx,target);
         let strip=sheet.split("<dl class=\"facts").nth(1).and_then(|rest|rest.split("</dl>").next()).expect("a strip of facts");

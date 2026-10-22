@@ -847,13 +847,13 @@ impl World {
         if window.end<=self.time {return Err(Failure::InvalidParams);}
         let id=CommitmentId(u32::try_from(self.standing.commitments.len()).expect("commitments fit"));
         let obligations=vec![crate::state::Obligation {who:to,duty:Duty::Pay(self.joining_due(dwelling)),status:OStatus::Pending}];
-        crate::world::room_for_one(&mut self.standing.commitments);
+        
         self.standing.commitments.push(Commitment {receipt:None,id,created:self.time,created_by:from,recipient:to,proposal,window:window.clone(),location:None,obligations,phase:CPhase::Proposed,via:None});
         self.compact_commitment_refs(from);self.compact_commitment_refs(to);
         self.players[from.index()].standing.commitments.push(id);self.players[to.index()].standing.commitments.push(id);
         self.send_proposal_message(from,to,id);
         self.schedule(window.end,EventKind::CommitmentDeadline {id});
-        self.record(Receipt::CommitmentProposed {proposer:from,recipient:to,promise:id,expected_answer:self.expected_answer(from,to,&self.standing.commitments[id.index()].proposal)},self.players[from.index()].body.location);
+        self.record(Receipt::CommitmentProposed {proposer:from,recipient:to,promise:id,expected_answer:self.expected_answer(from,to,&self.standing.commitments.get(id.index()).expect("commitment ID is valid").proposal)},self.players[from.index()].body.location);
         Ok(())
     }
     /// Carries out an accepted invitation once the two are together: the one asked pays
@@ -861,18 +861,18 @@ impl World {
     /// the one who asked no longer lives there, nothing is owed. Someone who cannot pay
     /// yet is waited for until the invitation runs out.
     pub(crate) fn settle_tenancy(&mut self,id:CommitmentId,dwelling:DwellingId) {
-        let commitment=&self.standing.commitments[id.index()];
+        let commitment=&self.standing.commitments.get(id.index()).expect("commitment ID is valid");
         let (from,to)=(commitment.created_by,commitment.recipient);
         let Some(due)=commitment.obligations.iter().find_map(|obligation|match obligation.duty {Duty::Pay(due) if obligation.who==to&&obligation.status==OStatus::Pending=>Some(due),_=>None}) else {return;};
         let def=&self.content.dwellings[dwelling.index()];
         let state=&self.dwellings[dwelling.index()];
         let open=state.tenants.contains(&from)&&!state.tenants.contains(&to)&&state.tenants.len()+state.bequests.iter().filter(|bequest|bequest.heir!=to).count()<usize::from(def.beds);
-        if !open {for index in 0..self.standing.commitments[id.index()].obligations.len() {self.terminal_obligation(id,index,OStatus::Void);}return;}
+        if !open {for index in 0..self.standing.commitments.get(id.index()).expect("commitment ID is valid").obligations.len() {self.terminal_obligation(id,index,OStatus::Void);}return;}
         if self.players[to.index()].wallet<due {return;}
         if self.players[to.index()].home.dwelling.is_some() {self.move_out(to).expect("someone with a home can leave it");}
         self.pay_rent(to,due);
         self.move_in(to,dwelling);
-        for index in 0..self.standing.commitments[id.index()].obligations.len() {self.terminal_obligation(id,index,OStatus::Met);}
+        for index in 0..self.standing.commitments.get(id.index()).expect("commitment ID is valid").obligations.len() {self.terminal_obligation(id,index,OStatus::Met);}
     }
     /// Buys from what a cleared home left on sale at this vendor, if any of it is of the
     /// kind asked for; `None` when the purchase is the vendor's own business.

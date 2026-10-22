@@ -173,6 +173,11 @@ impl<'a> Outings<'a> {
             Beat::Lost(who) => ("outing-beat-lost", vec![("{who}", self.player(who))]),
             Beat::Cost { harm, hardest: Some(met) } => ("outing-beat-cost-against", vec![("{harm}", self.figure(harm)), ("{met}", self.met(met))]),
             Beat::Cost { harm, hardest: None } => ("outing-beat-cost", vec![("{harm}", self.figure(harm))]),
+            Beat::Injury(id) => {
+                let event=&self.world.chronicle[id.index()];
+                let injured=*event.actors.first().expect("a lasting injury names the injured person");
+                ("outing-beat-injury", vec![("{who}",self.player(injured)),("{injury}",crate::fights::injury_told(self.world,event.value))])
+            }
             Beat::Ran(Some(met)) => ("outing-beat-ran-from", vec![("{met}", self.met(met))]),
             Beat::Ran(None) => ("outing-beat-ran", Vec::new()),
             Beat::Found(event) => return self.found(event),

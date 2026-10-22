@@ -83,7 +83,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + table(registries, |board| vec_backing(&board.names))
         + vec_backing(fame_totals) + table(fame_days, |days|vec_backing(days)) + vec_backing(fame_start_days)
         + table(moments, |state|state.name.as_ref().map_or(0,string_backing))
-        + table(players, player_backing)
+        + players_allocation(players)
         + table(groups,|group|vec_backing(&group.members)+vec_backing(&group.loot_due)+vec_backing(&group.store)+vec_backing(&group.ledger)+vec_backing(&group.guild.backing_promises)+vec_backing(&group.guild.combat_commands)+vec_backing(&group.guild.visitors)+vec_backing(&group.guild.deeds)+vec_backing(&group.guild.officers)+vec_backing(&group.guild.halls)+vec_backing(&group.guild.works)+vec_backing(&group.guild.standards)+table(&group.guild.squads,|squad|vec_backing(&squad.members))+vec_backing(&group.guild.pool)+vec_backing(&group.guild.stances)+group.guild.meeting.as_ref().map_or(0,|meeting|vec_backing(&meeting.votes)))
         + table(items, |item| vec_backing(&item.owners) + vec_backing(&item.upgrades) + vec_backing(&item.facts))
         + table(parties, |party| {
@@ -94,11 +94,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
             let crate::state::Raid {id: _, leader: _, members, active: _, muster: _, loot_cursor: _, boss: _} = raid;
             vec_backing(members)
         })
-        + table(commitments, |commitment| proposal_backing(&commitment.proposal)
-            + table(&commitment.obligations, |obligation| match &obligation.duty {
-                Duty::Give(bundle) => bundle_backing(bundle),
-                Duty::GuildBacking {..} | Duty::GuildPact {..} | Duty::Membership(_) | Duty::Dues {..} | Duty::BePresent | Duty::Make {..} | Duty::Deliver | Duty::ReturnItem(_) | Duty::Pay(_) => 0,
-            }))
+        + commitments_allocation(commitments)
         + tallies.backing()
         + ledger.backing()
         + decision_scratch.backing()
@@ -109,7 +105,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + vec_backing(marriages) + vec_backing(messages) + vec_backing(locations) + table(bosses,|boss|vec_backing(&boss.contribution)+vec_backing(&boss.origins)+vec_backing(&boss.injuries)+vec_backing(&boss.gear)+vec_backing(&boss.extracted)+vec_backing(&boss.guards)+boss.guards.iter().map(a2_battle::CombatantSetup::heap_bytes).sum::<u64>()) + vec_backing(floors)
         + crate::life::larder::waters_backing(waters) + vec_backing(game) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + crate::life::making::apprenticeship::terms_backing(apprenticeships) + vec_backing(songs) + vec_backing(first_made) + vec_backing(lots) + table(cook_offs, |cook_off| vec_backing(&cook_off.entries)) + crate::life::home::dwellings_backing(dwellings) + garden.backing() + table(taverns,crate::life::Tavern::backing) + patronage.backing()
         + table(market, vec_backing) + tree_backing(queue) + tree_backing(storylet_cooldowns) + vec_backing(goal_events) + vec_backing(career_events) + vec_backing(wedding_events)
-        + vec_backing(propagation)
+        + propagation.allocation_bytes()
         + table(input_log, |input| turn_backing(&input.turn)) + vec_backing(decision_queue) + vec_backing(battle_inputs)
         + vec_backing(traced)
         + table(traces, |record| {
@@ -123,8 +119,58 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + table(fights, fight_backing)
         + table(expeditions, crate::expedition::Expedition::backing) + vec_backing(told) + vec_backing(traps) + vec_backing(rooms)
         + combat_metrics_backing(combat_metrics) + misinformation_metrics_backing(misinformation_metrics)
-        + bytes(1, size_of::<Content>()) + content_backing(content) + bytes(2,size_of::<usize>())
-        // Shared packs live outside the World allocation and include their own inline storage.
+        + content_allocation(content, battle, telling, links)
+}
+
+#[cfg(feature = "memory-audit")]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct StateAllocationBreakdown {
+    pub total_bytes: u64,
+    pub players_bytes: u64,
+    pub content_bytes: u64,
+    pub commitments_bytes: u64,
+    pub commitment_storage_bytes: u64,
+    pub commitment_details_bytes: u64,
+    pub fights_bytes: u64,
+    pub propagation_bytes: u64,
+    pub observer_bytes: u64,
+    pub other_bytes: u64,
+}
+
+#[cfg(feature = "memory-audit")]
+pub fn state_allocation_breakdown(world: &World) -> StateAllocationBreakdown {
+    let total_bytes = state_allocation_bound(world);
+    let players_bytes = players_allocation(&world.players);
+    let content_bytes = content_allocation(&world.content, &world.battle, &world.telling, &world.links);
+    let commitment_storage_bytes = world.standing.commitments.storage_backing_bytes();
+    let commitment_details_bytes = world.standing.commitments.live_records().map(commitment_details_backing).sum::<u64>();
+    let commitments_bytes = commitment_storage_bytes + commitment_details_bytes;
+    let fights_bytes = table(&world.fights, fight_backing);
+    let propagation_bytes = world.propagation.allocation_bytes();
+    let observer_bytes = observer_allocation_bound(world);
+    let other_bytes = total_bytes
+        .checked_sub(players_bytes + content_bytes + commitments_bytes + fights_bytes + propagation_bytes + observer_bytes)
+        .expect("allocation components fit in the total bound");
+    StateAllocationBreakdown { total_bytes, players_bytes, content_bytes, commitments_bytes, commitment_storage_bytes, commitment_details_bytes, fights_bytes, propagation_bytes, observer_bytes, other_bytes }
+}
+
+fn commitments_allocation(commitments:&crate::social::CommitmentStore)->u64 {
+    commitments.storage_backing_bytes()+commitments.live_records().map(commitment_details_backing).sum::<u64>()
+}
+
+fn commitment_details_backing(commitment:&crate::state::Commitment)->u64 {
+    proposal_backing(&commitment.proposal)+table(&commitment.obligations,|obligation|match &obligation.duty {
+        Duty::Give(bundle)=>bundle_backing(bundle),
+        Duty::GuildBacking {..}|Duty::GuildPact {..}|Duty::Membership(_)|Duty::Dues {..}|Duty::BePresent|Duty::Make {..}|Duty::Deliver|Duty::ReturnItem(_)|Duty::Pay(_)=>0,
+    })
+}
+
+fn players_allocation(players: &Vec<Player>) -> u64 {
+    table(players, player_backing)
+}
+
+fn content_allocation(content: &Content, battle: &a2_battle::BattlePack, telling: &a2_content::telling::TellingPack, links: &crate::bridge::Links) -> u64 {
+    bytes(1, size_of::<Content>()) + content_backing(content) + bytes(2,size_of::<usize>())
         + battle.memory_bytes() + bytes(2,size_of::<usize>())
         + bytes(1, size_of::<a2_content::telling::TellingPack>()) + table(&telling.words.templates, template_def_backing) + table(&telling.words.sentences, string_backing) + bytes(2,size_of::<usize>())
         + table(&links.boss_patterns, vec_backing) + table(&links.boss_drops, vec_backing) + vec_backing(&links.bosses) + vec_backing(&links.prosthetics) + vec_backing(&links.trap_wounds)
@@ -296,7 +342,7 @@ fn cognition_backing(cognition: &crate::cognition_metrics::CognitionMetrics) -> 
         completed_intention_minutes: _, intention_durations, waking_minutes: _, career_aligned_minutes: _,
         days, current_day: _, current_intentions,
     } = cognition;
-    tree_backing(intention_durations) + vec_backing(days) + vec_backing(current_intentions)
+    intention_durations.backing_bytes() + vec_backing(days) + vec_backing(current_intentions)
 }
 
 fn mind_backing(mind: &crate::mind::Mind) -> u64 {
@@ -1467,9 +1513,9 @@ mod tests {
         world.chronicle.push(ChronicleEvent {id:EventId(0),time:SimTime::ZERO,kind:ChronicleKindId(0),actors:vec![PlayerId(0);100],location:LocationId(0),reasons:Vec::with_capacity(100),item:None,commitment:None,value:0,expedition:None,fact:None,second:None});
         world.chronicle.reserve_exact(100);
         assert_eq!(state_allocation_bound(&world), before);
-        world.propagation.reserve_exact(5);
+        world.propagation.push(PropagationRecord::new(SimTime::ZERO,PlayerId(0),FactKey {kind:FactKindId(0),a:0,b:0},0,Permille::ZERO,Source::Observed,0));
         let propagation = state_allocation_bound(&world);
-        assert_eq!(propagation - before, u64::try_from(world.propagation.capacity() * std::mem::size_of::<PropagationRecord>()).unwrap());
+        assert_eq!(propagation - before, world.propagation.allocation_bytes());
         world.input_log.reserve_exact(5);
         let inputs = state_allocation_bound(&world);
         assert_eq!(inputs - propagation, u64::try_from(world.input_log.capacity() * std::mem::size_of::<InputRecord>()).unwrap());
@@ -1497,7 +1543,7 @@ mod tests {
             u64::try_from(cognition.days.capacity() * std::mem::size_of::<crate::cognition_metrics::DayPersistence>()
                 + cognition.current_intentions.capacity() * std::mem::size_of::<(MethodId,SimTime,u32)>()).unwrap());
         let buffers = state_allocation_bound(&world);
-        for raw in 1..7 { world.players[0].cognition.intention_durations.insert(raw * 30, 1); }
+        for raw in 1..7 { world.players[0].cognition.intention_durations.record_completed_intention(raw * 30); }
         assert!(state_allocation_bound(&world) > buffers);
     }
 

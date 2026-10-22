@@ -3,6 +3,7 @@ use std::collections::{BTreeMap,BTreeSet};
 use hashbrown::HashMap;
 use a2_base::{SimTime,calibration::highlights as weigh,ids::{EventId,PlayerId,TraitId}};
 use a2_content::{Content,LocationKind,TraitFamily,runtime::{ChronicleName,ScaleName}};
+use a2_protocol::ReasonRef;
 use a2_sim::{World,state::{ChronicleEvent,Life}};
 use crate::{character,highlights::{self,Felt},history,notability,stories::StoryLine,told::{Entity,Mentioned,Told}};
 
@@ -88,7 +89,9 @@ impl BiographyIndex {
         let templates:HashMap<_,_>=world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
         let ledgers=work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(content,PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect());
         let recall=notability::top_stakes_events_by_person(world,content,scores);
-        let context=Context {world,content,templates,events:&events,recall:&recall,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories,promoted,causes:history::Causes::over(world,shape),clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor,reads:reading_kinds(content)};
+        let causes=history::Causes::over(world,shape);
+        let cognition=cognitive_choices(world,content,&events,&causes);
+        let context=Context {world,content,templates,events:&events,recall:&recall,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories,promoted,causes,clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor,reads:reading_kinds(content),cognition:&cognition};
         let lives:Vec<Vec<Candidate>>=events.iter().enumerate().map(|(index,events)|context.candidates(PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect();
         let repeats=Repeats::of(&lives);
         let mut used=BTreeMap::<String,i64>::new();
@@ -130,7 +133,7 @@ impl BiographyIndex {
 #[derive(Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
 /// What a line is about. A life tells one line of a family at most unless it must tell more, so
 /// that one part of a life does not crowd out the rest.
-enum Theme {Survival,Promises,Career,Personality,Boss,Discovery,Relationships,Equipment,Water,Recognition,Home,Household,Ending,Table,Cup,Craft,Nerve,Living,Company,Field,Town,Trade}
+enum Theme {Survival,Promises,Career,Personality,Boss,Discovery,Relationships,Equipment,Water,Recognition,Home,Household,Ending,Table,Cup,Craft,Nerve,Living,Company,Field,Town,Trade,Cognition}
 impl Theme {
     /// Bookkeeping about where someone slept, what they ate and drank and what they were known for: told only where nothing else is.
     fn is_trivia(self)->bool {matches!(self,Theme::Home|Theme::Household|Theme::Living|Theme::Cup|Theme::Table)}
@@ -207,6 +210,7 @@ fn marks_the_person(frame:&str)->bool {
 const KEPT_FIGHT:&str="kept-fight";
 /// What a line the story program recognised is counted as: its words are its storylet's.
 const RECOGNISED:&str="recognised";
+const COGNITIVE_CHOICE:&str="biography-cognitive-choice";
 /// What is said of the turns a life had to tell and had no room to tell one by one.
 const REST:&str="biography-rest";
 /// The kinds of event a life story can read a line from, every kind the arms of `turn`, `fare_turn` and `leisure_turn` name, and so
@@ -217,8 +221,8 @@ const READ_KINDS:&[&str]=&[
     "book-found", "book-lent", "book-lost", "book-read", "book-sold", "boss-attempt", "boss-cleared", "boss-retreat", "boss-surprise", "broke",
     "career-change", "chest-empty", "chest-opened", "clear-missed", "commitment-broken", "confided", "creature-driven-off", "creature-enraged",
     "death", "discovery", "drunk-promise", "estate-sale", "evicted", "expedition-ended", "feast-alone", "feast-kept", "fidelity-breached",
-    "fight-collapse", "fine-meal", "first-drunk", "forage-found", "gift-slighted", "gift-welcomed", "got-out", "grief", "heartened", "heir-named",
-    "held", "hidden-water-found", "home-inherited", "home-taken", "household-formed", "infection-cured-by", "keepsake-given",
+    "fight-collapse", "fine-meal", "first-drunk", "forage-found", "gift-slighted", "gift-welcomed", "goal-abandoned", "goal-achieved", "got-out", "grief", "heartened", "heir-named",
+    "held", "hidden-water-found", "home-inherited", "home-taken", "household-formed", "infection-cured-by", "intention-change", "keepsake-given",
     "key-taken", "last-reader-died", "lasting-injury", "lesson-given", "lifestyle-earned", "lifestyle-lost", "limb-lost-to-rot", "limb-taken",
     "limb-taken-by", "look-alike-spotted", "look-alike-taken", "loot-after-death", "loot-claim", "made-rare", "made-to-order", "masterwork",
     "meal-recalled", "meal-shared", "misinformation-harm", "moment-found", "moment-named", "moment-shared", "named-find", "named-fish-landed", "named-fish-lost",
@@ -229,6 +233,31 @@ const READ_KINDS:&[&str]=&[
     "victory-meal", "vista-found", "water-secret-sold", "way-earned", "way-lost", "wealth-loss", "wedding", "widowed", "wound-infected",
 ];
 fn reading_kinds(content:&Content)->Vec<bool> {content.chronicle_kinds.iter().map(|kind|READ_KINDS.contains(&kind.name.as_str())).collect()}
+struct CognitiveChoice {goal:EventId,goal_kind:i32,duration:u32,told:Told}
+fn cognitive_choices(world:&World,content:&Content,events:&[Vec<(&ChronicleEvent,i64)>],causes:&history::Causes<'_>)->HashMap<EventId,CognitiveChoice> {
+    let mut choices=HashMap::new();
+    for (index,life) in events.iter().enumerate() {
+        let actor=PlayerId(u32::try_from(index).expect("player ID fits"));
+        for (event,_) in life {
+            if event.actors.first()!=Some(&actor) {continue;}
+            let Some(name)=content.runtime.chronicle_name(event.kind) else {continue;};
+            if !matches!(name,ChronicleName::IntentionChange|ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {continue;}
+            let Some(goal)=causes.chain(event.id).into_iter().rev().find(|cause|cause.id!=event.id&&content.runtime.chronicle_name(cause.kind)==Some(ChronicleName::GoalAdopted)&&cause.actors.first()==Some(&actor)&&(name==ChronicleName::IntentionChange||cause.value==event.value)) else {continue;};
+            let duration=event.time.0.saturating_sub(goal.time.0);
+            if duration<1440 {continue;}
+            let told=if matches!(name,ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {crate::motive::biography_goal_span_line(world,event,goal)} else {
+                let fact=event.reasons.iter().filter(|reason|reason.weight>0).filter_map(|reason|match &reason.reference {
+                    ReasonRef::Belief(fact)=>Some((reason.weight,a2_sim::state::FactKey::from(fact))),
+                    _=>None,
+                }).max_by_key(|(weight,_)|*weight).map(|(_,fact)|fact);
+                crate::motive::biography_choice_line(world,event,goal,fact)
+            };
+            let Some(told)=told else {continue;};
+            choices.insert(event.id,CognitiveChoice {goal:goal.id,goal_kind:goal.value,duration,told});
+        }
+    }
+    choices
+}
 /// Everyone an event names, once each.
 fn named_once(event:&ChronicleEvent)->impl Iterator<Item=PlayerId>+'_ {
     event.actors.iter().enumerate().filter(|(at,actor)|!event.actors[..*at].contains(actor)).map(|(_,actor)|*actor)
@@ -255,6 +284,7 @@ struct Context<'a> {
     floor:i32,
     /// For each kind of event by its place in the pack, whether a life story reads lines from it (`READ_KINDS`).
     reads:Vec<bool>,
+    cognition:&'a HashMap<EventId,CognitiveChoice>,
 }
 impl Context<'_> {
     fn kind(&self,event:&ChronicleEvent)->&str {&self.content.chronicle_kinds[event.kind.index()].name}
@@ -470,12 +500,35 @@ impl Context<'_> {
         let stands=|candidate:&Candidate|candidate.line.kind.starts_with("biography-death")||candidate.line.kind.starts_with("biography-wedding")||candidate.line.kind.starts_with("biography-boss-clear");
         let kept:Vec<usize>=(0..events.len()).filter(|&at|{
             let line=&events[at].line.line;
-            line.evidence.is_empty()||stands(&events[at])||!(0..events.len()).any(|other|other!=at&&{
+            events[at].theme==Theme::Cognition||line.evidence.is_empty()||stands(&events[at])||!(0..events.len()).any(|other|other!=at&&{
                 let wider=&events[other].line.line;
                 line.evidence.iter().all(|id|wider.evidence.contains(id))&&(wider.evidence.len()>line.evidence.len()||key(other)>key(at)||key(other)==key(at)&&other<at)
             })
         }).collect();
-        let chosen=highlights::select_by_recall(&kept.iter().map(|at|entries[*at]).collect::<Vec<_>>(),&kept.iter().map(|at|priorities[*at].clone()).collect::<Vec<_>>(),weigh::MAX_MANDATORY,weigh::MAX_LIFE_HIGHLIGHTS,self.floor);
+        let mut chosen=highlights::select_by_recall(&kept.iter().map(|at|entries[*at]).collect::<Vec<_>>(),&kept.iter().map(|at|priorities[*at].clone()).collect::<Vec<_>>(),weigh::MAX_MANDATORY,weigh::MAX_LIFE_HIGHLIGHTS,self.floor);
+        let mut caused=BTreeSet::new();
+        for selected in &chosen.told {
+            let candidate=&events[kept[*selected]];
+            if candidate.theme==Theme::Cognition {continue;}
+            for id in &candidate.line.evidence {
+                if let Some(event)=self.event(*id) {caused.extend(self.causes.direct(event));}
+            }
+        }
+        let linked=kept.iter().enumerate().filter(|(position,at)|events[**at].theme==Theme::Cognition&&!chosen.told.contains(position)&&caused.contains(&events[**at].line.evidence[0]))
+            .map(|(_,at)|*at).max_by_key(|at|(entries[*at].parts.total(),std::cmp::Reverse(entries[*at].order)));
+        let pursuit=linked.or_else(||kept.iter().enumerate().filter(|(position,at)|events[**at].theme==Theme::Cognition&&!chosen.told.contains(position))
+            .map(|(_,at)|*at).max_by_key(|at|self.cognition.get(&events[*at].line.evidence[0]).map_or(0,|choice|choice.duration)));
+        if let Some(pursuit)=pursuit {
+            let position=kept.iter().position(|at|*at==pursuit).expect("a pursuit remains eligible");
+            if chosen.told.len()<weigh::MAX_LIFE_HIGHLIGHTS {chosen.told.push(position);}
+            else {
+                let replace=chosen.told.iter().enumerate().filter(|(_,at)|!entries[kept[**at]].mandatory)
+                    .min_by_key(|(_,at)|(entries[kept[**at]].parts.total(),entries[kept[**at]].order)).map(|(slot,_)|slot)
+                    .expect("a selection below the life highlight limit has a non-mandatory slot");
+                chosen.told[replace]=position;
+            }
+            chosen.told.sort_unstable();
+        }
         let mut events:Vec<Option<Candidate>>=events.into_iter().map(Some).collect();
         let mut out:Vec<Placed>=Vec::new();
         // Two lines are joined by a cause only where each is one event told in one sentence in the pack's own words.
@@ -643,6 +696,12 @@ impl Context<'_> {
         let kind=self.kind(event);let primary=event.actors.first().copied()?;
         let personal=primary==player;
         match kind {
+            "goal-abandoned"|"goal-achieved"|"intention-change" if personal=>{
+                let cognition=self.cognition.get(&event.id)?;
+                let line=BiographyLine {from:event.time,to:event.time,text:cognition.told.text.clone(),mentions:cognition.told.mentions.clone(),evidence:vec![event.id,cognition.goal],tally:false,felt:None};
+                let repeat=format!("{COGNITIVE_CHOICE}|{}|{}|{}",cognition.goal_kind,kind,event.second.unwrap_or(-1));
+                Some((Telling {line,kind:COGNITIVE_CHOICE,values:Vec::new(),repeat,count:1},Theme::Cognition))
+            }
             "moment-found"|"moment-shared"|"moment-named"|"keepsake-given"=>{
                 let moment=self.content.moments.get(usize::try_from(event.value).ok()?)?;
                 let mut values=vec![("{moment}",Told::naming(&moment.title,Entity::Moment(moment.id))),("{wonder}",moment.describe.clone().into())];
@@ -1104,7 +1163,9 @@ impl BiographyIndex {
         let templates:HashMap<_,_>=world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
         let ledgers=work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(content,PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect());
         let recall=notability::top_stakes_events_by_person(world,content,scores);
-        let context=Context {world,content,templates,events:&events,recall:&recall,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&[],promoted:&[],causes:history::Causes::new(world),clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor:i32::MIN,reads:reading_kinds(content)};
+        let causes=history::Causes::new(world);
+        let cognition=cognitive_choices(world,content,&events,&causes);
+        let context=Context {world,content,templates,events:&events,recall:&recall,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&[],promoted:&[],causes,clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor:i32::MIN,reads:reading_kinds(content),cognition:&cognition};
         context.merged(context.candidates(player,&events[player.index()])).into_iter().map(|candidate|candidate.line.line).collect()
     }
 }
@@ -1167,6 +1228,55 @@ mod tests {
         }
         for listed in READ_KINDS {assert!(content.chronicle_kinds.iter().any(|kind|kind.name==*listed),"READ_KINDS lists `{listed}`, which is no kind of the pack");}
         assert!(READ_KINDS.windows(2).all(|pair|pair[0]<pair[1]),"READ_KINDS is in order, without repeats");
+    }
+
+    #[test]
+    fn a_biography_can_tell_a_belief_that_led_to_a_later_choice() {
+        let (content,mut world)=fixture();
+        let goal=content.goals.iter().find(|goal|goal.name=="earn-col").expect("earning goal");
+        let method=content.methods.iter().find(|method|method.goal==goal.id).expect("a method for coin");
+        let fact=content.facts.iter().find(|fact|fact.name=="zone-danger").expect("zone danger fact");
+        let location=content.locations[0].id;
+        let goal=recorded(&content,0,1440,"goal-adopted",&[0],i32::from(goal.id.0));
+        let mut choice=recorded(&content,1,2880,"intention-change",&[0],0);
+        choice.second=Some(i32::from(method.id.0));
+        choice.reasons=vec![
+            Reason {reference:ReasonRef::Belief(a2_protocol::FactRef {kind:fact.id,a:u32::from(location.0),b:0}),weight:1000},
+            Reason {reference:ReasonRef::Event(goal.id),weight:1000},
+        ];
+        world.chronicle=vec![goal,choice];
+        let lives=everything(&world,&content);
+        let line=lives.lines(PlayerId(0)).iter().find(|line|line.evidence==[EventId(1),EventId(0)]).expect("the choice is told with its evidence");
+        assert!(line.text.contains("belief about")&&line.text.contains(&content.methods[method.id.index()].says),"{}",line.text);
+    }
+
+    #[test]
+    fn a_biography_can_tell_a_goal_pursued_across_days() {
+        let (content,mut world)=fixture();
+        let goal=content.goals.iter().find(|goal|goal.name=="earn-col").expect("earning goal");
+        let method=content.methods.iter().find(|method|method.goal==goal.id).expect("a method for earning");
+        let adopted=recorded(&content,0,1440,"goal-adopted",&[0],i32::from(goal.id.0));
+        let mut choice=recorded(&content,1,4320,"intention-change",&[0],0);
+        choice.second=Some(i32::from(method.id.0));
+        choice.reasons=vec![Reason {reference:ReasonRef::Event(adopted.id),weight:1000}];
+        world.chronicle=vec![adopted,choice];
+        let lives=everything(&world,&content);
+        let line=lives.lines(PlayerId(0)).iter().find(|line|line.evidence==[EventId(1),EventId(0)]).expect("the pursuit is told with its evidence");
+        assert!(line.text.contains("since day 1")&&line.text.contains("then chose to")&&line.text.contains(&content.methods[method.id.index()].says),"{}",line.text);
+        assert!(!line.text.contains("belief"),"{}",line.text);
+    }
+
+    #[test]
+    fn a_biography_can_tell_a_multiday_goal_pursuit_to_its_outcome() {
+        let (content,mut world)=fixture();
+        let goal=content.goals.iter().find(|goal|goal.name=="earn-col").expect("earning goal");
+        let adopted=recorded(&content,0,1440,"goal-adopted",&[0],i32::from(goal.id.0));
+        let mut achieved=recorded(&content,1,4*1440,"goal-achieved",&[0],i32::from(goal.id.0));
+        achieved.reasons=vec![Reason {reference:ReasonRef::Event(adopted.id),weight:1000}];
+        world.chronicle=vec![adopted,achieved];
+        let lives=everything(&world,&content);
+        let line=lives.lines(PlayerId(0)).iter().find(|line|line.evidence==[EventId(1),EventId(0)]).expect("the achieved pursuit is told with its evidence");
+        assert!(line.text.contains("pursued coin from day 1 until day 4")&&line.text.contains("achieved it"),"{}",line.text);
     }
 
     #[test]

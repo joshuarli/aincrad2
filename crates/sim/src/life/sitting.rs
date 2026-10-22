@@ -112,7 +112,7 @@ impl World {
     /// the guest, warmer, having been fed.
     pub(crate) fn settle_meal(&mut self, id: a2_base::ids::CommitmentId) {
         use a2_content::runtime::RelRuleName;
-        let commitment = self.standing.commitments[id.index()].clone();
+        let commitment = self.standing.commitments.get(id.index()).expect("commitment ID is valid").clone();
         let a2_protocol::Proposal::Meal { dish, at, .. } = commitment.proposal else { unreachable!("only a meal is served here") };
         let (host, guest) = (commitment.created_by, commitment.recipient);
         if self.meal_can_be_served(host, guest, dish, at).is_err() { return; }

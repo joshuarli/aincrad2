@@ -47,7 +47,7 @@ fn an_order_for_a_fish_not_yet_caught_is_met_by_a_better_one_paid_for_and_told()
     assert!(held(&world, Q, "Silver Sardine").is_empty());
     assert_eq!(held(&world, P, "Silver Sardine"), [(3, 2)], "what was asked or better");
     assert_eq!((world.players[P.index()].wallet, world.players[Q.index()].wallet), (wallets.0 - 30, wallets.1 + 30));
-    assert!(world.standing.commitments[id.index()].obligations.iter().all(|duty| duty.status == OStatus::Met));
+    assert!(world.standing.commitments.get(id.index()).expect("commitment ID is valid").obligations.iter().all(|duty| duty.status == OStatus::Met));
     let sardine = kind(&world.content, "Silver Sardine");
     assert_eq!(told(&world, "ingredient-brought"), [(vec![Q, P], i32::from(sardine.0), Some(30))]);
     world.validate_invariants().unwrap();
@@ -69,7 +69,8 @@ fn what_a_shop_sells_is_never_awaited_and_a_worse_catch_does_not_meet_an_order()
     assert_eq!(held(&world, Q, "Silver Sardine"), [(2, 1)]);
     clock_to(&mut world, start.plus_minutes(360));
     world.deadline(id);
-    let owed = world.standing.commitments[id.index()].obligations.iter().find(|duty| duty.who == Q && matches!(duty.duty, crate::state::Duty::Give(_))).unwrap();
+    let commitment=world.standing.commitments.get(id.index()).expect("commitment ID is valid");
+    let owed = commitment.obligations.iter().find(|duty| duty.who == Q && matches!(duty.duty, crate::state::Duty::Give(_))).unwrap();
     assert_eq!(owed.status, OStatus::Broken(BreakReason::GoodsUnavailable));
     assert!(told(&world, "ingredient-brought").is_empty());
     world.validate_invariants().unwrap();

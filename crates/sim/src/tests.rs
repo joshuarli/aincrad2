@@ -297,7 +297,7 @@ fn terminal_run_voids_every_pending_obligation_once() {
     let c=fixture();let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);
     w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(1),window:Window {start:SimTime(50),end:SimTime(80)}},None).unwrap();
     w.reply(PlayerId(1),MessageId(0),true).unwrap();w.finish_stalled();
-    assert!(w.standing.commitments[0].obligations.iter().all(|o|o.status==crate::OStatus::Void));let count=w.chronicle.len();w.finish_stalled();assert_eq!(w.chronicle.len(),count);
+    assert!(w.standing.commitments.get(0).expect("commitment ID is valid").obligations.iter().all(|o|o.status==crate::OStatus::Void));let count=w.chronicle.len();w.finish_stalled();assert_eq!(w.chronicle.len(),count);
 }
 
 #[test]
@@ -443,7 +443,7 @@ fn a_proposal_reveals_only_explicit_unique_goods_and_guide_fact_keys() {
 #[test]
 fn completed_proposals_do_not_reveal_later_changes_to_transferred_items() {
     let mut c=fixture();for name in ["commitment-kept","fair-trade"]{c.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(c.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:0,familiarity:0,memory:false});}c.population.count=3;c.names.push("Three".into());let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);let item=w.create_item(ItemKindId(0),PlayerId(0), crate::ledger::Source::Birth);
-    w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give:Bundle {goods:vec![Good::Item {item}]},want:Bundle {goods:vec![Good::Col {amount:10}]},at:LocationId(0),window:Window {start:SimTime(10),end:SimTime(60)}},None).unwrap();w.reply(PlayerId(1),MessageId(0),true).unwrap();w.time=SimTime(10);w.open_commitment(CommitmentId(0));assert_eq!(w.standing.commitments[0].phase,crate::CPhase::Closed);assert_eq!(w.items[item.index()].owner,crate::ItemOwner::Player(PlayerId(1)));
+    w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give:Bundle {goods:vec![Good::Item {item}]},want:Bundle {goods:vec![Good::Col {amount:10}]},at:LocationId(0),window:Window {start:SimTime(10),end:SimTime(60)}},None).unwrap();w.reply(PlayerId(1),MessageId(0),true).unwrap();w.time=SimTime(10);w.open_commitment(CommitmentId(0));assert_eq!(w.standing.commitments.get(0).expect("commitment ID is valid").phase,crate::CPhase::Closed);assert_eq!(w.items[item.index()].owner,crate::ItemOwner::Player(PlayerId(1)));
     w.transfer_item(item,crate::ItemOwner::Player(PlayerId(2)));w.players[2].body.location=LocationId(1);w.items[item.index()].plus=5;w.items[item.index()].durability=7;
     let view=w.observe(PlayerId(0));assert!(view.commitments[0].offered_items.is_empty());assert!(!view.me.inventory.iter().any(|owned|owned.item==Some(item)));
 }
@@ -672,7 +672,7 @@ fn commitment_causes_require_an_earlier_receipt_in_the_chronicle_prefix() {
     world.chronicle[claim.index()].reasons.push(Reason {reference:ReasonRef::Commitment(promise),weight:1000});
     world.validate_invariants().unwrap();
     world.chronicle[first.index()].time=SimTime(120);
-    world.standing.commitments[0].receipt=Some(second);
+    world.standing.commitments.get_mut(0).expect("commitment remains mutable").receipt=Some(second);
     world.validate_invariants().unwrap();
     world.chronicle[second.index()].time=SimTime(120);
     assert_eq!(world.validate_invariants().unwrap_err(),"chronicle commitment cause has no earlier receipt");
@@ -683,7 +683,7 @@ fn commitment_causes_require_an_earlier_receipt_in_the_chronicle_prefix() {
     assert!(later>claim);
     assert_eq!(world.validate_invariants().unwrap_err(),"chronicle commitment cause has no earlier receipt");
     world.chronicle[first.index()].time=SimTime::ZERO;world.chronicle[first.index()].commitment=Some(promise);
-    world.standing.commitments[0].receipt=Some(first);
+    world.standing.commitments.get_mut(0).expect("commitment remains mutable").receipt=Some(first);
     world.chronicle[claim.index()].reasons[0].reference=ReasonRef::Commitment(CommitmentId(1));
     assert_eq!(world.validate_invariants().unwrap_err(),"chronicle commitment cause has no earlier receipt");
     world.chronicle[claim.index()].reasons[0].reference=ReasonRef::Commitment(promise);
@@ -722,17 +722,17 @@ fn commitment_receipt_is_recorded_before_consequences_and_checked_on_restore() {
     let content=fixture();let mut world=World::new(&content,&a2_battle::BattlePack::default(),3);
     let promise=CommitmentId(0);
     world.standing.commitments.push(crate::Commitment {receipt:None,id:promise,created:world.time,created_by:PlayerId(0),recipient:PlayerId(1),proposal:Proposal::Membership,window:Window {start:world.time,end:SimTime(60)},location:Some(LocationId(0)),obligations:Vec::new(),phase:crate::CPhase::Closed,via:None});
-    assert_eq!(world.standing.commitments[0].receipt,None);
+    assert_eq!(world.standing.commitments.get(0).expect("commitment ID is valid").receipt,None);
     let receipt=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise,expected_answer:None},LocationId(0));
-    assert_eq!(world.standing.commitments[0].receipt,Some(receipt));
+    assert_eq!(world.standing.commitments.get(0).expect("commitment ID is valid").receipt,Some(receipt));
     world.record_with_causes(Receipt::IntentionChange {planner:PlayerId(0),active:0,method:None},LocationId(0),Some(Vec::new()),vec![Reason {reference:ReasonRef::Commitment(promise),weight:1000}],None);
     let later=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise,expected_answer:None},LocationId(0));
-    assert_eq!(world.standing.commitments[0].receipt,Some(receipt));
+    assert_eq!(world.standing.commitments.get(0).expect("commitment ID is valid").receipt,Some(receipt));
     world.validate_invariants().unwrap();
     let restored=World::restore(&content,&a2_battle::BattlePack::default(),&world.snapshot()).unwrap();
-    assert_eq!(restored.standing.commitments[0].receipt,Some(receipt));
+    assert_eq!(restored.standing.commitments.get(0).expect("commitment ID is valid").receipt,Some(receipt));
     restored.validate_invariants().unwrap();
-    world.standing.commitments[0].receipt=Some(later);
+    world.standing.commitments.get_mut(0).expect("commitment remains mutable").receipt=Some(later);
     assert_eq!(world.validate_invariants().unwrap_err(),"commitment receipt index disagrees with chronicle");
 }
 

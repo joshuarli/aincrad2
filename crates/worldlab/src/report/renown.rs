@@ -144,11 +144,12 @@ impl RenownIndex {
                     let seen=broken_receipts.entry((id,who)).or_default();
                     // Existing proposal duties terminate in authored obligation order.
                     let obligation=world.standing.commitments.get(id.index())?.obligations.iter()
-                        .filter(|obligation|obligation.who==who&&matches!(obligation.status,a2_sim::state::OStatus::Broken(_))).nth(*seen);
+                        .filter(|obligation|obligation.who==who&&matches!(obligation.status,a2_sim::state::OStatus::Broken(_))).nth(*seen)
+                        .map(|obligation|obligation.status.clone());
                     *seen+=1;
                     obligation
                 })
-                .is_some_and(|obligation|matches!(obligation.status,a2_sim::state::OStatus::Broken(a2_sim::state::BreakReason::GoodsUnavailable|a2_sim::state::BreakReason::InsufficientCol)));
+                .is_some_and(|status|matches!(status,a2_sim::state::OStatus::Broken(a2_sim::state::BreakReason::GoodsUnavailable|a2_sim::state::BreakReason::InsufficientCol)));
             for line in &def.consequences {
                 if physical_failure&&matches!(line,a2_content::ChronicleConsequence::Karma {..}|a2_content::ChronicleConsequence::Deed {..}) {continue;}
                 let a2_content::ChronicleConsequence::Karma {role,amount}=line else {continue;};

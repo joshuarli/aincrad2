@@ -1660,3 +1660,25 @@ This replaces the port-first sequencing in D84–D85 without changing simulation
 qualification criteria or the meaning of retained evidence. Later balancing and broader
 qualification work need their own scope and current evidence. A resumed port must select
 an explicit reference revision; it does not inherit qualification from this cleanup.
+
+### D193 — Store propagation history in compressed chunks
+Readiness work, 2026-10-22. `World.propagation` changes from `Vec<PropagationRecord>` to
+`PropagationHistory`, sealing 4,096-record chunks with compression so the retained learning
+history can fit the existing resident-state budget. Serialization remains the original flat
+record sequence, preserving snapshot and `propagation.bin` postcard bytes. The Rust field type
+is a public API change; the state budget continues to count its pending and compressed backing.
+*Reversed by* a bounded representation that meets the same budget while keeping sequence bytes.
+
+### D194 — Compress saved chronicle payloads
+Readiness work, 2026-10-22. `A2CH` version 4 compresses the complete lossless chronicle payload
+with Zstandard to meet the existing encoded-history budget. Readers retain support for DEFLATE
+version 3 and uncompressed version 2; compressed decoding rejects output above 512 MiB and
+trailing bytes. *Reversed by* a lossless codec that meets the same budget and retains bounded
+decoding.
+
+### D195 — Page the terminal commitment history
+Readiness work, 2026-10-22. `CommitmentHistory.commitments` changes from `Vec<Commitment>` to
+`CommitmentStore`, sealing complete terminal pages while preserving dense IDs, ordered reads and
+the flat postcard sequence bytes. This public Rust field type change reduces retained commitment
+memory without dropping history. *Reversed by* a representation that meets the same bound while
+preserving the sequence bytes.

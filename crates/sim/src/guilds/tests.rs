@@ -22,7 +22,7 @@ fn accepting_membership_founds_a_persistent_band_and_retains_its_commitment() {
     world.leave_party(PlayerId(0));
     assert_eq!(world.groups[group.index()].members.len(),2);
     let membership=world.players[1].group.unwrap().commitment;
-    assert_eq!(world.standing.commitments[membership.index()].phase,CPhase::Open);
+    assert_eq!(world.standing.commitments.get(membership.index()).expect("commitment ID is valid").phase,CPhase::Open);
     world.validate_invariants().unwrap();
 }
 #[test]
@@ -34,7 +34,7 @@ fn dues_transfer_money_and_insufficient_col_breaks_only_that_weeks_obligation() 
     world.day_groups();assert_eq!(world.groups[0].purse,due);
     assert_eq!(world.ledger_holdings().col,total);
     assert!(world.groups[0].ledger.iter().any(|entry|entry.who==poorer&&entry.kind==LedgerKind::DuesBroken));
-    assert_eq!(world.standing.commitments[world.players[1].group.unwrap().commitment.index()].phase,CPhase::Open);
+    assert_eq!(world.standing.commitments.get(world.players[1].group.unwrap().commitment.index()).expect("commitment ID is valid").phase,CPhase::Open);
     world.validate_invariants().unwrap();
 }
 #[test]
@@ -43,7 +43,7 @@ fn a_band_outlasts_a_member_and_leave_has_a_terminal_receipt() {
     let promise=world.players[1].group.unwrap().commitment;
     world.leave_group(PlayerId(1),GroupLeaveReason::Cost).unwrap();
     assert!(world.players[1].group.is_none());assert_eq!(world.groups[0].members,[PlayerId(0),PlayerId(2)]);
-    assert_eq!(world.standing.commitments[promise.index()].obligations.iter().find(|o|o.who==PlayerId(1)).unwrap().status,OStatus::Withdrawn);
+    assert_eq!(world.standing.commitments.get(promise.index()).expect("commitment ID is valid").obligations.iter().find(|o|o.who==PlayerId(1)).unwrap().status,OStatus::Withdrawn);
     world.players[0].body.hp=0;world.die(PlayerId(0),LocationId(0),&[],&[],&[],DeathCause::Unknown);
     assert_eq!(world.groups[0].leader,Some(PlayerId(2)));assert!(world.groups[0].dissolved.is_none());
     assert_eq!(world.groups[0].ledger.last().unwrap().reason,Some(GroupLeaveReason::Death));
@@ -96,7 +96,7 @@ fn membership_is_not_closed_by_its_original_offer_deadline() {
     let mut world=world();accept(&mut world,PlayerId(0),PlayerId(1));
     let promise=world.players[0].group.unwrap().commitment;
     world.time=world.time.plus_minutes(360);world.deadline(promise);
-    assert_eq!(world.standing.commitments[promise.index()].phase,CPhase::Open);
+    assert_eq!(world.standing.commitments.get(promise.index()).expect("commitment ID is valid").phase,CPhase::Open);
     assert!(world.observe(PlayerId(0)).commitments.iter().any(|held|held.id==promise));
 }
 #[test]

@@ -55,7 +55,7 @@ pub fn inspect(world:&World)->Diagnosis {
     let steps=[(Check::Alive,count(living.len()),needed),(Check::OnFloor,count(on_floor.len()),needed),(Check::Level,count(ready.len()),needed),(Check::Goal,count(wants),1),
         (Check::Call,count(calls.len()),1),(Check::Signed,signed,needed),(Check::Arrival,arrived,needed),(Check::Muster,company,1),(Check::Room,room,needed),(Check::Attempt,u64::from(world.bosses[boss.index()].attempts),1),(Check::Win,0,1)]
         .into_iter().map(|(check,count,needed)|Step {check,count,needed}).collect();
-    let free_ready=count(ready.iter().filter(|player|player.raid.is_none()&&player.activity.is_none()&&!player.standing.commitments.iter().any(|id|world.standing.commitments[id.index()].obligations.iter().any(|duty|duty.who==player.id&&duty.status==OStatus::Pending))).count());
+    let free_ready=count(ready.iter().filter(|player|player.raid.is_none()&&player.activity.is_none()&&!player.standing.commitments.iter().any(|id|world.standing.commitments.get(id.index()).expect("commitment ID is valid").obligations.iter().any(|duty|duty.who==player.id&&duty.status==OStatus::Pending))).count());
     let route_ready=count(ready.iter().filter(|player|a2_sim::agent::travel_minutes(&world.observe(player.id),content,def.location).is_some()).count());
     let hurt_ready=count(ready.iter().filter(|player|player.body.hp<player.body.hp_max||!player.fighting.injuries.is_empty()).count());
     let gates=Stage::ALL.into_iter().filter(|stage|stage.name().starts_with("boss-")).map(|stage|(stage,world.tallies.boss(boss,stage))).collect();
@@ -89,8 +89,8 @@ mod tests {
         let boss=frontier(world);let place=world.players[0].body.location;
         world.standing.commitments.push(Commitment {receipt:None,id:CommitmentId(0),created:SimTime(10),created_by:PlayerId(0),recipient:PlayerId(0),proposal:Proposal::RaidSignup {boss},window:Window {start:SimTime(20),end:SimTime(40)},location:Some(place),obligations:vec![Obligation {who:PlayerId(0),duty:Duty::BePresent,status:OStatus::Pending}],phase:CPhase::Open,via:None});
     }
-    fn signed(world:&mut World) {call(world);world.standing.commitments[0].obligations.push(Obligation {who:PlayerId(1),duty:Duty::BePresent,status:OStatus::Pending});}
-    fn arrived(world:&mut World) {signed(world);for duty in &mut world.standing.commitments[0].obligations {duty.status=OStatus::Met;}}
+    fn signed(world:&mut World) {call(world);world.standing.commitments.get_mut(0).expect("commitment remains mutable").obligations.push(Obligation {who:PlayerId(1),duty:Duty::BePresent,status:OStatus::Pending});}
+    fn arrived(world:&mut World) {signed(world);for duty in &mut world.standing.commitments.get(0).expect("commitment ID is valid").obligations {duty.status=OStatus::Met;}}
     fn muster(world:&mut World) {
         arrived(world);let boss=frontier(world);let people=vec![PlayerId(0),PlayerId(1)];
         world.raids.push(Raid {id:RaidId(0),leader:PlayerId(1),members:people.clone(),active:true,muster:None,loot_cursor:0,boss});
@@ -140,8 +140,8 @@ mod tests {
     #[test]
     fn the_last_call_keeps_recorded_outcomes_separate_from_current_readiness() {
         let mut world=fixture();muster(&mut world);
-        world.standing.commitments[0].obligations[0].status=OStatus::Broken(BreakReason::NoShow);
-        world.standing.commitments[0].obligations.push(Obligation {who:PlayerId(2),duty:Duty::BePresent,status:OStatus::Met});
+        world.standing.commitments.get_mut(0).expect("commitment remains mutable").obligations[0].status=OStatus::Broken(BreakReason::NoShow);
+        world.standing.commitments.get_mut(0).expect("commitment remains mutable").obligations.push(Obligation {who:PlayerId(2),duty:Duty::BePresent,status:OStatus::Met});
         world.raids[0].members=vec![PlayerId(1),PlayerId(2)];world.chronicle[0].actors=world.raids[0].members.clone();
         world.players[0].body.location=world.content.floors[1].locations[0];
         world.players[1].body.level=1;
@@ -150,7 +150,7 @@ mod tests {
         assert_eq!(call.mustered,vec![PlayerId(1),PlayerId(2)]);
         assert_eq!(call.signers[0].status,OStatus::Broken(BreakReason::NoShow));assert!(!call.signers[0].on_floor);
         assert_eq!((call.signers[1].level,call.signers[1].status.clone()),(1,OStatus::Met),"the requested level is not an enforced muster gate");
-        world.standing.commitments.push(Commitment {receipt:None,id:CommitmentId(1),created:SimTime(50),created_by:PlayerId(2),recipient:PlayerId(2),proposal:world.standing.commitments[0].proposal.clone(),window:Window {start:SimTime(90),end:SimTime(110)},location:world.standing.commitments[0].location,obligations:vec![Obligation {who:PlayerId(2),duty:Duty::BePresent,status:OStatus::Withdrawn}],phase:CPhase::Closed,via:None});
+        world.standing.commitments.push(Commitment {receipt:None,id:CommitmentId(1),created:SimTime(50),created_by:PlayerId(2),recipient:PlayerId(2),proposal:world.standing.commitments.get(0).expect("commitment ID is valid").proposal.clone(),window:Window {start:SimTime(90),end:SimTime(110)},location:world.standing.commitments.get(0).expect("commitment ID is valid").location,obligations:vec![Obligation {who:PlayerId(2),duty:Duty::BePresent,status:OStatus::Withdrawn}],phase:CPhase::Closed,via:None});
         let call=inspect(&world).frontier.unwrap().last_call.unwrap();assert_eq!(call.id,CommitmentId(1));assert!(call.mustered.is_empty());assert_eq!(call.signers[0].status,OStatus::Withdrawn);
     }
     #[test]

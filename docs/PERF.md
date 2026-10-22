@@ -32,6 +32,12 @@ simulation, so only serial seeds are comparable with the one-seed budget. Ordina
 native determinism and replay; under 5 s of simulation per seed, judged only on an
 uninstrumented release build; the sampled allocation bound under 393,216 B per player;
 and under 2,048 B per player-day of encoded chronicle, dictionaries included.
+An `iteration-test` build with `memory-audit` also splits the sampled peak into players,
+content packs, commitments, fights, propagation, observer trace and unclassified state.
+Those components sum to the allocation bound; `other_bytes` remains the aggregate of
+everything except propagation and observer trace. The commitment total is also split into
+page storage and nested details; those two rows add to `commitments_bytes` and are
+diagnostic subrows, not additional components.
 
 Storage layout and checkpoints are specified in
 [architecture.md §10](architecture.md#10-storage-tiers); `trace`, `why` and
@@ -74,7 +80,8 @@ validation (`World::validate_invariants_after`) and the checkpoint digests must 
 path that proves a run replayable, so a cheaper check that weakens them is a design decision,
 not an optimization; and the chronicle and propagation records are stored once per run
 (`chronicle.bin`, `propagation.bin`), with checkpoints carrying only each prefix's length and
-digest.
+digest. Completed propagation chunks are compressed inside `World` and counted by the memory
+gate; their postcard sequence remains unchanged for snapshots and the saved propagation stream.
 
 Measured and not adopted: delta checkpoints (writing is no cheaper because the body is still
 encoded and hashed whole, every read would walk a chain, and plain compression needs a new

@@ -151,7 +151,7 @@ impl<'a> Ctx<'a> {
         };
         Some(match story.announced.zip(story.call) {
             Some((announced,call))=>{
-                let commitment=&world.standing.commitments[call.index()];
+                let commitment=&world.standing.commitments.get(call.index()).expect("commitment ID is valid");
                 let start=commitment.window.start;
                 (format!("{:02}:{:02} · called",start.minute_of_day()/60,start.minute_of_day()%60),
                     format!("{} called it, on day {}. It went in {knew}.",self.mention(Ref::Player(commitment.created_by)),announced.time.day()))
@@ -171,7 +171,7 @@ impl<'a> Ctx<'a> {
     fn raid_caller(&self,expedition:&Expedition)->Option<PlayerId> {
         let (raid,_)=expedition.raid()?;
         let story=expeditions::raid_story(&self.saved.world,&self.saved.content,self.outings.chronicled(),raid);
-        story.call.map(|call|self.saved.world.standing.commitments[call.index()].created_by)
+        story.call.map(|call|self.saved.world.standing.commitments.get(call.index()).expect("commitment ID is valid").created_by)
     }
 
     /// What happened on an outing, a line each, with how much it weighed: a fight is the most, a chronicled

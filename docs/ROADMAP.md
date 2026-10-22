@@ -7,25 +7,27 @@ must choose and qualify a new explicit reference revision.
 
 ## Next
 
-**Let a person inspect and share a held incident in `worldlab play`.** Implement
-`incidents` and `tell-incident PLAYER KIND DOER TARGET-OR-NONE DAY` through the
-existing controller observation and incident-telling protocol. The complete scope,
-code entry points and acceptance checks are in
-[Deep Simulation](DEEP-SIMULATION.md#next-share-a-held-incident-in-the-text-client).
+**Close richer-world readiness before progression qualification.** The latest draft
+biography review still misses its median target, and the fresh diagnostic batch fails
+the documented memory and chronicle budgets. The owner-grade record remains pending;
+provisional scores guide cognition work but are not owner grades. The history
+page-size target and text-client incident feature are complete. Visual acceptance is
+out of scope. [BACKLOG](BACKLOG.md#storytelling-acceptance) records the current evidence.
 
-The original Deep Simulation implementation closed in October 2026; this is its
-unfinished client follow-up, not a restart of its completed phases. Lean verification
-is **incomplete and paused**, with its boundaries and remaining obligations in
+The original Deep Simulation implementation closed in October 2026, and the text-client
+incident follow-up is now complete. Lean verification is **incomplete and paused**,
+with its boundaries and remaining obligations in
 [verification status](VERIFICATION-STATUS.md). It is not the next execution queue.
 
 ## Then
 
-1. **Evaluate the richer world.** The current storytelling prose gates and history
-   page lint pass, but acceptance remains open for owner reading and biography grades,
-   current-world visual mocks and pin parity, and the history page-size target.
-   [BACKLOG](BACKLOG.md) records the evidence and remaining gates. Close them before
-   beginning progression qualification; do not infer completion from a closed
-   implementation queue or old measurements.
+1. **Evaluate the richer world.** The storytelling prose gates and history page lint
+   pass. The history page-size target passes, and visual acceptance is out of scope for
+   progression qualification. The latest advisory biography review misses its median
+   target; the owner-grade record remains pending. The fresh diagnostic also fails the
+   memory and encoded-chronicle budgets. [BACKLOG](BACKLOG.md) records the evidence.
+   Close the required gates before beginning progression qualification; do not infer
+   completion from a closed implementation queue or old measurements.
 2. **Qualify progression.** Use the shipped pack, no easing overlay, and the stall
    rule. Begin with three paired seeds, screen on eight, then freeze the candidate
    before twenty fresh qualification seeds. Establish three floors with 200 people;

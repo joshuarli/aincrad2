@@ -641,7 +641,7 @@ mod tests {
         world.propose(PlayerId(0),PlayerId(1),a2_protocol::Proposal::Meet {at:town,window:window.clone()},None).unwrap();
         let message=*world.players[1].standing.inbox.last().unwrap();world.reply(PlayerId(1),message,true).unwrap();
         let promise=world.standing.commitments.last().unwrap().id;
-        let duty=|world:&World,who:PlayerId|world.standing.commitments[promise.index()].obligations.iter().position(|duty|duty.who==who).unwrap();
+        let duty=|world:&World,who:PlayerId|world.standing.commitments.get(promise.index()).expect("commitment ID is valid").obligations.iter().position(|duty|duty.who==who).unwrap();
         // One of them came and the other did not.
         let (came,stayed_away)=(duty(&world,PlayerId(0)),duty(&world,PlayerId(1)));
         world.terminal_obligation(promise,came,crate::state::OStatus::Met);

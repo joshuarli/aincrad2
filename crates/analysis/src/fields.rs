@@ -48,24 +48,24 @@ fn heading(name:&str)->String {let name=name.replace('-'," ");let mut letters=na
 fn with_kind(lead:&str,content:&Content,kind:ItemKindId)->Told {let mut told=Told::from(lead);told.push(Told::naming(&content.items[kind.index()].name,Entity::Kind(kind)));told}
 
 /// A sale between two people that was kept: one side gave goods and the other nothing but col.
-pub struct Sale<'a> {pub seller:PlayerId,pub buyer:PlayerId,pub goods:&'a [Good],pub col:u32}
+pub struct Sale {pub seller:PlayerId,pub buyer:PlayerId,pub goods:Vec<Good>,pub col:u32}
 
 /// Every kept exchange in which one side paid col and nothing else for the other's goods.
-pub fn sales(world:&World)->Vec<Sale<'_>> {
+pub fn sales(world:&World)->Vec<Sale> {
     let col=|goods:&[Good]|goods.iter().map(|good|match good {Good::Col {amount}=>Some(*amount),_=>None}).sum::<Option<u32>>().filter(|_|!goods.is_empty());
     let wares=|goods:&[Good]|!goods.is_empty()&&goods.iter().all(|good|!matches!(good,Good::Col {..}));
     world.standing.commitments.iter().filter(|commitment|commitment.phase==CPhase::Closed&&commitment.obligations.iter().all(|duty|duty.status==OStatus::Met)).filter_map(|commitment|{
         let Proposal::Exchange {give,want,..}=&commitment.proposal else {return None;};
         match (col(&give.goods),col(&want.goods)) {
-            (None,Some(paid)) if wares(&give.goods)=>Some(Sale {seller:commitment.created_by,buyer:commitment.recipient,goods:&give.goods,col:paid}),
-            (Some(paid),None) if wares(&want.goods)=>Some(Sale {seller:commitment.recipient,buyer:commitment.created_by,goods:&want.goods,col:paid}),
+            (None,Some(paid)) if wares(&give.goods)=>Some(Sale {seller:commitment.created_by,buyer:commitment.recipient,goods:give.goods.clone(),col:paid}),
+            (Some(paid),None) if wares(&want.goods)=>Some(Sale {seller:commitment.recipient,buyer:commitment.created_by,goods:want.goods.clone(),col:paid}),
             _=>None,
         }
     }).collect()
 }
 
 /// A world's records, indexed for counting.
-struct Read<'a> {world:&'a World,content:&'a Content,events:Vec<Vec<&'a ChronicleEvent>>,sales:Vec<Sale<'a>>}
+struct Read<'a> {world:&'a World,content:&'a Content,events:Vec<Vec<&'a ChronicleEvent>>,sales:Vec<Sale>}
 impl<'a> Read<'a> {
     fn new(world:&'a World,content:&'a Content)->Self {
         let mut events=vec![Vec::new();content.chronicle_kinds.len()];
@@ -191,7 +191,7 @@ impl<'a> Read<'a> {
             if earned==0 {return None;}
             let biggest=shop.iter().copied().chain(dealt.iter().map(|sale|u64::from(sale.col))).max().unwrap_or(0);
             let buyers=dealt.iter().map(|sale|sale.buyer).collect::<BTreeSet<_>>().len() as u64;
-            let stock:u64=dealt.iter().flat_map(|sale|sale.goods).map(|good|match good {Good::Stock {amount,..}=>u64::from(*amount),_=>0}).sum();
+            let stock:u64=dealt.iter().flat_map(|sale|sale.goods.iter()).map(|good|match good {Good::Stock {amount,..}=>u64::from(*amount),_=>0}).sum();
             let mut figures=vec![Told::from(format!("{} col from selling",grouped(earned)))];
             if biggest>0 {figures.push(format!("biggest sale {} col",grouped(biggest)).into());}
             if !dealt.is_empty() {figures.push(format!("{} to {}",counted(dealt.len() as u64,"sale","sales").text,counted(buyers,"person","people").text).into());}

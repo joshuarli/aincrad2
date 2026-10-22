@@ -302,7 +302,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     if let Some(value)=percentile(&persistence,50){values.insert("daily_intention_persistence_p50_permille".into(),i64::from(value));}
     if !persistence.is_empty(){values.insert("agent_days_above_seventy_percent_persistence_permille".into(),persistence_share_permille(persistence.iter().filter(|share|**share>=700).count(),persistence.len()));}
     let mut duration_counts=BTreeMap::new();
-    for player in &world.players {for (&duration,&count) in &player.cognition.intention_durations {*duration_counts.entry(duration).or_insert(0u64)+=u64::from(count);}}
+    for player in &world.players {for (&duration,&count) in player.cognition.intention_durations.iter() {*duration_counts.entry(duration).or_insert(0u64)+=u64::from(count);}}
     if let Some(duration)=crate::statistics::histogram_median(&duration_counts){values.insert("completed_intention_duration_p50_minutes".into(),i64::from(duration));}
     let mut sequences:Vec<Vec<u16>>=vec![Vec::new();world.players.len()];
     for event in &world.chronicle {if content.chronicle_kinds[event.kind.index()].name=="intention-change"
@@ -945,7 +945,7 @@ mod tests {
         let fact=world.content.facts.iter().find(|fact|fact.name=="location-exists").unwrap().id;
         let learned=|day:u32,person:u32,location:a2_base::ids::LocationId,value:i32|PropagationRecord::new(a2_base::SimTime(day*1440),PlayerId(person),FactKey {kind:fact,a:u32::from(location.0),b:0},value,a2_base::Permille::ONE,Source::Observed,0);
         world.propagation=vec![learned(3,0,hidden[0],1),learned(1,0,hidden[0],1),learned(2,0,hidden[0],0),learned(0,1,hidden[0],2),learned(4,2,hidden[0],1),
-            learned(2,0,hidden[1],1),learned(4,0,hidden[1],-1),learned(1,1,hidden[1],0),learned(9,2,hidden[1],1),learned(0,2,world.players[0].body.location,1)];
+            learned(2,0,hidden[1],1),learned(4,0,hidden[1],-1),learned(1,1,hidden[1],0),learned(9,2,hidden[1],1),learned(0,2,world.players[0].body.location,1)].into_iter().collect();
         world.players[1].life=a2_sim::state::Life::Dead {at:a2_base::SimTime(2*1440),event:a2_base::ids::EventId(0)};
         world.players[1].body.hp=0;
         let mut values=BTreeMap::new();hidden_knowledge(&world,&world.content,&mut values);
@@ -953,7 +953,7 @@ mod tests {
         let shares=|location:a2_base::ids::LocationId|(0..=5).map(|day|values[&format!("hidden_knowledge_ever_share.{}.d{day}",world.content.locations[location.index()].name)]).collect::<Vec<_>>();
         assert_eq!(shares(hidden[0]),[333,666,666,666,1000,1000],"death and later false beliefs do not erase ever knowing");
         assert_eq!(shares(hidden[1]),[0,0,333,333,333,333],"future acquisitions and nonpositive beliefs do not count");
-        world.propagation.reverse();let mut reversed=BTreeMap::new();hidden_knowledge(&world,&world.content,&mut reversed);
+        world.propagation=world.propagation.iter_rev().collect();let mut reversed=BTreeMap::new();hidden_knowledge(&world,&world.content,&mut reversed);
         assert_eq!(values,reversed);
         let actual=measure(&world,&world.content);let mut reference=actual.clone();
         reference.values.retain(|name,_|!name.starts_with("hidden_knowledge_ever_share."));
@@ -1105,7 +1105,7 @@ mod tests {
         let secret=FactKey {kind:content.facts.iter().find(|fact|fact.name=="hidden-water").unwrap().id,a:1,b:0};
         let learned=|learner:u32,source|PropagationRecord::new(a2_base::SimTime(10),PlayerId(learner),secret,1,a2_base::Permille::ONE,source,1);
         // Found by one, told to two, one of whom heard it twice.
-        world.propagation=vec![learned(0,Source::Observed),learned(1,Source::Told(PlayerId(0))),learned(2,Source::Told(PlayerId(1))),learned(2,Source::Told(PlayerId(0)))];
+        world.propagation=vec![learned(0,Source::Observed),learned(1,Source::Told(PlayerId(0))),learned(2,Source::Told(PlayerId(1))),learned(2,Source::Told(PlayerId(0)))].into_iter().collect();
         let measured=measure(&world,&content).values;
         let read=|name:&str|measured[&format!("water.{name}")];
         assert_eq!((read("hours"),read("empty_hours"),read("people_who_fished")),(35,25,2));

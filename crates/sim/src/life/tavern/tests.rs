@@ -167,7 +167,7 @@ fn tab_house(content:&Content)->(World,usize,u32) {
     (world,index,credit)
 }
 fn tab_of(world:&World,index:usize,patron:PlayerId)->CommitmentId {world.open_tab(index,patron).expect("a tab is open")}
-fn status(world:&World,tab:CommitmentId)->OStatus {world.standing.commitments[tab.index()].obligations[0].status.clone()}
+fn status(world:&World,tab:CommitmentId)->OStatus {world.standing.commitments.get(tab.index()).expect("commitment ID is valid").obligations[0].status.clone()}
 
 #[test]
 fn whom_a_keeper_lets_run_a_tab_is_the_keepers_to_say_and_nobody_twice() {
@@ -195,7 +195,7 @@ fn a_keeper_stands_a_trusted_regular_a_tab_owed_from_the_next_morning_and_paid_b
     assert_eq!((world.players[A.index()].wallet,world.players[B.index()].wallet),(keeper-credit,patron+credit));
     assert_eq!(told(&world,"tab-run-up"),[vec![A,B]]);
     let tab=tab_of(&world,index,B);
-    let promise=&world.standing.commitments[tab.index()];
+    let promise=&world.standing.commitments.get(tab.index()).expect("commitment ID is valid");
     assert_eq!((promise.created_by,promise.recipient,promise.location,&promise.obligations[0].duty),(B,A,Some(town(&world)),&Duty::Pay(credit)));
     assert!(promise.window.start>world.time&&promise.window.start.day()==world.time.day()+1,"owed from the next morning");
     assert_eq!(world.observe(B).here.life.tavern.unwrap().credit,0,"one tab at a time");
@@ -204,7 +204,7 @@ fn a_keeper_stands_a_trusted_regular_a_tab_owed_from_the_next_morning_and_paid_b
     world.settle_commitments(B);
     assert_eq!(status(&world,tab),OStatus::Pending);
     // The next morning the debt is paid the moment debtor and keeper meet in the town.
-    let morning=world.standing.commitments[tab.index()].window.start;world.time=morning;
+    let morning=world.standing.commitments.get(tab.index()).expect("commitment ID is valid").window.start;world.time=morning;
     world.settle_commitments(B);
     assert_eq!(status(&world,tab),OStatus::Met);
     assert_eq!((world.players[A.index()].wallet,world.players[B.index()].wallet),(keeper,patron));
@@ -222,7 +222,7 @@ fn a_tab_left_unpaid_is_a_broken_promise_that_costs_the_debtor_with_the_keeper()
         if spent {let all=world.players[B.index()].wallet;world.pay_sink(B,all,crate::ledger::MoneySink::Lost).unwrap();}
         let field=content.locations.iter().find(|location|!location.safe).unwrap().id;
         world.players[B.index()].body.location=field;
-        world.time=world.standing.commitments[tab.index()].window.end;
+        world.time=world.standing.commitments.get(tab.index()).expect("commitment ID is valid").window.end;
         world.deadline(tab);
         assert_eq!(status(&world,tab),OStatus::Broken(why));
         let tie=world.players[A.index()].relations.iter().find(|tie|tie.to==B).expect("the keeper remembers the debtor");

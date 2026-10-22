@@ -179,7 +179,7 @@ impl World {
     pub(crate) fn record_obligation(&mut self,receipt:Receipt,location:LocationId,status:&OStatus)->EventId {
         let broken_word=match status {OStatus::Broken(reason)=>Some(reason),_=>None};
         let causes=match &receipt {
-            Receipt::CommitmentKept {promise,..}|Receipt::CommitmentBroken {promise,..}=>self.standing.commitments[promise.index()].receipt.map(|_|promise_reason(*promise)).into_iter().collect(),
+            Receipt::CommitmentKept {promise,..}|Receipt::CommitmentBroken {promise,..}=>self.standing.commitments.get(promise.index()).expect("commitment ID is valid").receipt.map(|_|promise_reason(*promise)).into_iter().collect(),
             _=>Vec::new(),
         };
         self.record_with_consequence_context(receipt,location,None,causes,None,broken_word,None)
@@ -227,10 +227,12 @@ impl World {
         let expedition=actors.iter().find_map(|actor|self.players[actor.index()].expedition);
         self.validate_record_schema(kind,&actors,item,commitment,fact,value,second,&reasons);
         self.chronicle.push(ChronicleEvent {id,time:self.time,kind,actors,location,reasons,item,commitment,fact,value,second,expedition});
-        // Establish the promise's receipt before consequences can cite it.
         if let Some(commitment)=commitment {
-            let held=&mut self.standing.commitments[commitment.index()];
-            if held.receipt.is_none_or(|prior|(self.chronicle[prior.index()].time,prior)>(self.time,id)) {held.receipt=Some(id);}
+            let mut commitments=self.standing.commitments.reader();
+            let prior=commitments.get(commitment.index()).expect("commitment ID is valid").receipt;
+            if prior.is_none_or(|prior|(self.chronicle[prior.index()].time,prior)>(self.time,id)) {
+                self.standing.commitments.get_mut(commitment.index()).expect("an earlier receipt requires a mutable commitment").receipt=Some(id);
+            }
         }
         if let Some(expedition)=expedition {self.expedition_event(expedition,name,id,value);}
         self.tuning_receipt(id);
@@ -371,6 +373,15 @@ mod tests {
         world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise:id,expected_answer:None},LocationId(0));
         id
     }
+    #[test]
+    fn recording_a_later_event_keeps_a_sealed_commitments_earliest_receipt() {
+        let mut world=world();let promise=promise(&mut world);
+        let first=world.standing.commitments.get(promise.index()).unwrap().receipt.unwrap();
+        world.standing.commitments.seal_all_terminal();
+        let later=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise,expected_answer:None},LocationId(0));
+        assert!(first<later);
+        assert_eq!(world.standing.commitments.get(promise.index()).unwrap().receipt,Some(first));
+    }
     fn rejection(world:&mut World,receipt:Receipt,terms:Vec<Reason>,causes:Vec<Reason>)->String {
         let before=world.snapshot();
         let panic=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||world.record_with_causes(receipt,LocationId(0),Some(terms),causes,None))).expect_err("invalid causes must fail before recording an event");
@@ -390,7 +401,7 @@ mod tests {
         let causes=vec![reason(ReasonRef::Event(first),13),reason(ReasonRef::Commitment(promise),29)];
         let event=world.record_with_causes(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise,expected_answer:None},LocationId(0),Some(terms),causes,None);
         assert_eq!(world.chronicle[event.index()].reasons,vec![reason(memory.clone(),7),reason(memory,11),reason(ReasonRef::Event(first),13),reason(ReasonRef::Commitment(promise),29),reason(ReasonRef::Event(second),37),reason(ReasonRef::Event(adoption),1000)]);
-        assert!(world.standing.commitments[promise.index()].receipt.unwrap()<event);
+        assert!(world.standing.commitments.get(promise.index()).expect("commitment ID is valid").receipt.unwrap()<event);
     }
 
     #[test]
@@ -432,7 +443,7 @@ mod tests {
         }
         world.chronicle[prior.index()].time=SimTime(60);
         assert_eq!(rejection(&mut world,change(),Vec::new(),vec![reason(ReasonRef::Event(prior),1)]),"chronicle `intention-change` cites an event that is not strictly earlier");
-        let receipt=world.standing.commitments[promise.index()].receipt.unwrap();world.chronicle[receipt.index()].time=SimTime(60);
+        let receipt=world.standing.commitments.get(promise.index()).expect("commitment ID is valid").receipt.unwrap();world.chronicle[receipt.index()].time=SimTime(60);
         assert_eq!(rejection(&mut world,change(),Vec::new(),vec![reason(ReasonRef::Commitment(promise),1)]),"chronicle `intention-change` cites a commitment with no earlier event");
     }
 }

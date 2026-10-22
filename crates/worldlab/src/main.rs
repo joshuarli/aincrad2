@@ -496,15 +496,22 @@ struct MeasuredRun {
 // Capture the components at the same sample that establishes the resident bound.
 // Saved Worlds omit the live observer and may restore different spare capacities.
 #[derive(Clone, Copy, Default)]
-struct PeakState {bytes:u64,at:SimTime,propagation_bytes:u64,observer_bytes:u64}
+struct PeakState {bytes:u64,at:SimTime,propagation_bytes:u64,observer_bytes:u64,#[cfg(feature="memory-audit")]players_bytes:u64,#[cfg(feature="memory-audit")]content_bytes:u64,#[cfg(feature="memory-audit")]commitments_bytes:u64,#[cfg(feature="memory-audit")]commitment_storage_bytes:u64,#[cfg(feature="memory-audit")]commitment_details_bytes:u64,#[cfg(feature="memory-audit")]fights_bytes:u64,#[cfg(feature="memory-audit")]unclassified_bytes:u64}
 impl PeakState {
     fn sample(&mut self,world:&World) {
+        #[cfg(feature="memory-audit")]
+        let allocation=a2_sim::memory::state_allocation_breakdown(world);
+        #[cfg(feature="memory-audit")]
+        let bytes=allocation.total_bytes;
+        #[cfg(not(feature="memory-audit"))]
         let bytes=state_bytes(world);
         if bytes<=self.bytes {return;}
         self.bytes=bytes;
         self.at=world.time;
-        self.propagation_bytes=u64::try_from(world.propagation.capacity().checked_mul(std::mem::size_of::<a2_sim::PropagationRecord>()).expect("propagation allocation fits")).expect("propagation allocation fits");
-        self.observer_bytes=a2_sim::memory::observer_allocation_bound(world);
+        #[cfg(feature="memory-audit")]
+        {self.propagation_bytes=allocation.propagation_bytes;self.observer_bytes=allocation.observer_bytes;self.players_bytes=allocation.players_bytes;self.content_bytes=allocation.content_bytes;self.commitments_bytes=allocation.commitments_bytes;self.commitment_storage_bytes=allocation.commitment_storage_bytes;self.commitment_details_bytes=allocation.commitment_details_bytes;self.fights_bytes=allocation.fights_bytes;self.unclassified_bytes=allocation.other_bytes;}
+        #[cfg(not(feature="memory-audit"))]
+        {self.propagation_bytes=world.propagation.allocation_bytes();self.observer_bytes=a2_sim::memory::observer_allocation_bound(world);}
         assert!(self.propagation_bytes+self.observer_bytes<=bytes,"memory components belong to the total bound");
     }
 }
@@ -636,7 +643,7 @@ fn execute(cmd:Cmd)->Result<()> {
         Cmd::Fact { run,kind,a,b } => { let saved=storage::load(&run)?;
             let kind=saved.content.facts.iter().find(|f|f.name==kind).ok_or_else(||format!("unknown fact kind {kind}"))?;
             let a=match a.parse::<u32>() {Ok(id)=>id,Err(_)=>u32::from(saved.content.locations.iter().find(|l|l.name==a).ok_or_else(||format!("unknown fact argument {a}"))?.id.0)};
-            for record in saved.world.propagation.iter().filter(|r|r.key().kind==kind.id&&r.key().a==a&&r.key().b==b) {print_json(record)?;} }
+            for record in saved.world.propagation.iter().filter(|r|r.key().kind==kind.id&&r.key().a==a&&r.key().b==b) {print_json(&record)?;} }
         Cmd::Incident { run,kind,doer,target,day,holder } => { let saved=storage::load(&run)?;
             let kind=saved.content.incidents.iter().find(|known|known.name==kind).ok_or_else(||format!("unknown incident kind {kind}; one of {}",saved.content.incidents.iter().map(|known|known.name.as_str()).collect::<Vec<_>>().join(", ")))?.id;
             let doer=resolve_player(&saved,&doer)?;
@@ -950,6 +957,10 @@ fn run_metrics(run:&MeasuredRun)->Result<Metrics> {
     for (name,value) in [("minute",u64::from(run.peak_state.at.0)),("propagation_bytes",run.peak_state.propagation_bytes),("observer_bytes",run.peak_state.observer_bytes),("other_bytes",run.peak_state.bytes-run.peak_state.propagation_bytes-run.peak_state.observer_bytes)] {
         measured.values.insert(format!("peak_allocation_bound.{name}"),i64::try_from(value)?);
     }
+    #[cfg(feature="memory-audit")]
+    for (name,value) in [("players_bytes",run.peak_state.players_bytes),("content_bytes",run.peak_state.content_bytes),("commitments_bytes",run.peak_state.commitments_bytes),("commitment_storage_bytes",run.peak_state.commitment_storage_bytes),("commitment_details_bytes",run.peak_state.commitment_details_bytes),("fights_bytes",run.peak_state.fights_bytes),("unclassified_bytes",run.peak_state.unclassified_bytes)] {
+        measured.values.insert(format!("peak_allocation_bound.{name}"),i64::try_from(value)?);
+    }
     #[cfg(feature="allocation-audit")]
     allocation_metrics(&mut measured,&run.allocations)?;
     Ok(measured)
@@ -1058,8 +1069,8 @@ fn per_call(requests:u64,calls:u64)->String {if calls==0 {"-".into()} else {(req
 fn audit_memory(path:&Path)->Result<()> {
     let saved=storage::load(path)?;
     let (result,audit)=a2_sim::memory::audit(|| {
-        let world=replay(&saved,None,saved.world.time)?;
-        a2_sim::memory::capture(&world);Ok::<_,Box<dyn std::error::Error + Send + Sync>>(world)
+        let world=replay_for_memory_audit(&saved)?;
+        Ok::<_,Box<dyn std::error::Error + Send + Sync>>(world)
     });
     let replayed=result?;
     if replayed.hash()!=saved.world.hash(){return Err("memory audit replay differs from saved final hash".into());}
@@ -1067,6 +1078,40 @@ fn audit_memory(path:&Path)->Result<()> {
     let report=serde_json::json!({"seed":saved.meta.seed,"code":saved.meta.code,"content_fingerprint":saved.meta.content_fingerprint,"final_hash":saved.meta.final_hash,"players":saved.meta.players,"peak_bytes":audit.peak_bytes,"checkpoints":audit.checkpoints,"below_gate_per_player":audit.peak_bytes<MEMORY_GATE_BYTES_PER_PLAYER*u64::from(saved.meta.players),"measurement":"instrumented peak conservative owned-state allocation bound; excludes chronicle backing, allocator overhead, fragmentation and temporary allocations","speed_acceptance":"not-measured"});
     fs::write(path.join("memory-audit.json"),serde_json::to_vec_pretty(&report)?)?;
     print_json(&report)
+}
+#[cfg(feature="memory-audit")]
+fn replay_for_memory_audit(saved:&SavedRun)->Result<World> {
+    storage::require_execution(saved)?;
+    let initial=World::restore(&saved.content,&saved.battle,&fs::read(saved.root.join("snapshots/d000.bin"))?).map_err(|error|error.to_string())?;
+    let mut world=World::new(&saved.content,&saved.battle,saved.meta.seed).told_in(saved.world.telling.clone());
+    for player in &initial.players {if let a2_sim::state::Controller::External(slot)=player.controller {world.setup_external(player.id,slot).map_err(|error|error.to_string())?;}}
+    if world.hash()!=initial.hash() {return Err("initial snapshot differs from fresh seeded world".into());}
+    world.enable_tuning_trace();
+    a2_sim::memory::capture(&world);
+    let mut next_input=world.input_log.len();
+    let horizon=saved.world.time.0;
+    while world.time.0<horizon&&world.ended.is_none() {
+        let day=world.time.0/a2_base::time::MINUTES_PER_DAY+1;
+        let boundary=day.checked_mul(a2_base::time::MINUTES_PER_DAY).ok_or("saved day exceeds simulation time range")?.min(horizon);
+        while let Some(input)=saved.inputs.get(next_input).filter(|input|input.time.0<=boundary) {
+            world.run_until(SimTime(boundary));
+            let pending=world.pending_decision().ok_or_else(||format!("input {next_input} has no pending decision"))?;
+            if world.time!=input.time||pending.player!=input.player||pending.seq!=input.seq||pending.attempt!=input.attempt {
+                return Err(format!("input {next_input} does not match pending time, player, sequence and attempt").into());
+            }
+            let _=world.submit_external(input.player,input.turn.clone());
+            next_input+=1;
+        }
+        world.run_until(SimTime(boundary));
+        a2_sim::memory::capture(&world);
+        let _=world.take_tuning_trace();
+    }
+    if world.ended.is_none()&&world.time.0<horizon {world.run_until(saved.world.time);}
+    if saved.world.ended==Some(a2_sim::state::EndReason::Stalled) {world.finish_stalled();}
+    a2_sim::memory::capture(&world);
+    let _=world.finish_tuning_trace();
+    if world.hash()!=saved.world.hash() {return Err("memory audit replay differs from saved final hash".into());}
+    Ok(world)
 }
 /// Stores the world at each completed floor's fall and lists the floors for the run's
 /// metadata. The state kept is the end of the minute the boss fell in, not the end of that
@@ -1093,7 +1138,7 @@ fn store_floors(root:&Path,world:&World,digests:&storage::HistoryDigests)->Resul
             return Err(format!("replaying to minute {} does not arrive at the fall of floor {}'s boss",clear.time.0,clear.floor).into());
         }
         // The floor's checkpoint digests its histories from the run's, so the replay's must be the run's own.
-        if world.chronicle.get(..at.chronicle.len())!=Some(&at.chronicle[..])||world.propagation.get(..at.propagation.len())!=Some(&at.propagation[..]) {
+        if world.chronicle.get(..at.chronicle.len())!=Some(&at.chronicle[..])||!world.propagation.prefix_eq(&at.propagation,at.propagation.len()) {
             return Err(format!("replaying to the fall of floor {}'s boss does not reproduce the run's histories",clear.floor).into());
         }
         storage::write_floor(root,clear,&mut at,digests)
@@ -1546,7 +1591,7 @@ fn play(player:&str,options:&RunOptions,json:bool)->Result<()> {
         let Some(line)=lines.next() else {break;};let line=line?;
         match client::parse(&line,&world.observe(waiting),&world) {
             Ok(client::Command::Quit)=>break,
-            Ok(client::Command::Help)=>{println!("look | status | mind | map | beliefs [kind] | relationships | messages | commitments | journal [days]");for verb in &content.verbs {println!("{}: {}",verb.name,verb.describe);}println!("Instant acts queue until the next action. JSON Turn input also supports every verb.");}
+            Ok(client::Command::Help)=>{println!("look | status | mind | map | beliefs [kind] | relationships | messages | commitments | incidents | journal [days]");println!("tell-incident PLAYER KIND DOER TARGET-OR-NONE DAY; then choose an action to send it.");for verb in &content.verbs {println!("{}: {}",verb.name,verb.describe);}println!("Instant acts queue until the next action. JSON Turn input also supports every verb.");}
             Ok(client::Command::Inspect(part))=>show(part,&world)?,
             Ok(client::Command::Journal(days))=>{
                 let entries=world.journal(waiting).into_iter().filter(|event|days.is_none_or(|days|event.time.day()>=world.time.day().saturating_sub(days))).collect::<Vec<_>>();
@@ -1578,15 +1623,15 @@ mod tests {
         assert_eq!(peak.bytes,state_bytes(&world));
         assert_eq!(peak.observer_bytes,0);
         let snapshot=world.snapshot();
-        world.enable_tuning_trace();world.propagation.reserve(1024);
+        world.enable_tuning_trace();world.propagation.push(a2_sim::PropagationRecord::new(SimTime::ZERO,PlayerId(0),a2_sim::state::FactKey {kind:a2_base::ids::FactKindId(0),a:0,b:0},0,a2_base::Permille::ZERO,a2_sim::Source::Observed,0));
         peak.sample(&world);
         assert_eq!(peak.bytes,state_bytes(&world));
         assert_eq!(peak.observer_bytes,a2_sim::memory::observer_allocation_bound(&world));
         assert!(peak.observer_bytes>0);
-        assert_eq!(peak.propagation_bytes,u64::try_from(world.propagation.capacity()*std::mem::size_of::<a2_sim::PropagationRecord>()).unwrap());
+        assert_eq!(peak.propagation_bytes,world.propagation.allocation_bytes());
         assert_eq!(world.snapshot(),snapshot,"sampling and spare capacity do not change serialized simulation state");
         let old=peak;
-        world.finish_tuning_trace();world.propagation.shrink_to_fit();
+        world.finish_tuning_trace();world.propagation.clear();
         peak.sample(&world);
         assert_eq!((peak.bytes,peak.at,peak.propagation_bytes,peak.observer_bytes),(old.bytes,old.at,old.propagation_bytes,old.observer_bytes),"a smaller sample cannot replace the peak's components");
     }

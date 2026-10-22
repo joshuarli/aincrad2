@@ -114,12 +114,12 @@ pub(crate) struct GuildBattleSupport {
         world.guild_order(LEADER,MEMBER,LocationId(0),window.clone()).unwrap();
         let refused=world.standing.commitments.last().unwrap().id;
         let message=*world.players[1].standing.inbox.last().unwrap();world.reply(MEMBER,message,false).unwrap();
-        assert_eq!(world.standing.commitments[refused.index()].phase,crate::state::CPhase::Refused);
+        assert_eq!(world.standing.commitments.get(refused.index()).expect("commitment ID is valid").phase,crate::state::CPhase::Refused);
         world.guild_order(LEADER,MEMBER,LocationId(0),window).unwrap();
         let kept=world.standing.commitments.last().unwrap().id;
         let message=*world.players[1].standing.inbox.last().unwrap();world.reply(MEMBER,message,true).unwrap();world.settle_commitments(MEMBER);
-        assert_eq!(world.standing.commitments[kept.index()].phase,crate::state::CPhase::Closed);
-        assert!(world.standing.commitments[kept.index()].obligations.iter().all(|obligation|obligation.who==MEMBER&&obligation.status==OStatus::Met));
+        assert_eq!(world.standing.commitments.get(kept.index()).expect("commitment ID is valid").phase,crate::state::CPhase::Closed);
+        assert!(world.standing.commitments.get(kept.index()).expect("commitment ID is valid").obligations.iter().all(|obligation|obligation.who==MEMBER&&obligation.status==OStatus::Met));
         assert!(world.players[1].group.is_some());
     }
     #[test] fn the_mess_uses_real_store_food_and_feeds_only_members_at_the_hall() {

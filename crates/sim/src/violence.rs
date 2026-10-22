@@ -28,7 +28,7 @@ impl World {
     }
 
     pub(crate) fn refused_duel(&mut self,id:CommitmentId) {
-        let commitment=&self.standing.commitments[id.index()];
+        let commitment=&self.standing.commitments.get(id.index()).expect("commitment ID is valid");
         let Proposal::Duel {public:true,terms:duel_terms,..}=commitment.proposal else {return;};
         let (challenger,refuser,terms)=(commitment.created_by,commitment.recipient,duel_terms.value());
         // Refusal judges the strength the recipient has seen, rather than hidden builds.
@@ -42,7 +42,7 @@ impl World {
     pub(crate) fn settle_duel(&mut self,id:CommitmentId) {
         if self.violence.pending.is_some()||self.violence.resolving {return;}
         if self.live_encounters&&self.standing.commitments.get(id.index()).is_some_and(|commitment|[commitment.created_by,commitment.recipient].iter().any(|player|self.encounter_for(*player).is_some())) {return;}
-        let commitment=self.standing.commitments[id.index()].clone();
+        let commitment=self.standing.commitments.get(id.index()).expect("commitment ID is valid").clone();
         let Proposal::Duel {terms,public,at,window}=commitment.proposal else {return;};
         if commitment.phase!=CPhase::Open||self.time<window.start||self.time>window.end {return;}
         let pair=[commitment.created_by,commitment.recipient];
@@ -173,7 +173,7 @@ impl World {
         let location=pending.battle.location;
         let event=match pending.kind {
             ViolenceKind::Duel {promise,terms,public}=> {
-                let commitment=self.standing.commitments[promise.index()].clone();
+                let commitment=self.standing.commitments.get(promise.index()).expect("commitment ID is valid").clone();
                 let (challenger,opponent)=(commitment.created_by,commitment.recipient);
                 let event=self.record(Receipt::Duel {challenger,opponent,winner:fight.winner,terms:terms.value(),public:i32::from(public),promise},location);
                 if let Some(winner)=fight.winner {

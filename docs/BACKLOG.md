@@ -19,16 +19,32 @@ the page. No life is padded, and no page tab has more than two death sections. T
 grammar, vague-referent, machine-token, repeated-chip and chip-restatement checks have
 no hits. Vague-quantity lines remain a watch at 0.9% of page life lines.
 
-The owner reading gates remain open. Read the final lives, six motive frames and voice
-packet, then grade the 100 biographies from `batch` as described in
-[worldlab's success criteria](worldlab.md#success-criteria). The review requires a
-median score of at least 8/12 and fewer than 10% of biographies at 4 or below.
-`qualitative-review.json` remains `pending-human-grades` until those grades are entered.
+The owner-grade record remains open. At the user's direction, a provisional assistant
+review was used to guide cognition work. The fresh ten-seed, 100-person, five-floor,
+90-day sample scored a median of 6/12; two biographies (2%) scored 4 or below. The low
+tail passes, but the median misses the required 8. Category medians are Distinct 1,
+Coherent 1, Relational 2, Epistemic 0, Material 1 and Persistent 1. See the
+[provisional review](story-reading/biography-review-100-2026-10-22.md). The official
+`qualitative-review.json` remains `pending-human-grades`; the draft scores are not
+owner grades.
 
-The old page-size target also remains open. The current no-decisions page is
-11,312,892 bytes with 2,900 sheets at 100 people, already above the old 8.5 MB and
-2,500-sheet targets for 200 people. The available 200-person runs use older runtime
-content and fail current validation, so they do not establish today's page size.
+The sample exposed a cognition defect: a friendless career-origin Keep Company goal
+was adopted and immediately abandoned as unavailable, even though its tavern method
+could find company. Goal review now keeps that career goal while preserving expiry for
+a goal tied to a specific unavailable friend. In seed 1, Hina's Keep Company
+abandonments fell from 74 to 29. The change reduced churn but did not lift the draft
+median; biographies still rarely show knowledge changing a choice or a pursuit lasting
+beyond repeated reactions. Continue the
+[biography review rule](worldlab.md#biography-review): cognition, not more story content.
+
+The page-size gate is closed. A fresh seed-1, 100-person, five-floor, 90-day run
+renders a no-decisions page of 8,034,942 bytes with 2,160 sheets. A fresh seed-3,
+200-person, five-floor, 60-day run renders 8,335,677 bytes with 2,437 sheets. Both
+saved runs pass `worldlab verify` and both pages are below the old 8.5 MB and
+2,500-sheet targets. The report shares unchanged gear through a represented item-kind
+sheet and omits item-kind sheets with no run representation. Inventory, lots, equipment,
+fight rewards, kept cooking or fishing bouts, and first dish, fish or plant records keep
+their item-kind sheets.
 Profile cold motive replay before increasing its parallelism.
 
 The theft story names an amount only when its optional amount span is present.
@@ -38,18 +54,36 @@ correctly in current fights. Daily theft streaks were observed, but no rate-limi
 policy was adopted. Other recognition and telling work belongs to
 [STORY](STORY.md#8-open).
 
-## History report
+## History report and deferred visual diagnostics
 
-The current seed-1 history page has zero hits in all 12 `scripts/visual/vis lint` rules.
-The HTML reader now preserves spaces between adjacent label nodes, covered by the dues
-labels regression test.
+The current seed-1 history page has zero hits in all 12 `scripts/visual/vis lint` rules
+across 2,165 surfaces. The HTML reader now preserves spaces between adjacent label
+nodes, covered by the dues labels regression test.
 
-Visual acceptance remains open. `experiments/visual/spec.json` still names an older
-reference world, and a current-page pin scan found five surfaces with under 60% name
-match. Refresh the approved mocks and pins from the current reference world before
-updating `mocks_world` or removing the parity waiver. Preserve the full battle log and
-the other accepted design choices in [DESIGN-SYSTEM](DESIGN-SYSTEM.md). Do not raise a
-budget to hide a mismatch.
+Visual acceptance is out of scope for progression qualification. The approved
+`experiments/visual/spec.json` still names an older reference world, and its parity
+waiver remains in place. A diagnostic pin scan against the current 100-person page
+found six surfaces below 60% mock-name match:
+`sheet-player-typical` (58%), `sheet-expedition-typical` (55%), `sheet-item-busiest`
+(12%), `sheet-death-d51` (42%), `sheet-doctrine-56` (18%) and `sheet-why-y210` (12%).
+Current-page captures and re-shot approved mocks are in
+`.work/wt/visual-acceptance-review/.work/vis/` for comparison. Keep the mismatches and
+waiver deferred. Do not refresh the mock images, update `mocks_world` or remove the
+parity waiver as part of progression readiness.
+Preserve the full battle log and the other accepted design choices in
+[DESIGN-SYSTEM](DESIGN-SYSTEM.md). Do not raise a budget to hide a mismatch.
+
+The page-size gate is closed above. The post-cognition ten-seed diagnostic passes
+determinism, replay and invariants, but still fails two hard gates: sampled state
+allocation peaks at 1,425,027 bytes per person against 393,216, and encoded chronicle
+reaches 3,998 bytes per person-day against 2,048. It also leaves release speed pending.
+The batch is a diagnostic, not a progression qualification run. These budgets remain
+unchanged and the retained history remains part of their measurement.
+
+Progression qualification is not ready. The provisional median misses the threshold,
+the official owner-grade record is pending and the memory and chronicle hard gates
+fail. Visual acceptance is excluded. The roadmap owns the remaining prerequisites and
+progression sequence.
 
 The following are observations from older runs, not newly reproduced failures.
 Recheck with `scripts/visual/vis` and remove an item when fixed:

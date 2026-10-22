@@ -71,7 +71,7 @@ fn eaten(world:&World,content:&Content)->Tally {
 /// What was sold for col, by kind: the catch sold to shops, and what one person sold another.
 fn sold(world:&World,content:&Content)->Tally {
     let mut kinds=[("fish, to shops",world.players.iter().map(|player|u64::from(player.larder.angling.sold)).sum::<u64>()),("fish",0),("servings",0),("units of stock",0),("made parts",0),("carried goods",0),("pieces of gear",0),("books and guides",0),("facts",0)];
-    for good in fields::sales(world).iter().flat_map(|sale|sale.goods) {
+    for good in fields::sales(world).iter().flat_map(|sale|sale.goods.iter()) {
         let (at,amount)=match good {
             Good::Graded {kind,qty,..}=>(if content.fish.iter().any(|fish|fish.item==*kind) {1} else {2},u64::from(*qty)),
             Good::Stock {amount,..}=>(3,u64::from(*amount)),

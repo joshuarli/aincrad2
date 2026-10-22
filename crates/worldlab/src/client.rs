@@ -63,6 +63,7 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
         "relationships"=>Command::Inspect(Inspect::Relationships),
         "messages"=>Command::Inspect(Inspect::Messages),
         "commitments"=>Command::Inspect(Inspect::Commitments),
+        "incidents"=>Command::Inspect(Inspect::Incidents),
         "travel"=>Command::Action(Action::Travel{to:location(content,arg(1,"destination")?)?}),
         "hunt"=>Command::Action(Action::Hunt{hours:number(arg(1,"hours")?.trim_end_matches('h'),"hours")?}),
         "rest"=>Command::Action(Action::Rest{hours:number(arg(1,"hours")?.trim_end_matches('h'),"hours")?}),
@@ -167,6 +168,16 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
             let value=words.get(5).map(|value|number(value,"asserted value")).transpose()?;
             Command::Act(Act::Tell{to,facts:vec![Assertion {cite_source:true,fact:FactRef{kind:kind.id,a,b},value}],incidents:Vec::new(),via:None})
         }
+        "tell-incident"=>{
+            if words.len()!=6 {return Err("tell-incident takes a recipient, incident kind, doer, target or none, and day".into());}
+            let to=player(view,world,arg(1,"recipient")?)?;
+            let kind_name=arg(2,"incident kind")?;
+            let kind=content.incidents.iter().find(|kind|kind.name==kind_name).ok_or_else(||format!("unknown incident kind {kind_name}"))?;
+            let doer=player(view,world,arg(3,"doer")?)?;
+            let target=match arg(4,"target or none")? {"none"=>None,value=>Some(player(view,world,value)?)};
+            let day=number(arg(5,"incident day")?,"incident day")?;
+            Command::Act(Act::Tell{to,facts:Vec::new(),incidents:vec![IncidentAssertion {incident:IncidentRef {kind:kind.id,doer,target,day},doer:None}],via:None})
+        }
         "npc-service"=>{
             let vendor=VendorId(number(arg(1,"vendor ID")?,"vendor ID")?);let item=ItemId(number(arg(3,"item ID")?,"item ID")?);
             let service=match arg(2,"service")?{"repair"=>NpcService::Repair,"upgrade"=>NpcService::Upgrade{plus:number(arg(4,"plus")?,"plus")?},_=>return Err("service must repair or upgrade".into())};
@@ -268,6 +279,20 @@ mod tests {
             assert!(matches!(parse(&format!("take-quest {}",errand.name),&view,&world).unwrap(),Command::Act(Act::TakeQuest{quest}) if quest==content.errand_quest(errand.id)));
         }
         assert_eq!(world.hash(),before);
+    }
+
+    #[test]
+    fn text_incident_tells_a_selected_claim_without_changing_its_doer() {
+        let content=crate::test_support::content().clone();
+        let world=a2_sim::World::new(&content,&a2_battle::BattlePack::default(),1);let view=world.observe(PlayerId(0));
+        let kind=content.incidents.first().expect("the pack has an incident kind");
+        let target=parse(&format!("tell-incident 1 {} 2 3 12",kind.name),&view,&world).unwrap();
+        assert!(matches!(target,Command::Act(Act::Tell {to:PlayerId(1),facts,incidents,via:None}) if facts.is_empty()&&incidents==vec![IncidentAssertion {incident:IncidentRef {kind:kind.id,doer:PlayerId(2),target:Some(PlayerId(3)),day:12},doer:None}]));
+        let no_target=parse(&format!("tell-incident 1 {} 2 none 12",kind.name),&view,&world).unwrap();
+        assert!(matches!(no_target,Command::Act(Act::Tell {to:PlayerId(1),facts,incidents,via:None}) if facts.is_empty()&&incidents==vec![IncidentAssertion {incident:IncidentRef {kind:kind.id,doer:PlayerId(2),target:None,day:12},doer:None}]));
+        assert!(parse(&format!("tell-incident 1 {} 2 none",kind.name),&view,&world).is_err());
+        assert!(parse(&format!("tell-incident 1 {} 2 none nope",kind.name),&view,&world).is_err());
+        assert!(parse("tell-incident 1 no-such-incident 2 none 12",&view,&world).is_err());
     }
 
     #[test]

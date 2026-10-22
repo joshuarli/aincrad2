@@ -302,9 +302,9 @@ impl<'a> Ctx<'a> {
     }
     /// The facts of one sale as a line: where roads were sold, the way to the place and the places it went through in order, and any
     /// other fact as itself.
-    fn sale_road(&self,keys:&[FactKey])->String {
+    pub(super) fn sale_road(&self,keys:&[FactKey])->String {
         let content=&self.saved.content;
-        let (mut leads,mut through,mut others)=(Vec::new(),Vec::new(),Vec::new());
+        let (mut leads,mut through,mut others)=(Vec::new(),Vec::new(),Vec::<(FactKey,usize)>::new());
         for key in keys {
             match content.facts[key.kind.index()].name.as_str() {
                 "route"=>for raw in [key.a,key.b] {
@@ -312,7 +312,7 @@ impl<'a> Ctx<'a> {
                     if place.index()<content.locations.len()&&through.last()!=Some(&place) {through.push(place);}
                 },
                 "location-exists"=>leads.push(self.fact_said(*key)),
-                _=>others.push(self.fact_said(*key)),
+                _=>match others.iter_mut().find(|(known,_)|known==key) {Some((_,count))=>*count+=1,None=>others.push((*key,1))},
             }
         }
         let mut parts:Vec<String>=Vec::new();
@@ -321,7 +321,10 @@ impl<'a> Ctx<'a> {
             let places:Vec<String>=through.iter().map(|place|self.mention(Ref::Location(*place))).collect();
             parts.push(format!("<span class=\"arr\">through</span> {}",places.join(" <span class=\"arr\">→</span> ")));
         }
-        parts.extend(others);
+        parts.extend(others.into_iter().map(|(key,count)|{
+            let said=self.fact_said(key);
+            if count>1 {format!("{said} {}",super::told::exactly(&self.saved.world.telling,count))} else {said}
+        }));
         parts.join(" ")
     }
 

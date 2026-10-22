@@ -44,7 +44,7 @@ fn at_day(world:&World,events:Option<&[TuningEvent]>,from:Option<u32>,day:u32)->
     };
     // A tab is the commitment its running names; it fell due when its window closed.
     let due:Vec<OStatus>=world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name=="tab-run-up").filter_map(|event|event.commitment)
-        .map(|tab|&world.standing.commitments[tab.index()]).filter(|tab|tab.window.end.0>span.0&&tab.window.end.0<=span.1).map(|tab|tab.obligations[0].status.clone()).collect();
+        .map(|tab|world.standing.commitments.get(tab.index()).expect("commitment ID is valid")).filter(|tab|tab.window.end.0>span.0&&tab.window.end.0<=span.1).map(|tab|tab.obligations[0].status.clone()).collect();
     let paid=due.iter().filter(|status|**status==OStatus::Met).count();
     let sat_in:BTreeSet<_>=told(world,"house-event-held",span).flat_map(|event|event.actors.iter().skip(1).copied()).collect();
     let living=world.players.iter().filter(|person|person.is_alive()).count();

@@ -284,10 +284,10 @@ impl crate::World {
         self.commit_proposal(from,to,a2_protocol::Proposal::GuildAttackOrder {target},(window,None,Vec::new()),via)
     }
     pub(crate) fn accept_guild_attack_order(&mut self,promise:a2_base::ids::CommitmentId) {
-        let c=&self.standing.commitments[promise.index()];let a2_protocol::Proposal::GuildAttackOrder {target}=c.proposal else{unreachable!("accepted offensive order")};
+        let c=&self.standing.commitments.get(promise.index()).expect("commitment ID is valid");let a2_protocol::Proposal::GuildAttackOrder {target}=c.proposal else{unreachable!("accepted offensive order")};
         let (issuer,recipient)=(c.created_by,c.recipient);let group=self.member_group(recipient).expect("accepted member order");
         self.players[recipient.index()].group.as_mut().expect("member").attack_order=Some((issuer,target));
-        self.standing.commitments[promise.index()].phase=crate::state::CPhase::Closed;
+        self.standing.commitments.get_mut(promise.index()).expect("accepted commitment remains mutable").phase=crate::state::CPhase::Closed;
         self.guild_event(issuer,group,16,Some(recipient),i32::try_from(target.0).expect("target fits"));
     }
     /// An oath changes the cost of an accepted, explicit command, never the legality of an attack.
@@ -445,7 +445,7 @@ impl crate::World {
         if let Some(member)=person.group {
             commitments.push(member.commitment);
             commitments.extend(self.groups[member.group.index()].guild.backing_promises.iter().copied().filter(|promise| {
-                let agreement=&self.standing.commitments[promise.index()];agreement.created_by==who||agreement.recipient==who
+                let agreement=&self.standing.commitments.get(promise.index()).expect("commitment ID is valid");agreement.created_by==who||agreement.recipient==who
             }));
         }
         commitments.sort();commitments.dedup();commitments

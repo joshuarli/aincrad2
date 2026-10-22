@@ -264,8 +264,8 @@ impl World {
     })}
     pub(crate) fn tuning_bundle_received(&mut self,from:PlayerId,to:PlayerId,bundle:&a2_protocol::Bundle,under:CommitmentId) {observer(|| {
         if self.tuning_trace.is_none() {return;}
-        let paid=match &self.standing.commitments[under.index()].proposal {a2_protocol::Proposal::Exchange {give,want,..}=>give.goods.iter().chain(&want.goods).any(|good|matches!(good,a2_protocol::Good::Col {amount} if *amount>0)),_=>false};
-        let source_event=self.standing.commitments[under.index()].receipt;
+        let paid=match &self.standing.commitments.get(under.index()).expect("commitment ID is valid").proposal {a2_protocol::Proposal::Exchange {give,want,..}=>give.goods.iter().chain(&want.goods).any(|good|matches!(good,a2_protocol::Good::Col {amount} if *amount>0)),_=>false};
+        let source_event=self.standing.commitments.get(under.index()).expect("commitment ID is valid").receipt;
         let sale=SupportOrigin {provider:from,source_event,at:self.time,kind:SupportKind::Sold};
         let trace=self.tuning_trace.as_mut().expect("trace enabled");
         for good in &bundle.goods {
@@ -514,7 +514,7 @@ mod tests {
             base.chronicle=if with_receipt {vec![receipt(0,99,learned_kind,key),receipt(1,100,learned_kind,key),receipt(2,100,sold_kind,key),receipt(3,100,sold_kind,other),receipt(4,101,sold_kind,key)]}else{Vec::new()};
             let histories=[Vec::new(),vec![record(100,learner,key,20,crate::Source::Observed)],vec![record(99,learner,key,20,crate::Source::Told(provider)),record(100,learner,key,21,crate::Source::Told(provider)),record(100,provider,key,20,crate::Source::Told(learner)),record(100,learner,other,20,crate::Source::Told(provider)),record(101,learner,key,20,crate::Source::Told(provider))],vec![record(100,learner,key,20,crate::Source::Told(provider)),record(100,learner,key,20,crate::Source::Book(ItemId(0))),record(101,learner,key,21,crate::Source::Observed)]];
             for history in histories {
-                let mut world=base.clone();world.propagation=history;world.enable_tuning_trace();world.take_tuning_trace();let before=world.snapshot();
+                let mut world=base.clone();world.propagation=history.into_iter().collect();world.enable_tuning_trace();world.take_tuning_trace();let before=world.snapshot();
                 world.tuning_belief_used(learner,key);world.tuning_belief_used(learner,key);
                 assert_eq!(world.take_tuning_trace(),vec![TuningEvent::SupportUsed {time:SimTime(200),provider,recipient:learner,source_event:with_receipt.then_some(EventId(2)),provider_action_at:learned,kind:SupportKind::Told}]);
                 assert_eq!(world.snapshot(),before,"support attribution never changes causal state");

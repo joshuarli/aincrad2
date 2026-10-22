@@ -252,7 +252,7 @@ impl World {
         })
     }
     /// Whether a promise to be somewhere found this person there when its time ran out.
-    fn came(&self,commitment:CommitmentId,who:PlayerId)->bool {self.standing.commitments[commitment.index()].location==Some(self.players[who.index()].body.location)}
+    fn came(&self,commitment:CommitmentId,who:PlayerId)->bool {self.standing.commitments.get(commitment.index()).expect("commitment ID is valid").location==Some(self.players[who.index()].body.location)}
     /// Someone's word was broken: it weighs on whoever broke it and on whoever kept
     /// theirs, and a plan to spend time together that came to nothing is told as that.
     /// Nothing weighs on someone who came and was failed along with the one who did not,
@@ -261,7 +261,7 @@ impl World {
         if matches!(reason,BreakReason::InsufficientCol|BreakReason::GoodsUnavailable) {return;}
         let absent=*reason==BreakReason::NoShow;
         if absent&&self.came(commitment,by) {return;}
-        let (pastime,location)=match &self.standing.commitments[commitment.index()] {
+        let (pastime,location)=match &self.standing.commitments.get(commitment.index()).expect("commitment ID is valid") {
             Commitment {proposal:Proposal::Outing {pastime,at,..},..}=>(*pastime,*at),
             Commitment {proposal:Proposal::Spar {at,..},..}=>match self.content.pastimes.iter().find(|pastime|pastime.needs==Some(PastimeNeed::Partner)) {Some(bout)=>(bout.id,*at),None=>return},
             _=>return,
@@ -551,7 +551,7 @@ impl World {
         let from=self.chronicle.partition_point(|event|event.time<since);
         // A promise the rules failed for someone who had come to keep it is not theirs to answer for.
         let blameless=|event:&crate::state::ChronicleEvent,actor:PlayerId|event.commitment.is_some_and(|id|{
-            let commitment=&self.standing.commitments[id.index()];
+            let commitment=&self.standing.commitments.get(id.index()).expect("commitment ID is valid");
             commitment.location==Some(event.location)&&commitment.obligations.iter().filter(|obligation|obligation.who==actor).all(|obligation|obligation.status==OStatus::Broken(BreakReason::NoShow))
         });
         let happened:Vec<(ChronicleKindId,PlayerId)>=self.chronicle[from..].iter().filter(|event|event.time<now).filter_map(|event|event.actors.first().map(|actor|(event,*actor))).filter(|(event,actor)|!blameless(event,*actor)).map(|(event,actor)|(event.kind,actor)).collect();
@@ -619,20 +619,20 @@ impl World {
         if window.start>window.end||window.end<=self.time||at.index()>=self.content.locations.len() {return Err(Failure::InvalidParams);}
         let id=CommitmentId(u32::try_from(self.standing.commitments.len()).expect("commitments fit"));
         let duty=|who|Obligation {who,duty:Duty::BePresent,status:OStatus::Pending};
-        crate::world::room_for_one(&mut self.standing.commitments);
+        
         self.standing.commitments.push(Commitment {receipt:None,id,created:self.time,created_by:from,recipient:to,proposal,window:window.clone(),location:Some(at),obligations:vec![duty(from),duty(to)],phase:CPhase::Proposed,via:None});
         self.compact_commitment_refs(from);self.compact_commitment_refs(to);
         self.players[from.index()].standing.commitments.push(id);self.players[to.index()].standing.commitments.push(id);
         self.players[from.index()].nerve.leisure.asked_day=Some(self.time.day());
         self.send_proposal_message(from,to,id);
         self.schedule(window.end,EventKind::CommitmentDeadline {id});
-        self.record(Receipt::CommitmentProposed {proposer:from,recipient:to,promise:id,expected_answer:self.expected_answer(from,to,&self.standing.commitments[id.index()].proposal)},self.players[from.index()].body.location);
+        self.record(Receipt::CommitmentProposed {proposer:from,recipient:to,promise:id,expected_answer:self.expected_answer(from,to,&self.standing.commitments.get(id.index()).expect("commitment ID is valid").proposal)},self.players[from.index()].body.location);
         Ok(())
     }
     /// Both have come to where they said they would, in time. An outing is kept, and
     /// theirs to have; a bout is fought there and then.
     pub(crate) fn settle_leisure(&mut self,id:CommitmentId) {
-        let commitment=self.standing.commitments[id.index()].clone();
+        let commitment=self.standing.commitments.get(id.index()).expect("commitment ID is valid").clone();
         let (pair,location)=([commitment.created_by,commitment.recipient],self.players[commitment.created_by.index()].body.location);
         for index in 0..commitment.obligations.len() {self.terminal_obligation(id,index,OStatus::Met);}
         match commitment.proposal {
@@ -859,7 +859,7 @@ mod tests {
                 let top=current.stress_top();
                 for person in &mut current.players {person.nerve.stress=top-5;}
                 // A person may owe several duties. The terminated duty supplies its own reason.
-                current.standing.commitments[promise.index()].obligations=vec![
+                current.standing.commitments.get_mut(promise.index()).expect("commitment remains mutable").obligations=vec![
                     Obligation {who:P[0],duty:Duty::BePresent,status:OStatus::Met},
                     Obligation {who:P[0],duty:Duty::Pay(10),status:OStatus::Broken(reason.clone())},
                     Obligation {who:P[1],duty:Duty::BePresent,status:OStatus::Met},
@@ -1232,8 +1232,8 @@ mod tests {
         warm(&mut world,P[0],P[1]);
         let window=Window {start:world.time,end:world.time.plus_minutes(120)};
         let plan=agreed(&mut world,P[0],P[1],Proposal::Outing {pastime:DRINKING,at:TOWN,window});
-        assert_eq!(world.standing.commitments[plan.index()].phase,CPhase::Closed);
-        assert!(world.standing.commitments[plan.index()].obligations.iter().all(|obligation|obligation.status==OStatus::Met));
+        assert_eq!(world.standing.commitments.get(plan.index()).expect("commitment ID is valid").phase,CPhase::Closed);
+        assert!(world.standing.commitments.get(plan.index()).expect("commitment ID is valid").obligations.iter().all(|obligation|obligation.status==OStatus::Met));
         assert_eq!(told(&world,ChronicleName::OutingKept),[(vec![P[0],P[1]],i32::from(DRINKING.0))]);
         assert_eq!([(0,1),(1,0)].map(|(from,to)|world.players[from].relations.iter().find(|tie|tie.to==P[to]).unwrap().affinity.get()),[430,430]);
         let until=world.time.plus_minutes(180);
@@ -1262,7 +1262,7 @@ mod tests {
         let plan=agreed(&mut world,P[0],P[1],Proposal::Outing {pastime:DRINKING,at:TOWN,window:window.clone()});
         world.players[1].body.location=FIELD;
         world.run_until(SimTime(120));
-        assert_eq!(world.standing.commitments[plan.index()].obligations.iter().map(|obligation|obligation.status.clone()).collect::<Vec<_>>(),[OStatus::Met,OStatus::Broken(BreakReason::NoShow)]);
+        assert_eq!(world.standing.commitments.get(plan.index()).expect("commitment ID is valid").obligations.iter().map(|obligation|obligation.status.clone()).collect::<Vec<_>>(),[OStatus::Met,OStatus::Broken(BreakReason::NoShow)]);
         assert_eq!(told(&world,ChronicleName::OutingBroken),[(vec![P[1],P[0]],i32::from(DRINKING.0))]);
         assert_eq!(stresses(&world),[15,15],"it weighs on the one who waited and on the one who did not come");
 
@@ -1270,7 +1270,7 @@ mod tests {
         let plan=agreed(&mut world,P[0],P[1],Proposal::Spar {at:TOWN,window});
         for player in &mut world.players {player.body.location=FIELD;}
         world.run_until(SimTime(120));
-        assert!(world.standing.commitments[plan.index()].obligations.iter().all(|obligation|obligation.status==OStatus::Void));
+        assert!(world.standing.commitments.get(plan.index()).expect("commitment ID is valid").obligations.iter().all(|obligation|obligation.status==OStatus::Void));
         assert_eq!((stresses(&world),told(&world,ChronicleName::OutingBroken).len(),told(&world,ChronicleName::CommitmentBroken).len()),(vec![0,0],0,0));
     }
 
@@ -1301,11 +1301,11 @@ mod tests {
         for player in &mut world.players {player.body.location=FIELD;}
         world.reply(P[1],message,true).unwrap();
         let plan=world.standing.messages[message.index()].commitment;
-        let deadline=world.standing.commitments[plan.index()].window.end;
+        let deadline=world.standing.commitments.get(plan.index()).expect("commitment ID is valid").window.end;
 
         world.run_until(deadline);
 
-        assert!(world.standing.commitments[plan.index()].obligations.iter().all(|obligation|obligation.status==OStatus::Void));
+        assert!(world.standing.commitments.get(plan.index()).expect("commitment ID is valid").obligations.iter().all(|obligation|obligation.status==OStatus::Void));
         assert!(told(&world,ChronicleName::CommitmentBroken).is_empty());
         assert_eq!(stresses(&world),[0,0]);
     }
@@ -1319,7 +1319,7 @@ mod tests {
         world.players[1].body.location=FIELD;
         world.run_until(SimTime(120));
         // Whoever came to any agreement to meet kept their word; the one who was elsewhere broke theirs.
-        assert_eq!(world.standing.commitments[plan.index()].obligations.iter().map(|obligation|obligation.status.clone()).collect::<Vec<_>>(),[OStatus::Met,OStatus::Broken(BreakReason::NoShow)]);
+        assert_eq!(world.standing.commitments.get(plan.index()).expect("commitment ID is valid").obligations.iter().map(|obligation|obligation.status.clone()).collect::<Vec<_>>(),[OStatus::Met,OStatus::Broken(BreakReason::NoShow)]);
         assert_eq!((told(&world,ChronicleName::CommitmentBroken).iter().map(|(actors,_)|actors[0]).collect::<Vec<_>>(),told(&world,ChronicleName::CommitmentKept).iter().filter(|(actors,_)|actors.len()>1).map(|(actors,_)|actors[0]).collect::<Vec<_>>()),(vec![P[1]],vec![P[0]]));
         assert_eq!(stresses(&world),[15,15],"once for the one who waited, once for the one who did not come");
         // A meeting nobody came to lapses, and nobody is wronged by it.
@@ -1327,7 +1327,7 @@ mod tests {
         let lapsed=agreed(&mut nobody,P[0],P[1],Proposal::Meet {at:TOWN,window:Window {start:SimTime(60),end:SimTime(120)}});
         for player in &mut nobody.players {player.body.location=FIELD;}
         nobody.run_until(SimTime(120));
-        assert!(nobody.standing.commitments[lapsed.index()].obligations.iter().all(|obligation|obligation.status==OStatus::Void));
+        assert!(nobody.standing.commitments.get(lapsed.index()).expect("commitment ID is valid").obligations.iter().all(|obligation|obligation.status==OStatus::Void));
         assert_eq!(stresses(&nobody),[0,0]);
         next_day(&mut world);
         assert_eq!(world.players.iter().map(|player|player.nerve.leisure.lifestyle.clone()).collect::<Vec<_>>(),[vec![(OATHKEEPER,2)],Vec::new()],"the one who came has one more promise kept, and only the one who was elsewhere broke their word");
@@ -1341,7 +1341,7 @@ mod tests {
         let (gear,practice)=(world.items.clone(),world.players.iter().map(|player|player.fighting.build.proficiency.clone()).collect::<Vec<_>>());
         let window=Window {start:world.time,end:world.time.plus_minutes(120)};
         let plan=agreed(&mut world,P[0],P[1],Proposal::Spar {at:TOWN,window});
-        assert_eq!(world.standing.commitments[plan.index()].phase,CPhase::Closed);
+        assert_eq!(world.standing.commitments.get(plan.index()).expect("commitment ID is valid").phase,CPhase::Closed);
         let bouts=told(&world,ChronicleName::Spar);
         assert_eq!(bouts.len(),1);
         let mut fought=bouts[0].0.clone();fought.sort();

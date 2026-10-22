@@ -362,14 +362,14 @@ impl<'a> Ctx<'a> {
         let sold_noun=match work.kind {N::FactSold|N::Sell|N::WaterSecretSold|N::BookSold=>Some("sales"),N::Buy|N::EstateBought=>Some("purchases"),_=>None};
         let track=sold_noun.zip(work.largest).filter(|(_,(came,_))|*came>0);
         // The road a sale was of is drawn as the route itself, which says what was agreed and what the rest of its story told.
-        let road=if work.kind==N::FactSold {commitment.map(|commitment|self.sold_road(commitment)).filter(|places|places.len()>1)} else {None};
+        let road=if work.kind==N::FactSold {commitment.as_ref().map(|commitment|self.sold_road(commitment)).filter(|places|places.len()>1)} else {None};
         if track.is_none() {sheet=sheet.highlight("How rare",capital(&rarity));}
         let sale=matches!(work.kind,N::FactSold)&&road.is_some();
         if sale {
             if let Some(who)=event.actors.first() {
                 sheet=sheet.highlight(format!("Seller's purse {}",self.moment.when(&saved.world.telling)),col(saved.world.players[who.index()].wallet));
             }
-            if let Some((stands,tone))=commitment.map(|commitment|self.commitment_stands(commitment)) {
+            if let Some((stands,tone))=commitment.as_ref().map(|commitment|self.commitment_stands(commitment)) {
                 sheet=sheet.highlight("How it stands",format!("<span class=\"tag{}\">{}</span>",if tone.is_empty() {String::new()} else {format!(" {tone}")},escape(&stands)));
             }
         }
@@ -385,7 +385,7 @@ impl<'a> Ctx<'a> {
         if !sale {
             // What it was by, as rows: the figure at the left and what it is of at the right, the first few and then how many more.
             let mut figures=self.figures(&work,event);
-            if let Some(commitment)=commitment {figures=self.terms(figures,commitment);}
+            if let Some(commitment)=commitment.as_ref() {figures=self.terms(figures,commitment);}
             let figures=figures.rows();
             let said=|value:&Value,name:&str|value.get_attr(name).map_or_else(|_|String::new(),|held|held.to_string());
             let mut rows:String=figures.iter().take(FIGURE_ROWS).map(|row|detail_row(&said(row,"value"),&said(row,"label"))).collect();

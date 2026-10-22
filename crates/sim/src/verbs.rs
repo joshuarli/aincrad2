@@ -466,7 +466,7 @@ impl World {
         let after_location=match &action {Action::Travel {to}=>*to,_=>location};
         for member in self.picnic_members(id,&action) {
             for cid in &self.players[member.index()].standing.commitments {
-                let c=&self.standing.commitments[cid.index()];if c.phase!=CPhase::Open||c.window.start<=self.time{continue;}
+                let c=&self.standing.commitments.get(cid.index()).expect("commitment ID is valid");if c.phase!=CPhase::Open||c.window.start<=self.time{continue;}
                 let Some(target)=c.location else{continue;};let Some(travel)=self.believed_travel(member,after_location,target) else{continue;};
                 let leave=c.window.start.0.saturating_sub(travel);let slack=leave.saturating_sub(self.time.0);
                 // Waiting may knowingly miss a promise; it must still advance elapsed time.

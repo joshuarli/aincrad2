@@ -113,7 +113,7 @@ from loading against different compiled content.
 | Telling pack, codex pack | `crates/content` + Cardinal | same | `TELLING_FORMAT`, `CODEX_FORMAT` |
 | Content identity | `content/{ids,battle.ids,text.ids}.lock` | KDL, dense source-order IDs | content fingerprint |
 | World snapshot | `crates/sim` | postcard behind magic `A2SV` | `SAVE_FORMAT` |
-| Saved chronicle (lossless event encoding with its dictionaries) | `crates/analysis` | postcard behind magic `A2CH` | `CODEC_VERSION` |
+| Saved chronicle (lossless dictionary encoding with a compressed payload) | `crates/analysis` | versioned `A2CH` envelope | `CODEC_VERSION` |
 | Session checkpoint | `crates/runtime` | postcard behind magic `A2GS` | `SESSION_FORMAT` |
 | Writer bridge and gateway envelope | `crates/server`, `crates/gateway` | bounded framed JSON and HTTP JSON | `PROTOCOL_VERSION` |
 | Release artifact (`release.json`, recipe, calibration, six packs) | `crates/release` + Cardinal producer | strict canonical JSON and bounded pack codecs | `RELEASE_FORMAT` |
@@ -122,7 +122,10 @@ from loading against different compiled content.
 What the constants cover for what the world remembers of acts: `SAVE_FORMAT` covers a belief's learning
 event, each person's incident store and their held impressions; `PROTOCOL_VERSION` the incidents and
 impressions a controller sees, the incidents a `Tell` carries and the impression reason term; `PACK_FORMAT` the
-`incident` and `impression` families; `CODEC_VERSION` the impression reason in a saved chronicle.
+`incident` and `impression` families; `CODEC_VERSION` the saved chronicle's reason references and compression.
+The current writer uses version 4 with Zstandard compression. The reader also accepts
+version 3 DEFLATE files and uncompressed version 2 files. Decoded history is limited
+to 512 MiB and compressed trailing bytes are rejected.
 
 Content IDs are dense indexes from deterministic source order within one pack,
 recorded in the lock files, which are regenerated on build and committed ([content-cardinal.md](content-cardinal.md)).

@@ -407,8 +407,8 @@ fn who_else_signed_to_a_call_is_unknown_to_someone_who_only_knows_of_it() {
     assert!(seen.commitments.is_empty(),"the observer holds no part of the call");
     assert_blind(world,observer,3,|world|{
         for signer in [PlayerId(5),PlayerId(6)] {
-            world.standing.commitments[call].obligations.push(Obligation {who:signer,duty:Duty::BePresent,status:OStatus::Pending});
-            let id=world.standing.commitments[call].id;world.players[signer.index()].standing.commitments.push(id);
+            world.standing.commitments.get_mut(call).expect("commitment remains mutable").obligations.push(Obligation {who:signer,duty:Duty::BePresent,status:OStatus::Pending});
+            let id=world.standing.commitments.get(call).expect("commitment ID is valid").id;world.players[signer.index()].standing.commitments.push(id);
         }
     });
 }

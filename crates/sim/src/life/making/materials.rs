@@ -344,7 +344,7 @@ impl World {
         let player=&self.players[id.index()];
         let held=player.inventory.get(&kind).copied().unwrap_or(0);
         for cid in &player.standing.commitments {
-            let commitment=&self.standing.commitments[cid.index()];
+            let commitment=&self.standing.commitments.get(cid.index()).expect("commitment ID is valid");
             if commitment.phase!=CPhase::Open {continue;}
             let promised:u32=commitment.obligations.iter().filter(|duty|duty.who==id&&duty.status==OStatus::Pending).filter_map(|duty|match &duty.duty {Duty::Give(bundle)=>Some(bundle),_=>None})
                 .flat_map(|bundle|&bundle.goods).filter_map(|good|match good {Good::Items {kind:asked,qty} if *asked==kind=>Some(u32::from(*qty)),_=>None}).sum();
@@ -371,7 +371,7 @@ impl World {
     pub fn key_gained(&mut self,id:PlayerId,kind:ItemKindId,location:LocationId) {
         if self.content.key(kind).is_none() {return;}
         // The order is asked after the key is held, so it is found by what is still pending of it.
-        let order=self.players[id.index()].standing.commitments.iter().copied().find(|cid|{let commitment=&self.standing.commitments[cid.index()];commitment.phase==CPhase::Open&&commitment.obligations.iter().any(|duty|duty.who==id&&duty.status==OStatus::Pending&&matches!(&duty.duty,Duty::Give(bundle) if bundle.goods.iter().any(|good|matches!(good,Good::Items {kind:asked,..} if *asked==kind))))});
+        let order=self.players[id.index()].standing.commitments.iter().copied().find(|cid|{let commitment=&self.standing.commitments.get(cid.index()).expect("commitment ID is valid");commitment.phase==CPhase::Open&&commitment.obligations.iter().any(|duty|duty.who==id&&duty.status==OStatus::Pending&&matches!(&duty.duty,Duty::Give(bundle) if bundle.goods.iter().any(|good|matches!(good,Good::Items {kind:asked,..} if *asked==kind))))});
         self.record(Receipt::KeyTaken {finder:id,order:(order),key_kind:kind},location);
         self.learn_key_source(id,kind,Source::Observed,Permille::ONE);
     }

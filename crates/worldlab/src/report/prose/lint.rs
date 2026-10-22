@@ -129,7 +129,7 @@ fn double_stop(text:&str,_:&Words)->Vec<Range<usize>> {
 }
 /// A capital after a colon that is neither a name nor a sentence: a label set in a sentence.
 fn label_after_colon(text:&str,words:&Words)->Vec<Range<usize>> {
-    const STARTS:&[&str]=&["The ","A ","An ","It ","It's ","They ","He ","She ","We ","I ","Day ","Days ","No ","Yes ","Nobody ","Nothing ","Some ","One ","Two ","Three ","This ","That ","There ","In ","At ","On ","Not ","Neither ","Both ","All ","Each ","Every "];
+    const STARTS:&[&str]=&["The ","A ","An ","It ","It's ","They ","He ","She ","We ","I ","Day ","Days ","No ","Yes ","Nobody ","Nothing ","Some ","One ","Two ","Three ","This ","That ","There ","In ","At ","On ","Not ","Neither ","Both ","All ","Each ","Every ","Market "];
     text.match_indices(": ").filter_map(|(at,_)| {
         let rest=&text[at+2..];
         let first=rest.chars().next()?;
@@ -315,6 +315,7 @@ mod tests {
         clean("the guild(s) and a bed (see below)");
         clean("a trap (a wire, a pit) and a vendor-priced thing");
         clean("Day 30, Urbus: Jiro Abe stood over Lind");
+        clean("A roof of aprons: Market sellers stretch spare aprons between their stalls.");
         clean("Kibaou: Kibaou led the company");
         clean("The last of it: they never came back");
         clean("The wait was long... and the ending, etc., came late. Stress is a hundred");

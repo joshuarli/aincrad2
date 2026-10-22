@@ -62,7 +62,7 @@ impl World {
     /// apprentice does, and neither is already taken: someone not yet practising it is
     /// waited for until the window closes. Otherwise nothing comes of it.
     pub(crate) fn settle_apprenticeship(&mut self,id:CommitmentId) {
-        let commitment=self.standing.commitments[id.index()].clone();
+        let commitment=self.standing.commitments.get(id.index()).expect("commitment ID is valid").clone();
         let Proposal::Apprenticeship {skill,fee,days,at,..}=commitment.proposal else {unreachable!("only an apprenticeship is settled as one");};
         let (master,apprentice)=(commitment.created_by,commitment.recipient);
         let taken=self.term_as_master(master).is_some()||self.term_as_apprentice(apprentice).is_some();
@@ -278,7 +278,7 @@ mod tests {
         // Before they meet, the apprentice has been taken by another master.
         world.apprenticeships.push(Term {term:CommitmentId(0),master:PlayerId(1),apprentice:APPRENTICE,skill:SMITHING,fee:0,began:world.time,ends:world.time.plus_minutes(60),at:TOWN,lessons:0,last_lesson_day:None});
         world.settle_commitments(MASTER);
-        assert!(world.standing.commitments[offered.index()].obligations.iter().all(|duty|duty.status==OStatus::Void));
+        assert!(world.standing.commitments.get(offered.index()).expect("commitment ID is valid").obligations.iter().all(|duty|duty.status==OStatus::Void));
         assert_eq!(world.apprenticeships.len(),1);
     }
 
@@ -413,7 +413,7 @@ mod tests {
             assert_eq!(events(&world,"apprentice-released").iter().map(|event|(event.actors.clone(),event.second)).collect::<Vec<_>>(),[(vec![MASTER,APPRENTICE],Some(1))],"{loss} releases the apprentice");
             assert_eq!(held(&world),before,"after {loss} the apprentice keeps what they learned and held");
             assert!(world.observe(APPRENTICE).me.making.apprenticeships.is_empty());
-            let owed=world.players[APPRENTICE.index()].standing.commitments.iter().flat_map(|id|&world.standing.commitments[id.index()].obligations).any(|duty|duty.status==OStatus::Pending);
+            let owed=world.players[APPRENTICE.index()].standing.commitments.iter().any(|id|world.standing.commitments.get(id.index()).expect("commitment ID is valid").obligations.iter().any(|duty|duty.status==OStatus::Pending));
             assert!(!owed,"nothing is owed either way after {loss}");
             world.validate_invariants().unwrap();
         }

@@ -306,7 +306,7 @@ fn a_run_of_breaks_is_one_thing_in_the_scenes_count_and_a_death_names_its_spouse
     let told=chaptered(&saved);
     let said=lines(&saved,card_of(&told,&saved,1));
     let spouse=name(&saved,2);
-    assert!(said[0].contains(&format!("They had been married to {spouse} since day 3")),"the headline names the spouse: {}",said[0]);
+    assert!(said[0].contains(&format!("They married {spouse} on day 3")),"a recent marriage names the spouse and wedding day: {}",said[0]);
     let grief=said.iter().find(|line|line.starts_with("Grief")).expect("the card tells who grieved");
     assert!(grief.contains("four people mourned")&&grief.contains(&format!("{spouse}, their spouse since day 3")),"the one who died in the same minute did not mourn, and the widow comes first: {grief}");
     // The rest of the scene is a count and not a list: three breaks of one nerve are one thing recorded there, and no line of them is told.

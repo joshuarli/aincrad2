@@ -75,7 +75,7 @@ impl World {
         self.players[a.index()].romance.asked_day=Some(self.time.day());Ok(())
     }
     pub(crate) fn accept_romantic(&mut self,id:CommitmentId)->Result<(),Failure> {
-        let invitation=self.standing.commitments[id.index()].clone();
+        let invitation=self.standing.commitments.get(id.index()).expect("commitment ID is valid").clone();
         self.validate_romantic(invitation.created_by,invitation.recipient,&invitation.proposal,Some(id))?;
         if self.time.plus_minutes(self.romantic_duration(&invitation.proposal))>invitation.window.end {return Err(Failure::TargetUnavailable);}
         for player in [invitation.created_by,invitation.recipient] {self.players[player.index()].romance.episode=Some(id);}
@@ -112,12 +112,12 @@ impl World {
         relation.affinity=Signed::new(i32::from(relation.affinity.get())+i32::from(affinity));relation.trust=Signed::new(i32::from(relation.trust.get())+i32::from(trust));
     }
     pub(crate) fn complete_romantic(&mut self,id:CommitmentId) {
-        let invitation=self.standing.commitments[id.index()].clone();let pair=[invitation.created_by,invitation.recipient];
+        let invitation=self.standing.commitments.get(id.index()).expect("commitment ID is valid").clone();let pair=[invitation.created_by,invitation.recipient];
         if self.validate_romantic(pair[0],pair[1],&invitation.proposal,Some(id)).is_err()||pair.iter().any(|player|self.players[player.index()].romance.episode!=Some(id)) {self.interrupt_romantic(pair[0],id);return;}
         let rules=self.content.relationships.clone();let location=self.players[pair[0].index()].body.location;
         let fee=match invitation.proposal {Proposal::Date {..}=>rules.date_cost,Proposal::Marriage {..}=>rules.wedding_cost,_=>0};
         for player in pair {self.pay_sink(player,fee,crate::ledger::MoneySink::Service).expect("both expenses validated");}
-        self.standing.commitments[id.index()].phase=CPhase::Closed;
+        self.standing.commitments.get_mut(id.index()).expect("interrupted commitment remains mutable").phase=CPhase::Closed;
         let event=match invitation.proposal {
             Proposal::Date {..}=> {
                 let now=self.time;for (who,with) in [(pair[0],pair[1]),(pair[1],pair[0])] {let courtship=self.courtship(who,with);courtship.dates=courtship.dates.checked_add(1).expect("date count fits");courtship.last_date=now;}
@@ -157,13 +157,13 @@ impl World {
         for (who,with) in [(pair[0],pair[1]),(pair[1],pair[0])] {self.romantic_effect(who,with,event,rules.company_affinity,trust);self.ease_nerve_caused(who,rules.care_eases,self.cause_named("confiding"),Some(event));}
         // Attendance here is consent to this episode alone. Closing directly avoids
         // public work receipts disclosing private company through social consequences.
-        for duty in &mut self.standing.commitments[id.index()].obligations {duty.status=OStatus::Met;}
-        self.standing.commitments[id.index()].phase=CPhase::Closed;
+        for duty in &mut self.standing.commitments.get_mut(id.index()).expect("completed commitment remains mutable").obligations {duty.status=OStatus::Met;}
+        self.standing.commitments.get_mut(id.index()).expect("completed commitment remains mutable").phase=CPhase::Closed;
         for player in pair {if let Some(activity)=&self.players[player.index()].activity {self.players[player.index()].last_outcome=Some(ActionOutcome {action:activity.action.clone(),minutes:self.time.0-activity.started.0,encounters_won:0,damage_taken:0,remedies_used:0,col:-i32::try_from(fee).expect("expense fits"),xp:0,loot:Vec::new(),learned:Vec::new(),events:vec![self.content.chronicle_kinds[self.chronicle[event.index()].kind.index()].name.clone()]});}}
         self.release_romantic(id,crate::tuning_trace::EpisodeEnd::Completed);
     }
     fn release_romantic(&mut self,id:CommitmentId,end:crate::tuning_trace::EpisodeEnd) {
-        let invitation=&self.standing.commitments[id.index()];let pair=[invitation.created_by,invitation.recipient];
+        let invitation=&self.standing.commitments.get(id.index()).expect("commitment ID is valid");let pair=[invitation.created_by,invitation.recipient];
         for player in pair {
             let person=&mut self.players[player.index()];
             let participating=person.romance.episode==Some(id)||person.activity.as_ref().is_some_and(|activity|matches!(activity.action,Action::Relationship {commitment} if commitment==id));
@@ -175,12 +175,12 @@ impl World {
         }
     }
     pub(crate) fn interrupt_romantic(&mut self,who:PlayerId,id:CommitmentId) {
-        let Some(invitation)=self.standing.commitments.get(id.index()).cloned() else {return;};
+        let Some(invitation)=self.standing.commitments.get(id.index()) else {return;};
         if !romantic(&invitation.proposal)||!matches!(invitation.phase,CPhase::Open|CPhase::Proposed)||![invitation.created_by,invitation.recipient].contains(&who) {return;}
         let companion=if who==invitation.created_by {invitation.recipient}else{invitation.created_by};
         self.record(Receipt::RelationshipInterrupted {withdrawer:who,companion,promise:id},self.players[who.index()].body.location);
-        for duty in &mut self.standing.commitments[id.index()].obligations {duty.status=OStatus::Withdrawn;}
-        self.standing.commitments[id.index()].phase=CPhase::Closed;
+        for duty in &mut self.standing.commitments.get_mut(id.index()).expect("withdrawn commitment remains mutable").obligations {duty.status=OStatus::Withdrawn;}
+        self.standing.commitments.get_mut(id.index()).expect("withdrawn commitment remains mutable").phase=CPhase::Closed;
         let messages:Vec<_>=self.standing.messages.iter().filter(|message|message.commitment==id&&!message.read).map(|message|(message.id,message.to)).collect();
         for (message,to) in messages {self.standing.messages[message.index()].read=true;self.players[to.index()].standing.inbox.retain(|held|*held!=message);}
         self.release_romantic(id,crate::tuning_trace::EpisodeEnd::Interrupted);
@@ -265,7 +265,7 @@ impl World {
         for player in pair {self.players[player.index()].romance.marriage=None;if let Some(episode)=self.players[player.index()].romance.episode {self.interrupt_romantic(player,episode);}}
     }
     pub(crate) fn death_romance(&mut self,dead:PlayerId) {
-        let invitations:Vec<_>=self.players[dead.index()].standing.commitments.iter().copied().filter(|id|{let invitation=&self.standing.commitments[id.index()];romantic(&invitation.proposal)&&matches!(invitation.phase,CPhase::Proposed|CPhase::Open)}).collect();
+        let invitations:Vec<_>=self.players[dead.index()].standing.commitments.iter().copied().filter(|id|{let invitation=&self.standing.commitments.get(id.index()).expect("commitment ID is valid");romantic(&invitation.proposal)&&matches!(invitation.phase,CPhase::Proposed|CPhase::Open)}).collect();
         for episode in invitations {self.interrupt_romantic(dead,episode);}
         if let Some(bond)=self.players[dead.index()].romance.marriage {
             let survivor=self.spouse(dead).expect("active marriage spouse");self.end_marriage(bond,MarriageEnd::Death);
@@ -452,7 +452,7 @@ mod tests {
         let activity=world.players[B.index()].activity.clone();let generation=world.players[B.index()].wake_gen;
         world.withdraw(A,promise).unwrap();assert_eq!(world.players[B.index()].activity,activity);assert_eq!(world.players[B.index()].wake_gen,generation);
         let (promise,_)=invite(&mut world,A,C,0);world.players[A.index()].body.hp=0;world.die(A,LocationId(0),&[],&[],&[],DeathCause::Unknown);
-        assert!(world.players[C.index()].standing.inbox.is_empty());assert_eq!(world.standing.commitments[promise.index()].phase,CPhase::Closed);
+        assert!(world.players[C.index()].standing.inbox.is_empty());assert_eq!(world.standing.commitments.get(promise.index()).expect("commitment ID is valid").phase,CPhase::Closed);
     }
     #[test]
     fn a_reserved_pair_cannot_join_another_party_as_leader_or_member() {

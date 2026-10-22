@@ -411,19 +411,21 @@ pub fn causal_chain(world: &World, event: EventId) -> Vec<&ChronicleEvent> { Cau
 
 /// Follow the value actually received through earlier tracked records, stopping at
 /// observation roots. Index ordering also disambiguates simultaneous gossip.
-pub fn propagation_chain(world: &World, learner: PlayerId, key: a2_sim::state::FactKey, at: SimTime) -> Vec<&a2_sim::state::PropagationRecord> {
+pub fn propagation_chain(world: &World, learner: PlayerId, key: a2_sim::state::FactKey, at: SimTime) -> Vec<a2_sim::state::PropagationRecord> {
     use a2_sim::state::Source;
-    let Some(mut index)=world.propagation.iter().rposition(|record|record.learner==learner&&record.key()==key&&record.time<=at) else{return Vec::new();};
+    let Some(mut index)=world.propagation.rposition_before(world.propagation.len(),|record|record.learner==learner&&record.key()==key&&record.time<=at) else{return Vec::new();};
     let mut chain=Vec::new();
     loop {
-        let record=&world.propagation[index];chain.push(record);
+        let record=world.propagation.get(index).expect("propagation position exists");
+        let (key,value,time)=(record.key(),record.value,record.time);
         let source=match record.source() {
             Source::Told(player)=>Some(player),
             Source::Book(item)=>world.items.get(item.index()).and_then(|book|book.author),
             Source::Observed|Source::Registry(_)=>None,
         };
+        chain.push(record);
         let Some(source)=source else{break;};
-        let Some(prior)=world.propagation[..index].iter().rposition(|prior|prior.learner==source&&prior.key()==record.key()&&prior.value==record.value&&prior.time<=record.time) else{break;};
+        let Some(prior)=world.propagation.rposition_before(index,|prior|prior.learner==source&&prior.key()==key&&prior.value==value&&prior.time<=time) else{break;};
         index=prior;
     }
     chain

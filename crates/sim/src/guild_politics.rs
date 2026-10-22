@@ -199,22 +199,26 @@ impl World {
 
     /// Political pledges have a bounded guild register so a whole assembly can back a candidate.
     pub(crate) fn guild_accept_backing(&mut self,promise:CommitmentId) {
-        let c=self.standing.commitments[promise.index()].clone();
+        let c=self.standing.commitments.get(promise.index()).expect("commitment ID is valid").clone();
         let Proposal::GuildBacking {challenger,bribe}=c.proposal else{unreachable!("backing acceptance has backing terms")};
         let group=self.member_group(c.recipient).expect("backing terms were validated");
         self.guild_clear_backing(c.recipient,group);
         self.players[c.created_by.index()].wallet-=bribe;self.players[c.recipient.index()].wallet=self.players[c.recipient.index()].wallet.checked_add(bribe).expect("bribe was validated");
         self.players[c.recipient.index()].group.as_mut().expect("member backs challenger").backing=Some(challenger);
-        self.standing.commitments[promise.index()].window.end=SimTime(u32::MAX);
+        self.standing.commitments.get_mut(promise.index()).expect("accepted commitment remains mutable").window.end=SimTime(u32::MAX);
         self.groups[group.index()].guild.backing_promises.push(promise);self.groups[group.index()].guild.backing_promises.sort();
         for who in [c.created_by,c.recipient] {self.players[who.index()].standing.commitments.retain(|id|*id!=promise);}
         self.guild_event(c.recipient,group,PoliticsEvent::Backing as u8,Some(challenger),i32::try_from(bribe).expect("bribe fits"));
     }
 
     fn guild_finish_backing(&mut self,who:PlayerId,group:GroupId,challenger:PlayerId,status:OStatus) {
-        let promises:Vec<_>=self.groups[group.index()].guild.backing_promises.iter().map(|id|&self.standing.commitments[id.index()]).filter(|c|c.phase==CPhase::Open).flat_map(|c|c.obligations.iter().enumerate().filter_map(move |(index,o)|(o.who==who&&o.status==OStatus::Pending&&o.duty==Duty::GuildBacking {group,challenger}).then_some((c.id,index)))).collect();
+        let mut promises=Vec::new();
+        for promise in &self.groups[group.index()].guild.backing_promises {
+            let Some(commitment)=self.standing.commitments.get(promise.index()) else {continue;};
+            if commitment.phase==CPhase::Open {promises.extend(commitment.obligations.iter().enumerate().filter_map(|(index,obligation)|(obligation.who==who&&obligation.status==OStatus::Pending&&obligation.duty==Duty::GuildBacking {group,challenger}).then_some((*promise,index))));}
+        }
         for (promise,index) in promises {self.terminal_obligation(promise,index,status.clone());}
-        self.groups[group.index()].guild.backing_promises.retain(|id|self.standing.commitments[id.index()].phase==CPhase::Open);
+        self.groups[group.index()].guild.backing_promises.retain(|id|self.standing.commitments.get(id.index()).expect("commitment ID is valid").phase==CPhase::Open);
         if let Some(member)=self.players[who.index()].group.as_mut().filter(|member|member.group==group&&member.backing==Some(challenger)) {member.backing=None;}
     }
 
@@ -269,7 +273,7 @@ impl World {
     }
 
     pub(crate) fn guild_accept_pact(&mut self,promise:CommitmentId) {
-        let c=self.standing.commitments[promise.index()].clone();let Proposal::GuildPact {group,until}=c.proposal else{unreachable!("pact acceptance has pact terms")};
+        let c=self.standing.commitments.get(promise.index()).expect("commitment ID is valid").clone();let Proposal::GuildPact {group,until}=c.proposal else{unreachable!("pact acceptance has pact terms")};
         let own=self.member_group(c.created_by).expect("pact terms validated");
         let previous=self.groups[own.index()].guild.stances.iter().find(|relation|relation.group==group).and_then(|relation|relation.promise);
         self.guild_end_pact(previous,OStatus::Withdrawn);
@@ -295,7 +299,7 @@ impl World {
     }
 
     fn guild_end_pact(&mut self,promise:Option<CommitmentId>,status:OStatus) {
-        if let Some(promise)=promise {let pending:Vec<_>=self.standing.commitments[promise.index()].obligations.iter().enumerate().filter_map(|(index,o)|(o.status==OStatus::Pending).then_some(index)).collect();for index in pending {self.terminal_obligation(promise,index,status.clone());}}
+        if let Some(promise)=promise {let pending:Vec<_>=self.standing.commitments.get(promise.index()).expect("commitment ID is valid").obligations.iter().enumerate().filter_map(|(index,o)|(o.status==OStatus::Pending).then_some(index)).collect();for index in pending {self.terminal_obligation(promise,index,status.clone());}}
     }
 
     /// A vanished group leaves no enforceable promise or live counterpart stance.
@@ -347,19 +351,19 @@ impl World {
     }
 
     pub(crate) fn guild_accept_merger(&mut self,promise:CommitmentId) {
-        let c=self.standing.commitments[promise.index()].clone();let Proposal::GuildMerger {group}=c.proposal else{unreachable!("merger acceptance has merger terms")};
+        let c=self.standing.commitments.get(promise.index()).expect("commitment ID is valid").clone();let Proposal::GuildMerger {group}=c.proposal else{unreachable!("merger acceptance has merger terms")};
         let own=self.member_group(c.created_by).expect("merger leader validated");
         if self.groups[group.index()].leader==Some(c.recipient) {
             let previous=self.groups[own.index()].guild.stances.iter().find(|relation|relation.group==group).and_then(|relation|relation.promise);
             self.guild_end_pact(previous,OStatus::Withdrawn);
             for (a,b) in [(own,group),(group,own)] {self.guild_put_relation(a,b,GuildStance::Merger,SimTime(u32::MAX),Some(promise));}
-            self.standing.commitments[promise.index()].phase=CPhase::Closed;
+            self.standing.commitments.get_mut(promise.index()).expect("accepted commitment remains mutable").phase=CPhase::Closed;
         } else {
             self.leave_group(c.recipient,GroupLeaveReason::Company).expect("member move validated");
             self.groups[group.index()].members.push(c.recipient);self.groups[group.index()].members.sort();
             self.groups[group.index()].note(self.time,c.recipient,LedgerKind::Joined,0,None);
             self.players[c.recipient.index()].group=Some(Membership {group,commitment:promise,earnings:0,joined:self.time,attack_order:None,knowledge_day:u32::MAX,standing:0,standing_terms:[0;5],backing:None,grievance:0,last_grievance:None});
-            let commitment=&mut self.standing.commitments[promise.index()];commitment.window.end=SimTime(u32::MAX);commitment.obligations.push(Obligation {who:c.recipient,duty:Duty::Membership(group),status:OStatus::Pending});
+            let commitment=self.standing.commitments.get_mut(promise.index()).expect("accepted commitment remains mutable");commitment.window.end=SimTime(u32::MAX);commitment.obligations.push(Obligation {who:c.recipient,duty:Duty::Membership(group),status:OStatus::Pending});
             for who in [c.created_by,c.recipient] {self.players[who.index()].standing.commitments.retain(|id|*id!=promise);}
             let evidence=self.joining_evidence(c.recipient);self.record_with_evidence(Receipt::GroupJoined {member:c.recipient,company:group,promise:Some(promise)},self.players[c.recipient.index()].body.location,evidence,None);
         }
@@ -468,8 +472,8 @@ mod tests {
         let promise=backing(&mut world,PlayerId(1),PlayerId(2),17);
         assert_eq!((world.players[1].wallet,world.players[2].wallet),(before.0-17,before.1+17));
         assert_eq!(world.ledger_holdings().col,total);assert_eq!(world.players[2].group.unwrap().backing,Some(PlayerId(1)));
-        assert_eq!(world.standing.commitments[promise.index()].phase,CPhase::Open);
-        world.deadline(promise);assert_eq!(world.standing.commitments[promise.index()].phase,CPhase::Open);
+        assert_eq!(world.standing.commitments.get(promise.index()).expect("commitment ID is valid").phase,CPhase::Open);
+        world.deadline(promise);assert_eq!(world.standing.commitments.get(promise.index()).expect("commitment ID is valid").phase,CPhase::Open);
         world.validate_invariants().unwrap();
     }
 
@@ -491,7 +495,7 @@ mod tests {
         world.guild_vote(PlayerId(1),true).unwrap();assert_eq!(world.groups[0].leader,Some(PlayerId(0)));
         world.guild_vote(PlayerId(2),true).unwrap();assert_eq!(world.groups[0].leader,Some(PlayerId(1)));
         assert_eq!(world.groups[0].members,[PlayerId(0),PlayerId(1),PlayerId(2)]);
-        assert!(world.groups[0].guild.meeting.is_none());assert_eq!(world.standing.commitments[pledge.index()].phase,CPhase::Closed);
+        assert!(world.groups[0].guild.meeting.is_none());assert_eq!(world.standing.commitments.get(pledge.index()).expect("commitment ID is valid").phase,CPhase::Closed);
         world.validate_invariants().unwrap();
     }
 
@@ -542,7 +546,7 @@ mod tests {
     fn a_departed_challenger_releases_their_supporters_pledges() {
         let mut world=world(3);guild(&mut world,GuildRule::Founder);let promise=backing(&mut world,PlayerId(1),PlayerId(2),0);
         world.leave_group(PlayerId(1),GroupLeaveReason::Company).unwrap();
-        assert_eq!(world.players[2].group.unwrap().backing,None);assert_eq!(world.standing.commitments[promise.index()].phase,CPhase::Closed);
+        assert_eq!(world.players[2].group.unwrap().backing,None);assert_eq!(world.standing.commitments.get(promise.index()).expect("commitment ID is valid").phase,CPhase::Closed);
         world.validate_invariants().unwrap();
     }
 
@@ -553,7 +557,7 @@ mod tests {
         assert_eq!(world.groups[0].members,[PlayerId(0),PlayerId(1),PlayerId(2)]);
         world.propose(PlayerId(3),PlayerId(1),Proposal::GuildMerger {group:GroupId(1)},None).unwrap();let message=*world.players[1].standing.inbox.last().unwrap();world.reply(PlayerId(1),message,true).unwrap();
         assert_eq!(world.players[1].group.unwrap().group,GroupId(1));assert_eq!(world.players[2].group.unwrap().group,GroupId(0));
-        let promise=world.players[1].group.unwrap().commitment;world.deadline(promise);assert_eq!(world.standing.commitments[promise.index()].phase,CPhase::Open);
+        let promise=world.players[1].group.unwrap().commitment;world.deadline(promise);assert_eq!(world.standing.commitments.get(promise.index()).expect("commitment ID is valid").phase,CPhase::Open);
         world.validate_invariants().unwrap();
     }
 

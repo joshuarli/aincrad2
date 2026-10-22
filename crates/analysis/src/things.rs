@@ -312,9 +312,9 @@ impl Things {
         }
         match before { Holder::Lying(since) => return (How::PickedUp { since: Some(since) }, None), Holder::Home => return (How::FromHome, None), Holder::Group(group)=>return (How::FromGroup {group},None), _ => {} }
         let Some(from) = from else { return (How::Unknown, None) };
-        let between = |commitment: &&Commitment| (commitment.created_by == from && commitment.recipient == to) || (commitment.created_by == to && commitment.recipient == from);
+        let between = |commitment: &Commitment| (commitment.created_by == from && commitment.recipient == to) || (commitment.created_by == to && commitment.recipient == from);
         // The latest agreement between the two that names the thing and had been made by then.
-        let agreed = self.named.get(&item).into_iter().flatten().rev().map(|id| &world.standing.commitments[id.index()]).filter(between).find(|commitment| commitment.created <= time);
+        let agreed = self.named.get(&item).into_iter().flatten().rev().map(|id| world.standing.commitments.get(id.index()).expect("commitment ID is valid")).filter(between).find(|commitment| commitment.created <= time);
         let Some(commitment) = agreed else { return (How::Unknown, None) };
         let how = match &commitment.proposal {
             Proposal::Exchange { give, want, .. } => {
@@ -510,9 +510,9 @@ impl Things {
             let what = match content.runtime.chronicle_name(event.kind) {
                 Some(N::LotPassed) => {
                     let Some(&to) = event.actors.get(1) else { continue };
-                    let how = match event.commitment.map(|commitment| &world.standing.commitments[commitment.index()]) {
+                    let how = match event.commitment.map(|commitment| world.standing.commitments.get(commitment.index()).expect("commitment ID is valid")) {
                         Some(Commitment { proposal: Proposal::Exchange { give, want, .. }, created_by, .. }) => {
-                            let got = if *created_by == who { want } else { give };
+                            let got = if created_by == who { &want } else { &give };
                             if got.goods.is_empty() { How::Given } else { col_in(got).map_or(How::Traded, |col| How::Sold { col }) }
                         }
                         Some(Commitment { proposal: Proposal::Commission { .. }, .. }) => How::Delivered,

@@ -57,7 +57,7 @@ impl World {
         if when==StrainWhen::Always {return true;}
         let event=&self.chronicle[event.index()];
         let breaker=event.actors[0];
-        let commitment=&self.standing.commitments[event.commitment.expect("promise strain has a commitment").index()];
+        let commitment=&self.standing.commitments.get(event.commitment.expect("promise strain has a commitment").index()).expect("commitment ID is valid");
         let Some(reason)=broken_word else {return false;};
         let came=|who:PlayerId|commitment.location==Some(self.players[who.index()].body.location);
         if *reason==BreakReason::NoShow&&came(breaker) {return false;}

@@ -53,6 +53,7 @@ template "outing-beat-boss-field" { text "the field boss was brought down" }
 template "outing-beat-lost" { text "{who} did not come back" }
 template "outing-beat-cost" { text "they were badly hurt" }
 template "outing-beat-cost-against" { text "they were badly hurt, the worst of it against {met}" }
+template "outing-beat-injury" { text "{who} came back carrying {injury}" }
 template "outing-fight-detail" { text "One fight was against {foe}." }
 template "outing-beat-ran" { text "they ran from a fight they could not win" }
 template "outing-beat-ran-from" { text "they ran from {met}" }

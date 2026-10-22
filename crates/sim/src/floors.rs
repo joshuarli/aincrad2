@@ -70,9 +70,9 @@ impl World {
         self.queue.retain(|_,event|!matches!(event,EventKind::BossReset {boss:pending} if *pending==boss));
         let calls:Vec<CommitmentId>=self.standing.commitments.iter().filter(|c|matches!(c.proposal,Proposal::RaidSignup {boss:called} if called==boss)&&matches!(c.phase,CPhase::Proposed|CPhase::Open)).map(|c|c.id).collect();
         for id in calls {
-            if self.standing.commitments[id.index()].phase==CPhase::Proposed {self.standing.commitments[id.index()].phase=CPhase::Expired;for duty in &mut self.standing.commitments[id.index()].obligations {duty.status=OStatus::Void;}continue;}
-            for index in 0..self.standing.commitments[id.index()].obligations.len() {self.terminal_obligation(id,index,OStatus::Void);}
-            self.standing.commitments[id.index()].phase=CPhase::Closed;
+            if self.standing.commitments.get(id.index()).expect("commitment ID is valid").phase==CPhase::Proposed {let commitment=self.standing.commitments.get_mut(id.index()).expect("proposed commitment remains mutable");commitment.phase=CPhase::Expired;for duty in &mut commitment.obligations {duty.status=OStatus::Void;}continue;}
+            for index in 0..self.standing.commitments.get(id.index()).expect("commitment ID is valid").obligations.len() {self.terminal_obligation(id,index,OStatus::Void);}
+            self.standing.commitments.get_mut(id.index()).expect("transitioned commitment remains mutable").phase=CPhase::Closed;
         }
         let gathered:Vec<RaidId>=self.raids.iter().filter(|raid|raid.active&&raid.boss==boss).map(|raid|raid.id).collect();
         for raid in gathered {
@@ -333,7 +333,7 @@ pub(crate) mod tests {
         slay(&mut world,LORD,first);
         assert!(world.queue.values().all(|event|!matches!(event,EventKind::BossReset {..})),"what has fallen does not recover");
         assert!(!world.raids[0].active&&world.players.iter().all(|player|player.raid.is_none()),"a raid against it is over");
-        assert_eq!(world.standing.commitments[0].phase,CPhase::Closed);assert!(world.standing.commitments[0].obligations.iter().all(|duty|duty.status==OStatus::Void),"nobody is held to a muster against it");
+        assert_eq!(world.standing.commitments.get(0).expect("commitment ID is valid").phase,CPhase::Closed);assert!(world.standing.commitments.get(0).expect("commitment ID is valid").obligations.iter().all(|duty|duty.status==OStatus::Void),"nobody is held to a muster against it");
         assert!(!holds_fallen(&world,second,LORD));
         assert_eq!(world.apply(second,Turn {acts:Vec::new(),action:Action::FightBoss}).action_failure,Some(Failure::BossFallen));
         assert!(holds_fallen(&world,second,LORD),"being refused at the door is how they learn it");
@@ -371,7 +371,7 @@ pub(crate) mod tests {
         assert_eq!(world.announce_raid(caller,KING,BELOW,window.clone()),Err(Failure::NotAllowedHere),"a town on another floor is not where this raid gathers");
         assert_eq!(world.announce_raid(caller,KING,THRONE,window.clone()),Err(Failure::NotAllowedHere),"nor is anywhere unsafe");
         assert_eq!(world.announce_raid(caller,KING,ABOVE,window),Ok(()));
-        assert_eq!(world.standing.commitments[0].location,Some(ABOVE));
+        assert_eq!(world.standing.commitments.get(0).expect("commitment ID is valid").location,Some(ABOVE));
     }
 
     #[test]

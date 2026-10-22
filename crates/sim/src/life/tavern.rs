@@ -255,7 +255,7 @@ impl World {
     pub(crate) fn open_tab(&self,index:usize,patron:PlayerId)->Option<CommitmentId> {
         let (at,keeper)=(self.content.towns[index].location,self.taverns[index].keeper?);
         self.players[patron.index()].standing.commitments.iter().copied().find(|id|{
-            let tab=&self.standing.commitments[id.index()];
+            let tab=&self.standing.commitments.get(id.index()).expect("commitment ID is valid");
             tab.phase==CPhase::Open&&tab.created_by==patron&&tab.recipient==keeper&&matches!(tab.proposal,Proposal::Pay {at:place,..} if place==at)
         })
     }
@@ -286,7 +286,7 @@ impl World {
         let start=self.time.plus_minutes(a2_base::time::MINUTES_PER_DAY-self.time.minute_of_day());
         let window=Window {start,end:self.time.plus_minutes(u32::from(self.content.world_physics.tab_days)*a2_base::time::MINUTES_PER_DAY)};
         let tab=CommitmentId(u32::try_from(self.standing.commitments.len()).expect("commitments fit"));
-        crate::world::room_for_one(&mut self.standing.commitments);
+        
         self.standing.commitments.push(Commitment {receipt:None,id:tab,created:self.time,created_by:id,recipient:keeper,proposal:Proposal::Pay {amount,at:location,window:window.clone()},window:window.clone(),location:Some(location),
             obligations:vec![Obligation {who:id,duty:Duty::Pay(amount),status:OStatus::Pending}],phase:CPhase::Open,via:None});
         self.compact_commitment_refs(id);self.compact_commitment_refs(keeper);

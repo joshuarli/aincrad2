@@ -324,7 +324,7 @@ built without source authoring; with `-o` the session is saved as a run director
 Whenever a decision is pending the client prints the observation, then reads one line: a
 command, or a complete `Turn` as a JSON object. Inspection commands never advance the
 clock: `look`, `status`, `mind`, `map`, `beliefs [fact-kind]`, `relationships`,
-`messages`, `commitments`, `journal [days]`, `help`, `quit`.
+`messages`, `commitments`, `incidents`, `journal [days]`, `help`, `quit`.
 
 - **For a person** (default) it prints words: health, fatigue, stress, proficiency,
   confidence, warmth and quoted chances are each the word the pack's scale has for the
@@ -346,11 +346,24 @@ forms are in `crates/worldlab/src/client.rs`). Acts queue; an action, or a JSON 
 > hunt 3h
 ```
 
+`incidents` reads only the player's held claims, in observation order. Each line gives
+the incident kind, doer ID, target ID or `none`, day, source and status. A withdrawn
+claim remains visible with its status. Select those fields with
+`tell-incident <player> <kind> <doer> <target or none> <day>`; the command queues that
+claim as held, without changing its doer. An action submits queued acts:
+
+```
+> incidents
+> tell-incident 23 stole 7 9 12
+> hunt 3h
+```
+
 `tell <player>` alone is an introduction. Locations, item kinds, quests, skills and fact
-kinds are given by name or id, players by id (or name for someone in view). A fight's
-choice is `battle-move <option> <source> <target or self> [aim]`. `set-policy` thresholds
-are thousandths (`400` is 40%). The session ends on `quit`, at end of input or at the
-day cap, and prints the final world hash.
+kinds are given by name or id, players by id (or name for someone in view); incident
+kinds are given by pack name. A fight's choice is
+`battle-move <option> <source> <target or self> [aim]`. `set-policy` thresholds are
+thousandths (`400` is 40%). The session ends on `quit`, at end of input or at the day
+cap, and prints the final world hash.
 
 `experiments/external_replay.py --worldlab <binary> --output <new dir> [--seed 42]
 [--player 17] [--content content]` checks the external input path locally, with no model

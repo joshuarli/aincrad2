@@ -2,7 +2,7 @@
 
 aincrad2 is the active Rust implementation of a persistent shared JRPG realm simulation. Aincrad3 is paused while Goose develops.
 
-**Next task:** [incident inspection and sharing in the text client](docs/DEEP-SIMULATION.md#next-share-a-held-incident-in-the-text-client). Its scope and acceptance checks are ready to implement. The original deep-simulation implementation is complete; Lean qualification is [paused and incomplete](docs/VERIFICATION-STATUS.md).
+**Next task:** close the storytelling and state-resource gates in [the roadmap](docs/ROADMAP.md#next) before progression qualification. The text-client incident feature and history page-size target are complete; visual acceptance is out of scope. The original deep-simulation implementation is complete; Lean qualification is [paused and incomplete](docs/VERIFICATION-STATUS.md).
 
 Read the owning topic before changing it. [ROADMAP](docs/ROADMAP.md) owns sequencing, [BACKLOG](docs/BACKLOG.md) owns deferred findings, and [DECISIONS](docs/DECISIONS.md) records decisions.
 

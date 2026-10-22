@@ -1940,9 +1940,9 @@ pub mod highlights {
     /// How notable (the notability reckoning's total) an event that puts 700 at stake must be to be told one by one.
     pub const NOTABLE_SCORE: i64 = 300;
     /// The most events a life must tell one by one; the rest of what it must tell is counted in one line.
-    pub const MAX_MANDATORY: usize = 4;
+    pub const MAX_MANDATORY: usize = 5;
     /// The most highlights a life tells in all, those it must tell included.
-    pub const MAX_LIFE_HIGHLIGHTS: usize = 5;
+    pub const MAX_LIFE_HIGHLIGHTS: usize = 6;
     /// The least a chosen highlight must score, parts summed: a life with nothing above it is told plainly.
     pub const LIFE_FLOOR: i32 = 900;
     /// A candidate's surprise is its significance score divided by this, up to the cap.

@@ -348,9 +348,9 @@ impl World {
     /// and takes it off what is owed when the work is handed back.
     fn advance_from_order(&mut self,maker:PlayerId,cid:CommitmentId,amount:u32) {
         assert!(self.order_advance(maker,cid)>=amount,"an advance is no more than is owed and held");
-        let customer=self.standing.commitments[cid.index()].created_by;
+        let customer=self.standing.commitments.get(cid.index()).expect("commitment ID is valid").created_by;
         let mut left=amount;
-        for duty in self.standing.commitments[cid.index()].obligations.iter_mut().filter(|duty|duty.who==customer&&duty.status==OStatus::Pending) {
+        for duty in self.standing.commitments.get_mut(cid.index()).expect("commission remains mutable").obligations.iter_mut().filter(|duty|duty.who==customer&&duty.status==OStatus::Pending) {
             let Duty::Give(bundle)=&mut duty.duty else {continue;};
             for good in &mut bundle.goods {if let Good::Col {amount:owed}=good {let taken=left.min(*owed);*owed-=taken;left-=taken;}}
             bundle.goods.retain(|good|!matches!(good,Good::Col {amount:0}));
@@ -497,7 +497,7 @@ impl World {
         let grade=if std::mem::take(&mut self.players[id.index()].nerve.course.next_grade_loss) {grade.saturating_sub(1).max(1)} else {grade};
         let output=self.content.output(def).expect("planned work makes something");
         let count=self.output_count(id,def);
-        let customer=commission.map(|cid|self.standing.commitments[cid.index()].created_by).filter(|customer|*customer!=id);
+        let customer=commission.map(|cid|self.standing.commitments.get(cid.index()).expect("commitment ID is valid").created_by).filter(|customer|*customer!=id);
         let mut actors=vec![id];actors.extend(customer);
         if unknown {self.learn_recipe(id,def.id);self.record(Receipt::RecipeWorkedOut {maker:id,recipe:def.id},location);}
         let (mut first,mut delivered)=(None,None);
@@ -551,7 +551,7 @@ impl World {
     /// The work an order asked of its maker is done: that duty is met, and the duty to
     /// hand over what was made becomes the handing over of this thing.
     fn work_done(&mut self,id:PlayerId,cid:CommitmentId,recipe:RecipeId,item:Option<ItemId>,due:Option<Duty>) {
-        let obligations=&mut self.standing.commitments[cid.index()].obligations;
+        let obligations=&mut self.standing.commitments.get_mut(cid.index()).expect("commission remains mutable").obligations;
         if let Some(due)=due && let Some(owed)=obligations.iter_mut().find(|duty|duty.who==id&&duty.status==OStatus::Pending&&duty.duty==Duty::Deliver) {owed.duty=due;}
         let met:Vec<_>=obligations.iter().enumerate().filter(|(_,duty)|duty.who==id&&duty.status==OStatus::Pending&&duty.duty==(Duty::Make {recipe,item})).map(|(index,_)|index).collect();
         for index in met {self.terminal_obligation(cid,index,OStatus::Met);}
@@ -577,7 +577,7 @@ impl World {
             self.grow_craft(smith,craft,tier,u16::try_from(gain.min(1000)).expect("bounded proficiency gain"),SkillLearningSource::Tempering,self.tuning_craft_minutes(smith));
         }
         let mut actors=vec![id];
-        if let Some(cid)=commission {let customer=self.standing.commitments[cid.index()].created_by;if customer!=id {actors.push(customer);}}
+        if let Some(cid)=commission {let customer=self.standing.commitments.get(cid.index()).expect("commitment ID is valid").created_by;if customer!=id {actors.push(customer);}}
         let mut actors=actors.into_iter();let maker=actors.next().expect("upgrade has its maker");let customer=actors.next();assert!(actors.next().is_none(),"upgrade names only its maker and customer");
         let changed=if won {i32::from(plus)}else{-i32::from(plus)};
         let receipt=if smith.is_some() {Receipt::Upgrade {smith:maker,customer,piece:item,commission,plus:changed}}else{assert!(commission.is_none()&&customer.is_none(),"a shop upgrade has no commission or second customer");Receipt::NpcUpgrade {customer:maker,piece:item,plus:changed}};
@@ -1368,7 +1368,7 @@ pub(crate) mod tests {
         work(&mut world,ME,Action::Make {recipe:spear,item:None,patient:None,commission:Some(CommitmentId(0))}).unwrap();
         let piece=made_pieces(&world,SPEAR)[0];
         assert_eq!((piece.grade,piece.maker,piece.owner.clone()),(3,Some(ME),ItemOwner::Player(OTHER)),"it bears its maker's mark in the customer's hands");
-        assert_eq!((world.players[ME.index()].wallet-maker,customer-world.players[OTHER.index()].wallet,world.standing.commitments[0].phase.clone()),(90,90,CPhase::Closed));
+        assert_eq!((world.players[ME.index()].wallet-maker,customer-world.players[OTHER.index()].wallet,world.standing.commitments.get(0).expect("commitment ID is valid").phase.clone()),(90,90,CPhase::Closed));
         assert_eq!(events(&world,"made-to-order").iter().map(|event|(event.actors.clone(),event.value)).collect::<Vec<_>>(),[(vec![ME,OTHER],i32::from(spear.0))]);
         // What stands for days is its maker's to collect, so nobody orders it.
         let ale=recipe(&world,"ale");
@@ -1400,7 +1400,7 @@ pub(crate) mod tests {
         assert_eq!(world.items[weapon.index()].owner,ItemOwner::Player(OTHER),"the customer has their weapon again");
         assert_eq!((world.players[ME.index()].making.stocks[Stock::Metal.index()],world.players[OTHER.index()].making.stocks[Stock::Metal.index()]),(0,4),"and the metal that was not burned");
         assert_eq!((world.players[ME.index()].wallet,world.players[OTHER.index()].wallet),(maker,customer),"nothing is paid for work that was not done");
-        let order=&world.standing.commitments[0];
+        let order=&world.standing.commitments.get(0).expect("commitment ID is valid");
         assert_eq!(order.phase,CPhase::Closed);
         assert!(matches!(order.obligations[1].status,OStatus::Broken(_)),"the smith broke their word: {:?}",order.obligations);
         let now=world.time;world.queue.retain(|&(time,_),_|time>now);
@@ -1420,7 +1420,7 @@ pub(crate) mod tests {
         world.time=window.end;world.deadline(CommitmentId(0));
         assert_eq!((world.items[weapon.index()].owner.clone(),world.items[weapon.index()].plus),(ItemOwner::Player(OTHER),1),"the tempered weapon is the customer's");
         assert_eq!((world.players[ME.index()].wallet-maker,customer-world.players[OTHER.index()].wallet),(30,30),"and the work is paid for");
-        assert!(world.standing.commitments[0].obligations.iter().skip(1).all(|duty|duty.status==OStatus::Met),"the smith kept their side: {:?}",world.standing.commitments[0].obligations);
+        assert!(world.standing.commitments.get(0).expect("commitment ID is valid").obligations.iter().skip(1).all(|duty|duty.status==OStatus::Met),"the smith kept their side: {:?}",world.standing.commitments.get(0).expect("commitment ID is valid").obligations);
         let now=world.time;world.queue.retain(|&(time,_),_|time>now);
         world.sync_fame_fixture();world.validate_invariants().unwrap();
     }
@@ -1440,8 +1440,8 @@ pub(crate) mod tests {
         work(&mut world,ME,order).unwrap();
         assert_eq!((world.items[weapon.index()].owner.clone(),world.items[weapon.index()].plus),(ItemOwner::Player(OTHER),1));
         assert_eq!((world.players[ME.index()].wallet,customer-world.players[OTHER.index()].wallet),(20,30),"the customer pays what was agreed and no more; the forge's ten came out of it");
-        assert_eq!(world.standing.commitments[0].phase,CPhase::Closed);
-        assert!(world.standing.commitments[0].obligations.iter().all(|duty|duty.status==OStatus::Met));
+        assert_eq!(world.standing.commitments.get(0).expect("commitment ID is valid").phase,CPhase::Closed);
+        assert!(world.standing.commitments.get(0).expect("commitment ID is valid").obligations.iter().all(|duty|duty.status==OStatus::Met));
         // An order whose customer could not advance it leaves the smith where they were.
         let mut world=self::world(SMITHING,1000);
         std::sync::Arc::make_mut(&mut world.content).crafting.stations.iter_mut().find(|rule|rule.station==Station::Forge).unwrap().fee=Some(10);

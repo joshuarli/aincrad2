@@ -4,10 +4,11 @@ use std::collections::BTreeMap;
 use a2_base::ids::*;
 use a2_base::{Permille, SimTime};
 use a2_protocol::{Action, Failure, Policy, Proposal, Turn};
+use serde::ser::SerializeSeq;
 use serde::{Deserialize, Serialize};
 pub use a2_model::state::*;
 pub use crate::fighting::FightingCarry;
-pub use crate::social::{CommitmentHistory, Standing};
+pub use crate::social::{CommitmentHistory, CommitmentStore, Standing};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum Controller { Heuristic, External(u16) }
@@ -231,6 +232,182 @@ impl PropagationRecord {
         }
     }
 }
+const PROPAGATION_CHUNK_RECORDS:usize=4096;
+
+#[derive(Clone)]
+struct PropagationChunk {records:usize,compressed:bool,bytes:Vec<u8>}
+
+#[derive(Clone,Default)]
+pub struct PropagationHistory {chunks:Vec<PropagationChunk>,pending:Vec<PropagationRecord>,len:usize}
+
+impl std::fmt::Debug for PropagationHistory {
+    fn fmt(&self,formatter:&mut std::fmt::Formatter<'_>)->std::fmt::Result {
+        formatter.debug_struct("PropagationHistory").field("len",&self.len).field("chunks",&self.chunks.len()).field("pending",&self.pending.len()).finish()
+    }
+}
+
+impl PartialEq for PropagationHistory {
+    fn eq(&self,other:&Self)->bool {self.len==other.len&&self.iter().eq(other.iter())}
+}
+impl Eq for PropagationHistory {}
+
+impl PropagationHistory {
+    pub fn len(&self)->usize {self.len}
+    pub fn is_empty(&self)->bool {self.len==0}
+    pub fn clear(&mut self) {*self=Self::default();}
+    pub fn push(&mut self,record:PropagationRecord) {
+        if self.pending.capacity()==0 {self.pending.reserve_exact(PROPAGATION_CHUNK_RECORDS);}
+        self.pending.push(record);
+        self.len=self.len.checked_add(1).expect("propagation length fits usize");
+        if self.pending.len()==PROPAGATION_CHUNK_RECORDS {self.seal_pending();}
+    }
+    pub fn get(&self,index:usize)->Option<PropagationRecord> {
+        if index>=self.len {return None;}
+        self.reader().get(index).cloned()
+    }
+    pub fn rposition_before(&self,end:usize,mut matches:impl FnMut(&PropagationRecord)->bool)->Option<usize> {
+        if end>self.len {return None;}
+        let chunked=self.chunks.len().checked_mul(PROPAGATION_CHUNK_RECORDS).expect("propagation length fits usize");
+        let pending=end.saturating_sub(chunked);
+        if let Some(offset)=self.pending.get(..pending).and_then(|records|records.iter().rposition(&mut matches)) {return Some(chunked+offset);}
+        let full=end.min(chunked)/PROPAGATION_CHUNK_RECORDS;
+        let partial=end.min(chunked)%PROPAGATION_CHUNK_RECORDS;
+        if partial>0 {
+            let records=self.chunks[full].decode();
+            if let Some(offset)=records[..partial].iter().rposition(&mut matches) {return Some(full*PROPAGATION_CHUNK_RECORDS+offset);}
+        }
+        self.chunks[..full].iter().enumerate().rev().find_map(|(chunk,stored)|stored.decode().iter().rposition(&mut matches).map(|offset|chunk*PROPAGATION_CHUNK_RECORDS+offset))
+    }
+    pub fn reader(&self)->PropagationReader<'_> {PropagationReader {history:self,cached:None}}
+    pub fn iter(&self)->PropagationIter<'_> {
+        PropagationIter {chunks:self.chunks.iter(),pending:Vec::new().into_iter().skip(0),tail:self.pending.iter().skip(0),remaining:self.len}
+    }
+    pub fn iter_from(&self,start:usize)->Option<PropagationIter<'_>> {
+        if start>self.len {return None;}
+        let chunked=self.chunks.len().checked_mul(PROPAGATION_CHUNK_RECORDS).expect("propagation length fits usize");
+        if start<chunked {
+            let chunk=start/PROPAGATION_CHUNK_RECORDS;
+            let offset=start%PROPAGATION_CHUNK_RECORDS;
+            Some(PropagationIter {chunks:self.chunks[chunk+1..].iter(),pending:self.chunks[chunk].decode().into_iter().skip(offset),tail:self.pending.iter().skip(0),remaining:self.len-start})
+        } else {
+            Some(PropagationIter {chunks:self.chunks[self.chunks.len()..].iter(),pending:Vec::new().into_iter().skip(0),tail:self.pending.iter().skip(start-chunked),remaining:self.len-start})
+        }
+    }
+    pub fn iter_rev(&self)->PropagationIterRev<'_> {
+        PropagationIterRev {chunks:self.chunks.iter().rev(),pending:Vec::new().into_iter().rev(),tail:self.pending.iter().rev(),remaining:self.len}
+    }
+    pub fn prefix_eq(&self,other:&Self,len:usize)->bool {
+        len<=self.len&&len<=other.len&&self.iter().take(len).eq(other.iter().take(len))
+    }
+    pub fn prefix(&self,len:usize)->Option<Self> {
+        if len>self.len {return None;}
+        Some(self.iter().take(len).collect())
+    }
+    pub fn allocation_bytes(&self)->u64 {
+        let records=self.pending.capacity().checked_mul(std::mem::size_of::<PropagationRecord>()).expect("propagation allocation fits");
+        let chunks=self.chunks.capacity().checked_mul(std::mem::size_of::<PropagationChunk>()).expect("propagation allocation fits");
+        let compressed=self.chunks.iter().map(|chunk|chunk.bytes.capacity()).sum::<usize>();
+        u64::try_from(records.checked_add(chunks).and_then(|bytes|bytes.checked_add(compressed)).expect("propagation allocation fits")).expect("propagation allocation fits")
+    }
+    fn seal_pending(&mut self) {
+        if self.pending.is_empty() {return;}
+        let raw=postcard::to_allocvec(&self.pending).expect("propagation records serialize");
+        let mut compressed=miniz_oxide::deflate::compress_to_vec(&raw,6);
+        let (bytes,compressed)=if compressed.len()<raw.len() {compressed.shrink_to_fit();(compressed,true)} else {let mut raw=raw;raw.shrink_to_fit();(raw,false)};
+        self.chunks.push(PropagationChunk {records:self.pending.len(),compressed,bytes});
+        self.pending=Vec::new();
+    }
+}
+
+pub struct PropagationReader<'a> {history:&'a PropagationHistory,cached:Option<(usize,Vec<PropagationRecord>)>}
+impl PropagationReader<'_> {
+    pub fn get(&mut self,index:usize)->Option<&PropagationRecord> {
+        if index>=self.history.len {return None;}
+        let chunked=self.history.chunks.len().checked_mul(PROPAGATION_CHUNK_RECORDS).expect("propagation length fits usize");
+        if index>=chunked {return self.history.pending.get(index-chunked);}
+        let chunk=index/PROPAGATION_CHUNK_RECORDS;
+        if self.cached.as_ref().is_none_or(|(cached,_)|*cached!=chunk) {self.cached=Some((chunk,self.history.chunks[chunk].decode()));}
+        self.cached.as_ref().and_then(|(_,records)|records.get(index%PROPAGATION_CHUNK_RECORDS))
+    }
+}
+
+impl FromIterator<PropagationRecord> for PropagationHistory {
+    fn from_iter<T:IntoIterator<Item=PropagationRecord>>(records:T)->Self {
+        let mut history=Self::default();
+        for record in records {history.push(record);}
+        history
+    }
+}
+
+impl Serialize for PropagationHistory {
+    fn serialize<S:serde::Serializer>(&self,serializer:S)->Result<S::Ok,S::Error> {
+        let mut sequence=serializer.serialize_seq(Some(self.len))?;
+        for record in self.iter() {sequence.serialize_element(&record)?;}
+        sequence.end()
+    }
+}
+
+impl<'de> Deserialize<'de> for PropagationHistory {
+    fn deserialize<D:serde::Deserializer<'de>>(deserializer:D)->Result<Self,D::Error> {
+        struct Records;
+        impl<'de> serde::de::Visitor<'de> for Records {
+            type Value=PropagationHistory;
+            fn expecting(&self,formatter:&mut std::fmt::Formatter<'_>)->std::fmt::Result {formatter.write_str("an ordered propagation history")}
+            fn visit_seq<A:serde::de::SeqAccess<'de>>(self,mut sequence:A)->Result<Self::Value,A::Error> {
+                let mut history=PropagationHistory::default();
+                while let Some(record)=sequence.next_element()? {history.push(record);}
+                Ok(history)
+            }
+        }
+        deserializer.deserialize_seq(Records)
+    }
+}
+
+pub struct PropagationIter<'a> {chunks:std::slice::Iter<'a,PropagationChunk>,pending:std::iter::Skip<std::vec::IntoIter<PropagationRecord>>,tail:std::iter::Skip<std::slice::Iter<'a,PropagationRecord>>,remaining:usize}
+impl Iterator for PropagationIter<'_> {
+    type Item=PropagationRecord;
+    fn next(&mut self)->Option<Self::Item> {
+        if self.remaining==0 {return None;}
+        loop {
+            if let Some(record)=self.pending.next() {self.remaining-=1;return Some(record);}
+            if let Some(chunk)=self.chunks.next() {self.pending=chunk.decode().into_iter().skip(0);continue;}
+            self.remaining-=1;return self.tail.next().cloned();
+        }
+    }
+    fn size_hint(&self)->(usize,Option<usize>) {(self.remaining,Some(self.remaining))}
+}
+impl ExactSizeIterator for PropagationIter<'_> {}
+
+pub struct PropagationIterRev<'a> {chunks:std::iter::Rev<std::slice::Iter<'a,PropagationChunk>>,pending:std::iter::Rev<std::vec::IntoIter<PropagationRecord>>,tail:std::iter::Rev<std::slice::Iter<'a,PropagationRecord>>,remaining:usize}
+impl Iterator for PropagationIterRev<'_> {
+    type Item=PropagationRecord;
+    fn next(&mut self)->Option<Self::Item> {
+        if self.remaining==0 {return None;}
+        loop {
+            if let Some(record)=self.pending.next() {self.remaining-=1;return Some(record);}
+            if let Some(record)=self.tail.next() {self.remaining-=1;return Some(record.clone());}
+            if let Some(chunk)=self.chunks.next() {self.pending=chunk.decode().into_iter().rev();continue;}
+            unreachable!("propagation iterator length matches its records")
+        }
+    }
+    fn size_hint(&self)->(usize,Option<usize>) {(self.remaining,Some(self.remaining))}
+}
+impl ExactSizeIterator for PropagationIterRev<'_> {}
+
+impl PropagationChunk {
+    fn decode(&self)->Vec<PropagationRecord> {
+        let bytes=if self.compressed {miniz_oxide::inflate::decompress_to_vec(&self.bytes).expect("propagation chunk decompresses")} else {self.bytes.clone()};
+        let records:Vec<PropagationRecord>=postcard::from_bytes(&bytes).expect("propagation chunk decodes");
+        assert_eq!(records.len(),self.records,"propagation chunk keeps its record count");
+        records
+    }
+}
+
+impl<'a> IntoIterator for &'a PropagationHistory {
+    type Item=PropagationRecord;
+    type IntoIter=PropagationIter<'a>;
+    fn into_iter(self)->Self::IntoIter {self.iter()}
+}
 // The serialized fields keep the domain types, independent of their compact backing.
 #[derive(Serialize, Deserialize)]
 #[serde(rename="PropagationRecord")]
@@ -272,7 +449,7 @@ mod propagation_tests {
             [(0,0,0,0,0,i32::MIN,Permille::ZERO,0),(u32::MAX,u32::MAX,u16::MAX,u32::MAX,u32::MAX,i32::MAX,Permille::ONE,u8::MAX),(17,31,47,63,79,-97,Permille::new(531),7)].into_iter().map(move |(time,learner,kind,a,b,value,confidence,hops)|OriginalPropagationRecord {time:SimTime(time),learner:PlayerId(learner),key:FactKey {kind:FactKindId(kind),a,b},value,confidence,source:source.clone(),hops})
         }).collect()
     }
-    fn records()->Vec<PropagationRecord> {originals().into_iter().map(|record|PropagationRecord::new(record.time,record.learner,record.key,record.value,record.confidence,record.source,record.hops)).collect()}
+    fn records()->PropagationHistory {originals().into_iter().map(|record|PropagationRecord::new(record.time,record.learner,record.key,record.value,record.confidence,record.source,record.hops)).collect()}
 
     #[test]
     fn propagation_record_uses_32_bytes_without_heap_backing() {
@@ -285,8 +462,30 @@ mod propagation_tests {
         let originals=originals();
         let bytes=postcard::to_allocvec(&originals).unwrap();
         assert_eq!(postcard::to_allocvec(&records).unwrap(),bytes);
-        assert_eq!(postcard::from_bytes::<Vec<PropagationRecord>>(&bytes).unwrap(),records);
+        assert_eq!(postcard::from_bytes::<PropagationHistory>(&bytes).unwrap(),records);
+        assert_eq!(postcard::from_bytes::<Vec<PropagationRecord>>(&bytes).unwrap(),records.iter().collect::<Vec<_>>());
         assert_eq!(postcard::from_bytes::<Vec<OriginalPropagationRecord>>(&postcard::to_allocvec(&records).unwrap()).unwrap(),originals);
+    }
+
+    #[test]
+    fn propagation_history_compresses_chunks_and_reads_in_both_orders() {
+        let records:Vec<_>=(0..PROPAGATION_CHUNK_RECORDS+3).map(|index|PropagationRecord::new(SimTime(u32::try_from(index/8).unwrap()),PlayerId(u32::try_from(index%4).unwrap()),FactKey {kind:FactKindId(1),a:4,b:0},2,Permille::ONE,Source::Observed,0)).collect();
+        let history:PropagationHistory=records.iter().cloned().collect();
+        assert!(history.chunks[0].compressed);
+        assert!(history.chunks[0].bytes.len()<postcard::to_allocvec(&records[..PROPAGATION_CHUNK_RECORDS]).unwrap().len());
+        assert_eq!(history.chunks[0].bytes.capacity(),history.chunks[0].bytes.len());
+        assert_eq!(history.iter().collect::<Vec<_>>(),records);
+        assert_eq!(history.iter_rev().collect::<Vec<_>>(),records.iter().rev().cloned().collect::<Vec<_>>());
+        for start in [0,1,PROPAGATION_CHUNK_RECORDS-1,PROPAGATION_CHUNK_RECORDS,records.len()-1,records.len()] {assert_eq!(history.iter_from(start).unwrap().collect::<Vec<_>>(),records[start..]);}
+        for at in [0,PROPAGATION_CHUNK_RECORDS-1,PROPAGATION_CHUNK_RECORDS,records.len()-1] {assert_eq!(history.get(at),records.get(at).cloned());}
+        assert_eq!(history.get(records.len()),None);
+        assert!(history.iter_from(records.len()+1).is_none());
+        for end in [0,1,PROPAGATION_CHUNK_RECORDS,PROPAGATION_CHUNK_RECORDS+1,records.len()] {
+            let expected=records[..end].iter().rposition(|record|record.learner==PlayerId(1));
+            assert_eq!(history.rposition_before(end,|record|record.learner==PlayerId(1)),expected);
+        }
+        let mut reader=history.reader();
+        for at in [records.len()-1,PROPAGATION_CHUNK_RECORDS,PROPAGATION_CHUNK_RECORDS-1,0] {assert_eq!(reader.get(at),records.get(at));}
     }
 
     #[test]

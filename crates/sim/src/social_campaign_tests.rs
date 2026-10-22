@@ -94,7 +94,7 @@ fn duplicate_receipt_remains_a_noop_after_an_intervening_relay() {
 #[test]
 fn difficult_work_unavailability_does_not_become_integrity_or_karma_evidence() {
     let mut world=fixture();world.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();reply_latest(&mut world,PlayerId(1));
-    world.standing.commitments[0].obligations[1].duty=Duty::Make {recipe:RecipeId(0),item:None};
+    world.standing.commitments.get_mut(0).expect("commitment remains mutable").obligations[1].duty=Duty::Make {recipe:RecipeId(0),item:None};
     let before=world.players[1].renown.karma;world.terminal_obligation(CommitmentId(0),1,OStatus::Broken(BreakReason::GoodsUnavailable));
     let tie=world.players[0].relations.iter().find(|tie|tie.to==PlayerId(1)).unwrap();assert_eq!(tie.trust.get(),0);assert_eq!(tie.routine_broken,1);assert!(tie.reliability[3]<0);assert_eq!(world.players[1].renown.karma,before);
 }
@@ -121,7 +121,7 @@ fn gossip_initiator_priority_varies_across_fixed_seed_identity_assignments() {
 #[test]
 fn live_obligation_counterpart_and_memory_anchor_survive_compaction() {
     let mut world=fixture();world.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();reply_latest(&mut world,PlayerId(1));
-    world.terminal_obligation(CommitmentId(0),1,OStatus::Met);assert_eq!(world.standing.commitments[0].phase,CPhase::Open);
+    world.terminal_obligation(CommitmentId(0),1,OStatus::Met);assert_eq!(world.standing.commitments.get(0).expect("commitment ID is valid").phase,CPhase::Open);
     let anchor=world.players[0].relations.iter().find(|tie|tie.to==PlayerId(1)).unwrap().memories[0].event;
     for _ in 0..8 {let event=world.record(Receipt::Conversation {speaker:PlayerId(0),partner:PlayerId(1)},LocationId(0));world.relation_effect(PlayerId(0),PlayerId(1),RelRuleName::CommitmentBroken,event,None);}
     std::sync::Arc::make_mut(&mut world.content).tuning.relationship_limit=1;assert!(world.ensure_relationship(PlayerId(0),PlayerId(2)).is_none());

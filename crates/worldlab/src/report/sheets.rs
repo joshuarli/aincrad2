@@ -410,12 +410,14 @@ pub(super) struct Ctx<'a> {
     pub(super) assets:&'a super::Assets,
     /// The pictures the entries written so far ask for, which the page draws once each.
     pub(super) icons:RefCell<BTreeSet<u16>>,
+    item_kinds:OnceCell<BTreeSet<ItemKindId>>,
+    gear_sheets:OnceCell<HashSet<ItemId>>,
     /// How the run's stories and deaths are told, built from the final world; a context made without it builds it from its own.
     run:OnceCell<Arc<super::told::Told>>,
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:Rc<BiographyIndex>)->Self {
-        Self {truths:a2_analysis::knowledge::Truths::new(&saved.world),featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,outings:a2_analysis::outings::Outings::new(&saved.world,&saved.content),decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,floor:None,shared:false,bands:OnceCell::new(),band_of:OnceCell::new(),digests:a2_analysis::frozen::memo(&saved.world,Default::default),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_to_date:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),cause_index:OnceCell::new(),cause_parts:None,speaks:RefCell::default(),why_sheets:RefCell::default(),notable:OnceCell::new(),tie_teller:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),fact_budget:OnceCell::new(),fight_budget:OnceCell::new(),band_budget:OnceCell::new(),expedition_budget:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),death_causes:OnceCell::new(),led_by:OnceCell::new(),happened_at:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default(),run:OnceCell::new()}
+        Self {truths:a2_analysis::knowledge::Truths::new(&saved.world),featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,outings:a2_analysis::outings::Outings::new(&saved.world,&saved.content),decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,floor:None,shared:false,bands:OnceCell::new(),band_of:OnceCell::new(),digests:a2_analysis::frozen::memo(&saved.world,Default::default),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_to_date:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),cause_index:OnceCell::new(),cause_parts:None,speaks:RefCell::default(),why_sheets:RefCell::default(),notable:OnceCell::new(),tie_teller:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),fact_budget:OnceCell::new(),fight_budget:OnceCell::new(),band_budget:OnceCell::new(),expedition_budget:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),death_causes:OnceCell::new(),led_by:OnceCell::new(),happened_at:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default(),item_kinds:OnceCell::new(),gear_sheets:OnceCell::new(),run:OnceCell::new()}
     }
     /// The same history told from the run's stories as already grouped.
     pub(super) fn run_told(self,told:Arc<super::told::Told>)->Self {let _=self.run.set(told);self}
@@ -480,6 +482,7 @@ impl<'a> Ctx<'a> {
     pub(super) fn mention_as(&self,target:impl Into<Ref>,label:&str)->String {self.link(target.into(),Some(label),None)}
     /// The key of something a drawing's mark opens; its entry joins the library as a mention's does.
     pub(super) fn key(&self,target:Ref)->String {
+        let (target,_)=self.presentation_target(target);
         let key=target.key();
         // A mark drawn for something this tab gives no sheet points at no entry.
         if !self.has_sheet(target) {return key;}
@@ -487,6 +490,21 @@ impl<'a> Ctx<'a> {
         let mut library=self.library.borrow_mut();
         if library.known.insert(key.clone()) {library.queued.push_back(target);}
         key
+    }
+    fn presentation_target(&self,target:Ref)->(Ref,Option<String>) {
+        let Ref::Gear(id)=target else {return (target,None)};
+        if self.gear_sheets().contains(&id) {return (target,None)}
+        let item=&self.saved.world.items[id.index()];
+        (Ref::Kind(item.kind),Some(gear_name(self.saved,id)))
+    }
+    fn gear_sheets(&self)->&HashSet<ItemId> {
+        self.gear_sheets.get_or_init(||{
+            let notable:HashSet<_>=self.noted().items.iter().map(|story|story.item).collect();
+            self.saved.world.items.iter().filter(|item|{
+                let kind=&self.saved.content.items[item.kind.index()];
+                notable.contains(&item.id)||item.plus>0||item.grade>0||item.durability!=kind.durability
+            }).map(|item|item.id).collect()
+        })
     }
     /// The facts of note this tab's stretch gives a sheet: those sold for the most col, then
     /// heard by the most people since the stretch began, then by key.
@@ -541,6 +559,7 @@ impl<'a> Ctx<'a> {
     pub(super) fn has_sheet(&self,target:Ref)->bool {
         match target {
             Ref::Player(id)=>self.player_listed(id),
+            Ref::Kind(id)=>self.world_item_kinds().contains(&id),
             Ref::Fact(key)=>self.fact_budget().granted.contains(&key),
             Ref::Fight(id)=>self.fight_budget().granted.contains(&id),
             Ref::Group(id)=>self.band_budget().granted.contains(&id),
@@ -549,6 +568,40 @@ impl<'a> Ctx<'a> {
             Ref::Death(id)=>matches!(self.saved.world.players[id.index()].life,Life::Dead {..}),
             _=>true,
         }
+    }
+    fn world_item_kinds(&self)->&BTreeSet<ItemKindId> {
+        self.item_kinds.get_or_init(||{
+            let world=&self.saved.world;
+            let mut kinds:BTreeSet<_>=world.players.iter().flat_map(|player|player.inventory.iter().filter_map(|(&kind,&quantity)|(quantity>0).then_some(kind))).collect();
+            kinds.extend(world.lots.iter().map(|lot|lot.kind));
+            for player in &world.players {
+                kinds.extend(player.weapon.into_iter().map(|item|world.items[item.index()].kind));
+                kinds.extend(a2_base::ArmorSlot::ALL.iter().filter_map(|&slot|player.armor.get(slot).map(|item|world.items[item.index()].kind)));
+                kinds.extend(player.fighting.injuries.iter().filter_map(|injury|injury.prosthetic.map(|item|world.items[item.index()].kind)));
+                for row in &player.whimsy.journal {
+                    match row.first {
+                        a2_sim::life::whimsy::First::Dish(kind)|a2_sim::life::whimsy::First::Fish(kind)|a2_sim::life::whimsy::First::Plant(kind)=>{kinds.insert(kind);},
+                        _=>{},
+                    }
+                }
+            }
+            for fight in &world.fights {
+                for reward in &fight.rewards {
+                    kinds.extend(reward.loot.iter().map(|loot|match loot {
+                        a2_sim::bridge::FightLoot::Stack {kind,..}=>*kind,
+                        a2_sim::bridge::FightLoot::Unique {item}=>world.items[item.index()].kind,
+                    }));
+                }
+            }
+            for record in &world.work.records {
+                match record.subject {
+                    a2_sim::bridge::work::Subject::Recipe(recipe)=>if let a2_content::Made::Item(kind)=self.saved.content.recipes[recipe.index()].makes {kinds.insert(kind);},
+                    a2_sim::bridge::work::Subject::Fish(kind)=>{kinds.insert(kind);},
+                    a2_sim::bridge::work::Subject::Game(_)=>{},
+                }
+            }
+            kinds
+        })
     }
     /// Whether this tab gives a person a sheet and a row in its directory.
     pub(super) fn player_listed(&self,id:PlayerId)->bool {self.standings.players[id.index()].rank<=LISTED_PLAYERS}
@@ -562,6 +615,8 @@ impl<'a> Ctx<'a> {
     fn link_marked(&self,target:Ref,label:Option<&str>,note:Option<&str>,mark:&str)->String {self.link_as(target,label,note,mark,false)}
     /// `plain` writes an outing as a link in the words of a fact or a lede and not as the pill it is offered as.
     fn link_as(&self,target:Ref,label:Option<&str>,note:Option<&str>,mark:&str,plain:bool)->String {
+        let (target,own_label)=self.presentation_target(target);
+        let label=label.or(own_label.as_deref());
         // A why that is not a sheet of its own is a line under its statement, not a link.
         if let Ref::Why(event)=target&&!self.why_has_sheet(event) {return String::new();}
         if !self.has_sheet(target) {
@@ -569,7 +624,7 @@ impl<'a> Ctx<'a> {
             if let (Ref::Fact(key),None)=(target,label) {return self.fact_said(key);}
             // So does an outing with no sheet: its leader is a link, and a leader who has died is drawn as dead.
             if let (Ref::Expedition(id),None)=(target,label) {return self.expedition_label_linked(id);}
-            return escape(&label.map_or_else(||self.label(target),str::to_owned));
+            return escape(&label.filter(|label|!label.is_empty()).map_or_else(||self.label(target),str::to_owned));
         }
         let key=self.key(target);
         // A shared sheet reads a player's current standing from the active tab, keeping
@@ -1299,8 +1354,7 @@ impl<'a> Ctx<'a> {
             let story=strip.unwrap_or_else(||self.listed(rows,|_|String::new()));
             sheet=sheet.section("story","Where it has been",None,story);
         }
-        // A piece with no upgrade and no story of its own is one of its kind's copies, and says how many the world holds.
-        if !has_story&&held.is_some_and(|held|held.plus==0) {
+        if !has_story&&(instance.is_none()&&grade.is_none()||held.is_some_and(|held|held.plus==0)) {
             let copies=saved.world.items.iter().filter(|piece|piece.kind==id).count();
             if copies>1 {sheet=sheet.section("copies","",None,format!("<p class=\"remark\">One of {} copies in the world.</p>",super::grouped(copies as u64)));}
         }

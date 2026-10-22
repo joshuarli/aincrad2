@@ -109,8 +109,8 @@ impl<'a> Ctx<'a> {
             }
         }
         if let Some(customer)=making.customer {
-            match making.commission.and_then(|id|world.standing.commitments.get(id.index())).map(|order|&order.proposal) {
-                Some(a2_protocol::Proposal::Commission {materials,payment,..})=>out.push_str(&self.say_plain("things-order-terms",&[("{customer}",self.who(customer)),("{materials}",self.goods(materials)),("{payment}",self.goods(payment))])),
+            match making.commission.and_then(|id|world.standing.commitments.get(id.index())).map(|order|order.proposal) {
+                Some(a2_protocol::Proposal::Commission {materials,payment,..})=>out.push_str(&self.say_plain("things-order-terms",&[("{customer}",self.who(customer)),("{materials}",self.goods(&materials)),("{payment}",self.goods(&payment))])),
                 _=>out.push_str(&self.say_plain("things-order",&[("{customer}",self.who(customer))])),
             }
         }
@@ -166,9 +166,9 @@ impl<'a> Ctx<'a> {
                     How::Sold {col:paid}=>self.say_plain("things-sold",&[("{giver}",giver.clone()),("{taker}",taker.clone()),("{col}",col(*paid)),("{at}",at.clone())]),
                     How::Traded=>{
                         // What it was traded for is in the terms the two agreed.
-                        let got=commitment.and_then(|id|world.standing.commitments.get(id.index())).and_then(|agreed|match &agreed.proposal {
+                        let got=commitment.and_then(|id|world.standing.commitments.get(id.index())).and_then(|agreed|match agreed.proposal {
                             a2_protocol::Proposal::Exchange {give,want,..}=>Some(if Some(agreed.created_by)==*from {want} else {give}),_=>None});
-                        self.say_plain("things-traded",&[("{giver}",giver.clone()),("{taker}",taker.clone()),("{at}",at.clone()),("{for}",got.map_or(String::new(),|got|self.say_plain("things-traded-for",&[("{goods}",self.goods(got))])))])
+                        self.say_plain("things-traded",&[("{giver}",giver.clone()),("{taker}",taker.clone()),("{at}",at.clone()),("{for}",got.map_or(String::new(),|got|self.say_plain("things-traded-for",&[("{goods}",self.goods(&got))])))])
                     },
                     How::Given=>passed("things-given"),
                     How::Lent=>passed("things-lent"),
@@ -366,9 +366,9 @@ impl<'a> Ctx<'a> {
                 match how {
                     How::Sold {col:paid}=>self.say_plain("things-lot-sold-to",&[("{giver}",giver.clone()),("{some}",some(step.qty)),("{taker}",taker.clone()),("{col}",col(*paid)),("{at}",at.clone())]),
                     How::Traded=>{
-                        let got=commitment.and_then(|id|world.standing.commitments.get(id.index())).and_then(|agreed|match &agreed.proposal {
+                        let got=commitment.and_then(|id|world.standing.commitments.get(id.index())).and_then(|agreed|match agreed.proposal {
                             a2_protocol::Proposal::Exchange {give,want,..}=>Some(if agreed.created_by==*from {want} else {give}),_=>None});
-                        self.say_plain("things-lot-traded",&[("{giver}",giver.clone()),("{some}",some(step.qty)),("{taker}",taker.clone()),("{at}",at.clone()),("{deal}",got.map_or(String::new(),|got|self.say_plain("things-lot-deal",&[("{goods}",self.goods(got))])))])
+                        self.say_plain("things-lot-traded",&[("{giver}",giver.clone()),("{some}",some(step.qty)),("{taker}",taker.clone()),("{at}",at.clone()),("{deal}",got.map_or(String::new(),|got|self.say_plain("things-lot-deal",&[("{goods}",self.goods(&got))])))])
                     },
                     How::Delivered=>self.say_plain("things-lot-delivered",&[("{giver}",giver.clone()),("{some}",some(step.qty)),("{taker}",taker.clone()),("{at}",at.clone())]),
                     How::Given=>self.say_plain("things-lot-given",&[("{giver}",giver.clone()),("{some}",some(step.qty)),("{taker}",taker.clone()),("{at}",at.clone())]),

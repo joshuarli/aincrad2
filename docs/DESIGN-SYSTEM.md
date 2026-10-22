@@ -177,6 +177,11 @@ A surface's own rules live in the partial for its family and use components firs
   one move to a line, damage colored, one calculation open.
 - **Creature, boss, item, gear.** A short description, where it is met, what it drops or is
   made of, and one line on how dangerous or valuable. Body-part and action tables are cut.
+  An item kind with positive inventory, a lot, an equipped item, a fight reward, a recorded
+  cooking or fishing bout, or a recorded first dish, fish, or plant has a sheet. Other item-kind
+  mentions are plain text. Unchanged gear without its own story opens its kind's shared sheet when
+  that sheet is present; otherwise it is plain text. An upgraded, graded, damaged, or storied
+  instance keeps its own sheet.
 - **Group, expedition, location.** Who, when, what they did and how it ended; a location is
   who is there and what happened there.
 

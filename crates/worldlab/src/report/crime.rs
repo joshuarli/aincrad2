@@ -108,7 +108,7 @@ fn bribes_and_accusations(ctx:&Ctx,scope:super::Scope)->Option<Value> {
     struct Offer {at:usize,day:u32,briber:PlayerId,taker:PlayerId,purpose:String,amount:u32,tone:Tone,outcome:&'static str,event:Option<EventId>}
     let mut offers=Vec::new();
     for bribe in world.crimes.bribes.iter().filter(|bribe|scope.tells(world.chronicle[bribe.taken.index()].time)) {
-        let amount=match world.standing.commitments[bribe.commitment.index()].proposal {Proposal::Bribe {amount,..}=>amount,_=>unreachable!("a bribe agreement keeps a bribe")};
+        let amount=match world.standing.commitments.get(bribe.commitment.index()).expect("commitment ID is valid").proposal {Proposal::Bribe {amount,..}=>amount,_=>unreachable!("a bribe agreement keeps a bribe")};
         let (tone,outcome)=if bribe.broken.is_some() {(Tone::Open,"Broken")}else{(Tone::Stands,"Taken")};
         offers.push(Offer {at:offers.len(),day:world.chronicle[bribe.taken.index()].time.day(),briber:bribe.briber,taker:bribe.taker,purpose:purpose_words(ctx,&bribe.purpose),amount,tone,outcome,event:Some(bribe.taken)});
     }
@@ -137,7 +137,7 @@ fn bribes_and_accusations(ctx:&Ctx,scope:super::Scope)->Option<Value> {
     let taken=offers.iter().filter(|offer|!matches!(offer.tone,Tone::Answered)).count();
     let stats=vec![
         figure("Bribes taken",taken,""),figure("Refused",offers.len()-taken,""),
-        figure("Col paid",grouped(world.crimes.bribes.iter().map(|bribe|match world.standing.commitments[bribe.commitment.index()].proposal {Proposal::Bribe {amount,..}=>u64::from(amount),_=>0}).sum()),"col"),
+        figure("Col paid",grouped(world.crimes.bribes.iter().map(|bribe|match world.standing.commitments.get(bribe.commitment.index()).expect("commitment ID is valid").proposal {Proposal::Bribe {amount,..}=>u64::from(amount),_=>0}).sum()),"col"),
         figure("Names posted",postings.len(),""),figure("Still posted",postings.iter().filter(|posting|posting.fell.is_none()&&posting.penance.is_none()).count(),""),
     ];
     let mut lists=Vec::new();

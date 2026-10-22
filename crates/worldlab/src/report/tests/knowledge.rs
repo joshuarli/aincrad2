@@ -97,6 +97,20 @@ fn a_sheet_says_what_its_person_knew_what_they_hold_that_is_not_so_and_what_they
 }
 
 #[test]
+fn selling_the_same_fact_twice_names_it_once_with_its_count() {
+    use a2_sim::state::FactKey;
+    let saved=fixture();
+    let quest=saved.content.quests.first().expect("the pack has a quest");
+    let kind=saved.content.runtime.fact(a2_content::runtime::FactName::QuestAvailable).unwrap();
+    let key=FactKey {kind,a:u32::from(quest.location.0),b:u32::from(quest.id.0)};
+    let ctx=context(&saved);
+    let said=unlinked(&ctx.sale_road(&[key,key]));
+    let fact=unlinked(&ctx.fact_said(key));
+    assert_eq!(said.matches(&fact).count(),1,"{said}");
+    assert!(said.ends_with(" twice"),"{said}");
+}
+
+#[test]
 fn the_board_names_the_costliest_falsehood_with_what_it_cost_and_whose_word_it_was() {
     use a2_base::Permille;
     use a2_protocol::{Reason,ReasonRef};

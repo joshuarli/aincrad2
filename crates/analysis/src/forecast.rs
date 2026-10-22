@@ -70,7 +70,7 @@ pub fn forecast_rows(world: &World, content: &Content) -> Vec<ForecastRow> {
     for message in &world.standing.messages {asked[message.commitment.index()] = true;}
     for event in world.chronicle.iter().filter(|event| event.kind == proposed) {
         let Some(promise) = event.commitment.filter(|promise| asked.get(promise.index()).copied().unwrap_or(false)) else { continue; };
-        let commitment = &world.standing.commitments[promise.index()];
+        let commitment = &world.standing.commitments.get(promise.index()).expect("commitment ID is valid");
         let row = rows.get_mut(&(commitment.proposal.class(), event.second.map(band_of))).expect("every class and band has a row");
         row.proposals += 1;
         match commitment.phase {

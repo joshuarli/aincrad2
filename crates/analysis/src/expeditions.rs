@@ -265,7 +265,7 @@ pub fn raid_story<'a>(world:&'a World,content:&Content,chronicled:&Chronicled,ra
     let mustered=chronicled.musterings.get(raid.index()).map(|position|&world.chronicle[*position as usize]);
     let call=mustered.and_then(|event|event.commitment);
     let announced=call.and_then(|call|chronicled.calls.get(&call)).map(|position|&world.chronicle[*position as usize]);
-    let signed=call.map(|call|world.standing.commitments[call.index()].obligations.iter().map(|duty|(duty.who,duty.status.clone())).collect()).unwrap_or_default();
+    let signed=call.map(|call|world.standing.commitments.get(call.index()).expect("commitment ID is valid").obligations.iter().map(|duty|(duty.who,duty.status.clone())).collect()).unwrap_or_default();
     let came=mustered.map(|event|event.actors.clone()).unwrap_or_default();
     let phases=&content.bosses[record.boss.index()].phases;
     // A raid keeps no frozen plan: what its members now hold is the nearest reading of it.

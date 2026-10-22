@@ -131,7 +131,7 @@ pub(super) fn chapter(tab:&Tab,card:&Card,title:String,elsewhere:&HashMap<EventI
         chapter.paragraphs.push(ChapterParagraph {text:tokens(&why.told),evidence:vec![why.event],claimless:false,label:Some(why_label(why.kind))});
     }
     if card.whys.is_empty() {
-        if let Some(gap)=&card.gap {chapter.paragraphs.push(ChapterParagraph {text:gap.clone(),evidence:Vec::new(),claimless:false,label:Some("Why")});}
+        if let Some(gap)=&card.gap {chapter.paragraphs.push(ChapterParagraph {text:gap.clone(),evidence:Vec::new(),claimless:true,label:Some("Why")});}
     }
     for feel in &card.feels {
         chapter.paragraphs.push(ChapterParagraph {text:tokens(&feel.told),evidence:vec![feel.event],claimless:false,label:Some("Cost")});

@@ -124,7 +124,7 @@ fn explicit_recruitment_works_without_gossip_through_the_shared_controller_verbs
     let accepted = world.submit_external(organizer, Turn { acts: vec![Act::Reply { message, accept: true }], action: Action::Wait { minutes: 1 } });
     assert!(accepted.act_failures.is_empty());
     assert_eq!(accepted.action_failure, None);
-    assert!(world.standing.commitments[0].obligations.iter().any(|obligation| obligation.who == learner));
+    assert!(world.standing.commitments.get(0).expect("commitment ID is valid").obligations.iter().any(|obligation| obligation.who == learner));
     let join_method = content.methods.iter().find(|method| method.name == "join-raid").unwrap();
     let mut joined = world.observe(learner);
     let career = content.careers.iter().find(|career| career.name == "frontliner").unwrap();
@@ -132,7 +132,7 @@ fn explicit_recruitment_works_without_gossip_through_the_shared_controller_verbs
     joined.mind.last_review_day = Some(joined.time.day);
     joined.mind.goals = [GoalStatus { kind: goal_id, origin: GoalOrigin::Event(a2_base::ids::EventId(0)), target: 1, priority: 1000, progress: Permille::ZERO, failures: 0, abandonment: vec![], created: world.time }].into();
     joined.mind.intention = Some(IntentionStatus { goal: 0, method: (join_method.id), step: 0,
-        steps: [BoundStep::Act(Act::Propose { to: organizer, proposal: Proposal::RaidSignup { boss: boss.id }, via: None }), BoundStep::Attend { commitment: world.standing.commitments[0].id }].into(),
+        steps: [BoundStep::Act(Act::Propose { to: organizer, proposal: Proposal::RaidSignup { boss: boss.id }, via: None }), BoundStep::Attend { commitment: world.standing.commitments.get(0).expect("commitment ID is valid").id }].into(),
         last_step_at: world.time, assumptions: [].into(), utility: 1000, started: world.time, protected_until: start, failures: 0, reasons: [].into() });
     joined.mind = a2_sim::agent::review(&joined, &content);
     assert_eq!(joined.mind.intention.as_ref().unwrap().step, 1, "{:?}", joined.mind.intention);

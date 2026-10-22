@@ -17,7 +17,7 @@ use a2_sim::World;
 
 /// A part of an observation, as the inspection commands name them.
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
-pub enum Inspect {Look,Status,Mind,Map,Beliefs(Option<FactKindId>),Relationships,Messages,Commitments}
+pub enum Inspect {Look,Status,Mind,Map,Beliefs(Option<FactKindId>),Relationships,Messages,Commitments,Incidents}
 
 impl Inspect {
     /// The part as the protocol carries it: what a controller that parses the client is given.
@@ -25,7 +25,7 @@ impl Inspect {
         match self {
             Inspect::Look=>serde_json::to_value(view),Inspect::Status=>serde_json::to_value(&view.me),Inspect::Mind=>serde_json::to_value(&view.mind),Inspect::Map=>serde_json::to_value(&view.map),
             Inspect::Beliefs(kind)=>serde_json::to_value(view.beliefs.iter().filter(|belief|kind.is_none_or(|kind|belief.fact.kind==kind)).collect::<Vec<_>>()),
-            Inspect::Relationships=>serde_json::to_value(&view.relationships),Inspect::Messages=>serde_json::to_value(&view.inbox),Inspect::Commitments=>serde_json::to_value(&view.commitments),
+            Inspect::Relationships=>serde_json::to_value(&view.relationships),Inspect::Messages=>serde_json::to_value(&view.inbox),Inspect::Commitments=>serde_json::to_value(&view.commitments),Inspect::Incidents=>serde_json::to_value(&view.me.incidents),
         }
     }
     /// The part as a person reads it, one line for each thing said.
@@ -33,7 +33,7 @@ impl Inspect {
         let reader=Reader {view,world};
         match self {
             Inspect::Look=>reader.look(),Inspect::Status=>reader.status(),Inspect::Mind=>reader.mind(),Inspect::Map=>reader.map(),Inspect::Beliefs(kind)=>reader.beliefs(kind),
-            Inspect::Relationships=>reader.relationships(),Inspect::Messages=>reader.messages(),Inspect::Commitments=>reader.commitments(),
+            Inspect::Relationships=>reader.relationships(),Inspect::Messages=>reader.messages(),Inspect::Commitments=>reader.commitments(),Inspect::Incidents=>reader.incidents(),
         }.join("\n")
     }
 }
@@ -340,6 +340,22 @@ impl Reader<'_> {
             std::iter::once(head).chain(held.obligations.iter().map(|duty|format!("  {} owes {} ({})",self.who(duty.player),wire(&duty.duty),wire(&duty.state))))
         }).collect()
     }
+    fn incidents(&self)->Vec<String> {
+        if self.view.me.incidents.is_empty() {return vec!["No incidents held.".into()];}
+        self.view.me.incidents.iter().map(|held|{
+            let kind=self.content().incidents.get(held.kind.index()).map_or_else(||format!("incident kind {}",held.kind.0),|kind|kind.name.clone());
+            let target=held.target.map_or_else(||"none".into(),|target|target.0.to_string());
+            let source=match held.source {
+                IncidentSource::TookPart=>"took part".into(),
+                IncidentSource::Saw=>"saw".into(),
+                IncidentSource::Told {by}=>format!("told by {}",by.0),
+                IncidentSource::Read {item}=>format!("read item {}",item.0),
+                IncidentSource::Board {location}=>format!("board at {}",location.0),
+            };
+            let status=match held.status {IncidentStatus::Held=>"held",IncidentStatus::Contested=>"contested",IncidentStatus::Withdrawn=>"withdrawn"};
+            format!("{kind} · doer {} · target {target} · day {} · source {source} · status {status}",held.doer.0,held.day)
+        }).collect()
+    }
     fn here(&self)->Vec<String> {
         let here=&self.view.here;
         let (content,leisure)=(self.content(),&here.life.leisure);
@@ -608,6 +624,25 @@ mod tests {
         let of_kind=Inspect::Beliefs(Some(kind)).json(&view).unwrap();
         assert_eq!(of_kind.as_array().unwrap().len(),view.beliefs.iter().filter(|belief|belief.fact.kind==kind).count());
         assert!(Inspect::Status.json(&view).unwrap()["skills"][0]["proficiency"].is_u64(),"the protocol still carries integers");
+    }
+
+    #[test]
+    fn text_incident_inspection_shows_observed_claims_in_order_and_keeps_withdrawn_status() {
+        let world=world();let mut view=world.observe(PlayerId(0));
+        let kind=world.content.incidents.first().expect("the pack has an incident kind").id;
+        let incident=|doer,target,day,source,status|Incident {kind,doer,target,day,place:None,source,evidence:EvidenceStatus::default(),confidence:Permille::ONE,hops:0,learned:SimTime(50),status};
+        view.me.incidents=vec![
+            incident(PlayerId(3),Some(PlayerId(4)),12,IncidentSource::Saw,IncidentStatus::Held),
+            incident(PlayerId(5),None,8,IncidentSource::Told {by:PlayerId(6)},IncidentStatus::Withdrawn),
+        ];
+        let lines=Inspect::Incidents.read(&view,&world);
+        assert_eq!(lines.lines().count(),2,"{lines}");
+        assert!(lines.lines().next().unwrap().contains(&format!("{} · doer 3 · target 4 · day 12 · source saw · status held",world.content.incidents[kind.index()].name)),"{lines}");
+        assert!(lines.lines().nth(1).unwrap().contains(&format!("{} · doer 5 · target none · day 8 · source told by 6 · status withdrawn",world.content.incidents[kind.index()].name)),"{lines}");
+        assert_eq!(Inspect::Incidents.json(&view).unwrap(),serde_json::to_value(&view.me.incidents).unwrap());
+        view.me.incidents.clear();
+        assert_eq!(Inspect::Incidents.read(&view,&world),"No incidents held.");
+        assert_eq!(Inspect::Incidents.json(&view).unwrap(),serde_json::json!([]));
     }
 
     #[test]

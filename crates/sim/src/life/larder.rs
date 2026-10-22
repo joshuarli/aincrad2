@@ -399,7 +399,7 @@ impl World {
     pub(crate) fn promised(&mut self,id:PlayerId,message:MessageId) {
         let Some(drunk)=self.content.fare.as_ref().map(|fare|fare.drunk) else {return;};
         let (from,commitment)=(self.standing.messages[message.index()].from,self.standing.messages[message.index()].commitment);
-        let (promiser,to)=match self.standing.commitments[commitment.index()].proposal {Proposal::Friend=>return,Proposal::RaidSignup {..}=>(from,id),_=>(id,from)};
+        let (promiser,to)=match self.standing.commitments.get(commitment.index()).expect("commitment ID is valid").proposal {Proposal::Friend=>return,Proposal::RaidSignup {..}=>(from,id),_=>(id,from)};
         if !self.holds(promiser,drunk) {return;}
         self.record(Receipt::DrunkPromise {promiser,recipient:to,promise:commitment},self.players[promiser.index()].body.location);
     }
@@ -909,7 +909,7 @@ mod table_tests {
             let report=world.apply(Q,Turn {acts:vec![Act::Reply {message,accept:true}],action:Action::Wait {minutes:30}});
             assert_eq!((report.act_failures,report.action_failure),(Vec::new(),None));
             let commitment=world.standing.messages[message.index()].commitment;
-            assert_eq!(world.standing.commitments[commitment.index()].phase,crate::state::CPhase::Open);
+            assert_eq!(world.standing.commitments.get(commitment.index()).expect("commitment ID is valid").phase,crate::state::CPhase::Open);
             let promises:Vec<_>=world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name=="drunk-promise").map(|event|(event.actors.clone(),event.commitment)).collect();
             (promises,commitment)
         };

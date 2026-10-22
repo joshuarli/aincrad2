@@ -45,6 +45,8 @@ pub enum Beat {
     Lost(PlayerId),
     /// What the outing cost in hit points, and what the fight that cost most was against where the log holds it.
     Cost { harm: u32, hardest: Option<Met> },
+    /// A lasting injury recorded on the outing.
+    Injury(EventId),
     /// A fight the party ran from, where the log says which.
     Ran(Option<Met>),
     /// A chest, a hidden thing, a room or a key, as the chronicle event that records it.
@@ -151,6 +153,10 @@ pub fn judge(world: &World, content: &Content, ordinary: &Ordinary, chronicled: 
         Ending::Home => if rich || found { Verdict::GoodDay } else { Verdict::Uneventful },
     };
     let beat_event = |wanted: &[Mark]| log.iter().find_map(|line| match line { Line::Event { mark, event, .. } if wanted.contains(mark) => Some(event.id), _ => None });
+    let injury=if tally.wounds>0 {
+        Some(chronicled.events(world,outing).into_iter().find(|event|content.runtime.chronicle_name(event.kind)==Some(ChronicleName::LastingInjury))
+            .expect("an outing's lasting-injury tally has a chronicle event").id)
+    } else {None};
     let fights = || log.iter().filter_map(|line| match line { Line::Fight { monster, count, result, harm, .. } => Some((Met { monster: *monster, count: *count }, *result, *harm)), _ => None });
     let cost = Beat::Cost { harm: tally.harm, hardest: fights().max_by_key(|(_, _, harm)| *harm).map(|(met, ..)| met) };
     let takings = Beat::Takings { col: tally.col, xp: tally.xp };
@@ -158,7 +164,7 @@ pub fn judge(world: &World, content: &Content, ordinary: &Ordinary, chronicled: 
         (Verdict::Triumph, _) => (Beat::BossFell, beat_event(&[Mark::BossFell])),
         (Verdict::Disaster | Verdict::PaidFor, _) if lost > 0 => (Beat::Lost(outing.lost[0]), beat_event(&[Mark::Death])),
         (Verdict::Rout, _) => (Beat::Ran(fights().find(|(_, result, _)| *result == FightResult::Fled).map(|(met, ..)| met)), None),
-        (Verdict::Narrow | Verdict::PaidFor | Verdict::Disaster, _) => (cost, None),
+        (Verdict::Narrow | Verdict::PaidFor | Verdict::Disaster, _) => injury.map_or((cost, None), |event| (Beat::Injury(event), Some(event))),
         (Verdict::GoodDay, _) => match found_event {
             Some(event) => (Beat::Found(event), Some(event)),
             None if counted_finds => (Beat::FoundCounted { chests: tally.chests, finds: tally.finds }, None),
@@ -256,6 +262,23 @@ mod tests {
         assert_eq!(hurt_over(Middle { col_head: 0, harm_head: 10 }, 1000), 20);
         assert_eq!(hurt_over(Middle { col_head: 0, harm_head: 400 }, 1000), 200);
         assert_eq!(hurt_over(Middle { col_head: 0, harm_head: 0 }, 1000), 200);
+    }
+
+    #[test]
+    fn a_recorded_lasting_injury_is_the_beat_of_a_narrow_outing() {
+        let (content,base)=crate::test_run::twelve_days();
+        let mut world=base.clone();
+        let event=EventId(u32::try_from(world.chronicle.len()).unwrap());
+        world.chronicle.push(a2_sim::state::ChronicleEvent {
+            id:event,time:SimTime(200),kind:content.runtime.chronicle(ChronicleName::LastingInjury).unwrap(),actors:vec![PlayerId(0)],
+            location:LocationId(0),reasons:Vec::new(),item:None,commitment:None,value:0,second:None,expedition:Some(a2_base::ids::ExpeditionId(0)),fact:None,
+        });
+        let mut outing=outing(Ending::Home,Tally {harm:400,wounds:1,..Tally::default()},1,&[]);
+        outing.id=a2_base::ids::ExpeditionId(0);
+        outing.detail=Some(Default::default());
+        let judged=judge(&world,content,&Ordinary::same_everywhere(100,50),&Chronicled::of(&world),&outing).unwrap();
+        assert_eq!(judged.verdict,Verdict::Narrow);
+        assert_eq!(judged.beat,Beat::Injury(event));
     }
 
     /// A good day names what made it one: the thing found, or the takings, and never a thing

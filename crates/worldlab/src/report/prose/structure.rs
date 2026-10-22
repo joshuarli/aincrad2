@@ -3,6 +3,7 @@
 //! none of them tell. They need no rendering, so `--no-render` still has them.
 use std::collections::{BTreeMap,BTreeSet};
 use a2_analysis::{history,notability,stories::StoryLine,told::{Entity,Mentioned,Told}};
+use a2_analysis::verdicts::Beat;
 use a2_base::ids::{EventId,PlayerId};
 use a2_sim::expedition::Expedition;
 use crate::storage::SavedRun;
@@ -60,7 +61,10 @@ fn names_beyond(told:&Told,subjects:&[PlayerId])->bool {
 }
 
 /// The verdict and the beat an outing was told by, as the words a reader could count.
-fn beat_name(beat:&impl std::fmt::Debug)->String {
+fn beat_name(content:&a2_content::Content,beat:&Beat)->String {
+    if let Beat::Cost {hardest:Some(met),..}=beat {
+        return format!("Cost against {}",content.monsters[met.monster.index()].name);
+    }
     let said=format!("{beat:?}");
     // A beat may be a bare name, a tuple or a struct; its kind is the leading word.
     let name=said.split(|c:char|!c.is_alphanumeric()).next().unwrap_or_default();
@@ -253,7 +257,7 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
         let Some(judged)=ctx.outings.judged(outing) else {continue;};
         outings_judged+=1;
         *verdicts.entry(judged.verdict.name()).or_default()+=1;
-        *beats.entry(beat_name(&judged.beat)).or_default()+=1;
+        *beats.entry(beat_name(content,&judged.beat)).or_default()+=1;
         if let Some((_,told))=ctx.outings.tell(outing,Some(outing.leader)) {
             let specific=names_beyond(&told,&[outing.leader]);
             outing_specific+=usize::from(specific);
@@ -325,7 +329,6 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
 mod tests {
     use super::*;
     use a2_base::ids::{BossId,LocationId};
-    use a2_analysis::verdicts::Beat;
 
     fn told(text:&str,mentions:&[(&str,Entity)])->Told {
         Told {text:text.into(),mentions:mentions.iter().map(|(name,entity)|{let at=text.find(name).expect("a name in the text");Mentioned {range:at..at+name.len(),entity:*entity}}).collect()}
@@ -345,11 +348,14 @@ mod tests {
 
     #[test]
     fn a_beat_is_counted_by_its_kind_and_a_turning_back_by_its_reason() {
-        assert_eq!(beat_name(&Beat::BossFell),"BossFell");
-        assert_eq!(beat_name(&Beat::Cost {harm:12,hardest:None}),"Cost");
-        assert_eq!(beat_name(&Beat::Found(a2_base::ids::EventId(7))),"Found");
-        assert_eq!(beat_name(&Beat::Lost(PlayerId(2))),"Lost");
-        assert_eq!(beat_name(&Beat::Turned(a2_sim::expedition::Why::Hurt)),"Turned-Hurt");
+        let content=crate::test_support::content();
+        assert_eq!(beat_name(content,&Beat::BossFell),"BossFell");
+        assert_eq!(beat_name(content,&Beat::Cost {harm:12,hardest:None}),"Cost");
+        assert_eq!(beat_name(content,&Beat::Found(a2_base::ids::EventId(7))),"Found");
+        assert_eq!(beat_name(content,&Beat::Lost(PlayerId(2))),"Lost");
+        assert_eq!(beat_name(content,&Beat::Turned(a2_sim::expedition::Why::Hurt)),"Turned-Hurt");
+        let foe=content.monsters[0].name.clone();
+        assert_eq!(beat_name(content,&Beat::Cost {harm:12,hardest:Some(a2_analysis::verdicts::Met {monster:a2_base::ids::MonsterId(0),count:2})}),format!("Cost against {foe}"));
     }
 
     #[test]

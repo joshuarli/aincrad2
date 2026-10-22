@@ -57,6 +57,7 @@ fn a_plan_names_where_its_assumptions_were_learned() {
     let (goal,plan)=(events(&world,"goal-adopted")[0].id,events(&world,"intention-change")[0].id);
     let held=world.players[HEARER.index()].mind.intention.as_ref().unwrap();
     assert_eq!(held.assumptions.iter().map(|assumption|assumption.fact.clone()).collect::<Vec<_>>(),vec![danger()]);
+    assert!(world.chronicle[plan.index()].reasons.iter().any(|reason|reason.reference==ReasonRef::Belief(danger())),"the plan records the belief its method assumes");
     assert_eq!(causes(&world.chronicle[plan.index()]),vec![goal,talk],"the adoption names its goal and where its assumption was learned");
     assert!(held.reasons.iter().all(|reason|!matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_))),"the plan's own reasons hold no cause, or every step would repeat it");
     // The step the plan takes cites the adoption, and reaches the talk only through it.

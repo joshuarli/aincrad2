@@ -40,13 +40,13 @@ fn an_agreed_first_blood_duel_leaves_real_harm_and_no_mark() {
     let mut world=world();let at=world.players[0].body.location;
     let window=Window {start:world.time,end:world.time.plus_minutes(60)};
     world.propose_duel(PlayerId(0),PlayerId(1),DuelTerms::FirstBlood,false,at,&window,None).unwrap();
-    let id=CommitmentId(0);world.standing.commitments[id.index()].phase=CPhase::Open;
+    let id=CommitmentId(0);world.standing.commitments.get_mut(id.index()).expect("commitment remains mutable").phase=CPhase::Open;
     let before:Vec<_>=world.players.iter().map(|player|player.body.hp).collect();
     world.settle_duel(id);
     assert_eq!(world.violence.fights.len(),1);
     assert!(world.players.iter().take(2).enumerate().any(|(index,player)|player.body.hp<before[index]));
     assert!(world.players.iter().all(|player|player.renown.mark==Mark::Clear));
-    assert_eq!(world.standing.commitments[id.index()].phase,CPhase::Closed);
+    assert_eq!(world.standing.commitments.get(id.index()).expect("commitment ID is valid").phase,CPhase::Closed);
     let record=world.fights.last().unwrap();assert_eq!(record.resolve(&world.battle,a2_battle::Recorder::Off).state_digest,record.digest);
 }
 
@@ -237,7 +237,7 @@ fn two_live_duels_own_disjoint_bodies_and_do_not_block_an_unrelated_actor() {
     for pair in [[PlayerId(0),PlayerId(1)],[PlayerId(2),PlayerId(3)]] {
         let at=world.players[pair[0].index()].body.location;let window=Window {start:world.time,end:world.time.plus_minutes(60)};
         world.propose_duel(pair[0],pair[1],DuelTerms::Half,false,at,&window,None).unwrap();
-        let id=CommitmentId(u32::try_from(world.standing.commitments.len()-1).unwrap());world.standing.commitments[id.index()].phase=CPhase::Open;world.settle_duel(id);
+        let id=CommitmentId(u32::try_from(world.standing.commitments.len()-1).unwrap());world.standing.commitments.get_mut(id.index()).expect("commitment remains mutable").phase=CPhase::Open;world.settle_duel(id);
     }
     assert_eq!(world.active_encounters.len(),2);assert!(world.violence.pending.is_none());
     let trader=PlayerId(4);let purse=world.players[trader.index()].wallet;

@@ -6,9 +6,59 @@ use a2_base::SimTime;
 use a2_content::Content;
 use a2_protocol::{Action, MindStatus, Observation};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
 
 use crate::state::Activity;
+
+const INTENTION_DURATION_GROWTH:usize=32;
+
+#[derive(Clone,PartialEq,Eq,Debug,Default)]
+pub struct IntentionDurationCounts {counts:Vec<(u32,u32)>}
+
+impl IntentionDurationCounts {
+    pub fn record_completed_intention(&mut self,duration:u32) {
+        match self.counts.binary_search_by_key(&duration,|(known,_)|*known) {
+            Ok(index)=>self.counts[index].1=self.counts[index].1.checked_add(1).expect("intention duration frequency overflow"),
+            Err(index)=>{
+                if self.counts.len()==self.counts.capacity(){self.counts.reserve_exact(INTENTION_DURATION_GROWTH);}
+                self.counts.insert(index,(duration,1));
+            }
+        }
+    }
+    pub fn iter(&self)->impl Iterator<Item=(&u32,&u32)> {self.counts.iter().map(|(duration,count)|(duration,count))}
+    pub(crate) fn backing_bytes(&self)->u64 {u64::try_from(self.counts.capacity().checked_mul(std::mem::size_of::<(u32,u32)>()).expect("intention duration allocation fits")).expect("intention duration allocation fits")}
+}
+
+impl Serialize for IntentionDurationCounts {
+    fn serialize<S:serde::Serializer>(&self,serializer:S)->Result<S::Ok,S::Error> {
+        use serde::ser::SerializeMap;
+        let mut map=serializer.serialize_map(Some(self.counts.len()))?;
+        for (duration,count) in &self.counts {map.serialize_entry(duration,count)?;}
+        map.end()
+    }
+}
+
+impl<'de> Deserialize<'de> for IntentionDurationCounts {
+    fn deserialize<D:serde::Deserializer<'de>>(deserializer:D)->Result<Self,D::Error> {
+        struct Counts;
+        impl<'de> serde::de::Visitor<'de> for Counts {
+            type Value=IntentionDurationCounts;
+            fn expecting(&self,formatter:&mut std::fmt::Formatter<'_>)->std::fmt::Result {formatter.write_str("intention duration counts")}
+            fn visit_map<M:serde::de::MapAccess<'de>>(self,mut map:M)->Result<Self::Value,M::Error> {
+                let mut entries=Vec::new();
+                while let Some(entry)=map.next_entry()? {entries.push(entry);}
+                entries.sort_by_key(|(duration,_)|*duration);
+                let mut counts:Vec<(u32,u32)>=Vec::with_capacity(entries.len());
+                for (duration,count) in entries {
+                    if counts.last().is_some_and(|(known,_)|*known==duration) {counts.last_mut().expect("duration count exists").1=count;}
+                    else {counts.push((duration,count));}
+                }
+                counts.shrink_to_fit();
+                Ok(IntentionDurationCounts {counts})
+            }
+        }
+        deserializer.deserialize_map(Counts)
+    }
+}
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct CognitionMetrics {
@@ -21,7 +71,7 @@ pub struct CognitionMetrics {
     pub intentions_started: u32,
     pub intentions_completed: u32,
     pub completed_intention_minutes: u64,
-    pub intention_durations: BTreeMap<u32, u32>,
+    pub intention_durations: IntentionDurationCounts,
     pub waking_minutes: u64,
     pub career_aligned_minutes: u64,
     pub days: Vec<DayPersistence>,
@@ -44,8 +94,7 @@ pub fn record_review(metrics: &mut CognitionMetrics, before: &Observation, after
     if let Some((_, started)) = previous {
         metrics.intentions_completed = metrics.intentions_completed.checked_add(1).expect("intention count overflow");
         metrics.completed_intention_minutes = metrics.completed_intention_minutes.checked_add(u64::from(time.0 - started.0)).expect("intention time overflow");
-        let frequency = metrics.intention_durations.entry(time.0 - started.0).or_default();
-        *frequency = frequency.checked_add(1).expect("intention duration frequency overflow");
+        metrics.intention_durations.record_completed_intention(time.0 - started.0);
     }
     if next.is_some() { metrics.intentions_started = metrics.intentions_started.checked_add(1).expect("intention count overflow"); }
     if voluntary && previous.is_some() && next.is_some() {
@@ -96,6 +145,19 @@ fn record_waking(metrics: &mut CognitionMetrics, day: u32, minutes: u32, intenti
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::BTreeMap;
+
+    #[test]
+    fn intention_duration_counts_keep_sorted_postcard_map_bytes() {
+        let original:BTreeMap<u32,u32>=(0..128).map(|duration|(duration,(duration%4)+1)).collect();
+        let mut counts=IntentionDurationCounts::default();
+        for (&duration,&frequency) in &original {for _ in 0..frequency {counts.record_completed_intention(duration);}}
+        let bytes=postcard::to_allocvec(&original).unwrap();
+        assert_eq!(postcard::to_allocvec(&counts).unwrap(),bytes);
+        let restored:IntentionDurationCounts=postcard::from_bytes(&bytes).unwrap();
+        assert_eq!(restored.iter().map(|(duration,count)|(*duration,*count)).collect::<BTreeMap<_,_>>(),original);
+        assert_eq!(counts.backing_bytes(),u64::try_from(counts.counts.capacity()*std::mem::size_of::<(u32,u32)>()).unwrap());
+    }
 
     #[test]
     fn recovery_time_counts_toward_the_preserved_intention_and_days_reset() {

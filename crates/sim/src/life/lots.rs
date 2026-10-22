@@ -350,7 +350,7 @@ mod tests {
         let message=world.standing.messages.last().unwrap().id;
         world.reply(guest,message,true).unwrap();world.settle_commitments(cook);
         let passed=events(&world,"lot-passed");
-        assert_eq!((passed.len(),passed[0].actors.clone(),lot_of_value(passed[0].value),passed[0].commitment),(1,vec![cook,guest],(LotId(0),2),Some(world.standing.commitments[0].id)));
+        assert_eq!((passed.len(),passed[0].actors.clone(),lot_of_value(passed[0].value),passed[0].commitment),(1,vec![cook,guest],(LotId(0),2),Some(world.standing.commitments.get(0).expect("commitment ID is valid").id)));
         assert_eq!((world.players[0].larder.lots.clone(),world.players[1].larder.lots.clone()),(vec![LotHeld {lot:LotId(0),qty:2}],vec![LotHeld {lot:LotId(0),qty:2}]));
         world.validate_invariants().unwrap();
         // The guest eats one: that it was of the cook's making is told, and one is left them.

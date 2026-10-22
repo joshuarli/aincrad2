@@ -71,14 +71,14 @@ impl World {
         self.commit_proposal(from,to,Proposal::Membership,(window,Some(self.players[from.index()].body.location),Vec::new()),via)
     }
     pub(crate) fn accept_membership(&mut self,promise:CommitmentId) {
-        let (from,to)={let c=&self.standing.commitments[promise.index()];(c.created_by,c.recipient)};
+        let (from,to)={let c=&self.standing.commitments.get(promise.index()).expect("commitment ID is valid");(c.created_by,c.recipient)};
         let group=if let Some(member)=self.players[from.index()].group {member.group} else {
             let id=GroupId(u32::try_from(self.groups.len()).expect("groups fit"));
             let (name,name_serial)=self.fresh_group_name(id,from);
             let address=self.players[from.index()].home.dwelling.map_or(self.players[from.index()].body.location,|home|self.content.dwellings[home.index()].location);
             self.groups.push(Group {id,name,name_serial,founded:self.time,dissolved:None,leader:Some(from),members:vec![from],purse:0,address,loot_due:Vec::new(),store:Vec::new(),ledger:Vec::new(),dues:self.content.bands.dues,loot:self.content.bands.loot,last_dues_week:calendar_week(self.time),guild:GuildState::default()});
             self.players[from.index()].group=Some(Membership {group:id,commitment:promise,earnings:0,joined:self.time,attack_order:None,knowledge_day:u32::MAX,standing:0,standing_terms:[0;5],backing:None,grievance:0,last_grievance:None});
-            self.standing.commitments[promise.index()].obligations.push(Obligation {who:from,duty:Duty::Membership(id),status:OStatus::Pending});
+            self.standing.commitments.get_mut(promise.index()).expect("accepted commitment remains mutable").obligations.push(Obligation {who:from,duty:Duty::Membership(id),status:OStatus::Pending});
             self.groups[id.index()].note(self.time,from,LedgerKind::Founded,0,None);
             self.record(Receipt::BandFounded {member:from,company:id,promise:Some(promise)},self.players[from.index()].body.location);
             id
@@ -86,7 +86,7 @@ impl World {
         if self.players[to.index()].group.is_some(){self.leave_group(to,GroupLeaveReason::Company).expect("accepted poaching validates departure");}
         let state=&mut self.groups[group.index()];state.members.push(to);state.members.sort();state.note(self.time,to,LedgerKind::Joined,0,None);
         self.players[to.index()].group=Some(Membership {group,commitment:promise,earnings:0,joined:self.time,attack_order:None,knowledge_day:u32::MAX,standing:0,standing_terms:[0;5],backing:None,grievance:0,last_grievance:None});
-        let commitment=&mut self.standing.commitments[promise.index()];commitment.window.end=SimTime(u32::MAX);commitment.obligations.push(Obligation {who:to,duty:Duty::Membership(group),status:OStatus::Pending});
+        let commitment=self.standing.commitments.get_mut(promise.index()).expect("accepted commitment remains mutable");commitment.window.end=SimTime(u32::MAX);commitment.obligations.push(Obligation {who:to,duty:Duty::Membership(group),status:OStatus::Pending});
         for who in [from,to] {self.players[who.index()].standing.commitments.retain(|&id|id!=promise);}
         let evidence=self.joining_evidence(to);self.record_with_evidence(Receipt::GroupJoined {member:to,company:group,promise:Some(promise)},self.players[to.index()].body.location,evidence,None);
     }
@@ -97,7 +97,7 @@ impl World {
         let member=self.players[who.index()].group.ok_or(Failure::InvalidParams)?;
         let group=member.group;
         if self.groups[group.index()].members.len()==1&&self.players[who.index()].wallet.checked_add(self.groups[group.index()].purse).is_none(){return Err(Failure::InvalidParams);}
-        let promise=&self.standing.commitments[member.commitment.index()];
+        let promise=&self.standing.commitments.get(member.commitment.index()).expect("commitment ID is valid");
         let index=promise.obligations.iter().position(|o|o.who==who&&matches!(o.duty,Duty::Membership(id) if id==group)&&o.status==OStatus::Pending).expect("membership has a live obligation");
         self.guild_departure(who,group);
         let was_leader=self.groups[group.index()].leader==Some(who);

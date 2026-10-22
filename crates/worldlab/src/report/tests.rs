@@ -229,8 +229,8 @@ fn lead_of<'a>(sheet:&'a str,key:&str)->Option<&'a str> {
     rest.split_once('>')?.1.strip_prefix("<h2>")?.split_once("</h2>").map(|(lead,_)|lead)
 }
 fn sheet(ctx:&Ctx,target:Ref)->String {
-    ctx.mention(target);let library=ctx.library();
-    sheet_in(&library,&target.key()).to_owned()
+    ctx.mention(target);let library=ctx.library();let key=ctx.key(target);
+    sheet_in(&library,&key).to_owned()
 }
 fn fight_sheet(saved:&SavedRun)->String {sheet(&context(saved),Ref::Fight(FightId(0)))}
 fn hydrated_fight_sheet(saved:&SavedRun)->String {
@@ -641,6 +641,7 @@ fn a_boss_power_and_a_condition_length_set_their_thousands_apart() {
     let condition=remedy.condition.expect("it leaves one");
     saved.content.conditions[condition.index()].lasts_minutes=1440;
     let kind=remedy.item;
+    saved.world.players[0].inventory.insert(kind,1);
     let said=unlinked(sheet(&context(&saved),Ref::Kind(kind)).as_str());
     assert!(said.contains("(1,440 minutes)"),"{said}");
 }
@@ -1041,6 +1042,7 @@ fn weapon_and_armor_tooltips_show_their_combat_and_vendor_stats() {
     let armor_kind=saved.content.items.iter().find(|item|item.kind==a2_content::ItemKind::Armor).unwrap().id;
     let armor=&mut saved.content.items[armor_kind.index()];
     armor.defense=34;armor.durability=73;armor.buy_price=90;armor.sell_price=27;
+    saved.world.players[0].inventory.insert(armor_kind,1);
 
     let ctx=context(&saved);
     ctx.mention(Ref::Gear(weapon));ctx.mention(Ref::Kind(armor_kind));
@@ -1252,7 +1254,7 @@ fn a_kept_fights_named_entities_are_links_in_each_tier_and_in_the_calculation() 
     ctx.mention(Ref::Fight(FightId(0)));
     let library=ctx.library();
     for target in [Ref::Player(PlayerId(0)),Ref::Player(PlayerId(1)),Ref::Monster(monster),Ref::Gear(weapon)] {
-        assert_eq!(library.matches(&format!("data-sheet=\"{}\"",target.key())).count(),1,"{target:?} has one sheet");
+        assert_eq!(library.matches(&format!("data-sheet=\"{}\"",ctx.key(target))).count(),1,"{target:?} has one sheet");
     }
     let creature_sheet=sheet_in(&library,&Ref::Monster(monster).key());
     assert!(creature_sheet.contains("data-title=\"&lt;enemy &amp; Teeth&gt;\""),"the creature's sheet carries the world's name for it");
@@ -1572,7 +1574,7 @@ fn terms_are_explained_in_chapters_sidebar_lives_and_entity_sheets_alike() {
     let life=sheet_in(&html,"p0");
     for named in ["data-term=\"skill-","data-term=\"word-col\""] {assert!(life.contains(named),"a life names {named}");}
     let weapon=saved.world.players[0].weapon.unwrap();
-    let blade=sheet_in(&html,&Ref::Gear(weapon).key());
+    let blade=sheet_in(&html,&context(&saved).key(Ref::Gear(weapon)));
     for named in ["data-ref=\"arm-"] {assert!(blade.contains(named),"an item links {named}");}
     let creature=sheet_in(&html,&Ref::Monster(saved.world.fights[0].monster).key());
     for named in ["data-ref=\"kind-"] {assert!(creature.contains(named),"a creature links {named}");}
@@ -1698,7 +1700,7 @@ fn a_player_sheet_lists_only_what_is_worn_and_a_fighter_does_not_list_what_was_c
     let html=render(&saved);
     let sheet=sheet_in(&html,"p0");
     let kit=section_of(sheet,"kit").expect("what they have is a part of the sheet");
-    assert!(kit.contains("<span>Equipped</span>")&&kit.contains(&format!("data-ref=\"g{}\"",weapon.0))&&!kit.contains(&format!("data-ref=\"g{}\"",item.0)),"{kit}");
+    assert!(kit.contains("<span>Equipped</span>")&&kit.contains(&format!("data-ref=\"{}\"",Ref::Kind(saved.world.items[weapon.index()].kind).key()))&&!kit.contains(&format!("data-ref=\"g{}\"",item.0)),"{kit}");
     // Nor is a pack's emptiness a thing to say.
     saved.world.players[0].inventory.clear();
     // A pack is drawn for what is in it: with only the remedies of the shelf left it shows those, and never says it is empty.
@@ -2561,12 +2563,12 @@ fn a_names_course_uses_recorded_daily_fame_and_marks_its_biggest_rises() {
     let day=rises[0].0;let kind=saved.content.runtime.fact(a2_content::runtime::FactName::Deed).unwrap();
     let account=|deed:a2_base::ids::DeedKindId,value:i32|a2_sim::state::PropagationRecord::new(super::timeline::day_start(day).plus_minutes(1),PlayerId(1),a2_sim::state::FactKey {kind,a:subject.0,b:u32::from(deed.0)},value,a2_base::Permille::ONE,a2_sim::state::Source::Observed,0);
     let mut known_claim=without_accounts.clone();
-    known_claim.world.propagation=vec![account(deeds[1].id,i32::from(deeds[0].weight)),account(deeds[0].id,i32::from(deeds[1].weight)),account(deeds[1].id,-1)];
+    known_claim.world.propagation=[account(deeds[1].id,i32::from(deeds[0].weight)),account(deeds[0].id,i32::from(deeds[1].weight)),account(deeds[1].id,-1)].into_iter().collect();
     let known=context(&known_claim);
     assert_eq!(known.person_lifeline(subject,None),life);
     assert_eq!(known.fame_course(subject),course);
     assert_eq!(known.person_highlights(subject),figures);
-    known_claim.world.propagation.reverse();
+    known_claim.world.propagation=known_claim.world.propagation.iter_rev().collect();
     assert_eq!(context(&known_claim).person_lifeline(subject,None),life);
 }
 
@@ -2778,6 +2780,34 @@ fn a_fact_without_a_sheet_still_links_the_person_it_is_about() {
     let said=ctx.mention(Ref::Fact(key));
     assert!(said.contains(&format!("data-ref=\"{}\"",Ref::Player(PlayerId(1)).key()))&&unlinked(&said).starts_with("how lucky "),"{said}");
 }
+#[test]
+fn item_kinds_without_run_representations_are_plain_mentions_without_sheets() {
+    let mut saved=fixture();
+    let held=saved.world.items.first().expect("the run has item instances").kind;
+    saved.world.players[0].inventory.insert(held,1);
+    let ctx=context(&saved);
+    let unrepresented=saved.content.items.iter().map(|item|item.id).find(|kind|!ctx.has_sheet(Ref::Kind(*kind))).expect("the run does not represent every item kind");
+    assert!(ctx.has_sheet(Ref::Kind(held)),"an item kind present in the world keeps its sheet");
+    let mention=ctx.mention(Ref::Kind(unrepresented));
+    assert!(!mention.contains("<a "),"{mention}");
+    ctx.mention(Ref::Kind(held));
+    assert!(ctx.library().contains(&format!("data-sheet=\"{}\"",Ref::Kind(held).key())));
+}
+#[test]
+fn an_unchanged_item_instance_opens_its_kind_sheet() {
+    let mut saved=fixture();
+    let item={
+        let ctx=context(&saved);
+        saved.world.items.iter().find(|item|item.plus==0&&item.grade==0&&item.durability==saved.content.items[item.kind.index()].durability&&!ctx.noted().items.iter().any(|story|story.item==item.id)).expect("the run has an unchanged item without its own story").clone()
+    };
+    saved.world.players[0].inventory.insert(item.kind,1);
+    let ctx=context(&saved);
+    assert_eq!(ctx.key(Ref::Gear(item.id)),Ref::Kind(item.kind).key());
+    let mention=ctx.mention(Ref::Gear(item.id));
+    assert!(mention.contains(&format!("data-ref=\"{}\"",Ref::Kind(item.kind).key())),"{mention}");
+    assert!(mention.contains(&escape(&gear_name(&saved,item.id))),"{mention}");
+    assert!(ctx.library().contains(&format!("data-sheet=\"{}\"",Ref::Kind(item.kind).key())));
+}
 /// Rows that read alike on one day are one row that says how many, in the place of the first.
 #[test]
 fn rows_that_read_alike_on_one_day_are_one_row_with_how_many() {
@@ -2933,6 +2963,7 @@ fn a_thing_and_a_creature_with_a_picture_carry_it_and_the_page_holds_it_once() {
     let icons=&mut saved.codex.lore.icons;
     icons.images=vec![IconImage {webp:b"RIFF\0\0\0\0WEBPVP8X".to_vec()}];
     icons.items.push((item,0));icons.creatures.push((monster,0));
+    saved.world.players[0].inventory.insert(item,1);
     let ctx=context(&saved);
     ctx.mention(Ref::Kind(item));ctx.mention(Ref::Kind(item));ctx.mention(Ref::Monster(monster));ctx.mention(Ref::Kind(bare));
     let library=ctx.library();
