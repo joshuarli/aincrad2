@@ -2018,7 +2018,7 @@ mod tests {
                     assert_eq!(world.hash(),restored.hash(),"seed {seed} restored checkpoint {day}");
                 }
                 world.finish_stalled();world.validate_invariants().unwrap();
-                assert!(world.standing.commitments.iter().flat_map(|commitment|&commitment.obligations).all(|obligation|obligation.status!=OStatus::Pending));
+                assert!(world.standing.commitments.iter().all(|commitment|commitment.obligations.iter().all(|obligation|obligation.status!=OStatus::Pending)));
             })).collect();
             for seed in seeds {if let Err(panic)=seed.join() {std::panic::resume_unwind(panic);}}
         });

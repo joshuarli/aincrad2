@@ -1,0 +1,707 @@
+{
+  "schema_version": 1,
+  "gates": [
+    {
+      "id": "static/determinism-bans",
+      "components": [
+        "determinism"
+      ],
+      "owner": "xtask/src/main.rs",
+      "paths": [
+        "crates/base/src/",
+        "crates/content/src/",
+        "crates/protocol/src/",
+        "crates/model/src/",
+        "crates/agent/src/",
+        "crates/sim/src/",
+        "crates/runtime/src/",
+        "crates/analysis/src/",
+        "crates/battle/src/",
+        "crates/battle-text/src/",
+        "xtask/src/"
+      ],
+      "tier": "edit",
+      "impact": "determinism",
+      "resource_class": "small",
+      "change_requires": [],
+      "runner": {
+        "kind": "xtask",
+        "commands": [
+          "lint-floats",
+          "lint-banned"
+        ],
+        "timeout_seconds": 30
+      }
+    },
+    {
+      "id": "base/math-rng",
+      "components": [
+        "base",
+        "numeric-envelope"
+      ],
+      "owner": "crates/base/src/rng.rs",
+      "paths": [
+        "crates/base/src/"
+      ],
+      "tier": "edit",
+      "impact": "numeric-determinism",
+      "resource_class": "small",
+      "change_requires": [],
+      "runner": {
+        "kind": "rust-tests",
+        "cases": [
+          {
+            "id": "base/rng-tags",
+            "package": "a2-base",
+            "target": "lib",
+            "selector": "rng::tests::rng_tags_keep_the_append_only_stream_keys",
+            "fixture": "inline keyed-rng tag table",
+            "oracle": "all named stream keys retain their assigned integer",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          }
+        ]
+      }
+    },
+    {
+      "id": "content/compile",
+      "components": [
+        "content",
+        "cardinal"
+      ],
+      "owner": "crates/cardinal/src/lib.rs",
+      "paths": [
+        "crates/content/src/",
+        "crates/cardinal/src/",
+        "content/"
+      ],
+      "tier": "edit",
+      "impact": "content-identity",
+      "resource_class": "medium",
+      "change_requires": [
+        "sim/scheduler-apply"
+      ],
+      "runner": {
+        "kind": "rust-tests",
+        "cases": [
+          {
+            "id": "content/progression-tuning",
+            "package": "a2-cardinal",
+            "target": "lib",
+            "selector": "tests::progression_tuning_compiles_and_rejects_invalid_curve_fields",
+            "fixture": "exported first-floor content fixture",
+            "oracle": "valid tuning roundtrips and invalid curves are rejected with their field",
+            "prepare_timeout_seconds": 240,
+            "execute_timeout_seconds": 90
+          }
+        ]
+      }
+    },
+    {
+      "id": "agent/view-decision",
+      "components": [
+        "agent",
+        "cognition"
+      ],
+      "owner": "crates/agent/src/agent.rs",
+      "paths": [
+        "crates/agent/src/"
+      ],
+      "tier": "edit",
+      "impact": "subjective-decision",
+      "resource_class": "small",
+      "change_requires": [
+        "runtime/replay"
+      ],
+      "runner": {
+        "kind": "rust-tests",
+        "cases": [
+          {
+            "id": "agent/owned-beliefs",
+            "package": "a2-agent",
+            "target": "lib",
+            "selector": "agent::tests::owned_observations_find_the_same_beliefs_in_any_order",
+            "fixture": "inline subjective observation",
+            "oracle": "belief lookup is independent of insertion order and unknown locations stay absent",
+            "prepare_timeout_seconds": 240,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "agent/boss-call-veto",
+            "package": "a2-agent",
+            "target": "lib",
+            "selector": "agent::diagnostic_tests::boss_call_vetoes_are_subjective_and_leave_the_public_decision_unchanged",
+            "fixture": "inline subjective boss-call views",
+            "oracle": "veto tallies use owned knowledge and do not change the public decision",
+            "prepare_timeout_seconds": 240,
+            "execute_timeout_seconds": 30
+          }
+        ]
+      }
+    },
+    {
+      "id": "battle/resolve",
+      "components": [
+        "battle",
+        "battle-engine"
+      ],
+      "owner": "crates/battle/src/engine.rs",
+      "paths": [
+        "crates/battle/src/"
+      ],
+      "tier": "edit",
+      "impact": "battle-resolution",
+      "resource_class": "medium",
+      "change_requires": [],
+      "runner": {
+        "kind": "rust-tests",
+        "cases": [
+          {
+            "id": "battle/restart-equivalence",
+            "package": "a2-battle",
+            "target": "lib",
+            "selector": "physics_tests::bounded_occurrences_and_restarts_preserve_the_complete_fight",
+            "fixture": "synthetic two-actor battle",
+            "oracle": "bounded restart and uninterrupted fight resolve to the same complete event log",
+            "prepare_timeout_seconds": 240,
+            "execute_timeout_seconds": 60
+          }
+        ]
+      }
+    },
+    {
+      "id": "sim/scheduler-apply",
+      "components": [
+        "simulation",
+        "scheduler",
+        "sim"
+      ],
+      "owner": "crates/sim/src/world.rs",
+      "paths": [
+        "crates/sim/src/"
+      ],
+      "tier": "edit",
+      "impact": "causal-state-and-order",
+      "resource_class": "medium",
+      "change_requires": [
+        "agent/view-decision",
+        "runtime/replay",
+        "worldlab/storage"
+      ],
+      "runner": {
+        "kind": "rust-tests",
+        "cases": [
+          {
+            "id": "sim/seed-hash",
+            "package": "a2-sim",
+            "target": "lib",
+            "selector": "world::tests::same_seed_same_hash",
+            "fixture": "empty-content world, seeds 42 and 43",
+            "oracle": "equal seed and content produce equal hashes; different seeds differ",
+            "prepare_timeout_seconds": 240,
+            "execute_timeout_seconds": 30,
+            "seed_selection": [
+              42,
+              43
+            ],
+            "actor_selection": [],
+            "scenario": null
+          },
+          {
+            "id": "sim/snapshot-roundtrip",
+            "package": "a2-sim",
+            "target": "lib",
+            "selector": "world::tests::snapshot_roundtrip",
+            "fixture": "empty-content world advanced one day",
+            "oracle": "restored snapshot has the same world hash",
+            "prepare_timeout_seconds": 240,
+            "execute_timeout_seconds": 30
+          }
+        ]
+      }
+    },
+    {
+      "id": "runtime/replay",
+      "components": [
+        "runtime",
+        "replay"
+      ],
+      "owner": "crates/runtime/src/tests.rs",
+      "paths": [
+        "crates/runtime/src/"
+      ],
+      "tier": "edit",
+      "impact": "input-and-checkpoint-identity",
+      "resource_class": "small",
+      "change_requires": [],
+      "runner": {
+        "kind": "rust-tests",
+        "cases": [
+          {
+            "id": "runtime/mailbox-digest",
+            "package": "a2-runtime",
+            "target": "lib",
+            "selector": "tests::future_mailbox_changes_complete_digest",
+            "fixture": "synthetic session mailbox",
+            "oracle": "a future input changes the complete session digest",
+            "prepare_timeout_seconds": 240,
+            "execute_timeout_seconds": 30
+          }
+        ]
+      }
+    },
+    {
+      "id": "worldlab/storage",
+      "components": [
+        "worldlab",
+        "storage"
+      ],
+      "owner": "crates/worldlab/src/storage.rs",
+      "paths": [
+        "crates/worldlab/src/"
+      ],
+      "tier": "edit",
+      "impact": "saved-format-and-replay",
+      "resource_class": "small",
+      "change_requires": [],
+      "runner": {
+        "kind": "rust-tests",
+        "cases": [
+          {
+            "id": "worldlab/reject-old-snapshot-format",
+            "package": "a2-worldlab",
+            "target": "lib",
+            "selector": "storage::tests::run_format_rejects_old_snapshots_before_loading_content",
+            "fixture": "small owned saved-run fixture",
+            "oracle": "old snapshot format is rejected before content loading",
+            "prepare_timeout_seconds": 300,
+            "execute_timeout_seconds": 60
+          }
+        ]
+      }
+    },
+    {
+      "id": "analysis/story-report",
+      "components": [
+        "analysis",
+        "history",
+        "chronicle"
+      ],
+      "owner": "crates/analysis/src/history.rs",
+      "paths": [
+        "crates/analysis/src/",
+        "crates/story/src/",
+        "crates/battle-text/src/"
+      ],
+      "tier": "edit",
+      "impact": "chronicle-query-and-telling",
+      "resource_class": "small",
+      "change_requires": [],
+      "runner": {
+        "kind": "rust-tests",
+        "cases": [
+          {
+            "id": "analysis/chronicle-filter",
+            "package": "a2-analysis",
+            "target": "lib",
+            "selector": "history::tests::chronicle_queries_respect_actor_kind_and_inclusive_time_bounds",
+            "fixture": "synthetic three-event chronicle",
+            "oracle": "actor, kind, and inclusive time bounds select only matching events",
+            "prepare_timeout_seconds": 300,
+            "execute_timeout_seconds": 30
+          }
+        ]
+      }
+    },
+    {
+      "id": "server/gateway",
+      "components": [
+        "server",
+        "gateway",
+        "protocol"
+      ],
+      "owner": "crates/server/src/lib.rs and crates/gateway/src/routes.rs",
+      "paths": [
+        "crates/server/src/",
+        "crates/gateway/src/",
+        "crates/protocol/src/"
+      ],
+      "tier": "edit",
+      "impact": "local-ingress-and-receipts",
+      "resource_class": "small",
+      "change_requires": [],
+      "runner": {
+        "kind": "rust-tests",
+        "cases": [
+          {
+            "id": "gateway/bounded-cursor",
+            "package": "a2-gateway",
+            "target": "lib",
+            "selector": "routes::tests::event_routes_parse_bounded_resume_cursors",
+            "fixture": "synthetic local HTTP request",
+            "oracle": "resume cursors parse within the route's configured bounds",
+            "prepare_timeout_seconds": 300,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "server/receipt-terminal-state",
+            "package": "a2-server",
+            "target": "lib",
+            "selector": "tests::terminal_receipts_cannot_be_confused_with_durable_admission",
+            "fixture": "in-memory receipt states",
+            "oracle": "only applied, rejected, superseded, and expired receipts are terminal",
+            "prepare_timeout_seconds": 300,
+            "execute_timeout_seconds": 30
+          }
+        ]
+      }
+    },
+    {
+      "id": "progression/markers",
+      "components": [
+        "progression-markers",
+        "balance-markers"
+      ],
+      "owner": "crates/worldlab/src/marker_campaigns.rs",
+      "paths": [
+        "crates/worldlab/src/marker_",
+        "crates/worldlab/src/progression_health.rs",
+        "crates/analysis/src/metrics.rs"
+      ],
+      "tier": "edit",
+      "impact": "marker-interpretation",
+      "resource_class": "small",
+      "change_requires": [],
+      "runner": {
+        "kind": "rust-tests",
+        "cases": [
+          {
+            "id": "progression/empty-opportunity",
+            "package": "a2-worldlab",
+            "target": "bin:worldlab",
+            "selector": "marker_campaigns::tests::an_empty_opportunity_is_unobserved_and_a_known_empty_population_rate_is_zero",
+            "fixture": "synthetic empty progression opportunity",
+            "oracle": "unobserved opportunities differ from a known zero population rate",
+            "prepare_timeout_seconds": 300,
+            "execute_timeout_seconds": 30
+          }
+        ]
+      }
+    },
+    {
+      "id": "docs/quality",
+      "components": [
+        "docs"
+      ],
+      "owner": "docs and repository instructions",
+      "paths": [
+        "docs/",
+        "AGENTS.md",
+        "README.md",
+        "aincrad2-tiered-verification-performance-campaign.md"
+      ],
+      "tier": "edit",
+      "impact": "developer-contract",
+      "resource_class": "small",
+      "change_requires": [],
+      "runner": {
+        "kind": "document-diff"
+      }
+    },
+    {
+      "id": "tooling/build-graph",
+      "components": [
+        "tooling",
+        "cargo"
+      ],
+      "owner": "Cargo manifests, lockfile, profiles, and aliases",
+      "paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "xtask/Cargo.toml",
+        ".cargo/",
+        "rust-toolchain.toml",
+        "rust-toolchain"
+      ],
+      "tier": "edit",
+      "impact": "build-identity",
+      "resource_class": "small",
+      "change_requires": [],
+      "runner": {
+        "kind": "cargo-metadata"
+      }
+    },
+    {
+      "id": "tooling/gate-planner",
+      "components": [
+        "gate-planner",
+        "xtask"
+      ],
+      "owner": "xtask/src/gate",
+      "paths": [
+        "xtask/src/gate/",
+        "xtask/src/gate.rs",
+        "verification/gates.json"
+      ],
+      "tier": "edit",
+      "impact": "verification-selection",
+      "resource_class": "small",
+      "change_requires": [],
+      "runner": {
+        "kind": "rust-tests",
+        "cases": [
+          {
+            "id": "xtask/gate-selection",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::tests::automatic_planning_rejects_manual_gate_ids_even_when_named_directly",
+            "fixture": "in-memory catalogue and changed-path set",
+            "oracle": "manual-only entries and unknown paths cannot produce a green plan",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          }
+        ]
+      }
+    },
+    {
+      "id": "manual/quick",
+      "components": [],
+      "owner": "Makefile QUICK_EXCLUDE and tools/slow-tests.txt",
+      "paths": [],
+      "tier": "manual",
+      "impact": "all-target-test-compilation",
+      "resource_class": "manual",
+      "change_requires": [],
+      "runner": {
+        "kind": "manual",
+        "target": "make-quick",
+        "command": "make quick"
+      }
+    },
+    {
+      "id": "manual/tests",
+      "components": [],
+      "owner": "Makefile",
+      "paths": [],
+      "tier": "manual",
+      "impact": "full-correctness-suite",
+      "resource_class": "manual",
+      "change_requires": [],
+      "runner": {
+        "kind": "manual",
+        "target": "make-test",
+        "command": "make test"
+      }
+    },
+    {
+      "id": "manual/refs",
+      "components": [],
+      "owner": "Makefile and scripts/refs.sh",
+      "paths": [],
+      "tier": "manual",
+      "impact": "reference-world-build-and-runs",
+      "resource_class": "manual",
+      "change_requires": [],
+      "runner": {
+        "kind": "manual",
+        "target": "make-refs",
+        "command": "make refs"
+      }
+    },
+    {
+      "id": "manual/ci",
+      "components": [],
+      "owner": "Makefile and xtask/src/ci.rs",
+      "paths": [],
+      "tier": "manual",
+      "impact": "full-ci-gate",
+      "resource_class": "manual",
+      "change_requires": [],
+      "runner": {
+        "kind": "manual",
+        "target": "make-ci",
+        "command": "make ci"
+      }
+    },
+    {
+      "id": "manual/determinism",
+      "components": [],
+      "owner": "Makefile and xtask/src/main.rs",
+      "paths": [],
+      "tier": "manual",
+      "impact": "multi-seed-replay",
+      "resource_class": "manual",
+      "change_requires": [],
+      "runner": {
+        "kind": "manual",
+        "target": "make-determinism",
+        "command": "make determinism"
+      }
+    },
+    {
+      "id": "manual/probe",
+      "components": [],
+      "owner": "Makefile",
+      "paths": [],
+      "tier": "manual",
+      "impact": "three-seed-diagnostic",
+      "resource_class": "manual",
+      "change_requires": [],
+      "runner": {
+        "kind": "manual",
+        "target": "make-probe",
+        "command": "make probe"
+      }
+    },
+    {
+      "id": "manual/exercise",
+      "components": [],
+      "owner": "Makefile and experiments/exercise-profile.kdl",
+      "paths": [],
+      "tier": "manual",
+      "impact": "three-seed-exercise-budget",
+      "resource_class": "manual",
+      "change_requires": [],
+      "runner": {
+        "kind": "manual",
+        "target": "make-exercise",
+        "command": "make exercise"
+      }
+    },
+    {
+      "id": "manual/battle-full",
+      "components": [],
+      "owner": "Makefile and crates/battlelab/src/check.rs",
+      "paths": [],
+      "tier": "manual",
+      "impact": "full-battle-sweeps",
+      "resource_class": "manual",
+      "change_requires": [],
+      "runner": {
+        "kind": "manual",
+        "target": "full-battle-check",
+        "command": "make FULL=1 battle-check"
+      }
+    },
+    {
+      "id": "manual/full-release",
+      "components": [],
+      "owner": "docs/RELEASE-FORMAT.md and docs/OPERATIONS.md",
+      "paths": [],
+      "tier": "manual",
+      "impact": "full-release-verification",
+      "resource_class": "manual",
+      "change_requires": [],
+      "runner": {
+        "kind": "manual",
+        "target": "owner-procedure",
+        "command": "owner-invoked full-release verification using the existing release workflow"
+      }
+    },
+    {
+      "id": "manual/all-seed-batch",
+      "components": [],
+      "owner": "crates/worldlab/src/main.rs and docs/OPERATIONS.md",
+      "paths": [],
+      "tier": "manual",
+      "impact": "all-seed-worldlab-batch",
+      "resource_class": "manual",
+      "change_requires": [],
+      "runner": {
+        "kind": "manual",
+        "target": "owner-procedure",
+        "command": "owner-invoked all-seed worldlab batch with explicit inputs"
+      }
+    },
+    {
+      "id": "manual/large-world",
+      "components": [],
+      "owner": "docs/PERF.md and docs/TUNING.md",
+      "paths": [],
+      "tier": "manual",
+      "impact": "large-world-scenario",
+      "resource_class": "manual",
+      "change_requires": [],
+      "runner": {
+        "kind": "manual",
+        "target": "owner-procedure",
+        "command": "owner-invoked 1000-person, multi-floor, long-horizon scenario with explicit inputs"
+      }
+    },
+    {
+      "id": "manual/progression",
+      "components": [],
+      "owner": "docs/ROADMAP.md and docs/TUNING.md",
+      "paths": [],
+      "tier": "manual",
+      "impact": "progression-qualification",
+      "resource_class": "manual",
+      "change_requires": [],
+      "runner": {
+        "kind": "manual",
+        "target": "owner-procedure",
+        "command": "follow docs/TUNING.md progression protocol"
+      }
+    },
+    {
+      "id": "manual/progression-pilot",
+      "components": [],
+      "owner": "docs/TUNING.md progression protocol",
+      "paths": [],
+      "tier": "manual",
+      "impact": "three-paired-seed-diagnostic",
+      "resource_class": "manual",
+      "change_requires": [],
+      "runner": {
+        "kind": "manual",
+        "target": "owner-procedure",
+        "command": "owner-invoked three paired diagnostic seeds under docs/TUNING.md; not qualification"
+      }
+    },
+    {
+      "id": "manual/progression-screen",
+      "components": [],
+      "owner": "docs/TUNING.md progression protocol",
+      "paths": [],
+      "tier": "manual",
+      "impact": "eight-seed-candidate-screen",
+      "resource_class": "manual",
+      "change_requires": [],
+      "runner": {
+        "kind": "manual",
+        "target": "owner-procedure",
+        "command": "owner-invoked eight-seed candidate screen under docs/TUNING.md; not confirmation"
+      }
+    },
+    {
+      "id": "manual/progression-confirmation",
+      "components": [],
+      "owner": "docs/TUNING.md progression protocol",
+      "paths": [],
+      "tier": "manual",
+      "impact": "twenty-fresh-confirmation-seeds",
+      "resource_class": "manual",
+      "change_requires": [],
+      "runner": {
+        "kind": "manual",
+        "target": "owner-procedure",
+        "command": "owner-invoked twenty fresh confirmation seeds after candidate freeze under docs/TUNING.md"
+      }
+    },
+    {
+      "id": "manual/long-realm",
+      "components": [],
+      "owner": "docs/OPERATIONS.md realm procedures",
+      "paths": [],
+      "tier": "manual",
+      "impact": "long-running-realm-validation",
+      "resource_class": "manual",
+      "change_requires": [],
+      "runner": {
+        "kind": "manual",
+        "target": "owner-procedure",
+        "command": "owner-invoked long-running realm validation using the operations procedure"
+      }
+    }
+  ]
+}

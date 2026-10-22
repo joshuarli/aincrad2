@@ -572,7 +572,8 @@ mod tests {
         before.standing.commitments.push(make(1,Proposal::Exchange {give:give.clone(),want,at,window:window.clone()},Duty::Give(give)));
         let mut after=before.clone();
         assert_eq!(payment_delta(&after,&before),(0,0),"pending promises are not income");
-        for commitment in &mut after.standing.commitments {commitment.obligations[0].status=OStatus::Met;}
+        let len=after.standing.commitments.len();
+        for index in len-2..len {after.standing.commitments.get_mut(index).unwrap().obligations[0].status=OStatus::Met;}
         assert_eq!(payment_delta(&after,&before),(2,60));
         assert_eq!(payment_delta(&after,&after),(0,0),"old completed payments are not counted again");
     }
@@ -610,7 +611,8 @@ mod tests {
         before.standing.commitments.push(make(1,col(60),Bundle {goods:vec![Good::Item {item:before.players[1].weapon.unwrap()}]}));
         let mut after=before.clone();
         assert_eq!(food_exchanges(&after,Some(&before)),0,"a promise is not a payment");
-        for commitment in &mut after.standing.commitments {commitment.obligations[0].status=OStatus::Met;}
+        let len=after.standing.commitments.len();
+        for index in len-2..len {after.standing.commitments.get_mut(index).unwrap().obligations[0].status=OStatus::Met;}
         assert_eq!(food_exchanges(&after,Some(&before)),12);
         assert_eq!(food_exchanges(&after,Some(&after)),0,"a payment counted before is not counted again");
         assert_eq!(food_exchanges(&after,None),12);

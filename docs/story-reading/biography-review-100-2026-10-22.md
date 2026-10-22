@@ -1,9 +1,10 @@
-# Provisional assistant review of the latest 100 biographies
+# Prior provisional assistant review of 100 biographies
 
-This advisory review read all 100 biographies from the fresh ten-seed, 100-person,
-five-floor, 90-day batch after the career-goal fix, plus the seed-1 voice packet and six
-motive frames. The user asked to use draft scores to guide cognition work. These scores
-do not enter the official owner-grade file.
+This advisory review scored a prior ten-seed, 100-person, five-floor, 90-day sample
+after the career-goal fix, plus the seed-1 voice packet and six motive frames. It is a
+historical draft used to guide cognition work; it is not a grade of the latest release
+packet and does not enter the official owner-grade file. The latest
+`qualitative-review.json` remains `pending-human-grades` until an owner grades 100 lives.
 
 ## Result
 

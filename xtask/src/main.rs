@@ -12,6 +12,7 @@
 #![allow(clippy::print_stdout)]
 
 mod ci;
+mod gate;
 
 use a2_base::native_parallel;
 use std::fs;
@@ -31,7 +32,8 @@ fn main() -> ExitCode {
         Some("determinism") if args.len() == 1 => determinism(),
         Some("lint-floats") => lint_floats(),
         Some("lint-banned") => lint_banned(),
-        _ => Err("usage: cargo xtask <lint-floats | lint-banned | determinism | ci [--full]>".into()),
+        Some("gate") => gate::run(&args[1..]),
+        _ => Err("usage: cargo xtask <lint-floats | lint-banned | determinism | ci [--full] | gate <plan|run|status|manual>>".into()),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,

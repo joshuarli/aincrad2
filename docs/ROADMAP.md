@@ -7,12 +7,15 @@ must choose and qualify a new explicit reference revision.
 
 ## Next
 
-**Close richer-world readiness before progression qualification.** The latest draft
-biography review still misses its median target, and the fresh diagnostic batch fails
-the documented memory and chronicle budgets. The owner-grade record remains pending;
-provisional scores guide cognition work but are not owner grades. The history
-page-size target and text-client incident feature are complete. Visual acceptance is
-out of scope. [BACKLOG](BACKLOG.md#storytelling-acceptance) records the current evidence.
+**Close richer-world and performance readiness before progression qualification.**
+The latest ten-seed release diagnostic passes the sampled owned-state and encoded
+chronicle budgets, invariants, native determinism and native replay, but fails the
+release speed budget. External-input replay still needs a local scripted witness, and
+the official 100-biography owner-grade record remains pending. The accepted
+100-person history page is complete; visual acceptance and pin parity are out of scope.
+The cost-aware verification and performance campaign is now active. Its local gate
+catalogue is in [VERIFICATION-GATES](VERIFICATION-GATES.md). See
+[BACKLOG](BACKLOG.md#storytelling-and-release-readiness) for the readiness evidence.
 
 The original Deep Simulation implementation closed in October 2026, and the text-client
 incident follow-up is now complete. Lean verification is **incomplete and paused**,
@@ -21,13 +24,12 @@ with its boundaries and remaining obligations in
 
 ## Then
 
-1. **Evaluate the richer world.** The storytelling prose gates and history page lint
-   pass. The history page-size target passes, and visual acceptance is out of scope for
-   progression qualification. The latest advisory biography review misses its median
-   target; the owner-grade record remains pending. The fresh diagnostic also fails the
-   memory and encoded-chronicle budgets. [BACKLOG](BACKLOG.md) records the evidence.
-   Close the required gates before beginning progression qualification; do not infer
-   completion from a closed implementation queue or old measurements.
+1. **Evaluate the richer world.** Resolve the three failing P3 prose checks, score the
+   current release biography sample, obtain the required owner grade, add the scripted
+   external-input replay witness, and bring release speed within its existing budget.
+   Sampled state allocation and encoded chronicle budgets pass in the latest diagnostic.
+   Visual acceptance and pin parity are out of scope. Do not infer completion from an
+   implementation queue or old measurements.
 2. **Qualify progression.** Use the shipped pack, no easing overlay, and the stall
    rule. Begin with three paired seeds, screen on eight, then freeze the candidate
    before twenty fresh qualification seeds. Establish three floors with 200 people;

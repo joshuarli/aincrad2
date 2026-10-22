@@ -72,6 +72,16 @@ Both are single-seed, instrumented measurements for deciding where to look. Spee
 come from an uninstrumented release build (`batch`'s gate); allocation stacks on Linux come from
 Heaptrack ([worldlab.md](worldlab.md) §7).
 
+## Tiered verification records
+
+[`cargo xtask gate`](VERIFICATION-GATES.md) records bounded correctness checks and their
+preparation, selector discovery and execution wall times. Monitored classes include host
+observation overhead. The durations do not measure CPU time. They are not paired
+performance results and cannot satisfy release-speed budgets. The current runner records
+sampled process-tree RSS, not whole-workload peak memory. It leaves owned-state allocation,
+allocation traffic and saved-run bytes unmeasured unless an existing owner report supplies
+those values.
+
 ### Where to look
 
 Find the cost with the two tables above before changing anything; a hot spot recorded in

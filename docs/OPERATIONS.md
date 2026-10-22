@@ -278,6 +278,10 @@ drift with multi-seed `worldlab batch` and `worldlab compare`. A single seed is 
 smoke run. The gate keeps no pinned baseline hashes, so intentional behavior changes do
 not need an acknowledgement step ([architecture.md](architecture.md) §9).
 
+For bounded source-based checks, use the [tiered gate planner](VERIFICATION-GATES.md).
+It never falls back to `make quick`, `make test` or `make ci`. Run those Make targets
+directly when you intend the full manual checks.
+
 - `make quick`: every test target compiles, then the core crates' tests run without the
   ones listed in `tools/slow-tests.txt`. The crates it leaves out and why are named beside
   `QUICK_EXCLUDE` in the `Makefile`; nothing is weakened, `make test` runs everything.

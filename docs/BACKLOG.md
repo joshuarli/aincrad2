@@ -10,42 +10,46 @@ acceptance work and unresolved findings from retired plans.
   in `crates/analysis/src/knowledge.rs` (`travels`, `board`). Deduplicating the legs on
   a person's sheet does not establish a per-fact price. Define the recorded allocation
   before presenting per-fact proceeds or ranking facts by money earned.
-## Storytelling acceptance
+## Storytelling and release readiness
 
-The current seed-1, 100-person, five-floor, 90-day exercise run passes every blocking
-row in `worldlab prose`. Notable recall is 95.5%. Company, outing and tie specificity
-is 97.2%, 95.8% and 94.0%. Counted life lines are 18.2% in biographies and 20.5% on
-the page. No life is padded, and no page tab has more than two death sections. The
-grammar, vague-referent, machine-token, repeated-chip and chip-restatement checks have
-no hits. Vague-quantity lines remain a watch at 0.9% of page life lines.
+The latest ten-seed, 100-person, five-floor, 90-day release diagnostic passes the
+sampled owned-state allocation bound (388,762 B/player against 393,216), encoded
+chronicle budget (1,907 B/player-day against 2,048), invariants, native determinism,
+and native replay. External-input replay still needs its local scripted witness. The
+release speed gate fails: the slowest run took 38,101,182 µs against 5,000,000 µs.
+This batch is diagnostic evidence, not progression qualification.
 
-The owner-grade record remains open. At the user's direction, a provisional assistant
-review was used to guide cognition work. The fresh ten-seed, 100-person, five-floor,
-90-day sample scored a median of 6/12; two biographies (2%) scored 4 or below. The low
-tail passes, but the median misses the required 8. Category medians are Distinct 1,
-Coherent 1, Relational 2, Epistemic 0, Material 1 and Persistent 1. See the
-[provisional review](story-reading/biography-review-100-2026-10-22.md). The official
-`qualitative-review.json` remains `pending-human-grades`; the draft scores are not
-owner grades.
+The latest seed-1 `worldlab prose` report has no text-lint hits, but three prose
+checks fail: 21.0% of lives share the most common line (limit 20%), sentence-shape
+variety is 36 per 100 life lines (minimum 66), and mean life-story length is 627
+characters (maximum 600). This report rendered the page and took 75.8 seconds; it is
+not a release-speed measurement.
 
-The sample exposed a cognition defect: a friendless career-origin Keep Company goal
-was adopted and immediately abandoned as unavailable, even though its tavern method
-could find company. Goal review now keeps that career goal while preserving expiry for
-a goal tied to a specific unavailable friend. In seed 1, Hina's Keep Company
-abandonments fell from 74 to 29. The change reduced churn but did not lift the draft
-median; biographies still rarely show knowledge changing a choice or a pursuit lasting
-beyond repeated reactions. Continue the
-[biography review rule](worldlab.md#biography-review): cognition, not more story content.
+The official 100-biography `qualitative-review.json` remains
+`pending-human-grades`. An independent advisory pass on the current release packet
+scored a median 6/12, with 8% at 4 or below. It misses the required median of 8. The
+user approved these draft scores for continued cognition work. They are not owner grades
+and do not complete acceptance. The earlier provisional review is a separate, prior
+sample ([record](story-reading/biography-review-100-2026-10-22.md)). The career-origin Keep Company goal fix
+preserves a goal whose tavern method can find company while still expiring a goal tied
+to an unavailable friend; in seed 1, Hina's Keep Company abandonments fell from 74 to
+29. Continue the
+[biography review rule](worldlab.md#biography-review) with the current sample before
+using a draft score to claim that cognition acceptance has passed.
 
-The page-size gate is closed. A fresh seed-1, 100-person, five-floor, 90-day run
-renders a no-decisions page of 8,034,942 bytes with 2,160 sheets. A fresh seed-3,
-200-person, five-floor, 60-day run renders 8,335,677 bytes with 2,437 sheets. Both
-saved runs pass `worldlab verify` and both pages are below the old 8.5 MB and
-2,500-sheet targets. The report shares unchanged gear through a represented item-kind
-sheet and omits item-kind sheets with no run representation. Inventory, lots, equipment,
-fight rewards, kept cooking or fishing bouts, and first dish, fish or plant records keep
-their item-kind sheets.
-Profile cold motive replay before increasing its parallelism.
+The cost-aware gate runner is documented in
+[tiered verification gates](VERIFICATION-GATES.md). Its bounded checks do not replace the
+release-speed budget or make progression qualification ready. Gate-command durations are
+observational and do not provide paired release measurements. No simulator optimization
+was selected from this work.
+
+The seed-1, 100-person, five-floor, 90-day history page is 8,919,115 bytes and has
+2,244 sheets. The user accepted this page despite its size being above the
+former 8.5 MB target. Keep this as the accepted 100-person reference; the separate
+200-person page is diagnostic only. The report shares unchanged gear through a
+represented item-kind sheet and omits item-kind sheets with no run representation.
+Inventory, lots, equipment, fight rewards, kept cooking or fishing bouts, and first
+dish, fish or plant records keep their item-kind sheets.
 
 The theft story names an amount only when its optional amount span is present.
 Remaining historical questions are whether battle narration needs spouse or errand
@@ -54,64 +58,20 @@ correctly in current fights. Daily theft streaks were observed, but no rate-limi
 policy was adopted. Other recognition and telling work belongs to
 [STORY](STORY.md#8-open).
 
-## History report and deferred visual diagnostics
+## Qualification status
 
-The current seed-1 history page has zero hits in all 12 `scripts/visual/vis lint` rules
-across 2,165 surfaces. The HTML reader now preserves spaces between adjacent label
-nodes, covered by the dues labels regression test.
+Progression qualification is not ready. The sampled state and chronicle budgets now
+pass, but release speed fails, external-input replay lacks its scripted witness, and
+the official biography owner-grade record remains pending. The advisory score for the
+current release sample is also still open. Visual acceptance and pin parity are out of
+scope. The [roadmap](ROADMAP.md) owns the remaining prerequisites and the progression
+sequence.
 
-Visual acceptance is out of scope for progression qualification. The approved
-`experiments/visual/spec.json` still names an older reference world, and its parity
-waiver remains in place. A diagnostic pin scan against the current 100-person page
-found six surfaces below 60% mock-name match:
-`sheet-player-typical` (58%), `sheet-expedition-typical` (55%), `sheet-item-busiest`
-(12%), `sheet-death-d51` (42%), `sheet-doctrine-56` (18%) and `sheet-why-y210` (12%).
-Current-page captures and re-shot approved mocks are in
-`.work/wt/visual-acceptance-review/.work/vis/` for comparison. Keep the mismatches and
-waiver deferred. Do not refresh the mock images, update `mocks_world` or remove the
-parity waiver as part of progression readiness.
-Preserve the full battle log and the other accepted design choices in
-[DESIGN-SYSTEM](DESIGN-SYSTEM.md). Do not raise a budget to hide a mismatch.
-
-The page-size gate is closed above. The post-cognition ten-seed diagnostic passes
-determinism, replay and invariants, but still fails two hard gates: sampled state
-allocation peaks at 1,425,027 bytes per person against 393,216, and encoded chronicle
-reaches 3,998 bytes per person-day against 2,048. It also leaves release speed pending.
-The batch is a diagnostic, not a progression qualification run. These budgets remain
-unchanged and the retained history remains part of their measurement.
-
-Progression qualification is not ready. The provisional median misses the threshold,
-the official owner-grade record is pending and the memory and chronicle hard gates
-fail. Visual acceptance is excluded. The roadmap owns the remaining prerequisites and
-progression sequence.
-
-The following are observations from older runs, not newly reproduced failures.
-Recheck with `scripts/visual/vis` and remove an item when fixed:
-
-- Raid nerve before/after values disagree with the fight, and one fight ended above
-  its reported maximum. Carry both endpoints and establish the owning model/report
-  defect before changing the display.
-- "Solitary" names both a sociability trait and an earned mark; decide which name to
-  change with the resulting content-fingerprint change recorded.
-- Weapon/family sheets duplicate a subject; item attack/durability disagree between
-  tooltip and sheet; a muster count exceeds its named roster; figure captions fail to
-  mark a dead person as a dead mention. Old examples were `weapon-1` / `family-1`,
-  `g212`, Nerius march 11, `e14173`, `w209279` and `w2408764`; locate equivalent current
-  subjects rather than assuming those keys still identify them.
-- Player ledes repeat the facts strip, injury rows repeat the same skeleton, and tie
-  rows repeat names. Verify current telling templates before changing them.
-- Missing source data or destinations: per-day hunts at a place; places beyond an
-  outing's deepest point; per-place creature signs and boss icons/levels; a recorded
-  basis for "Worth noting"; per-floor Creatures, Expeditions and Raids destinations;
-  the delayed bleeding-death row; and final health, fatigue and stress for the dead.
-- Recheck boss-guard add counts, the meetings wording, item-story wording and the
-  draught's "Healthy" label against current templates.
-- Provide destinations for all marches of a boss and a person's complete notable
-  facts, wrong beliefs and sales, so truncated lists can link to what they omit.
-- Recheck visual budgets for the timeline, Monument, floor 2, fallen-person tooltip,
-  chapter and item surfaces after refreshing their mocks.
-- Investigate label-parity false positives: a word-specific waiver may not apply to
-  that word in another class.
+Theft-story amount wording remains conditional on the optional amount span. Historical
+battle-narration questions about spouse or errand context, insect head, graze and
+bleeding-death wording remain in [STORY](STORY.md#8-open). Daily theft streaks were
+observed, but no rate-limit policy was adopted. Other recognition and telling work
+belongs to [STORY](STORY.md#8-open).
 
 Later addition: body-plan sheets should show a wireframe with named parts and where
 blows land, rather than only a list or strip.
