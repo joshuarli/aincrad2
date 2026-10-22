@@ -1,8 +1,8 @@
 # Backlog
 
-Deferred work, not the next task. Start with [Deep Simulation](DEEP-SIMULATION.md).
-Subsystem design gaps stay in their owning docs; this file keeps cross-cutting
-acceptance work and unresolved findings from retired plans.
+Deferred work and unresolved findings from earlier plans. The [roadmap](ROADMAP.md)
+owns sequencing and the current task. Subsystem design gaps stay in their owning docs;
+this file keeps cross-cutting acceptance work and unresolved findings from retired plans.
 
 ## Confirmed code gaps
 
@@ -66,12 +66,6 @@ the official biography owner-grade record remains pending. The advisory score fo
 current release sample is also still open. Visual acceptance and pin parity are out of
 scope. The [roadmap](ROADMAP.md) owns the remaining prerequisites and the progression
 sequence.
-
-Theft-story amount wording remains conditional on the optional amount span. Historical
-battle-narration questions about spouse or errand context, insect head, graze and
-bleeding-death wording remain in [STORY](STORY.md#8-open). Daily theft streaks were
-observed, but no rate-limit policy was adopted. Other recognition and telling work
-belongs to [STORY](STORY.md#8-open).
 
 Later addition: body-plan sheets should show a wireframe with named parts and where
 blows land, rather than only a list or strip.
