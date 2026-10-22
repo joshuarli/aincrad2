@@ -28,12 +28,6 @@
    A view returns html with ui.html (see ui.js). `main` is inside `main.page.recto#stage`; the left leaf's content is inside `.lbody`. Regions are matched by
    data-key and by their place when the folio is drawn (ui.morph), so a redraw changes only what changed.
 
-   THE SHIM (until a lane ports its views). A view that returns neither `heading` nor `plate` is drawn as it always was: its `main` fills the right leaf (it draws its
-   own kind line and h1.display), its old `left` and `right` panels, if it returns any, are set side by side in the left leaf (no plate, no diary), and if it
-   returns none the left leaf is a banner of the place and the day's diary. `bare: true` shuts the book. `layout`, `rightTitle` and the focus and wide layouts
-   are gone: everything is a spread. The old class vocabulary keeps its old look in such a view; the folio's classes (.go, .tag, .ask, .facts, .row...)
-   apply only in a ported view (they sit under `.ported`). To port a view, read the 'Folio' section of README.md.
-
    NAV. G.nav is the ribbons; each item { id, label, glyph, group: 'play' | 'you' | 'world', hash, tip, count?: (s) => n }. A screen that is not a ribbon belongs to the
    one it is reached from (G.navFor, below), which hangs longer while it is open. A lane that builds a screen replaces its stub by assigning G.views[id].
    G.reach[route] (optional) returns [{label, glyph, hash, tip}] drawn as a row of tiles at the head of the right leaf, for a place that has no ribbon or line of its own.

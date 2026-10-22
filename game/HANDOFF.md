@@ -1,13 +1,19 @@
 # Handoff: the web client prototype (game/) and the history-page work around it
 
-Written at the end of a long session. Everything below is committed on `main`; nothing is in flight, no worktrees remain, no stash. Read this first, then `game/README.md` ('Prototype architecture') and `game/FOLIO.md` (the next task).
+> Historical session record. Its next steps and test results describe that session.
+> Current work is in [ROADMAP](../docs/ROADMAP.md); browser maintenance is in
+> [BROWSER-PROTOTYPE](../docs/BROWSER-PROTOTYPE.md), and open issues are in
+> [BACKLOG](../docs/BACKLOG.md). The H ledger and screen ports are implemented;
+> the earlier F rebuild brief is retired.
+
+Written at the end of a long session. Everything below is committed on `main`; nothing is in flight, no worktrees remain, no stash.
 
 ## Where things stand
 
-- **The history page** (`crates/worldlab/src/report/`, `experiments/visual/`): the accepted round-three mocks are promoted into `experiments/visual/after/` and the report parity build was integrated from the other machine (`parity-integrate`). Bug fixes (report and the engine's dead-actor rule) are merged. The skills `design-review`, `bug-hunt` (with `vis lint`) and `design-parity` exist in `.claude/skills/`. Open backlog: `TODO.md` (Known report issues, protocol gaps, banner art, the body wireframe, the stale Lean theorem, "earn the numbers" for foe health).
+- **The history page** (`crates/worldlab/src/report/`, `experiments/visual/`): the accepted round-three mocks are promoted into `experiments/visual/after/` and the report parity build was integrated from the other machine (`parity-integrate`). Bug fixes (report and the engine's dead-actor rule) are merged. The skills `design-review`, `bug-hunt` (with `vis lint`) and `design-parity` exist in `.claude/skills/`. Open backlog: [BACKLOG](../docs/BACKLOG.md) (Known report issues, protocol gaps, banner art, the body wireframe, the stale Lean theorem, "earn the numbers" for foe health).
 - **The game** (`game/`, self-contained, plain HTML/CSS/JS, no build step): a working click-through client of the realm as an `External` controller. Scripted and deterministic; every number comes from real `worldlab play` runs and `content/`. Run it: open `game/index.html` (or `python3 -m http.server` inside `game/`). Deep links for any state: `index.html?tutorial=0&play=take-seat;travel:to=1;hunt:hours=1#/fight`.
 - **Design direction: chosen. H, "The Report Ledger"** (round four, over F's open folio from round three). The spec is `game/review4/h/` (8 mocks with PNGs, notes and `h.css`) and `game/review4/philosophy.md`; F's layout (`game/review3/f/`, `game/review3/philosophy.md`) is the base it keeps: ribbons, two leaves, the sundial at the gutter, the diary, the gauges in the foot. Not chosen: A, B (the Console), C, D, E, G (the Plain Page). The owner's taste, in their words: likes the open book and the sundial; dislikes cockpits and HUDs and too many graphics; wants it alive, not a toy and not a spreadsheet.
-- **The live app is the report ledger, every screen ported** (`app/router.js`, `README.md` 'Folio'). The banner strip is the art slot (art is a TODO); lists are ledger rows under small-caps heads; chips are the report's tags; the diary is the report's day-log. Drawn to the H mocks: Here, Map, Hunt, Fight, You, Pack, Shop, Messages; the rest (Travel, Rest, Result, Journal, Policy, Make, Home, People, Tavern, Knowledge, Mind, Propose, Explore, Realm, End, Death, Arrival) follow the same system with no mock. `#/history` bounces to Death when dead (router guard); the Pack's 'All wares' modal closes on each buy.
+- **The live app is the report ledger, every screen ported** (`app/router.js`, [browser architecture](../docs/BROWSER-PROTOTYPE.md#prototype-architecture)). The banner strip is the art slot (art is a TODO); lists are ledger rows under small-caps heads; chips are the report's tags; the diary is the report's day-log. Drawn to the H mocks: Here, Map, Hunt, Fight, You, Pack, Shop, Messages; the rest (Travel, Rest, Result, Journal, Policy, Make, Home, People, Tavern, Knowledge, Mind, Propose, Explore, Realm, End, Death, Arrival) follow the same system with no mock. `#/history` bounces to Death when dead (router guard); the Pack's 'All wares' modal closes on each buy.
 
 ## The owner's hard rules for the game (all enforced by tests)
 
@@ -26,16 +32,16 @@ Written at the end of a long session. Everything below is committed on `main`; n
 - `scripts/visual/vis`: `mocks --dir game/review3/f`, `pdf --triptych game/review3` (before/candidate PDFs), `lint`, `shots --extra`. Chrome crashes with `--jobs 2` on some mocks: use `--jobs 1`. A headless `--window-size=1280,720` gives about 633px of page height: that is the browser chrome, the layout test at inner 720 is the one that counts.
 - On a new machine: `vis refs --regenerate` (the reference runs are gitignored; the 90-day hash should be `438eb26b…`), then `vis page 30d`. Tools: Chrome, `odiff`, Python 3, the pinned Rust toolchain.
 
-## Next steps (in order)
+## Next steps (in order; superseded)
 
 1. Look at the ledger with the owner at 1280x720 and 1920x1080 and revise against `review4/h/`.
-2. When the **history-page parity build** is finished on the other machine, refresh `game/report-style` (`game_assets.py`) and keep the You screen on the accepted player sheet (TODO.md has the line).
-3. Backlog in `TODO.md`: banner concept art for places, the body wireframe on body-plan sheets, "earn the numbers" (foe vitality revealed by a skill/bestiary: a contract change), protocol gaps the prototype hit (`Observation.mind` empty for external controllers, no fight log or deadline in the battle request, dead relationships carry no day or cause, `set-policy` refused during a fight), the stale Lean theorem in `verification/`, and the report issues the bug sweep could not fix.
+2. When the **history-page parity build** is finished on the other machine, refresh `game/report-style` (`game_assets.py`) and keep the You screen on the accepted player sheet ([BACKLOG](../docs/BACKLOG.md) owns the open issues).
+3. Backlog in [BACKLOG](../docs/BACKLOG.md): banner concept art for places, the body wireframe on body-plan sheets, "earn the numbers" (foe vitality revealed by a skill/bestiary: a contract change), protocol gaps the prototype hit (`Observation.mind` empty for external controllers, no fight log or deadline in the battle request, dead relationships carry no day or cause, `set-policy` refused during a fight), the stale Lean theorem in `verification/`, and the report issues the bug sweep could not fix.
 
 ## Gotchas learned
 
-- Lanes work well when each owns disjoint files and a shared contract is documented first (`app/router.js` header, `game/README.md`). Shared files (`index.html`, `app.css`, `ui.js`, `router.js`) have one owner at a time.
+- Lanes work well when each owns disjoint files and a shared contract is documented first (`app/router.js` header, [browser architecture](../docs/BROWSER-PROTOTYPE.md#prototype-architecture)). Shared files (`index.html`, `app.css`, `ui.js`, `router.js`) have one owner at a time.
 - The report styles now define `.rail`, `.card`, `.log`, `.mrow`, `.ladder`, `.pips`, `.dstrip`, `.mini`: the game's classes must not collide (the shell once broke because of this).
 - A check that matches a label is brittle: when a label changes on purpose, update the check; do not weaken it.
 - Design reviews: show candidates as numbered before/after in one PDF (`vis pdf --triptych`); the owner answers by view number and letter.
-- Tool/brief files used by the agents lived in `.work/tmp/` (disposable, not committed). The durable ones are copied here: `game/FOLIO.md`, `game/review*/philosophy.md`, and the rules above.
+- Tool/brief files used by the agents lived in `.work/tmp/` (disposable, not committed). The durable ones are copied here: [the retired F brief](https://github.com/joshuarli/aincrad2/blob/47db304edb7bd3a387dbec8060c2c0f31811df70/game/FOLIO.md), `game/review*/philosophy.md`, and the rules above.

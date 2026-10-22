@@ -181,7 +181,7 @@ BattlePack passed 1,343 paired controls, including 306 complete native
 projections. These are separate bounded results, not a combined coverage total
 or universal reader-parity claim. The World reader covers phases 1–3; native
 phase-four runtime validation remains unmodeled. See the scoped
-[Codex](reviews/codex-reader-routing-adversarial.md),
+[Codex](reviews/codex-reader-adversarial.md),
 [Telling](reviews/telling-reader-adversarial.md),
 [Story](reviews/story-reader-adversarial.md),
 [Narration](reviews/narration-reader-adversarial.md),
@@ -720,7 +720,7 @@ The release extraction audit is inconclusive where source and reader
 observations are absent. The modeled six-pack budget route has no qualified
 native conformance result. Runtime mutation admission remains disabled, and the
 current-subject R6 qualification is open. The campaign's remaining work and acceptance rules
-are in [the campaign charter](../docs/CAMPAIGN-LEAN-VERIFICATION.md) and the
+are in [the retained campaign charter](https://github.com/joshuarli/aincrad2/blob/47db304edb7bd3a387dbec8060c2c0f31811df70/docs/CAMPAIGN-LEAN-VERIFICATION.md) and the
 [debt register](baselines/debt-register.md).
 
 This checkpoint is a set of bounded proofs, reviews and source-scoped native

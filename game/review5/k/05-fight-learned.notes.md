@@ -1,2 +1,2 @@
 Same frame with the foe's exact numbers learned: '88 / 88 vitality' beside the name, each of the four bands labelled with its value (22), and a 'learned: bestiary' tag.
-CONTRACT CHANGE PENDING: the protocol carries bands only; exact foe vitality needs the 'earn the numbers' decision (skill, bestiary or repeated fights; TODO.md). 88, 22 a band and the tag copy are illustrative, not real data. Default state stays bands without numbers.
+CONTRACT CHANGE PENDING: the protocol carries bands only; exact foe vitality needs the 'earn the numbers' decision (skill, bestiary or repeated fights; [backlog](../../../docs/BACKLOG.md#browser-prototype)). 88, 22 a band and the tag copy are illustrative, not real data. Default state stays bands without numbers.

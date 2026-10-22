@@ -24,7 +24,7 @@ data and carries a one-line why in the code; the sweep only grows by turning new
 4. **Fix real ones** by handing a bug-fix lane the hit and a failing test first. Report-only bugs
    (`crates/worldlab/src/report/`) go ahead. If the root cause is in sim, model, agent or battle, **stop and
    ask the owner**: the fix changes world hashes. A real bug nobody fixes in the session goes to
-   `TODO.md` under "Known report issues": the rule, one sheet key, one line of evidence, and "needs
+   `docs/BACKLOG.md` under "History report": the rule, one sheet key, one line of evidence, and "needs
    owner" when it is not a report fix; delete the line when it is fixed. A by-design hit is not
    recorded there: it becomes an exemption in `lint.py` with its reason. The `*-inconsistencies.md` files
    beside the mocks are drawing-time notes, not the backlog.

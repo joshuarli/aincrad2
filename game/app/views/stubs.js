@@ -1,10 +1,3 @@
-/* views/stubs.js: the screens a later lane owns, standing in so every nav item and link goes somewhere and says so.
-
-   To build one: in your own file under views/ assign  G.views.<id> = (s, route) => ({ title, kind, heading, plate, left, main })  (see router.js and
-   README.md, 'Folio', for the contract). Load it after this file in index.html; your view replaces the stub and the nav stops marking the item unbuilt.
-   The static mock each stub names is the visual reference: its notes say what the screen decides and the protocol it maps to.
-   Screens that need a rule the core loop does not have add an act with G.defineAct (state.js) and the captured data they need
-   with scripts/visual/game_capture.py (data.js is generated; never edit it by hand). */
 (function () {
     'use strict';
     const G = window.G, ui = G.ui, { html } = ui;

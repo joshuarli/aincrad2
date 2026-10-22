@@ -1,9 +1,3 @@
-/* views/here.js: the Place, in the open folio. The left leaf holds the banner of the place, who is here (what fits and one button, 'All 34 people') and the day's
-   diary; the right leaf is the present: the story line, the one decision as an ask, the ways out and what the place offers as ledger lines, every one visible.
-   Also exports small helpers the other core screens use: G.believedDanger, G.vendorName, G.placeKind.
-
-   THE WORKED EXAMPLE of a ported view (game/README.md, 'Folio'): the view returns { title, kind, heading, plate, left, main }; the shell supplies the ribbons,
-   the sundial, the footer and, by default, the foot gauges. */
 (function () {
     'use strict';
     const G = window.G, ui = G.ui, { html, raw } = ui, fmt = G.fmt;

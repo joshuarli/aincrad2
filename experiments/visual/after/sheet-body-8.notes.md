@@ -16,4 +16,4 @@ A body plan is a split of 100% of the blows.
 
 ## Owner review (round 3, item 9)
 
-Accepted. Follow-up (see /TODO.md): a wireframe outline of the body would be really cool; not part of this build.
+Accepted. Follow-up (see [backlog](../../../docs/BACKLOG.md#history-report)): a wireframe outline of the body would be really cool; not part of this build.

@@ -4,8 +4,8 @@ The history page is read, not operated. It tells one simulated world to someone 
 understand what happened and to whom. This is the contract every surface (a tab's front page,
 a destination, a sheet) is drawn from.
 
-It is shipped as the report's stylesheet: ten partials in `crates/worldlab/src/report/style/`,
-joined in the order `STYLE_PARTS` lists in `report/assets.rs` (see [worldlab.md](worldlab.md) §9).
+The shipped stylesheet joins the partials listed by `STYLE_PARTS` in
+[report/assets.rs](../crates/worldlab/src/report/assets.rs) (see [worldlab.md](worldlab.md) §9).
 A surface may use only the tokens `tokens.css` defines; a need they do not meet changes this file
 and `tokens.css` first. The mocks in `experiments/visual/after` link `experiments/visual/design.css`;
 the page is compared to them in a browser (`scripts/visual/vis`).

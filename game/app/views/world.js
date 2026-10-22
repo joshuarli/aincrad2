@@ -1,11 +1,3 @@
-/* views/world.js: the world screens, in the open folio (game/README.md, 'Folio'): each returns { title, kind, heading, plate, left, main, shut }.
-   Screens:  map (the graph is the plate; the ways are lines)  explore (one line to act, what it found as lines)  realm (the tower, the locked history page, how a run ends)
-             death and end (the book shut: a name, one sentence, the public record written out, one button)  history  away (what the policy did, as lines)
-             waiting (what the policy will do, as the day's next lines)
-   Acts:     explore {}; the standing policy's act is wrapped so an unanswered clock ends on the away screen.
-   State:    one slice, s.world = { explored: {place: n}, log, last, away: {...} | null, ended: {why, t} | null }, written only by the acts and the wrapper below.
-   Subjective only: a number is shown only once this person has met it (their own explores, the danger they were told). The public record of a death is shown
-   only after the person's own end and as another life's record, never as something they knew; ui.know.world is its hover card and sheet. */
 (function () {
     'use strict';
     const G = window.G, ui = G.ui, { html, raw } = ui, fmt = G.fmt;

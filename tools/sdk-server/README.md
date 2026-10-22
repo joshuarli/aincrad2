@@ -7,7 +7,7 @@ its own disposable Harbor environment. Setup does not start a host realm or cont
 provider.
 The direct entry point is `tools/sdk-server/aincradbench-setup.sh`.
 
-Place these three unchanged checkouts beside `aincrad2`:
+The setup script currently requires these sibling checkouts:
 
 ```text
 ~/d/aincrad2/
@@ -29,7 +29,9 @@ beneath the repository's `.work/` directory. It installs Docker Compose v5.6.0 i
 `.work/tools/docker-config` and exports `DOCKER_CONFIG` so Harbor can run its Docker environments
 without changing the host's Docker configuration. It uses the pinned Rust toolchain through
 `kache` with two Cargo jobs by default. Set `CARGO_BUILD_JOBS` lower when the host is constrained.
-The three sibling network crates are required by the gateway build and are never changed.
+The gateway itself uses registry dependencies from [its manifest](../../crates/gateway/Cargo.toml).
+The sibling-checkout guard remains in [the setup script](aincradbench-setup.sh); removing
+that obsolete prerequisite is a [deferred code fix](../../docs/BACKLOG.md#confirmed-code-gaps).
 
 On success, the command prints shell exports for `A2_SERVER_TEST_DATABASE`,
 `AINCRADBENCH_DEMO_DATABASE`, `AINCRADBENCH_RELEASE`, `AINCRADBENCH_RELEASE_ID`,

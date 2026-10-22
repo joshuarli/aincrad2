@@ -1,6 +1,10 @@
 # Working in aincrad2
 
-aincrad2 is a persistent shared JRPG realm simulation and a Rust monorepo of native tools. For nontrivial changes, read [VISION](docs/VISION.md), [ROADMAP](docs/ROADMAP.md) and the owning design doc; reconcile code and spec drift in the same change. Decisions are in [DECISIONS](docs/DECISIONS.md).
+aincrad2 is the active Rust implementation of a persistent shared JRPG realm simulation. Aincrad3 is paused while Goose develops.
+
+**Next task:** [incident inspection and sharing in the text client](docs/DEEP-SIMULATION.md#next-share-a-held-incident-in-the-text-client). Its scope and acceptance checks are ready to implement. The original deep-simulation implementation is complete; Lean qualification is [paused and incomplete](docs/VERIFICATION-STATUS.md).
+
+Read the owning topic before changing it. [ROADMAP](docs/ROADMAP.md) owns sequencing, [BACKLOG](docs/BACKLOG.md) owns deferred findings, and [DECISIONS](docs/DECISIONS.md) records decisions.
 
 ## Invariants
 
@@ -19,6 +23,7 @@ aincrad2 is a persistent shared JRPG realm simulation and a Rust monorepo of nat
 
 | Topic | Owner |
 |---|---|
+| Product direction and limits | [VISION](docs/VISION.md) |
 | Crate inventory, dependency boundaries, formats, versions and change checklists | [STRUCTURE](docs/STRUCTURE.md) |
 | Simulation state, scheduler, IDs, arithmetic, RNG, persistence and memory budget | [architecture](docs/architecture.md) |
 | Controller decisions, observations, wire contract and text client | [protocol](docs/protocol.md) |
@@ -30,10 +35,11 @@ aincrad2 is a persistent shared JRPG realm simulation and a Rust monorepo of nat
 | Battle engine, status, authoring, grammar and narration | [BATTLE](docs/BATTLE.md), [STATUS](docs/battle/STATUS.md), [AUTHORING](docs/battle/AUTHORING.md), [GRAMMAR](docs/battle/GRAMMAR.md), [NARRATION-EXAMPLES](docs/battle/NARRATION-EXAMPLES.md) |
 | Story recognition, storylets and house style | [STORY](docs/STORY.md), [STORYLETS](docs/STORYLETS.md), [STORY-STYLE](docs/STORY-STYLE.md) |
 | Run inspection, experiments, reports and history page | [worldlab](docs/worldlab.md), [DESIGN-SYSTEM](docs/DESIGN-SYSTEM.md), [experiments](experiments/README.md) |
-| Content authoring, cards, floors, level and price ladder, castle rules and cooking | [CONTENT](docs/CONTENT.md), [content compiler](docs/content-cardinal.md), [card format](docs/content/card-format.md), [pack prompt](docs/content/pack-prompt.template.md), [LADDER](docs/LADDER.md), [CASTLE](docs/CASTLE.md), [COOKING](docs/COOKING.md), [floor guides](docs/floors/) |
+| Browser prototype, captures and checks | [BROWSER-PROTOTYPE](docs/BROWSER-PROTOTYPE.md) |
+| Content authoring, cards, floors, level and price ladder, castle rules and cooking | [CONTENT](docs/CONTENT.md), [content compiler](docs/content-cardinal.md), [card format](docs/content/card-format.md), [pack prompt](docs/content/pack-prompt.template.md), [LADDER](docs/LADDER.md), [CASTLE](docs/CASTLE.md), [COOKING](docs/COOKING.md), [floor import hazards](docs/floors/FLOOR-BRIEF.md), [floor guides](docs/floors/) |
 | Tuning, balance, performance and instrumentation | [TUNING](docs/TUNING.md), [BALANCE](docs/BALANCE.md), [BALANCE-MARKERS](docs/BALANCE-MARKERS.md), [PERF](docs/PERF.md), [INSTRUMENTATION](docs/INSTRUMENTATION.md) |
-| Development-only formal verification | [verification overview](verification/README.md) |
-| Dated campaigns and reader reports | [deep simulation](docs/CAMPAIGN-DEEP-SIMULATION.md), [history redesign](docs/CAMPAIGN-HISTORY-REDESIGN.md), [storytelling](docs/CAMPAIGN-IMPROVE-STORYTELLING.md), [verification](docs/CAMPAIGN-LEAN-VERIFICATION.md), [story reading](docs/story-reading/reader-1.md) |
+| Development-only formal verification | [workspace](verification/README.md), [status](docs/VERIFICATION-STATUS.md), [contracts](docs/VERIFICATION-CONTRACTS.md), [operations](docs/VERIFICATION-OPERATIONS.md), [matrix captures](docs/VERIFICATION-MATRIX.md), [trust boundaries](docs/VERIFICATION-TRUST.md) |
+| Retained review and reading records | [verification source review](docs/VERIFICATION-REVIEW.md), [verification report](verification/REPORT.md), [story reading](docs/story-reading/reader-1.md) |
 
 ## Crates
 

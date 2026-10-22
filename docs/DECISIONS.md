@@ -626,6 +626,8 @@ Reason: shop meals at a few col made cooking pointless and a carried meal made t
 decision log is `docs/COOKING-OVERHAUL.md`.
 
 ### D84 — Goose cutover precedes world qualification and rebalancing
+Sequencing superseded by [D192](#d192--resume-aincrad2-and-pause-the-goose-port).
+
 Owner decision, 2026-10-10: finish Rust portability verification and the release-artifact baseline, then
 complete the source-guided reimplementation in the sibling Aincrad3 repository before resuming world
 qualification and intentional balance changes. Rust stays a committed, pinned reference during the port.
@@ -634,6 +636,8 @@ qualification pass, and existing gates remain. Reason: do not balance a moving t
 by D86; it is not a claim that the port or qualification gates passed.
 
 ### D85 — Remove the boss clear-rate qualification check
+The port-cutover prerequisite is superseded by [D192](#d192--resume-aincrad2-and-pause-the-goose-port); the removed check stays removed.
+
 Owner decision, 2026-10-10: the `boss-clears` outcome-rate check and its acceptance bounds are gone; a
 prescribed success band is not the criterion for validating the boss implementation. Authored boss scenarios,
 roster integrity, structural limits, invariants, determinism and replay checks remain. World qualification stays
@@ -1644,3 +1648,15 @@ poisonous look-alikes out of every `AnyOf` food recipe without misclassifying th
 The ingredient layout changes, so `PACK_FORMAT` is 94 and format 93 packs must be rebuilt from KDL.
 The format constant remains code-owned. *Reversed by* a content model that represents non-food
 look-alikes without an ingredient group.
+
+### D192 — Resume aincrad2 and pause the Goose port
+
+Owner decision, 2026-10-21. Continue development in aincrad2 while aincrad3 is paused
+for Goose development. The immediate task is [incident inspection and sharing in the
+text client](DEEP-SIMULATION.md); the original deep-simulation implementation is complete.
+Lean qualification remains [paused and incomplete](VERIFICATION-STATUS.md), and neither
+finishing it nor completing the port is a prerequisite for this client follow-up.
+This replaces the port-first sequencing in D84–D85 without changing simulation rules,
+qualification criteria or the meaning of retained evidence. Later balancing and broader
+qualification work need their own scope and current evidence. A resumed port must select
+an explicit reference revision; it does not inherit qualification from this cleanup.

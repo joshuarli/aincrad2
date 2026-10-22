@@ -9,7 +9,6 @@
      ui.dayArc(t, {size, key, windows, until, clock})   .dayarc  the half-circle day: sun by day, moon by night, sky tinted from the tokens, windows on the arc, a sweep to `until`.
      ui.weather(word)                            .wx     the realm's weather word as a glyph (clear overcast rain fog wind snow).   ui.counted(key, n, {suffix, tone})  a figure that counts.
      ui.banner(placeId, inner)                   .banner  the place band of a place's sheet: data-banner="<id>" data-tone, art through --banner-image.   ui.settle() runs after every draw.
-     THE FOLIO'S PARTS (app-folio.css; the contract is at the top of router.js and in README.md, 'Folio'; the vocabulary is the report's, review4/h):
      ui.plate({place | title+key+tone, caption, legend, cls})   .plate  the banner strip at the head of the left leaf: a name and one sentence, the art slot at its right.
      ui.story(sentence, {key})                   .lede    the story line: one plain sentence under the title.   ui.sect(title, body, {aside, key, cls})  a small-caps head over a hairline (.sect > .lh).
      ui.line(icon, text, chips, {sub, first, cur, off, stack, rarity, kind, hash | act+args | set | ref, ...})   .go  the ledger line: the button, what it does, its tags;

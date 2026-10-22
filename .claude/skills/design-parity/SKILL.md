@@ -55,7 +55,7 @@ drawn in `design-review`; do not redraw them here. If a mock cannot be built, sa
    report::`); never the whole workspace by default. No formatters. Conventional Commits, one commit
    per surface or tight group.
 7. **Finish.** Merge the lane branches, run all gates once and `vis lint`, record deferrals in
-   `TODO.md`, remove the worktrees, report what is built, what is deferred and why, and what you did not
+   `docs/BACKLOG.md`, remove the worktrees, report what is built, what is deferred and why, and what you did not
    verify.
 
 ## Gotchas

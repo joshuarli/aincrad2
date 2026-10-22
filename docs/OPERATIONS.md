@@ -2,7 +2,14 @@
 
 ## Try the laboratory from a source checkout
 
-Install [rustup](https://rustup.rs), then run `make setup` to install the pinned toolchain.
+Install [rustup](https://rustup.rs), then obtain a checkout and install the pinned toolchain:
+
+```sh
+git clone https://github.com/joshuarli/aincrad2.git
+cd aincrad2
+make setup
+```
+
 Cargo builds use the `kache` rustc wrapper; make sure it is installed and available on
 `PATH`, and set `RUSTC_WRAPPER=kache`. Linux also requires Mold (`ld.mold`) because
 `.cargo/config.toml` passes `-fuse-ld=mold` to `cc`.
@@ -101,6 +108,10 @@ supplied subjective observation. Its [quickstart](../packages/sdk/README.md) and
 writes one response per line, and advances only on explicit requests. Use
 `--archive DIR` to retain replay inputs and
 `worldlab sdk-session-verify DIR` to verify the complete final session.
+
+Framing and bounds are defined in [sdk_session.rs](../crates/worldlab/src/sdk_session.rs).
+The private writer bridge's queue/frame/deadline limits and shutdown behavior belong to
+[bridge.rs](../crates/server/src/bridge.rs) and [bridge_socket.rs](../crates/server/src/bridge_socket.rs).
 
 `eval "$(make aincradbench-setup)"` rebuilds disposable benchmark tooling and standard
 Harbor task copies beneath `.work/`, then loads their paths into the current shell. See the [setup guide](../tools/sdk-server/README.md)

@@ -7,24 +7,25 @@ rules; the simulation produces the history.
 
 ## Availability
 
-The repository provides source and native laboratory tools, not a packaged game client
-or binary download. Its local realm server is an operator tool, not a public service,
-and the browser client is still planned. The current playable path is an offline
-diagnostic run with `worldlab`.
+The native tools are distributed as source; follow the [source setup](docs/OPERATIONS.md#try-the-laboratory-from-a-source-checkout)
+to obtain `worldlab`. The local realm server is an operator tool, not a public service.
+The [browser prototype](game/README.md) uses captured and scripted data; it does not
+connect to a live realm. Offline play uses `worldlab`.
 
-If you have a `worldlab` executable, run and inspect a simulation like this:
+From the repository root after source setup, run and inspect a simulation:
 
 ```sh
-worldlab run --seed 1 --day-cap 90 -o runs/seed-1
-worldlab summary runs/seed-1
-worldlab sample runs/seed-1 --alive 5 --dead 5 --why
-worldlab history runs/seed-1
-worldlab play --as 0 --seed 1 -o runs/human
+target/iteration/worldlab run --seed 1 --day-cap 90 -o runs/seed-1
+target/iteration/worldlab summary runs/seed-1
+target/iteration/worldlab sample runs/seed-1 --alive 5 --dead 5 --why
+target/iteration/worldlab history runs/seed-1
+target/iteration/worldlab play --as 0 --seed 1 --day-cap 90 -o runs/human
 ```
 
 Each run output path must be a new directory. `play` lets you control one character
-inside a separate offline run; it does not join a live shared realm. `worldlab --help`
-lists commands and options.
+inside a separate offline run. Open `runs/seed-1/history.html` to read the generated
+history. `target/iteration/worldlab --help` lists commands and options; `help` inside
+`play` lists the text commands.
 
 ## License
 
