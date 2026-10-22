@@ -128,7 +128,7 @@ moment "The long shadow calf" {
 
 moment "A nest in a broken horn" {
     title "A nest in a broken horn"
-    describe "A broken horn at the path's edge holds grass, feathers and three pale eggs. Something frightening has become a shelter."
+    describe "A broken horn at the path's edge holds grass, feathers and three pale eggs. The broken horn became a shelter."
     location "Bullbous Den"
     occasion "walk"
     flavour "resolve"

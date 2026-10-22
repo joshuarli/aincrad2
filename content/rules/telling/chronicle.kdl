@@ -141,13 +141,13 @@ sentence "encounter-disagreed" "{member} disagreed with {leader}'s choice to{?de
 sentence "level-reached" "{who}'s strain rose to nerve level {value} at {loc}." frame="settled"
 sentence "broke" "{who} broke under {strain} at {loc}, and it left them with {entry}." family="nerve" frame="reacted"
 sentence "held" "{who} was pushed to breaking by {strain} at {loc} and held; it left them with {entry}." family="nerve" frame="reacted"
-sentence "nerve-eased" "{who}'s stress eased to {value} of 100 at {loc}{?source, through {source}}." family="nerve" frame="reacted"
+sentence "nerve-eased" "{who}'s stress eased to {value} at {loc}{?source, through {source}}." family="nerve" frame="reacted"
 // Confiding costs the listener some effort, a figure of the exchange and not of the story; turning back and pushing on carry no figure at all.
 sentence "confided" "{who} confided in {other} at {loc}." unsaid="value" family="nerve" frame="acted"
 sentence "wake-kept" "{who} kept a wake for {other} at {loc}, with {#value person|people} gathered." family="nerve" frame="acted"
 sentence "turned-back" "{who} turned back for {other} at {loc}." unsaid="value" frame="acted"
 sentence "pushed-on" "{who} pushed on past {other} at {loc}." unsaid="value" frame="acted"
-sentence "nerve-strained" "{who}'s stress rose to {value} of 100 at {loc}, from {source}." family="nerve" frame="reacted"
+sentence "nerve-strained" "{who}'s stress rose to {value} at {loc}, from {source}." family="nerve" frame="reacted"
 // The nerve level they asked at is a rung on a scale, not a thing the account tells.
 sentence "turn-back-asked" "{who} asked {leader} to turn back at {loc}." unsaid="level" frame="acted"
 sentence "fight-collapse" "{?companions{leader}'s company, with {companions}, lost a fight after having the upper hand at {loc}.}{!companions{leader} lost a fight after having the upper hand at {loc}.}" stakes=700 frame="befell"

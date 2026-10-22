@@ -394,7 +394,7 @@ impl Ctx<'_> {
         let (notable,plain):(Vec<_>,Vec<_>)=weapons.iter().copied().partition(|item|item.rarity>=ItemRarity::Uncommon);
         let tail=if plain.is_empty() {String::new()} else {format!("<p class=\"remark\">and {} common or poor</p>",plain.len())};
         let total=weapons.len();
-        sheet=sheet.section("weapons",format!("Its {total} weapons, rarest first"),None,format!("{}{tail}",if notable.is_empty() {String::new()} else {self.weapon_list(&notable,top)}));
+        sheet=sheet.section("weapons",format!("Its {}, rarest first",super::super::works::plural(i64::try_from(total).expect("weapon count fits"),"weapon","weapons")),None,format!("{}{tail}",if notable.is_empty() {String::new()} else {self.weapon_list(&notable,top)}));
         Some(Entry {kind:Term::WeaponType(kind).kind(),eyebrow:"Weapon type".into(),title,tip,body:sheet.html(self.assets),attrs:self.data("size","narrow")})
     }
 }

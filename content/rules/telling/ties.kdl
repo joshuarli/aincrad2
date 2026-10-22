@@ -20,7 +20,7 @@ template "tie-act-broke-word-to" { text "They broke faith with {other}, day {day
 template "tie-act-broke-word-to-over" { text "On day {day}, they broke their word to {other} over {deed}." }
 // Faith broken is told by the break about the weightiest thing, and by how often; the faith kept is not counted against it. Where no break was
 // about anything that mattered, only how often and since when.
-template "tie-act-broke-word-to-often" { text "They broke their word to {other} {broken}; one, on day {day}, was over {deed}." }
+template "tie-act-broke-word-to-often" { text "Their word to {other} failed {broken}; the gravest breach, on day {day}, concerned {deed}." }
 template "tie-act-broke-word-to-bare" { text "They broke their word to {other} {broken}, the first on day {day}." }
 template "tie-act-word-broken-by" { text "{other} broke faith with them, day {day}." }
 template "tie-act-broke-word-by-over" { text "On day {day}, {other} broke their word to them over {deed}." }
@@ -32,6 +32,10 @@ template "tie-act-saved-from" { text "They saved {other} from a {opponent}, day 
 template "tie-act-saved-from-boss" { text "They saved {other} from {opponent}, day {day}." }
 template "tie-act-saved-by-from" { text "{other} saved them from a {opponent}, day {day}." }
 template "tie-act-saved-by-from-boss" { text "{other} saved them from {opponent}, day {day}." }
+template "tie-shared-fight" { text "They fought {foe} together." }
+template "tie-shared-hunt" { text "The two hunted with {companion}." }
+template "tie-shared-friend" { text "They were both friends with {friend}." }
+template "tie-death-foe" { text "They fell to {foe}." }
 template "tie-act-named-heir-home" { text "They named {other} heir to their place in {home}, day {day}." }
 template "tie-act-named-heir-by-home" { text "{other} named them heir to their place in {home}, day {day}." }
 template "tie-act-mourned" { text "They mourned {other}, day {day}." }
@@ -103,6 +107,7 @@ template "company-hunted" { text "{roster} hunted together {times}{won}." }
 // What the kept fights of exactly these people were against and what came of them; fights the run did not keep are not guessed at.
 template "company-prey" { text "Their quarry was mostly the {quarry}: {most} of {n} hunts." }
 template "company-prey-all" { text "Every hunt was against the {quarry}." }
+template "company-prey-included" { text "They also hunted the {quarry}." }
 template "company-take" { text "The fights the run kept brought them {col} col between them." }
 template "company-steadied-one" { text "{a} steadied {b} {x}." }
 template "company-steadied-both" { text "{a} steadied {b} {x}, and {b} steadied {a} {y}." }

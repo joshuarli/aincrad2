@@ -1,6 +1,6 @@
 pack "telling"
 
-sentence "counter-reviewed" "{critic} put up a notice in {loc} rating the counter {keeper} kept at {stars} stars." frame="acted"
+sentence "counter-reviewed" "{critic} gave the counter {keeper} kept in {loc} a rating of {stars} out of 5." frame="acted"
 sentence "menu-posted" "{keeper} put {dish-kind} on the menu in {loc} at {price} col." frame="acted"
 // The kitchen's grade is a rung on its scale.
 sentence "meal-given" "{giver} gave {diner} a meal of {dish-kind} at {loc}, and asked nothing for it." unsaid="kitchen" frame="acted"

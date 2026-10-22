@@ -7,15 +7,6 @@ its own disposable Harbor environment. Setup does not start a host realm or cont
 provider.
 The direct entry point is `tools/sdk-server/aincradbench-setup.sh`.
 
-The setup script currently requires these sibling checkouts:
-
-```text
-~/d/aincrad2/
-~/d/h12tiny/
-~/d/hyper-futures-lite/
-~/d/h2-futures-lite/
-```
-
 The setup requires Linux x86_64 and the pinned `x86_64-unknown-linux-musl` Rust host because
 Harbor task images need Linux executables. Install the pinned Rust toolchain, `kache`, `mold`,
 Python 3.12 or newer, `uv`, `jaq`, `curl`, `unzip`, and Docker Engine first. Run setup on a
@@ -29,9 +20,7 @@ beneath the repository's `.work/` directory. It installs Docker Compose v5.6.0 i
 `.work/tools/docker-config` and exports `DOCKER_CONFIG` so Harbor can run its Docker environments
 without changing the host's Docker configuration. It uses the pinned Rust toolchain through
 `kache` with two Cargo jobs by default. Set `CARGO_BUILD_JOBS` lower when the host is constrained.
-The gateway itself uses registry dependencies from [its manifest](../../crates/gateway/Cargo.toml).
-The sibling-checkout guard remains in [the setup script](aincradbench-setup.sh); removing
-that obsolete prerequisite is a [deferred code fix](../../docs/BACKLOG.md#confirmed-code-gaps).
+The gateway dependencies come from crates.io as pinned in [its manifest](../../crates/gateway/Cargo.toml).
 
 On success, the command prints shell exports for `A2_SERVER_TEST_DATABASE`,
 `AINCRADBENCH_DEMO_DATABASE`, `AINCRADBENCH_RELEASE`, `AINCRADBENCH_RELEASE_ID`,

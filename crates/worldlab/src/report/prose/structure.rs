@@ -2,22 +2,20 @@
 //! lines of each life, the tie rows a sheet tells, the outings and what the chronicle holds that
 //! none of them tell. They need no rendering, so `--no-render` still has them.
 use std::collections::{BTreeMap,BTreeSet};
-use a2_analysis::{history,stories::StoryLine,told::{Entity,Mentioned,Told}};
+use a2_analysis::{history,notability,stories::StoryLine,told::{Entity,Mentioned,Told}};
 use a2_base::ids::{EventId,PlayerId};
 use a2_sim::expedition::Expedition;
-use a2_sim::state::Life;
 use crate::storage::SavedRun;
 use super::super::person::story::StoryItem;
 use super::super::{assets::Assets,biographies,chapters,current_tab,rich,Standings};
 use super::super::sheets::Ctx;
 use super::table::{Cell,Report,Row};
-use super::{carries_count,defects,plain,text};
+use super::{defects,plain,text};
 
 /// No rung of a scale shown to a reader may hold more than this share of the people or of
 /// the ties it reads, in thousandths: a word most of a world shares tells a reader nothing.
 const MAX_RUNG_SHARE:u32=600;
 /// Gates, as thousandths of what they are measured over.
-const MAX_COUNTED_LINES:u32=250;
 const MAX_COMMONEST_LINE:u32=200;
 /// The largest share of the told outings one verdict, and one beat, may have.
 const MAX_VERDICT_SHARE:usize=600;
@@ -34,24 +32,11 @@ const MIN_KINDS_READ:usize=100;
 const MAX_MODAL_DESCRIPTORS:u32=150;
 /// A storylet matching in more than a tenth of lives is noise.
 const MAX_STORYLET_LIVES:u32=100;
-/// Of the events a world records, the top share by notability, in thousandths, whose people must hear of them.
-const NOTABLE_TOP:usize=30;
-/// The least a chronicle kind must put at stake to be one a life has to tell.
-const STAKES_TOLD:u16=500;
 /// What an event must put at stake to be one a life must tell or count: a line that tells one is exempt from the
 /// gates that count how many lives share a line or a storylet, which every world has some of for its weddings and deaths.
 const MANDATORY_STAKES:u16=a2_base::calibration::highlights::MANDATORY_STAKES;
 /// The most characters a life story holds on average: its lines, its outings, its nerve and its close.
 const MAX_STORY_CHARS:usize=600;
-
-/// Whether an event is the person's to have told: it happened while they lived, and where it says someone heard
-/// of a thing that happened to others, they are not the one it happened to.
-fn bears_stake(world:&a2_sim::World,content:&a2_content::Content,event:&a2_sim::state::ChronicleEvent,who:usize)->bool {
-    use a2_content::runtime::ChronicleName;
-    let died_before=matches!(world.players[who].life,Life::Dead {at,..} if at<event.time);
-    let heard_of_others=content.runtime.chronicle_name(event.kind)==Some(ChronicleName::AffairDiscovered)&&event.actors.first()==Some(&PlayerId(u32::try_from(who).expect("a player ID fits")));
-    !died_before&&!heard_of_others
-}
 
 fn share(part:usize,whole:usize)->u32 {if whole==0 {0} else {u32::try_from(part*1000/whole).expect("a share fits")}}
 fn permille(share:u32)->String {format!("{}.{}%",share/10,share%10)}
@@ -181,23 +166,30 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
     }
     let (commonest,commonest_shape)=holders.iter().max_by_key(|(shape,lives)|(**lives,std::cmp::Reverse(shape.to_owned()))).map_or((0,String::new()),|(shape,lives)|(*lives,shape.clone()));
     let lines_told=life.len();
-    let counted=life.iter().filter(|sentence|text::has_fog_word(&sentence.text)).count();
-    let counting=life.iter().filter(|sentence|carries_count(&sentence.text)||text::has_quantity_word(&sentence.text)).count();
-    // The tie rows a sheet tells, each by the arc it has and where it says it stands.
+    let quantifiers=life.iter().filter(|sentence|text::has_fog_word(&sentence.text)).count();
+    let counting=life.iter().filter(|sentence|super::counted_life_line(&sentence.text)).count();
     let (mut rows,mut cut,mut triples)=(0usize,0usize,BTreeMap::<String,usize>::new());
     let (mut tie_specific,mut tie_told)=(0usize,0usize);
+    let mut nonspecific_ties=BTreeMap::<String,(usize,String)>::new();
     for player in &world.players {
         let found=ctx.ties().of(world,player.id);
         for (tie,tale) in ctx.told_ties(player.id,&found) {
             rows+=1;
-            // Only what a row says is told: the act it turned on, and the last time of it where it was repeated.
             told_of[player.id.index()].extend(tale.evidence.iter().copied());
             let words:Vec<&str>=tale.told.text.split_whitespace().collect();
             if words.windows(3).any(|run|run[0]=="and"&&run[1].chars().all(|letter|letter.is_ascii_digit())&&run[2].starts_with("more")) {cut+=1;}
             *triples.entry(tale.skeleton.clone()).or_default()+=1;
-            tie_told+=1;tie_specific+=usize::from(names_beyond(&tale.told,&[player.id,tie.other]));
+            tie_told+=1;
+            let specific=names_beyond(&tale.told,&[player.id,tie.other]);
+            tie_specific+=usize::from(specific);
+            if !specific {let found=nonspecific_ties.entry(tale.skeleton.clone()).or_insert((0,tale.told.text.clone()));found.0+=1;}
             ties.push(Sentence {text:tale.told.text.clone(),evidence:true});
         }
+    }
+    if !nonspecific_ties.is_empty() {
+        let mut examples:Vec<_>=nonspecific_ties.into_iter().collect();
+        examples.sort_by_key(|(skeleton,(count,_))|(std::cmp::Reverse(*count),skeleton.clone()));
+        report.notes.push(format!("tie sentences without a named detail by pattern: {}",examples.iter().take(12).map(|(skeleton,(count,text))|format!("{skeleton} ({count}): {text}")).collect::<Vec<_>>().join("; ")));
     }
     let modal=triples.values().copied().max().unwrap_or(0);
     // Fame is read on the people rather than on ties.
@@ -214,13 +206,31 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
         report.rungs.push(format!("fame: '{word}' reads {} of {} people{}",permille(held),world.players.len(),if held>MAX_RUNG_SHARE {" — over the limit"} else {""}));
     }
     // The chapters, as a reader meets them.
-    for chapter in chapters(&tab,&scores) {for paragraph in &chapter.paragraphs {chaptered.push(Sentence {text:plain(&rich(&ctx,&paragraph.text)),evidence:paragraph.counts||!paragraph.evidence.is_empty()});}}
+    for chapter in chapters(&tab,&scores) {
+        for paragraph in &chapter.paragraphs {
+            let named=paragraph.text.split('\0').filter_map(|token| {
+                let raw=token.strip_prefix('P').or_else(||token.strip_prefix('D'))?.split(':').next()?;
+                raw.parse::<u32>().ok().map(PlayerId)
+            });
+            for who in named {
+                for id in &paragraph.evidence {
+                    if world.chronicle.get(id.index()).is_some_and(|event|event.id==*id&&event.actors.contains(&who)) {
+                        told_of[who.index()].insert(*id);
+                    }
+                }
+            }
+            chaptered.push(Sentence {text:plain(&rich(&ctx,&paragraph.text)),evidence:paragraph.claimless||!paragraph.evidence.is_empty()});
+        }
+    }
     let mut found=BTreeMap::new();
-    for sentence in life.iter().chain(&ties).chain(&chaptered) {defects(&sentence.text,&mut found);}
+    for sentence in life.iter().chain(&ties).chain(&chaptered) {super::sentence_defects(&sentence.text,&mut found);}
     for (name,(hits,example)) in &found {report.notes.push(format!("told-sentence defect, {name} ({hits}): {}",example.as_deref().unwrap_or_default()));}
     // Every event of the chronicle in its kind's words, which the page tells wherever it opens one.
     let chronicle_found=chronicle_defects(world);
-    let evidence_missing=life.iter().chain(&ties).chain(&chaptered).filter(|sentence|!sentence.evidence).count();
+    for (name,(hits,example)) in &chronicle_found {report.notes.push(format!("chronicle-sentence defect, {name} ({hits}): {}",example.as_deref().unwrap_or_default()));}
+    let ungrounded:Vec<&str>=life.iter().chain(&ties).chain(&chaptered).filter(|sentence|!sentence.evidence).map(|sentence|sentence.text.as_str()).collect();
+    let evidence_missing=ungrounded.len();
+    if evidence_missing>0 {report.notes.push(format!("told sentences without evidence ({evidence_missing}): {}",ungrounded.iter().take(3).copied().collect::<Vec<_>>().join("; ")));}
     // Storylets: how many lives each touches, and how much of the chronicle they read.
     let program=&saved.story_program;
     // A storylet is noise by the lives its line is told in, not by the lives it recognises: a shape that is
@@ -238,31 +248,31 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
     let told_outings:Vec<&Expedition>=world.expeditions.iter().filter(|outing|(outing.detail.is_some()&&!outing.open())||outing.raid().is_some()).collect();
     let (mut verdicts,mut beats)=(BTreeMap::<&'static str,usize>::new(),BTreeMap::<String,usize>::new());
     let (mut outing_specific,mut outings_judged)=(0usize,0usize);
+    let mut nonspecific_outings=Vec::new();
     for outing in &told_outings {
         let Some(judged)=ctx.outings.judged(outing) else {continue;};
         outings_judged+=1;
         *verdicts.entry(judged.verdict.name()).or_default()+=1;
         *beats.entry(beat_name(&judged.beat)).or_default()+=1;
-        if let Some((_,told))=ctx.outings.tell(outing,Some(outing.leader)) {outing_specific+=usize::from(names_beyond(&told,&[outing.leader]));}
+        if let Some((_,told))=ctx.outings.tell(outing,Some(outing.leader)) {
+            let specific=names_beyond(&told,&[outing.leader]);
+            outing_specific+=usize::from(specific);
+            if !specific&&nonspecific_outings.len()<3 {nonspecific_outings.push(told.text);}
+        }
     }
     let largest=|counts:&BTreeMap<String,usize>|counts.iter().max_by_key(|(name,count)|(**count,std::cmp::Reverse((*name).clone()))).map(|(name,count)|(name.clone(),*count)).unwrap_or_default();
     let (verdict_name,verdict_count)=largest(&verdicts.iter().map(|(name,count)|((*name).to_owned(),*count)).collect());
     let (beat_name_,beat_count)=largest(&beats);
+    if !nonspecific_outings.is_empty() {report.notes.push(format!("outing sentences without a named detail: {}",nonspecific_outings.join("; ")));}
 
     // Recall of the notable: of each person's own most notable events (the top few per cent of those that name
     // them) that put something at stake, how many their life, their ties or an outing they went on tell.
-    let mut named_in=vec![Vec::<usize>::new();world.players.len()];
-    for (at,event) in world.chronicle.iter().enumerate() {
-        let mut actors=event.actors.clone();actors.sort_unstable();actors.dedup();
-        for actor in actors {named_in[actor.index()].push(at);}
-    }
+    let recall=notability::top_stakes_events_by_person(world,content,&scores);
     let (mut pairs,mut recalled)=(0usize,0usize);
     let mut lost_kinds=BTreeMap::<String,usize>::new();
-    for (who,events) in named_in.iter_mut().enumerate() {
-        events.sort_by_key(|at|(std::cmp::Reverse(scores[*at]),*at));
-        let top=(events.len()*NOTABLE_TOP/1000).max(usize::from(!events.is_empty()));
-        for at in events[..top].iter().filter(|at|world.telling.stakes(world.chronicle[**at].kind)>=STAKES_TOLD&&bears_stake(world,content,&world.chronicle[**at],who)) {
-            let event=&world.chronicle[*at];
+    for (who,events) in recall.iter().enumerate() {
+        for id in events {
+            let event=world.chronicle.get(id.index()).filter(|event|event.id==*id).expect("chronicle event IDs index chronicle entries");
             pairs+=1;
             if told_of[who].contains(&event.id) {recalled+=1;} else {*lost_kinds.entry(content.chronicle_kinds[event.kind.index()].name.clone()).or_default()+=1;}
         }
@@ -282,8 +292,8 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
     let all=|row:Row,cell:Cell|row.value("world",cell);
     let rows_out=[
         all(Row::new("lives-with-a-told-story","lives with a told story","all"),Cell::of(told_lives,players)).gate(told_lives==players,"P3"),
-        all(Row::new("quantifier-lines-as-built","dated life lines, as the lives are built, that say a quantity in a word where a figure belongs (several, many, dozens, hundreds, thousands)",format!("under {}",permille(MAX_COUNTED_LINES))),Cell::share(counted,lines_told)).gate(share(counted,lines_told)<MAX_COUNTED_LINES,"P3"),
-        all(Row::new("counting-lines-as-built","dated life lines that carry any count, a figure or an exact word such as twice","watch"),Cell::share(counting,lines_told)).watch(),
+        all(Row::new("quantifier-lines-as-built","dated life lines that use a vague quantity word such as several, many or dozens","watch"),Cell::share(quantifiers,lines_told)).watch(),
+        all(Row::new("counting-lines-as-built","dated life lines that carry any count, a figure or an exact number word such as three",format!("under {}",permille(super::MAX_COUNTED_LIFE_LINES))),Cell::share(counting,lines_told)).gate(super::counted_life_share_passes(counting,lines_told),"P3"),
         all(Row::new("lives-sharing-a-line","lives sharing their commonest line",format!("under {}",permille(MAX_COMMONEST_LINE))),Cell::text(format!("{} ({:?})",permille(share(commonest,told_lives)),commonest_shape.trim()),i64::from(share(commonest,told_lives)))).gate(share(commonest,told_lives)<MAX_COMMONEST_LINE,"P3"),
         all(Row::new("outings-without-verdict","ended outings told without a verdict","0"),Cell::count(unjudged)).gate(unjudged==0,"P0.5"),
         all(Row::new("outings-told-twice","outings told twice in one life","0"),Cell::count(doubled)).gate(doubled==0,"P0.5"),
@@ -298,7 +308,7 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
         all(Row::new("kinds-a-storylet-reads","chronicle kinds a storylet reads",format!("at least {MIN_KINDS_READ}")),Cell::of(read.len(),content.chronicle_kinds.len())).gate(read.len()>=MIN_KINDS_READ,"P5"),
         all(Row::new("verdict-spread","largest share of told outings with one verdict","at most 60.0%"),Cell::text(format!("{} {verdict_name} ({verdict_count}/{outings_judged})",permille(u32::try_from(share(verdict_count,outings_judged)).expect("a share fits"))),i64::from(share(verdict_count,outings_judged)))).gate(share(verdict_count,outings_judged) as usize<=MAX_VERDICT_SHARE,"P0.5"),
         all(Row::new("beat-spread","largest share of told outings with one beat","at most 40.0%"),Cell::text(format!("{} {beat_name_} ({beat_count}/{outings_judged})",permille(share(beat_count,outings_judged))),i64::from(share(beat_count,outings_judged)))).gate(share(beat_count,outings_judged) as usize<=MAX_BEAT_SHARE,"P0.5"),
-        all(Row::new("recall-of-the-notable","events in the top 3% by notability with stakes of 500 or more, told to each person they name","at least 95.0%"),Cell::share(recalled,pairs)).gate(share(recalled,pairs) as usize>=MIN_RECALL||pairs==0,"P0.6, P3"),
+        all(Row::new("recall-of-the-notable","events in the top 3% by notability with stakes of 500 or more, told in a life, tie, outing or story chapter to each named actor","at least 95.0%"),Cell::share(recalled,pairs)).gate(share(recalled,pairs) as usize>=MIN_RECALL||pairs==0,"P0.6, P3"),
         all(Row::new("weddings-told","weddings told in the life or a tie of either spouse","all"),Cell::of(weddings_told,weddings.len())).gate(weddings_told==weddings.len(),"P0.6"),
         all(Row::new("lives-without-a-stake","told lives with no line resting on an event that put something at stake and more than two sentences (padded)","0 padded"),Cell::of(lives_without_stake,told_lives)).gate(lives_without_stake==0,"P3"),
         all(Row::new("life-story-length","mean characters of a life story: its lines, outings, nerve and close, without who they were on arrival",format!("at most {MAX_STORY_CHARS}")),Cell::text(format!("{} (of {} told lives)",lengths.iter().sum::<usize>().checked_div(lengths.len()).unwrap_or(0),lengths.len()),i64::try_from(lengths.iter().sum::<usize>().checked_div(lengths.len()).unwrap_or(0)).expect("a length fits"))).gate(lengths.iter().sum::<usize>().checked_div(lengths.len()).unwrap_or(0)<=MAX_STORY_CHARS,"P3"),

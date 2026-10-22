@@ -144,11 +144,6 @@ print(pins[0])
 PY
 )"
 
-for dependency in h12tiny hyper-futures-lite h2-futures-lite; do
-  dependency_root="$(dirname "$repo_root")/$dependency"
-  [[ -f "$dependency_root/Cargo.toml" ]] || fail "missing $dependency_root; check out $dependency beside aincrad2"
-done
-
 task_bun="$bun_root/bun"
 if [[ ! -x "$task_bun" ]] || [[ "$("$task_bun" --version)" != "$bun_version" ]]; then
   bun_archive="$tmp_root/bun-v${bun_version}-linux-x64-musl.zip"

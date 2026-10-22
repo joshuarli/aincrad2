@@ -72,7 +72,7 @@ impl<'a> Ctx<'a> {
         let mut said_against_record=false;
         mattered.iter().map(|tie|{
             let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);
-            let tale=teller.tell(tie,standing,!said_against_record);
+            let tale=teller.tell_for(id,tie,standing,!said_against_record);
             said_against_record|=tale.contradicts_friend;
             (tie,tale)
         }).filter(|(_,tale)|tale.arc!=Arc::Brief).take(TOLD).collect()

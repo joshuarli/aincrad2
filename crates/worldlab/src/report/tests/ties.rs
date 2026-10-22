@@ -28,7 +28,7 @@ fn a_sheet_ranks_the_people_who_mattered_by_what_passed_and_says_how_things_stan
             let teller=a2_analysis::tie_tales::TieTeller::new(world,&saved.content);
             let Some(block)=mattered(sheet) else {
                 let standings=ties::standings(world,player.id);
-                assert!(ranked.iter().all(|tie|teller.tell(tie,standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing),true).arc==a2_analysis::tie_tales::Arc::Brief),"{tab}: someone with a tie to tell has a block");continue;
+                assert!(ranked.iter().all(|tie|teller.tell_for(player.id,tie,standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing),true).arc==a2_analysis::tie_tales::Arc::Brief),"{tab}: someone with a tie to tell has a block");continue;
             };
             let standings=ties::standings(world,player.id);
             // The drawing: a dot for each of the first twelve, in rank order, each a link.
@@ -50,7 +50,7 @@ fn a_sheet_ranks_the_people_who_mattered_by_what_passed_and_says_how_things_stan
             let ctx_ties=weighed.of(world,player.id);
             // "Against the record" is said of one friend of a person at most, the first it holds of.
             let mut said_against_record=false;
-            let tales:Vec<_>=ctx_ties.iter().map(|tie|{let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);let tale=teller.tell(tie,standing,!said_against_record);said_against_record|=tale.contradicts_friend;(tie,tale)}).collect();
+            let tales:Vec<_>=ctx_ties.iter().map(|tie|{let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);let tale=teller.tell_for(player.id,tie,standing,!said_against_record);said_against_record|=tale.contradicts_friend;(tie,tale)}).collect();
             let order:Vec<_>=tales.into_iter().filter(|(_,tale)|tale.arc!=a2_analysis::tie_tales::Arc::Brief).take(super::super::ties::TOLD).collect();
             // A marriage is a row of its own, first (the latest first), and its spouse is not told again among the ties.
             let mut spouses:Vec<_>=Vec::new();

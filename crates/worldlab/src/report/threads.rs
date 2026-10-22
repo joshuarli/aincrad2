@@ -331,7 +331,7 @@ fn card(tab:&Tab,one:&Told1,absorbed:&mut Vec<Vec<EventId>>)->Chapter {
     // not claimed, so it is told where it belongs.
     if !hidden.is_empty() {
         let summary=fill(tab,if hidden.len()==1 {"thread-more-one"} else {"thread-more"},&[("{count}",a2_base::prose::number_word(hidden.len()))]);
-        chapter.paragraphs.push(ChapterParagraph {text:summary,evidence:Vec::new(),counts:false,label:None});
+        chapter.paragraphs.push(ChapterParagraph {text:summary,evidence:Vec::new(),claimless:true,label:None});
     }
     chapter
 }
@@ -342,22 +342,24 @@ fn death_paragraphs(tab:&Tab,one:&Told1,dead:&[PlayerId],chapter:&mut Chapter) {
     let told=&tab.told;
     let rules=&told.rules;
     let cards:Vec<&super::deaths::DeathCard>=dead.iter().filter_map(|who|told.cards.get(who)).collect();
-    let line=|text:String,label:Option<&'static str>,evidence:Vec<EventId>|ChapterParagraph {text,evidence,counts:false,label};
+    let line=|text:String,label:Option<&'static str>,evidence:Vec<EventId>|ChapterParagraph {text,evidence,claimless:false,label};
     for card in &cards {
         chapter.paragraphs.push(line(card.headline.clone(),None,card.headline_events.clone()));
         // The motive of the decision that sent them leads, where its digest speaks and the tab's world has recorded the decision; a misjudged place follows as a why of its own. A death with
         // neither has no why row: its own digest would only say again what the headline does.
         let why:Vec<String>=card.decision.filter(|decision|tab.saved.world.chronicle.get(decision.index()).is_some()).map(vtok).into_iter().chain(card.why.clone()).collect();
-        if !why.is_empty() {chapter.paragraphs.push(line(why.join(" "),Some("Why"),Vec::new()));}
+        if !why.is_empty() {
+            let evidence=card.decision.into_iter().chain(card.headline_events.first().copied()).collect();
+            chapter.paragraphs.push(line(why.join(" "),Some("Why"),evidence));
+        }
     }
     // The fight is one, however many fell in it.
     if let Some(how)=cards.iter().find_map(|card|card.how.clone()) {chapter.paragraphs.push(line(how,Some("How"),cards.iter().map(|card|card.headline_events[0]).collect()));}
     for card in &cards {
         if let Some(cost)=&card.cost {chapter.paragraphs.push(line(cost.clone(),Some("Cost"),card.cost_events.clone()));}
-        if let Some(grief)=&card.grief {chapter.paragraphs.push(line(grief.clone(),Some("Grief"),Vec::new()));}
-        if let Some(change)=&card.change {chapter.paragraphs.push(line(change.clone(),Some("Change"),Vec::new()));}
+        if let Some(grief)=&card.grief {chapter.paragraphs.push(line(grief.clone(),Some("Grief"),card.grief_events.clone()));}
+        if let Some(change)=&card.change {chapter.paragraphs.push(line(change.clone(),Some("Change"),card.change_events.clone()));}
     }
-    // What else the scene holds: not what the card has told.
     let covered:HashSet<EventId>=cards.iter().flat_map(|card|card.told.iter().chain(card.headline_events.iter()).copied()).collect();
     let place=tab.saved.world.chronicle[tab.told.episodes.threads[one.index].turning.index()].location;
     // The events each of the dead's deaths cites as its reasons.
@@ -380,7 +382,7 @@ fn death_paragraphs(tab:&Tab,one:&Told1,dead:&[PlayerId],chapter:&mut Chapter) {
     }).collect();
     if rest.is_empty() {return;}
     let summary=say(&tab.saved.world.telling,if rest.len()==1 {"death-more-one"} else {"death-more"},&[("{count}",rest.len().to_string())]);
-    chapter.paragraphs.push(ChapterParagraph {text:summary,evidence:Vec::new(),counts:false,label:None});
+    chapter.paragraphs.push(ChapterParagraph {text:summary,evidence:Vec::new(),claimless:true,label:None});
 }
 
 /// What the cards and the front page of a tab have told, which a later surface links to and does not tell again.
@@ -602,14 +604,14 @@ fn front_page(tab:&Tab,cards:&[Told1],claimed:&mut HashMap<EventId,usize>,made:&
     }
     if lines.is_empty()&&people.is_empty() {return None;}
     if !lines.is_empty() {
-        front.add(fill(tab,"front-headlines",&[]),Vec::new());
+        front.paragraphs.push(ChapterParagraph {text:fill(tab,"front-headlines",&[]),evidence:Vec::new(),claimless:true,label:None});
         for (text,evidence) in &lines {
             front.add(text.clone(),evidence.iter().copied().take(CHIPPED));
             for id in evidence {claimed.entry(*id).or_insert(usize::MAX);}
         }
     }
     if !people.is_empty() {
-        front.add(fill(tab,"front-people",&[]),Vec::new());
+        front.paragraphs.push(ChapterParagraph {text:fill(tab,"front-people",&[]),evidence:Vec::new(),claimless:true,label:None});
         for (_,deeds,words) in people {
             front.add(words,deeds.iter().copied());
             for deed in deeds {claimed.entry(deed).or_insert(usize::MAX);}

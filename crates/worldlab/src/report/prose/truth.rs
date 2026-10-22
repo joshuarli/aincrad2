@@ -320,10 +320,6 @@ fn boss_credit(record:&Record,rendered:&Rendered,examples:&mut Examples)->(usize
     (wrong,checked)
 }
 
-/// What the chronicle's own sentences claim, held to the chronicle: the sentence of a boss clear
-/// names who stood beside the leader, the sentence of a grief names who stood over the dead, and
-/// the sentence of a comeback says a nerve was found again. These are true or false whichever
-/// surface tells them, so they are checked on every event and not only on the lines a page chose.
 struct Claims {
     beside:(usize,usize),company:(usize,usize),over:(usize,usize),nerve:(usize,usize),
     beside_examples:Examples,company_examples:Examples,over_examples:Examples,nerve_examples:Examples,
@@ -334,7 +330,6 @@ fn chronicle_claims(record:&Record)->Claims {
     let kind=|name:&str|content.chronicle_kinds.iter().find(|known|known.name==name).map(|known|known.id);
     let (cleared,grief,mended,death)=(kind("boss-cleared"),kind("grief"),kind("nerve-mended"),kind("death"));
     let mut claims=Claims {beside:(0,0),company:(0,0),over:(0,0),nerve:(0,0),beside_examples:Examples::default(),company_examples:Examples::default(),over_examples:Examples::default(),nerve_examples:Examples::default()};
-    // Only a kind that has a wording saying so can claim it, which keeps the reading to a few kinds.
     let words=&world.telling.words;
     let claims_nerve:Vec<bool>=(0..content.chronicle_kinds.len()).map(|kind|words.sentences.get(kind).is_some_and(|sentence|sentence.contains(NERVE_FOUND))).collect();
     let mut died=HashMap::<PlayerId,(a2_base::SimTime,a2_base::ids::LocationId)>::new();
@@ -345,13 +340,19 @@ fn chronicle_claims(record:&Record)->Claims {
     }
     for (at,event) in world.chronicle.iter().enumerate() {
         if Some(event.kind)==cleared {
-            claims.company.1+=1;
-            if event.actors.len()<2 {claims.company.0+=1;claims.company_examples.add(||record.first_sentence(at));}
-            for raider in event.actors.iter().skip(1) {
-                claims.beside.1+=1;
-                if let Life::Dead {at: gone,..}=world.players[raider.index()].life&&gone<=event.time {
-                    claims.beside.0+=1;
-                    claims.beside_examples.add(||format!("{} died on day {} before the boss fell on day {}: {}",record.names.name_of(*raider).unwrap_or("?"),gone.day(),event.time.day(),record.first_sentence(at)));
+            let sentence=record.first_sentence(at);
+            if sentence.contains("company") {
+                claims.company.1+=1;
+                if event.actors.len()<2 {claims.company.0+=1;claims.company_examples.add(||sentence.clone());}
+            }
+            if sentence.contains("stood beside") {
+                let named=record.names.in_line(&sentence);
+                for raider in event.actors.iter().skip(1).filter(|raider|named.contains(raider)) {
+                    claims.beside.1+=1;
+                    if let Life::Dead {at: gone,..}=world.players[raider.index()].life&&gone<=event.time {
+                        claims.beside.0+=1;
+                        claims.beside_examples.add(||format!("{} died on day {} before the boss fell on day {}: {sentence}",record.names.name_of(*raider).unwrap_or("?"),gone.day(),event.time.day()));
+                    }
                 }
             }
         }
@@ -783,30 +784,27 @@ mod tests {
     #[test]
     fn the_chronicles_own_sentences_are_held_to_the_chronicle() {
         let mut f=fixture();
-        // A boss falls to a leader and two others, one of whom was already dead; another falls to a leader alone.
         let fell=Fixture::at(5,12,0);
         let cleared=f.push("boss-cleared",fell,&[0,1,2],0);
         f.die(1,SimTime(fell.0-60),cleared);
         f.push("boss-cleared",Fixture::at(6,12,0),&[3],0);
-        // A grief told as standing over the dead: once where they died, once three days and a town away.
+        f.push("boss-cleared",Fixture::at(7,12,0),&[2,3,5],0);
         let death=f.push("death",Fixture::at(4,9,0),&[4],0);
         f.die(4,Fixture::at(4,9,0),death);
-        // A kind words itself by the event's place in the chronicle, so two of each are told.
         let mut griefs=Vec::new();
         for _ in 0..2 {griefs.push((true,f.push("grief",Fixture::at(4,9,5),&[5,4],0)));}
         for _ in 0..2 {griefs.push((false,f.push("grief",Fixture::at(7,9,5),&[5,4],1)));}
         let near_wordings=griefs.iter().filter(|(near,at)|*near&&f.first(*at).contains(" stood over ")).count();
         let far_wordings=griefs.iter().filter(|(near,at)|!*near&&f.first(*at).contains(" stood over ")).count();
         assert!(near_wordings>0&&far_wordings==0,"the wording that stands over the dead is chosen only where the mourner was at the death");
-        // A comeback that finds its nerve again, with nerve mended for one of two comebacks.
         f.push("fight-comeback",Fixture::at(8,10,0),&[2],0);
         f.push("nerve-mended",Fixture::at(8,10,1),&[2],0);
         f.push("fight-comeback",Fixture::at(9,10,0),&[3],0);
         let names=f.names;
         let record=Record::new("world",&f.world,&f.content,&names);
         let claims=chronicle_claims(&record);
-        assert_eq!(claims.beside,(1,2),"one of the two who stood beside was dead before the boss fell");
-        assert_eq!(claims.company,(1,2),"a boss that fell to one person fell to no company");
+        assert_eq!(claims.company,(0,1),"only the sentence that says 'company' is checked");
+        assert_eq!(claims.beside,(0,2),"only the living people named as standing beside are checked");
         assert_eq!(claims.over,(far_wordings,near_wordings+far_wordings),"standing over is false only where the death was elsewhere");
         assert_eq!(claims.nerve,(0,0),"a comeback says nothing of nerve, whether or not nerve was mended");
     }

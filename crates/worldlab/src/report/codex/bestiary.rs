@@ -303,7 +303,7 @@ impl Ctx<'_> {
         let lede=match def.rules.len() {
             0=>format!("Chooses by its heaviest intent alone; it {habits}."),
             1=>format!("Takes its one rule when it holds, and its heaviest intent when it does not; it {habits}."),
-            count=>format!("Takes the first of its {count} rules that holds, and its heaviest intent when none does; it {habits}."),
+            count=>format!("Takes the first of its {} that holds, and its heaviest intent when none does; it {habits}.",super::super::works::plural_words(count,"rule","rules")),
         };
         let mut facts:Vec<Value>=vec![context! {label=>"Retreats",value=>self.said(&below(def.retreat_below)),share=>""},context! {label=>"Drinks",value=>self.said(&below(def.potion_below)),share=>""}];
         if def.boldness>0 {facts.push(context! {label=>"Ignores danger to itself",value=>self.said(&percent(i64::from(def.boldness))),share=>Self::share_number(i64::from(def.boldness))});}

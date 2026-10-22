@@ -513,7 +513,7 @@ fn the_front_page_tells_an_affair_once_when_both_spouses_broke_the_vow_and_leave
 /// not offered twice on the front page.
 #[test]
 fn a_story_resting_only_on_the_leads_events_is_not_also_told() {
-    let chapter=|title:&str,evidence:&[u32]|Chapter {title:title.into(),paragraphs:vec![ChapterParagraph {text:String::new(),evidence:evidence.iter().map(|id|EventId(*id)).collect(),counts:true,label:None}],headline:None,heads:Vec::new(),table:false};
+    let chapter=|title:&str,evidence:&[u32]|Chapter {title:title.into(),paragraphs:vec![ChapterParagraph {text:String::new(),evidence:evidence.iter().map(|id|EventId(*id)).collect(),claimless:true,label:None}],headline:None,heads:Vec::new(),table:false};
     let lead=chapter("The charge and the loss that followed",&[1,2,3]);
     assert!(super::super::front::restates(&lead,&chapter("The charge",&[1,2])),"a part of the lead");
     assert!(!super::super::front::restates(&lead,&chapter("Another affair",&[2,9])),"one event the lead lacks");

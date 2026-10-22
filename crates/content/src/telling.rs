@@ -1224,7 +1224,6 @@ pub const REQUIRED_TEMPLATES: &[&str] = &[
     "work-row-work-noun",
     "work-row-work-label",
     "work-row-and-more-of-the-same",
-    "work-row-what-missed",
     "work-row-living-there",
     "work-row-works-proposal",
     "sheet-row-fell-day",

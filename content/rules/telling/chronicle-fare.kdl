@@ -9,7 +9,7 @@ sentence "victory-meal" "{cook} cooked {dish-kind} in {loc}, the first meal afte
 sentence "meal-recalled" "{eater} sat down in {loc} to {dish-kind} again{?loved, the dish they had once shared with {loved}}{!loved, for what it remembered}." frame="befell"
 sentence "recipe-handed-down" "{teacher} handed their way with {recipe} down to {pupil} in {loc}, {#hands hand|hands} from the first who cooked it so." frame="acted"
 sentence "cook-off-won" "{winner} won the feast-day cook-off in {loc} with {dish-kind}, against {rivals}, {entrants} cooks in all." frame="befell"
-sentence "feast-shared" "The cooks of {loc}'s feast, {cook} and {cooks}, shared {servings} servings out to the town for {feast}." frame="acted"
+sentence "feast-shared" "The cooks of {loc}'s feast, {cook} and {cooks}, shared {#servings serving|servings} out to the town for {feast}." frame="acted"
 sentence "first-drunk" "{drinker} got drunk in {loc}, for the first time since the gates closed." frame="befell"
 // What was let slip is the kind of thing it was (`secret-<fact kind>`), since the record keeps the kind of fact and not the fact.
 sentence "secret-slipped" "{speaker}, drunk at a table in {loc}, let slip in front of {listeners} {secret-kind}." stakes=400 frame="acted"

@@ -103,14 +103,14 @@ fn holes(frame:&Frame)->Vec<Hole> {
 fn is_count(hole:&Hole)->bool {
     let expression=hole.expression.trim();
     let last=expression.rsplit(['.',' ']).next().unwrap_or(expression).trim_end_matches("()");
-    let counted=expression.ends_with(".len()")||expression.ends_with(".count()")||["count","total","number","size","alive","dead","deaths","days","hits","times","visitors","wealth","wallet","purse","col","price","fee","cost"].iter().any(|hint|last.contains(hint))||matches!(last,"n"|"len"|"asked"|"done"|"upgraded"|"kept"|"fell");
+    let counted=expression.ends_with(".len()")||expression.ends_with(".count()")||expression.contains("plural_words(")||["count","total","number","size","alive","dead","deaths","days","hits","times","visitors","wealth","wallet","purse","col","price","fee","cost"].iter().any(|hint|last.contains(hint))||matches!(last,"n"|"len"|"asked"|"done"|"upgraded"|"kept"|"fell");
     let word=hole.after.trim_start_matches(' ').split(|letter:char|!letter.is_alphabetic()&&letter!='\'').next().unwrap_or("");
     hole.after.starts_with(' ')&&!word.is_empty()&&word.chars().next().is_some_and(char::is_lowercase)&&counted
 }
 
 /// An expression that already chooses the form by its count or sets digits in groups.
 fn is_guarded(expression:&str)->bool {
-    ["plural(","grouped(","number_word(","amount_word(","times_word(","if ","match ","pluralise"].iter().any(|guard|expression.contains(guard))
+    ["plural(","plural_words(","grouped(","number_word(","amount_word(","times_word(","if ","match ","pluralise"].iter().any(|guard|expression.contains(guard))
 }
 
 /// Renders a frame with one count in its place, every other hole filled neutrally.
@@ -233,6 +233,12 @@ mod tests {
         // A noun that is not a count, and a frame that is not a sentence.
         assert!(wrong("format!(\"{} players\",5)").iter().all(Option::is_none),"two words are a label and not a sentence");
         assert!(wrong("format!(\"The chronicle recorded {} deaths in the stretch\",nobody)").iter().all(Option::is_none),"what fills it is not a count");
+    }
+
+    #[test]
+    fn a_frame_using_a_count_word_helper_keeps_its_singular_and_plural_forms() {
+        let failures=wrong("format!(\"{} died in the stretch\",works::plural_words(deaths.len(),\"person\",\"people\"))");
+        assert!(failures.iter().all(Option::is_none));
     }
 
     #[test]

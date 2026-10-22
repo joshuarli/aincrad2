@@ -45,8 +45,8 @@ template "biography-water-leisure" {
     text "Fished when there was time: {clauses}."
 }
 template "biography-water-caught" {
-    text "one fish landed"
-    many "{count} fish landed"
+    text "fish landed"
+    many "fish landed"
 }
 template "biography-water-best" {
     text "the best of them {fish}"

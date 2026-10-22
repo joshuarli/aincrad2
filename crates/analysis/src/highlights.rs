@@ -10,6 +10,7 @@
 use a2_base::{SimTime,calibration::highlights as weigh,ids::{EventId,NerveEntryId,PlayerId,StressCauseId}};
 use a2_content::{Content,runtime::ChronicleName};
 use a2_sim::state::ChronicleEvent;
+use std::collections::BTreeSet;
 
 /// The parts of one candidate's score. `discount` is taken off the sum.
 #[derive(Clone,Copy,Debug,Default,PartialEq,Eq)]
@@ -38,10 +39,37 @@ pub struct Chosen {pub told:Vec<usize>,pub counted:Vec<usize>}
 /// `max_mandatory` of them, then the highest scores among the rest that reach `floor`, one to a
 /// family, until `max_total` are told. Ties go to the earlier, then to the lower position.
 pub fn select(entries:&[Entry],max_mandatory:usize,max_total:usize,floor:i32)->Chosen {
+    select_inner(entries,None,max_mandatory,max_total,floor)
+}
+
+pub(crate) fn select_by_recall(entries:&[Entry],recall:&[BTreeSet<EventId>],max_mandatory:usize,max_total:usize,floor:i32)->Chosen {
+    assert_eq!(entries.len(),recall.len(),"one recall set per highlight");
+    select_inner(entries,Some(recall),max_mandatory,max_total,floor)
+}
+
+fn select_inner(entries:&[Entry],recall:Option<&[BTreeSet<EventId>]>,max_mandatory:usize,max_total:usize,floor:i32)->Chosen {
     let mut must:Vec<usize>=(0..entries.len()).filter(|at|entries[*at].mandatory).collect();
     must.sort_by_key(|at|(std::cmp::Reverse(entries[*at].parts.stakes),std::cmp::Reverse(entries[*at].parts.total()),entries[*at].order,*at));
-    let counted=must.split_off(must.len().min(max_mandatory));
-    let mut told=must;
+    let mut told=Vec::new();
+    if let Some(recall)=recall {
+        let mut covered=BTreeSet::new();
+        while told.len()<max_mandatory {
+            let best=must.iter().enumerate().max_by_key(|(_,at)|{
+                let newly_covered=recall[**at].difference(&covered).count();
+                (newly_covered,entries[**at].parts.stakes,entries[**at].parts.total(),std::cmp::Reverse(entries[**at].order),std::cmp::Reverse(**at))
+            }).map(|(position,_)|position);
+            let Some(position)=best else {break;};
+            let at=must.remove(position);
+            covered.extend(recall[at].iter().copied());
+            told.push(at);
+        }
+    }
+    for at in must.drain(..) {
+        if told.len()>=max_mandatory {break;}
+        told.push(at);
+    }
+    let selected:BTreeSet<usize>=told.iter().copied().collect();
+    let counted:Vec<usize>= (0..entries.len()).filter(|at|entries[*at].mandatory&&!selected.contains(at)).collect();
     let mut families:Vec<u8>=told.iter().map(|at|entries[*at].family).collect();
     let mut rest:Vec<usize>=(0..entries.len()).filter(|at|!entries[*at].mandatory).collect();
     rest.sort_by_key(|at|(std::cmp::Reverse(entries[*at].parts.total()),entries[*at].order,*at));
@@ -177,6 +205,24 @@ mod tests {
         let chosen=select(&entries,4,5,900);
         assert_eq!(chosen.told,[1,2],"the better of a family, and what clears the floor");
         assert!(select(&entries,4,5,2000).told.is_empty(),"a life with nothing above the floor tells no highlight");
+    }
+
+    #[test]
+    fn a_recall_highlight_precedes_a_non_recall_mandatory_highlight() {
+        let entries=[entry(3000,1500,0,true,1),entry(2000,1000,1,true,2),entry(1000,500,2,true,3)];
+        let recall=[BTreeSet::new(),[EventId(1)].into_iter().collect(),[EventId(2)].into_iter().collect()];
+        assert_eq!(select_by_recall(&entries,&recall,1,1,0).told,[1]);
+    }
+
+    #[test]
+    fn recall_selection_maximizes_distinct_events_across_its_slots() {
+        let entries=[entry(4000,1200,0,true,0),entry(3000,1100,1,true,1),entry(2900,1000,2,true,2)];
+        let recall=[
+            [EventId(1),EventId(2),EventId(3),EventId(4)].into_iter().collect(),
+            [EventId(1),EventId(2),EventId(3)].into_iter().collect(),
+            [EventId(4),EventId(5),EventId(6)].into_iter().collect(),
+        ];
+        assert_eq!(select_by_recall(&entries,&recall,2,2,0).told,[0,2]);
     }
 
     #[test]

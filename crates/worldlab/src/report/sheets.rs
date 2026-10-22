@@ -55,6 +55,7 @@ pub(super) enum Ref {Directory(Directory),Index(IndexPart),
     Household(a2_base::ids::DwellingId),
     /// The company of a raid that mustered.
     Raid(a2_base::ids::RaidId),
+    BossMarches(BossId),
     /// Why an event happened: what its first actor was choosing between and acting on.
     Why(EventId),
     /// One death, and the chain that led to it.
@@ -102,6 +103,7 @@ impl Ref {
             Self::Kind(id)=>format!("k{}",id.0),Self::Graded(id,grade)=>format!("k{}g{grade}",id.0),Self::Gear(id)=>format!("g{}",id.0),Self::Fight(id)=>format!("e{}",id.0),Self::Term(term)=>term.key(),
             Self::Work(id)=>format!("w{}",id.0),Self::Lot(id)=>format!("s{}",id.0),Self::Expedition(id)=>format!("x{}",id.0),
             Self::Company(id)=>format!("c{}",id.0),Self::Household(id)=>format!("h{}",id.0),Self::Raid(id)=>format!("r{}",id.0),
+            Self::BossMarches(id)=>format!("bm{}",id.0),
             Self::Why(id)=>format!("y{}",id.0),Self::Death(id)=>format!("d{}",id.0),
             Self::Fact(key)=>format!("f{}x{}x{}",key.kind.0,key.a,key.b),
             Self::Craft(who,skill)=>format!("q{}x{}",who.0,skill.0),
@@ -604,7 +606,7 @@ impl<'a> Ctx<'a> {
             },
             Ref::Kind(_)|Ref::Graded(..)|Ref::Gear(_)|Ref::Lot(_)=>("ref","item",self.data("rarity",rarity_name(self.item_of(target).rarity))),
             Ref::Rare(_,rarity)=>("ref","record",self.data("rarity",rarity_name(rarity))),
-            Ref::Directory(_)|Ref::Index(_)|Ref::Listing(_)|Ref::Group(_)|Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Fact(_)|Ref::Craft(..)|Ref::Bands(_)|Ref::BandRoll|Ref::BandLines(_)|Ref::Wonder(_)=>("ref",entity_kind(target),String::new()),
+            Ref::Directory(_)|Ref::Index(_)|Ref::Listing(_)|Ref::Group(_)|Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Fact(_)|Ref::Craft(..)|Ref::Bands(_)|Ref::BandRoll|Ref::BandLines(_)|Ref::Wonder(_)|Ref::BossMarches(_)=>("ref",entity_kind(target),String::new()),
             Ref::Raid(id)=>("ref",entity_kind(target),self.data("result",self.raid_result(id))),
             Ref::Fight(id)=>("chip","battle",self.data("result",super::fight::result_name(self.fight(id).result).1)),
             Ref::Why(_)=>("why","why"," aria-label=\"Why\"".to_owned()),
@@ -680,6 +682,7 @@ impl<'a> Ctx<'a> {
             Ref::Lot(id)=>self.lot_label(id),
             Ref::Group(id)=>self.group_name(id),
             Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>self.group_label(target),
+            Ref::BossMarches(boss)=>format!("Every march against {}",self.label(Ref::Boss(boss))),
             Ref::Why(_)|Ref::Death(_)=>self.why_label(target),
             Ref::Fact(key)=>self.fact_name(key),
             Ref::Expedition(id)=>self.expedition_label(id),
@@ -859,6 +862,7 @@ impl<'a> Ctx<'a> {
             Ref::Company(id)=>self.company_sheet(id),
             Ref::Household(id)=>self.household_sheet(id),
             Ref::Raid(id)=>self.raid_sheet(id),
+            Ref::BossMarches(id)=>self.boss_marches_sheet(id),
             Ref::Why(id)=>self.why_sheet(id),
             Ref::Death(id)=>self.death_sheet(id),
             Ref::Fact(key)=>self.fact_sheet(key),
@@ -1350,7 +1354,7 @@ fn only_a_lede(body:&str)->Option<&str> {
 }
 
 fn entity_kind(target:Ref)->&'static str {
-    match target {Ref::Directory(_)=>"directory",Ref::Index(_)|Ref::Listing(_)=>"glossary",Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Graded(..)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Group(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death",Ref::Fact(_)=>"fact",Ref::Expedition(_)=>"expedition",Ref::Craft(..)|Ref::Bands(_)|Ref::BandRoll|Ref::BandLines(_)|Ref::Rare(..)|Ref::Wonder(_)=>"record"}
+    match target {Ref::Directory(_)=>"directory",Ref::Index(_)|Ref::Listing(_)=>"glossary",Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Graded(..)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Group(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)|Ref::BossMarches(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death",Ref::Fact(_)=>"fact",Ref::Expedition(_)=>"expedition",Ref::Craft(..)|Ref::Bands(_)|Ref::BandRoll|Ref::BandLines(_)|Ref::Rare(..)|Ref::Wonder(_)=>"record"}
 }
 
 /// Podium styling hooks: the top ten carry their rank and the top three a medal.

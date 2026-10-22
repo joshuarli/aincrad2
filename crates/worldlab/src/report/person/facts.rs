@@ -17,7 +17,9 @@ impl Ctx<'_> {
         let read=|scale:ScaleName,value:i32|self.scale(scale).read(value).explain(name);
         if alive {
             let health=i32::try_from(mul_div(i64::from(player.body.hp),1000,i64::from(player.body.hp_max.max(1)))).expect("a share fits");
-            gauges.push(context! {label=>"Health",figure=>format!("{} / {}",player.body.hp,player.body.hp_max),kind=>"hp",share=>health,reveal=>read(ScaleName::HealthBetweenFights,health)});
+            let current=u64::from(player.body.hp);
+            let maximum=u64::from(player.body.hp_max);
+            gauges.push(context! {label=>"Health",figure=>format!("{} / {}",super::super::grouped(current),super::super::grouped(maximum)),kind=>"hp",share=>health,reveal=>read(ScaleName::HealthBetweenFights,health)});
             gauges.push(context! {label=>"Fatigue",figure=>format!("{} / 1000",player.body.fatigue),kind=>"fatigue",share=>i32::from(player.body.fatigue.min(1000)),reveal=>read(ScaleName::Fatigue,i32::from(player.body.fatigue))});
             gauges.push(context! {label=>"Stress",figure=>format!("{} / 100",player.nerve.stress),kind=>"stress",share=>i32::from(player.nerve.stress.min(100))*10,reveal=>read(ScaleName::Stress,i32::from(player.nerve.stress))});
         }

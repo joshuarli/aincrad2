@@ -125,7 +125,7 @@ impl Ctx<'_> {
         let died=if deaths.is_empty() {format!("Nobody died; all {} are alive.",grouped(people as u64))} else {
             let on:BTreeSet<u32>=deaths.iter().copied().collect();
             let days=on.into_iter().collect::<Vec<_>>();
-            let when=if days.len()<=6 {format!("on days {}",days_list(&days))} else {format!("over {} days",days.len())};
+            let when=if days.len()<=6 {format!("on days {}",days_list(&days))} else {format!("over {}",super::works::plural_words(days.len(),"day","days"))};
             let who=if deaths.len()==1 {"One person died".to_owned()} else {format!("{} people died",capital_count(deaths.len()))};
             format!("{who}, {when}; {} of {} are alive.",grouped(alive as u64),grouped(people as u64))
         };

@@ -20,15 +20,17 @@ is **incomplete and paused**, with its boundaries and remaining obligations in
 
 ## Then
 
-1. **Evaluate the richer world.** Continue the evidence and reading work specified in
-   [Deep Simulation](DEEP-SIMULATION.md). Retired storytelling and history campaigns
-   left acceptance gaps; [BACKLOG](BACKLOG.md) owns those findings. Do not infer
-   completion from a closed implementation queue or old measurements.
+1. **Evaluate the richer world.** The current storytelling prose gates and history
+   page lint pass, but acceptance remains open for owner reading and biography grades,
+   current-world visual mocks and pin parity, and the history page-size target.
+   [BACKLOG](BACKLOG.md) records the evidence and remaining gates. Close them before
+   beginning progression qualification; do not infer completion from a closed
+   implementation queue or old measurements.
 2. **Qualify progression.** Use the shipped pack, no easing overlay, and the stall
    rule. Begin with three paired seeds, screen on eight, then freeze the candidate
    before twenty fresh qualification seeds. Establish three floors with 200 people;
-   then require at least 18 of 20 seeds to clear floor 5 in 90 days with 500 people,
-   and floor 10 in 180 days with 1,000 people and a viable surviving front.
+   then require at least 18 of 20 seeds to clear floor 5 in 60 days with 500 people,
+   and floor 10 in 120 days with 1,000 people and a viable surviving front.
 3. **Make the existing realm playable and observable.** Build on the durable server,
    local gateway and SDK already described in [OPERATIONS](OPERATIONS.md), retaining
    identical simulation outcomes for headless and observed runs. Extend `game/` from

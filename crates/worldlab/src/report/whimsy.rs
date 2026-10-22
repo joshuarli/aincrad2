@@ -69,7 +69,7 @@ impl Ctx<'_> {
         found.sort_by_key(|(at,def,..)|(*at,def.id));
         let axis=super::read::Axis::of(self,scope.since());
         let marks:Vec<_>=found.iter().map(|(at,def,_)|context! {key=>self.key(Ref::Wonder(def.id)),at=>axis.at(*at)}).collect();
-        let said=if found.len()==1 {"1 discovery people stopped to notice, in the order they were first seen.".to_owned()} else {format!("{} discoveries people stopped to notice, in the order they were first seen.",found.len())};
+        let said=format!("{} people stopped to notice, in the order they were first seen.",super::works::plural_words(found.len(),"discovery","discoveries"));
         let wonders:Vec<_>=found.into_iter().map(|(at,def,held)|context! {
             day=>at.day(),name=>html(self.mention_as(Ref::Wonder(def.id),&self.wonder_name(def,held))),described=>def.describe.clone(),
             place=>html(self.mention(Ref::Location(def.location))),

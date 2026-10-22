@@ -208,6 +208,7 @@ pub fn blocks(html:&str)->Vec<Block> {
             if VOID_TAGS.contains(&name.as_str())||inside.ends_with('/') {continue;}
             let is_block=BLOCK_TAGS.contains(&name.as_str());
             if is_block {let section=section_of(&stack);flush(&mut current,&mut out,&mut heading,&section,&name,&class,None);}
+            if name=="i"&&class.split_whitespace().any(|word|word=="band-mark")&&!current.text.is_empty()&&!current.text.ends_with(' ') {current.text.push(' ');current.marked.push(' ');}
             if matches!(name.as_str(),"td"|"th")&&!current.text.is_empty() {current.text.push_str(" | ");current.marked.push_str(" | ");}
             let chip=(name=="span"&&class.split_whitespace().any(|word|word=="fights"))||(name=="a"&&class.split_whitespace().any(|word|word=="chip"));
             let gutter=name=="span"&&class.split_whitespace().any(|word|matches!(word,"day"|"when"));
@@ -338,5 +339,11 @@ mod tests {
     fn drawings_and_scripts_have_no_words() {
         let found=blocks("<p>a<svg><title>skip</title><path d=\"M0 0\"/></svg>b <style>p{}</style>c</p>");
         assert_eq!(found[0].text,"ab c");
+    }
+
+    #[test]
+    fn dues_labels_remain_separate_in_the_reading_text() {
+        let found=blocks("<div><i class=\"band-mark dues\"><b>244</b></i><i class=\"band-mark dues\"><b>937</b></i></div>");
+        assert_eq!(found[0].text,"244 937");
     }
 }

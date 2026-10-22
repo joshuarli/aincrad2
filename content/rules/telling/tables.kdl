@@ -83,7 +83,7 @@ template "knowledge-card-secret" { text "found day {day} by {who} · {heard} of 
 template "knowledge-card-sold" { text "sold {count} time for {col} col {span}"; many "sold {count} times for {col} col {span}" }
 template "knowledge-in-stretch" { text "in this stretch" }
 template "knowledge-in-all" { text "in all" }
-template "knowledge-no-cost" { text "Nobody is recorded hurt by acting on something that was not so." }
+template "knowledge-no-cost" { text "Nobody is recorded hurt by acting on a mistaken belief." }
 template "knowledge-times" { text "{count} time"; many "{count} times" }
 template "knowledge-facts" { text "{count} fact"; many "{count} facts" }
 template "sheet-more" { text "and {count} more" }

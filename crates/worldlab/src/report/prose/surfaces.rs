@@ -46,11 +46,11 @@ fn panel_group(anchor:&str)->(&'static str,Voice) {
     let base=anchor.rsplit('/').next().unwrap_or(anchor);
     match base {
         "events"=>("notable events",Voice::Told),"works"=>("notable works",Voice::Told),"expeditions"=>("notable expeditions",Voice::Told),
-        "things"=>("notable things",Voice::Told),"groups"=>("companies",Voice::Told),"bands"=>("bands list",Voice::Told),
+        "things"=>("notable things",Voice::Told),"companies"=>("companies",Voice::Told),"bands"=>("bands list",Voice::Told),
         "monument"=>("monument",Voice::Told),"renown"=>("fame and karma",Voice::Told),"knowledge"=>("what was known",Voice::Told),
         "moments"=>("small wonders",Voice::Told),"work-bouts"=>("kitchen and line",Voice::Told),"economy"=>("economy",Voice::Reference),
                 // A destination that holds several sections is headed by its own title and holds the others under it; the stories list is links.
-        "records"|"companies"|"stories"=>("destination heading",Voice::Reference),
+        "records"|"stories"=>("destination heading",Voice::Reference),
         _=>("other panel",Voice::Reference),
     }
 }
@@ -80,6 +80,16 @@ pub struct Rendered {
 }
 /// A tab's name.
 pub struct TabNames {pub key:String}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn company_panels_are_told_surfaces() {
+        assert_eq!(panel_group("world/companies"),("companies",Voice::Told));
+    }
+}
 
 pub(super) fn render(saved:&SavedRun)->(Rendered,Vec<Tab>) {
     let assets=Assets::built_in();

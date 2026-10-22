@@ -3033,6 +3033,33 @@ fn a_boss_sheet_links_every_attempt_on_it_floor_boss_and_field_boss_alike() {
 }
 
 #[test]
+fn omitted_boss_marches_open_a_complete_list_of_the_marches() {
+    use a2_analysis::ties::{RaidCompany,RaidOutcome};
+    use a2_base::ids::{EventId,RaidId};
+    let saved=fixture();
+    let boss=saved.content.floors[0].boss.expect("the first floor has a boss");
+    let place=saved.content.bosses[boss.index()].location;
+    let raids=(0..7).map(|id|RaidCompany {
+        raid:RaidId(id),boss,leader:PlayerId(0),mustered:vec![PlayerId(0)],formed:SimTime(100+id),muster:EventId(id),place,
+        calls_before:0,left:Vec::new(),fights:Vec::new(),outcome:RaidOutcome::BrokeUp,
+    }).collect();
+    let ctx=context(&saved);
+    assert!(ctx.groups.set(crate::report::ties::Groups {companies:Vec::new(),households:Vec::new(),raids}).is_ok());
+    let all_key=Ref::BossMarches(boss).key();
+    ctx.mention(Ref::Boss(boss));
+    let library=ctx.library();
+    let boss_sheet=sheet_in(&library,&Ref::Boss(boss).key());
+    let came=section_of(&boss_sheet,"came").expect("the boss lists its marches");
+    assert!(came.contains(&format!("<a class=\"more\" data-ref=\"{all_key}\" data-kind=\"group\">and 2 more marches before it</a>")),"{came}");
+    let all=sheet_in(&library,&all_key);
+    assert_eq!(section_of(&all,"marches").unwrap().matches("class=\"row\"").count(),7,"{all}");
+    for id in 0..7 {
+        assert!(all.contains(&format!("data-ref=\"r{id}\"")),"march {id} is reachable from the complete list: {all}");
+        let _=sheet_in(&library,&Ref::Raid(RaidId(id)).key());
+    }
+}
+
+#[test]
 fn the_world_is_told_as_a_front_page_threads_and_records_and_no_longer_by_topic() {
     let saved=fame_fixture();
     let tab=tabs(saved).pop().unwrap();

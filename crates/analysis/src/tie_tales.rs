@@ -5,8 +5,8 @@
 //! has no act to tell and is told in none.
 
 use a2_base::ids::{EventId, PlayerId};
-use a2_content::Content;
-use a2_protocol::Proposal;
+use a2_content::{runtime::ChronicleName, Content};
+use a2_protocol::{Good, Proposal};
 use a2_sim::World;
 use crate::ties::{Bond, Company, Ended, Passed, Standing, Tie, Valence, Wrong};
 use crate::told::{Entity, Told};
@@ -104,13 +104,84 @@ impl<'a> TieTeller<'a> {
         match count { 1 => self.fill("tie-times-once", &[]), 2 => self.fill("tie-times-twice", &[]), 3 => self.fill("tie-times-thrice", &[]), _ => self.fill("tie-times", &[("{count}", self.number(count))]) }
     }
     fn player(&self, id: PlayerId) -> Told { Told::naming(crate::history::player_name(self.world, self.content, id), Entity::Player(id)) }
+    fn named_goods(&self, bundle: &a2_protocol::Bundle, candidates: &mut Vec<(String, Entity)>) {
+        for good in &bundle.goods {
+            let kind = match good {
+                Good::Items { kind, .. } | Good::Graded { kind, .. } => Some(*kind),
+                Good::Item { item } => self.world.items.get(item.index()).map(|item| item.kind),
+                _ => None,
+            };
+            if let Some(kind) = kind {
+                candidates.push((self.content.items[kind.index()].name.clone(), Entity::Kind(kind)));
+            }
+        }
+    }
 
     /// What a promise was about, as the world words promises, where the event records the promise: the thing promised and where, without the
     /// day it was due by and a fee that was nothing.
     fn deed(&self, event: EventId) -> Option<Told> {
         let promise = self.world.chronicle[event.index()].commitment?;
-        self.world.standing.commitments.get(promise.index())?;
-        Some(Told::from(trimmed_deed(&self.world.promise_words(promise)).as_str()))
+        let commitment = self.world.standing.commitments.get(promise.index())?;
+        let text = trimmed_deed(&self.world.promise_words(promise));
+        let mut candidates = Vec::<(String, Entity)>::new();
+        match &commitment.proposal {
+            Proposal::Exchange { give, want, .. } => {
+                self.named_goods(give, &mut candidates);
+                self.named_goods(want, &mut candidates);
+            }
+            Proposal::Commission { recipe, materials, payment, .. } => {
+                if let a2_content::Made::Item(kind) = self.content.recipes[recipe.index()].makes {
+                    candidates.push((self.content.items[kind.index()].name.clone(), Entity::Kind(kind)));
+                }
+                self.named_goods(materials, &mut candidates);
+                self.named_goods(payment, &mut candidates);
+            }
+            Proposal::GuildAttackOrder { target } => candidates.push((
+                crate::history::player_name(self.world, self.content, *target).to_owned(), Entity::Player(*target),
+            )),
+            Proposal::GuildBacking { challenger, .. } => candidates.push((
+                crate::history::player_name(self.world, self.content, *challenger).to_owned(), Entity::Player(*challenger),
+            )),
+            Proposal::RaidSignup { boss } => {
+                let boss = &self.content.bosses[boss.index()];
+                candidates.push((boss.name.clone(), Entity::Boss(boss.id)));
+            }
+            Proposal::Lesson { recipe, .. } => {
+                if let a2_content::Made::Item(kind) = self.content.recipes[recipe.index()].makes {
+                    candidates.push((self.content.items[kind.index()].name.clone(), Entity::Kind(kind)));
+                }
+            }
+            Proposal::Loan { item, .. } => {
+                if let Some(item) = self.world.items.get(item.index()) {
+                    candidates.push((self.content.items[item.kind.index()].name.clone(), Entity::Kind(item.kind)));
+                }
+            }
+            Proposal::Meal { dish, .. } => candidates.push((
+                self.content.items[dish.index()].name.clone(), Entity::Kind(*dish),
+            )),
+            _ => {}
+        }
+        candidates.sort_by_key(|(name, _)| std::cmp::Reverse(name.len()));
+        let mut mentions = Vec::new();
+        for (name, entity) in candidates {
+            if name.is_empty() { continue; }
+            let mut offset = 0;
+            while let Some(relative) = text[offset..].find(&name) {
+                let start = offset + relative;
+                let end = start + name.len();
+                let left_boundary = text[..start].chars().next_back().is_none_or(|c| !c.is_alphanumeric());
+                let right_boundary = text[end..].chars().next().is_none_or(|c| !c.is_alphanumeric());
+                let free = mentions.iter().all(|mention: &crate::told::Mentioned| end <= mention.range.start || start >= mention.range.end);
+                if left_boundary && right_boundary && free {
+                    mentions.push(crate::told::Mentioned { range: start..end, entity });
+                    break;
+                }
+                offset = end;
+                if offset >= text.len() { break; }
+            }
+        }
+        mentions.sort_by_key(|mention| mention.range.start);
+        Some(Told { text, mentions })
     }
     /// The creature or boss a rescue was from, as the rescue records it.
     fn opponent(&self, event: EventId) -> Option<(Told, bool)> {
@@ -118,6 +189,62 @@ impl<'a> TieTeller<'a> {
         match self.content.monsters.get(value) {
             Some(monster) => Some((Told::naming(&monster.name, Entity::Monster(monster.id)), false)),
             None => self.content.bosses.get(value - self.content.monsters.len()).map(|boss| (Told::naming(&boss.name, Entity::Boss(boss.id)), true)),
+        }
+    }
+    fn shared_foe(&self, from: Option<PlayerId>, tie: &Tie) -> Option<Told> {
+        let outing_foe=from.and_then(|from|self.world.expeditions.iter().rev().filter(|outing|outing.members.binary_search(&from).is_ok()&&outing.members.binary_search(&tie.other).is_ok()).find_map(|outing|{
+            outing.detail.as_ref()?.log.iter().rev().find_map(|entry|match entry.what {
+                a2_sim::expedition::Logged::Fight {monster,boss,..}=>match boss {
+                    Some(boss)=>self.content.bosses.get(boss.index()).map(|boss|Told::naming(&boss.name,Entity::Boss(boss.id))),
+                    None=>self.content.monsters.get(monster.index()).map(|monster|Told::naming(&monster.name,Entity::Monster(monster.id))),
+                },
+                a2_sim::expedition::Logged::Event {..}=>None,
+            })
+        }));
+        outing_foe.or_else(||tie.fights.iter().rev().find_map(|id| {
+            let fight=self.world.fights.iter().find(|fight|fight.id==*id)?;
+            match fight.boss {
+                Some(boss)=>self.content.bosses.get(boss.index()).map(|boss|Told::naming(&boss.name,Entity::Boss(boss.id))),
+                None=>self.content.monsters.get(fight.monster.index()).map(|monster|Told::naming(&monster.name,Entity::Monster(monster.id))),
+            }
+        }))
+    }
+    fn shared_hunter(&self, from: PlayerId, tie: &Tie) -> Option<Told> {
+        let hunt = self.content.runtime.chronicle(ChronicleName::PartyHunt)?;
+        self.world.chronicle.iter().rev().find_map(|event| {
+            if event.kind != hunt || !event.actors.contains(&from) || !event.actors.contains(&tie.other) { return None; }
+            event.actors.iter().copied().find(|who| *who != from && *who != tie.other).map(|who| self.player(who))
+        })
+    }
+    fn shared_friend(&self, from: PlayerId, tie: &Tie) -> Option<Told> {
+        let known_by_other = &self.world.players[tie.other.index()].relations;
+        self.world.players[from.index()].relations.iter().filter(|edge| edge.friend)
+            .filter_map(|edge| {
+                let at = known_by_other.binary_search_by_key(&edge.to, |known| known.to).ok()?;
+                let other = &known_by_other[at];
+                other.friend.then_some((edge, other))
+            })
+            .filter(|(edge, _)| edge.to != from && edge.to != tie.other)
+            .max_by_key(|(edge, other)| (edge.friend && other.friend, edge.familiarity.min(other.familiarity), edge.familiarity.get() + other.familiarity.get(), std::cmp::Reverse(edge.to)))
+            .map(|(edge, _)| self.player(edge.to))
+    }
+    fn death_foe(&self, tie: &Tie, lead: &Passed) -> Option<Told> {
+        let event = &self.world.chronicle[lead.first.index()];
+        let deceased = match lead.bond {
+            Bond::Mourned | Bond::Widowed => Some(tie.other),
+            Bond::MournedBy | Bond::LeftWidowed => event.actors.first().copied(),
+            _ => None,
+        }?;
+        match crate::why::death_cause(self.world, self.content, deceased)? {
+            crate::why::DeathCause::Monster(id) => {
+                let monster = &self.content.monsters[id.index()];
+                Some(Told::naming(&monster.name, Entity::Monster(id)))
+            }
+            crate::why::DeathCause::Boss(id) => {
+                let boss = &self.content.bosses[id.index()];
+                Some(Told::naming(&boss.name, Entity::Boss(id)))
+            }
+            _ => None,
         }
     }
 
@@ -229,6 +356,16 @@ impl<'a> TieTeller<'a> {
     /// The tie with `tie.other`, told. `standing` says whether `from` counts them a friend; `against_record` whether
     /// the sheet may still say of someone that they count them a friend against the record, which is said once of a person.
     pub fn tell(&self, tie: &Tie, standing: Option<&Standing>, against_record: bool) -> TieTale {
+        self.tell_with_source(None, tie, standing, against_record)
+    }
+
+    /// Tell `tie` for `from`, adding one shared foe, hunting companion, or friend when the tie has no specific detail.
+    /// `standing` is `from`'s current view of `tie.other`; `against_record` permits a recorded friendship to be stated against contrary events.
+    pub fn tell_for(&self, from: PlayerId, tie: &Tie, standing: Option<&Standing>, against_record: bool) -> TieTale {
+        self.tell_with_source(Some(from), tie, standing, against_record)
+    }
+
+    fn tell_with_source(&self, from: Option<PlayerId>, tie: &Tie, standing: Option<&Standing>, against_record: bool) -> TieTale {
         let other = self.player(tie.other);
         let shape = arc(tie, tie.outlived.is_some() || !self.world.players[tie.other.index()].is_alive());
         let lead = tie.passed.iter().filter(|passed| self.rank(tie, passed.bond) > 0).max_by_key(|passed| (self.rank(tie, passed.bond), passed.weight, std::cmp::Reverse(passed.bond)));
@@ -248,12 +385,26 @@ impl<'a> TieTeller<'a> {
             },
             None => (Told::default(), Vec::new(), "-".to_owned()),
         };
+        let death = tie.passed.iter().find(|passed| matches!(passed.bond, Bond::Mourned | Bond::MournedBy | Bond::Widowed | Bond::LeftWidowed))
+            .and_then(|passed| self.death_foe(tie, passed))
+            .map(|foe| self.fill("tie-death-foe", &[("{foe}", foe)]))
+            .unwrap_or_default();
         // A friend over a record that says otherwise is said to be so: only where the harm is the other's, outweighs the faith kept, and is the act told.
         let kept_against = |lead: &Passed| tie.passed.iter().find(|passed| passed.bond == if lead.bond == Bond::WordBrokenBy { Bond::WordKeptBy } else { Bond::KeptWordTo }).map_or(0, |passed| passed.count);
         let contradicts_friend = against_record && !marriage && standing.is_some_and(|standing| standing.friend) && shape.went_wrong()
             && lead.is_some_and(|lead| lead.bond.valence() == Valence::Harm && lead.bond.received() == Some(true) && lead.count > kept_against(lead));
         let friend = if contradicts_friend { self.fill("tie-friend-against-record", &[("{other}", other)]) } else { Told::default() };
-        let told = Told::join([act, friend].into_iter().filter(|part| !part.text.is_empty()), " ");
+        let already_specific=[&act,&death].into_iter().flat_map(|part|&part.mentions).any(|mention|match mention.entity {
+            Entity::Player(who)=>who!=tie.other&&Some(who)!=from,
+            Entity::Boss(_)|Entity::Monster(_)|Entity::Kind(_)|Entity::Gear(_)=>true,
+            _=>false,
+        });
+        let shared=if already_specific {None} else {
+            self.shared_foe(from,tie).map(|foe|self.fill("tie-shared-fight",&[("{foe}",foe)]))
+                .or_else(||from.and_then(|from|self.shared_hunter(from,tie)).map(|companion|self.fill("tie-shared-hunt",&[("{companion}",companion)])))
+                .or_else(||from.and_then(|from|self.shared_friend(from,tie)).map(|friend|self.fill("tie-shared-friend",&[("{friend}",friend)])))
+        };
+        let told = Told::join([act, death, friend, shared.unwrap_or_default()].into_iter().filter(|part| !part.text.is_empty()), " ");
         TieTale { arc: shape, told, skeleton: format!("{}|{form}|{contradicts_friend}", shape.name()), contradicts_friend, marriage, evidence }
     }
 }
@@ -321,10 +472,9 @@ impl<'a> CompanyTeller<'a> {
     fn prey(&self, company: &Company) -> Option<Told> {
         let (monster, most) = *company.prey.first()?;
         let all: u32 = company.prey.iter().map(|(_, count)| *count).sum();
-        if most * 2 < all { return None; }
         let name = Told::naming(&self.content.monsters[monster.index()].name, Entity::Monster(monster));
         let values = [("{quarry}", name), ("{most}", Told::from(most.to_string().as_str())), ("{n}", Told::from(all.to_string().as_str()))];
-        Some(self.fill(if most == all { "company-prey-all" } else { "company-prey" }, &values))
+        Some(self.fill(if most == all { "company-prey-all" } else if most * 2 >= all { "company-prey" } else { "company-prey-included" }, &values))
     }
 
     /// What came of the fights the run kept of exactly these people, in col. Nothing is said of fights the run did not keep.
@@ -409,7 +559,7 @@ mod tests {
         let mut told = 0;
         for player in &world.players {
             for tie in ties.of(world, player.id) {
-                let tale = teller.tell(&tie, None, true);
+                let tale = teller.tell_for(player.id, &tie, None, true);
                 if tale.arc == Arc::Brief { continue; }
                 told += 1;
                 let text = &tale.told.text;
@@ -421,7 +571,7 @@ mod tests {
         assert!(told > 0, "a real run has ties worth a row");
     }
 
-    use a2_base::{ids::{CommitmentId, MarriageId, NameId}, SimTime};
+    use a2_base::{ids::{CommitmentId, FightId, MarriageId, NameId}, Permille, SimTime};
     use a2_sim::state::ChronicleEvent;
 
     fn people(count: u32) -> (Content, World) {
@@ -442,12 +592,115 @@ mod tests {
         let ties = crate::ties::Ties::new(world, content);
         let tie = ties.of(world, PlayerId(from)).into_iter().find(|tie| tie.other == PlayerId(to)).expect("the two have a tie");
         let standing = Standing { familiarity: 50, trust: 0, affinity: 0, respect: 0, friend, last_contact: 0 };
-        TieTeller::new(world, content).tell(&tie, Some(&standing), against_record)
+        TieTeller::new(world, content).tell_for(PlayerId(from), &tie, Some(&standing), against_record)
     }
     fn marry(world: &mut World, first: u32, second: u32, day: u32) -> MarriageId {
         let id = MarriageId(u32::try_from(world.marriages.len()).unwrap());
         world.marriages.push(a2_protocol::MarriageStatus { exclusive: true, id, first_spouse: PlayerId(first), second_spouse: PlayerId(second), began: SimTime(day * 1440), ended: None });
         id
+    }
+
+    #[test]
+    fn a_tie_with_a_shared_fight_names_its_recorded_enemy() {
+        let (content,mut world)=people(8);
+        record(&content,&mut world,1,"friend-added",&[0,1],0,None);
+        record(&content,&mut world,2,"date-kept",&[0,1],0,None);
+        record(&content,&mut world,3,"date-kept",&[0,1],0,None);
+        let (_,source)=crate::test_run::twelve_days();
+        let mut fight=source.fights.first().expect("the reference run kept a fight").clone();
+        fight.id=FightId(u32::try_from(world.fights.len()).unwrap());
+        fight.players=vec![PlayerId(0),PlayerId(1)];
+        world.fights.push(fight);
+        let tale=told_of(&world,&content,0,1,false,false);
+        assert!(tale.told.text.contains("They fought ")&&tale.told.text.ends_with(" together."),"{}",tale.told.text);
+        assert!(tale.told.mentions.iter().any(|mention|matches!(mention.entity,Entity::Monster(_)|Entity::Boss(_))));
+    }
+
+    #[test]
+    fn a_tie_names_a_fight_from_a_shared_expedition_log() {
+        let (content, mut world) = people(8);
+        record(&content, &mut world, 1, "friend-added", &[0, 1], 0, None);
+        record(&content, &mut world, 2, "date-kept", &[0, 1], 0, None);
+        let monster = content.monsters[0].id;
+        world.expeditions.push(a2_sim::expedition::Expedition {
+            id: a2_base::ids::ExpeditionId(0), started: SimTime(3 * 1440), ended: Some(SimTime(4 * 1440)),
+            origin: a2_base::ids::LocationId(0), deepest: a2_base::ids::LocationId(0), depth: 0,
+            leader: PlayerId(0), purpose: None, company: a2_sim::expedition::Band::Party(a2_base::ids::PartyId(0)),
+            members: vec![PlayerId(0), PlayerId(1)], lost: Vec::new(), ending: a2_sim::expedition::Ending::Home,
+            tally: Default::default(), nerve: Vec::new(), significance: 1,
+            detail: Some(Box::new(a2_sim::expedition::Detail {
+                nerve: Vec::new(), path: Vec::new(), unlogged: 0,
+                log: vec![a2_sim::expedition::LogEntry {
+                    time: SimTime(3 * 1440), what: a2_sim::expedition::Logged::Fight {
+                        fight: FightId(0), place: a2_base::ids::LocationId(0), monster, count: 1,
+                        boss: None, result: a2_sim::bridge::FightResult::Won, harm: 0, remedies: 0, xp: 0, col: 0,
+                    },
+                }],
+            })),
+        });
+        let tale = told_of(&world, &content, 0, 1, false, false);
+        assert!(tale.told.text.ends_with(&format!("They fought {} together.", content.monsters[monster.index()].name)), "{}", tale.told.text);
+        assert!(tale.told.mentions.iter().any(|mention| mention.entity == Entity::Monster(monster)));
+    }
+
+    #[test]
+    fn a_tie_names_a_companion_from_a_shared_party_hunt() {
+        let (content, mut world) = people(8);
+        record(&content, &mut world, 1, "friend-added", &[0, 1], 0, None);
+        record(&content, &mut world, 2, "date-kept", &[0, 1], 0, None);
+        record(&content, &mut world, 3, "party-hunt", &[0, 1, 2], 0, None);
+        let tale = told_of(&world, &content, 0, 1, false, false);
+        assert!(tale.told.text.ends_with("The two hunted with Yui Shimizu."), "{}", tale.told.text);
+        assert!(tale.told.mentions.iter().any(|mention| mention.entity == Entity::Player(PlayerId(2))));
+    }
+
+    #[test]
+    fn a_tie_names_a_mutual_friend_from_both_relationship_records() {
+        let (content, mut world) = people(8);
+        record(&content, &mut world, 1, "friend-added", &[0, 1], 0, None);
+        record(&content, &mut world, 2, "date-kept", &[0, 1], 0, None);
+        for person in [0, 1] {
+            world.players[person].relations.push(a2_sim::state::Relationship {
+                reliability: Default::default(), routine_kept: 0, routine_broken: 0, presumed: Vec::new(), answers: Default::default(),
+                fights: 0, to: PlayerId(2), familiarity: Permille::ONE, trust: a2_base::Signed::new(0),
+                affinity: a2_base::Signed::new(0), respect: Permille::ZERO, friend: true, last_contact: 0,
+                memories: Vec::new(), seen: None, dead: false, occupation: None,
+            });
+        }
+        let tale = told_of(&world, &content, 0, 1, false, false);
+        assert!(tale.told.text.ends_with("They were both friends with Yui Shimizu."), "{}", tale.told.text);
+        assert!(tale.told.mentions.iter().any(|mention| mention.entity == Entity::Player(PlayerId(2))));
+    }
+
+    #[test]
+    fn a_company_names_a_creature_it_hunted_even_when_it_was_not_the_majority() {
+        let (content, world) = people(8);
+        let company = Company {
+            members: vec![PlayerId(0), PlayerId(1)], hunts: Vec::new(), wins: 0,
+            first: SimTime(0), last: SimTime(0), grounds: Vec::new(), fights: Vec::new(),
+            prey: vec![(a2_base::ids::MonsterId(0), 1), (a2_base::ids::MonsterId(1), 1), (a2_base::ids::MonsterId(2), 1)],
+            shared: Default::default(), ended: Ended::Apart,
+        };
+        let prey = CompanyTeller::new(&world, &content).prey(&company).unwrap();
+        assert!(prey.text.contains(&content.monsters[0].name), "{}", prey.text);
+        assert!(prey.mentions.iter().any(|mention| mention.entity == Entity::Monster(a2_base::ids::MonsterId(0))));
+    }
+
+    #[test]
+    fn a_broken_raid_promise_names_its_recorded_boss() {
+        use a2_protocol::{Proposal, Window};
+        let (content, mut world) = people(8);
+        let boss = content.bosses[0].id;
+        let window = Window { start: SimTime(0), end: SimTime(1440 * 40) };
+        world.standing.commitments.push(a2_sim::state::Commitment {
+            id: CommitmentId(0), created: SimTime(0), created_by: PlayerId(0), recipient: PlayerId(1),
+            proposal: Proposal::RaidSignup { boss }, window, location: None, obligations: Vec::new(),
+            phase: a2_sim::state::CPhase::Open, via: None, receipt: None,
+        });
+        record(&content, &mut world, 4, "commitment-broken", &[0, 1], 0, Some(0));
+        let tale = told_of(&world, &content, 0, 1, false, true);
+        assert!(tale.told.text.contains(&content.bosses[boss.index()].name), "{}", tale.told.text);
+        assert!(tale.told.mentions.iter().any(|mention| mention.entity == Entity::Boss(boss)));
     }
 
     /// A marriage is the tie: the wedding, then the vow broken on the day with the one it was broken with, then a death, each in its own words.
@@ -583,7 +836,8 @@ mod tests {
         world.players[6].life = a2_sim::state::Life::Dead { at: SimTime(9 * 1440), event: death };
         let tale = told_of(&world, &content, 7, 6, true, true);
         assert_eq!(tale.arc, Arc::Bereaved);
-        assert_eq!(tale.told.text, "They mourned Daichi Ishikawa, day 9.");
+        assert_eq!(tale.told.text, format!("They mourned Daichi Ishikawa, day 9. They fell to {}.", content.monsters[0].name));
+        assert!(tale.told.mentions.iter().any(|mention| matches!(mention.entity, Entity::Monster(_))));
     }
 
     #[test]
@@ -596,7 +850,7 @@ mod tests {
             let standings = standings(world, player.id);
             for tie in ties.of(world, player.id) {
                 let standing = standings.iter().find(|(to, _)| *to == tie.other).map(|(_, standing)| standing);
-                let tale = teller.tell(&tie, standing, true);
+                let tale = teller.tell_for(player.id, &tie, standing, true);
                 assert!(!tale.told.text.contains('{') && !tale.told.text.contains("  "), "{}", tale.told.text);
                 let words: Vec<&str> = tale.told.text.split_whitespace().collect();
                 assert!(!words.windows(3).any(|run| run[0] == "and" && run[1].chars().all(|letter| letter.is_ascii_digit()) && run[2].starts_with("more")), "no tie is cut off with a count: {}", tale.told.text);

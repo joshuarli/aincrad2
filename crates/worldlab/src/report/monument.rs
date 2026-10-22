@@ -39,10 +39,7 @@ impl Ctx<'_> {
         let mut days:Vec<u32>=dead.iter().map(|(at,_)|at.day()).collect();
         days.dedup();
         let said_days=match days.as_slice() {[one]=>one.to_string(),[rest@..,last]=>format!("{} and {last}",rest.iter().map(u32::to_string).collect::<Vec<_>>().join(", ")),[]=>String::new()};
-        let lede=match dead.len() {
-            1=>format!("1 person died in these {} days. It opens how it came about, and what followed.",axis.span()),
-            count=>format!("{count} people died in these {} days, in the order they fell. Each opens how it came about, and what followed.",axis.span()),
-        };
+        let lede=format!("{} died in these {} days, in the order they fell. Each opens how it came about, and what followed.",super::works::capital(&super::works::plural_words(dead.len(),"person","people")),axis.span());
         // A place that took several is said once, before the rows.
         let mut by_place=std::collections::BTreeMap::<a2_base::ids::LocationId,Vec<u32>>::new();
         for (at,id) in &dead {

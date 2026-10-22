@@ -41,7 +41,9 @@ fn day_sharing(rendered:&Rendered,report:&mut Report) {
 }
 
 /// The words that say a death in a line.
-const DEATH_WORDS:&[&str]=&["died","death","killed","fell ","mourn","stood over","was lost","lost to","bled out","bleeding out","widowed","never came back","left on the ground"];
+const DEATH_WORDS:&[&str]=&["died","death","killed","fell ","mourn","stood over","lost to","bled out","bleeding out","widowed","never came back","left on the ground"];
+
+fn tells_of_a_death(text:&str)->bool {DEATH_WORDS.iter().any(|word|text.contains(word))}
 
 /// Lines of the page's reading column that tell one person's death, in how many sections and
 /// how many lines, for the person it is told most about.
@@ -58,7 +60,7 @@ fn deaths(saved:&SavedRun,rendered:&Rendered,names:&Names,report:&mut Report) {
         let mut sections=BTreeMap::<a2_base::ids::PlayerId,BTreeSet<usize>>::new();
         let mut lines=BTreeMap::<a2_base::ids::PlayerId,usize>::new();
         for (at,surface) in told.iter().enumerate() {
-            for block in surface.blocks.iter().filter(|block|!is_heading(block)&&DEATH_WORDS.iter().any(|word|block.text.contains(word))) {
+            for block in surface.blocks.iter().filter(|block|!is_heading(block)&&tells_of_a_death(&block.text)) {
                 for who in names.in_line(&block.text).into_iter().filter(|who|dead.contains(who)) {
                     sections.entry(who).or_default().insert(at);*lines.entry(who).or_default()+=1;
                 }
@@ -161,6 +163,7 @@ fn chips(rendered:&Rendered,report:&mut Report) {
     let mut restating_row=Row::new("chips-restating-their-line","chips whose label is already words of the line they follow","0");
     let (mut any,mut any_restating)=(0,0);
     let mut restated=Vec::<String>::new();
+    let mut repeated_examples=Vec::<String>::new();
     let mut tabs:Vec<String>=rendered.tabs.iter().map(|tab|tab.key.clone()).collect();tabs.push(LIBRARY.to_owned());
     for tab in &tabs {
         let (mut chips,mut repeated,mut restating)=(0usize,0usize,0usize);
@@ -173,7 +176,7 @@ fn chips(rendered:&Rendered,report:&mut Report) {
                 sections.entry(key).or_default().push(block);
             }
             for blocks in sections.values() {
-                let mut shown=BTreeMap::<&str,usize>::new();
+                let mut shown=BTreeMap::<&str,(&Block,usize)>::new();
                 for block in blocks {
                     let mut here=BTreeSet::new();
                     for chip in block.chips.iter().filter(|chip|!chip.targets.is_empty()&&contains_words(&words(block.text.get(..chip.after).unwrap_or(&block.text)),&words(&chip.text))) {
@@ -182,13 +185,20 @@ fn chips(rendered:&Rendered,report:&mut Report) {
                     }
                     for chip in &block.chips {for target in &chip.targets {
                         chips+=1;
-                        if !here.insert(target.as_str()) {repeated+=1;continue;}
-                        let held=shown.entry(target).or_default();
-                        if *held>0 {repeated+=1;}
-                        *held+=1;
+                        if !here.insert(target.as_str()) {
+                            repeated+=1;
+                            if repeated_examples.len()<3 {repeated_examples.push(format!("{tab} · {} · {target} repeats in {:?}",surface.name,block.text));}
+                            continue;
+                        }
+                        let held=shown.entry(target).or_insert((block,0));
+                        if held.1>0 {
+                            repeated+=1;
+                            if repeated_examples.len()<3 {repeated_examples.push(format!("{tab} · {} · {target} in {:?} after {:?}",surface.name,block.text,held.0.text));}
+                        }
+                        held.1+=1;
                     }}
                 }
-                if let Some(most)=shown.values().max().copied().filter(|most|*most>=2) {
+                if let Some(most)=shown.values().map(|(_,count)|*count).max().filter(|most|*most>=2) {
                     if worst.1==0||most*worst.1>worst.0*blocks.len() {worst=(most,blocks.len());}
                 }
             }
@@ -200,6 +210,7 @@ fn chips(rendered:&Rendered,report:&mut Report) {
     }
     report.rows.push(row.gate(any==0,"P0.3, P1"));
     report.rows.push(restating_row.gate(any_restating==0,"P1"));
+    if !repeated_examples.is_empty() {report.notes.push(format!("repeated chips, first three:\n{}",repeated_examples.join("\n")));}
     if !restated.is_empty() {report.notes.push(format!("chips restating their line, first three:\n{}",restated.join("\n")));}
     report.rows.push(worst_row.watch());
 }
@@ -360,6 +371,12 @@ mod tests {
     }
 
     #[test]
+    fn a_clear_saying_no_one_was_lost_does_not_retell_a_death() {
+        assert!(!tells_of_a_death("Nobody was lost taking it."));
+        assert!(tells_of_a_death("Jiro Abe was lost to Illfang."));
+    }
+
+    #[test]
     fn a_chip_shown_again_in_one_section_is_a_repeat_and_one_per_section_is_not() {
         let with_chip=|text:&str,chip:&str|Block {tag:"p".into(),text:text.into(),chips:vec![super::super::html::Chip {text:chip.into(),targets:vec![chip.into()],after:text.len()}],..Block::default()};
         let mut section=chapter("world","thread",&[]);
@@ -368,6 +385,7 @@ mod tests {
         chips(&rendered(vec![section]),&mut report);
         assert_eq!(row(&report,"chips-repeated-in-section").status,super::super::table::Status::Fail);
         assert_eq!(row(&report,"chips-repeated-in-section").values[0].1.shown,"2 of 3");
+        assert!(report.notes.iter().any(|note|note.contains("x1")&&note.contains("one")&&note.contains("two")));
         let mut section=chapter("world","thread",&[]);
         section.blocks=vec![with_chip("one","x1"),with_chip("two","x2")];
         let mut report=Report::default();

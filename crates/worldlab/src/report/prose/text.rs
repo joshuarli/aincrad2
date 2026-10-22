@@ -6,22 +6,31 @@ use crate::storage::SavedRun;
 
 /// The words that stand in for a figure. A line that says "several" or "thousands" has a number
 /// in its record and tells it to nobody.
-const QUANTITY_WORDS:&[&str]=&["several","many","dozens","hundreds","thousands","once","twice","again and again"];
+const NUMBER_WORDS:&[&str]=&["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety","hundred","thousand"];
+const EXACT_QUANTITY_WORDS:&[&str]=&["once","twice"];
+const FOG_WORDS:&[&str]=&["several","many","dozens","hundreds","thousands","again and again"];
 
 fn word_boundary(text:&str,start:usize,end:usize)->bool {
     !text[..start].chars().next_back().is_some_and(char::is_alphanumeric)&&!text[end..].chars().next().is_some_and(char::is_alphanumeric)
 }
 
-/// Whether a line says a quantity in a word where its record holds a figure.
+/// Whether a line says an exact count in words.
 pub fn has_quantity_word(line:&str)->bool {
     let lower=line.to_lowercase();
-    QUANTITY_WORDS.iter().any(|word|lower.match_indices(word).any(|(at,found)|lower.len()==line.len()&&word_boundary(&lower,at,at+found.len())))
+    NUMBER_WORDS.iter().chain(EXACT_QUANTITY_WORDS).any(|word|lower.match_indices(word).any(|(at,found)|{
+        if lower.len()!=line.len()||!word_boundary(&lower,at,at+found.len()) {return false;}
+        let before=line[..at].trim_end().rsplit(|letter:char|!letter.is_alphanumeric()).next().unwrap_or("");
+        let after=line[at+found.len()..].trim_start();
+        let prior=line[..at].split_whitespace().last().unwrap_or("").trim_matches(|letter:char|!letter.is_alphanumeric());
+        !(before.eq_ignore_ascii_case("every")||*word=="one"&&(after.starts_with("by one")||after.starts_with("of ")||after.starts_with("another"))||line[at..at+found.len()].chars().next().is_some_and(char::is_uppercase)&&prior.chars().next().is_some_and(char::is_uppercase))
+    }))
 }
+
+pub fn is_number_word(word:&str)->bool {NUMBER_WORDS.contains(&word.to_lowercase().as_str())}
 
 /// Whether a line says a quantity in a word that stands in for a figure its record holds: the fog
 /// of "several conversations" and "hundreds of col". An exact count ("twice", "11 times") is not.
 pub fn has_fog_word(line:&str)->bool {
-    const FOG_WORDS:&[&str]=&["several","many","dozens","hundreds","thousands","again and again"];
     let lower=line.to_lowercase();
     FOG_WORDS.iter().any(|word|lower.match_indices(word).any(|(at,found)|lower.len()==line.len()&&word_boundary(&lower,at,at+found.len())))
 }
@@ -148,9 +157,23 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_quantity_word_is_found_whole_and_a_word_that_holds_it_is_not() {
-        assert!(has_quantity_word("thousands of conversations")&&has_quantity_word("They lost their nerve several times, again and again")&&has_quantity_word("Once, in Tolbana, they won"));
-        assert!(!has_quantity_word("a manyfold house and a twiceborn child, someone's stonce")&&!has_quantity_word("fought 5 fights"));
+    fn exact_counts_are_found_whole_and_a_word_that_holds_one_is_not() {
+        assert!(has_quantity_word("Once, in Tolbana, they won")&&has_quantity_word("They mourned three people"));
+        assert!(!has_quantity_word("thousands of conversations")&&!has_quantity_word("They lost their nerve several times, again and again")&&!has_quantity_word("a manyfold house and a twiceborn child, someone's stonce")&&!has_quantity_word("fought 5 fights"));
+    }
+
+    #[test]
+    fn exact_count_words_are_shared_by_count_readers() {
+        assert!(is_number_word("three")&&is_number_word("TWENTY")&&!is_number_word("thrice"));
+    }
+
+    #[test]
+    fn exact_count_reading_ignores_pronouns_and_name_words() {
+        assert!(!has_quantity_word("Turned down proposals from Hina and Hayato, every one of whom had broken their word first"));
+        assert!(!has_quantity_word("They married Harry One in Town of Beginnings"));
+        assert!(!has_quantity_word("One of them broke their word"));
+        assert!(has_quantity_word("One proposal broke their word")&&has_quantity_word("They lost one fight")&&has_quantity_word("They fought three times"));
+        assert!(!has_quantity_word("They married Harry Two in Town of Beginnings"));
     }
 
     #[test]

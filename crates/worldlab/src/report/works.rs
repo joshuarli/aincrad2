@@ -6,7 +6,7 @@
 use std::collections::{BTreeMap,BTreeSet};
 use a2_analysis::scales::{numeral,percent};
 use a2_analysis::works::{self,Work};
-use a2_base::SimTime;
+use a2_base::{Part,SimTime};
 use a2_base::fixed::mul_div;
 use a2_base::ids::{EventId,ItemKindId,LocationId,PlayerId,SkillId,TraitId};
 use a2_content::runtime::{ChronicleName,FactName,ScaleName,SkillName};
@@ -83,6 +83,14 @@ pub(super) fn figure(raw:impl Into<i64>)->String {let raw=raw.into();format!("{}
 pub(super) fn plural(count:impl Into<i64>,one:&str,many:&str)->String {
     let count=count.into();
     format!("{}{} {}",if count<0 {"−"} else {""},grouped(count.unsigned_abs()),if count==1 {one} else {many})
+}
+fn part_quantity(part:Part,count:u16)->String {
+    let name=if part==Part::Fittings&&count==1 {"fitting"} else {part.name()};
+    format!("{count} {name}")
+}
+
+pub(super) fn plural_words(count:usize,one:&str,many:&str)->String {
+    format!("{} {}",a2_base::prose::number_word(count),if count==1 {one} else {many})
 }
 
 impl<'a> Ctx<'a> {
@@ -356,11 +364,10 @@ impl<'a> Ctx<'a> {
         // The road a sale was of is drawn as the route itself, which says what was agreed and what the rest of its story told.
         let road=if work.kind==N::FactSold {commitment.map(|commitment|self.sold_road(commitment)).filter(|places|places.len()>1)} else {None};
         if track.is_none() {sheet=sheet.highlight("How rare",capital(&rarity));}
-        // A sale's purse is what the seller held when the floor fell, not at the end of the run, and how it stands is a tag.
         let sale=matches!(work.kind,N::FactSold)&&road.is_some();
         if sale {
             if let Some(who)=event.actors.first() {
-                sheet=sheet.highlight(format!("{}'s purse {}",escape(a2_analysis::history::player_name(&saved.world,&saved.content,*who)),self.moment.when(&saved.world.telling)),col(saved.world.players[who.index()].wallet));
+                sheet=sheet.highlight(format!("Seller's purse {}",self.moment.when(&saved.world.telling)),col(saved.world.players[who.index()].wallet));
             }
             if let Some((stands,tone))=commitment.map(|commitment|self.commitment_stands(commitment)) {
                 sheet=sheet.highlight("How it stands",format!("<span class=\"tag{}\">{}</span>",if tone.is_empty() {String::new()} else {format!(" {tone}")},escape(&stands)));
@@ -404,7 +411,6 @@ impl<'a> Ctx<'a> {
         let saved=self.saved;let content=&saved.content;let world=&saved.world;
         let named=usize::try_from(event.value).ok();
         let who=event.actors.first().copied();
-        let name=|id:PlayerId|escape(a2_analysis::history::player_name(world,content,id));
         let skill=|id:PlayerId,skill:SkillId|world.players[id.index()].proficiency.get(&skill).map_or(0,|held|i64::from(held.get()));
         let stands=|id:PlayerId,craft:SkillId|self.say_plain("works-stands",&[("{skill}",skill(id,craft).to_string()),("{craft}",self.mention(Term::Skill(craft))),("{when}",self.moment.when(&self.saved.world.telling).to_string())]);
         let thing=|kind:ItemKindId|self.mention(Ref::Kind(kind));
@@ -438,12 +444,12 @@ impl<'a> Ctx<'a> {
                     if let (Some(id),Some(fishing))=(who,content.runtime.skill(SkillName::Fishing)) {
                         let round=(i64::from(rules.contest_even)+skill(id,fishing)-i64::from(strength)).clamp(i64::from(rules.contest_floor),i64::from(rules.contest_cap));
                         let all=(0..rules.contest_rounds).fold(1000,|held,_|mul_div(held,round,1000));
-                        facts=facts.add(format!("{}'s odds",name(id)),self.chance_tip(a2_content::DrawKind::FishContest,self.say_plain("works-odds",&[("{stands}",stands(id,fishing)),("{round}",percent(round)),("{all}",percent(all))])));
+                        facts=facts.add("Angler's odds",self.chance_tip(a2_content::DrawKind::FishContest,self.say_plain("works-odds",&[("{stands}",stands(id,fishing)),("{round}",percent(round)),("{all}",percent(all))])));
                     }
                 } else if let (Some(id),Some(fishing))=(who,content.runtime.skill(SkillName::Fishing)) {
                     let best=world.players[id.index()].larder.angling.records.iter().find(|record|record.fish==fish.id).map(|record|record.grade);
                     let worth=|grade:u8|col(mul_div(i64::from(fish.sell_price),i64::from(rules.worth_by_grade[usize::from(grade.clamp(1,5))-1]),1000));
-                    facts=facts.add(format!("{}'s hand",name(id)),format!("{}{}",stands(id,fishing),best.map_or(String::new(),|grade|self.say_plain("works-hand-best",&[("{fish}",escape(&fish.name)),("{grade}",numeral(grade).to_string()),("{worth}",worth(grade))]))));
+                    facts=facts.add("Angler's hand",format!("{}{}",stands(id,fishing),best.map_or(String::new(),|grade|self.say_plain("works-hand-best",&[("{fish}",escape(&fish.name)),("{grade}",numeral(grade).to_string()),("{worth}",worth(grade))]))));
                 }
             },
             N::HiddenWaterFound=>{
@@ -457,7 +463,7 @@ impl<'a> Ctx<'a> {
                     .add("What it has given",self.say_plain("works-water-given",&[("{hours}",self.say_counted("works-hours",tally.hours,&[])),("{fish}",self.say_counted("works-fish",landed,&[])),("{when}",self.moment.when(&self.saved.world.telling).to_string())]));
                 if let Some(fish)=water.named_fish {facts=facts.add("Its great fish",thing(fish));}
             },
-            N::FairTrade=>if let Some(id)=who {facts=facts.add(format!("{}'s purse",name(id)),self.say_plain("works-purse",&[("{col}",col(world.players[id.index()].wallet)),("{when}",self.moment.when(&self.saved.world.telling).to_string())]));},
+            N::FairTrade=>if let Some(id)=who {facts=facts.add("Proposer's purse",self.say_plain("works-purse",&[("{col}",col(world.players[id.index()].wallet)),("{when}",self.moment.when(&self.saved.world.telling).to_string())]));},
             N::WaterSecretSold|N::BookSold|N::EstateBought|N::Sell|N::Buy|N::FactSold=>{
                 facts=facts.add("The price",col(event.value));
                 if matches!(work.kind,N::Sell|N::Buy) {
@@ -467,7 +473,10 @@ impl<'a> Ctx<'a> {
                         None=>self.say_plain("works-sale-uncounted",&[]),
                     });
                 }
-                if let Some(id)=who {facts=facts.add(format!("{}'s purse",name(id)),self.say_plain("works-purse",&[("{col}",col(world.players[id.index()].wallet)),("{when}",self.moment.when(&self.saved.world.telling).to_string())]));}
+                if let Some(id)=who {
+                    let label=if matches!(work.kind,N::Buy|N::EstateBought) {"Buyer's purse"} else {"Seller's purse"};
+                    facts=facts.add(label,self.say_plain("works-purse",&[("{col}",col(world.players[id.index()].wallet)),("{when}",self.moment.when(&self.saved.world.telling).to_string())]));
+                }
                 if work.kind==N::BookSold {facts=self.book_figures(facts,event);}
             },
             N::FineMeal|N::TasteOfHome=>{
@@ -475,7 +484,7 @@ impl<'a> Ctx<'a> {
                 let served=content.dishes.iter().find(|def|def.item==dish.id);
                 facts=facts.add("The dish",format!("{}{}",thing(dish.id),served.and_then(|def|def.price).map_or(String::new(),|price|self.say_plain("works-dish-price",&[("{price}",col(price))]))));
                 if let (N::TasteOfHome,Some(id))=(work.kind,who) {
-                    facts=facts.add(self.say_plain("work-row-what-missed",&[("{id}",(name(id)).to_string())]),escape(&content.comfort_foods[world.players[id.index()].sheet.comfort_food.index()]));
+                    facts=facts.add("What they missed",escape(&content.comfort_foods[world.players[id.index()].sheet.comfort_food.index()]));
                 }
             },
             N::BecameDependent|N::GotOut=>if let Some(habit)=named.and_then(|at|content.habits.get(at)) {
@@ -495,7 +504,7 @@ impl<'a> Ctx<'a> {
                         ("{kills}",if content.items[made.kind.index()].kind==a2_content::ItemKind::Weapon {self.say_plain("works-piece-kills",&[("{kills}",made.kills.to_string())])} else {String::new()})]));}
                 }
                 if let Some(lot)=self.things.lot_of(event.id) {facts=facts.add("What was made",self.say_plain("works-made-lot",&[("{lot}",self.mention(Ref::Lot(lot)))]));}
-                if let (Some(id),Some(recipe))=(who,works::recipe_of(world,content,work)) {facts=facts.add(format!("{}'s hand",name(id)),stands(id,recipe.craft));}
+                if let (Some(id),Some(recipe))=(who,works::recipe_of(world,content,work)) {facts=facts.add("Maker's hand",stands(id,recipe.craft));}
                 if work.kind==N::TakenApart {
                     let rules=&content.crafting;
                     facts=facts.add("Taking it apart",self.say_plain("works-take-apart",&[("{base}",percent(i64::from(rules.take_apart_base))),("{floor}",percent(i64::from(rules.take_apart_floor))),("{outcome}",self.say_plain(if event.value>0 {"works-take-apart-learned"} else {"works-take-apart-nothing"},&[]))]));
@@ -584,7 +593,6 @@ impl<'a> Ctx<'a> {
         facts
     }
 
-    /// What a bundle holds, each thing a link.
     pub(super) fn goods(&self,bundle:&a2_protocol::Bundle)->String {
         use a2_protocol::Good;
         if bundle.goods.is_empty() {return self.say_plain("works-goods-nothing",&[]);}
@@ -594,7 +602,7 @@ impl<'a> Ctx<'a> {
             Good::Item {item}=>self.mention(Ref::Gear(*item)),
             Good::Fact {fact}=>self.say_plain("works-goods-fact",&[("{fact}",self.fact_said(a2_sim::state::FactKey::from(fact)))]),
             Good::Stock {stock,amount}=>format!("{amount} {}",stock.name()),
-            Good::Parts {part,qty}=>format!("{qty} {}",part.name()),
+            Good::Parts {part,qty}=>part_quantity(*part,u16::from(*qty)),
             Good::Graded {kind,grade,qty}=>self.say_plain("works-goods-graded",&[("{qty}",qty.to_string()),("{kind}",self.mention(Ref::Kind(*kind))),("{grade}",numeral(*grade).to_string())]),
         }).collect::<Vec<_>>().join(", ")
     }
@@ -679,7 +687,7 @@ impl<'a> Ctx<'a> {
     }
     fn recipe_figures(&self,mut facts:Facts,recipe:&RecipeDef)->Facts {
         let content=&self.saved.content;let rules=&content.crafting;
-        let mut goes:Vec<String>=recipe.fuel.iter().map(|(stock,amount)|format!("{amount} {}",stock.name())).chain(recipe.parts.iter().map(|(part,count)|format!("{count} {}",part.name()))).collect();
+        let mut goes:Vec<String>=recipe.fuel.iter().map(|(stock,amount)|format!("{amount} {}",stock.name())).chain(recipe.parts.iter().map(|(part,count)|part_quantity(*part,*count))).collect();
         goes.extend(recipe.keys.iter().map(|(kind,count)|format!("{count} {}",self.mention(Ref::Kind(*kind)))));
         goes.extend(recipe.ingredients.iter().map(|(need,count)|match need {IngredientNeed::Item(kind)=>format!("{count} {}",self.mention(Ref::Kind(*kind))),IngredientNeed::AnyOf(group)=>format!("{count} of any {}",group.name())}));
         let made=match recipe.makes {Made::Item(kind)=>self.mention(Ref::Kind(kind)),_=>escape(&content.made_name(recipe))};
@@ -707,4 +715,22 @@ impl<'a> Ctx<'a> {
 /// "first" to "fourth" in words, and every later place as a numeral ("21st").
 pub(super) fn ordinal(telling:&a2_content::telling::TellingPack,n:u8)->String {
     match n {1..=4=>super::told::say(telling,&format!("ordinal-word-{n}"),&[]),n=>super::livelihood::ordinal(telling,usize::from(n))}
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn part_quantities_name_one_fitting_in_the_singular() {
+        assert_eq!(part_quantity(Part::Fittings,1),"1 fitting");
+        assert_eq!(part_quantity(Part::Fittings,2),"2 fittings");
+        assert_eq!(part_quantity(Part::Grip,1),"1 grip");
+    }
+
+    #[test]
+    fn plural_words_choose_a_singular_noun_only_for_one() {
+        assert_eq!(plural_words(1,"person","people"),"one person");
+        assert_eq!(plural_words(2,"person","people"),"two people");
+    }
 }

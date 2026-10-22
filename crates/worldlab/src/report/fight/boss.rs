@@ -4,7 +4,7 @@
 use minijinja::{context,Value};
 use a2_analysis::ties::{RaidCompany,RaidOutcome};
 use a2_base::ids::{BossId,PlayerId};
-use super::super::{assets::html,livelihood,sheets::{Ctx,Ref},skeleton::{Row,MAX_ROWS}};
+use super::super::{assets::html,escape,livelihood,sheets::{Ctx,Entry,Ref},skeleton::{Row,MAX_ROWS}};
 
 /// The days of the run a strip is ruled in, and the ticks along it: about six, on a round number of days.
 fn ticks(days:u32)->Vec<u32> {
@@ -95,14 +95,37 @@ impl Ctx<'_> {
                 lanes=>true,rows,days,ticks=>ticks(days),fell=>fell.map(|day|context! {day,said=>format!("{} fell · day {day}",short_name(&saved.content.bosses[boss.index()].name))}),
             })
         } else {
-            self.boss_strip_and_rows(&companies,&attempts,days)
+            self.boss_strip_and_rows(boss,&companies,&attempts,days)
         };
         Marches {html:html_of,lanes}
     }
 
+    pub(in crate::report) fn boss_marches_sheet(&self,boss:BossId)->Entry {
+        let world=&self.saved.world;
+        let mut companies:Vec<&RaidCompany>=self.groups().raids.iter().filter(|company|company.boss==boss).collect();
+        companies.sort_by_key(|company|(company.formed,company.raid));
+        let mut rows:Vec<(u32,Value)>=companies.iter().map(|company|{
+            let (when,ending)=match company.outcome {
+                RaidOutcome::Cleared(at)|RaidOutcome::Repelled(at)=>(format!("formed day {} · went in day {}",company.formed.day(),at.day()),ending(company.outcome)),
+                outcome=>(format!("formed day {}",company.formed.day()),ending(outcome)),
+            };
+            (company.formed.0,context! {name=>html(self.mention(Ref::Raid(company.raid))),detail=>format!("{when} · {} mustered · {ending}",company.mustered.len())})
+        }).collect();
+        for fight in world.fights.iter().filter(|fight|fight.boss==Some(boss)&&!companies.iter().any(|company|Some(company.raid)==fight.raid)) {
+            rows.push((fight.time.0,context! {name=>html(self.mention(Ref::Fight(fight.id))),detail=>format!("day {} · {}",fight.time.day(),super::result_name(fight.result).0.to_lowercase())}));
+        }
+        rows.sort_by_key(|(time,_)|*time);
+        let total=rows.len();
+        let body=self.assets.render("boss-march-list.html",context! {
+            boss=>html(self.mention(Ref::Boss(boss))),rows=>rows.into_iter().map(|(_,row)|row).collect::<Vec<_>>(),
+        });
+        let title=format!("Marches on {}",self.label(Ref::Boss(boss)));
+        Entry {kind:"group",eyebrow:"Boss marches".into(),tip:super::super::works::plural(i64::try_from(total).expect("march and attempt count fits"),"march and attempt","marches and attempts"),title,body,attrs:String::new()}
+    }
+
     /// Many came: one strip of days with a ring for each march that mustered and a diamond for the one that took it,
     /// then the first few marches and the last, each a row, and a line for what was left out.
-    fn boss_strip_and_rows(&self,companies:&[&RaidCompany],attempts:&[&a2_sim::bridge::FightRecord],days:u32)->String {
+    fn boss_strip_and_rows(&self,boss:BossId,companies:&[&RaidCompany],attempts:&[&a2_sim::bridge::FightRecord],days:u32)->String {
         let saved=self.saved;let world=&saved.world;
         let ordinal=|nth:usize|if (1..=10).contains(&nth) {self.say_plain(&format!("ordinal-{nth}"),&[])} else {livelihood::ordinal(&world.telling,nth)};
         let mut marks:Vec<Value>=Vec::new();
@@ -143,8 +166,11 @@ impl Ctx<'_> {
         // The last of the five stands for the end of it, so a long list keeps what settled it.
         let more=rows.len().saturating_sub(MAX_ROWS);
         if more>0 {rows.drain(MAX_ROWS-1..rows.len()-1);}
-        let list=self.listed(rows,|_|String::new());
-        let list=if more>0 {format!("{list}<span class=\"left-out\">and {more} more marches before it</span>")} else {list};
+        let mut list=super::super::skeleton::rows(self.assets,rows,|_|unreachable!("the visible boss rows fit"));
+        if more>0 {
+            let key=self.key(Ref::BossMarches(boss));
+            list.push_str(&format!("<a class=\"more\" data-ref=\"{key}\" data-kind=\"group\">{}</a>",escape(&format!("and {more} more marches before it"))));
+        }
         let said:Vec<Value>=endings.into_iter().map(|(word,day,count)|{
             let cap=super::super::works::capital(word);
             context! {day,said=>match count {1=>cap,2=>format!("{cap}, twice"),_=>format!("{cap}, {} times",a2_battle_text::sheet::count_word(count))},left=>day*100>days*40}

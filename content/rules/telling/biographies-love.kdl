@@ -30,13 +30,13 @@ template "biography-wedding-together" { text "They were still married at the end
 // The vow broken, told with the wedding it was made at; "that same day" where it was the day of the wedding.
 template "biography-wedding-breach" { text "They broke the vow with {lover} on day {day}." }
 template "biography-wedding-breach-same-day" { text "They broke the vow with {lover} that same day." }
-template "biography-wedding-breach-often" { text "They broke the vow {times}, the first with {lover} on day {day}." }
+template "biography-wedding-breach-often" { text "They broke the vow with {lover} first, on day {day}." }
 template "biography-wedding-breached" { text "{unfaithful} broke the vow with {lover} on day {day}." }
 template "biography-wedding-breached-same-day" { text "{unfaithful} broke the vow with {lover} that same day." }
-template "biography-wedding-breached-often" { text "{unfaithful} broke the vow {times}, the first with {lover} on day {day}." }
+template "biography-wedding-breached-often" { text "{unfaithful} first broke the vow with {lover}, on day {day}." }
 template "biography-wedding-after-widowing" { text "They had been widowed on day {when}, when {late} died." }
 template "biography-wedding-after-parting" { text "Their marriage to {late} had ended on day {when}." }
-template "biography-fidelity-breached" { text "Broke their marriage vow with {other}."; many "Broke their marriage vow {times}: with {other}." }
+template "biography-fidelity-breached" { text "Broke their marriage vow with {other}."; many "Broke their marriage vow with {other}." }
 template "biography-fidelity-shared" { text "Shared intimacy with {other}, who was bound by a marriage vow."; many "Shared intimacy with {other}, bound by a marriage vow." }
 template "biography-affair-heard" {
     text "Word of their affair with {other} reached {learner}."

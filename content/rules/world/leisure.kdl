@@ -283,6 +283,8 @@ chronicle "outing-broken" {
     actor "waiter" optional=#true
     commitment "outing"
     value "pastime" type="pastime"
+    caused
+    decided-by "absentee"
 }
 
 chronicle "spar" {

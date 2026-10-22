@@ -60,7 +60,7 @@ use codex::{Term,Word};
 use sheets::{Ctx,Moment,Ref,Template};
 
 /// `counts` says the paragraph is a count over the whole run, which rests on no one event. `label` is the word that leads it.
-struct ChapterParagraph {text:String,evidence:Vec<EventId>,counts:bool,label:Option<&'static str>}
+struct ChapterParagraph {text:String,evidence:Vec<EventId>,claimless:bool,label:Option<&'static str>}
 /// A chapter: its title, its paragraphs, and how the page lays it out beyond them. `headline` is one sentence over the paragraphs that says what
 /// they come to, `heads` the sub-heads that stand before the paragraphs at the places given, and `table` that the paragraphs are rows of a
 /// table when each reads as a day, a place and what was said there.
@@ -82,9 +82,9 @@ impl Ctx<'_> {
 impl Chapter {
     fn new(title:impl Into<String>)->Self {Self {title:title.into(),paragraphs:vec![],headline:None,heads:Vec::new(),table:false}}
     fn add(&mut self,text:String,events:impl IntoIterator<Item=EventId>) {
-        self.paragraphs.push(ChapterParagraph {text,evidence:events.into_iter().collect(),counts:false,label:None});
+        self.paragraphs.push(ChapterParagraph {text,evidence:events.into_iter().collect(),claimless:false,label:None});
     }
-    fn add_counts(&mut self,text:String) {self.paragraphs.push(ChapterParagraph {text,evidence:Vec::new(),counts:true,label:None});}
+    fn add_counts(&mut self,text:String) {self.paragraphs.push(ChapterParagraph {text,evidence:Vec::new(),claimless:true,label:None});}
 }
 fn escape(text:&str)->String {
     let mut out=String::with_capacity(text.len());
@@ -646,7 +646,7 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
         let floor=tab.since.map_or(0,|before|before.floor);
         let name=match (tab.since.is_some(),quiet>=QUIET_DAYS_A_PREMISE) {(false,false)=>"records-first-death",(false,true)=>"records-first-death-after-quiet",(true,false)=>"records-first-death-on-floor",(true,true)=>"records-first-death-on-floor-after-quiet"};
         records.add(told_template(tab,name,&[("{who}",names(saved,&first.actors)),("{day}",first.time.day().to_string()),("{where}",ltok(first.location)),("{days}",quiet.to_string()),("{floor}",floor.to_string())]),[first.id]);
-        if deaths.len()>1 {records.add(told_template(tab,"records-deaths",&[("{count}",works::capital(&a2_base::prose::number_word(deaths.len()-1))),("{rest}",if deaths.len()==2 {"other".to_owned()} else {"others".to_owned()})]),Vec::new());}
+        if deaths.len()>1 {records.add_counts(told_template(tab,"records-deaths",&[("{count}",works::capital(&a2_base::prose::number_word(deaths.len()-1))),("{rest}",if deaths.len()==2 {"other".to_owned()} else {"others".to_owned()})]));}
     } else {
         records.add(told_template(tab,if tab.since.is_some() {"records-no-deaths-on-floor"} else {"records-no-deaths"},&[]),Vec::new());
     }

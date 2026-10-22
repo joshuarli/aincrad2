@@ -26,7 +26,9 @@ pub(in crate::report) struct DeathCard {
     pub(in crate::report) cost_events:Vec<EventId>,
     /// The mourners as one count with its roster behind one link, and the one who stood over the dead when one did.
     pub(in crate::report) grief:Option<String>,
+    pub(in crate::report) grief_events:Vec<EventId>,
     pub(in crate::report) change:Option<String>,
+    pub(in crate::report) change_events:Vec<EventId>,
     /// The mourners in a few words, without a link, for a row that already links the death.
     pub(in crate::report) mourned:Option<String>,
     /// How many mourned them, by the count the record keeps.
@@ -75,7 +77,11 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
     };
     // Who was left a widow is told with the death, wherever the death is.
     let headline=match death.spouse {
-        Some(spouse)=>format!("{headline} {}",say(telling,"death-spouse",&[("{spouse}",ptok(spouse.who)),("{day}",spouse.married.day().to_string())])),
+        Some(spouse)=>{
+            let since=death.at.day().saturating_sub(spouse.married.day());
+            let template=match since {0=>"death-spouse-same-day",1..=30=>"death-spouse-recent",_=>"death-spouse"};
+            format!("{headline} {}",say(telling,template,&[("{spouse}",ptok(spouse.who)),("{day}",spouse.married.day().to_string())]))
+        },
         None=>headline,
     };
 
@@ -145,6 +151,10 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
             None=>say(telling,"death-grief",&[("{count}",dtok(death.dead,&people(count))),("{who}",who.clone()),("{day}",day.clone()),("{named}",list(telling,&named)),("{wakes}",wakes)]),
         }),
     };
+    let after=world.chronicle.partition_point(|event|event.time<death.at);
+    let until=a2_base::SimTime(death.at.0+a2_base::calibration::storytelling::AFTERMATH_DAYS*a2_base::time::MINUTES_PER_DAY);
+    let grief_events:Vec<EventId>=world.chronicle[after..].iter().take_while(|event|event.time<=until).filter(|event|named_kind(event,ChronicleName::Grief)&&event.actors.get(1)==Some(&death.dead)&&death.mourners.contains(&event.actors[0])).map(|event|event.id).collect();
+    let wake_events:Vec<EventId>=world.chronicle[after..].iter().take_while(|event|event.time<=until).filter(|event|named_kind(event,ChronicleName::WakeKept)&&event.actors.get(1)==Some(&death.dead)&&death.wakes.contains(&event.actors[0])).map(|event|event.id).collect();
     // The one who stood over the dead is said to have only when they were there within the hour, in the words of their own grief.
     let mut told:Vec<EventId>=vec![death.event];
     if let (Some(text),Some(witness))=(grief.as_mut(),death.witness) {
@@ -154,6 +164,8 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
         }
     }
     told.extend(death.heirs.iter().map(|(_,_,event)|*event));
+    told.extend(grief_events.iter().copied());
+    told.extend(wake_events);
     // The headline has said the march turned back, or took the floor, so the events that record that are told with it.
     told.extend(minute_events.iter().filter(|event|named_kind(event,ChronicleName::BossRetreat)||named_kind(event,ChronicleName::BossCleared)).map(|event|event.id));
     // Who ran and who was left is what the fight's telling says of them.
@@ -164,10 +176,13 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
         _=>Some(say(telling,"death-mourned",&[("{count}",count.to_string()),("{day}",death.counted_to.to_string())])),
     };
     let mut changes=Vec::new();
-    for (who,_) in death.took_the_room.iter().take(2) {changes.push(say(telling,"after-room",&[("{who}",ptok(*who))]));}
-    for (who,_) in death.changed_course.iter().take(2) {changes.push(say(telling,"after-course",&[("{who}",ptok(*who))]));}
+    let mut change_events=Vec::new();
+    for (who,event) in death.took_the_room.iter().take(2) {changes.push(say(telling,"after-room",&[("{who}",ptok(*who))]));change_events.push(*event);}
+    for (who,event) in death.changed_course.iter().take(2) {changes.push(say(telling,"after-course",&[("{who}",ptok(*who))]));change_events.push(*event);}
     let change=(!changes.is_empty()).then(||changes.join(" "));
-    DeathCard {headline,headline_events,why,decision,how,cost,cost_events,grief,change,mourned,mourners:count,told}
+    told.extend(change_events.iter().copied());
+    told.sort_unstable();told.dedup();
+    DeathCard {headline,headline_events,why,decision,how,cost,cost_events,grief,grief_events,change,change_events,mourned,mourners:count,told}
 }
 
 /// Some tokens or names as a list in a sentence: "A", "A and B", "A, B and C".

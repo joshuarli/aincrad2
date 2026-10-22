@@ -1,17 +1,9 @@
 pack "telling"
 
-// A working life, told once, from the first day of it to the last. Each line is a frame, and a
-// frame may end on one fact worth a figure: the `{clauses}` of a frame, which is empty or a
-// colon and that fact. Nothing is counted in a word such as "several" or "many": a figure is
-// told where it is the point, and otherwise the frame says what marks the life and no more.
-//
 // The field: where they fought most and beside whom most. The first two are true of
 // anyone who won a fight; each of the others says one thing that marks a way of hunting:
 // more fights won than anyone, one companion in most of them, more run from than won,
 // none run from, one ground only, and no ground for as many as half.
-template "biography-fact-lead" {
-    text ": {fact}"
-}
 template "biography-work-field" {
     text "Hunted {place} more than anywhere, most often beside {other}{clauses}."
 }
@@ -48,10 +40,6 @@ template "biography-work-field-roamed" {
     text "Hunted wherever the hunting was, {place} a little more than the rest{clauses}."
 }
 template "biography-work-field-roamed-2" { text "Hunted all over, a little more in {place} than elsewhere{clauses}." }
-template "biography-work-won" {
-    text "one fight won"
-    many "{count} fights won"
-}
 // The town: where they talked most and with whom most, and what passed with the talk.
 // The first is true of anyone who talked; the others mark more conversations than
 // anyone, one person in most of them, one town only, a bargain struck, knowledge sold, a
@@ -102,19 +90,3 @@ template "biography-work-talk-only" {
     text "Never won a fight, and lived by talk in {place}, most of it with {other}{clauses}."
 }
 template "biography-work-talk-only-2" { text "Won no fights; their days went on talk in {place}, mostly with {other}{clauses}." }
-template "biography-work-talks" {
-    text "one conversation"
-    many "{count} conversations"
-}
-template "biography-work-told" {
-    text "one thing they knew sold"
-    many "{count} things they knew sold"
-}
-template "biography-work-deals" {
-    text "one bargain struck"
-    many "{count} bargains struck"
-}
-template "biography-work-guides" {
-    text "one field guide written"
-    many "{count} field guides written"
-}

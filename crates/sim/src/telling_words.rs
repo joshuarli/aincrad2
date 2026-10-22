@@ -25,6 +25,11 @@ fn listed(mut parts: Vec<String>) -> String {
     }
 }
 
+fn part_words(part:a2_base::lists::Part,qty:u8)->String {
+    let name=if part==a2_base::lists::Part::Fittings&&qty==1 {"fitting"} else {part.name()};
+    format!("{qty} {name}")
+}
+
 /// A sentence begins with a capital and a name inside one does not; what a pack names as a
 /// sentence ("Kept word.") is said inside another as a phrase ("kept word").
 fn as_phrase(sentence: &str) -> String {
@@ -90,7 +95,7 @@ impl World {
             Good::Item { item } => Some(self.content.items[self.items[item.index()].kind.index()].name.clone()),
             Good::Fact { .. } => None,
             Good::Stock { stock, amount } => Some(format!("{amount} {}", stock.name())),
-            Good::Parts { part, qty } => Some(format!("{qty} {}", part.name())),
+            Good::Parts { part, qty } => Some(part_words(*part,*qty)),
             Good::Graded { kind, grade, qty } => Some(format!("{qty} {} of grade {grade}", self.content.items[kind.index()].name)),
         }).collect();
         // Knowledge is traded by the handful, and naming every fact would say one thing a dozen times: the first is named and the rest counted.
@@ -250,5 +255,12 @@ mod tests {
     #[test]
     fn a_template_is_filled_token_by_token() {
         assert_eq!(filled("a meeting at {at} by day {by}", &[("at", "Tolbana".into()), ("by", "12".into())]), "a meeting at Tolbana by day 12");
+    }
+
+    #[test]
+    fn part_bundles_agree_with_the_count() {
+        assert_eq!(part_words(a2_base::lists::Part::Fittings,1),"1 fitting");
+        assert_eq!(part_words(a2_base::lists::Part::Fittings,2),"2 fittings");
+        assert_eq!(part_words(a2_base::lists::Part::Haft,1),"1 haft");
     }
 }

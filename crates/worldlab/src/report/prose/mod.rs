@@ -42,23 +42,27 @@ pub(super) fn plain(html:&str)->String {
     out.replace("&amp;","&").replace("&lt;","<").replace("&gt;",">").replace("&quot;","\"").replace("&#x27;","'").replace("&#39;","'")
 }
 
-const NUMBER_WORDS:[&str;9]=["four","five","six","seven","eight","nine","ten","eleven","twelve"];
+pub(super) const MAX_COUNTED_LIFE_LINES:u32=250;
 fn is_figure(word:&str)->bool {!word.is_empty()&&word.chars().all(|letter|letter.is_ascii_digit())}
-fn is_number(word:&str)->bool {is_figure(word)||NUMBER_WORDS.contains(&word.to_lowercase().as_str())}
+fn is_number(word:&str)->bool {is_figure(word)||text::is_number_word(word)}
 
-/// Whether a line carries a count: a figure, or a number word past three. A day, a level
-/// and an age are not counts of anything told.
 fn carries_count(text:&str)->bool {
     let raw:Vec<&str>=text.split_whitespace().collect();
     let bare=|token:&str|token.trim_matches(|letter:char|!(letter.is_alphanumeric()||letter=='+')).to_lowercase();
+    if text::has_quantity_word(text) {return true;}
     raw.iter().enumerate().any(|(at,token)| {
         let word=bare(token);
-        if NUMBER_WORDS.contains(&word.as_str()) {return true;}
-        // A bonus such as "+3" is a grade of a thing, not how many.
         if !is_figure(&word) {return false;}
         let before=at.checked_sub(1).map(|before|bare(raw[before]));
         !matches!(before.as_deref(),Some("day"|"days"|"level"|"levels"|"floor"|"floors"))
     })
+}
+
+fn counted_life_line(text:&str)->bool {carries_count(text)||text::has_quantity_word(text)}
+
+fn counted_life_share_passes(counted:usize,total:usize)->bool {
+    let share=if total==0 {0} else {u32::try_from(counted*1000/total).expect("a share fits")};
+    share<MAX_COUNTED_LIFE_LINES
 }
 
 /// The kinds of grammar defect the gate knows, each a way a template has been seen to go
@@ -93,7 +97,7 @@ const PATTERNS:[(&str,fn(&[&str])->usize);9]=[
             let run=&words[*at..*at+4];
             !run.iter().all(|word|PLAIN.contains(&word.as_str()))&&run.iter().all(|word|!word.is_empty())
                 // Only a name or a title said twice is a defect: a plain phrase may be said twice on purpose.
-                &&raw[*at+1..*at+4].iter().any(|word|word.chars().next().is_some_and(char::is_uppercase))
+                &&raw[*at..*at+4].iter().filter(|word|word.chars().next().is_some_and(char::is_uppercase)).count()==1
                 &&(*at+4..words.len().saturating_sub(3)).any(|later|words[later..later+4]==*run)
         }).count()
     }),
@@ -107,6 +111,10 @@ fn defects(text:&str,into:&mut BTreeMap<&'static str,(usize,Option<String>)>) {
         let hits=find(&raw);
         if hits>0 {let entry=into.entry(name).or_insert((0,None));entry.0+=hits;entry.1.get_or_insert_with(||text.to_owned());}
     }
+}
+
+fn sentence_defects(text:&str,into:&mut BTreeMap<&'static str,(usize,Option<String>)>) {
+    for sentence in text::sentences(text) {defects(&sentence,into);}
 }
 
 
@@ -131,11 +139,13 @@ fn lexicon(saved:&SavedRun)->lint::Words {
     ids(&mut content.conditions.iter().map(|known|&known.name));
     ids(&mut content.storylets.iter().map(|known|&known.name));
     ids(&mut content.items.iter().map(|known|&known.name));
+    words.readable.extend(content.traits.iter().map(|known|known.title.to_lowercase()).filter(|title|title.contains('-')));
     words.names.extend(content.names.iter().cloned());
     words.names.extend(content.locations.iter().map(|place|place.name.clone()));
     words.names.extend(content.bosses.iter().map(|boss|boss.name.clone()));
     words.names.extend(content.monsters.iter().map(|monster|monster.name.clone()));
     words.names.extend(content.items.iter().map(|item|super::proper_name(&item.name)));
+    words.names.extend(content.waters.iter().map(|water|super::proper_name(&water.name)));
     words.names.sort_by_key(|name|std::cmp::Reverse(name.len()));
     words.names.dedup();
     words
@@ -145,7 +155,7 @@ fn lexicon(saved:&SavedRun)->lint::Words {
 fn company_specificity(rendered:&surfaces::Rendered)->(usize,usize) {
     let (mut specific,mut told)=(0,0);
     for surface in rendered.surfaces.iter().filter(|surface|surface.group=="companies") {
-        for block in surface.blocks.iter().filter(|block|!block.gutter.is_empty()&&matches!(block.under.as_str(),"Hunting parties"|"Raid companies")) {
+        for block in surface.blocks.iter().filter(|block|block.class.split_whitespace().any(|class|class=="row")&&block.class.split_whitespace().any(|class|class=="dated")) {
             told+=1;
             specific+=usize::from(block.links.iter().any(|link|link.target.starts_with(['b','m','k','g','s','f','w'])&&!link.target.contains('-')));
         }
@@ -153,28 +163,28 @@ fn company_specificity(rendered:&surfaces::Rendered)->(usize,usize) {
     (specific,told)
 }
 
-/// Puts a directory of the measure's own where the run's directory was, holding a link to everything the
-/// run holds except the economy cache and the replayed decisions. Rendering the economy keeps its daily
-/// reductions beside the run, and replaying the page's decisions keeps them there too, and a measure of
-/// a run must not write into it; here those files land in the stand-in, which a later measure of the
-/// same run by the same build reads again. The stand-in is named for the run and the
-/// build, so that measures by different builds, which cannot use each other's cache, do not share one.
 #[cfg(unix)]
-pub fn stand_in_for_the_run(saved:&mut SavedRun)->crate::Result<()> {
-    let key=format!("{}\n{}",saved.root.to_string_lossy(),crate::storage::code_identity()?);
+fn stand_in_root(root:&std::path::Path,code:&str)->crate::Result<std::path::PathBuf> {
+    let source=root.canonicalize()?;
+    let key=format!("{}\n{code}",source.to_string_lossy());
     let name=a2_sim::world::hex(blake3::hash(key.as_bytes()).as_bytes());
     let dir=std::env::temp_dir().join("worldlab-prose").join(&name[..16]);
     std::fs::create_dir_all(&dir)?;
-    for entry in std::fs::read_dir(&saved.root)? {
+    for entry in std::fs::read_dir(&source)? {
         let entry=entry?;
         if entry.file_name()=="economy-days.bin"||entry.file_name()==crate::decisions::REPLAYED_FILE {continue;}
         let link=dir.join(entry.file_name());
-        // A link already there that points at the same place is left as it is.
         if std::fs::read_link(&link).is_ok_and(|target|target==entry.path()) {continue;}
         if std::fs::symlink_metadata(&link).is_ok() {std::fs::remove_file(&link)?;}
         std::os::unix::fs::symlink(entry.path(),&link)?;
     }
-    saved.root=dir;
+    Ok(dir)
+}
+
+#[cfg(unix)]
+pub fn stand_in_for_the_run(saved:&mut SavedRun)->crate::Result<()> {
+    let code=crate::storage::code_identity()?;
+    saved.root=stand_in_root(&saved.root,&code)?;
     Ok(())
 }
 
@@ -319,6 +329,20 @@ mod tests {
     fn found(text:&str)->Vec<&'static str> {let mut into=BTreeMap::new();defects(text,&mut into);into.into_keys().collect()}
 
     #[test]
+    fn repeated_company_names_do_not_count_as_repeated_phrases() {
+        assert!(found("Aoi Nakamura and Takumi Yamazaki made a pact between Lantern Company of the West Gate and Lantern Company of the East Gate.").is_empty(),"{:?}",found("Aoi Nakamura and Takumi Yamazaki made a pact between Lantern Company of the West Gate and Lantern Company of the East Gate."));
+        assert_eq!(found("They thought well of Ducker and they thought well of Ducker."),["the same four words twice in one sentence"]);
+    }
+
+    #[test]
+    fn repeated_names_in_separate_sentences_are_not_a_grammar_defect() {
+        let text="Sota Abe heard that Aoi Nakamura and Takumi Nakamura were having an affair. The next day, Honoka Matsumoto heard that Aoi Nakamura and Takumi Nakamura were having an affair.";
+        let mut into=BTreeMap::new();sentence_defects(text,&mut into);
+        assert!(!into.contains_key("the same four words twice in one sentence"));
+        assert_eq!(found("They thought well of Ducker and they thought well of Ducker."),["the same four words twice in one sentence"]);
+    }
+
+    #[test]
     fn each_known_defect_is_found_in_the_sentence_that_showed_it() {
         assert_eq!(found("Put heart back into Keita in eleven times fights."),["count before 'times' and a noun"]);
         assert_eq!(found("Walked into 26 traps: a alarm wire, snare and pit."),["article disagrees with the next word"]);
@@ -337,8 +361,45 @@ mod tests {
     }
 
     #[test]
-    fn a_count_is_a_figure_or_a_number_word_past_three() {
-        assert!(carries_count("fought 5 fights")&&carries_count("in eleven fights")&&carries_count("a party of 2"));
-        assert!(!carries_count("fought three fights, twice")&&!carries_count("on day 12 at level 5, with the +3 sword")&&!carries_count("a 7-year-old"));
+    fn company_specificity_reads_dated_company_rows() {
+        let surface=surfaces::Surface {
+            tab:"world".into(),served:vec!["world".into()],group:"companies",name:"companies".into(),voice:surfaces::Voice::Told,
+            blocks:vec![
+                html::Block {class:"row dated".into(),links:vec![html::Link {target:"b12".into(),..html::Link::default()}],..html::Block::default()},
+                html::Block {class:"row dated".into(),links:vec![html::Link {target:"c12".into(),..html::Link::default()}],..html::Block::default()},
+            ],chapter:None,head:None,
+        };
+        let rendered=surfaces::Rendered {surfaces:vec![surface],tabs:Vec::new()};
+        assert_eq!(company_specificity(&rendered),(1,2));
+    }
+
+    #[test]
+    fn an_exact_number_word_is_a_count_but_a_day_level_or_age_is_not() {
+        assert!(carries_count("fought three fights")&&carries_count("fought 5 fights")&&carries_count("in eleven fights")&&carries_count("a party of 2"));
+        assert!(!carries_count("on day 12 at level 5, with the +3 sword")&&!carries_count("a 7-year-old"));
+        assert!(!carries_count("Turned down proposals from Hina and Hayato, every one of whom had broken their word first")&&!carries_count("They married Harry Two in Town of Beginnings"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_relative_run_root_links_to_its_resolved_files() {
+        let cwd=std::env::current_dir().unwrap();
+        let source=cwd.join(format!(".work/tmp/worldlab-prose-relative-{}",std::process::id()));
+        std::fs::create_dir_all(&source).unwrap();
+        std::fs::write(source.join("chronicle.bin"),b"history").unwrap();
+        let relative=source.strip_prefix(&cwd).unwrap();
+        let stand_in=stand_in_root(relative,&format!("test-{}",std::process::id())).unwrap();
+        let link=stand_in.join("chronicle.bin");
+        assert!(std::fs::read_link(&link).unwrap().is_absolute());
+        assert_eq!(std::fs::read(&link).unwrap(),b"history");
+        std::fs::remove_dir_all(stand_in).unwrap();
+        std::fs::remove_dir_all(source).unwrap();
+    }
+
+    #[test]
+    fn the_counted_life_limit_is_strictly_below_one_quarter() {
+        assert!(counted_life_share_passes(1,5));
+        assert!(!counted_life_share_passes(1,4));
+        assert!(counted_life_share_passes(0,0));
     }
 }

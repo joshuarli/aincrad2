@@ -115,7 +115,10 @@ impl Ctx<'_> {
             party_y=>px(460),foes_y=>px(860),foes_label=>super::super::works::capital(foes),numbers_y=>px(NUMBERS),
             bars,misses,falls,numbers,rounds,blocks,tide=>tide_shown,
             tide_y=>px(TIDE),tide_label_y=>px(TIDE-120),tide_even_y=>px(TIDE+40),
-            label=>format!("Damage of each of the {} moves, the party above the line and the {foes} below, and which side had the tide",overview.moves.len()),
+            label=>match overview.moves.len() {
+                1=>format!("Damage of the move, the party above the line and the {foes} below, and which side had the tide"),
+                moves=>format!("Damage of each of the {moves} moves, the party above the line and the {foes} below, and which side had the tide"),
+            },
             caption,
         })
     }

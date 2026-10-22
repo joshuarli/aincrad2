@@ -6,59 +6,50 @@ acceptance work and unresolved findings from retired plans.
 
 ## Confirmed code gaps
 
-- **Benchmark setup prerequisites.** `tools/sdk-server/aincradbench-setup.sh` still
-  requires sibling `h12tiny`, `hyper-futures-lite` and `h2-futures-lite` manifests even
-  though the gateway now uses registry dependencies. Remove or justify the guard in
-  a code change and update its setup guide together.
-
 - **Fact-sale accounting.** Each fact in a bundled sale inherits the whole sale price
   in `crates/analysis/src/knowledge.rs` (`travels`, `board`). Deduplicating the legs on
   a person's sheet does not establish a per-fact price. Define the recorded allocation
   before presenting per-fact proceeds or ranking facts by money earned.
-- **Solo-clear prose check.** `crates/worldlab/src/report/prose/truth.rs`
-  (`chronicle_claims`) counts every solo boss clear as a company-wording failure,
-  regardless of whether its sentence says "alone." Check the claim actually told and
-  retain controls for a false claim of company; do not change combat to satisfy it.
-
 ## Storytelling acceptance
 
-The previous implementation queue closed with partial acceptance. Its old runs do
-not establish today's results. Reevaluate a fixed current run set with `worldlab
-prose`, the reading packet and the [story standard](STORY-STYLE.md), recording
-checker defects separately from prose defects.
+The current seed-1, 100-person, five-floor, 90-day exercise run passes every blocking
+row in `worldlab prose`. Notable recall is 95.5%. Company, outing and tie specificity
+is 97.2%, 95.8% and 94.0%. Counted life lines are 18.2% in biographies and 20.5% on
+the page. No life is padded, and no page tab has more than two death sections. The
+grammar, vague-referent, machine-token, repeated-chip and chip-restatement checks have
+no hits. Vague-quantity lines remain a watch at 0.9% of page life lines.
 
-- Eliminate vague referents, machine tokens, incorrect grammar and feelings or motives
-  without recorded evidence. Review repeated outing beats and ambient plan reasons
-  attached to events that were not decisions.
-- Recheck the unmet gates: one death in at most two page sections outside the Monument
-  and sheets; at least 95% recall of events in the top 3% by notability with stakes at
-  least 500; 80% specificity in outing, company and tie sentences; no padded lives;
-  and at least eight of ten reading items retold with something concrete.
-- Settle whether the 25% counted-life-line limit counts quantity words alone or also
-  figures. The old register and prose gate used different definitions.
-- Reconsider the 200-person page budget against current markup and reading quality;
-  the old 8.5 MB / 2,500-sheet target was unmet. Profile cold motive replay before
-  increasing replay parallelism.
-- Keep the human reading gates explicit: the final lives, motive and voice packets
-  were not owner-accepted. The broader 100-biography review remains in
-  [worldlab's success criteria](worldlab.md#success-criteria).
-- Reproduce the remaining checker findings: repeated-event wording versus
-  `history::times_word`, and death-cause coverage that reported zero checked deaths
-  despite deaths in the run. A check that examined nothing is not evidence.
+The owner reading gates remain open. Read the final lives, six motive frames and voice
+packet, then grade the 100 biographies from `batch` as described in
+[worldlab's success criteria](worldlab.md#success-criteria). The review requires a
+median score of at least 8/12 and fewer than 10% of biographies at 4 or below.
+`qualitative-review.json` remains `pending-human-grades` until those grades are entered.
 
-Historical gaps to verify before implementing: story text cannot name a stolen
-amount without span support; battle narration lacks spouse and errand context;
-insect head words, damaging grazes and bleeding deaths may read incorrectly. Confirm
-the needed event or pack fields in the current implementation. Daily theft streaks
-were observed, but no rate-limit policy was adopted. Other recognition and telling
-work belongs to [STORY](STORY.md#8-open).
+The old page-size target also remains open. The current no-decisions page is
+11,312,892 bytes with 2,900 sheets at 100 people, already above the old 8.5 MB and
+2,500-sheet targets for 200 people. The available 200-person runs use older runtime
+content and fail current validation, so they do not establish today's page size.
+Profile cold motive replay before increasing its parallelism.
+
+The theft story names an amount only when its optional amount span is present.
+Remaining historical questions are whether battle narration needs spouse or errand
+context and whether insect head, damaging-graze and bleeding-death wording reads
+correctly in current fights. Daily theft streaks were observed, but no rate-limit
+policy was adopted. Other recognition and telling work belongs to
+[STORY](STORY.md#8-open).
 
 ## History report
 
-The redesign shipped. Remaining visual acceptance requires mocks and pins drawn from
-the current reference world: the old name/number comparisons were waived because the
-mocks described another world. Preserve the full battle log and other accepted design
-choices in [DESIGN-SYSTEM](DESIGN-SYSTEM.md). Do not raise a budget to hide a mismatch.
+The current seed-1 history page has zero hits in all 12 `scripts/visual/vis lint` rules.
+The HTML reader now preserves spaces between adjacent label nodes, covered by the dues
+labels regression test.
+
+Visual acceptance remains open. `experiments/visual/spec.json` still names an older
+reference world, and a current-page pin scan found five surfaces with under 60% name
+match. Refresh the approved mocks and pins from the current reference world before
+updating `mocks_world` or removing the parity waiver. Preserve the full battle log and
+the other accepted design choices in [DESIGN-SYSTEM](DESIGN-SYSTEM.md). Do not raise a
+budget to hide a mismatch.
 
 The following are observations from older runs, not newly reproduced failures.
 Recheck with `scripts/visual/vis` and remove an item when fixed:
@@ -85,8 +76,8 @@ Recheck with `scripts/visual/vis` and remove an item when fixed:
   facts, wrong beliefs and sales, so truncated lists can link to what they omit.
 - Recheck visual budgets for the timeline, Monument, floor 2, fallen-person tooltip,
   chapter and item surfaces after refreshing their mocks.
-- Investigate label-parity false positives: adjacent text nodes are joined without a
-  separator, and a word-specific waiver may not apply to that word in another class.
+- Investigate label-parity false positives: a word-specific waiver may not apply to
+  that word in another class.
 
 Later addition: body-plan sheets should show a wireframe with named parts and where
 blows land, rather than only a list or strip.

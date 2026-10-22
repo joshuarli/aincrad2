@@ -65,7 +65,7 @@ fn claim(ctx:&Ctx,tab:&Tab)->String {
     let dead=ctx.deaths_in(tab.scope()).len();
     let days=match tab.since {Some(since)=>world.time.day().saturating_sub(since.time.day()),None=>world.time.day()};
     let died=if dead==0 {"nobody died".to_owned()} else {format!("{} died",count(dead))};
-    let floors_said=match fallen.len() {0=>"No floor fell".to_owned(),1=>"One floor fell".to_owned(),number=>format!("{} floors fell",capital(&count(number)))};
+    let floors_said=if fallen.is_empty() {"No floor fell".to_owned()} else {format!("{} fell",capital(&super::works::plural_words(fallen.len(),"floor","floors")))};
     format!("{floors_said} in {}, and {died}",super::works::plural(i64::from(days),"day","days"))
 }
 
@@ -320,7 +320,7 @@ pub(super) fn floor(ctx:&Ctx,tab:&Tab,link:&dyn Fn(usize)->Option<String>,stoppe
         let mut kinds:Vec<_>=groups.iter().map(|group|group.monster).collect();
         let mut seen=std::collections::BTreeSet::new();
         kinds.retain(|kind|seen.insert(*kind));
-        let creatures=kinds.iter().take(2).map(|kind|ctx.mention(Ref::Monster(*kind))).collect::<Vec<_>>().join(" ");
+        let creatures=kinds.iter().take(2).map(|kind|ctx.mention(Ref::Monster(*kind))).collect::<Vec<_>>().join(", ");
         let rest=kinds.len().saturating_sub(2);
         let creatures=if rest>0 {format!("{creatures} and {rest} more")} else {creatures};
         // A floor still standing heads the column with the unit; one that fell says it on every row.

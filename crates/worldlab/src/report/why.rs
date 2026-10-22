@@ -434,12 +434,16 @@ impl<'a> Ctx<'a> {
             Some(ChronicleName::Wedding|ChronicleName::Widowed|ChronicleName::BossCleared|ChronicleName::Saved|ChronicleName::MomentFound)));
         let known=self.biographies.lines(id).iter().filter(|line|!line.tally&&line.evidence.iter().all(|event|*event!=story.event)&&line.evidence.first().is_some_and(remembered))
             .max_by_key(|line|line.evidence.iter().map(|event|reckoning.parts(event.index()).total()).max().unwrap_or(0))?;
-        Some(self.say_html("obit-known",&[("{line}",self.told(&known.text,&known.mentions))]))
+        let line=match known.text.split_once(' ') {
+            Some(("Married"|"Was"|"Saved"|"Found",rest))=>format!("{} {rest}",known.text.chars().next()?.to_lowercase()),
+            _=>known.text.clone(),
+        };
+        Some(self.say_html("obit-known",&[("{line}",self.told(&line,&known.mentions))]))
     }
     /// What a mention of a why or a death is called where a passage has no words of its own.
     pub(super) fn why_label(&self,target:Ref)->String {
         match target {
-            Ref::Why(_)=>"?".into(),
+            Ref::Why(_)=>"Why".into(),
             Ref::Death(id)=>match self.saved.world.players[id.index()].life {Life::Dead {at,..}=>self.say_plain("why-row-died-day",&[("{day}",(at.day()).to_string())]),Life::Alive=>"alive".into()},
             _=>unreachable!("only a why or a death is named here"),
         }

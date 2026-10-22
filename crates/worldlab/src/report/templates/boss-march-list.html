@@ -1,0 +1,5 @@
+<p class="lede">Every recorded march and boss fight against {{ boss }}.</p>
+<section class="section" data-section="marches">
+    <h2>Who came for it</h2>
+    {% for row in rows %}<div class="row"><span>{{ row.name }}</span><span class="detail">{{ row.detail }}</span></div>{% endfor %}
+</section>

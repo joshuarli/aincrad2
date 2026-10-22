@@ -67,13 +67,19 @@ impl<'a> Outings<'a> {
     /// Who went and how: "alone", "leading a party of 3", "with Klein's party of 3", "on the raid against Illfang".
     /// Told from `viewpoint`'s side where there is one, and by the leader's name where there is not.
     fn how(&self, outing: &Expedition, viewpoint: Option<PlayerId>) -> Told {
-        let size = Told::from(self.chronicled.went(self.world, outing).len().to_string().as_str());
+        let went = self.chronicled.went(self.world, outing);
+        let size = Told::from(went.len().to_string().as_str());
         let leader = self.player(outing.leader);
         let (name, values): (&str, Vec<(&str, Told)>) = match (outing.company, viewpoint) {
             (Band::Raid { boss, .. }, Some(_)) => ("outing-how-raid", vec![("{boss}", Told::naming(&self.content.bosses[boss.index()].name, Entity::Boss(boss)))]),
             (Band::Raid { boss, .. }, None) => ("outing-how-raid-of", vec![("{boss}", Told::naming(&self.content.bosses[boss.index()].name, Entity::Boss(boss))), ("{leader}", leader)]),
             (Band::Alone, _) => ("outing-how-alone", Vec::new()),
-            (Band::Party(_), Some(who)) if who == outing.leader => ("outing-how-leading", vec![("{size}", size)]),
+            (Band::Party(_), Some(who)) => match (who == outing.leader, went.iter().copied().find(|member| *member != who)) {
+                (true, Some(other)) => ("outing-how-leading-with", vec![("{other}", self.player(other))]),
+                (true, None) => ("outing-how-leading", vec![("{size}", size)]),
+                (false, Some(other)) => ("outing-how-with", vec![("{other}", self.player(other))]),
+                (false, None) => ("outing-how-party", vec![("{leader}", leader), ("{size}", size)]),
+            },
             (Band::Party(_), _) => ("outing-how-party", vec![("{leader}", leader), ("{size}", size)]),
         };
         fill(self.world, name, &values)
@@ -183,6 +189,19 @@ impl<'a> Outings<'a> {
         fill(self.world, name, &values)
     }
 
+    fn fought_foe(&self, outing: &Expedition) -> Option<Told> {
+        self.chronicled.lines(self.world,self.content,outing).into_iter().rev().find_map(|line|{
+            let crate::expeditions::Line::Fight {monster,boss,..}=line else {return None;};
+            match boss {
+                Some(boss)=>Some(Told::naming(&self.content.bosses[boss.index()].name,Entity::Boss(boss))),
+                None=>Some(Told::naming(&self.content.monsters[monster.index()].name,Entity::Monster(monster))),
+            }
+        }).or_else(||self.world.fights.iter().rev().find(|fight|fight.expedition==Some(outing.id)).map(|fight|match fight.boss {
+            Some(boss)=>Told::naming(&self.content.bosses[boss.index()].name,Entity::Boss(boss)),
+            None=>Told::naming(&self.content.monsters[fight.monster.index()].name,Entity::Monster(fight.monster)),
+        }))
+    }
+
     /// What a good day cost, said as a clause that follows its beat: nothing lost, or the hit points that were.
     fn cost(&self, outing: &Expedition) -> Told {
         if outing.tally.harm == 0 { fill(self.world, "outing-cost-none", &[]) } else { fill(self.world, "outing-cost-some", &[("{harm}", self.figure(outing.tally.harm))]) }
@@ -196,7 +215,19 @@ impl<'a> Outings<'a> {
         let judged = self.judged(outing)?;
         let name = wording(self.world, judged.verdict, outing, viewpoint.is_none());
         let values = [("{how}", self.how(outing, viewpoint)), ("{where}", self.place(outing)), ("{purpose}", self.purpose(outing)), ("{beat}", self.beat(outing, &judged)), ("{cost}", self.cost(outing)), ("{leader}", self.player(outing.leader))];
-        Some((judged.verdict, fill(self.world, &name, &values)))
+        let mut told=fill(self.world, &name, &values);
+        let specific=told.mentions.iter().any(|mention|match mention.entity {
+            Entity::Player(who)=>who!=outing.leader,
+            Entity::Boss(_)|Entity::Monster(_)|Entity::Kind(_)|Entity::Gear(_)=>true,
+            _=>false,
+        });
+        if !specific {
+            if let Some(foe)=self.fought_foe(outing) {
+                let detail=fill(self.world,"outing-fight-detail",&[("{foe}",foe)]);
+                told=Told::join([told,detail]," ");
+            }
+        }
+        Some((judged.verdict, told))
     }
 
     /// Who of a raid's company did not come back from a later march of the same raid, when this march lost no one itself: a raid that
@@ -274,6 +305,47 @@ mod tests {
         }
         assert!(told > 0);
         assert!(outings.tell(&world.expeditions.iter().find(|outing| outing.open()).cloned().unwrap_or_else(|| { let mut open = world.expeditions[0].clone(); open.ended = None; open }), None).is_none());
+    }
+
+    #[test]
+    fn a_party_outing_names_a_real_companion_from_the_leaders_view() {
+        let (content, world) = crate::test_run::twelve_days();
+        let mut outing = world.expeditions.iter().find(|outing| !outing.open() && outing.raid().is_none()).cloned().expect("a plain outing");
+        let companion = world.players.iter().map(|player| player.id).find(|id| *id != outing.leader).expect("another person");
+        outing.company = Band::Party(a2_base::ids::PartyId(0));
+        outing.members = vec![outing.leader, companion];
+        let told = Outings::new(world, content).how(&outing, Some(outing.leader));
+        assert_eq!(told.text, format!("leading a party with {}", crate::history::player_name(world, content, companion)));
+        assert!(told.mentions.iter().any(|mention| mention.entity == Entity::Player(companion)));
+    }
+
+    #[test]
+    fn an_outing_without_another_named_detail_can_name_a_recorded_fight() {
+        let (content,saved_world)=crate::test_run::twelve_days();
+        let mut world=saved_world.clone();
+        let mut outing=world.expeditions.first().expect("a real run has an outing").clone();
+        outing.id=a2_base::ids::ExpeditionId(u32::try_from(world.expeditions.len()).unwrap());
+        outing.started=a2_base::SimTime(1);outing.ended=Some(a2_base::SimTime(2));outing.origin=content.population.start;outing.deepest=outing.origin;
+        outing.depth=0;outing.leader=PlayerId(0);outing.purpose=None;outing.company=Band::Alone;outing.members=vec![outing.leader];outing.lost.clear();
+        outing.ending=a2_sim::expedition::Ending::Home;outing.tally=Default::default();outing.detail=None;
+        let mut fight=world.fights.first().expect("the reference run kept a fight").clone();
+        fight.id=a2_base::ids::FightId(u32::try_from(world.fights.len()).unwrap());fight.expedition=Some(outing.id);fight.players=vec![outing.leader];
+        world.fights.push(fight);
+        let (_,told)=Outings::new(&world,&content).tell(&outing,Some(outing.leader)).expect("the outing is over");
+        assert!(told.text.contains("One fight was against "),"{}",told.text);
+        assert!(told.mentions.iter().any(|mention|matches!(mention.entity,Entity::Monster(_)|Entity::Boss(_))));
+    }
+
+    #[test]
+    fn a_found_chest_is_not_given_a_second_article() {
+        let (content,world)=crate::test_run::twelve_days();
+        let outings=Outings::new(world,content);
+        let told=world.expeditions.iter().filter(|outing|!outing.open()).flat_map(|outing|outings.chronicled.lines(world,content,outing)).find_map(|line|{
+            let crate::expeditions::Line::Event {event,..}=line else {return None;};
+            (content.runtime.chronicle_name(event.kind)==Some(ChronicleName::ChestOpened)).then(||outings.found_as(event.id,"found"))
+        }).expect("a real outing opened a chest");
+        assert!(told.text.starts_with("they opened the "),"{}",told.text);
+        assert!(!told.text.contains("the the"),"{}",told.text);
     }
 
     /// The wording of a verdict follows what is recorded of the outing: who did not come back, whether the leader went alone,

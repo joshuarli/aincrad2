@@ -27,7 +27,7 @@ template "biography-grief" {
     text "Mourned {other}."
     many "Mourned {other}."
 }
-template "biography-grief-closest" { text "{count} people, {closest} the closest to them" }
+template "biography-grief-closest" { text "{closest} most of all" }
 template "biography-outing-kept" {
     text "Took to spending time with {other}: {pastime}."
     many "Took to spending time with {other}: {pastime}."
@@ -77,7 +77,7 @@ template "biography-pastime-days" {
 // How hard the nerve gave way is a figure on the stress scale, told by the strain and easing events around it.
 sentence "nerve-broken" "{sufferer}'s nerve broke at {loc}. They would not leave town." unsaid="stress" stakes=400 family="nerve" frame="reacted"
 sentence "nerve-mended" "{sufferer} found their nerve again at {loc}." unsaid="stress" family="nerve" frame="reacted"
-sentence "lifestyle-earned" "{holder} had earned a name by now: {trait}." frame="settled"
+sentence "lifestyle-earned" "{holder} had earned the name {trait}." frame="settled"
 sentence "lifestyle-lost" "{holder} was {trait} no longer." frame="settled"
 // The outing is the promise the two had made, whose place, pastime and day the sentence tells.
 sentence "outing-kept" "{organizer} and {guest} met at {loc} as they had planned: {pastime}." unsaid="outing" frame="acted"

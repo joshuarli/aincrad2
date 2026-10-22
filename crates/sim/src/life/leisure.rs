@@ -1285,6 +1285,7 @@ mod tests {
         world.players[1].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:a2_base::FixedVec::new(),last_step_at:SimTime::ZERO,assumptions:a2_base::FixedVec::new(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:plan.into_iter().collect()}).into();
         world.run_until(SimTime(120));
         let broken=world.chronicle.iter().find(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::OutingBroken)).expect("the outing was not kept");
+        assert_eq!(world.content.chronicle_kinds[broken.kind.index()].schema.decided_by.as_deref(),Some("absentee"));
         assert_eq!(broken.reasons,vec![
             a2_protocol::Reason {reference:a2_protocol::ReasonRef::Trait(TraitId(0)),weight:300},
             a2_protocol::Reason {reference:a2_protocol::ReasonRef::Trait(TraitId(1)),weight:-400},

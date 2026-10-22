@@ -4,6 +4,8 @@ pack "telling"
 
 template "outing-how-alone" { text "alone" }
 template "outing-how-leading" { text "leading a party of {size}" }
+template "outing-how-leading-with" { text "leading a party with {other}" }
+template "outing-how-with" { text "with {other}" }
 template "outing-how-party" { text "with {leader}'s party of {size}" }
 template "outing-how-raid" { text "on the raid against {boss}" }
 template "outing-how-raid-of" { text "on the raid against {boss}, led by {leader}" }
@@ -19,7 +21,7 @@ template "outing-met-one" { text "a {monster}" }
 template "outing-met-many" { text "a {monster} and {more} more of its kind" }
 
 // What was found, named by the event that records it.
-template "outing-found-chest" { text "they opened the {chest}" }
+template "outing-found-chest" { text "they opened {chest}" }
 template "outing-found-room" { text "they found the {room}, hidden off {place}" }
 template "outing-found-water" { text "they found a water nobody had shown them, {water}, at {place}" }
 template "outing-found-key" { text "they came away with {key}" }
@@ -51,6 +53,7 @@ template "outing-beat-boss-field" { text "the field boss was brought down" }
 template "outing-beat-lost" { text "{who} did not come back" }
 template "outing-beat-cost" { text "they were badly hurt" }
 template "outing-beat-cost-against" { text "they were badly hurt, the worst of it against {met}" }
+template "outing-fight-detail" { text "One fight was against {foe}." }
 template "outing-beat-ran" { text "they ran from a fight they could not win" }
 template "outing-beat-ran-from" { text "they ran from {met}" }
 template "outing-beat-trap" { text "a trap turned them" }
@@ -166,7 +169,7 @@ template "raid-story-march" { text "The march: {outing}" }
 template "outing-log-repeat" { text "{what} ({count} in the same minute)" }
 
 // The things an outing found, as noun phrases for a list that names them.
-template "outing-find-chest" { text "the {chest}" }
+template "outing-find-chest" { text "{chest}" }
 template "outing-find-room" { text "the {room}" }
 template "outing-find-water" { text "{water}" }
 template "outing-find-key" { text "{key}" }

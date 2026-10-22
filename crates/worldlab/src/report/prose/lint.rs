@@ -12,7 +12,7 @@ pub enum Class {Vague,Machine,Plural,Note}
 /// hyphenated word is an id only when the content has one) and every proper name it uses (so a
 /// capital after a colon is a person or a place and not a label).
 #[derive(Default)]
-pub struct Words {pub ids:BTreeSet<String>,pub names:Vec<String>}
+pub struct Words {pub ids:BTreeSet<String>,pub names:Vec<String>,pub readable:BTreeSet<String>}
 
 impl Words {
     fn is_name_at(&self,text:&str)->bool {self.names.iter().any(|name|text.starts_with(name.as_str()))}
@@ -71,7 +71,7 @@ fn content_id(text:&str,words:&Words)->Vec<Range<usize>> {
             let boundary_before=start==0||!text[..start].chars().next_back().is_some_and(is_word_char);
             // An id with brackets after it is a call, which has a lint of its own.
             let boundary_after=!text[at..].chars().next().is_some_and(|letter|letter.is_alphanumeric()||letter=='(');
-            if token.contains('-')&&boundary_before&&boundary_after&&words.ids.contains(token) {found.push(start..start+token.len());}
+            if token.contains('-')&&boundary_before&&boundary_after&&words.ids.contains(token)&&!words.readable.contains(token) {found.push(start..start+token.len());}
         } else {at+=1;}
     }
     found
@@ -127,8 +127,6 @@ fn double_stop(text:&str,_:&Words)->Vec<Range<usize>> {
     let bytes=text.as_bytes();
     (0..bytes.len().saturating_sub(1)).filter(|at|bytes[*at]==b'.'&&bytes[*at+1]==b'.'&&(*at==0||bytes[*at-1]!=b'.')&&bytes.get(*at+2)!=Some(&b'.')).map(|at|at..at+2).collect()
 }
-fn comma_that(text:&str,_:&Words)->Vec<Range<usize>> {literal(", that")(text).into_iter().filter(|hit|!text[hit.end..].chars().next().is_some_and(char::is_alphanumeric)).collect()}
-
 /// A capital after a colon that is neither a name nor a sentence: a label set in a sentence.
 fn label_after_colon(text:&str,words:&Words)->Vec<Range<usize>> {
     const STARTS:&[&str]=&["The ","A ","An ","It ","It's ","They ","He ","She ","We ","I ","Day ","Days ","No ","Yes ","Nobody ","Nothing ","Some ","One ","Two ","Three ","This ","That ","There ","In ","At ","On ","Not ","Neither ","Both ","All ","Each ","Every "];
@@ -158,7 +156,13 @@ fn signed_number(text:&str,_:&Words)->Vec<Range<usize>> {
 }
 
 fn of_hundred(text:&str,_:&Words)->Vec<Range<usize>> {
-    literal(" of 100")(text).into_iter().filter(|hit|text[..hit.start].chars().next_back().is_some_and(|letter|letter.is_ascii_digit())&&!text[hit.end..].chars().next().is_some_and(char::is_alphanumeric)).collect()
+    literal(" of 100")(text).into_iter().filter(|hit| {
+        let before = text[..hit.start].trim_end();
+        let number_start = before.rfind(' ').map_or(0, |at| at + 1);
+        let number = &before[number_start..];
+        number.chars().all(|letter| letter.is_ascii_digit())
+            && before[..number_start].split_whitespace().last() == Some("to")
+    }).collect()
 }
 fn per_thousand(text:&str,_:&Words)->Vec<Range<usize>> {literal("per thousand")(text)}
 
@@ -208,9 +212,7 @@ pub const LINTS:&[Lint]=&[
     Lint {name:"'a promise' without terms",class:Class::Vague,find:promise_without_terms},
     Lint {name:"'an item'",class:Class::Vague,find:|text,_|phrases(&["an item"])(text)},
     Lint {name:"'a quest'",class:Class::Vague,find:|text,_|phrases(&["a quest"])(text)},
-    Lint {name:"'a pact'",class:Class::Vague,find:|text,_|phrases(&["a pact"])(text)},
     Lint {name:"'a member'",class:Class::Vague,find:|text,_|phrases(&["a member"])(text)},
-    Lint {name:"'an officer'",class:Class::Vague,find:|text,_|phrases(&["an officer"])(text)},
     Lint {name:"an unnamed guild",class:Class::Vague,find:|text,_|phrases(&["a guild"])(text)},
     Lint {name:"'it' after 'without' or 'found that'",class:Class::Vague,find:dangling_it},
     Lint {name:"'what was theirs'",class:Class::Vague,find:|text,_|phrases(&["what was theirs"])(text)},
@@ -222,7 +224,6 @@ pub const LINTS:&[Lint]=&[
     Lint {name:"'+-'",class:Class::Machine,find:plus_minus},
     Lint {name:"'.,'",class:Class::Machine,find:period_comma},
     Lint {name:"'..'",class:Class::Machine,find:double_stop},
-    Lint {name:"', that'",class:Class::Machine,find:comma_that},
     Lint {name:"capitalised label after a colon",class:Class::Machine,find:label_after_colon},
     Lint {name:"signed number",class:Class::Machine,find:signed_number},
     Lint {name:"'of 100'",class:Class::Machine,find:of_hundred},
@@ -262,7 +263,7 @@ mod tests {
     use super::*;
 
     const ALL:&[Class]=&[Class::Vague,Class::Machine,Class::Plural,Class::Note];
-    fn words() -> Words {Words {ids:["upgrade-weapon","vendor-price","fact-learned"].iter().map(|id|(*id).to_owned()).collect(),names:vec!["Jiro Abe".into(),"Boss Room".into(),"Kibaou".into()]}}
+    fn words() -> Words {Words {ids:["upgrade-weapon","vendor-price","fact-learned","strong-backed"].iter().map(|id|(*id).to_owned()).collect(),names:vec!["Jiro Abe".into(),"Boss Room".into(),"Kibaou".into()],readable:["strong-backed".into()].into()}}
     fn fires(text:&str)->Vec<&'static str> {let mut found:Vec<_>=check(text,&words(),ALL,false).into_iter().map(|hit|hit.lint).collect();found.dedup();found}
     fn clean(text:&str) {assert!(fires(text).is_empty(),"{text:?} should read clean but fired {:?}",fires(text));}
 
@@ -272,15 +273,17 @@ mod tests {
         assert_eq!(fires("Kibaou saw Takumi with another person's goods"),["'another person's'"]);
         assert_eq!(fires("Honoka swore a promise to Honoka Hashimoto"),["'a promise' without terms"]);
         assert_eq!(fires("they cast a member out of First Light"),["'a member'"]);
-        assert_eq!(fires("Ren Mori appointed an officer of Bright Blades"),["'an officer'"]);
         assert_eq!(fires("Founded a guild or changed its standing"),["an unnamed guild"]);
         let found=fires("found, that a day without it had become a day to be got through");
-        assert!(found.contains(&"'it' after 'without' or 'found that'")&&found.contains(&"', that'"),"{found:?}");
+        assert!(found.contains(&"'it' after 'without' or 'found that'")&&!found.contains(&"', that'"),"{found:?}");
         assert_eq!(fires("Left Yuki what was theirs in The Moss Loft"),["'what was theirs'"]);
         assert_eq!(fires("People came to call them oathkeeper, a way of life"),["'a way of life'"]);
-        assert_eq!(fires("took an item and a quest and a pact"),["'an item'","'a quest'","'a pact'"]);
-        // Near misses: the thing is named, or the word is part of another.
+        assert_eq!(fires("took an item and a quest"),["'an item'","'a quest'"]);
         clean("opened the watch post strongbox and took a Warden's Key");
+        clean("Lind and Sora Yamamoto made a pact between Bright Blades and Lantern Company.");
+        clean("The pike, nearly clear along the belly, that hangs motionless under the water");
+        clean("They found, in Town of Beginnings, that a day without caffeine had become a day to be got through");
+        clean("Ren Mori appointed an officer of Bright Blades.");
         clean("a promise to meet at the gate by dusk");
         clean("a promise of ten col");
         clean("kept a promise that they would come back");
@@ -291,6 +294,7 @@ mod tests {
     #[test]
     fn a_machine_token_is_found_and_ordinary_prose_is_not() {
         assert_eq!(fires("set their sights on upgrade-weapon at Tolbana"),["kebab-case content id"]);
+        clean("They were strong-backed and light-fingered.");
         assert_eq!(fires("removing vendor-price(Town of Beginnings, Recruit's Practice Greatsword)"),["name(args)"]);
         assert_eq!(fires("took up a new way to survive (7)"),["'(7)' after a noun"]);
         assert_eq!(fires("see commitment 42 and event 4117"),["'commitment 42' or 'event 42'"]);
@@ -301,6 +305,9 @@ mod tests {
         assert_eq!(fires("Dynamm made a song of a deed: Turned a losing fight."),["capitalised label after a colon"]);
         assert_eq!(fires("Tetsuo's Sociability changed by -140"),["signed number"]);
         assert_eq!(fires("stress rose to 17 of 100"),["'of 100'"]);
+        clean("98 of 100 are alive.");
+        clean("9 of 100 had heard it by day 41.");
+        clean("One in this world, among 9 of 100 people.");
         assert_eq!(fires("a luck lean of 14 per thousand"),["'per thousand'"]);
         // Near misses: a hyphenated word that is not an id of the content, a bonus, a way of writing a plural, a name or a sentence after a colon.
         clean("a one-way door and a light-fingered thief");

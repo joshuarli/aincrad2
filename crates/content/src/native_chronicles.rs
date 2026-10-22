@@ -1341,7 +1341,7 @@ macro_rules! native_chronicles {
                 sufferer: PlayerId => actor("sufferer", Person, false, 0),
                 stress: i32 => value("stress", Number, false, 0),
             }
-            OutingBroken("outing-broken", false, None) {
+            OutingBroken("outing-broken", true, Some("absentee")) {
                 absentee: PlayerId => actor("absentee", Person, false, 0),
                 waiter: Option<PlayerId> => actor_optional("waiter", Person, true, 0),
                 outing: CommitmentId => commitment("outing", Commitment, false, 0),

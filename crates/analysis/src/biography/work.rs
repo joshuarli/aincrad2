@@ -1,7 +1,6 @@
 //! What a person did with their days, as a life story tells it: the ground they hunted
 //! and who beside, the talking and dealing they did in town, the water, the bench and where
-//! they slept. A life tells one line of its working life, resting on counts and no single
-//! event: a frame from the pack, and at most one fact worth a figure.
+//! they slept. A life tells one line of its working life, resting on no single event.
 //!
 //! A chapter has several frames, each true of some working lives and not of others, and
 //! every frame that is true of a person is offered. Which one is told is decided with the
@@ -81,11 +80,6 @@ impl Context<'_> {
         let mut all=vec![("{count}",self.count(usize::try_from(count).expect("a count fits"))),("{times}",self.times(usize::try_from(count).expect("a count fits")))];all.extend_from_slice(values);
         Some(self.filled(name,if count==1 {&authored.text} else {authored.many.as_deref().unwrap_or_else(||panic!("biography clause {name} has no counted form"))},&all))
     }
-    /// A count of a kind of dealing as the one fact of a frame: said where it is a figure, and not for "one" of anything,
-    /// which a frame that names the place and the partner has already said.
-    fn figure(&self,name:&str,count:u32)->Told {if count>1 {self.fact(self.clause(name,count,&[]))} else {Told::default()}}
-    /// The one fact a frame is told with, after a colon, or nothing.
-    fn fact(&self,fact:Option<Told>)->Told {fact.map_or_else(Told::default,|fact|self.template("biography-fact-lead",&[("{fact}",fact)]))}
     fn last_day(&self,player:PlayerId)->SimTime {match self.world.players[player.index()].life {Life::Alive=>self.world.time,Life::Dead {at,..}=>at}}
     pub(super) fn chapter(&self,from:SimTime,to:SimTime,frame:&'static str,values:Vec<(&'static str,Told)>,theme:Theme,score:i64,role:Role)->Candidate {
         // What a frame of a working life is when lives are compared: the frame and the place it is about.
@@ -119,7 +113,7 @@ impl Context<'_> {
         if let Some((other,_))=beside {values.push(("{other}",self.player(other)));}
         // Each frame with how particular a thing it says: a record or a flight over a companion, a companion over a ground kept to.
         let mut frames=vec![(if beside.is_some() {"biography-work-field"} else {"biography-work-field-alone"},Told::default(),3)];
-        if Some(won)==self.ledgers.most_fights {frames.push(("biography-work-field-most",self.fact(self.clause("biography-work-won",won,&[])),6));}
+        if Some(won)==self.ledgers.most_fights {frames.push(("biography-work-field-most",Told::default(),6));}
         if beside.is_some_and(|(_,together)|together*2>won) {frames.push(("biography-work-field-pair",Told::default(),4));}
         if ledger.fled>won {frames.push(("biography-work-field-ran",Told::default(),5));}
         if ledger.fled==0 {frames.push(("biography-work-field-stood",Told::default(),2));}
@@ -136,12 +130,12 @@ impl Context<'_> {
         let (buyer,partner)=(most(&ledger.told_to),most(&ledger.dealt_with));
         let mut values=vec![("{place}",self.place(place)),("{other}",self.player(other)),("{clauses}",Told::default())];
         let mut frames=vec![("biography-work-talk",Told::default(),1)];
-        if Some(talks)==self.ledgers.most_conversations {frames.push(("biography-work-talk-most",self.fact(self.clause("biography-work-talks",talks,&[])),6));}
+        if Some(talks)==self.ledgers.most_conversations {frames.push(("biography-work-talk-most",Told::default(),6));}
         if with*2>talks&&ledger.talked_with.len()>1 {frames.push(("biography-work-talk-pair",Told::default(),4));}
         if ledger.talks.len()==1 {frames.push(("biography-work-talk-kept",Told::default(),2));}
-        if let Some((partner,_))=partner {values.push(("{partner}",self.player(partner)));frames.push(("biography-work-talk-dealer",self.figure("biography-work-deals",ledger.dealt_with.values().sum()),5));}
-        if let Some((buyer,_))=buyer {values.push(("{buyer}",self.player(buyer)));frames.push(("biography-work-talk-seller",self.figure("biography-work-told",ledger.told_to.values().sum()),5));}
-        if ledger.guides>0 {frames.push(("biography-work-talk-writer",self.figure("biography-work-guides",ledger.guides),5));}
+        if let Some((partner,_))=partner {values.push(("{partner}",self.player(partner)));frames.push(("biography-work-talk-dealer",Told::default(),5));}
+        if let Some((buyer,_))=buyer {values.push(("{buyer}",self.player(buyer)));frames.push(("biography-work-talk-seller",Told::default(),5));}
+        if ledger.guides>0 {frames.push(("biography-work-talk-writer",Told::default(),5));}
         if ledger.fights()==0 {frames.push(("biography-work-talk-only",Told::default(),3));}
         frames.into_iter().map(|(frame,fact,particular)|{
             let mut values=values.clone();
@@ -289,7 +283,7 @@ mod tests {
         assert!(!told.told_in(&common[0].text,"biography-work-field-most"),"{}",common[0].text);
         told.record(7,"hunt",&[5],1,0);
         let most=told.lines(5);
-        assert!(told.told_in(&most[0].text,"biography-work-field-most")&&most[0].text.ends_with(": 7 fights won."),"{most:?}");
+        assert!(told.told_in(&most[0].text,"biography-work-field-most")&&!most[0].text.contains('7'),"{most:?}");
         // A living is whichever there was more of. With more talk than fights the talk is the line told, and the hunting is not told beside it.
         for other in 20..29 {told.record(10,"conversation",&[5,other],0,0);}
         let talker=told.lines(5);
@@ -312,7 +306,8 @@ mod tests {
         let bench=&lines[0];
         assert!(bench.text.starts_with(told.opens("biography-maker")),"{}",bench.text);
         assert_eq!((bench.from.day(),bench.to.day()),(2,30));
-        for clause in ["smith","three pieces made",told.content.grade_word(a2_content::runtime::ScaleName::GearGrade,3),told.name(1)] {assert!(bench.text.contains(clause),"{clause}: {}",bench.text);}
+        for clause in ["smith","pieces made",told.content.grade_word(a2_content::runtime::ScaleName::GearGrade,3),told.name(1)] {assert!(bench.text.contains(clause),"{clause}: {}",bench.text);}
+        assert!(!bench.text.contains("three"),"the work details remain available without a story aggregate: {}",bench.text);
         // Someone of the same trade who finished nothing has no bench to tell of.
         told.world.players[2].mind.career=Some(smith);told.record(5,"conversation",&[2,3],0,0);
         assert!(told.lines(2).iter().all(|line|!line.text.starts_with(told.opens("biography-maker"))));

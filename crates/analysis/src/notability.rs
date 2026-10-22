@@ -17,8 +17,12 @@
 use a2_base::fixed::mul_div;
 use a2_content::Content;
 use a2_protocol::ReasonRef;
-use a2_sim::World;
+use a2_sim::{World,state::{ChronicleEvent,Life}};
 use crate::history::Causes;
+use std::collections::BTreeSet;
+
+pub const RECALL_TOP_PERMILLE:usize=30;
+pub const RECALL_STAKES:u16=500;
 
 /// A thing is rare while it has happened no more than once for every this many people.
 pub const PEOPLE_PER_RARE: usize = 10;
@@ -124,6 +128,25 @@ impl Reckoning {
 
 /// Every event's total notability, in chronicle order.
 pub fn scores(world: &World, content: &Content) -> Vec<i64> { Reckoning::new(world, content).scores() }
+
+pub fn top_stakes_events_by_person(world:&World,content:&Content,scores:&[i64])->Vec<BTreeSet<a2_base::ids::EventId>> {
+    assert_eq!(scores.len(),world.chronicle.len(),"one notability score per chronicle event");
+    let mut events=vec![Vec::<(&ChronicleEvent,i64)>::new();world.players.len()];
+    for (event,score) in world.chronicle.iter().zip(scores) {
+        let mut actors=event.actors.clone();actors.sort_unstable();actors.dedup();
+        for actor in actors {events[actor.index()].push((event,*score));}
+    }
+    events.into_iter().enumerate().map(|(who,mut events)|{
+        events.sort_by_key(|(event,score)|(std::cmp::Reverse(*score),event.id));
+        let top=(events.len()*RECALL_TOP_PERMILLE/1000).max(usize::from(!events.is_empty()));
+        events.into_iter().take(top).filter_map(|(event,_)|{
+            let died_before=matches!(world.players[who].life,Life::Dead {at,..} if at<event.time);
+            let heard_of_others=content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::AffairDiscovered)
+                &&event.actors.first()==Some(&a2_base::ids::PlayerId(u32::try_from(who).expect("a player ID fits")));
+            (world.telling.stakes(event.kind)>=RECALL_STAKES&&!died_before&&!heard_of_others).then_some(event.id)
+        }).collect()
+    }).collect()
+}
 
 #[cfg(test)]
 mod tests {

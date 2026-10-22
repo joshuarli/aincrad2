@@ -244,7 +244,7 @@ template "works-hours" { text "{count} hour"; many "{count} hours" }
 template "works-fish" { text "{count} fish" }
 template "works-water-kept" { text "{hours} fished in {water} {when}, {empty} of them for nothing; {landed} of this rarity landed" }
 template "works-water-named" { text "; {fish} hooked {times}, lost {lost} and landed {landed}" }
-template "works-catch-grade" { text "grade I, one better for each {step} of fishing past {level}, one for each step of the rod, and one more {luck} of the time; a trophy is grade V" }
+template "works-catch-grade" { text "grade I; one better for each {step} of fishing past {level} and one for each step of the rod, with a {luck} chance of one more; a trophy is grade V" }
 template "works-fight" { text "{count} round, and the line must hold in it. A round holds {even} of the time, more by a thousandth for each point of fishing and by {rod} for each step of the rod, less by the fish's strength of {strength}; never under {floor} nor over {cap}"; many "{count} rounds, and the line must hold in every one. A round holds {even} of the time, more by a thousandth for each point of fishing and by {rod} for each step of the rod, less by the fish's strength of {strength}; never under {floor} nor over {cap}" }
 template "works-odds" { text "{stands}: with a bare line {round} a round, {all} to land it" }
 template "works-hand-best" { text "; their best {fish} is grade {grade}, worth {worth} at a shop" }
@@ -779,7 +779,6 @@ template "work-row-and-traded-as-they-had" { text "{first} and {second} traded a
 template "work-row-work-noun" { text "work-noun-{name}" }
 template "work-row-work-label" { text "work-label-{name}" }
 template "work-row-and-more-of-the-same" { text "And {STORY_LINES} more of the same story in the chronicle." }
-template "work-row-what-missed" { text "What {id} missed" }
 template "work-row-living-there" { text "Living there {when}" }
 template "work-row-works-proposal" { text "works-proposal-{name}" }
 
