@@ -129,8 +129,9 @@ review, the ten-seed arithmetic) are specified in
 review samples come from `worldlab sample <run> --alive 5 --dead 5 --why` on ten
 seeds. The blind lineup with an externally played life is an optional experiment.
 
-`worldlab bench --players 100,1000 --day-cap 60` appends complete metric rows to
-`experiments/bench.json`; `-o` chooses another JSON file. Enable worldlab's default-off
+`worldlab bench --players 100,1000 --day-cap 60` appends complete metric rows, including
+content and battle pack fingerprints, to `experiments/bench.json`; `-o` chooses another
+JSON file. Older rows without pack fingerprints remain readable. Enable worldlab's default-off
 `allocation-audit` feature for runtime and phase allocation counters and timings.
 
 How events are ranked for biographies and summaries is in [STORY.md](../docs/STORY.md#62-notability).

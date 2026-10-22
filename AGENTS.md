@@ -2,7 +2,7 @@
 
 aincrad2 is the active Rust implementation of a persistent shared JRPG realm simulation. Aincrad3 is paused while Goose develops.
 
-**Next task:** close the storytelling and state-resource gates in [the roadmap](docs/ROADMAP.md#next) before progression qualification. The text-client incident feature and history page-size target are complete; visual acceptance is out of scope. The original deep-simulation implementation is complete; Lean qualification is [paused and incomplete](docs/VERIFICATION-STATUS.md).
+**Next task:** complete the [cost-aware verification and performance campaign](aincrad2-tiered-verification-performance-campaign.md) before resuming progression qualification. The roadmap owns the separate storytelling prerequisites. The [text-client incident feature](docs/DEEP-SIMULATION.md) and history page-size target are complete; visual acceptance is out of scope. The original deep-simulation implementation is complete; Lean qualification is [paused and incomplete](docs/VERIFICATION-STATUS.md).
 
 Read the owning topic before changing it. [ROADMAP](docs/ROADMAP.md) owns sequencing, [BACKLOG](docs/BACKLOG.md) owns deferred findings, and [DECISIONS](docs/DECISIONS.md) records decisions.
 
@@ -37,7 +37,7 @@ Read the owning topic before changing it. [ROADMAP](docs/ROADMAP.md) owns sequen
 | Run inspection, experiments, reports and history page | [worldlab](docs/worldlab.md), [DESIGN-SYSTEM](docs/DESIGN-SYSTEM.md), [experiments](experiments/README.md) |
 | Browser prototype, captures and checks | [BROWSER-PROTOTYPE](docs/BROWSER-PROTOTYPE.md) |
 | Content authoring, cards, floors, level and price ladder, castle rules and cooking | [CONTENT](docs/CONTENT.md), [content compiler](docs/content-cardinal.md), [card format](docs/content/card-format.md), [pack prompt](docs/content/pack-prompt.template.md), [LADDER](docs/LADDER.md), [CASTLE](docs/CASTLE.md), [COOKING](docs/COOKING.md), [floor import hazards](docs/floors/FLOOR-BRIEF.md), [floor guides](docs/floors/) |
-| Tuning, balance, performance and instrumentation | [TUNING](docs/TUNING.md), [BALANCE](docs/BALANCE.md), [BALANCE-MARKERS](docs/BALANCE-MARKERS.md), [PERF](docs/PERF.md), [INSTRUMENTATION](docs/INSTRUMENTATION.md) |
+| Tuning, balance, performance, instrumentation and tiered verification | [TUNING](docs/TUNING.md), [BALANCE](docs/BALANCE.md), [BALANCE-MARKERS](docs/BALANCE-MARKERS.md), [PERF](docs/PERF.md), [INSTRUMENTATION](docs/INSTRUMENTATION.md), [VERIFICATION-GATES](docs/VERIFICATION-GATES.md) |
 | Development-only formal verification | [workspace](verification/README.md), [status](docs/VERIFICATION-STATUS.md), [contracts](docs/VERIFICATION-CONTRACTS.md), [operations](docs/VERIFICATION-OPERATIONS.md), [matrix captures](docs/VERIFICATION-MATRIX.md), [trust boundaries](docs/VERIFICATION-TRUST.md) |
 | Retained review and reading records | [verification source review](docs/VERIFICATION-REVIEW.md), [verification report](verification/REPORT.md), [story reading](docs/story-reading/reader-1.md) |
 

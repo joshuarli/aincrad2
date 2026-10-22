@@ -1,16 +1,21 @@
-use super::catalog::{Gate, ManualTarget, Manifest, ResourceClass, RustCase, Runner, Tier, XtaskCommand};
+use super::catalog::{BenchContent, Gate, ManualTarget, Manifest, ResourceClass, RustCase, Runner, Tier, XtaskCommand};
 use super::host::{HostObserver, SamplePosition};
 use super::plan::{Plan, PlanStatus};
 use super::process::{self, CancellationFlag, CommandSpec, ProcessRecord, ProcessState, TestCounts};
-use super::record::{self, CaseRecord, CaseVerdict, PerformanceEvidence, RunSummary, RunVerdict};
+use super::record::{self, CaseRecord, CaseVerdict, PerformanceEvidence, RunSummary, RunVerdict, WorkEvidence};
 use super::resource::ResourceLease;
 use super::source::{self, SourceSnapshot};
 use super::store::RunDirectory;
 use serde_json::Value;
+use serde::Deserialize;
+use std::collections::BTreeMap;
 use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
+
+const WORLDLAB_BENCH_FEATURES: [&str; 3] = ["authoring", "allocation-audit", "memory-audit"];
+const WORLDLAB_BENCH_CASE_ID: &str = "worldlab/fixed-work-signals";
 
 #[derive(Debug)]
 pub struct Execution {
@@ -182,6 +187,7 @@ pub fn run_manual(
         cargo_build_graph_hash: None,
         metadata_package_count: None,
         memory: record::memory_evidence(&[]),
+        work: None,
         performance: verification_performance(),
         processes: Vec::new(),
         reason: Some(format!("manual-only: {declared_command}")),
@@ -318,6 +324,7 @@ fn execute_gate(root: &Path, gate: &Gate, source: &SourceSnapshot, run_dir: &Run
                     cargo_build_graph_hash: None,
                     metadata_package_count: None,
                     memory: record::memory_evidence(std::slice::from_ref(&process)),
+                    work: None,
                     performance: verification_performance(),
                     processes: vec![process],
                     reason: None,
@@ -325,10 +332,373 @@ fn execute_gate(root: &Path, gate: &Gate, source: &SourceSnapshot, run_dir: &Run
             }
             Ok(records)
         }
+        Runner::WorldlabBench { content, players, day_cap, prepare_timeout_seconds, execute_timeout_seconds } => {
+            Ok(vec![execute_worldlab_bench(
+                root,
+                gate,
+                content,
+                players.get(),
+                day_cap.get(),
+                prepare_timeout_seconds.get(),
+                execute_timeout_seconds.get(),
+                run_dir,
+                temp_dir,
+                cancellation,
+            )?])
+        }
         Runner::DocumentDiff => Ok(vec![execute_document_check(root, gate, source, run_dir, temp_dir, cancellation)?]),
         Runner::CargoMetadata => Ok(vec![execute_metadata(root, gate, run_dir, temp_dir, cancellation)?]),
         Runner::Manual { .. } => Err(format!("automatic executor refuses manual-only gate {}", gate.id)),
     }
+}
+
+fn execute_worldlab_bench(
+    root: &Path,
+    gate: &Gate,
+    content: &BenchContent,
+    players: u16,
+    day_cap: u32,
+    prepare_timeout_seconds: u64,
+    execute_timeout_seconds: u64,
+    run_dir: &RunDirectory,
+    temp_dir: &Path,
+    cancellation: &CancellationFlag,
+) -> Result<CaseRecord, String> {
+    let content_path = match content {
+        BenchContent::Shipped => "content",
+    };
+    let raw_sample_path = format!("{}/worldlab-bench.json", run_dir.relative);
+    let raw_sample_absolute = run_dir.path.join("worldlab-bench.json");
+    let features = WORLDLAB_BENCH_FEATURES.join(",");
+    let mut record = CaseRecord {
+        id: WORLDLAB_BENCH_CASE_ID.into(),
+        gate_id: gate.id.clone(),
+        verdict: CaseVerdict::Incomplete,
+        fixture: format!("shipped content, seed 42, {players} native players, {day_cap}-day cap"),
+        oracle: "the fixed run preserves a valid world hash and emits owned-state, allocation, snapshot, and chronicle metrics".into(),
+        scenario: Some("fixed deterministic work-signal sample".into()),
+        seed_selection: vec![42],
+        actor_selection: Vec::new(),
+        expected_cases: 1,
+        counts: TestCounts::default(),
+        profile: Some("iteration".into()),
+        features: WORLDLAB_BENCH_FEATURES.iter().map(|feature| (*feature).into()).collect(),
+        selector: Some("worldlab bench".into()),
+        preparation_millis: 0,
+        discovery_millis: 0,
+        execution_millis: 0,
+        teardown_millis: 0,
+        executable_path: None,
+        executable_hash: None,
+        cargo_build_graph_hash: None,
+        metadata_package_count: None,
+        memory: record::memory_evidence(&[]),
+        work: None,
+        performance: PerformanceEvidence {
+            measurement_kind: "deterministic-work".into(),
+            unit: "existing worldlab metric fields".into(),
+            scope: format!("seed 42, {players} native players, {day_cap}-day cap, iteration profile, allocation and memory audit enabled; elapsed timing is diagnostic"),
+            timing_classification: "instrumented timing is not a performance claim".into(),
+            baseline_identity: None,
+            paired_samples: Vec::new(),
+            threshold: None,
+            raw_sample_path: Some(raw_sample_path.clone()),
+        },
+        processes: Vec::new(),
+        reason: None,
+    };
+
+    let preparation_started = Instant::now();
+    let tree_args = vec![
+        OsString::from("tree"),
+        OsString::from("--locked"),
+        OsString::from("--package"),
+        OsString::from("a2-worldlab"),
+        OsString::from("--no-default-features"),
+        OsString::from("--features"),
+        OsString::from(&features),
+        OsString::from("--edges"),
+        OsString::from("normal,build"),
+    ];
+    let (tree_log, tree_relative) = run_dir.log_path(WORLDLAB_BENCH_CASE_ID, "build-graph")?;
+    let tree = process::run(CommandSpec {
+        root,
+        program: OsStr::new("cargo"),
+        args: &tree_args,
+        env: &[],
+        timeout: Duration::from_secs(prepare_timeout_seconds),
+        log_path: &tree_log,
+        log_relative: &tree_relative,
+        temp_dir,
+        cancellation,
+        host_observation: true,
+    })?;
+    if !process_succeeded(&tree) {
+        record_blocked_preparation(&mut record, tree, "Cargo could not resolve the worldlab measurement build graph");
+        record.preparation_millis = elapsed_millis(preparation_started);
+        return Ok(record);
+    }
+    record.cargo_build_graph_hash = Some(process::executable_hash(&tree_log)?);
+    record.processes.push(tree);
+
+    let build_args = vec![
+        OsString::from("build"),
+        OsString::from("--locked"),
+        OsString::from("--profile"),
+        OsString::from("iteration"),
+        OsString::from("--jobs"),
+        OsString::from("2"),
+        OsString::from("--package"),
+        OsString::from("a2-worldlab"),
+        OsString::from("--no-default-features"),
+        OsString::from("--features"),
+        OsString::from(&features),
+        OsString::from("--bin"),
+        OsString::from("worldlab"),
+        OsString::from("--message-format=json-render-diagnostics"),
+    ];
+    let (build_log, build_relative) = run_dir.log_path(WORLDLAB_BENCH_CASE_ID, "prepare")?;
+    let build = process::run(CommandSpec {
+        root,
+        program: OsStr::new("cargo"),
+        args: &build_args,
+        env: &[],
+        timeout: Duration::from_secs(prepare_timeout_seconds),
+        log_path: &build_log,
+        log_relative: &build_relative,
+        temp_dir,
+        cancellation,
+        host_observation: true,
+    })?;
+    if !process_succeeded(&build) {
+        record_blocked_preparation(&mut record, build, "the worldlab measurement binary did not build");
+        record.preparation_millis = elapsed_millis(preparation_started);
+        return Ok(record);
+    }
+    let build_text = read_log(&build_log)?;
+    let executable = match parse_cargo_executable(root, &build_text) {
+        Ok(path) => path,
+        Err(error) => {
+            record.verdict = CaseVerdict::Blocked;
+            record.reason = Some(error);
+            record.processes.push(build);
+            record.preparation_millis = elapsed_millis(preparation_started);
+            record.memory = record::memory_evidence(&record.processes);
+            return Ok(record);
+        }
+    };
+    record.executable_path = Some(relative_path(root, &executable)?);
+    record.executable_hash = Some(process::executable_hash(&executable)?);
+    record.processes.push(build);
+    record.preparation_millis = elapsed_millis(preparation_started);
+
+    let run_args = vec![
+        OsString::from("bench"),
+        OsString::from("--players"),
+        OsString::from(players.to_string()),
+        OsString::from("--content"),
+        OsString::from(content_path),
+        OsString::from("--day-cap"),
+        OsString::from(day_cap.to_string()),
+        OsString::from("-o"),
+        OsString::from(&raw_sample_path),
+    ];
+    let (run_log, run_relative) = run_dir.log_path(WORLDLAB_BENCH_CASE_ID, "execute")?;
+    let run_started = Instant::now();
+    let run = process::run(CommandSpec {
+        root,
+        program: executable.as_os_str(),
+        args: &run_args,
+        env: &[("A2_WORKERS", "1")],
+        timeout: Duration::from_secs(execute_timeout_seconds),
+        log_path: &run_log,
+        log_relative: &run_relative,
+        temp_dir,
+        cancellation,
+        host_observation: true,
+    })?;
+    record.execution_millis = elapsed_millis(run_started);
+    let run_state = run.state.clone();
+    record.counts.started = usize::from(run.workload_pid.is_some());
+    record.counts.completed = usize::from(matches!(&run_state, ProcessState::Succeeded { .. } | ProcessState::Failed { .. }));
+    record.counts.failed = usize::from(matches!(&run_state, ProcessState::Failed { .. }));
+    record.processes.push(run);
+    if !matches!(&run_state, ProcessState::Succeeded { .. }) {
+        record.verdict = process_failure_verdict(record.processes.last().expect("worldlab process was retained"));
+        record.reason = Some("worldlab did not complete the fixed work-signal scenario".into());
+        record.memory = record::memory_evidence(&record.processes);
+        return Ok(record);
+    }
+
+    let raw = match read_bounded_artifact(&raw_sample_absolute, 16 * 1024 * 1024) {
+        Ok(bytes) => bytes,
+        Err(error) => {
+            record.verdict = CaseVerdict::Incomplete;
+            record.counts.unmatched = 1;
+            record.reason = Some(error);
+            record.memory = record::memory_evidence(&record.processes);
+            return Ok(record);
+        }
+    };
+    let work = match parse_worldlab_bench(&raw, players, day_cap) {
+        Ok(work) => work,
+        Err(error) => {
+            record.verdict = CaseVerdict::Incomplete;
+            record.counts.unmatched = 1;
+            record.reason = Some(error);
+            record.memory = record::memory_evidence(&record.processes);
+            return Ok(record);
+        }
+    };
+    if record.executable_hash.as_deref() != Some(work.code_identity.as_str()) {
+        record.verdict = CaseVerdict::Incomplete;
+        record.counts.unmatched = 1;
+        record.reason = Some("worldlab output executable identity differs from the built binary".into());
+        record.memory = record::memory_evidence(&record.processes);
+        return Ok(record);
+    }
+    record.counts.passed = 1;
+    record.verdict = CaseVerdict::Pass;
+    let state_bytes = required_work_metric(&work.metrics, "peak_allocation_bound_bytes")?;
+    let state_bytes_per_player = state_bytes.div_ceil(u64::from(work.players));
+    let mut work = work;
+    work.metrics.insert("state_bytes_per_player".into(), i64::try_from(state_bytes_per_player).map_err(|_| "per-player state bound exceeds the work metric range")?);
+    record.memory = record::memory_evidence_with_work(
+        std::slice::from_ref(record.processes.last().expect("worldlab workload process was retained")),
+        Some(state_bytes),
+        Some(required_work_metric(&work.metrics, "allocation.total.bytes")?),
+        Some(required_work_metric(&work.metrics, "chronicle_storage_bytes")?),
+    );
+    record.work = Some(work);
+    Ok(record)
+}
+
+fn record_blocked_preparation(record: &mut CaseRecord, process: ProcessRecord, reason: &str) {
+    record.verdict = match &process.state {
+        ProcessState::Cancelled => CaseVerdict::Cancelled,
+        ProcessState::TimedOut | ProcessState::OutputLimit | ProcessState::LogFailure { .. } => CaseVerdict::Incomplete,
+        ProcessState::Succeeded { .. } => CaseVerdict::Incomplete,
+        ProcessState::Failed { .. } | ProcessState::SpawnFailed { .. } => CaseVerdict::Blocked,
+    };
+    record.reason = Some(reason.into());
+    record.processes.push(process);
+    record.memory = record::memory_evidence(&record.processes);
+}
+
+#[derive(Debug, Deserialize)]
+struct WorldlabBenchRow {
+    code: String,
+    content_pack_fingerprint: String,
+    battle_content_fingerprint: String,
+    target: String,
+    seed: u64,
+    players: u16,
+    day_cap: u32,
+    elapsed_micros: u64,
+    final_hash: String,
+    allocation_audit: bool,
+    memory_audit: bool,
+    metrics: WorldlabBenchMetrics,
+}
+
+#[derive(Debug, Deserialize)]
+struct WorldlabBenchMetrics {
+    values: BTreeMap<String, i64>,
+    unavailable: Vec<String>,
+}
+
+fn parse_worldlab_bench(bytes: &[u8], players: u16, day_cap: u32) -> Result<WorkEvidence, String> {
+    let rows: Vec<WorldlabBenchRow> = serde_json::from_slice(bytes).map_err(|error| format!("worldlab bench output is invalid JSON: {error}"))?;
+    if rows.len() != 1 {
+        return Err(format!("worldlab bench produced {} rows for one requested population", rows.len()));
+    }
+    let row = rows.into_iter().next().expect("one benchmark row was checked");
+    if row.target != "native" || row.seed != 42 || row.players != players || row.day_cap != day_cap {
+        return Err("worldlab bench output does not match the requested target, seed, population, and day cap".into());
+    }
+    if !valid_digest(&row.code) || !valid_digest(&row.content_pack_fingerprint) || !valid_digest(&row.battle_content_fingerprint) || !valid_digest(&row.final_hash) {
+        return Err("worldlab bench output has an invalid executable, pack, or final-world digest".into());
+    }
+    if !row.allocation_audit || !row.memory_audit {
+        return Err("worldlab bench did not enable both allocation and memory audits".into());
+    }
+    let row_elapsed = i64::try_from(row.elapsed_micros).map_err(|_| "worldlab elapsed time exceeds the work metric range")?;
+    if row.metrics.values.get("elapsed_micros") != Some(&row_elapsed) {
+        return Err("worldlab elapsed metric disagrees with the bench row".into());
+    }
+    for key in [
+        "decision_count",
+        "peak_allocation_bound_bytes",
+        "allocation.total.bytes",
+        "allocation.total.requests",
+        "snapshot_bytes",
+        "chronicle_storage_bytes",
+        "chronicle_storage_bytes_per_player_day",
+    ] {
+        required_work_metric(&row.metrics.values, key)?;
+    }
+    let mut metrics = row.metrics.values;
+    metrics.insert("bench.elapsed_micros".into(), row_elapsed);
+    Ok(WorkEvidence {
+        code_identity: row.code,
+        content_pack_fingerprint: row.content_pack_fingerprint,
+        battle_content_fingerprint: row.battle_content_fingerprint,
+        final_hash: row.final_hash,
+        target: row.target,
+        seed: row.seed,
+        players: row.players,
+        day_cap: row.day_cap,
+        measurement_scope: "shipped content; one seed; one native population; allocation-audit and memory-audit enabled; elapsed timing diagnostic only".into(),
+        metrics,
+        unavailable_metrics: row.metrics.unavailable,
+    })
+}
+
+fn required_work_metric(metrics: &BTreeMap<String, i64>, name: &str) -> Result<u64, String> {
+    let value = metrics.get(name).ok_or_else(|| format!("worldlab bench omitted required work metric {name}"))?;
+    u64::try_from(*value).map_err(|_| format!("worldlab bench reported a negative work metric {name}"))
+}
+
+fn valid_digest(value: &str) -> bool {
+    value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_digit() || matches!(byte, b'a'..=b'f'))
+}
+
+fn parse_cargo_executable(root: &Path, output: &str) -> Result<PathBuf, String> {
+    let mut executables = Vec::new();
+    for line in output.lines() {
+        let Ok(message) = serde_json::from_str::<Value>(line) else { continue };
+        if message.get("reason").and_then(Value::as_str) != Some("compiler-artifact")
+            || message.get("target").and_then(|target| target.get("name")).and_then(Value::as_str) != Some("worldlab")
+            || !message.get("target").and_then(|target| target.get("kind")).and_then(Value::as_array)
+                .is_some_and(|kinds| kinds.iter().any(|kind| kind.as_str() == Some("bin")))
+        {
+            continue;
+        }
+        let executable = message.get("executable").and_then(Value::as_str)
+            .ok_or("Cargo reported the worldlab binary without its executable path")?;
+        let executable = Path::new(executable);
+        executables.push(if executable.is_absolute() { executable.to_path_buf() } else { root.join(executable) });
+    }
+    if executables.len() != 1 {
+        return Err(format!("Cargo reported {} worldlab binary artifacts; expected exactly one", executables.len()));
+    }
+    let path = executables.into_iter().next().expect("one cargo artifact was checked");
+    let metadata = fs::symlink_metadata(&path).map_err(|error| format!("required worldlab executable {} is missing: {error}", path.display()))?;
+    if metadata.file_type().is_symlink() || !metadata.is_file() {
+        return Err(format!("required worldlab executable is not a regular file: {}", path.display()));
+    }
+    Ok(path)
+}
+
+fn read_bounded_artifact(path: &Path, limit: u64) -> Result<Vec<u8>, String> {
+    let metadata = fs::symlink_metadata(path).map_err(|error| format!("{}: {error}", path.display()))?;
+    if metadata.file_type().is_symlink() || !metadata.is_file() {
+        return Err(format!("worldlab bench output is not a regular file: {}", path.display()));
+    }
+    if metadata.len() > limit {
+        return Err(format!("worldlab bench output exceeds the {limit}-byte retention limit"));
+    }
+    fs::read(path).map_err(|error| format!("{}: {error}", path.display()))
 }
 
 fn execute_rust_case(root: &Path, gate: &Gate, case: &RustCase, run_dir: &RunDirectory, temp_dir: &Path, cancellation: &CancellationFlag) -> Result<CaseRecord, String> {
@@ -523,6 +893,7 @@ fn execute_document_check(root: &Path, gate: &Gate, source: &SourceSnapshot, run
         cargo_build_graph_hash: None,
         metadata_package_count: None,
         memory: record::memory_evidence(&[]),
+        work: None,
         performance: verification_performance(),
         processes: Vec::new(),
         reason: None,
@@ -614,6 +985,7 @@ fn execute_metadata(root: &Path, gate: &Gate, run_dir: &RunDirectory, temp_dir: 
         cargo_build_graph_hash: None,
         metadata_package_count: None,
         memory: record::memory_evidence(&[]),
+        work: None,
         performance: verification_performance(),
         processes: Vec::new(),
         reason: None,
@@ -742,6 +1114,7 @@ fn empty_case(gate: &Gate, case: &RustCase) -> CaseRecord {
         cargo_build_graph_hash: None,
         metadata_package_count: None,
         memory: record::memory_evidence(&[]),
+        work: None,
         performance: verification_performance(),
         processes: Vec::new(),
         reason: None,
@@ -773,6 +1146,7 @@ fn resource_case(gate: &Gate, reason: String) -> CaseRecord {
         cargo_build_graph_hash: None,
         metadata_package_count: None,
         memory: record::memory_evidence(&[]),
+        work: None,
         performance: verification_performance(),
         processes: Vec::new(),
         reason: Some(reason.strip_prefix("DEFERRED:").unwrap_or(&reason).trim().to_owned()),
@@ -875,4 +1249,105 @@ fn ensure_temp_dir(root: &Path) -> Result<PathBuf, String> {
 
 fn elapsed_millis(started: Instant) -> u64 {
     started.elapsed().as_millis().min(u128::from(u64::MAX)) as u64
+}
+
+#[cfg(test)]
+mod worldlab_bench_tests {
+    use super::{parse_cargo_executable, parse_worldlab_bench, record};
+    use serde_json::{Value, json};
+
+    fn bench_row() -> Value {
+        json!([{
+            "code": "a".repeat(64),
+            "content_pack_fingerprint": "c".repeat(64),
+            "battle_content_fingerprint": "d".repeat(64),
+            "target": "native",
+            "seed": 42,
+            "players": 1,
+            "day_cap": 1,
+            "elapsed_micros": 400,
+            "final_hash": "b".repeat(64),
+            "allocation_audit": true,
+            "memory_audit": true,
+            "metrics": {
+                "values": {
+                    "decision_count": 3,
+                    "elapsed_micros": 400,
+                    "peak_allocation_bound_bytes": 1024,
+                    "allocation.total.bytes": 2048,
+                    "allocation.total.requests": 10,
+                    "snapshot_bytes": 55,
+                    "chronicle_storage_bytes": 66,
+                    "chronicle_storage_bytes_per_player_day": 66
+                },
+                "unavailable": []
+            }
+        }])
+    }
+
+    #[test]
+    fn worldlab_bench_preserves_fixed_identity_and_deterministic_work_metrics() {
+        let output = serde_json::to_vec(&bench_row()).unwrap();
+
+        let work = parse_worldlab_bench(&output, 1, 1).unwrap();
+
+        assert_eq!(work.code_identity, "a".repeat(64));
+        assert_eq!(work.content_pack_fingerprint, "c".repeat(64));
+        assert_eq!(work.battle_content_fingerprint, "d".repeat(64));
+        assert_eq!(work.final_hash, "b".repeat(64));
+        assert_eq!((work.target.as_str(), work.seed, work.players, work.day_cap), ("native", 42, 1, 1));
+        assert_eq!(work.metrics["peak_allocation_bound_bytes"], 1024);
+        assert_eq!(work.metrics["allocation.total.bytes"], 2048);
+        assert_eq!(work.metrics["snapshot_bytes"], 55);
+        assert_eq!(work.metrics["chronicle_storage_bytes"], 66);
+        assert_eq!(work.metrics["bench.elapsed_micros"], 400);
+        assert!(work.measurement_scope.contains("timing diagnostic only"));
+        let memory = record::memory_evidence_with_work(&[], Some(1024), Some(2048), Some(66));
+        assert_eq!(memory.owned_state_allocation_bound_bytes, Some(1024));
+        assert_eq!(memory.allocation_traffic_bytes, Some(2048));
+        assert_eq!(memory.process_tree_sampled_rss_max_bytes, None);
+        assert!(memory.unmeasured_scopes.iter().any(|scope| scope == "process-tree sampled RSS"));
+        assert!(memory.unmeasured_scopes.iter().all(|scope| scope != "encoded chronicle bytes"));
+    }
+
+    #[test]
+    fn worldlab_bench_rejects_wrong_identity_missing_metrics_and_disabled_audits() {
+        let valid = bench_row();
+        assert!(parse_worldlab_bench(&serde_json::to_vec(&valid).unwrap(), 2, 1).is_err());
+
+        let mut missing_metric = bench_row();
+        missing_metric[0]["metrics"]["values"].as_object_mut().unwrap().remove("snapshot_bytes");
+        let error = parse_worldlab_bench(&serde_json::to_vec(&missing_metric).unwrap(), 1, 1).unwrap_err();
+        assert!(error.contains("snapshot_bytes"));
+
+        let mut disabled_audit = bench_row();
+        disabled_audit[0]["allocation_audit"] = Value::Bool(false);
+        let error = parse_worldlab_bench(&serde_json::to_vec(&disabled_audit).unwrap(), 1, 1).unwrap_err();
+        assert!(error.contains("both allocation and memory audits"));
+    }
+
+    #[test]
+    fn worldlab_bench_rejects_invalid_compiled_pack_identity() {
+        let mut invalid_pack = bench_row();
+        invalid_pack[0]["content_pack_fingerprint"] = Value::String("missing".into());
+        let error = parse_worldlab_bench(&serde_json::to_vec(&invalid_pack).unwrap(), 1, 1).unwrap_err();
+        assert!(error.contains("invalid executable, pack, or final-world digest"));
+    }
+
+    #[test]
+    fn cargo_build_output_identifies_one_worldlab_binary() {
+        let root = super::source::workspace_root().unwrap();
+        let executable = std::env::current_exe().unwrap();
+        let output = format!(
+            "{}\n",
+            json!({
+                "reason": "compiler-artifact",
+                "target": {"name": "worldlab", "kind": ["bin"]},
+                "executable": executable
+            })
+        );
+
+        assert_eq!(parse_cargo_executable(&root, &output).unwrap(), executable);
+        assert!(parse_cargo_executable(&root, "").is_err());
+    }
 }

@@ -78,9 +78,16 @@ Heaptrack ([worldlab.md](worldlab.md) §7).
 preparation, selector discovery and execution wall times. Monitored classes include host
 observation overhead. The durations do not measure CPU time. They are not paired
 performance results and cannot satisfy release-speed budgets. The current runner records
-sampled process-tree RSS, not whole-workload peak memory. It leaves owned-state allocation,
-allocation traffic and saved-run bytes unmeasured unless an existing owner report supplies
-those values.
+sampled process-tree RSS, not whole-workload peak memory. On Linux, process-group CPU ticks
+and host PSI deltas estimate whether observed CPU pressure was dominated by the selected
+workload or other host activity. PSI is host-wide, so this cannot prove which process caused
+a stall; macOS leaves interval attribution unavailable. These signals do not make the
+verification durations a performance claim. The explicit `worldlab/work-signals` Scenario
+records the existing owned-state allocation bound and per-player normalization, allocation
+traffic, snapshot size and encoded chronicle size for one fixed sample; its instrumented
+timing stays diagnostic.
+Ordinary gates leave those metrics unmeasured, and whole-workload peak and saved-run
+directory bytes remain unmeasured.
 
 ### Where to look
 

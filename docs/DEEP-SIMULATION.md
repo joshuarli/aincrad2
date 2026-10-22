@@ -95,8 +95,8 @@ release build or a population-performance claim.
 
 **Done means:** a human can inspect a held incident, select it from the displayed
 fields, queue it, submit it with an action and see the existing resolver's result.
-Update this document's status when those checks pass; choose the next item
-explicitly instead of reopening the completed implementation.
+The implementation is complete; current sequencing and qualification prerequisites
+are owned by the [roadmap](ROADMAP.md#next).
 
 ## Deferred simulation work
 

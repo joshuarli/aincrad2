@@ -8,14 +8,10 @@ must choose and qualify a new explicit reference revision.
 ## Next
 
 **Close richer-world and performance readiness before progression qualification.**
-The latest ten-seed release diagnostic passes the sampled owned-state and encoded
-chronicle budgets, invariants, native determinism and native replay, but fails the
-release speed budget. External-input replay still needs a local scripted witness, and
-the official 100-biography owner-grade record remains pending. The accepted
-100-person history page is complete; visual acceptance and pin parity are out of scope.
-The cost-aware verification and performance campaign is now active. Its local gate
-catalogue is in [VERIFICATION-GATES](VERIFICATION-GATES.md). See
-[BACKLOG](BACKLOG.md#storytelling-and-release-readiness) for the readiness evidence.
+The accepted 100-person history page is complete. See
+[BACKLOG](BACKLOG.md#storytelling-and-release-readiness) for current readiness evidence.
+The [cost-aware verification and performance campaign](../aincrad2-tiered-verification-performance-campaign.md)
+is active; its local gate catalogue is in [VERIFICATION-GATES](VERIFICATION-GATES.md).
 
 The original Deep Simulation implementation closed in October 2026, and the text-client
 incident follow-up is now complete. Lean verification is **incomplete and paused**,

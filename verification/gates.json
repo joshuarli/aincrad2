@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "gates": [
     {
       "id": "static/determinism-bans",
@@ -221,6 +221,63 @@
       }
     },
     {
+      "id": "worldlab/bench-output",
+      "components": [
+        "worldlab",
+        "bench"
+      ],
+      "owner": "crates/worldlab/src/main.rs",
+      "paths": [
+        "crates/worldlab/src/main.rs"
+      ],
+      "tier": "edit",
+      "impact": "benchmark-output-identity",
+      "resource_class": "medium",
+      "change_requires": [],
+      "runner": {
+        "kind": "rust-tests",
+        "cases": [
+          {
+            "id": "worldlab/bench-pack-identities",
+            "package": "a2-worldlab",
+            "target": "bin:worldlab",
+            "selector": "tests::benchmark_retains_cap_population_and_complete_metrics",
+            "fixture": "small 6- and 7-player one-day benchmark outputs and an older row without pack IDs",
+            "oracle": "new rows retain compiled pack fingerprints and old rows keep their absent identity",
+            "prepare_timeout_seconds": 300,
+            "execute_timeout_seconds": 90
+          }
+        ]
+      }
+    },
+    {
+      "id": "worldlab/work-signals",
+      "components": [
+        "simulation",
+        "worldlab",
+        "work-signals"
+      ],
+      "owner": "crates/worldlab/src/main.rs and crates/analysis/src/metrics.rs",
+      "paths": [
+        "crates/worldlab/src/main.rs",
+        "crates/analysis/src/metrics.rs",
+        "crates/allocation-audit/src/",
+        "crates/sim/src/memory.rs"
+      ],
+      "tier": "scenario",
+      "impact": "deterministic-work-and-memory-signals",
+      "resource_class": "large",
+      "change_requires": [],
+      "runner": {
+        "kind": "worldlab-bench",
+        "content": "shipped",
+        "players": 100,
+        "day_cap": 1,
+        "prepare_timeout_seconds": 900,
+        "execute_timeout_seconds": 180
+      }
+    },
+    {
       "id": "runtime/replay",
       "components": [
         "runtime",
@@ -314,6 +371,35 @@
       }
     },
     {
+      "id": "analysis/raid-shortfall",
+      "components": [
+        "analysis"
+      ],
+      "owner": "crates/analysis/src/stuck.rs",
+      "paths": [
+        "crates/analysis/src/stuck.rs"
+      ],
+      "tier": "edit",
+      "impact": "raid-shortfall-inspection",
+      "resource_class": "small",
+      "change_requires": [],
+      "runner": {
+        "kind": "rust-tests",
+        "cases": [
+          {
+            "id": "analysis/raid-shortfall-first-precondition",
+            "package": "a2-analysis",
+            "target": "lib",
+            "selector": "stuck::tests::each_recorded_raid_precondition_names_its_first_shortfall",
+            "fixture": "synthetic raid call and muster progression",
+            "oracle": "recorded raid preconditions report their first shortfall",
+            "prepare_timeout_seconds": 300,
+            "execute_timeout_seconds": 30
+          }
+        ]
+      }
+    },
+    {
       "id": "server/gateway",
       "components": [
         "server",
@@ -398,7 +484,8 @@
         "docs/",
         "AGENTS.md",
         "README.md",
-        "aincrad2-tiered-verification-performance-campaign.md"
+        "aincrad2-tiered-verification-performance-campaign.md",
+        "experiments/README.md"
       ],
       "tier": "edit",
       "impact": "developer-contract",
@@ -459,6 +546,317 @@
             "oracle": "manual-only entries and unknown paths cannot produce a green plan",
             "prepare_timeout_seconds": 180,
             "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/gate-summary",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::tests::default_summary_is_bounded_and_keeps_missing_evidence_explicit",
+            "fixture": "synthetic gate result with unsupported host and memory metrics",
+            "oracle": "default report is at most eight lines and identifies missing evidence",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/gate-coverage-gap",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::tests::run_record_retains_uncovered_paths_as_a_reported_gap",
+            "fixture": "synthetic unrecognized source path",
+            "oracle": "run record retains and reports every uncovered source path",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/gate-status-applicability",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::tests::gate_status_marks_exact_source_applicability",
+            "fixture": "synthetic stable, changed and unavailable source fingerprints",
+            "oracle": "historical PASS evidence is current only for its exact stable source snapshot",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/gate-work-summary",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::tests::work_summary_reports_instrumented_counters_and_keeps_timing_diagnostic",
+            "fixture": "synthetic worldlab work evidence in a gate summary",
+            "oracle": "the concise report includes work counters and labels instrumented timing diagnostic",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/planner-determinism-and-sentinels",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::plan::tests::selection_is_deterministic_and_expands_change_sentinels",
+            "fixture": "in-memory catalogue with nested change dependencies",
+            "oracle": "equivalent requests produce identical ordered selections and bounded sentinels",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/planner-path-coverage",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::plan::tests::new_and_renamed_paths_match_catalogued_directories_and_unknown_paths_gap",
+            "fixture": "catalogued directory with new, renamed and unrecognized paths",
+            "oracle": "directory patterns select new paths while unrecognized paths remain coverage gaps",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/planner-manual-direct-selection",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::plan::tests::direct_manual_selection_is_rejected",
+            "fixture": "in-memory manual-only qualification gate",
+            "oracle": "automatic planning rejects a directly selected manual-only gate",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/planner-transitive-manual-selection",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::plan::tests::catalogue_rejects_transitive_manual_dependency",
+            "fixture": "automatic gates with a transitive manual-only dependency",
+            "oracle": "catalogue validation rejects manual-only dependencies before execution",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/planner-scenario-explicitness",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::plan::tests::scenario_workloads_require_explicit_case_selection",
+            "fixture": "scenario gate requested by path and by explicit gate ID",
+            "oracle": "broad path selections defer scenario work while explicit IDs select it",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/planner-worldlab-scenario-explicitness",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::tests::worldlab_work_signal_scenario_requires_named_gate",
+            "fixture": "worldlab work-signal gate requested by source path and gate ID",
+            "oracle": "the registered work-signal scenario runs only when its gate ID is named",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/worldlab-metrics-parser",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::execute::worldlab_bench_tests::worldlab_bench_preserves_fixed_identity_and_deterministic_work_metrics",
+            "fixture": "synthetic worldlab bench row with audited metrics and final hash",
+            "oracle": "structured deterministic work counters and artifact identity are retained",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/worldlab-metrics-rejection",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::execute::worldlab_bench_tests::worldlab_bench_rejects_wrong_identity_missing_metrics_and_disabled_audits",
+            "fixture": "wrong population, missing metric and disabled audit results",
+            "oracle": "invalid or incomplete work measurements are rejected",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/worldlab-pack-identity-rejection",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::execute::worldlab_bench_tests::worldlab_bench_rejects_invalid_compiled_pack_identity",
+            "fixture": "synthetic work row with malformed compiled content fingerprint",
+            "oracle": "pack identity is required and validated before work evidence passes",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/worldlab-binary-identity",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::execute::worldlab_bench_tests::cargo_build_output_identifies_one_worldlab_binary",
+            "fixture": "synthetic Cargo compiler-artifact message for the worldlab binary",
+            "oracle": "the runner resolves exactly one regular worldlab executable",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/ignored-fixture-discovery",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::source::tests::ignored_inputs_under_catalogued_paths_are_discovered",
+            "fixture": "ignored JSON file under a catalogued source directory",
+            "oracle": "the ignored fixture path is discovered and included for source fingerprinting",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          }
+        ]
+      }
+    },
+    {
+      "id": "tooling/host-observer",
+      "components": [
+        "gate-observer",
+        "xtask"
+      ],
+      "owner": "xtask/src/gate/host.rs",
+      "paths": [
+        "xtask/src/gate/host.rs"
+      ],
+      "tier": "edit",
+      "impact": "host-process-tree-and-utilization-observation",
+      "resource_class": "small",
+      "change_requires": [],
+      "runner": {
+        "kind": "rust-tests",
+        "cases": [
+          {
+            "id": "xtask/host-process-tree",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::host::tests::process_tree_selection_includes_descendants_and_excludes_siblings",
+            "fixture": "synthetic process parent and descendant rows",
+            "oracle": "workload process-tree selection includes descendants and excludes siblings",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/host-live-root",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::host::tests::workload_sampling_requires_a_live_root_process",
+            "fixture": "synthetic process table with absent and present roots",
+            "oracle": "workload sampling never treats a missing root as a live process",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/host-cpu-delta",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::host::tests::host_cpu_deltas_ignore_idle_and_reject_missing_intervals",
+            "fixture": "synthetic aggregate CPU counter intervals",
+            "oracle": "idle-only and missing intervals do not produce a busy percentage",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/host-process-cpu-ticks",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::host::tests::process_cpu_ticks_parse_fields_after_a_parenthesized_command_name",
+            "fixture": "synthetic Linux process stat row with a spaced command name",
+            "oracle": "user and system CPU ticks are read from their exact stat fields",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/host-cpu-attribution",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::host::tests::cpu_attribution_separates_workload_pressure_from_external_pressure",
+            "fixture": "fixed-duration workload and host CPU counter intervals with synthetic pressure",
+            "oracle": "workload-dominated, external-dominated and mixed CPU pressure remain distinct",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/host-cpu-missing",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::host::tests::cpu_attribution_keeps_missing_and_unpressured_windows_distinct",
+            "fixture": "synthetic missing and zero-pressure CPU intervals",
+            "oracle": "missing counters are unavailable and zero PSI remains distinct",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          }
+        ]
+      }
+    },
+    {
+      "id": "tooling/process-supervision",
+      "components": [
+        "gate-process",
+        "xtask"
+      ],
+      "owner": "xtask/src/gate/process.rs",
+      "paths": [
+        "xtask/src/gate/process.rs",
+        "verification/gates.json"
+      ],
+      "tier": "edit",
+      "impact": "child-timeout-cancellation-and-reaping",
+      "resource_class": "small",
+      "change_requires": [],
+      "runner": {
+        "kind": "rust-tests",
+        "cases": [
+          {
+            "id": "xtask/process-normal-exit-cleanup",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::process::tests::normal_parent_exit_stops_remaining_processes_in_its_group",
+            "fixture": "shell exits while a child remains in its process group",
+            "oracle": "successful parent exit reaps remaining process-group children",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/process-timeout-cleanup",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::process::tests::timeout_terminates_and_reaps_the_process_group",
+            "fixture": "shell and child exceed a short process timeout",
+            "oracle": "timed-out process groups are terminated and reaped",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/process-cancel-cleanup",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::process::tests::cancellation_terminates_and_reaps_the_process_group",
+            "fixture": "pre-cancelled shell and child process group",
+            "oracle": "cancelled process groups are terminated and reaped",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/process-selector-accounting",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::process::tests::libtest_selector_listing_requires_the_exact_name_and_marks_ignored",
+            "fixture": "synthetic libtest listing with runnable, ignored and missing test IDs",
+            "oracle": "exact selectors distinguish runnable, ignored and absent tests",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/process-result-counts",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::process::tests::libtest_run_summary_requires_one_started_and_completed_expected_test",
+            "fixture": "synthetic libtest output with complete and incomplete counts",
+            "oracle": "zero, skipped, unmatched or incomplete required results cannot pass",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/process-host-observation",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::process::tests::host_observer_samples_a_live_fixed_duration_process_tree",
+            "fixture": "fixed-duration shell process sampled by the host observer",
+            "oracle": "a live child contributes sampled RSS to its workload process-tree record",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 10
           }
         ]
       }

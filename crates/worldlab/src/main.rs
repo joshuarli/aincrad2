@@ -517,7 +517,22 @@ impl PeakState {
 }
 
 #[derive(Serialize, Deserialize)]
-struct BenchRow { code:String, target:String, seed:u64, players:u16, day_cap:u32, elapsed_micros:u64, final_hash:String, allocation_audit:bool, memory_audit:bool, metrics:Metrics }
+struct BenchRow {
+    code:String,
+    target:String,
+    seed:u64,
+    players:u16,
+    day_cap:u32,
+    elapsed_micros:u64,
+    final_hash:String,
+    allocation_audit:bool,
+    memory_audit:bool,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    content_pack_fingerprint:Option<String>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    battle_content_fingerprint:Option<String>,
+    metrics:Metrics,
+}
 
 fn main() -> ExitCode {
     let args:Vec<OsString>=std::env::args_os().skip(1).collect();
@@ -1550,7 +1565,7 @@ fn bench(players:&str,path:&Path,day_cap:u32,output:&Path)->Result<()> {
         let run=run(&options)?;run.world.validate_invariants().map_err(|error|format!("benchmark population {count}: {error}"))?;
         let metrics=run_metrics(&run)?;
         println!("native {count}, cap {day_cap} days: {} µs, {} snapshot bytes",run.elapsed_micros,metrics.values["snapshot_bytes"]);
-        rows.push(BenchRow {code:code.clone(),target:"native".into(),seed:options.seed,players:count,day_cap,elapsed_micros:run.elapsed_micros,final_hash:a2_sim::world::hex(&run.world.hash()),allocation_audit:cfg!(feature="allocation-audit"),memory_audit:cfg!(feature="memory-audit"),metrics});
+        rows.push(BenchRow {code:code.clone(),target:"native".into(),seed:options.seed,players:count,day_cap,elapsed_micros:run.elapsed_micros,final_hash:a2_sim::world::hex(&run.world.hash()),allocation_audit:cfg!(feature="allocation-audit"),memory_audit:cfg!(feature="memory-audit"),content_pack_fingerprint:Some(a2_sim::world::hex(&run.world.content.fingerprint())),battle_content_fingerprint:Some(a2_sim::world::hex(&run.world.battle_fp)),metrics});
     }
     if let Some(parent)=output.parent().filter(|parent|!parent.as_os_str().is_empty()) {fs::create_dir_all(parent)?;}
     fs::write(output,serde_json::to_vec_pretty(&rows)?)?;Ok(())
@@ -1933,13 +1948,23 @@ mod tests {
     }
     #[test]
     fn benchmark_retains_cap_population_and_complete_metrics() {
-        let root=std::env::temp_dir().join(format!("a2-benchmark-metrics-{}",std::process::id()));
+        let root=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.work/tmp").join(format!("a2-benchmark-metrics-{}",std::process::id()));
+        fs::create_dir_all(root.parent().unwrap()).unwrap();
         let content=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         bench("6",&content,1,&root).unwrap();bench("7",&content,1,&root).unwrap();
         let rows:Vec<BenchRow>=serde_json::from_slice(&fs::read(&root).unwrap()).unwrap();
         assert_eq!(rows.iter().map(|row|(row.players,row.day_cap)).collect::<Vec<_>>(),vec![(6,1),(7,1)]);
         assert!(rows.iter().all(|row|row.metrics.values.contains_key("decision_count")&&row.metrics.values.contains_key("ns_per_decision")));
         assert!(rows.iter().all(|row|row.allocation_audit==cfg!(feature="allocation-audit")));
+        assert!(rows.iter().all(|row|row.content_pack_fingerprint.as_ref().is_some_and(|value|value.len()==64)&&row.battle_content_fingerprint.as_ref().is_some_and(|value|value.len()==64)));
+        let mut old_row=serde_json::to_value(&rows[0]).unwrap();
+        let old_object=old_row.as_object_mut().unwrap();
+        old_object.remove("content_pack_fingerprint");
+        old_object.remove("battle_content_fingerprint");
+        let old:BenchRow=serde_json::from_value(old_row).unwrap();
+        assert!(old.content_pack_fingerprint.is_none()&&old.battle_content_fingerprint.is_none());
+        let retained=serde_json::to_value(old).unwrap();
+        assert!(retained.get("content_pack_fingerprint").is_none()&&retained.get("battle_content_fingerprint").is_none());
         fs::remove_file(root).unwrap();
     }
     #[test]

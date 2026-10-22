@@ -90,7 +90,7 @@ mod tests {
         world.standing.commitments.push(Commitment {receipt:None,id:CommitmentId(0),created:SimTime(10),created_by:PlayerId(0),recipient:PlayerId(0),proposal:Proposal::RaidSignup {boss},window:Window {start:SimTime(20),end:SimTime(40)},location:Some(place),obligations:vec![Obligation {who:PlayerId(0),duty:Duty::BePresent,status:OStatus::Pending}],phase:CPhase::Open,via:None});
     }
     fn signed(world:&mut World) {call(world);world.standing.commitments.get_mut(0).expect("commitment remains mutable").obligations.push(Obligation {who:PlayerId(1),duty:Duty::BePresent,status:OStatus::Pending});}
-    fn arrived(world:&mut World) {signed(world);for duty in &mut world.standing.commitments.get(0).expect("commitment ID is valid").obligations {duty.status=OStatus::Met;}}
+    fn arrived(world:&mut World) {signed(world);for duty in &mut world.standing.commitments.get_mut(0).expect("commitment remains mutable").obligations {duty.status=OStatus::Met;}}
     fn muster(world:&mut World) {
         arrived(world);let boss=frontier(world);let people=vec![PlayerId(0),PlayerId(1)];
         world.raids.push(Raid {id:RaidId(0),leader:PlayerId(1),members:people.clone(),active:true,muster:None,loot_cursor:0,boss});

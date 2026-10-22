@@ -117,6 +117,9 @@ pub fn run(spec: CommandSpec<'_>) -> Result<ProcessRecord, String> {
         }
     };
     let pid = child.id();
+    if spec.host_observation {
+        observer.sample(SamplePosition::During, Some(pid));
+    }
     let captured_log = Arc::new(Mutex::new(log));
     let output_total = Arc::new(std::sync::atomic::AtomicU64::new(0));
     let output_bytes = Arc::new(std::sync::atomic::AtomicU64::new(0));
@@ -347,13 +350,18 @@ pub fn parse_executable_path(root: &Path, output: &str) -> Result<PathBuf, Strin
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::atomic::{AtomicU64, Ordering};
     use std::time::{SystemTime, UNIX_EPOCH};
+
+    static TEST_ROOT_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 
     fn test_root() -> PathBuf {
         let root = super::super::source::workspace_root().unwrap();
         let scratch = root.join(".work/tmp");
         fs::create_dir_all(&scratch).unwrap();
-        scratch.join(format!("gate-process-{}-{}", std::process::id(), SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()))
+        let timestamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let sequence = TEST_ROOT_SEQUENCE.fetch_add(1, Ordering::Relaxed);
+        scratch.join(format!("gate-process-{}-{timestamp}-{sequence}", std::process::id()))
     }
 
     #[cfg(unix)]
@@ -428,6 +436,36 @@ mod tests {
         }).unwrap();
         assert!(matches!(result.state, ProcessState::Succeeded { .. }));
         assert!(!group_exists(result.workload_pid.unwrap()));
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn host_observer_samples_a_live_fixed_duration_process_tree() {
+        let root = test_root();
+        fs::create_dir(&root).unwrap();
+        let log = root.join("run.log");
+        let args = vec![OsString::from("-c"), OsString::from("sleep 1.2")];
+        let cancellation = CancellationFlag(Arc::new(AtomicBool::new(false)));
+        let result = run(CommandSpec {
+            root: &root,
+            program: OsStr::new("sh"),
+            args: &args,
+            env: &[],
+            timeout: Duration::from_secs(5),
+            log_path: &log,
+            log_relative: "run.log",
+            temp_dir: &root,
+            cancellation: &cancellation,
+            host_observation: true,
+        }).unwrap();
+
+        assert!(matches!(result.state, ProcessState::Succeeded { .. }));
+        assert!(result.host.frames.iter().any(|frame| {
+            matches!(frame.position, SamplePosition::During)
+                && frame.workload_tree_sampled_rss_bytes.is_some()
+                && frame.workload_rss_scope.starts_with("sum of sampled descendant RSS")
+        }));
         fs::remove_dir_all(root).unwrap();
     }
 

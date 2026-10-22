@@ -4,6 +4,7 @@ use super::plan::{Plan, PlanStatus};
 use super::process::{ProcessRecord, TestCounts};
 use super::source::SourceSnapshot;
 use serde::Serialize;
+use std::collections::BTreeMap;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "kebab-case")]
@@ -55,6 +56,7 @@ pub struct CaseRecord {
     pub cargo_build_graph_hash: Option<String>,
     pub metadata_package_count: Option<usize>,
     pub memory: MemoryEvidence,
+    pub work: Option<WorkEvidence>,
     pub performance: PerformanceEvidence,
     pub processes: Vec<ProcessRecord>,
     pub reason: Option<String>,
@@ -68,6 +70,21 @@ pub struct MemoryEvidence {
     pub process_tree_peak_bytes: Option<u64>,
     pub saved_artifact_bytes: Option<u64>,
     pub unmeasured_scopes: Vec<String>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct WorkEvidence {
+    pub code_identity: String,
+    pub content_pack_fingerprint: String,
+    pub battle_content_fingerprint: String,
+    pub final_hash: String,
+    pub target: String,
+    pub seed: u64,
+    pub players: u16,
+    pub day_cap: u32,
+    pub measurement_scope: String,
+    pub metrics: BTreeMap<String, i64>,
+    pub unavailable_metrics: Vec<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -112,6 +129,7 @@ pub struct RunSummary {
     pub artifact_identity: ArtifactIdentity,
     pub source_stable: bool,
     pub selected_gates: Vec<SelectedGateRecord>,
+    pub coverage_gaps: Vec<String>,
     pub omitted_manual: Vec<String>,
     pub deferred_gates: Vec<String>,
     pub unrun_change_sentinels: Vec<String>,
@@ -152,8 +170,15 @@ impl RunSummary {
             PlanStatus::Ready => RunVerdict::Pass,
         };
         let selected_gates = plan.selected.iter().map(|selected| SelectedGateRecord { id: selected.gate_id.clone(), reasons: selected.reasons.clone() }).collect();
+        let work_identity = cases.iter().find_map(|case| case.work.as_ref());
+        let content_pack_fingerprint = work_identity.map(|work| work.content_pack_fingerprint.clone());
+        let battle_content_fingerprint = work_identity.map(|work| work.battle_content_fingerprint.clone());
+        let mut unmeasured = Vec::new();
+        if content_pack_fingerprint.is_none() { unmeasured.push("compiled content pack".into()); }
+        if battle_content_fingerprint.is_none() { unmeasured.push("compiled battle pack".into()); }
+        unmeasured.extend(["compiled story pack", "overlay", "calibration", "release"].map(str::to_owned));
         Self {
-            schema_version: 1,
+            schema_version: 5,
             run_id,
             created_unix_millis: std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_millis(),
             toolchain: rustc_version(),
@@ -161,17 +186,18 @@ impl RunSummary {
             verdict,
             artifact_identity: ArtifactIdentity {
                 content_source_fingerprint: source.content_fingerprint.clone(),
-                content_pack_fingerprint: None,
-                battle_content_fingerprint: None,
+                content_pack_fingerprint,
+                battle_content_fingerprint,
                 story_content_fingerprint: None,
                 overlay_fingerprint: None,
                 calibration_fingerprint: None,
                 release_fingerprint: None,
-                unmeasured: vec!["compiled content, battle and story packs".into(), "overlay".into(), "calibration".into(), "release".into()],
+                unmeasured,
             },
             source,
             source_stable: true,
             selected_gates,
+            coverage_gaps: plan.uncovered_paths.clone(),
             omitted_manual: plan.omitted_manual.clone(),
             deferred_gates: plan.deferred_gates.clone(),
             unrun_change_sentinels: plan.unrun_change_sentinels.clone(),
@@ -197,20 +223,39 @@ fn rustc_version() -> String {
 }
 
 pub fn memory_evidence(processes: &[ProcessRecord]) -> MemoryEvidence {
+    memory_evidence_with_work(processes, None, None, None)
+}
+
+pub fn memory_evidence_with_work(
+    processes: &[ProcessRecord],
+    owned_state_allocation_bound_bytes: Option<u64>,
+    allocation_traffic_bytes: Option<u64>,
+    encoded_chronicle_bytes: Option<u64>,
+) -> MemoryEvidence {
     let sampled = processes.iter().flat_map(|process| &process.host.frames)
         .filter_map(|frame| frame.workload_tree_sampled_rss_bytes).max();
+    let mut unmeasured_scopes = Vec::new();
+    if owned_state_allocation_bound_bytes.is_none() {
+        unmeasured_scopes.push("deterministic owned-state allocation bound".into());
+    }
+    if allocation_traffic_bytes.is_none() {
+        unmeasured_scopes.push("allocation traffic".into());
+    }
+    if sampled.is_none() {
+        unmeasured_scopes.push("process-tree sampled RSS".into());
+    }
+    unmeasured_scopes.push("whole-workload peak between samples or cgroup peak".into());
+    unmeasured_scopes.push("saved-run directory bytes".into());
+    if encoded_chronicle_bytes.is_none() {
+        unmeasured_scopes.push("encoded chronicle bytes".into());
+    }
     MemoryEvidence {
-        owned_state_allocation_bound_bytes: None,
-        allocation_traffic_bytes: None,
+        owned_state_allocation_bound_bytes,
+        allocation_traffic_bytes,
         process_tree_sampled_rss_max_bytes: sampled,
         process_tree_peak_bytes: None,
         saved_artifact_bytes: None,
-        unmeasured_scopes: vec![
-            "deterministic owned-state allocation bound".into(),
-            "allocation traffic".into(),
-            "whole-workload process-tree or cgroup peak".into(),
-            "saved-run and chronicle bytes".into(),
-        ],
+        unmeasured_scopes,
     }
 }
 

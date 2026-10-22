@@ -676,8 +676,10 @@ hidden rooms `found` and `emptied`; `chance.<kind>` each chance event.
 
 `bench` runs seed 42 at each population in `--players` (default `100,1000`) over every built floor
 with `--day-cap` (default 60). World content is `--content`; battle rules and narration are always
-the repository's `content`. It appends complete metric rows (code identity, population, cap, final
-hash, instrumentation flags) to `--output` (default `experiments/bench.json`). It gates nothing: the
+the repository's `content`. It appends complete metric rows (code identity, content and battle pack
+fingerprints, population, cap, final hash, instrumentation flags) to `--output` (default
+`experiments/bench.json`). Older rows without pack fingerprints remain readable and are not given
+invented identities. It gates nothing: the
 speed gate is the batch evaluation's (§8), read from an uninstrumented release build. Performance
 work is in [PERF.md](PERF.md).
 

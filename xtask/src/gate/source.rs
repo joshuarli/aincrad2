@@ -26,7 +26,13 @@ pub fn snapshot(root: &Path, explicit_paths: &[String], base: Option<&str>) -> R
     validate_revision(comparison)?;
     let revision = format!("{comparison}^{{commit}}");
     let compare = git_text(root, [OsStr::new("rev-parse"), OsStr::new("--verify"), OsStr::new("--quiet"), OsStr::new("--end-of-options"), OsStr::new(&revision)])?;
+    let manifest = super::catalog::Manifest::load(root)?;
+    let source_paths = manifest.gates.iter()
+        .filter(|gate| gate.tier != super::catalog::Tier::Manual)
+        .flat_map(|gate| gate.paths.iter().cloned())
+        .collect::<BTreeSet<_>>();
     let mut changed = paths_from_git(root, &compare)?;
+    changed.extend(ignored_catalogue_paths(root, &source_paths)?);
     changed.extend(content_paths_outside_git(root)?);
     for path in explicit_paths {
         validate_repo_path(path)?;
@@ -94,6 +100,23 @@ fn paths_from_git(root: &Path, compare: &str) -> Result<BTreeSet<String>, String
     let untracked = git_bytes(root, [OsStr::new("ls-files"), OsStr::new("--others"), OsStr::new("--exclude-standard"), OsStr::new("-z")])?;
     extend_nul_paths(&mut result, &untracked)?;
     Ok(result)
+}
+
+fn ignored_catalogue_paths(root: &Path, catalogue_paths: &BTreeSet<String>) -> Result<BTreeSet<String>, String> {
+    let mut command = Command::new("git");
+    command.args(["ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--"]);
+    for path in catalogue_paths {
+        let literal = format!(":(literal){}", path.trim_end_matches('/'));
+        command.arg(literal);
+    }
+    command.current_dir(root).stdin(Stdio::null()).stderr(Stdio::piped()).stdout(Stdio::piped());
+    let output = command.output().map_err(|error| format!("cannot run git: {error}"))?;
+    if !output.status.success() {
+        return Err(format!("git {:?} failed: {}", command, String::from_utf8_lossy(&output.stderr).trim()));
+    }
+    let mut paths = BTreeSet::new();
+    extend_nul_paths(&mut paths, &output.stdout)?;
+    Ok(paths)
 }
 
 fn content_paths_outside_git(root: &Path) -> Result<BTreeSet<String>, String> {
@@ -250,6 +273,23 @@ mod tests {
         assert!(paths.contains("docs/line\nbreak.md"));
         assert!(paths.contains("src/lib.rs"));
         assert_eq!(paths.len(), 2);
+    }
+
+    #[test]
+    fn ignored_inputs_under_catalogued_paths_are_discovered() {
+        let workspace = workspace_root().unwrap();
+        let scratch = workspace.join(".work/tmp");
+        fs::create_dir_all(&scratch).unwrap();
+        let root = scratch.join(format!("gate-source-ignored-{}-{}", std::process::id(), SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()));
+        fs::create_dir_all(root.join("testdata")).unwrap();
+        fs::write(root.join(".gitignore"), "testdata/ignored.json\n").unwrap();
+        fs::write(root.join("testdata/ignored.json"), b"fixture").unwrap();
+        let output = Command::new("git").args(["init", "--quiet"]).current_dir(&root).output().unwrap();
+        assert!(output.status.success());
+
+        let paths = ignored_catalogue_paths(&root, &BTreeSet::from(["testdata/".into()])).unwrap();
+        assert_eq!(paths, BTreeSet::from(["testdata/ignored.json".into()]));
+        fs::remove_dir_all(root).unwrap();
     }
 
     #[test]

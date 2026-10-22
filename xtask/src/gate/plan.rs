@@ -76,6 +76,10 @@ pub fn select(manifest: &Manifest, request: &Request) -> Result<Plan, String> {
                     omitted_manual.insert(gate.id.clone());
                     continue;
                 }
+                if gate.tier == Tier::Scenario {
+                    deferred_gates.insert(gate.id.clone());
+                    continue;
+                }
                 if gate.tier <= request.tier {
                     add(&mut selected, &gate.id, format!("component {component}"));
                 } else {
@@ -97,6 +101,10 @@ pub fn select(manifest: &Manifest, request: &Request) -> Result<Plan, String> {
                 matched = true;
                 if gate.tier == Tier::Manual || matches!(gate.runner, Runner::Manual { .. }) {
                     omitted_manual.insert(gate.id.clone());
+                    continue;
+                }
+                if gate.tier == Tier::Scenario {
+                    deferred_gates.insert(gate.id.clone());
                     continue;
                 }
                 if gate.tier <= request.tier {
@@ -177,4 +185,182 @@ pub fn path_matches(pattern: &str, path: &str) -> bool {
 
 fn add(selected: &mut BTreeMap<String, BTreeSet<String>>, gate_id: &str, reason: String) {
     selected.entry(gate_id.to_owned()).or_default().insert(reason);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{PlanStatus, Request, select};
+    use crate::gate::catalog::{Gate, Manifest, ManualTarget, ResourceClass, Runner, Tier};
+
+    fn automatic_gate(id: &str, path: &str, tier: Tier, change_requires: &[&str]) -> Gate {
+        Gate {
+            id: id.into(),
+            components: Vec::new(),
+            owner: "planner test".into(),
+            paths: vec![path.into()],
+            tier,
+            impact: "bounded fixture".into(),
+            resource_class: ResourceClass::Small,
+            change_requires: change_requires.iter().map(|value| (*value).into()).collect(),
+            runner: Runner::DocumentDiff,
+        }
+    }
+
+    fn manual_gate() -> Gate {
+        Gate {
+            id: "manual/qualification".into(),
+            components: Vec::new(),
+            owner: "owner".into(),
+            paths: Vec::new(),
+            tier: Tier::Manual,
+            impact: "qualification".into(),
+            resource_class: ResourceClass::Manual,
+            change_requires: Vec::new(),
+            runner: Runner::Manual {
+                target: ManualTarget::OwnerProcedure,
+                command: "owner procedure".into(),
+            },
+        }
+    }
+
+    fn manifest(gates: Vec<Gate>) -> Manifest {
+        let manifest = Manifest { schema_version: 2, gates };
+        manifest.validate().unwrap();
+        manifest
+    }
+
+    fn request(paths: &[&str], cases: &[&str], tier: Tier) -> Request {
+        Request {
+            paths: paths.iter().map(|path| (*path).into()).collect(),
+            cases: cases.iter().map(|case| (*case).into()).collect(),
+            components: Vec::new(),
+            tier,
+        }
+    }
+
+    #[test]
+    fn selection_is_deterministic_and_expands_change_sentinels() {
+        let gates = vec![
+            automatic_gate("deep/identity", "crates/base/", Tier::Edit, &[]),
+            automatic_gate("base/replay", "crates/runtime/", Tier::Edit, &["deep/identity"]),
+            automatic_gate("agent/decision", "crates/agent/", Tier::Change, &["base/replay"]),
+            manual_gate(),
+        ];
+        let manifest = manifest(gates);
+
+        let first = select(
+            &manifest,
+            &request(
+                &["crates/agent/z.rs", "crates/agent/a.rs"],
+                &[],
+                Tier::Change,
+            ),
+        )
+        .unwrap();
+        let second = select(
+            &manifest,
+            &request(
+                &["crates/agent/a.rs", "crates/agent/z.rs"],
+                &[],
+                Tier::Change,
+            ),
+        )
+        .unwrap();
+
+        assert_eq!(first, second);
+        assert_eq!(first.status, PlanStatus::Ready);
+        assert_eq!(
+            first
+                .selected
+                .iter()
+                .map(|selected| selected.gate_id.as_str())
+                .collect::<Vec<_>>(),
+            ["agent/decision", "base/replay", "deep/identity"]
+        );
+        assert_eq!(first.omitted_manual, ["manual/qualification"]);
+        assert!(first.unrun_change_sentinels.is_empty());
+    }
+
+    #[test]
+    fn new_and_renamed_paths_match_catalogued_directories_and_unknown_paths_gap() {
+        let manifest = manifest(vec![automatic_gate(
+            "agent/decision",
+            "crates/agent/",
+            Tier::Edit,
+            &[],
+        )]);
+
+        let plan = select(
+            &manifest,
+            &request(
+                &[
+                    "crates/agent/renamed.rs",
+                    "crates/agent/new.rs",
+                    "crates/plugin/new.rs",
+                ],
+                &[],
+                Tier::Edit,
+            ),
+        )
+        .unwrap();
+
+        assert_eq!(plan.status, PlanStatus::CoverageGap);
+        assert_eq!(plan.uncovered_paths, ["crates/plugin/new.rs"]);
+        assert_eq!(plan.selected[0].gate_id, "agent/decision");
+        assert!(super::path_matches("crates/agent/", "crates/agent/new.rs"));
+        assert!(!super::path_matches("crates/agent/", "crates/agents/new.rs"));
+    }
+
+    #[test]
+    fn direct_manual_selection_is_rejected() {
+        let manifest = manifest(vec![manual_gate()]);
+
+        let error = select(&manifest, &request(&[], &["manual/qualification"], Tier::Change))
+            .unwrap_err();
+
+        assert!(error.contains("manual-only"));
+    }
+
+    #[test]
+    fn catalogue_rejects_transitive_manual_dependency() {
+        let manifest = Manifest {
+            schema_version: 2,
+            gates: vec![
+                automatic_gate("agent/decision", "crates/agent/", Tier::Change, &["base/replay"]),
+                automatic_gate("base/replay", "crates/runtime/", Tier::Edit, &["manual/qualification"]),
+                manual_gate(),
+            ],
+        };
+
+        let error = manifest.validate().unwrap_err();
+
+        assert!(error.contains("reaches manual gate manual/qualification"));
+    }
+
+    #[test]
+    fn scenario_workloads_require_explicit_case_selection() {
+        let manifest = manifest(vec![automatic_gate(
+            "sim/large-world",
+            "crates/sim/",
+            Tier::Scenario,
+            &[],
+        )]);
+
+        let broad = select(
+            &manifest,
+            &request(&["crates/sim/src/world.rs"], &[], Tier::Scenario),
+        )
+        .unwrap();
+        let explicit = select(
+            &manifest,
+            &request(&[], &["sim/large-world"], Tier::Scenario),
+        )
+        .unwrap();
+
+        assert_eq!(broad.status, PlanStatus::Deferred);
+        assert!(broad.selected.is_empty());
+        assert_eq!(broad.deferred_gates, ["sim/large-world"]);
+        assert_eq!(explicit.status, PlanStatus::Ready);
+        assert_eq!(explicit.selected[0].gate_id, "sim/large-world");
+    }
 }

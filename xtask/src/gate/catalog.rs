@@ -1,6 +1,7 @@
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
+use std::num::{NonZeroU16, NonZeroU32, NonZeroU64};
 use std::path::Path;
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, serde::Serialize)]
@@ -48,6 +49,13 @@ pub struct Gate {
 pub enum Runner {
     RustTests { cases: Vec<RustCase> },
     Xtask { commands: Vec<XtaskCommand>, timeout_seconds: u64 },
+    WorldlabBench {
+        content: BenchContent,
+        players: NonZeroU16,
+        day_cap: NonZeroU32,
+        prepare_timeout_seconds: NonZeroU64,
+        execute_timeout_seconds: NonZeroU64,
+    },
     DocumentDiff,
     CargoMetadata,
     Manual { target: ManualTarget, command: String },
@@ -72,6 +80,12 @@ pub enum ManualTarget {
     MakeRefs,
     FullBattleCheck,
     OwnerProcedure,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum BenchContent {
+    Shipped,
 }
 
 #[derive(Debug, Deserialize)]
@@ -102,7 +116,7 @@ impl Manifest {
     }
 
     pub fn validate(&self) -> Result<(), String> {
-        if self.schema_version != 1 {
+        if self.schema_version != 2 {
             return Err(format!("unsupported gate catalogue schema {}", self.schema_version));
         }
         if self.gates.is_empty() {
@@ -163,7 +177,16 @@ impl Manifest {
                 {
                     return Err(format!("{} has an invalid xtask runner", gate.id));
                 }
-                Runner::Manual { .. } | Runner::DocumentDiff | Runner::CargoMetadata | Runner::Xtask { .. } => {}
+                Runner::WorldlabBench { .. }
+                    if gate.tier != Tier::Scenario || gate.resource_class != ResourceClass::Large =>
+                {
+                    return Err(format!("{} worldlab benchmark must be a large Scenario gate", gate.id));
+                }
+                Runner::Manual { .. }
+                | Runner::DocumentDiff
+                | Runner::CargoMetadata
+                | Runner::Xtask { .. }
+                | Runner::WorldlabBench { .. } => {}
             }
             let mut dependencies = BTreeSet::new();
             for dependency in &gate.change_requires {

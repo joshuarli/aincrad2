@@ -60,12 +60,8 @@ policy was adopted. Other recognition and telling work belongs to
 
 ## Qualification status
 
-Progression qualification is not ready. The sampled state and chronicle budgets now
-pass, but release speed fails, external-input replay lacks its scripted witness, and
-the official biography owner-grade record remains pending. The advisory score for the
-current release sample is also still open. Visual acceptance and pin parity are out of
-scope. The [roadmap](ROADMAP.md) owns the remaining prerequisites and the progression
-sequence.
+Progression qualification is not ready. The [roadmap](ROADMAP.md#next) owns its
+prerequisites and sequence.
 
 Later addition: body-plan sheets should show a wireframe with named parts and where
 blows land, rather than only a list or strip.

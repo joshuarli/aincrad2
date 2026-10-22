@@ -822,9 +822,9 @@ declared on chronicle kinds (§3), and the history page's ordered list of panels
 - Decisions are the cost center: method scoring is bounded by `goals × methods ×
   considerations` curve evaluations plus selector queries over beliefs.
 - `worldlab batch` records decisions per second and ns per decision for every run;
-  `worldlab bench` appends metrics, population, day cap (default 60) and instrumentation
-  flags to `experiments/bench.json`. No new mechanic may raise ns-per-decision by more
-  than 2x without a decision entry.
+  `worldlab bench` appends metrics, content and battle fingerprints, population, day cap
+  (default 60) and instrumentation flags to `experiments/bench.json`. No new mechanic may
+  raise ns-per-decision by more than 2x without a decision entry.
 - A review or decision asks the same subjective questions many times (how far, do I know
   it, how dangerous, where would I train). `a2_agent::Deliberation` borrows one
   observation and the pack for one call and keeps those answers: one shortest-path search
