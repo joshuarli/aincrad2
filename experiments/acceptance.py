@@ -57,6 +57,51 @@ def metadata(run):
     return meta
 
 
+def read_external_replay(path, reference):
+    report = load(path)
+    if not isinstance(report, dict):
+        raise ValueError(f"{path}: malformed external replay report")
+    if report.get("status") != "pass" or report.get("boundary") != "finite-external-pending-checkpoint":
+        raise ValueError(f"{path}: external replay did not pass at the required boundary")
+    seed = integer(report.get("seed"), f"{path}: seed")
+    player = integer(report.get("player"), f"{path}: player")
+    frames = integer(report.get("input_frames"), f"{path}: input_frames", 1)
+    turns = report.get("turns")
+    if frames != 4 or not isinstance(turns, list) or len(turns) != frames:
+        raise ValueError(f"{path}: expected four recorded turns and input frames")
+    for index, turn in enumerate(turns):
+        if not isinstance(turn, dict) or set(turn) != {"acts", "action"} or not isinstance(turn["acts"], list) or not isinstance(turn["action"], dict):
+            raise ValueError(f"{path}: malformed turn {index}")
+    for field in ("inspection_unchanged", "replayed_turns_match"):
+        if report.get(field) is not True:
+            raise ValueError(f"{path}: {field} was not confirmed")
+    if integer(report.get("paid_model_calls"), f"{path}: paid_model_calls") != 0:
+        raise ValueError(f"{path}: the replay used a paid model call")
+    code = digest(report.get("code"), f"{path}: code")
+    content = digest(report.get("content_fingerprint"), f"{path}: content_fingerprint")
+    final_hash = digest(report.get("final_hash"), f"{path}: final_hash")
+    if code != reference["code"]:
+        raise ValueError(f"{path}: code differs from the current reference run")
+    if content != reference["content_fingerprint"]:
+        raise ValueError(f"{path}: content fingerprint differs from the current reference run")
+    if report.get("verification") != f"verified {final_hash}":
+        raise ValueError(f"{path}: verification does not match the external run hash")
+    times = []
+    for field in ("first_time", "final_time"):
+        value = report.get(field)
+        if not isinstance(value, dict) or set(value) != {"day", "minute_of_day"}:
+            raise ValueError(f"{path}: malformed {field}")
+        day = integer(value["day"], f"{path}: {field} day")
+        minute = integer(value["minute_of_day"], f"{path}: {field} minute_of_day")
+        if minute >= 1440:
+            raise ValueError(f"{path}: invalid {field} minute_of_day")
+        times.append(day * 1440 + minute)
+    if times[1] <= times[0]:
+        raise ValueError(f"{path}: external turns did not advance the clock")
+    return {"status": "pass", "boundary": report["boundary"], "seed": seed, "player": player,
+            "input_frames": frames, "code": code, "content_fingerprint": content, "final_hash": final_hash}
+
+
 def memory_certificate(run, meta):
     path = run / "memory-audit.json"
     if not path.exists():
@@ -309,19 +354,25 @@ def main():
     parser.add_argument("--batch", action="append", type=Path, required=True)
     parser.add_argument("--reference-run", type=Path, required=True,
                         help="Fresh run produced by the executable used for this probe")
+    parser.add_argument("--external-replay-report", type=Path,
+                        help="Successful output of experiments/external_replay.py using the reference executable and content")
     args = parser.parse_args()
     try:
         reference = metadata(args.reference_run.resolve(strict=True))
         reports = [report_batch(path.resolve(strict=True), reference) for path in args.batch]
         if len({tuple(report["seeds"]) for report in reports}) != 1:
             raise ValueError("paired batches must contain identical seed sets")
+        external_replay = read_external_replay(args.external_replay_report.resolve(strict=True), reference) if args.external_replay_report else None
     except (ValueError, OSError) as error:
         parser.error(str(error))
-    pending = ["external-input-replay", "100-biography-human-grades"]
+    pending = ["100-biography-human-grades"]
+    if external_replay is None:
+        pending.append("external-input-replay")
     if any(not report["gates"]["memory"]["certificate_coverage"]["fully_certified"] for report in reports):
         pending.append("unsampled-memory-peak")
     print(json.dumps({"format": 1, "freshness_reference": str(args.reference_run.resolve()),
                       "batches": reports,
+                      "external_replay": external_replay or {"status": "pending"},
                       "pending": pending,
                       "optional": {"blind-lineup-human-review": "not-required-for-mvp"},
                       "external_replay_requirement": "Local scripted external inputs must replay to the same hash.",

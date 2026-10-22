@@ -1,4 +1,4 @@
-use super::catalog::{BenchContent, Gate, ManualTarget, Manifest, ResourceClass, RustCase, Runner, Tier, XtaskCommand};
+use super::catalog::{BenchContent, Gate, ManualTarget, Manifest, PythonSuite, ResourceClass, RustCase, Runner, Tier, XtaskCommand};
 use super::host::{HostObserver, SamplePosition};
 use super::plan::{Plan, PlanStatus};
 use super::process::{self, CancellationFlag, CommandSpec, ProcessRecord, ProcessState, TestCounts};
@@ -332,6 +332,7 @@ fn execute_gate(root: &Path, gate: &Gate, source: &SourceSnapshot, run_dir: &Run
             }
             Ok(records)
         }
+        Runner::PythonTests { suite, timeout_seconds } => Ok(vec![execute_python_tests(root, gate, *suite, *timeout_seconds, run_dir, temp_dir, cancellation)?]),
         Runner::WorldlabBench { content, players, day_cap, prepare_timeout_seconds, execute_timeout_seconds } => {
             Ok(vec![execute_worldlab_bench(
                 root,
@@ -866,6 +867,90 @@ fn execute_rust_case(root: &Path, gate: &Gate, case: &RustCase, run_dir: &RunDir
     record.teardown_millis = elapsed_millis(teardown_started);
     record.memory = record::memory_evidence(&record.processes);
     let _ = (build_state, listing_state);
+    Ok(record)
+}
+
+fn execute_python_tests(root: &Path, gate: &Gate, suite: PythonSuite, timeout_seconds: u64, run_dir: &RunDirectory, temp_dir: &Path, cancellation: &CancellationFlag) -> Result<CaseRecord, String> {
+    let module = match suite {
+        PythonSuite::Acceptance => "test_acceptance",
+    };
+    let mut record = CaseRecord {
+        id: format!("{}/unittest", gate.id),
+        gate_id: gate.id.clone(),
+        verdict: CaseVerdict::Incomplete,
+        fixture: "experiments/test_acceptance.py".into(),
+        oracle: "all Python acceptance tests complete and pass without skips".into(),
+        scenario: None,
+        seed_selection: Vec::new(),
+        actor_selection: Vec::new(),
+        expected_cases: 1,
+        counts: TestCounts::default(),
+        profile: None,
+        features: Vec::new(),
+        selector: Some(format!("python3 -B -m unittest -v {module}")),
+        preparation_millis: 0,
+        discovery_millis: 0,
+        execution_millis: 0,
+        teardown_millis: 0,
+        executable_path: None,
+        executable_hash: None,
+        cargo_build_graph_hash: None,
+        metadata_package_count: None,
+        memory: record::memory_evidence(&[]),
+        work: None,
+        performance: verification_performance(),
+        processes: Vec::new(),
+        reason: None,
+    };
+    let (log_path, log_relative) = run_dir.log_path(&gate.id, "python-unittest")?;
+    let args = ["-B", "-m", "unittest", "-v", module].map(OsString::from);
+    let process = process::run(CommandSpec {
+        root,
+        program: OsStr::new("python3"),
+        args: &args,
+        env: &[("PYTHONPATH", "experiments")],
+        timeout: Duration::from_secs(timeout_seconds),
+        log_path: &log_path,
+        log_relative: &log_relative,
+        temp_dir,
+        cancellation,
+        host_observation: false,
+    })?;
+    let command_success = process_succeeded(&process);
+    record.execution_millis = process.elapsed_millis;
+    record.memory = record::memory_evidence(std::slice::from_ref(&process));
+    record.processes.push(process);
+    let output = match fs::read_to_string(&log_path) {
+        Ok(output) => output,
+        Err(error) => {
+            record.reason = Some(format!("could not read Python test output: {error}"));
+            return Ok(record);
+        }
+    };
+    record.counts = process::parse_python_test_run(&output);
+    let counts = record.counts;
+    let complete = counts.started > 0 && counts.started == counts.completed && counts.unmatched == 0;
+    let passed = complete && counts.failed == 0 && counts.ignored == 0 && counts.passed == counts.started;
+    record.verdict = if command_success && passed {
+        CaseVerdict::Pass
+    } else if !command_success {
+        process_failure_verdict(record.processes.last().expect("Python test process was retained"))
+    } else if counts.failed > 0 {
+        CaseVerdict::Fail
+    } else {
+        CaseVerdict::Incomplete
+    };
+    if record.verdict != CaseVerdict::Pass {
+        record.reason = Some(if counts.failed > 0 {
+            "Python acceptance tests failed".into()
+        } else if counts.ignored > 0 {
+            "Python acceptance tests were skipped".into()
+        } else if counts.started == 0 {
+            "Python unittest reported no tests".into()
+        } else {
+            "Python unittest output did not account for every test".into()
+        });
+    }
     Ok(record)
 }
 

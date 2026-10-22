@@ -142,8 +142,11 @@ After the final binary and content freeze, run paired release batches:
 target/release/worldlab batch --seeds 1..10 --day-cap 365 -o batches/final-base
 target/release/worldlab batch --seeds 1..10 --day-cap 365 --overlay experiments/cautious-frontier.kdl -o batches/final-cautious-frontier
 target/release/worldlab compare batches/final-base batches/final-cautious-frontier > batches/final-compare.txt
+python3 experiments/external_replay.py --worldlab target/release/worldlab \
+    --content content --output .work/tmp/final-external-replay
 python3 experiments/acceptance.py --batch batches/final-base \
     --batch batches/final-cautious-frontier --reference-run batches/final-base/s1 \
+    --external-replay-report .work/tmp/final-external-replay/report.json \
     > batches/final-acceptance.json
 ```
 
@@ -167,8 +170,10 @@ ten-seed acceptance experiment; inspect deaths, progression and stalled plans
 before considering a default change.
 
 The report helper requires a fresh `--reference-run` from the executable used
-for the batch. It rejects mismatched source identities, mixed content within a
-batch, conflicting saved hashes/timings/populations, duplicate seeds and stale
+for the batch. Generate the scripted external-replay report with that same
+executable and the reference run's content; the helper rejects a report with
+mismatched code or content identity. It rejects mismatched source identities, mixed
+content within a batch, conflicting saved hashes/timings/populations, duplicate seeds and stale
 evaluation evidence. Paired batches must use the same seeds; overlays may
 have distinct content fingerprints. It preserves absent metrics and pending
 evidence instead of assigning zeroes. The helper reads artifact metadata; it

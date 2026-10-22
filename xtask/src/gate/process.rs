@@ -512,6 +512,14 @@ mod tests {
         assert_eq!(parse_test_run("running 1 test\ntest other::case ... ok\n", "agent::tests::works").unmatched, 1);
         assert_eq!(parse_test_run("running 1 test\ntest agent::tests::works ... ignored\n", "agent::tests::works").ignored, 1);
     }
+
+    #[test]
+    fn python_unittest_summary_counts_results_and_rejects_missing_work() {
+        let output = "test_one (test_acceptance.AcceptanceTests.test_one) ... ok\ntest_two (test_acceptance.AcceptanceTests.test_two) ... FAIL\ntest_three (test_acceptance.AcceptanceTests.test_three) ... skipped 'not available'\nRan 3 tests in 0.01s\nFAILED (failures=1, skipped=1)\n";
+        assert_eq!(parse_python_test_run(output), TestCounts { started: 3, completed: 3, passed: 1, failed: 1, ignored: 1, unmatched: 0 });
+        assert_eq!(parse_python_test_run("Ran 0 tests in 0.00s\nOK\n").started, 0);
+        assert_eq!(parse_python_test_run("test_one (test_acceptance.AcceptanceTests.test_one) ... ok\n").unmatched, 1);
+    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -566,6 +574,36 @@ pub fn parse_test_run(output: &str, selector: &str) -> TestCounts {
                 _ => counts.unmatched += 1,
             }
         }
+    }
+    counts
+}
+
+pub fn parse_python_test_run(output: &str) -> TestCounts {
+    let mut counts = TestCounts::default();
+    let mut reported = None;
+    for line in output.lines().map(str::trim) {
+        if let Some(rest) = line.strip_prefix("Ran ") {
+            reported = rest.split_whitespace().next().and_then(|value| value.parse::<usize>().ok());
+            continue;
+        }
+        let Some((name, result)) = line.rsplit_once(" ... ") else { continue };
+        if !name.starts_with("test") {
+            continue;
+        }
+        counts.completed += 1;
+        match result {
+            "ok" => counts.passed += 1,
+            "FAIL" | "ERROR" | "unexpected success" => counts.failed += 1,
+            "expected failure" | "ignored" => counts.ignored += 1,
+            skipped if skipped.starts_with("skipped ") => counts.ignored += 1,
+            _ => counts.unmatched += 1,
+        }
+    }
+    if let Some(started) = reported {
+        counts.started = started;
+        counts.unmatched += started.abs_diff(counts.completed);
+    } else {
+        counts.unmatched += counts.completed.max(1);
     }
     counts
 }

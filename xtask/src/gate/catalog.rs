@@ -49,6 +49,7 @@ pub struct Gate {
 pub enum Runner {
     RustTests { cases: Vec<RustCase> },
     Xtask { commands: Vec<XtaskCommand>, timeout_seconds: u64 },
+    PythonTests { suite: PythonSuite, timeout_seconds: u64 },
     WorldlabBench {
         content: BenchContent,
         players: NonZeroU16,
@@ -59,6 +60,12 @@ pub enum Runner {
     DocumentDiff,
     CargoMetadata,
     Manual { target: ManualTarget, command: String },
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq)]
+#[serde(rename_all = "kebab-case")]
+pub enum PythonSuite {
+    Acceptance,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq)]
@@ -177,6 +184,9 @@ impl Manifest {
                 {
                     return Err(format!("{} has an invalid xtask runner", gate.id));
                 }
+                Runner::PythonTests { timeout_seconds, .. } if *timeout_seconds == 0 => {
+                    return Err(format!("{} Python test timeout must be positive", gate.id));
+                }
                 Runner::WorldlabBench { .. }
                     if gate.tier != Tier::Scenario || gate.resource_class != ResourceClass::Large =>
                 {
@@ -186,6 +196,7 @@ impl Manifest {
                 | Runner::DocumentDiff
                 | Runner::CargoMetadata
                 | Runner::Xtask { .. }
+                | Runner::PythonTests { .. }
                 | Runner::WorldlabBench { .. } => {}
             }
             let mut dependencies = BTreeSet::new();

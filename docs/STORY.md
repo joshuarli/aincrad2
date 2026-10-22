@@ -629,6 +629,8 @@ in order.
    chapter is the exception still in Rust (§8).
 6. **A line most lives could be told is told of none of them**, unless it is the only thing true of a life. The
    life editor ranks a line by how many lives hold its kind before its notability.
+   Duration alone does not force a cognition line into the life; a cognition line that directly caused another
+   selected event may be kept as context.
 7. **Silence is allowed.** A sparse life gets a short honest sheet; nothing is padded.
 8. **Every sentence has evidence.** A told line carries the events it rests on. A line told from a person's own
    running totals (`BiographyLine.tally`) and a paragraph that is a count over the run are marked as such and need

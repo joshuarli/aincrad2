@@ -41,6 +41,8 @@ and reports the sentinels it leaves unrun at lower tiers.
 `Edit` is the default. `Change` adds declared contract sentinels. `Scenario` work requires
 an explicit `--case ID`; path and component selections defer matching scenarios. No
 scenario workload is a fallback. Progression qualification remains owner-run.
+Changes to `experiments/acceptance.py` or its tests run the bounded standard-library
+`unittest` suite through `experiments/acceptance`.
 
 ## Keep broad operations manual
 

@@ -20,12 +20,14 @@ with its boundaries and remaining obligations in
 
 ## Then
 
-1. **Evaluate the richer world.** Resolve the three failing P3 prose checks, score the
-   current release biography sample, obtain the required owner grade, add the scripted
-   external-input replay witness, and bring release speed within its existing budget.
-   Sampled state allocation and encoded chronicle budgets pass in the latest diagnostic.
-   Visual acceptance and pin parity are out of scope. Do not infer completion from an
-   implementation queue or old measurements.
+1. **Evaluate the richer world.** After the final binary and content freeze, generate
+   a 100-life review packet from ten matching runs and obtain the required owner grade;
+   bring release speed within its existing budget. The three P3 prose checks and
+   standalone scripted external-input witness now pass on the iteration build; rerun
+   it with the frozen release executable and matching content to complete the batch's
+   replay item. Sampled state allocation and encoded chronicle budgets pass in the
+   latest diagnostic. Visual acceptance and pin parity are out of scope. Do not infer
+   completion from an implementation queue or old measurements.
 2. **Qualify progression.** Use the shipped pack, no easing overlay, and the stall
    rule. Begin with three paired seeds, screen on eight, then freeze the candidate
    before twenty fresh qualification seeds. Establish three floors with 200 people;

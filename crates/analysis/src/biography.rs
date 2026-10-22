@@ -233,7 +233,7 @@ const READ_KINDS:&[&str]=&[
     "victory-meal", "vista-found", "water-secret-sold", "way-earned", "way-lost", "wealth-loss", "wedding", "widowed", "wound-infected",
 ];
 fn reading_kinds(content:&Content)->Vec<bool> {content.chronicle_kinds.iter().map(|kind|READ_KINDS.contains(&kind.name.as_str())).collect()}
-struct CognitiveChoice {goal:EventId,goal_kind:i32,duration:u32,told:Told}
+struct CognitiveChoice {goal:EventId,goal_kind:i32,told:Told}
 fn cognitive_choices(world:&World,content:&Content,events:&[Vec<(&ChronicleEvent,i64)>],causes:&history::Causes<'_>)->HashMap<EventId,CognitiveChoice> {
     let mut choices=HashMap::new();
     for (index,life) in events.iter().enumerate() {
@@ -243,8 +243,7 @@ fn cognitive_choices(world:&World,content:&Content,events:&[Vec<(&ChronicleEvent
             let Some(name)=content.runtime.chronicle_name(event.kind) else {continue;};
             if !matches!(name,ChronicleName::IntentionChange|ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {continue;}
             let Some(goal)=causes.chain(event.id).into_iter().rev().find(|cause|cause.id!=event.id&&content.runtime.chronicle_name(cause.kind)==Some(ChronicleName::GoalAdopted)&&cause.actors.first()==Some(&actor)&&(name==ChronicleName::IntentionChange||cause.value==event.value)) else {continue;};
-            let duration=event.time.0.saturating_sub(goal.time.0);
-            if duration<1440 {continue;}
+            if event.time.0.saturating_sub(goal.time.0)<1440 {continue;}
             let told=if matches!(name,ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {crate::motive::biography_goal_span_line(world,event,goal)} else {
                 let fact=event.reasons.iter().filter(|reason|reason.weight>0).filter_map(|reason|match &reason.reference {
                     ReasonRef::Belief(fact)=>Some((reason.weight,a2_sim::state::FactKey::from(fact))),
@@ -253,7 +252,7 @@ fn cognitive_choices(world:&World,content:&Content,events:&[Vec<(&ChronicleEvent
                 crate::motive::biography_choice_line(world,event,goal,fact)
             };
             let Some(told)=told else {continue;};
-            choices.insert(event.id,CognitiveChoice {goal:goal.id,goal_kind:goal.value,duration,told});
+            choices.insert(event.id,CognitiveChoice {goal:goal.id,goal_kind:goal.value,told});
         }
     }
     choices
@@ -516,9 +515,7 @@ impl Context<'_> {
         }
         let linked=kept.iter().enumerate().filter(|(position,at)|events[**at].theme==Theme::Cognition&&!chosen.told.contains(position)&&caused.contains(&events[**at].line.evidence[0]))
             .map(|(_,at)|*at).max_by_key(|at|(entries[*at].parts.total(),std::cmp::Reverse(entries[*at].order)));
-        let pursuit=linked.or_else(||kept.iter().enumerate().filter(|(position,at)|events[**at].theme==Theme::Cognition&&!chosen.told.contains(position))
-            .map(|(_,at)|*at).max_by_key(|at|self.cognition.get(&events[*at].line.evidence[0]).map_or(0,|choice|choice.duration)));
-        if let Some(pursuit)=pursuit {
+        if let Some(pursuit)=linked {
             let position=kept.iter().position(|at|*at==pursuit).expect("a pursuit remains eligible");
             if chosen.told.len()<weigh::MAX_LIFE_HIGHLIGHTS {chosen.told.push(position);}
             else {
@@ -1280,6 +1277,30 @@ mod tests {
     }
 
     #[test]
+    fn an_unlinked_goal_does_not_displace_a_life_highlight() {
+        let (content,world)=fixture();
+        let templates:HashMap<_,_>=world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
+        let histories:Vec<Vec<(&ChronicleEvent,i64)>>=vec![Vec::new();world.players.len()];
+        let recall=vec![BTreeSet::new();world.players.len()];
+        let own=histories.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect();
+        let cognition=HashMap::new();
+        let context=Context {world:&world,content:&content,templates,events:&histories,recall:&recall,own,stories:&[],promoted:&[],
+            causes:history::Causes::new(&world),clears:crate::floors::clears(&world,&content),
+            ledgers:work::Ledgers::new(histories.iter().enumerate().map(|(index,events)|work::Ledger::of(&content,PlayerId(index as u32),events)).collect()),
+            outings:crate::outings::Outings::new(&world,&content),couples:couple::Couples::new(&world,&content),floor:i32::MIN,
+            reads:reading_kinds(&content),cognition:&cognition};
+        let candidate=|theme,score,text:&str,evidence:Vec<EventId>|Candidate {
+            line:Telling {line:BiographyLine {from:SimTime(0),to:SimTime(0),text:text.into(),mentions:Vec::new(),evidence,tally:false,felt:None},
+                kind:if theme==Theme::Cognition {COGNITIVE_CHOICE} else {"fixture"},values:Vec::new(),repeat:String::new(),count:1},
+            theme,score,mandatory:false,role:Role::Event};
+        let mut candidates:Vec<_>=[Theme::Survival,Theme::Promises,Theme::Career,Theme::Personality,Theme::Boss,Theme::Discovery]
+            .into_iter().enumerate().map(|(index,theme)|candidate(theme,i64::MAX,&format!("event {index}."),Vec::new())).collect();
+        candidates.push(candidate(Theme::Cognition,0,"They pursued keeping company, then let it go.",vec![EventId(0)]));
+        let told=context.choose(PlayerId(0),candidates,&Repeats(BTreeMap::new()),&mut BTreeMap::new());
+        assert!(!told.iter().any(|placed|placed.line.evidence==[EventId(0)]));
+    }
+
+    #[test]
     fn an_address_and_a_household_are_told_only_where_nothing_else_of_the_life_is() {
         let (content,mut world)=fixture();
         let place=&content.dwellings[0].name;
@@ -1336,14 +1357,11 @@ mod tests {
         assert_eq!(skeletons.len(),4,"{skeletons:?}");
     }
 
-    /// What a world puts at stake for a person is always told, up to a few lines. What does not fit is counted only where
-    /// one kind of it is a figure worth telling: five or more, and half of everything of the life that put something at stake.
     #[test]
     fn the_events_that_put_most_at_stake_are_told_and_the_rest_keep_their_evidence() {
         let (content,mut world)=fixture();
         let mut id=0;
         let mut record=|world:&mut World,day:u32,kind:&str,actors:&[u32]|{world.chronicle.push(recorded(&content,id,day*1440,kind,actors,0));id+=1;EventId(id-1)};
-        // One person: a close call, an injury, a marriage, an abandonment and two broken words on the ground they ran from.
         let close=record(&mut world,1,"near-death",&[0]);
         let marriage=record(&mut world,2,"wedding",&[0,1]);
         let parted=record(&mut world,3,"separated",&[0,1]);
@@ -1351,18 +1369,13 @@ mod tests {
         let grief=record(&mut world,5,"grief",&[0,3]);
         let left=record(&mut world,6,"abandoned",&[0,4]);
         world.time=SimTime(30*1440);
-        // Scored as unremarkable in a world where all of it is common.
         let lives=BiographyIndex::new(&world,&content,&vec![10;world.chronicle.len()]);
         let own=lives.lines(PlayerId(0));
         let told:Vec<EventId>=own.iter().flat_map(|line|line.evidence.iter().copied()).collect();
-        // The most at stake first: the close call, a mourning and a marriage, and the next heaviest; four in all.
-        for must in [close,marriage,grief] {assert!(told.contains(&must),"{must:?} in {told:?}");}
-        assert_eq!(own.len(),4,"{own:?}");
-        // What is left over is two single turns of different kinds, which is no figure: nothing is added to count them.
+        for must in [close,marriage,parted,widowed,grief] {assert!(told.contains(&must),"{must:?} in {told:?}");}
+        assert_eq!(own.len(),weigh::MAX_MANDATORY,"{own:?}");
+        assert!(!told.contains(&left),"{told:?}");
         assert!(own.iter().all(|line|!line.text.contains(" times")),"{own:?}");
-        let _=(parted,widowed,left);
-        // Six words broken, all to one person, in a life that has put four other things at stake: six is a figure, and over half of ten, so
-        // it is told, and named for what it was. Four would be no figure, and a life of twenty things at stake would not tell six.
         let (content,mut world)=fixture();
         let mut id=0;
         let mut record=|world:&mut World,day:u32,kind:&str,actors:&[u32]|{world.chronicle.push(recorded(&content,id,day*1440,kind,actors,0));id+=1;EventId(id-1)};
@@ -1374,7 +1387,6 @@ mod tests {
         let closing=own.last().unwrap();
         assert_eq!(closing.text,"Broke their word, most often to ".to_owned()+&history::player_name(&world,&content,PlayerId(5))+".");
         assert!(broken.iter().all(|event|closing.evidence.contains(event)),"{:?}",closing.evidence);
-        // All three were to one person, and the count says so.
         assert!(closing.text.contains(history::player_name(&world,&content,PlayerId(5))),"{}",closing.text);
         assert!(own.iter().all(|line|!line.text.contains("other turns as heavy")),"{own:?}");
     }

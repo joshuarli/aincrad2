@@ -475,6 +475,26 @@
       }
     },
     {
+      "id": "experiments/acceptance",
+      "components": [
+        "acceptance"
+      ],
+      "owner": "experiments/acceptance.py and its tests",
+      "paths": [
+        "experiments/acceptance.py",
+        "experiments/test_acceptance.py"
+      ],
+      "tier": "edit",
+      "impact": "acceptance-report",
+      "resource_class": "small",
+      "change_requires": [],
+      "runner": {
+        "kind": "python-tests",
+        "suite": "acceptance",
+        "timeout_seconds": 120
+      }
+    },
+    {
       "id": "docs/quality",
       "components": [
         "docs"

@@ -15,27 +15,34 @@ this file keeps cross-cutting acceptance work and unresolved findings from retir
 The latest ten-seed, 100-person, five-floor, 90-day release diagnostic passes the
 sampled owned-state allocation bound (388,762 B/player against 393,216), encoded
 chronicle budget (1,907 B/player-day against 2,048), invariants, native determinism,
-and native replay. External-input replay still needs its local scripted witness. The
-release speed gate fails: the slowest run took 38,101,182 µs against 5,000,000 µs.
+and native replay. The local scripted external-input witness passes with the
+optimized iteration executable. Its code and content identities do not match this
+ten-seed diagnostic, so that batch's external-input item remains pending.
+`experiments/acceptance.py` consumes a witness only when it matches the fresh
+reference run's executable and content. The release speed gate remains failed: the
+slowest run took 38,101,182 µs against 5,000,000 µs.
 This batch is diagnostic evidence, not progression qualification.
 
-The latest seed-1 `worldlab prose` report has no text-lint hits, but three prose
-checks fail: 21.0% of lives share the most common line (limit 20%), sentence-shape
-variety is 36 per 100 life lines (minimum 66), and mean life-story length is 627
-characters (maximum 600). This report rendered the page and took 75.8 seconds; it is
-not a release-speed measurement.
+The current seed-1 rendered `worldlab prose` report has no text-lint hits and passes
+the three P3 prose checks: 4.0% of lives share the most common line (limit 20%),
+sentence-shape variety is 78 per 100 life lines (minimum 66), and mean life-story
+length is 558 characters in the world measure and 552 in the rendered pages (limit
+600). These are prose results on a saved diagnostic world, not release-speed evidence.
 
 The official 100-biography `qualitative-review.json` remains
-`pending-human-grades`. An independent advisory pass on the current release packet
-scored a median 6/12, with 8% at 4 or below. It misses the required median of 8. The
-user approved these draft scores for continued cognition work. They are not owner grades
-and do not complete acceptance. The earlier provisional review is a separate, prior
-sample ([record](story-reading/biography-review-100-2026-10-22.md)). The career-origin Keep Company goal fix
-preserves a goal whose tavern method can find company while still expiring a goal tied
-to an unavailable friend; in seed 1, Hina's Keep Company abandonments fell from 74 to
-29. Continue the
-[biography review rule](worldlab.md#biography-review) with the current sample before
-using a draft score to claim that cognition acceptance has passed.
+`pending-human-grades`. The prior independent advisory pass scored a median 6/12,
+with 8% at 4 or below; those scores are from the earlier sample and are stale after
+the biography selector change. They were approved as draft guidance for cognition
+work, not as owner grades. The saved ten-seed diagnostic has different code and
+content identities from the current iteration build, so it cannot supply the current
+owner-review packet. Regenerate that packet from ten matching runs after the final
+binary and content freeze. The earlier provisional review is recorded
+[here](story-reading/biography-review-100-2026-10-22.md). The career-origin Keep
+Company goal fix preserves a goal whose tavern method can find company while still
+expiring a goal tied to an unavailable friend; in seed 1, Hina's Keep Company
+abandonments fell from 74 to 29. Refresh the 100-life review from the current packet
+before using draft scores to claim that cognition acceptance has passed. The
+[biography review rule](worldlab.md#biography-review) remains required.
 
 The cost-aware gate runner is documented in
 [tiered verification gates](VERIFICATION-GATES.md). Its bounded checks do not replace the

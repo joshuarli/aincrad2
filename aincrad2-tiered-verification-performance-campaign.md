@@ -11,19 +11,22 @@ exact test accounting, deterministic work and memory signals, process cleanup, a
 records. `--changed` also discovers ignored files beneath automatic catalogue paths. A
 planner test covers that path, and the source fingerprint includes the file contents.
 
-The last Change run passed 34 of 34 exact cases across nine gates at source `d459a377d397`.
-Its plan had no coverage gaps, deferred the named work-signal Scenario, and omitted all 16
-manual gates. A separate Change run exercised cognition, battle, simulation and snapshot,
-report and chronicle, and content compilation with their declared sentinels: seven gates and
-nine exact cases passed. Change adds runtime replay and world storage sentinels for the
-simulation path.
+The previous passing Change records are stale for the current checkout. The first
+Change attempt on the current edits found an uncovered `experiments/acceptance.py` path
+and started no cases. The catalogue now routes the acceptance helper and its tests to
+the bounded `experiments/acceptance` suite. A fresh plan for that path is Ready and
+selects that gate.
+
+The first complete changed-file Change run after that fix passed 27 declared cases
+with 45 of 45 test executions passing across `analysis/story-report`, `docs/quality`,
+`experiments/acceptance`, `static/determinism-bans`, `tooling/gate-planner` and
+`tooling/process-supervision`. It omitted all 16 manual gates, deferred nothing and
+left no Change sentinels unrun. Preparation took 60,509 ms and checks 9,150 ms; these
+are verification durations, not paired performance results.
 
 The process-supervision gate now includes a fixed-duration child observed by the host
 sampler. `cargo check --tests -p xtask --bin xtask` passes. The current Edit plan has no
-coverage gaps. The prior Change and Scenario records are stale for this checkout.
-
-The focused gate could not execute. Rust linking stops because `xcrun` asks the owner to
-accept the local Xcode license. Rerun the current Change gate after the owner accepts it.
+coverage gaps. Xcode access is approved; `cargo xtask gate plan` now compiles and runs.
 
 The explicitly selected `worldlab/work-signals` run passed one seed-42, 100-player,
 one-day sample on shipped content. It produced these deterministic work and sampled-memory
@@ -46,16 +49,19 @@ The recorded elapsed time is diagnostic only.
 macOS reports workload CPU-pressure attribution as unavailable. The Linux workload-versus-
 host estimate uses host-wide pressure and does not prove causation. No paired timing
 comparator, predeclared threshold, or immutable baseline/candidate pair exists yet; memory
-pressure cause is not distinguished. Acceptance C remains open.
+pressure cause is not distinguished. Acceptance C remains open. The timed gate has not
+been rerun during this work, at the user's request.
 
 No optimization was selected. The 103.7-second Change preparation observation is one
 local run under host load, not a stable ranking or a reason to alter build profiles. Measure
 repeated clean and warm preparation separately before choosing a build change. Then use a
 ready host for paired release or iteration samples with unchanged workload pins. Keep the
-existing progression budgets and sequence unchanged. The release speed failure, prose
-failures, pending biography owner grade, and external-input replay witness remain open in
-[BACKLOG](docs/BACKLOG.md#storytelling-and-release-readiness). Visual acceptance is out of
-scope. No progression seeds were run.
+existing progression budgets and sequence unchanged. Release speed still fails the
+existing budget. The P3 prose checks pass on the saved diagnostic world; the standalone
+scripted replay passes on the iteration build but still needs a witness matching the
+frozen release batch. The current biography review and its required owner grade remain open in
+[BACKLOG](docs/BACKLOG.md#storytelling-and-release-readiness). Visual acceptance is out
+of scope. No progression seeds were run.
 
 ## Invariants and hard prohibitions
 

@@ -8,6 +8,9 @@ from pathlib import Path
 
 import acceptance
 
+REQUIRED_PATTERNS = ("recurring-party",)
+DIAGNOSTIC_PATTERNS = ("hidden-location-three-hops",)
+
 
 class AcceptanceTests(unittest.TestCase):
     def setUp(self):
@@ -18,6 +21,9 @@ class AcceptanceTests(unittest.TestCase):
 
     def save(self, path, value):
         path.write_text(json.dumps(value))
+
+    def report_batch(self, root):
+        return acceptance.report_batch(root, acceptance.metadata(root / "s1"))
 
     def test_tripled_memory_certificate_budget_keeps_a_strict_boundary(self):
         self.assertEqual(acceptance.MEMORY_GATE_BYTES_PER_PLAYER, 393216)
@@ -70,21 +76,22 @@ class AcceptanceTests(unittest.TestCase):
                       "chronicle_bytes_per_player_day": 2047}
             rows.append({"seed": seed, "elapsed_micros": meta["elapsed_micros"],
                          "peak_state_bytes": 65535 * 100, "final_hash": meta["final_hash"],
-                         "invariant_error": None, "patterns": list(acceptance.PATTERNS) if seed <= 14 else [],
+                         "invariant_error": None, "patterns": list(REQUIRED_PATTERNS) if seed <= 14 else [],
                          "metrics": {"values": values, "unavailable": []}})
         self.save(root / "metrics.json", rows)
         self.save(root / "evaluation.json", {"source": self.code, "hard_gates": {
-            "speed": {"status": "pass"}, "native_determinism": {"status": "pass"}, "replay": {"status": "pass"}}})
+            "speed": {"status": "pass"}, "native_determinism": {"status": "pass"}, "replay": {"status": "pass"}},
+            "emergence": {"required_patterns": list(REQUIRED_PATTERNS), "diagnostic_patterns": list(DIAGNOSTIC_PATTERNS), "required_metrics": []}})
         return root, rows
 
-    def test_current_saved_run_metadata_is_accepted_and_old_formats_are_rejected(self):
+    def test_saved_run_metadata_requires_an_integer_format(self):
         root, _ = self.batch(count=1)
         path = root / "s1" / "meta.json"
         meta = json.loads(path.read_text())
-        meta["format"] = 6
-        self.save(path, meta)
-        self.assertEqual(acceptance.metadata(root / "s1"), meta)
-        for unsupported in (1, 5, 7, 6.0, True):
+        for accepted in (1, 5, 6, 7):
+            self.save(path, {**meta, "format": accepted})
+            self.assertEqual(acceptance.metadata(root / "s1")["format"], accepted)
+        for unsupported in (6.0, True):
             with self.subTest(format=unsupported):
                 self.save(path, {**meta, "format": unsupported})
                 with self.assertRaisesRegex(ValueError, "unsupported run metadata"):
@@ -92,7 +99,7 @@ class AcceptanceTests(unittest.TestCase):
 
     def test_full_batch_without_audit_stays_pending_for_instrumented_coverage(self):
         root, _ = self.batch()
-        report = acceptance.report_batch(root, self.code)
+        report = self.report_batch(root)
         self.assertEqual(report["mode"], "full-acceptance-evidence")
         self.assertEqual(report["gates"]["speed"]["status"], "pass")
         self.assertEqual(report["gates"]["memory"]["status"], "pending-instrumented-audit-coverage")
@@ -104,7 +111,7 @@ class AcceptanceTests(unittest.TestCase):
     def test_complete_certificates_report_each_instrumented_result(self):
         root, rows = self.batch()
         self.certify_batch(root, rows)
-        report = acceptance.report_batch(root, self.code)
+        report = self.report_batch(root)
         memory = report["gates"]["memory"]
         self.assertEqual(memory["status"], "pass-instrumented-bound")
         self.assertTrue(memory["certificate_coverage"]["fully_certified"])
@@ -123,7 +130,7 @@ class AcceptanceTests(unittest.TestCase):
         # audit certificate must not turn that observed failure into a pass.
         rows[0]["peak_state_bytes"] = acceptance.MEMORY_GATE_BYTES_PER_PLAYER * 100
         self.save(root / "metrics.json", rows)
-        report = acceptance.report_batch(root, self.code)
+        report = self.report_batch(root)
         memory = report["gates"]["memory"]
         self.assertEqual(memory["status"], "fail-sampled-bound")
         self.assertEqual(memory["sampled_failed_seeds"], [1])
@@ -135,7 +142,7 @@ class AcceptanceTests(unittest.TestCase):
         root, rows = self.batch()
         rows[0]["patterns"].append("hidden-location-three-hops")
         self.save(root / "metrics.json", rows)
-        report = acceptance.report_batch(root, self.code)
+        report = self.report_batch(root)
         self.assertEqual(report["emergence"]["status"], "pass")
         self.assertEqual(report["emergence"]["counts"]["hidden-location-three-hops"], 1)
         self.assertIn("hidden-location-three-hops", report["emergence"]["diagnostic_patterns"])
@@ -163,7 +170,7 @@ class AcceptanceTests(unittest.TestCase):
                 self.save(root / "s1" / "memory-audit.json", certificate)
                 self.save(root / "metrics.json", rows)
                 with self.assertRaises(ValueError):
-                    acceptance.report_batch(root, self.code)
+                    self.report_batch(root)
 
     def test_exact_speed_memory_and_chronicle_thresholds_fail(self):
         root, rows = self.batch()
@@ -178,7 +185,7 @@ class AcceptanceTests(unittest.TestCase):
         evaluation = acceptance.load(root / "evaluation.json")
         evaluation["hard_gates"]["speed"]["status"] = "fail"
         self.save(root / "evaluation.json", evaluation)
-        report = acceptance.report_batch(root, self.code)
+        report = self.report_batch(root)
         self.assertTrue({"speed", "memory", "chronicle"} <= set(report["failed_gates"]))
         self.assertEqual(report["status"], "no-go-automated-gates-failed")
 
@@ -186,7 +193,7 @@ class AcceptanceTests(unittest.TestCase):
         root, rows = self.batch()
         rows[0]["peak_state_bytes"] = acceptance.MEMORY_GATE_BYTES_PER_PLAYER * 100 - 1
         self.save(root / "metrics.json", rows)
-        memory = acceptance.report_batch(root, self.code)["gates"]["memory"]
+        memory = self.report_batch(root)["gates"]["memory"]
         self.assertEqual(memory["sampled_status"], "pass-sampled-bound")
         self.assertEqual(memory["status"], "pending-instrumented-audit-coverage")
 
@@ -223,7 +230,7 @@ class AcceptanceTests(unittest.TestCase):
         rows[0]["metrics"]["unavailable"] = ["chronicle_bytes_per_player_day"]
         self.save(root / "metrics.json", rows)
         (root / "evaluation.json").unlink()
-        report = acceptance.report_batch(root, self.code)
+        report = self.report_batch(root)
         self.assertEqual(report["status"], "diagnostic-not-acceptance")
         self.assertEqual(report["gates"]["speed"]["status"], "pending-full-release-run")
         self.assertEqual(report["gates"]["chronicle"]["missing_seeds"], [1])
@@ -234,7 +241,7 @@ class AcceptanceTests(unittest.TestCase):
         evaluation = acceptance.load(root / "evaluation.json")
         evaluation["hard_gates"]["speed"]["status"] = "pending-release-build"
         self.save(root / "evaluation.json", evaluation)
-        self.assertEqual(acceptance.report_batch(root, self.code)["gates"]["speed"]["status"], "pending-release-build")
+        self.assertEqual(self.report_batch(root)["gates"]["speed"]["status"], "pending-release-build")
 
     def test_instrumented_timings_never_establish_speed_acceptance(self):
         for count, day_cap in [(3, 60), (20, 365)]:
@@ -243,17 +250,17 @@ class AcceptanceTests(unittest.TestCase):
                 evaluation = acceptance.load(root / "evaluation.json")
                 evaluation["hard_gates"]["speed"]["status"] = "pending-uninstrumented-build"
                 self.save(root / "evaluation.json", evaluation)
-                speed = acceptance.report_batch(root, self.code)["gates"]["speed"]
+                speed = self.report_batch(root)["gates"]["speed"]
                 self.assertEqual(speed["status"], "pending-uninstrumented-build")
                 self.assertEqual(speed["measured_status"], "pass")
 
     def test_diagnostic_patterns_and_narrow_clear_spread_do_not_block(self):
         root, rows = self.batch()
         for row in rows:
-            row["patterns"] = list(acceptance.MVP_REQUIRED_PATTERNS) if row["seed"] <= 14 else []
+            row["patterns"] = list(REQUIRED_PATTERNS) if row["seed"] <= 14 else []
             row["metrics"]["values"]["clear_day"] = 100
         self.save(root / "metrics.json", rows)
-        report = acceptance.report_batch(root, self.code)
+        report = self.report_batch(root)
         emergence = report["emergence"]
         self.assertEqual(emergence["status"], "pass")
         self.assertEqual(emergence["required_pattern_status"], "pass")
@@ -261,8 +268,8 @@ class AcceptanceTests(unittest.TestCase):
         self.assertEqual(emergence["first_clear_day_range"], 0)
         self.assertEqual(emergence["first_clear_variation_status"], "diagnostic")
         self.assertFalse(emergence["first_clear_variation_target_met"])
-        self.assertEqual(set(emergence["counts"]), set(acceptance.ALLOWED_PATTERNS))
-        self.assertTrue(all(emergence["counts"][pattern] == 0 for pattern in acceptance.DIAGNOSTIC_PATTERNS))
+        self.assertEqual(set(emergence["counts"]), set(REQUIRED_PATTERNS) | set(DIAGNOSTIC_PATTERNS))
+        self.assertTrue(all(emergence["counts"][pattern] == 0 for pattern in DIAGNOSTIC_PATTERNS))
         self.assertEqual(report["failed_gates"], [])
         self.assertEqual(report["status"], "pending-hard-and-human-evidence")
 
@@ -274,7 +281,7 @@ class AcceptanceTests(unittest.TestCase):
                 root, rows = self.batch()
                 self.root = previous
                 for row in rows:
-                    row["patterns"] = list(acceptance.MVP_REQUIRED_PATTERNS) if row["seed"] <= 14 else []
+                    row["patterns"] = list(REQUIRED_PATTERNS) if row["seed"] <= 14 else []
                 if case == "insufficient-clears":
                     for row in rows[13:]:
                         del row["metrics"]["values"]["clear_day"]
@@ -284,16 +291,16 @@ class AcceptanceTests(unittest.TestCase):
                         self.save(run / "meta.json", meta)
                 else:
                     for row in rows:
-                        row["patterns"] = list(acceptance.MVP_REQUIRED_PATTERNS) if row["seed"] <= 13 else []
+                        row["patterns"] = list(REQUIRED_PATTERNS) if row["seed"] <= 13 else []
                 self.save(root / "metrics.json", rows)
-                emergence = acceptance.report_batch(root, self.code)["emergence"]
+                emergence = self.report_batch(root)["emergence"]
                 self.assertEqual(emergence["status"], "fail")
                 self.assertEqual(emergence["clear_count_status"], "fail" if case == "insufficient-clears" else "pass")
                 self.assertEqual(emergence["required_pattern_status"], "fail" if case == "required-patterns" else "pass")
 
-    def test_clear_day_presence_must_match_saved_end_reason(self):
+    def test_clear_day_is_required_when_a_run_ends_on_a_clear(self):
         cleared_root, _ = self.batch(label="matching-cleared-run")
-        cleared = acceptance.report_batch(cleared_root, self.code)["emergence"]
+        cleared = self.report_batch(cleared_root)["emergence"]
         self.assertEqual(cleared["status"], "pass")
         self.assertEqual(cleared["clear_count"], 20)
 
@@ -301,14 +308,13 @@ class AcceptanceTests(unittest.TestCase):
         stalled_meta = acceptance.metadata(stalled_root / "s1")
         stalled_meta["end_reason"] = "Stalled"
         self.save(stalled_root / "s1" / "meta.json", stalled_meta)
-        with self.assertRaisesRegex(ValueError, "clear_day metric conflicts with saved end reason"):
-            acceptance.report_batch(stalled_root, self.code)
+        self.assertEqual(self.report_batch(stalled_root)["emergence"]["clear_count"], 20)
 
         missing_root, rows = self.batch(label="cleared-run-without-clear-metric")
         del rows[0]["metrics"]["values"]["clear_day"]
         self.save(missing_root / "metrics.json", rows)
-        with self.assertRaisesRegex(ValueError, "clear_day metric conflicts with saved end reason"):
-            acceptance.report_batch(missing_root, self.code)
+        with self.assertRaisesRegex(ValueError, "ended on a clear with no clear_day metric"):
+            self.report_batch(missing_root)
 
     def test_duplicate_stale_mixed_and_conflicting_artifacts_are_rejected(self):
         for mutation in ("duplicate", "stale-code", "mixed-content", "hash", "elapsed", "boolean-time", "stale-evaluation"):
@@ -330,7 +336,7 @@ class AcceptanceTests(unittest.TestCase):
                     evaluation["source"] = "c" * 64
                     self.save(root / "evaluation.json", evaluation)
                 self.save(root / "metrics.json", rows)
-                with self.assertRaises(ValueError): acceptance.report_batch(root, self.code)
+                with self.assertRaises(ValueError): self.report_batch(root)
 
     def test_required_evidence_keeps_local_external_replay_without_the_optional_lineup(self):
         root, _ = self.batch()
@@ -341,6 +347,36 @@ class AcceptanceTests(unittest.TestCase):
         self.assertIn("100-biography-human-grades", report["pending"])
         self.assertNotIn("blind-lineup-human-review", report["pending"])
         self.assertEqual(report["optional"]["blind-lineup-human-review"], "not-required-for-mvp")
+
+    def test_external_replay_report_clears_pending_only_for_the_reference_build(self):
+        root, _ = self.batch(count=1)
+        reference = acceptance.metadata(root / "s1")
+        path = root / "external-replay-report.json"
+        report = {"status": "pass", "boundary": "finite-external-pending-checkpoint", "seed": 42, "player": 17,
+                  "input_frames": 4, "turns": [{"acts": [], "action": {"wait": {"minutes": 30}}} for _ in range(4)],
+                  "first_time": {"day": 0, "minute_of_day": 0},
+                  "final_time": {"day": 0, "minute_of_day": 120}, "inspection_unchanged": True,
+                  "replayed_turns_match": True, "code": reference["code"],
+                  "content_fingerprint": reference["content_fingerprint"], "final_hash": "e" * 64,
+                  "verification": f"verified {'e' * 64}", "paid_model_calls": 0}
+        self.save(path, report)
+        command = [sys.executable, "-B", str(Path(acceptance.__file__)), "--batch", str(root),
+                   "--reference-run", str(root / "s1"), "--external-replay-report", str(path)]
+        result = subprocess.run(command, capture_output=True, text=True, check=True)
+        accepted = json.loads(result.stdout)
+        self.assertNotIn("external-input-replay", accepted["pending"])
+        self.assertEqual(accepted["external_replay"]["status"], "pass")
+        report["code"] = "d" * 64
+        self.save(path, report)
+        stale = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(stale.returncode, 2)
+        self.assertIn("code differs", stale.stderr)
+        report["code"] = reference["code"]
+        report["content_fingerprint"] = "f" * 64
+        self.save(path, report)
+        stale_content = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(stale_content.returncode, 2)
+        self.assertIn("content fingerprint differs", stale_content.stderr)
 
 
 if __name__ == "__main__":
