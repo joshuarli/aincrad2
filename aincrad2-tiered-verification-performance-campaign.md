@@ -35,6 +35,21 @@ The process-supervision gate now includes a fixed-duration child observed by the
 sampler. `cargo check --tests -p xtask --bin xtask` passes. The current Edit plan has no
 coverage gaps. Xcode access is approved; `cargo xtask gate plan` now compiles and runs.
 
+The Lesson settlement clone bypass was retested against the current source with five valid
+interleaved seed-10 release pairs. Control and candidate medians were 41,762,626 µs and
+41,920,935 µs. Their sample ranges were 33,381,481–45,171,031 µs and 29,623,710–44,774,988
+µs. Every run kept final hash `4df54a34a40f44542f09eaadb90dc72424f2a95a7454f59992b3c34ad17bc4ef`,
+had no invariant error, and measured 39,246,790 bytes of owned state. The candidate showed
+no repeatable gain, so I reverted it. The release-speed gate still fails.
+
+The current release profile's largest simulation-side flat leaf was `World::witness_incidents_by`
+at 939 sampled milliseconds. `World::learn_belief_with_causes` reached 610 sampled milliseconds.
+The profile does not identify a single avoidable function that explains the speed gap. Skipping
+the all-dead scan by event kind is unsafe because external battle resolution, live encounters,
+and turn handling can kill players before a later event. Next, profile `World::advance_bounded`
+and `World::apply` on the current build before selecting another candidate. Keep progression
+unrun. Grade biographies after the code and content freeze and ten matching release runs.
+
 The explicitly selected `worldlab/work-signals` Scenario run passed one seed-42,
 100-player, one-day sample on shipped content for the current source. It produced these
 deterministic work and sampled-memory signals:
