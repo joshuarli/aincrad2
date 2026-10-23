@@ -12,7 +12,7 @@ this file keeps cross-cutting acceptance work and unresolved findings from retir
   before presenting per-fact proceeds or ranking facts by money earned.
 ## Storytelling and release readiness
 
-The current ten-seed review diagnostic uses 100 people, five floors, 90 days and
+The retained ten-seed review diagnostic uses 100 people, five floors, 90 days and
 `exercise.kdl`, with code identity
 `3484c694db2e049be9bc270a8746588d19d6df18e89cae7d21183c95df5b98a1` and content
 fingerprint `bf7a6a0b2dc50b8de6f25232bf8e822acee1fddec30b387b2d95e1ad7569f885`.
@@ -20,10 +20,14 @@ All ten runs pass invariants, native determinism and replay. The matching script
 external-input witness also passes with four input frames and no paid calls.
 Sampled owned state peaks at 39,249,766 B total, or 392,498 B/player rounded up,
 against 393,216. Encoded chronicle peaks at 2,011 B/player-day against 2,048.
-The unsampled intra-day allocation peak remains unproved. The existing audit
-replay omits daily validation and checkpoint cache allocations, and initializes
-packs through a different ownership path. Its first two lower peak reports are
-diagnostics, not certificates for the original workload. The observer sampled
+The unsampled intra-day allocation peak remains unproved. The initial audit
+replay omitted daily validation and checkpoint cache allocations, and initialized
+packs through a different ownership path. Those lifecycle differences are now
+corrected. Validation-cache and observer-finalization peaks remain uncovered,
+so `audit-memory` writes an explicitly incomplete diagnostic and exits nonzero.
+Its first two lower peak reports are not certificates for the original workload.
+The normal executable must be frozen again before current-tree qualification.
+The observer sampled
 4,784,259,072 B of process-tree RSS during the complete batch and evaluation;
 that is a separate memory scope. Release speed fails at 21,817,781 µs against
 5,000,000. The performance lease and interval host checks covered the command.
