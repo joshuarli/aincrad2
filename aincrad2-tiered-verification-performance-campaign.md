@@ -174,12 +174,42 @@ source `490759143e92`, with no deferrals and all 16 manual gates omitted. Prepar
 The new public query reads only the subjective view; snapshots and passive record schemas
 are unchanged. Progression was not invoked.
 
+The updated accepted-build profile still attributes 3,543 of 20,524 simulation samples to
+incident witnessing. Across the simulation, belief acquisition has 1,165 self samples and
+attention selection 691. These are diagnostic samples, not speed measurements. The witness-edge experiment
+was therefore retried after correcting its missing interval observer and lease prerequisite.
+It walked existing relationships against a temporary witness mask instead of repeatedly
+searching relationship edges. All eight minds tests and 18 incident tests passed, including
+snapshot parity against pairwise updates with reordered and duplicate witnesses.
+
+Five alternating release pairs passed every host check and retained the same world hash,
+39,249,766-byte owned bound and byte-identical passive tuning records after the identity header:
+
+| Pair | Accepted build µs | Witness-edge experiment µs |
+|---|---:|---:|
+| 1 | 21,506,505 | 21,721,499 |
+| 2 | 21,803,510 | 21,724,975 |
+| 3 | 21,456,207 | 21,368,941 |
+| 4 | 21,603,685 | 21,217,392 |
+| 5 | 22,177,967 | 21,574,891 |
+
+Medians were 21,603,685 and 21,574,891 µs, within the observed spread. Command CPU medians
+were 30.98 and 31.03 s. The executable shrank by 304 bytes. I removed the experiment because
+it established no speed gain; the accepted code remains the bindability query above. Its raw
+measurements and representative passive streams are retained, while the disposable worlds and
+candidate executable were removed.
+
+The release executable was rebuilt from accepted source after reverting the trial. Its bytes
+differ from the retained `a7bcb2f5b878…` comparison executable, although its size is the same.
+That rebuilt executable has no paired timing evidence. Use the retained executable for the
+accepted comparison; freeze the exact executable before producing a final matching packet.
+
 The next performance investigation must target the remaining simulation work; the full-trace
-shortcut is settled. Scoped cooking-plan reuse has a diagnostic ceiling of only about 2.4%,
-and duplicate guild audiences less than 0.5%, so both are parked. Skipping timed life candidates
-for followers would lose their recorded rejection counts and is not an accepted shortcut.
-Keep progression unrun. Grade biographies after the code and content freeze and ten matching
-release runs.
+shortcut and witness-edge trial are settled. Scoped cooking-plan reuse has a diagnostic ceiling
+of only about 2.4%, and duplicate guild audiences less than 0.5%, so both are parked. Skipping
+timed life candidates for followers would lose their recorded rejection counts and is not an
+accepted shortcut. Keep progression unrun. Grade biographies after the code and content freeze
+and ten matching release runs.
 
 The explicitly selected `worldlab/work-signals` Scenario run passed one seed-42,
 100-player, one-day sample on shipped content for the current source. It produced these
