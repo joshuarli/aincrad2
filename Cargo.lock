@@ -228,10 +228,10 @@ dependencies = [
  "a2-model",
  "a2-protocol",
  "blake3",
- "miniz_oxide",
  "postcard",
  "serde",
  "serde_json",
+ "zstd",
 ]
 
 [[package]]

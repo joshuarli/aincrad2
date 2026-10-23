@@ -150,6 +150,10 @@ python3 experiments/acceptance.py --batch batches/final-base \
     > batches/final-acceptance.json
 ```
 
+When the batch sets player or floor counts or uses content overlays, pass the same
+`--players`, `--floors` and repeated `--overlay` arguments to `external_replay.py`, in
+the same order, so the witness carries the reference content fingerprint.
+
 During development, run `make probe`. It builds the optimized iteration profile
 once, saves a matching executable with the diagnostic batch, and runs fixed
 seeds 1, 2 and 42 to day 60 in a new `batches/probe.*` directory. Its compact

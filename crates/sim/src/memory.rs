@@ -158,7 +158,7 @@ fn commitments_allocation(commitments:&crate::social::CommitmentStore)->u64 {
     commitments.storage_backing_bytes()+commitments.live_records().map(commitment_details_backing).sum::<u64>()
 }
 
-fn commitment_details_backing(commitment:&crate::state::Commitment)->u64 {
+pub(crate) fn commitment_details_backing(commitment:&crate::state::Commitment)->u64 {
     proposal_backing(&commitment.proposal)+table(&commitment.obligations,|obligation|match &obligation.duty {
         Duty::Give(bundle)=>bundle_backing(bundle),
         Duty::GuildBacking {..}|Duty::GuildPact {..}|Duty::Membership(_)|Duty::Dues {..}|Duty::BePresent|Duty::Make {..}|Duty::Deliver|Duty::ReturnItem(_)|Duty::Pay(_)=>0,

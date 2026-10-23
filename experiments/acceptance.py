@@ -189,7 +189,7 @@ def report_batch(root, reference):
         for key, expected in (("elapsed_micros", elapsed), ("peak_allocation_bound_bytes", row["peak_state_bytes"])):
             if key in values and values[key] != expected:
                 raise ValueError(f"{root}: seed {seed} conflicting {key}")
-        for key in ("chronicle_bytes_per_player_day", "clear_day"):
+        for key in ("chronicle_bytes_per_player_day", "chronicle_storage_bytes_per_player_day", "clear_day"):
             if key in values:
                 integer(values[key], f"{root}: seed {seed} {key}")
         if "clear_day" in values and values["clear_day"] > day:
@@ -290,7 +290,7 @@ def report_batch(root, reference):
         },
         "note": INSTRUMENTED_MEMORY_NOTE if not missing_certificates else SAMPLED_MEMORY_NOTE,
     }
-    chronicle = gate([(row["seed"], row["metrics"]["values"].get("chronicle_bytes_per_player_day")) for row in rows], 2048, "maximum_bytes_per_player_day")
+    chronicle = gate([(row["seed"], row["metrics"]["values"].get("chronicle_storage_bytes_per_player_day")) for row in rows], 2048, "maximum_bytes_per_player_day")
     errors = {str(row["seed"]): row["invariant_error"] for row in rows if row["invariant_error"] is not None}
     gates = {"speed": speed, "memory": memory, "chronicle": chronicle,
              "invariants": {"status": "fail" if errors else "pass", "errors": errors}}

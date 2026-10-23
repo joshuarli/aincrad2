@@ -366,8 +366,11 @@ thousandths (`400` is 40%). The session ends on `quit`, at end of input or at th
 cap, and prints the final world hash.
 
 `experiments/external_replay.py --worldlab <binary> --output <new dir> [--seed 42]
-[--player 17] [--content content]` checks the external input path locally, with no model
-or network. It drives `worldlab play --json` for one day: `look` must leave the
+[--player 17] [--content content] [--players 100] [--floors 5]
+[--overlay <OVERLAY>]...` checks the external input path locally, with no model or
+network. Pass the reference run's player and floor settings and repeat `--overlay` in
+the same order so the saved witness has the same content fingerprint. It drives
+`worldlab play --json` for one day: `look` must leave the
 observation unchanged, four submitted `Turn`s must succeed, the four framed inputs must
 match, `worldlab verify` must pass on the saved run, and `worldlab trace` over the same
 window must reproduce the submitted turns. `report.json` beside the transcript records

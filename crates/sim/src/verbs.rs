@@ -392,6 +392,8 @@ impl World {
         if let Action::Relationship {commitment}=action {return self.start_romantic(id,commitment);}
         if self.players[id.index()].romance.episode.is_some()&&!matches!(action,Action::Wait {..}) {return Err(Failure::NotAllowedHere);}
         let p=&self.players[id.index()];let location=p.body.location;let safe=self.content.locations[location.index()].safe;
+        let mut members=self.picnic_members(id,&action);
+        if matches!(&action,Action::HangOut {..}) {members.retain(|member|self.players[member.index()].body.location==location);}
         if let Action::Travel {to}=&action && (to.index()>=self.content.locations.len()||self.content.is_retired(*to)) {return Err(Failure::UnknownRoute);}
         if matches!(action,Action::Travel {to} if self.content.locations[to.index()].kind==a2_content::LocationKind::Town)&&self.group_members(id).iter().any(|member|self.criminal_mark(*member)!=Mark::Clear) {return Err(Failure::NotAllowedHere);}
         if self.criminal_mark(id)!=Mark::Clear {
@@ -464,7 +466,7 @@ impl World {
         // Honor the earliest leave-by time from each member's own known routes.
         // Travel already covers this edge; only the remaining route consumes deadline slack.
         let after_location=match &action {Action::Travel {to}=>*to,_=>location};
-        for member in self.picnic_members(id,&action) {
+        for &member in &members {
             for cid in &self.players[member.index()].standing.commitments {
                 let c=&self.standing.commitments.get(cid.index()).expect("commitment ID is valid");if c.phase!=CPhase::Open||c.window.start<=self.time{continue;}
                 let Some(target)=c.location else{continue;};let Some(travel)=self.believed_travel(member,after_location,target) else{continue;};
@@ -502,7 +504,6 @@ impl World {
             self.bosses[boss.index()].engaged_by=Some(id);self.bosses[boss.index()].attempts+=1;
         }
         let ends=SimTime(self.time.0.checked_add(duration).expect("episode time fits"));let episode=EpisodeId(self.next_episode);self.next_episode=self.next_episode.checked_add(1).expect("episodes exhausted");
-        let members=self.picnic_members(id,&action);
         // Whoever goes out, to bed or after game leaves the table: what they did not eat there is lost.
         if Self::leaves_the_table(&action) {for &member in &members {self.end_sitting(member);}}
         // Whoever travels goes from the counter they keep.

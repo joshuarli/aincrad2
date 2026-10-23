@@ -42,7 +42,12 @@ fn empty_content()->Arc<Content> { Arc::new(Content::empty("snapshot")) }
 pub struct ExternalConsent {pub expires:a2_base::SimInstant,pub activities:Vec<a2_protocol::ActivityCategory>,pub commitments:Vec<CommitmentId>,pub spending_remaining:u32}
 
 #[derive(Clone, Debug, Default)]
-pub(crate) struct BattleSnapshotCache(pub(crate) Option<a2_battle::engine::BattleSnapshots>);
+pub(crate) struct BattleSnapshotCache(pub(crate) Option<CachedBattleSnapshots>);
+#[derive(Clone, Debug)]
+pub(crate) struct CachedBattleSnapshots {snapshots:a2_battle::engine::BattleSnapshots,fingerprint:[u8;32]}
+impl BattleSnapshotCache {
+    fn new(pack:Arc<BattlePack>,fingerprint:[u8;32])->Self {Self(Some(CachedBattleSnapshots {snapshots:a2_battle::engine::BattleSnapshots::new(pack),fingerprint}))}
+}
 impl PartialEq for BattleSnapshotCache {fn eq(&self,_other:&Self)->bool {true}}
 impl Eq for BattleSnapshotCache {}
 
@@ -163,9 +168,14 @@ const WATCHED_DECISIONS_EACH:usize=4;
 /// How many of those deciders the stop names.
 const LIVELOCK_NAMED:usize=8;
 impl World {
+    fn replay_pack_fingerprint(&self)->[u8;32] {
+        if let Some(cache)=self.battle_snapshots.0.as_ref().filter(|cache|cache.snapshots.uses(&self.battle)) {cache.fingerprint}
+        else {self.battle.fingerprint()}
+    }
+
     pub(crate) fn battle_snapshots(&self)->a2_battle::engine::BattleSnapshots {
         match &self.battle_snapshots.0 {
-            Some(snapshots) if snapshots.uses(&self.battle)=>snapshots.clone(),
+            Some(cache) if cache.snapshots.uses(&self.battle)=>cache.snapshots.clone(),
             _=>a2_battle::engine::BattleSnapshots::new(self.battle.clone()),
         }
     }
@@ -204,8 +214,9 @@ impl World {
     }
     fn with_shared(content:Arc<Content>,battle:Arc<BattlePack>,seed:u64,given:&[(PlayerId,crate::sheet::Sheet)])->Self {
         validate_content_functions(&content).expect("compiled content references an unavailable function");
-        let battle_snapshots=a2_battle::engine::BattleSnapshots::new(battle.clone());
-        let mut world=Self {encounter_reads:Default::default(),battle_snapshots:BattleSnapshotCache(Some(battle_snapshots)),active_encounters:Vec::new(),live_episodes:Vec::new(),episode_transitions:Vec::new(),lifecycle_capture:false,live_encounters:false,battle_tick_millis:content.world_physics.battle_tick_millis,scheduler_minute:SimTime::ZERO,scheduler_decided:0,scheduler_watched:Vec::new(),wallet_debits:vec![0;usize::from(content.population.count)],external_consent:vec![None;usize::from(content.population.count)],encounter_owners:vec![None;usize::from(content.population.count)],encounter_boundaries:Vec::new(),crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp:battle.fingerprint(),battle:battle.clone(),telling:Arc::default(),links:crate::bridge::Links::new(&content,&battle),time:SimTime::ZERO,seq:0,
+        let battle_fp=battle.fingerprint();
+        let battle_snapshots=BattleSnapshotCache::new(battle.clone(),battle_fp);
+        let mut world=Self {encounter_reads:Default::default(),battle_snapshots,active_encounters:Vec::new(),live_episodes:Vec::new(),episode_transitions:Vec::new(),lifecycle_capture:false,live_encounters:false,battle_tick_millis:content.world_physics.battle_tick_millis,scheduler_minute:SimTime::ZERO,scheduler_decided:0,scheduler_watched:Vec::new(),wallet_debits:vec![0;usize::from(content.population.count)],external_consent:vec![None;usize::from(content.population.count)],encounter_owners:vec![None;usize::from(content.population.count)],encounter_boundaries:Vec::new(),crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp,battle:battle.clone(),telling:Arc::default(),links:crate::bridge::Links::new(&content,&battle),time:SimTime::ZERO,seq:0,
             players:Vec::new(),items:Vec::new(),groups:Vec::new(),parties:Vec::new(),raids:Vec::new(),standing:CommitmentHistory::default(),marriages:Vec::new(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
@@ -332,7 +343,7 @@ impl World {
     fn restore_bound(content:&Content,battle:&BattlePack,mut world:Self)->Result<Self,String> {
         if world.content_fp!=content.fingerprint() {return Err("snapshot content fingerprint differs".into());}
         if world.battle_fp!=battle.fingerprint() {return Err("snapshot battle pack fingerprint differs".into());}
-        let mut restored_content=content.clone();restored_content.resolve_runtime()?;world.content=Arc::new(restored_content);world.battle=Arc::new(battle.clone());world.battle_snapshots=BattleSnapshotCache(Some(a2_battle::engine::BattleSnapshots::new(world.battle.clone())));world.links=crate::bridge::Links::new(&world.content,&world.battle);
+        let mut restored_content=content.clone();restored_content.resolve_runtime()?;world.content=Arc::new(restored_content);world.battle=Arc::new(battle.clone());world.battle_snapshots=BattleSnapshotCache::new(world.battle.clone(),world.battle_fp);world.links=crate::bridge::Links::new(&world.content,&world.battle);
         if let Some(waiting)=&world.pending_battle {
             if waiting.player.index()>=world.players.len()||waiting.party.is_empty()||waiting.party.windows(2).any(|pair|pair[0]>=pair[1])||waiting.party.iter().any(|id|id.index()>=world.players.len())||waiting.party.get(usize::from(waiting.actor))!=Some(&waiting.player)||waiting.view.me.id!=a2_battle::ActorId(waiting.actor) {return Err("pending battle identity violated".into());}
             waiting.view.validate(&world.battle).map_err(|error|format!("pending battle view: {error}"))?;
@@ -1009,8 +1020,7 @@ impl World {
         if deaths>self.players.iter().filter(|player|!player.is_alive()).count() as u64 {return Err("combat death count exceeds tombstones".into());}
         let attempts:u64=self.combat_metrics.bands.values().map(|counts|u64::from(counts.attempts)).sum();let wins:u64=self.combat_metrics.wins_by_level.values().map(|&wins|u64::from(wins)).sum();
         if wins.checked_add(deaths).ok_or("combat counter sum overflow")?>attempts {return Err("combat terminal counts exceed attempts".into());}
-        // The pack's digest is taken once for every replay this validation looks up.
-        let mut replays=crate::bridge::ReplayKeys::new(&self.battle);
+        let mut replays=crate::bridge::ReplayKeys::from_fingerprint(self.replay_pack_fingerprint());
         self.validate_fights_with(&mut replays)?;
         self.validate_boss_carry()?;
         self.validate_work_with(&mut replays)?;
@@ -1042,6 +1052,33 @@ pub fn hex(bytes:&[u8;32])->String {const DIGITS:&[u8;16]=b"0123456789abcdef";le
 
 #[cfg(test)]
 mod tests {use super::*;#[test]fn same_seed_same_hash(){let c=crate::tests::empty_content("test");assert_eq!(World::new(&c,&BattlePack::default(),42).hash(),World::new(&c,&BattlePack::default(),42).hash());assert_ne!(World::new(&c,&BattlePack::default(),42).hash(),World::new(&c,&BattlePack::default(),43).hash());}#[test]fn snapshot_roundtrip(){let c=crate::tests::empty_content("test");let mut w=World::new(&c,&BattlePack::default(),9);w.run_until(SimTime(1440));let restored=World::restore(&c,&BattlePack::default(),&w.snapshot()).unwrap();assert_eq!(restored.hash(),w.hash());}}
+
+#[cfg(test)]
+mod replay_pack_identity_tests {
+    use super::*;
+
+    #[test]
+    fn replay_pack_fingerprint_does_not_trust_public_metadata() {
+        let content=crate::tests::empty_content("test");
+        let mut world=World::new(&content,&BattlePack::default(),3);
+        let current=world.battle.fingerprint();
+        world.battle_fp[0]^=1;
+        assert_eq!(world.replay_pack_fingerprint(),current);
+    }
+
+    #[test]
+    fn replay_pack_fingerprint_tracks_replacement_and_cache_absence() {
+        let content=crate::tests::empty_content("test");
+        let mut world=World::new(&content,&BattlePack::default(),3);
+        assert_eq!(world.replay_pack_fingerprint(),world.battle_fp);
+        std::sync::Arc::make_mut(&mut world.battle).rules.nerve_ticks_per_minute^=1;
+        let current=world.battle.fingerprint();
+        assert_ne!(current,world.battle_fp);
+        assert_eq!(world.replay_pack_fingerprint(),current);
+        world.battle_snapshots.0=None;
+        assert_eq!(world.replay_pack_fingerprint(),current);
+    }
+}
 
 #[cfg(test)]
 mod admission_tests {

@@ -103,7 +103,10 @@ gate; their postcard sequence remains unchanged for snapshots and the saved prop
 Measured and not adopted: delta checkpoints (writing is no cheaper because the body is still
 encoded and hashed whole, every read would walk a chain, and plain compression needs a new
 dependency); dense tables for the work ledger's per-place and per-person counts; a kind index
-for the four kinds `Tab::events` looks for; parallel life-story candidates (the same CPU).
+for the four kinds `Tab::events` looks for; parallel life-story candidates (the same CPU);
+Lesson settlement clone bypass, terminal-obligation clone removal, lazy settlement cloning,
+and chronicle schema scan consolidation (paired timings were inconclusive or showed no gain;
+see the [performance campaign](../aincrad2-tiered-verification-performance-campaign.md)).
 
 ### The history render
 
@@ -135,8 +138,13 @@ table of `profile-phases.txt` first, then by `report-timings`.
 ## Build, allocator and workers
 
 - **Profiles** (`Cargo.toml`). `release` keeps overflow checks, limited debug info,
-  thin LTO and 16 codegen units. `iteration` (opt-level 2, no LTO, incremental) is the
-  feedback default of `make run`, `make probe` and `make exercise`: nearly as fast as
+  thin LTO and one codegen unit. Five interleaved seed-10 release pairs measured a median
+  paired improvement of 875,574 µs (3.3%) against 16 codegen units, preserving the final
+  world hash. The 100-person, five-floor, 90-day run still exceeds the 5,000,000 µs speed
+  limit. The worldlab executable shrank from 53,258,632 to 36,809,352 bytes, and
+  `a2-server` from 23,330,392 to 15,283,256 bytes. One candidate release build took 3m07s;
+  build time was not compared. `iteration` (opt-level 2, no LTO, incremental, 16 codegen
+  units) is the feedback default of `make run`, `make probe` and `make exercise`: nearly as fast as
   release and much quicker to rebuild. `iteration-test` adds debug assertions for tests.
 - **Allocator.** `worldlab` uses mimalloc as its global allocator; it was faster on
   large worlds with every saved causal artifact identical. The `allocation-audit`

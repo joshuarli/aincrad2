@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import acceptance
+import external_replay
 
 REQUIRED_PATTERNS = ("recurring-party",)
 DIAGNOSTIC_PATTERNS = ("hidden-location-three-hops",)
@@ -24,6 +25,17 @@ class AcceptanceTests(unittest.TestCase):
 
     def report_batch(self, root):
         return acceptance.report_batch(root, acceptance.metadata(root / "s1"))
+
+    def test_external_replay_forwards_each_content_overlay_in_order(self):
+        command = external_replay.play_command(
+            Path("worldlab"), Path("content"), Path("saved-run"), 42, 17,
+            [Path("first.kdl"), Path("second.kdl")], players=100, floors=5)
+        self.assertEqual(command, [
+            "worldlab", "play", "--as", "17", "--json", "--seed", "42",
+            "--content", "content", "--players", "100", "--floors", "5",
+            "--overlay", "first.kdl", "--overlay", "second.kdl",
+            "--day-cap", "1", "--output", "saved-run",
+        ])
 
     def test_tripled_memory_certificate_budget_keeps_a_strict_boundary(self):
         self.assertEqual(acceptance.MEMORY_GATE_BYTES_PER_PLAYER, 393216)
@@ -73,7 +85,8 @@ class AcceptanceTests(unittest.TestCase):
                     "end_reason": "FloorCleared { boss: BossId(0) }"}
             self.save(run / "meta.json", meta)
             values = {"players": 100, "day": min(day_cap, 100 + seed), "clear_day": min(day_cap, 100 + seed),
-                      "chronicle_bytes_per_player_day": 2047}
+                      "chronicle_bytes_per_player_day": 13510,
+                      "chronicle_storage_bytes_per_player_day": 2047}
             rows.append({"seed": seed, "elapsed_micros": meta["elapsed_micros"],
                          "peak_state_bytes": 65535 * 100, "final_hash": meta["final_hash"],
                          "invariant_error": None, "patterns": list(REQUIRED_PATTERNS) if seed <= 14 else [],
@@ -83,6 +96,14 @@ class AcceptanceTests(unittest.TestCase):
             "speed": {"status": "pass"}, "native_determinism": {"status": "pass"}, "replay": {"status": "pass"}},
             "emergence": {"required_patterns": list(REQUIRED_PATTERNS), "diagnostic_patterns": list(DIAGNOSTIC_PATTERNS), "required_metrics": []}})
         return root, rows
+
+    def test_chronicle_gate_uses_encoded_storage_not_raw_postcard_diagnostic(self):
+        root, rows = self.batch(count=1, day_cap=60)
+        values = rows[0]["metrics"]["values"]
+        values["chronicle_bytes_per_player_day"] = 13510
+        values["chronicle_storage_bytes_per_player_day"] = 2011
+        self.save(root / "metrics.json", rows)
+        self.assertEqual(self.report_batch(root)["gates"]["chronicle"]["status"], "pass")
 
     def test_saved_run_metadata_requires_an_integer_format(self):
         root, _ = self.batch(count=1)
@@ -177,7 +198,7 @@ class AcceptanceTests(unittest.TestCase):
         row = rows[0]
         row["elapsed_micros"] = 5_000_000
         row["peak_state_bytes"] = acceptance.MEMORY_GATE_BYTES_PER_PLAYER * 100
-        row["metrics"]["values"]["chronicle_bytes_per_player_day"] = 2048
+        row["metrics"]["values"]["chronicle_storage_bytes_per_player_day"] = 2048
         meta = acceptance.metadata(root / "s1")
         meta["elapsed_micros"] = row["elapsed_micros"]
         self.save(root / "s1/meta.json", meta)
@@ -226,8 +247,8 @@ class AcceptanceTests(unittest.TestCase):
 
     def test_short_probe_and_missing_evidence_never_pass_acceptance(self):
         root, rows = self.batch(count=3, day_cap=60)
-        del rows[0]["metrics"]["values"]["chronicle_bytes_per_player_day"]
-        rows[0]["metrics"]["unavailable"] = ["chronicle_bytes_per_player_day"]
+        del rows[0]["metrics"]["values"]["chronicle_storage_bytes_per_player_day"]
+        rows[0]["metrics"]["unavailable"] = ["chronicle_storage_bytes_per_player_day"]
         self.save(root / "metrics.json", rows)
         (root / "evaluation.json").unlink()
         report = self.report_batch(root)

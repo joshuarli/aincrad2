@@ -85,11 +85,11 @@ impl World {
             held.id==activity.id&&held.action==activity.action&&held.started==activity.started&&held.ends==activity.ends);
         same_group&&members.contains(&observer.id)&&members.contains(&candidate.id)&&shares_episode(candidate)&&shares_episode(&self.players[leader.index()])
     }
-    // Relationships and obligations keep their local counterparts in attention;
-    // other company is sampled before projecting costly nerve and injury details.
-    // Reopening either controller's view on the same day consumes no world state.
     pub(crate) fn attended_players(&self,observer:&Player)->Vec<PlayerId> {
-        if !observer.is_alive() {return Vec::new();}
+        self.attended_player_mask(observer).into_iter().enumerate().filter_map(|(index,attended)|attended.then_some(self.players[index].id)).collect()
+    }
+    pub(crate) fn attended_player_mask(&self,observer:&Player)->Vec<bool> {
+        if !observer.is_alive() {return vec![false;self.players.len()];}
         let mut required=vec![false;self.players.len()];
         if let Some(spouse)=self.spouse(observer.id) {required[spouse.index()]=true;}
         if let Some(party)=observer.party.map(|id|&self.parties[id.index()]).filter(|party|party.active&&!party.suspended) {
@@ -99,8 +99,9 @@ impl World {
             for member in &raid.members {required[member.index()]=true;}
         }
         for friend in observer.relations.iter().filter(|relation|relation.friend) {required[friend.to.index()]=true;}
+        let mut commitments=self.standing.commitments.reader();
         for id in observer.standing.commitments.iter().copied().chain(observer.group.map(|member|member.commitment)) {
-            let commitment=&self.standing.commitments.get(id.index()).expect("commitment ID is valid");
+            let commitment=commitments.get(id.index()).expect("commitment ID is valid");
             if !matches!(commitment.phase,CPhase::Proposed|CPhase::Open) {continue;}
             required[commitment.created_by.index()]=true;required[commitment.recipient.index()]=true;
             for obligation in &commitment.obligations {required[obligation.who.index()]=true;}
@@ -109,15 +110,16 @@ impl World {
             let message=&self.standing.messages[id.index()];
             if !message.read {required[message.from.index()]=true;}
         }
-        let mut attended=Vec::new();let mut strangers=Vec::new();
+        let mut attended=0usize;let mut strangers=Vec::new();
         for candidate in &self.players {
+            let index=candidate.id.index();
             if candidate.id==observer.id||!candidate.is_alive()||candidate.body.location!=observer.body.location
-                ||matches!(candidate.activity.as_ref().map(|activity|&activity.action),Some(Action::Travel {..}))&&!self.traveling_together(observer,candidate) {continue;}
+                ||matches!(candidate.activity.as_ref().map(|activity|&activity.action),Some(Action::Travel {..}))&&!self.traveling_together(observer,candidate) {required[index]=false;continue;}
             let same_group=observer.group.is_some_and(|member|candidate.group.is_some_and(|other|other.group==member.group));
-            if required[candidate.id.index()]||same_group {attended.push(candidate.id);}else{strangers.push(candidate.id);}
+            if required[index]||same_group {required[index]=true;attended+=1;}else{strangers.push(candidate.id);}
         }
         let curve=self.content.runtime.curve(CurveName::LocalAttentionStrangers).expect("local attention curve exists");
-        let company=i32::try_from(attended.len()+strangers.len()).expect("local company fits");
+        let company=i32::try_from(attended+strangers.len()).expect("local company fits");
         let quota=usize::try_from(self.content.curves[curve.index()].curve.eval(company)).expect("local stranger attention must be nonnegative");
         if strangers.len()>quota {
             let mut rng=crate::rng::stream(self.seed,crate::rng::RngTag::LocalAttention,u64::from(observer.id.0),u64::from(self.time.day()));
@@ -128,7 +130,8 @@ impl World {
             }
             strangers.truncate(quota);
         }
-        attended.extend(strangers);attended.sort_unstable();attended
+        for stranger in strangers {required[stranger.index()]=true;}
+        required
     }
     /// The view of `id` around a mind handed in. A decision takes the player's mind out for
     /// its own view and puts it back before the turn is applied, so that deciding copies

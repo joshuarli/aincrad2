@@ -258,6 +258,17 @@ fn already_offered(view: &AgentView<'_>, to: PlayerId, proposal: &Proposal) -> b
         && std::mem::discriminant(&commitment.proposal) == std::mem::discriminant(proposal))
 }
 
+fn kept_fact_sales(view:&AgentView<'_>)->Vec<(PlayerId,FactKindId,u32,u32)> {
+    let mut sales=Vec::new();
+    for commitment in view.commitments.iter().filter(|commitment|commitment.proposer==view.me.id&&commitment.state==CommitmentState::Kept) {
+        let Proposal::Exchange {give,..}=&commitment.proposal else {continue;};
+        for good in &give.goods {if let Good::Fact {fact}=good {sales.push((commitment.recipient,fact.kind,fact.a,fact.b));}}
+    }
+    sales.sort_unstable();
+    sales.dedup();
+    sales
+}
+
 #[derive(Default)]
 struct OfferFacts {
     shared: Vec<BeliefStatus>,
@@ -266,6 +277,7 @@ struct OfferFacts {
     /// The boss room and held route sold whole to a frontliner, worked out at the first
     /// such buyer: it is the same for every buyer.
     navigation: OnceCell<Option<Vec<FactRef>>>,
+    kept_fact_sales: OnceCell<Vec<(PlayerId, FactKindId, u32, u32)>>,
 }
 
 impl OfferFacts {
@@ -363,13 +375,11 @@ fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: 
                 let amount=price(base,storylet.price_multiplier);if amount==0 {return None;}
                 Proposal::Exchange {give:Bundle {goods:facts.into_iter().map(|fact|Good::Fact {fact}).collect()},want:Bundle {goods:vec![Good::Col {amount}]},at:view.me.location,window}
             } else {
-                // Other counterparts retain the generic, single-claim marketplace.
-                let fact = facts.valuable.get_or_init(|| valuable_facts(view, content)).iter()
+                let valuable=facts.valuable.get_or_init(|| valuable_facts(view, content));
+                let fact = valuable.iter()
                     .filter(|belief| !crate::agent::presumes_fact(presumed_of(view, to), &belief.fact, belief.value))
-                    .find(|belief| !view.commitments.iter().any(|commitment| {
-                    commitment.proposer == view.me.id && commitment.recipient == to && commitment.state == CommitmentState::Kept
-                        && matches!(&commitment.proposal, Proposal::Exchange { give, .. } if give.goods.iter().any(|good| matches!(good, Good::Fact { fact } if *fact == belief.fact)))
-                }))?;
+                    .find(|belief| facts.kept_fact_sales.get_or_init(||kept_fact_sales(view))
+                        .binary_search(&(to, belief.fact.kind, belief.fact.a, belief.fact.b)).is_err())?;
                 Proposal::Exchange { give: Bundle { goods: vec![Good::Fact { fact: fact.fact.clone() }] },
                     want: Bundle { goods: vec![Good::Col { amount: price(u32::from(content.facts[fact.fact.kind.index()].price), storylet.price_multiplier) }] },
                     at: view.me.location, window }
@@ -627,6 +637,31 @@ mod tests {
         let proposal=if let Act::Propose {proposal,..}=&offered[0].act {proposal.clone()}else{unreachable!()};
         view.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:view.me.id,recipient:PlayerId(1),proposal,state:CommitmentState::Proposed,obligations:vec![],offered_items:vec![],window:None,location:Some(view.me.location)});
         assert!(offers(&view,&content,1).is_empty(),"an active exchange suppresses another navigation offer to that buyer");
+    }
+
+    #[test]
+    fn kept_fact_sales_suppress_only_the_same_fact_for_the_same_recipient() {
+        let (mut content,mut view)=paid_navigation_fixture();
+        content.storylets[0].roles[0].requires.clear();
+        view.relationships[0].occupation=Some(CareerId(0));
+        let kept_fact=FactRef {kind:FactKindId(0),a:0,b:0};
+        let other_fact=FactRef {kind:FactKindId(0),a:1,b:0};
+        view.beliefs.push(BeliefStatus {retained_confidence:Permille::new(300),evidence:Default::default(),fact:other_fact.clone(),value:1,
+            confidence:Permille::new(300),source:BeliefSource::Observed,learned:SimTime::ZERO,last_confirmed:SimTime::ZERO,hops:0});
+        let mut other=view.here.players[0].clone();other.player=PlayerId(2);view.here.players.push(other);
+        let mut relationship=view.relationships[0].clone();relationship.player=PlayerId(2);view.relationships.push(relationship);
+        view.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:view.me.id,recipient:PlayerId(1),
+            proposal:Proposal::Exchange {give:Bundle {goods:vec![Good::Fact {fact:kept_fact.clone()}]},want:Bundle {goods:vec![Good::Col {amount:20}]},at:view.me.location,
+                window:Window {start:SimTime::ZERO,end:SimTime(1440)}},state:CommitmentState::Kept,obligations:vec![],offered_items:vec![],window:None,location:Some(view.me.location)});
+        let sales:Vec<_>=offers(&view,&content,1).iter().filter_map(|opportunity| {
+            let to=*opportunity.cast.get(1)?;
+            let Act::Propose {proposal:Proposal::Exchange {give,..},..}=&opportunity.act else {return None;};
+            let Good::Fact {fact}=give.goods.first()? else {return None;};
+            Some((to,fact.clone()))
+        }).collect();
+        assert!(sales.contains(&(PlayerId(1),other_fact)));
+        assert!(!sales.contains(&(PlayerId(1),kept_fact.clone())));
+        assert!(sales.contains(&(PlayerId(2),kept_fact)));
     }
 
     #[test]

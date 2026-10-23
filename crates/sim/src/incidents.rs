@@ -85,8 +85,6 @@ impl World {
         for line in &definition.consequences {
             let ChronicleConsequence::Incident {kind,doer,target}=*line else {continue;};
             let recorded=&self.chronicle[event.index()];
-            // A role holds one person at its own place among the actors, but for a group, which
-            // is last and holds everyone from its place on.
             let doers:Vec<PlayerId>=if matches!(definition.schema.roles[usize::from(doer)].value_type,ChronicleValueType::Group {..}) {recorded.actors.get(usize::from(doer)..).unwrap_or(&[]).iter().copied().filter(|doer|one.is_none_or(|one|one==*doer)).collect()} else {recorded.actors.get(usize::from(doer)).copied().into_iter().collect()};
             for doer in doers {
             let recorded=&self.chronicle[event.index()];
@@ -95,17 +93,14 @@ impl World {
                 Some(role)=>{let at=usize::from(role).min(recorded.actors.len());(recorded.actors.get(at).copied(),if matches!(definition.schema.roles[usize::from(role)].value_type,ChronicleValueType::Group {..}) {&recorded.actors[at..]} else {&[][..]})},
             };
             let arrivals:Vec<_>=holders.iter().copied().filter(|holder|self.players[holder.index()].is_alive()).map(|holder|{
-                // Of an act done to several, each of them holds what was done to themselves.
                 let target=if group.contains(&holder) {Some(holder)} else {first}.filter(|target|*target!=doer);
                 let source=if holder==doer||target==Some(holder) {IncidentSource::TookPart} else {IncidentSource::Saw};
                 let evidence=EvidenceStatus {known_origin:Some(EvidenceId {actor:holder,at:time}),observed_at:Some(time),..Default::default()};
                 (holder,Incident {kind,doer,target,day,place:Some(place),source,evidence,confidence:Permille::ONE,hops:0,learned:self.time,status:IncidentStatus::Held})
             }).collect();
-            // Those who saw or took part see one another: each takes the others to hold the act too.
             let witnessed:Vec<(PlayerId,a2_protocol::IncidentRef)>=arrivals.iter().map(|(holder,incident)|(*holder,incident.reference())).collect();
             for (holder,incident) in arrivals {
                 let key=incident.key();self.hold_incident(holder,incident,Some(event));
-                // What the holder has now seen for themself overturns what they were told of the same act.
                 for told in self.contradicted_by(holder,key) {self.find_incident_false(holder,told);}
             }
             self.presume_from_witnessing(&witnessed);

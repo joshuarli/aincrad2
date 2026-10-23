@@ -64,7 +64,7 @@ overflow-checks = true
 [profile.release]
 overflow-checks = true  # overflow is a bug, never silent wraparound (determinism)
 debug = 1          # symbols for profiling
-codegen-units = 16
+codegen-units = 1
 lto = "thin"
 
 # Keep population probes optimized while avoiding whole-program relinking on edits.

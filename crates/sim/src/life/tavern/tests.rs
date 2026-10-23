@@ -312,6 +312,19 @@ fn sit_in(world:&mut World,id:PlayerId)->Option<Failure> {
 }
 
 #[test]
+fn a_remote_party_member_does_not_join_a_tavern_session() {
+    let content=shipped();let mut world=world(&content);
+    world.join_party(A,B).unwrap();
+    world.players[B.index()].body.location=content.locations.iter().find(|location|!location.safe).unwrap().id;
+    world.time=clock(world.time.day()+1,700);world.queue.clear();world.sync_fame_fixture();
+    let report=world.apply(A,Turn {acts:Vec::new(),action:Action::HangOut {slot:0}});
+    assert_eq!(report.action_failure,None);
+    assert!(world.players[A.index()].activity.as_ref().is_some_and(|activity|matches!(activity.action,Action::HangOut {slot:0})));
+    assert!(world.players[B.index()].activity.is_none());
+    world.validate_invariants().unwrap();
+}
+
+#[test]
 fn a_keeper_gives_the_house_to_their_guild_and_it_turns_away_whoever_belongs_to_a_guild_at_feud_with_it() {
     let content=shipped();
     // Two worlds differing only in whether the second guild is at feud with the first.

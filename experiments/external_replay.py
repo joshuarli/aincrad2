@@ -64,6 +64,19 @@ def choose_turn(observation, index):
     return {"acts": acts, "action": action}
 
 
+def play_command(binary, content, output, seed, player, overlays=(), players=None, floors=None):
+    command = [str(binary), "play", "--as", str(player), "--json", "--seed", str(seed),
+        "--content", str(content)]
+    if players is not None:
+        command.extend(("--players", str(players)))
+    if floors is not None:
+        command.extend(("--floors", str(floors)))
+    for overlay in overlays:
+        command.extend(("--overlay", str(overlay)))
+    command.extend(("--day-cap", "1", "--output", str(output)))
+    return command
+
+
 class Client:
     def __init__(self, command, stderr, transcript):
         self.process = subprocess.Popen(command, stdin=subprocess.PIPE,
@@ -121,13 +134,12 @@ def observation(values, player):
     return matches[0]
 
 
-def run(binary, content, output, seed, player):
+def run(binary, content, output, seed, player, overlays=(), players=None, floors=None):
     output.mkdir(parents=True, exist_ok=False)
     copied = output / "worldlab"
     shutil.copy2(binary, copied)
     saved = output / "run"
-    command = [str(copied), "play", "--as", str(player), "--json", "--seed", str(seed),
-        "--content", str(content), "--day-cap", "1", "--output", str(saved)]
+    command = play_command(copied, content, saved, seed, player, overlays, players, floors)
     with (output / "client.stderr").open("wb") as stderr, (output / "transcript.jsonl").open("w") as transcript:
         client = Client(command, stderr, transcript)
         try:
@@ -195,11 +207,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--worldlab", type=Path, required=True)
     parser.add_argument("--content", type=Path, default=Path("content"))
+    parser.add_argument("--overlay", type=Path, action="append", default=[])
+    parser.add_argument("--players", type=int)
+    parser.add_argument("--floors", type=int)
     parser.add_argument("--output", type=Path, required=True, help="new evidence directory")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--player", type=int, default=17)
     args = parser.parse_args()
-    print(json.dumps(run(args.worldlab.resolve(), args.content.resolve(), args.output.resolve(), args.seed, args.player), indent=2))
+    print(json.dumps(run(args.worldlab.resolve(), args.content.resolve(), args.output.resolve(), args.seed, args.player,
+        [overlay.resolve() for overlay in args.overlay], args.players, args.floors), indent=2))
 
 
 if __name__ == "__main__":

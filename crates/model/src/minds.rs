@@ -11,7 +11,6 @@ pub fn presume(ring:&mut Vec<Presumed>,entry:Presumed,limit:usize) {
     match ring.binary_search_by_key(&entry.key(),Presumed::key) {
         Ok(at)=>{ring[at]=entry;}
         Err(_)=>{
-            // Room is made before the entry goes in, so a full ring never grows past its bound.
             while ring.len()>=limit {
                 let oldest=ring.iter().enumerate().min_by_key(|(_,held)|(held.when,held.key())).map(|(at,_)|at).expect("a full ring holds something");
                 if (entry.when,entry.key())<=(ring[oldest].when,ring[oldest].key()) {return;}

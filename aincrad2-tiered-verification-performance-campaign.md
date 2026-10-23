@@ -24,44 +24,212 @@ with 45 of 45 test executions passing across `analysis/story-report`, `docs/qual
 left no Change sentinels unrun. Preparation took 60,509 ms and checks 9,150 ms; these
 are verification durations, not paired performance results.
 
+The current changed-file Change run passed 32 of 32 executions across nine gates. It
+omitted all 16 manual gates, deferred only the explicitly higher-tier
+`worldlab/work-signals` case, and left no Change sentinels unrun. Preparation took
+266,161 ms, checks 11,860 ms and teardown 32 ms. The runner sampled 3,198,173,184 B of
+process-tree RSS; whole-workload peak memory was unmeasured. These are verification
+durations, not paired performance results. Progression was not invoked.
+
 The process-supervision gate now includes a fixed-duration child observed by the host
 sampler. `cargo check --tests -p xtask --bin xtask` passes. The current Edit plan has no
 coverage gaps. Xcode access is approved; `cargo xtask gate plan` now compiles and runs.
 
-The explicitly selected `worldlab/work-signals` run passed one seed-42, 100-player,
-one-day sample on shipped content. It produced these deterministic work and sampled-memory
-signals:
+The explicitly selected `worldlab/work-signals` Scenario run passed one seed-42,
+100-player, one-day sample on shipped content for the current source. It produced these
+deterministic work and sampled-memory signals:
 
 | Signal | Result | Scope |
 |---|---:|---|
-| Owned state | 8,662,198 B total; 86,622 B/player | Instrumented state bound |
-| Allocation traffic | 191,808,850 B | One run |
+| Owned state | 8,656,599 B total; 86,566 B/player | Instrumented state bound |
+| Allocation traffic | 183,813,155 B | One run |
 | Snapshot | 1,523,354 B | Encoded snapshot |
 | Chronicle | 1,480 B/player-day | Encoded chronicle |
-| RSS | Recorded per run | Sampled benchmark process tree; not a continuous peak |
+| RSS | 146,685,952 B | Sampled benchmark process tree; not a continuous peak |
 
 The run records source, executable, content and battle identities, final world hash, seed,
 population and day cap. Whole-workload peak and saved-run directory bytes remain unmeasured.
 The recorded elapsed time is diagnostic only.
 
-`perf-gate-ready` failed before and after the first Scenario sample because an OrbStack VM kept the
-18-core host busy. **Perf gate deferred: host busy.** Do not use timing from that window.
-macOS reports workload CPU-pressure attribution as unavailable. The Linux workload-versus-
-host estimate uses host-wide pressure and does not prove causation. No paired timing
-comparator, predeclared threshold, or immutable baseline/candidate pair exists yet; memory
-pressure cause is not distinguished. Acceptance C remains open. The timed gate has not
-been rerun during this work, at the user's request.
+The first Scenario timing overlapped with a busy OrbStack VM and remains invalid. On
+2026-10-22, five interleaved release `batch --metrics-only` samples per binary used seed
+10, 100 players, five floors, 90 days and `exercise`. All ten pre-checks and ten immediate
+post-checks from `perf-gate-ready` returned 0.
 
-No optimization was selected. The 103.7-second Change preparation observation is one
-local run under host load, not a stable ranking or a reason to alter build profiles. Measure
-repeated clean and warm preparation separately before choosing a build change. Then use a
-ready host for paired release or iteration samples with unchanged workload pins. Keep the
-existing progression budgets and sequence unchanged. Release speed still fails the
-existing budget. The P3 prose checks pass on the saved diagnostic world; the standalone
-scripted replay passes on the iteration build but still needs a witness matching the
-frozen release batch. The current biography review and its required owner grade remain open in
-[BACKLOG](docs/BACKLOG.md#storytelling-and-release-readiness). Visual acceptance is out
-of scope. No progression seeds were run.
+The baseline median was 36,640,967 µs (34,546,098–36,741,037). A temporary
+`social.rs::deadline` snapshot-reuse candidate measured 36,679,713 µs
+(35,033,176–37,842,407). Its median paired difference was +376,182 µs, favoring the
+baseline. The full sample set spanned 3,296,309 µs. All runs had equal content and battle
+fingerprints, final hash `785c8cf03df37a5bfc3304be57fbae1412ab90601a0487a1502b9b4cc6ab5581`,
+and no invariant errors. The sampled owned-state bound was unchanged at 38,876,280 bytes
+(388,763 bytes per player, below 393,216). Both executables were 53,270,328 bytes. RSS
+was not measured. I removed the snapshot-reuse change because it showed no speed gain. The
+5,000,000 µs release-speed gate still fails. These repeated seed-10 runs do not form the
+ten-seed review batch.
+
+The second candidate removed the temporary `doers` vector from
+`World::witness_incidents_by`, preserving order and witness results. Five interleaved
+release `batch --metrics-only` samples per binary used the same seed-10 workload and valid
+pre- and post-checks. The baseline median was 36,447,577 µs; the candidate median was
+36,838,757 µs, with a +391,180 µs median paired difference. Paired differences ranged
+from -622,480 to +1,476,039 µs. The complete seed-10 batch preserved the baseline final hash,
+replay and invariants; its sampled owned-state bound remained 38,876,280 bytes. The
+candidate executable was 512 bytes smaller. I removed it because the timings showed no
+speed gain.
+
+The audited seed-10 profile assigns 13,264.3 ms, or 30.0% of 44,100.3 ms, to event
+processing. It records 299,620 calls and 322 allocation requests per call. Whole-process
+samples also put `miniz_oxide` compression high on the profile. The third candidate lowered
+only propagation chunk compression from level 6 to level 4; postcard serialization stayed
+unchanged. Five interleaved release timing pairs used the same seed-10 workload, and every
+pre- and post-check returned 0. Baseline and candidate medians were 36,500,882 µs and
+35,495,704 µs; the median paired difference was -909,290 µs, favoring level 4. Each pair
+favored level 4 by 412,032–1,197,331 µs. The full sample range was 3,638,283 µs. All ten
+runs kept the baseline final hash and had no invariant errors. The owned-state bound rose by
+93,848 bytes to 38,970,128 bytes (389,701 bytes per player, below 393,216). Both binaries
+were 53,270,328 bytes. The paired executable identities were baseline
+`1f17553c6fc36cf6e0bf17c98b53647817463af67b92667827b42339b1de0107` and candidate
+`63e6bd1f90b3b69bb78ac4125f25d1c9b870fafecc3b9f76f1d29ac1ce33cbe5`; its content and
+battle fingerprints remain `bf7a6a0b2dc50b8de6f25232bf8e822acee1fddec30b387b2d95e1ad7569f885`
+and `8142299f0cc7c5b82e62c78d4849db84be0b6d79bcd9f41c3237852534315eb8`. These seed-10
+measurements do not form the ten-seed review packet. I kept this candidate; its median was
+35,495,704 µs against the 5,000,000 µs release-speed gate, which still fails. I tried level
+1 against the same seed, content and battle pack. Its final hash still matched and it had no
+invariant error, but the owned-state bound rose to 40,901,906 bytes (409,019 bytes per
+player), above the limit. I rejected it before paired timing. Level 3 also preserved the
+hash and invariants, but its owned-state bound was 40,131,020 bytes (401,310 bytes per
+player), above the limit, so I rejected it before timing. The level-4 source and binary are
+restored.
+
+A zstd level-1 propagation codec kept the seed-10 hash and lowered peak owned state to
+39,131,636 bytes, while miniz level 4 measured 40,172,981 bytes, above the 39,321,600-byte
+limit. Five interleaved release pairs had valid host checks and matching final hashes. Baseline
+and candidate medians were 29,699,690 µs and 29,583,584 µs; the median paired difference was
+-352,949 µs, with four of five pairs favoring zstd. The paired range was -607,328 to +943,057
+µs, so this is not a speed gain. The zstd worldlab binary grew by 7,136 bytes and the release
+server binary by 502,384 bytes (2.2%). I kept zstd for the memory bound; its maximum timing
+still fails the 5,000,000 µs gate.
+
+The next candidate also encodes sealed `CommitmentStore` pages with bounded zstd level-1
+decoding. The store still serializes as its flat postcard history. Five valid interleaved release
+pairs compared this candidate with the same tree using miniz commitment pages; all five favored
+zstd by 1,751,726–3,142,732 µs, with a median paired difference of -2,376,304 µs (8.1% of the
+baseline median). One extra pair was discarded after a Chromium profiler process overlapped its
+baseline run. All valid runs preserved final hash
+`4df54a34a40f44542f09eaadb90dc72424f2a95a7454f59992b3c34ad17bc4ef`, content fingerprint
+`bf7a6a0b2dc50b8de6f25232bf8e822acee1fddec30b387b2d95e1ad7569f885`, and battle fingerprint
+`8142299f0cc7c5b82e62c78c4849db84be0b6d79bcd9f41c3237852534315eb8`, with no invariant errors.
+Owned state rose from 39,131,636 to 39,184,158 bytes, 137,442 below the limit. The worldlab
+binary fell from 53,305,768 to 53,258,632 bytes. Code identities were
+`38e71a52c94f88f95e77d907f61ecd45356f1d2ca5589e0cecbe5c6e6b8d001a` and
+`5bf8eac1018c5aaccee75df1aeba4dec9e615d409d959b4f8c5403c6ad95904e`. The native
+`a2-server` release binary is 23,330,392 bytes. The Linux x86_64 gateway-size gate is not
+available on this macOS arm64 host. I kept this candidate. Its median seed-10 time is
+27,181,148 µs, still above the 5,000,000 µs release-speed gate.
+
+I tried replacing the full-ring `a2_model::minds::presume` remove-and-insert with one
+in-place rotation. Five interleaved release pairs all passed host checks and preserved final
+hash `4df54a34a40f44542f09eaadb90dc72424f2a95a7454f59992b3c34ad17bc4ef`, invariants, and
+the 39,184,158-byte owned-state bound. Baseline and candidate medians were 26,538,267 µs and
+26,152,091 µs; the median paired difference was -128,313 µs, with paired differences from
+-506,548 to +115,459 µs. One preliminary candidate run was discarded after a Chromium
+renderer overlapped it. The measured candidate binary grew by 17,168 bytes to 53,275,800
+bytes. The timing effect was inconclusive, so I reverted the rotation. The 5,000,000 µs
+release-speed gate still fails.
+
+The fourth candidate targeted the `World::apply` phase (11,560.6 ms, 26.2% of the audited
+simulation, 182,294 calls, 481 allocation requests per call). In the solo action debit path,
+`group_members` and the purse snapshot each built a vector for one player. A scalar snapshot
+preserved the full seed-10 hash, invariants and owned-state bound. Five interleaved timing
+pairs had valid pre- and post-checks. Baseline and candidate medians were 34,586,862 µs and
+34,615,123 µs; the median paired difference was +37,395 µs. Paired differences ranged from
+-499,792 to +387,624 µs across a 2,187,887 µs full sample range. The candidate executable
+was 192 bytes larger. I reverted it because the timing did not show a speed gain. The
+RSS was not measured.
+
+The fifth candidate removed the `Act` clone in `World::resolve_act`, validating the `Tell`
+and `Propose` offer before consuming the action. The seed-10 final hash, invariants and
+owned-state bound were unchanged. Five interleaved pairs had valid pre- and post-checks;
+baseline and candidate medians were 35,106,687 µs and 34,960,105 µs, with a median paired
+difference of -231,354 µs. Paired differences ranged from +587 to -580,156 µs across a
+961,752 µs full sample range, so the apparent 0.4% median gain was inconclusive. The
+candidate executable was 16,128 bytes larger. I reverted it.
+
+A retained macOS sample of the metrics-only seed-10 run traced event work from
+`witness_incidents_by` through `attended_players` into `CommitmentStore::get` and
+`CommitmentChunk::decode`. `attended_players` used a new reader for each commitment and
+cloned each retrieved record. The sixth candidate reuses one existing commitment reader
+for that loop. Five interleaved pairs had valid pre- and post-checks. Baseline and candidate
+medians were 34,349,553 µs and 33,078,696 µs; the median paired difference was
+-1,200,682 µs, and all five paired differences favored the candidate by 1,036,590–1,657,450
+µs. The full sample range was 2,291,927 µs. Every run preserved final hash
+`785c8cf03df37a5bfc3304be57fbae1412ab90601a0487a1502b9b4cc6ab5581`, content fingerprint
+`bf7a6a0b2dc50b8de6f25232bf8e822acee1fddec30b387b2d95e1ad7569f885`, battle fingerprint
+`8142299f0cc7c5b82e62c78d4849db84be0b6d79bcd9f41c3237852534315eb8`, and owned-state bound
+38,970,128 bytes (389,701 bytes per player). Both executables were 53,270,328 bytes. The
+candidate identity is `5f9028e6a20f23cf46f038a93d5e72a391d5395d0d06df152836d6f78bc44ed0`.
+I kept it. Its median remains 33,078,696 µs against the 5,000,000 µs release-speed gate,
+which still fails.
+
+The seventh candidate retains one decoded sealed commitment page in `CommitmentStore` across
+short-lived readers. Writes clear the cache, store clones start empty, and the memory bound
+counts the retained records and their nested allocations. Five interleaved release pairs had
+valid pre- and post-checks. Baseline and candidate medians were 33,149,520 µs and
+29,888,730 µs. Every pair favored the candidate by 3,113,385–3,828,081 µs. The full sample
+range was 4,406,504 µs. All ten runs preserved final hash
+`785c8cf03df37a5bfc3304be57fbae1412ab90601a0487a1502b9b4cc6ab5581`, content fingerprint
+`bf7a6a0b2dc50b8de6f25232bf8e822acee1fddec30b387b2d95e1ad7569f885`, and battle fingerprint
+`8142299f0cc7c5b82e62c78d4849db84be0b6d79bcd9f41c3237852534315eb8`, with no invariant
+errors. The candidate state bound was 39,028,976 bytes (390,290 bytes per player), below
+393,216. Its executable was 53,274,536 bytes, 4,208 bytes larger than baseline. The candidate
+identity is `c59b2a946f198d84e4c70af51e0f22284bdb1289833f15ceb21771b01f03f024`. I kept it.
+Its median still exceeds the 5,000,000 µs release-speed gate. These seed-10 measurements do
+not form the ten-seed review packet.
+
+The eighth candidate bypassed the full `Commitment` clone for Lesson settlement. Five valid
+interleaved release pairs preserved the final hash and 39,184,158-byte owned-state bound, but
+four of five were slower; the median paired delta was +104,369 µs for the candidate, across a
+768,090 µs full sample span. Its executable was 704 bytes smaller. I reverted it.
+
+The ninth candidate consolidated chronicle schema field checks from seven scans to two and
+role-bound calculation to one pass. Five valid interleaved release pairs preserved the final
+hash and owned-state bound. The median paired delta was -35,278 µs, against an 835,842 µs
+full sample span, so the timing was inconclusive; the executable was 768 bytes smaller. I
+reverted it. Neither candidate closed the release-speed gate.
+
+The tenth candidate avoided cloning every commitment in `terminal_obligation`. Five valid
+interleaved release pairs preserved the final hash and 39,184,158-byte owned-state bound. The
+median paired delta was +30,501 µs for the candidate, against a 740,058 µs full sample span.
+I reverted it because the timing showed no gain.
+
+The eleventh candidate reads settlement eligibility through `CommitmentReader` and clones
+only after `settle_one` determines that settlement can proceed. Five valid interleaved
+release pairs preserved the final hash and owned-state bound. Three pairs favored the
+candidate; the median paired delta was -118,216 µs against an 800,205 µs full sample span.
+The result was inconclusive, so I reverted it.
+
+I changed the release profile from 16 codegen units to one. Five interleaved seed-10 release
+pairs used the same 100-player, five-floor, 90-day `exercise.kdl` workload and passed all ten
+pre-run and ten immediate post-run host checks. The baseline median was 26,674,159 µs and the
+candidate median was 25,833,873 µs; all five paired differences favored the candidate by
+751,921–1,112,349 µs, with a median paired difference of -875,574 µs. The full sample range
+was 1,874,609 µs. Every run preserved final hash
+`4df54a34a40f44542f09eaadb90dc72424f2a95a7454f59992b3c34ad17bc4ef`, the content and battle
+fingerprints, and the 39,184,158-byte owned-state bound, with no invariant errors. The
+worldlab executable shrank from 53,258,632 to 36,809,352 bytes, and `a2-server` shrank from
+23,330,392 to 15,283,256 bytes. The Linux x86_64 gateway-size gate remains unavailable on
+this macOS arm64 host. One candidate build took 3m07s and the later server build took 1m24s;
+there was no paired build-time comparison. The current configured release executable
+reproduced the same final hash in a separate 25,078,652 µs run. The improvement is measurable,
+but release speed remains above the 5,000,000 µs limit.
+
+The earlier 103.7-second Change preparation observation remains one run, not a stable build
+ranking. The P3 prose checks pass on the saved diagnostic world. The standalone scripted
+replay passes, but the saved diagnostic batch and replay are not the final freeze packet. After
+the binary and content freeze, regenerate ten matching release runs and a replay witness; the
+owner grade remains pending in
+[BACKLOG](docs/BACKLOG.md#storytelling-and-release-readiness). Visual acceptance is out of
+scope. No progression seeds were run.
 
 ## Invariants and hard prohibitions
 

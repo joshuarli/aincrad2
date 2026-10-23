@@ -479,10 +479,11 @@
       "components": [
         "acceptance"
       ],
-      "owner": "experiments/acceptance.py and its tests",
+      "owner": "experiments/acceptance.py, experiments/external_replay.py and their tests",
       "paths": [
         "experiments/acceptance.py",
-        "experiments/test_acceptance.py"
+        "experiments/test_acceptance.py",
+        "experiments/external_replay.py"
       ],
       "tier": "edit",
       "impact": "acceptance-report",
@@ -528,7 +529,8 @@
         "xtask/Cargo.toml",
         ".cargo/",
         "rust-toolchain.toml",
-        "rust-toolchain"
+        "rust-toolchain",
+        "crates/sim/Cargo.toml"
       ],
       "tier": "edit",
       "impact": "build-identity",

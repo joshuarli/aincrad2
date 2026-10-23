@@ -233,9 +233,10 @@ impl PropagationRecord {
     }
 }
 const PROPAGATION_CHUNK_RECORDS:usize=4096;
+const PROPAGATION_COMPRESSION_LEVEL:i32=1;
 
 #[derive(Clone)]
-struct PropagationChunk {records:usize,compressed:bool,bytes:Vec<u8>}
+struct PropagationChunk {records:usize,decoded_bytes:usize,compressed:bool,bytes:Vec<u8>}
 
 #[derive(Clone,Default)]
 pub struct PropagationHistory {chunks:Vec<PropagationChunk>,pending:Vec<PropagationRecord>,len:usize}
@@ -312,9 +313,10 @@ impl PropagationHistory {
     fn seal_pending(&mut self) {
         if self.pending.is_empty() {return;}
         let raw=postcard::to_allocvec(&self.pending).expect("propagation records serialize");
-        let mut compressed=miniz_oxide::deflate::compress_to_vec(&raw,6);
+        let decoded_bytes=raw.len();
+        let mut compressed=zstd::bulk::compress(&raw,PROPAGATION_COMPRESSION_LEVEL).expect("propagation records compress");
         let (bytes,compressed)=if compressed.len()<raw.len() {compressed.shrink_to_fit();(compressed,true)} else {let mut raw=raw;raw.shrink_to_fit();(raw,false)};
-        self.chunks.push(PropagationChunk {records:self.pending.len(),compressed,bytes});
+        self.chunks.push(PropagationChunk {records:self.pending.len(),decoded_bytes,compressed,bytes});
         self.pending=Vec::new();
     }
 }
@@ -396,7 +398,8 @@ impl ExactSizeIterator for PropagationIterRev<'_> {}
 
 impl PropagationChunk {
     fn decode(&self)->Vec<PropagationRecord> {
-        let bytes=if self.compressed {miniz_oxide::inflate::decompress_to_vec(&self.bytes).expect("propagation chunk decompresses")} else {self.bytes.clone()};
+        let bytes=if self.compressed {zstd::bulk::decompress(&self.bytes,self.decoded_bytes).expect("propagation chunk decompresses")} else {self.bytes.clone()};
+        assert_eq!(bytes.len(),self.decoded_bytes,"propagation chunk keeps its decoded byte count");
         let records:Vec<PropagationRecord>=postcard::from_bytes(&bytes).expect("propagation chunk decodes");
         assert_eq!(records.len(),self.records,"propagation chunk keeps its record count");
         records

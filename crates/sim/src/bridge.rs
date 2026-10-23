@@ -900,6 +900,7 @@ impl ReplayChecks {
 pub(crate) struct ReplayKeys {pack:[u8;32],buffer:Vec<u8>}
 impl ReplayKeys {
     pub(crate) fn new(pack:&BattlePack)->Self {Self {pack:pack.fingerprint(),buffer:Vec::new()}}
+    pub(crate) fn from_fingerprint(pack:[u8;32])->Self {Self {pack,buffer:Vec::new()}}
     fn key(&mut self,inputs:&impl Serialize)->[u8;32] {
         self.buffer.clear();
         self.buffer=postcard::to_extend(inputs,std::mem::take(&mut self.buffer)).expect("a kept record encodes");

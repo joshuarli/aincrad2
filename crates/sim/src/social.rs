@@ -3,7 +3,7 @@ use crate::receipt::Receipt;
 use crate::tuning_trace::EpisodeEnd;
 use a2_content::runtime::*;
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::ops::Deref;
 use std::sync::Arc;
 use a2_base::fixed::{mul_div, Permille, Signed};
@@ -42,18 +42,24 @@ pub struct CommitmentHistory {pub commitments:CommitmentStore,pub messages:Vec<M
 const COMMITMENT_PAGE_RECORDS:usize=256;
 const COMMITMENT_MUTABLE_TAIL:usize=64;
 const COMMITMENT_PAGE_RESERVE:usize=64;
+const COMMITMENT_DECODED_PAGE_CACHE:usize=5;
+const COMMITMENT_COMPRESSION_LEVEL:i32=1;
 
 #[derive(Clone)]
 enum CommitmentPage {Live(Vec<Commitment>),Sealed(CommitmentChunk)}
 
 #[derive(Clone)]
-struct CommitmentChunk {records:u16,encoded:EncodedCommitments}
+struct CommitmentChunk {records:u16,decoded_bytes:usize,encoded:EncodedCommitments}
 
 #[derive(Clone)]
-enum EncodedCommitments {Postcard(Vec<u8>),Deflate(Vec<u8>)}
+enum EncodedCommitments {Postcard(Vec<u8>),Zstd(Vec<u8>)}
 
-#[derive(Clone, Default)]
-pub struct CommitmentStore {pages:Vec<CommitmentPage>,len:usize,dirty:Vec<u64>,dirty_words:Vec<usize>,eligible_pages:usize}
+#[derive(Default)]
+pub struct CommitmentStore {pages:Vec<CommitmentPage>,len:usize,dirty:Vec<u64>,dirty_words:Vec<usize>,eligible_pages:usize,decoded:std::sync::Mutex<VecDeque<(usize,Arc<Vec<Commitment>>)>>}
+
+impl Clone for CommitmentStore {
+    fn clone(&self)->Self {Self {pages:self.pages.clone(),len:self.len,dirty:self.dirty.clone(),dirty_words:self.dirty_words.clone(),eligible_pages:self.eligible_pages,decoded:std::sync::Mutex::new(VecDeque::new())}}
+}
 
 impl std::fmt::Debug for CommitmentStore {
     fn fmt(&self,formatter:&mut std::fmt::Formatter<'_>)->std::fmt::Result {formatter.debug_struct("CommitmentStore").field("len",&self.len()).field("live_pages",&self.pages.iter().filter(|page|matches!(page,CommitmentPage::Live(_))).count()).field("sealed_pages",&self.pages.iter().filter(|page|matches!(page,CommitmentPage::Sealed(_))).count()).finish()}
@@ -74,6 +80,7 @@ impl CommitmentStore {
     pub fn push(&mut self,commitment:Commitment) {
         assert_eq!(commitment.id.index(),self.len,"commitment IDs stay dense and append-only");
         let page_index=self.len/COMMITMENT_PAGE_RECORDS;
+        self.invalidate_decoded_page(page_index);
         if page_index==self.pages.len() {
             if self.pages.len()==self.pages.capacity(){self.pages.try_reserve_exact(COMMITMENT_PAGE_RESERVE).expect("commitment pages fit memory");}
             self.pages.push(CommitmentPage::Live(Vec::new()));
@@ -90,10 +97,23 @@ impl CommitmentStore {
         self.mark_dirty(page_index);
     }
     pub fn get(&self,index:usize)->Option<Commitment> {self.reader().get(index).map(|record|record.to_owned_record())}
+    fn decoded_page(&self,page:usize,chunk:&CommitmentChunk)->Arc<Vec<Commitment>> {
+        let mut decoded=self.decoded.lock().expect("commitment page cache lock is not poisoned");
+        if let Some(at)=decoded.iter().position(|(cached,_)|*cached==page) {
+            let (_,records)=decoded.remove(at).expect("cached commitment page exists");
+            decoded.push_back((page,Arc::clone(&records)));return records;
+        }
+        let records=Arc::new(chunk.decode());decoded.push_back((page,Arc::clone(&records)));
+        if decoded.len()>COMMITMENT_DECODED_PAGE_CACHE {decoded.pop_front();}
+        records
+    }
+    fn invalidate_decoded_page(&mut self,page:usize) {
+        self.decoded.get_mut().expect("commitment page cache lock is not poisoned").retain(|(cached,_)|*cached!=page);
+    }
     pub fn get_mut(&mut self,index:usize)->Option<&mut Commitment> {
         if index>=self.len{return None;}
         let page_index=index/COMMITMENT_PAGE_RECORDS;
-        if matches!(self.pages.get(page_index),Some(CommitmentPage::Live(_))) {self.mark_dirty(page_index);}
+        if matches!(self.pages.get(page_index),Some(CommitmentPage::Live(_))) {self.invalidate_decoded_page(page_index);self.mark_dirty(page_index);}
         let CommitmentPage::Live(records)=self.pages.get_mut(page_index)? else {return None;};
         records.get_mut(index%COMMITMENT_PAGE_RECORDS)
     }
@@ -105,6 +125,10 @@ impl CommitmentStore {
         self.pages.iter().filter_map(|page|match page {CommitmentPage::Live(records)=>Some(records.iter()),CommitmentPage::Sealed(_)=>None}).flatten()
     }
     pub(crate) fn storage_backing_bytes(&self)->u64 {
+        let decoded=self.decoded.lock().expect("commitment page cache lock is not poisoned");
+        let decoded=allocation_bytes(decoded.capacity(),std::mem::size_of::<(usize,Arc<Vec<Commitment>>)>())
+            +allocation_bytes(decoded.len(),std::mem::size_of::<Vec<Commitment>>()+2*std::mem::size_of::<usize>())
+            +decoded.iter().map(|(_,records)|allocation_bytes(records.capacity(),std::mem::size_of::<Commitment>())+records.iter().map(crate::memory::commitment_details_backing).sum::<u64>()).sum::<u64>();
         allocation_bytes(self.pages.capacity(),std::mem::size_of::<CommitmentPage>())
             +allocation_bytes(self.dirty.capacity(),std::mem::size_of::<u64>())
             +allocation_bytes(self.dirty_words.capacity(),std::mem::size_of::<usize>())
@@ -112,6 +136,7 @@ impl CommitmentStore {
                 CommitmentPage::Live(records)=>allocation_bytes(records.capacity(),std::mem::size_of::<Commitment>()),
                 CommitmentPage::Sealed(chunk)=>allocation_bytes(chunk.encoded.bytes().capacity(),1),
             }).sum::<u64>()
+            +decoded
     }
     pub(crate) fn seal_terminal(&mut self) {
         let eligible_pages=self.len.saturating_sub(COMMITMENT_MUTABLE_TAIL)/COMMITMENT_PAGE_RECORDS;
@@ -142,9 +167,10 @@ impl CommitmentStore {
     fn seal_page(&mut self,page:usize) {
         let CommitmentPage::Live(records)=&self.pages[page] else {unreachable!("only a live page can be sealed")};
         let mut raw=postcard::to_allocvec(&records).expect("commitment records serialize");
-        let mut compressed=miniz_oxide::deflate::compress_to_vec(&raw,6);
-        let encoded=if compressed.len()<raw.len() {compressed.shrink_to_fit();EncodedCommitments::Deflate(compressed)} else {raw.shrink_to_fit();EncodedCommitments::Postcard(raw)};
-        let chunk=CommitmentChunk {records:u16::try_from(records.len()).expect("commitment page size fits"),encoded};
+        let decoded_bytes=raw.len();
+        let mut compressed=zstd::bulk::compress(&raw,COMMITMENT_COMPRESSION_LEVEL).expect("commitment page compresses");
+        let encoded=if compressed.len()<raw.len() {compressed.shrink_to_fit();EncodedCommitments::Zstd(compressed)} else {raw.shrink_to_fit();EncodedCommitments::Postcard(raw)};
+        let chunk=CommitmentChunk {records:u16::try_from(records.len()).expect("commitment page size fits"),decoded_bytes,encoded};
         self.pages[page]=CommitmentPage::Sealed(chunk);
     }
     fn mark_dirty(&mut self,page:usize) {
@@ -190,7 +216,7 @@ impl<'a> CommitmentReader<'a> {
         match self.store.pages.get(page)? {
             CommitmentPage::Live(records)=>Some(CommitmentRef {source:CommitmentRefSource::Live(records.get(offset)?)}),
             CommitmentPage::Sealed(chunk)=>{
-                if self.cached.as_ref().is_none_or(|(cached,_)|*cached!=page) {self.cached=Some((page,Arc::new(chunk.decode())));}
+                if self.cached.as_ref().is_none_or(|(cached,_)|*cached!=page) {self.cached=Some((page,self.store.decoded_page(page,chunk)));}
                 let records=&self.cached.as_ref().expect("commitment chunk was decoded").1;
                 Some(CommitmentRef {source:CommitmentRefSource::Sealed(Arc::clone(records),offset)})
             }
@@ -222,14 +248,15 @@ impl<'a> IntoIterator for &'a CommitmentStore {
 
 impl CommitmentChunk {
     fn decode(&self)->Vec<Commitment> {
-        let bytes=match &self.encoded {EncodedCommitments::Postcard(bytes)=>bytes.clone(),EncodedCommitments::Deflate(bytes)=>miniz_oxide::inflate::decompress_to_vec(bytes).expect("commitment page decompresses")};
+        let bytes=match &self.encoded {EncodedCommitments::Postcard(bytes)=>bytes.clone(),EncodedCommitments::Zstd(bytes)=>zstd::bulk::decompress(bytes,self.decoded_bytes).expect("commitment page decompresses")};
+        assert_eq!(bytes.len(),self.decoded_bytes,"commitment page keeps its decoded byte count");
         let records:Vec<Commitment>=postcard::from_bytes(&bytes).expect("commitment chunk decodes");
         assert_eq!(records.len(),usize::from(self.records),"commitment page keeps its record count");records
     }
 }
 
 impl EncodedCommitments {
-    fn bytes(&self)->&Vec<u8> {match self {Self::Postcard(bytes)|Self::Deflate(bytes)=>bytes}}
+    fn bytes(&self)->&Vec<u8> {match self {Self::Postcard(bytes)|Self::Zstd(bytes)=>bytes}}
 }
 
 impl serde::Serialize for CommitmentStore {

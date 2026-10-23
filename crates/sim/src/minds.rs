@@ -46,11 +46,10 @@ impl World {
     pub(crate) fn presume_from_witnessing(&mut self,witnessed:&[(PlayerId,IncidentRef)]) {
         if self.content.tuning.presumed_limit==0||witnessed.len()<2 {return;}
         for (holder,held) in witnessed {
-            // Whom a person attends to costs a pass over the world, so only for one who knows another witness.
             if !self.players[holder.index()].relations.iter().any(|edge|witnessed.iter().any(|(other,_)|*other==edge.to)) {continue;}
-            let attended=self.attended_players(&self.players[holder.index()]);
+            let attended=self.attended_player_mask(&self.players[holder.index()]);
             for (other,_) in witnessed {
-                if other!=holder&&attended.contains(other) {self.presume_of(*holder,*other,PresumedWhat::Incident {incident:held.clone()},false);}
+                if other!=holder&&attended[other.index()] {self.presume_of(*holder,*other,PresumedWhat::Incident {incident:held.clone()},false);}
             }
         }
     }
