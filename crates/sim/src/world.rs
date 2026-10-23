@@ -616,7 +616,7 @@ impl World {
             let opportunities=self.counted_offer_opportunities_view(&view,&diagnostics);view.set_opportunities(opportunities);
             let trace=tracing.then(||crate::agent::trace_view(&view,&self.content));
             let (turn,uses)=crate::agent::decide_counted_view(&view,&self.content,&diagnostics);
-            let bindable=if self.tuning_trace.is_some() {crate::tuning_trace::observer(||!matches!(turn.action,Action::Wait {..})||crate::agent::trace_view(&view,&self.content).methods.iter().any(|row|row.allowed))}else{false};
+            let bindable=if self.tuning_trace.is_some() {crate::tuning_trace::observer(||!matches!(turn.action,Action::Wait {..})||crate::agent::has_bindable_method_view(&view,&self.content))}else{false};
             self.players[player.index()].mind=crate::mind::Mind::reviewed(view.mind,previous_intention);
             (turn,uses,trace,bindable)
             });

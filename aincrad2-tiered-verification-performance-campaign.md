@@ -113,16 +113,73 @@ in µs were:
 | 5 | 24,862,085 | 23,909,887 |
 
 The paired results were mixed, and their spread exceeded the difference between medians.
-`perf-gate-ready` exited 0 but reported a hot FileProvider process with unavailable coalition
-accounting during the final two pairs. This is an inconclusive observational trial, not a
-qualified speed result. I removed the experiment. The accepted implementation remains the
+`perf-gate-ready` exited 0 and reported a hot FileProvider process with unavailable coalition
+accounting during the final two pairs. Its hot-process output is diagnostic; the helper gates on
+load per core. The mixed paired timings do not establish a speed gain. I removed the experiment. The accepted implementation remains the
 direct open-commitment lookup above.
 
-Next, investigate reuse of the last belief lookup for each learner. Any remembered index must
-check the current full key before use and fall back on a miss; inserts, removals, direct edits,
-clones and restore must preserve lookup results. Establish the reuse opportunity before keeping
-a cache. Keep progression unrun. Grade biographies after the code and content freeze and ten
-matching release runs.
+A per-learner belief-position experiment checked the current full key before reusing an index.
+All 143 social tests and eight daily-fame tests passed, including direct mutation, memory
+accounting and snapshot continuation. Five alternating release pairs passed all host checks,
+preserved the final hash and had no invariant errors. The simulation samples in µs were:
+
+| Pair | Accepted build | Belief-position experiment |
+|---|---:|---:|
+| 1 | 22,931,430 | 25,024,426 |
+| 2 | 22,837,604 | 23,260,029 |
+| 3 | 23,782,612 | 23,079,722 |
+| 4 | 23,434,815 | 22,965,466 |
+| 5 | 23,185,723 | 23,523,757 |
+
+The medians were 23,185,723 and 23,260,029 µs, with mixed paired differences. Command CPU
+medians were 32.73 and 32.87 s. Owned state rose from 39,249,766 to 39,251,838 bytes, and
+the executable grew by 16 bytes. I removed the experiment because it showed no repeatable
+gain. Its raw pairs and host observations are retained; the saved batch worlds were removed
+after retaining their metrics and identities.
+
+A fresh diagnostic profile attributed 1,340 of 20,970 simulation samples to `trace_view`.
+Saved runs built that full trace to ask whether any method was bindable. The candidate adds
+`a2_agent::has_bindable_method_view`, which uses the same consideration and step-binding
+rules and stops at the first eligible method. It avoids building career, proposal, obligation
+and retention explanations for that question. All 30 method tests and 17 tuning tests passed;
+the strengthened native/owned-view parity test also passed after actual native decisions.
+
+Five alternating release pairs used the same seed-10 workload, release settings, shared lease
+and interval observer. All ten readiness checks before and immediately after passed, with
+29–31 host frames per run and no observer errors. The raw simulation samples in µs were:
+
+| Pair | Accepted build | Bindability query |
+|---|---:|---:|
+| 1 | 22,434,696 | 21,675,842 |
+| 2 | 23,423,703 | 21,200,902 |
+| 3 | 22,757,897 | 21,430,931 |
+| 4 | 22,972,305 | 21,576,457 |
+| 5 | 23,103,595 | 21,896,065 |
+
+Median simulation time fell from 22,972,305 to 21,576,457 µs (6.1%). Every pair favored the
+candidate by 758,854–2,222,801 µs. Command CPU medians were 32.33 and 31.39 s; command wall
+medians were 30.70 and 29.95 s. The candidate range was 21,200,902–21,896,065 µs, against
+22,434,696–23,423,703 µs for the accepted build. Every final hash remained unchanged, with
+no invariant errors and matching content and battle fingerprints. After their differing identity
+headers, all ten passive tuning streams were byte-identical. Owned state stayed at 39,249,766
+bytes; the executable grew by 672 bytes to 36,810,008 bytes. Candidate identity:
+`a7bcb2f5b87817c0c76da4160bb3fad5b6a18f8acdeb1b0695066f3e853af1ba`.
+One pre-check reported another checkout's single-core test process; the load gate passed.
+macOS cannot attribute interval CPU pressure to this workload. Raw observations retain that
+limitation. This result supports the focused improvement, but still fails the 5,000,000 µs gate.
+
+I kept the bindability query. Its six Change gates passed all nine declared cases on stable
+source `490759143e92`, with no deferrals and all 16 manual gates omitted. Preparation took
+211,537 ms and checks took 4,746 ms; these are verification durations, not performance results.
+The new public query reads only the subjective view; snapshots and passive record schemas
+are unchanged. Progression was not invoked.
+
+The next performance investigation must target the remaining simulation work; the full-trace
+shortcut is settled. Scoped cooking-plan reuse has a diagnostic ceiling of only about 2.4%,
+and duplicate guild audiences less than 0.5%, so both are parked. Skipping timed life candidates
+for followers would lose their recorded rejection counts and is not an accepted shortcut.
+Keep progression unrun. Grade biographies after the code and content freeze and ten matching
+release runs.
 
 The explicitly selected `worldlab/work-signals` Scenario run passed one seed-42,
 100-player, one-day sample on shipped content for the current source. It produced these

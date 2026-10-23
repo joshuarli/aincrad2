@@ -536,6 +536,19 @@ fn order_methods(candidates: &mut [CandidateScore]) {
     candidates.sort_by_key(|c| (std::cmp::Reverse(c.utility), c.id, c.goal));
 }
 
+/// Whether an active goal has a method whose considerations pass and whose steps bind
+/// against this subjective view, regardless of its utility rank or the retained intention.
+pub fn has_bindable_method_view(view: &AgentView<'_>, content: &Content) -> bool {
+    let view = &Deliberation::new(view, content);
+    view.mind.goals.iter().filter(|goal| !content.is_retired(goal.kind)).any(|goal| {
+        content.goals[goal.kind.index()].methods.iter().copied().filter(|id| !content.is_retired(*id)).any(|id| {
+            let method = &content.methods[id.index()];
+            utility(view, content, &method.considerations, goal.priority).1
+                && bind_method(view, content, goal, id, 0).is_some()
+        })
+    })
+}
+
 pub(super) fn method_candidates(view: &Deliberation, content: &Content) -> Vec<CandidateScore> {
     let mut candidates = scored_methods(view, content);
     for candidate in &mut candidates {
@@ -824,6 +837,39 @@ mod tests {
         let mut tallies=Tallies::new(0);tallies.merge(&mut local);
         let steps=tallies.count(Stage::StepBinding);
         assert_eq!((steps.attempts,steps.passed,steps.reasons),(3,1,vec![(Diagnostic::NotAllowedHere,1),(Diagnostic::NoEligiblePartner,1)]));
+    }
+
+    #[test]
+    fn bindable_method_query_matches_trace_across_gates_binding_and_retirement() {
+        let mut content = pack();
+        let mut actor = view();
+        actor.mind = review(&actor, &content);
+        actor.mind.intention = None;
+        let original = content.methods[0].clone();
+        content.methods.clear();
+        for id in 0..3 {
+            let mut method = original.clone();
+            method.id = MethodId(id);
+            method.name = format!("bindability-{id}");
+            if id == 0 { method.steps = vec![StepDef { operator: StepOperator::Attend, selector: None, argument: None, until: None }]; }
+            if id == 1 { method.considerations = vec![WeightedConsideration { consideration: ConsiderationId(1), gate: true }]; }
+            content.methods.push(method);
+        }
+        for confidence in [0, 600, 1000] {
+            actor.mind.traits[0].value = Permille::new(confidence);
+            for mask in 0..8 {
+                content.goals[0].methods = (0..3).rev().filter(|id| mask & (1 << id) != 0).map(MethodId).collect();
+                for retired in [None, Some(MethodId(2).into()), Some(GoalKindId(0).into())] {
+                    content.retired = retired.into_iter().collect();
+                    let scene = subjective(&actor, &mut content);
+                    let expected = trace_view(&scene, &content).methods.iter().any(|candidate| candidate.allowed);
+                    assert_eq!(has_bindable_method_view(&scene, &content), expected, "{confidence} {mask} {retired:?}");
+                }
+            }
+        }
+        actor.mind.goals.clear();
+        let scene = subjective(&actor, &mut content);
+        assert!(!has_bindable_method_view(&scene, &content));
     }
 
     #[test]

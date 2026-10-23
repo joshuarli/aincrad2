@@ -83,5 +83,9 @@ of its modifiers. An experiment is evidence, not a shipped change.
 - **The passive trace** (`tuning.bin`) holds observer records (encounters, episodes,
   sleep, waiting, services, decisions, attainment) that add no causal state and leave
   the world hash unchanged; the balance marker readers and anomaly checks read it.
+  Waiting bindability uses `a2_agent::has_bindable_method_view`: an active goal must
+  have a method whose considerations pass and whose steps bind to the subjective
+  view. It stops at the first such method; utility rank and intention retention do
+  not affect this query.
 - **Daily checkpoints** (`snapshots/`) anchor `stuck --at`, the marker day columns and
   every replay ([PERF.md](PERF.md)).

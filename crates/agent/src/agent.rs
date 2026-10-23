@@ -48,6 +48,7 @@ pub use routes::{willing_to_party_view,can_announce_raid,standing_boss};
 pub use scoring::input;
 pub use careers::{review_in_view,review_counted_in_view};
 pub use actions::decide_counted_view;
+pub use methods::has_bindable_method_view;
 pub use social::reply_evidence_view;
 pub use presumption::{presumes_fact,presumes_incident,presumes_viewer_fact};
 pub use careers::{recent_career_shock,career_reasons_for_change_view};

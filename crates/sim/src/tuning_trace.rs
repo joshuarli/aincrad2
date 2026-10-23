@@ -187,7 +187,7 @@ impl World {
         for raw in 0..self.players.len() {let player=PlayerId(u32::try_from(raw).expect("player fits"));
         let p=&self.players[raw];let goods:Vec<_>=p.inventory.iter().map(|(&kind,&qty)|(TraceGood::Items(kind),qty)).chain(p.larder.pantry.iter().map(|row|(TraceGood::Graded(row.kind,row.grade),row.qty))).chain(a2_base::Stock::ALL.iter().map(|&stock|(TraceGood::Stock(stock),p.making.stocks[stock.index()]))).chain(a2_base::Part::ALL.iter().map(|&part|(TraceGood::Parts(part),u16::from(p.making.parts[part.index()])))).filter(|(_,qty)|*qty>0).collect();
         for (good,qty) in goods {self.tuning_good_added(player,good,qty,Some(crate::ledger::Source::Birth));}
-        self.tuning_nerve_state(player);if self.players[raw].activity.as_ref().is_some_and(|a|matches!(a.action,Action::Wait {..})) {let bindable=crate::agent::trace_view(&self.observe_view_minding(player,self.players[raw].mind.status()),&self.content).methods.iter().any(|row|row.allowed);self.tuning_trace.as_mut().expect("trace enabled").bindable.insert(player,bindable);}self.tuning_activity_state(player);self.capture_tuning_episode(player,EpisodeCapture::Existing);}
+        self.tuning_nerve_state(player);if self.players[raw].activity.as_ref().is_some_and(|a|matches!(a.action,Action::Wait {..})) {let bindable=crate::agent::has_bindable_method_view(&self.observe_view_minding(player,self.players[raw].mind.status()),&self.content);self.tuning_trace.as_mut().expect("trace enabled").bindable.insert(player,bindable);}self.tuning_activity_state(player);self.capture_tuning_episode(player,EpisodeCapture::Existing);}
     })}
     /// Drain completed measurements while preserving observed starts of activities still in progress.
     pub fn take_tuning_trace(&mut self)->Vec<TuningEvent> {observer(|| {
@@ -629,6 +629,24 @@ mod tests {
         for world in [&mut plain,&mut traced] {assert!(world.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1)}}).action_failure.is_none());}
         assert_eq!(plain.snapshot(),traced.snapshot());assert_eq!(plain.hash(),traced.hash());
         assert!(traced.take_tuning_trace().iter().any(|event|matches!(event,TuningEvent::SupportUsed {provider:PlayerId(1),recipient:PlayerId(0),kind:SupportKind::Told,..})));
+    }
+    #[test]
+    fn bindability_matches_full_trace_for_borrowed_and_owned_subjective_views() {
+        let mut world=shipped();
+        for raw in 0..world.players.len() {world.decision_queue.push(PlayerId(u32::try_from(raw).unwrap()));}
+        let mut saw_bindable=false;
+        for until in [0,60,1440] {
+            world.run_until(SimTime(until));
+            for player in &world.players {
+                let borrowed=world.observe_view_minding(player.id,player.mind.status());
+                let expected=crate::agent::trace_view(&borrowed,&world.content).methods.iter().any(|method|method.allowed);
+                saw_bindable|=expected;
+                assert_eq!(crate::agent::has_bindable_method_view(&borrowed,&world.content),expected);
+                let observed=borrowed.into_observation();
+                assert_eq!(crate::agent::has_bindable_method_view(&crate::view::AgentView::from_observation(&observed),&world.content),expected);
+            }
+        }
+        assert!(saw_bindable);
     }
     #[test]
     fn passive_native_decisions_do_not_change_the_run_and_begin_at_the_actual_decision() {
