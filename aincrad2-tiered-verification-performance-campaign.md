@@ -6,6 +6,37 @@ Reference review: `main` at `dc600e65fd52c46746a319885695f28bffb302a9` on 2026-1
 
 ## Current checkpoint
 
+The current frozen ten-seed diagnostic and matching scripted replay witness now
+share executable identity `3484c694db2e049be9bc270a8746588d19d6df18e89cae7d21183c95df5b98a1`
+and content fingerprint `bf7a6a0b2dc50b8de6f25232bf8e822acee1fddec30b387b2d95e1ad7569f885`.
+Seeds 1 through 10 use 100 people, five floors, 90 days and `exercise.kdl`.
+All pass invariants, native determinism and replay. The separate external witness
+passes with four input frames. No paid calls or progression work ran.
+
+The complete batch and evaluation held the shared performance lease. Preflight,
+postflight and all 652 interval host frames passed, with no observer errors.
+macOS interval CPU attribution remains unsupported. The release-speed gate fails
+at a maximum 21,817,781 µs against 5,000,000. This ten-seed maximum is not a paired
+speedup measurement. The executable is 36,810,008 B. Sampled owned state reaches
+39,249,766 B, or 392,498 B/player rounded up, against 393,216. Encoded chronicle
+reaches 2,011 B/player-day against 2,048. Unsampled allocation peaks remain
+unproved. Sampled process-tree RSS reaches 4,784,259,072 B over the complete
+command, including evaluation and replay. That scope differs from owned state.
+
+The owner delegated the 100-biography reading to the assistant. Four AI readers
+graded the packet and the coordinator checked shared calibration lives. The
+[completed assessment](experiments/review-3484c694db2e/README.md) fails at median
+6/12 against 8/12, with 5% scoring 4 or below. It does not establish human review.
+The packet text is byte-identical to `review-65b69f9031e0`; its current provenance
+binds the reading to these ten runs. Retain the frozen worlds for source validation.
+
+The current seed-1 prose command passes the three P3 checks at 5.0% shared lines,
+80 sentence shapes per 100 lines and mean story length 580 world / 556 rendered
+characters. The overall command fails on two vague referents. The next work
+investigates those concrete report defects and a larger repeated-work reduction;
+the rejected micro-optimizations below stay rejected. These are 90-day diagnostic
+results, not full release acceptance. Earlier checkpoints below are historical.
+
 The backlog owns progression-readiness evidence. This campaign adds bounded selection,
 exact test accounting, deterministic work and memory signals, process cleanup, and concise
 records. `--changed` also discovers ignored files beneath automatic catalogue paths. A

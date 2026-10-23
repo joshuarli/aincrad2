@@ -22,11 +22,13 @@ with its boundaries and remaining obligations in
 
 1. **Evaluate the richer world.** After the final binary and content freeze, generate
    a 100-life review packet from ten matching runs and obtain the required owner grade;
-   bring release speed within its existing budget. The three P3 prose checks and
-   standalone scripted external-input witness now pass on the iteration build; rerun
-   it with the frozen release executable and matching content to complete the batch's
-   replay item. Sampled state allocation and encoded chronicle budgets pass in the
-   latest diagnostic. Visual acceptance and pin parity are out of scope. Do not infer
+   bring release speed within its existing budget. The current ten-seed 90-day
+   diagnostic has matching code/content identities and a passing scripted replay
+   witness. Its delegated AI reading fails at median 6/12; human review remains
+   unestablished. The three P3 prose checks pass, but the overall prose command
+   finds two vague referents. Sampled state allocation and encoded chronicle
+   budgets pass; the unsampled memory peak remains unproved. Visual acceptance
+   and pin parity are out of scope. Do not infer
    completion from an implementation queue or old measurements.
 2. **Qualify progression.** Use the shipped pack, no easing overlay, and the stall
    rule. Begin with three paired seeds, screen on eight, then freeze the candidate
