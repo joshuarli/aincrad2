@@ -351,31 +351,7 @@ impl CheckpointWriter {
     pub fn sharing(shared:&HistoryDigests)->Self {Self {shared:Some(shared.clone()),..Self::default()}}
     pub fn submit(&mut self,path:&Path,world:&mut World)->Result<()> {
         self.finish()?;
-        let (mut chronicle,mut propagation)=(self.chronicle.clone(),self.propagation.clone());
-        if let Some(shared)=&self.shared {
-            chronicle=longest_known(chronicle,&shared.0.chronicle,world.chronicle.len());propagation=longest_known(propagation,&shared.0.propagation,world.propagation.len());
-        }
-        let validated=&mut self.validated;
-        let (valid,digests)=std::thread::scope(|scope| {
-            // The chronicle is only appended to, as its digest is: what passed before is not read again.
-            let validation=scope.spawn(|| world.validate_invariants_after(validated));
-            let chronicle_suffix=world.chronicle.iter().skip(chronicle.len);
-            let propagation_suffix=world.propagation.iter_from(propagation.len);
-            let digests=match propagation_suffix {
-                Some(propagation_suffix)=>chronicle.extend(chronicle_suffix,world.chronicle.len()).and_then(|chronicle_digest|Ok((chronicle_digest,propagation.extend(propagation_suffix,world.propagation.len())?))),
-                None=>Err("a history shrank between checkpoints; it must only be appended to".into()),
-            };
-            (validation.join().expect("invariant validation panicked"),digests)
-        });
-        valid.map_err(|error|format!("checkpoint {} violates an invariant: {error}",path.display()))?;
-        let (chronicle_digest,propagation_digest)=digests?;
-        let histories=(std::mem::take(&mut world.chronicle),std::mem::take(&mut world.propagation));
-        let body=encode(&*world);
-        (world.chronicle,world.propagation)=histories;
-        let body=body?;
-        let head=CheckpointHead {save_format:a2_sim::world::SAVE_FORMAT,chronicle_len:u32::try_from(world.chronicle.len())?,chronicle:chronicle_digest,propagation_len:u32::try_from(world.propagation.len())?,propagation:propagation_digest,body:[0;32]};
-        if let Some(shared)=&self.shared {record_known(&shared.0.chronicle,&chronicle);record_known(&shared.0.propagation,&propagation);}
-        (self.chronicle,self.propagation)=(chronicle,propagation);
+        let (head,body)=self.prepare(world).map_err(|error|format!("checkpoint {}: {error}",path.display()))?;
         let path=path.to_path_buf();
         self.pending=Some(std::thread::spawn(move || {
             let head=CheckpointHead {body:*blake3::hash(&body).as_bytes(),..head};
@@ -387,6 +363,43 @@ impl CheckpointWriter {
             Ok(digest)
         }));
         Ok(())
+    }
+    #[cfg(feature="memory-audit")]
+    pub fn prepare_for_memory_audit(&mut self,world:&mut World)->Result<()> {
+        self.finish()?;
+        let _=self.prepare(world)?;
+        Ok(())
+    }
+    fn prepare(&mut self,world:&mut World)->Result<(CheckpointHead,Vec<u8>)> {
+        #[cfg(feature="memory-audit")]
+        a2_sim::memory::capture(world);
+        let (mut chronicle,mut propagation)=(self.chronicle.clone(),self.propagation.clone());
+        if let Some(shared)=&self.shared {
+            chronicle=longest_known(chronicle,&shared.0.chronicle,world.chronicle.len());propagation=longest_known(propagation,&shared.0.propagation,world.propagation.len());
+        }
+        let validated=&mut self.validated;
+        let (valid,digests)=std::thread::scope(|scope| {
+            let validation=scope.spawn(|| world.validate_invariants_after(validated));
+            let chronicle_suffix=world.chronicle.iter().skip(chronicle.len);
+            let propagation_suffix=world.propagation.iter_from(propagation.len);
+            let digests=match propagation_suffix {
+                Some(propagation_suffix)=>chronicle.extend(chronicle_suffix,world.chronicle.len()).and_then(|chronicle_digest|Ok((chronicle_digest,propagation.extend(propagation_suffix,world.propagation.len())?))),
+                None=>Err("a history shrank between checkpoints; it must only be appended to".into()),
+            };
+            (validation.join().expect("invariant validation panicked"),digests)
+        });
+        valid.map_err(|error|format!("checkpoint violates an invariant: {error}"))?;
+        let (chronicle_digest,propagation_digest)=digests?;
+        let histories=(std::mem::take(&mut world.chronicle),std::mem::take(&mut world.propagation));
+        let body=encode(&*world);
+        (world.chronicle,world.propagation)=histories;
+        let body=body?;
+        let head=CheckpointHead {save_format:a2_sim::world::SAVE_FORMAT,chronicle_len:u32::try_from(world.chronicle.len())?,chronicle:chronicle_digest,propagation_len:u32::try_from(world.propagation.len())?,propagation:propagation_digest,body:[0;32]};
+        if let Some(shared)=&self.shared {record_known(&shared.0.chronicle,&chronicle);record_known(&shared.0.propagation,&propagation);}
+        (self.chronicle,self.propagation)=(chronicle,propagation);
+        #[cfg(feature="memory-audit")]
+        a2_sim::memory::capture(world);
+        Ok((head,body))
     }
     /// Joins the write in flight, reporting its failure.
     pub fn finish(&mut self)->Result<()> {self.join().map(|_|())}

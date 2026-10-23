@@ -768,14 +768,19 @@ restored snapshots omit the observer and can reserve different capacities, so th
 cannot reconstruct them.
 
 **Peak verification.** Build worldlab with `--features memory-audit` and run `worldlab
-audit-memory RUN`. It replays the seed and input log, requires the exact saved final
-hash, and writes `memory-audit.json` with the peak of the same bound against 393,216
-times the player count. It captures immediately before every operation that can reduce
-the bound (scheduler removals, pruning, relationship eviction, nested replacement,
-inventory removal, drift extraction, loop elements that drop owned backing) and at the
-initial and final boundaries; the bound cannot decrease between captures, so peaks inside
-a resolver are covered. Audit state lives outside `World`; normal builds compile the hooks
-out, so take release timing from the normal build.
+audit-memory RUN`. The replay uses the retained release's decoded shared packs, daily
+checkpoint preparation and tuning observations. It requires the exact saved final hash
+and rejects an observed maximum below the saved daily sampled bound. The report's `code`
+identifies the saved executable; `auditor_code` identifies the executable performing the audit.
+
+`memory-audit-diagnostic.json` records diagnostic evidence, with `peak_acceptance` set to `incomplete`.
+The command exits unsuccessfully because intermediate decoded-page cache peaks during
+validation and tuning observer finalization peaks remain unmeasured.
+`observed_below_gate_per_player` compares the observed
+maximum with 393,216 times the player count; it does not establish the memory gate.
+Each attempt removes `memory-audit.json` before replay, so failure cannot leave an old
+certificate in its place. Audit state lives outside `World`; normal builds compile
+the hooks out, so take release timing from the normal build.
 
 **Chronicle.** Chronicle storage is measured separately against **< 2 KB per player per
 sim-day** using `chronicle_storage_bytes_per_player_day`: the actual lossless encoding,
