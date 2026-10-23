@@ -1,5 +1,10 @@
 # Aincrad2: cost-aware verification and performance qualification before progression
 
+Status: winding down 2026-10-23. Finish or park the two in-flight items: the
+authored prose referent fixes and the memory-audit lifecycle correction. Start
+no new campaign work. Release speed, biography quality and peak-memory proof
+remain incomplete. The final handoff will replace this notice.
+
 Implement this end to end in `joshuarli/aincrad2`. This is a **developer-iteration, regression, memory, and measurement campaign**, not a change to simulation/gameplay content, a progression-tuning campaign, a rewrite of the test framework, or a new CI/PR workflow. Continue unattended through implementation, focused verification, documentation, and a concise completion report. Do not start expensive simulations merely because this prompt mentions them. Respect `AGENTS.md` and owning documentation.
 
 Reference review: `main` at `dc600e65fd52c46746a319885695f28bffb302a9` on 2026-10-22. Inspect the current checkout: do not reset to that revision. Preserve unrelated work, existing run data, and owner decisions. Repo is private; it was read through GitHub. The developer host may be macOS or Linux; implement portable basic operation with host-specific measurement capabilities honestly detected and reported.
