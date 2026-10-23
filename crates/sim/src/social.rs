@@ -76,6 +76,16 @@ impl FromIterator<Commitment> for CommitmentStore {
 impl CommitmentStore {
     pub fn len(&self)->usize {self.len}
     pub fn is_empty(&self)->bool {self.len==0}
+    fn open(&self)->impl Iterator<Item=&Commitment> {
+        self.pages.iter().flat_map(|page|match page {CommitmentPage::Live(records)=>records.as_slice(),CommitmentPage::Sealed(_)=>&[]}).filter(|commitment|commitment.phase==CPhase::Open)
+    }
+    fn is_open(&self,index:usize)->Option<bool> {
+        if index>=self.len {return None;}
+        match &self.pages[index/COMMITMENT_PAGE_RECORDS] {
+            CommitmentPage::Live(records)=>Some(records[index%COMMITMENT_PAGE_RECORDS].phase==CPhase::Open),
+            CommitmentPage::Sealed(_)=>Some(false),
+        }
+    }
     pub fn clear(&mut self) {*self=Self::default();}
     pub fn push(&mut self,commitment:Commitment) {
         assert_eq!(commitment.id.index(),self.len,"commitment IDs stay dense and append-only");
@@ -748,9 +758,8 @@ impl World {
         edge.respect=Permille::new(i32::from(edge.respect.get())+i32::from(respect_delta));edge.last_contact=self.time.day();
         if retain_memory {
             let kind=memory_kind.unwrap_or_else(||panic!("missing memory kind for relationship rule {}",rule_id.0));
-            // Signed: the side of the delta with the largest absolute value, trust before affinity before respect on a tie. A negative value is a sour memory.
             let magnitude=[trust_delta,affinity_delta,respect_delta].into_iter().reduce(|strongest,delta|if delta.unsigned_abs()>strongest.unsigned_abs() {delta}else{strongest}).expect("three deltas");
-            if edge.memories.len()==4 {let weakest=edge.memories.iter().enumerate().filter(|(_,memory)|memory.commitment.is_none_or(|id|!matches!(self.standing.commitments.get(id.index()).expect("commitment ID is valid").phase,CPhase::Open))).min_by_key(|(_,m)|(m.magnitude.unsigned_abs(),m.day,m.event)).map(|(i,_)|i);let Some(weakest)=weakest else {return;};if edge.memories[weakest].magnitude.unsigned_abs()>magnitude.unsigned_abs(){return;}edge.memories.remove(weakest);}
+            if edge.memories.len()==4 {let weakest=edge.memories.iter().enumerate().filter(|(_,memory)|memory.commitment.is_none_or(|id|!self.standing.commitments.is_open(id.index()).expect("commitment ID is valid"))).min_by_key(|(_,m)|(m.magnitude.unsigned_abs(),m.day,m.event)).map(|(i,_)|i);let Some(weakest)=weakest else {return;};if edge.memories[weakest].magnitude.unsigned_abs()>magnitude.unsigned_abs(){return;}edge.memories.remove(weakest);}
             edge.memories.push(Memory {kind,event,day:self.time.day(),magnitude,commitment});
             let reputation=edge.trust.get();
             if let Some(kind)=self.content.runtime.fact(FactName::Reputation) {
@@ -764,7 +773,7 @@ impl World {
         if self.players[to.index()].standing.inbox.len()>=32 {return Err(Failure::TargetUnavailable);}
         if let Proposal::RaidSignup {boss}=proposal {
             if self.nerve_level(player)>=4 {return Err(Failure::NotAllowedHere);}
-            let id=self.standing.commitments.iter().find(|c|c.phase==CPhase::Open&&c.created_by==to&&matches!(c.proposal,Proposal::RaidSignup {boss:b} if b==boss)&&self.time<c.window.start).map(|c|c.id).ok_or(Failure::TargetUnavailable)?;
+            let id=self.standing.commitments.open().find(|c|c.created_by==to&&matches!(c.proposal,Proposal::RaidSignup {boss:b} if b==boss)&&self.time<c.window.start).map(|c|c.id).ok_or(Failure::TargetUnavailable)?;
             // A refusal resolves this applicant's request for this call. Resending it
             // would wake waiting companions again without advancing the meeting.
             if self.standing.commitments.get(id.index()).expect("commitment ID is valid").obligations.iter().any(|o|o.who==player)||self.standing.messages.iter().any(|m|m.from==player&&m.to==to&&m.commitment==id) {return Err(Failure::InvalidParams);}
@@ -981,7 +990,7 @@ impl World {
         self.tallies.note(crate::instrumentation::Stage::BossCalled,(boss.index()<self.bosses.len()).then_some(boss),result.as_ref().map(|_|()).map_err(crate::instrumentation::Reason::from));result
     }
     fn call_raid(&mut self,player:PlayerId,boss:BossId,at:LocationId,window:Window)->Result<(),Failure> {
-        if boss.index()>=self.content.bosses.len()||at.index()>=self.content.locations.len()||window.start<=self.time||window.end<window.start||self.standing.commitments.iter().any(|c|c.created_by==player&&c.phase==CPhase::Open&&matches!(c.proposal,Proposal::RaidSignup {..})) {return Err(Failure::InvalidParams);}
+        if boss.index()>=self.content.bosses.len()||at.index()>=self.content.locations.len()||window.start<=self.time||window.end<window.start||self.standing.commitments.open().any(|c|c.created_by==player&&matches!(c.proposal,Proposal::RaidSignup {..})) {return Err(Failure::InvalidParams);}
         // No raid is called against what has fallen, and whoever tries is told so.
         if self.bosses[boss.index()].fallen.is_some() {self.learn_fallen(player,boss);return Err(Failure::BossFallen);}
         // A raid musters in a safe place on its boss's floor, and that floor has to be open.
@@ -1850,6 +1859,35 @@ mod tests {
         let restored:CommitmentHistory=postcard::from_bytes(&flat_bytes).unwrap();
         assert_eq!(restored.commitments.iter().map(|record|record.to_owned_record()).collect::<Vec<_>>(),records);
         assert_eq!(postcard::to_allocvec(&restored).unwrap(),flat_bytes);
+    }
+
+    #[test]
+    fn open_commitments_exclude_terminal_history_across_sealing_and_restore() {
+        let mut store:CommitmentStore=(0..258).map(|raw|Commitment {
+            id:CommitmentId(raw),created:SimTime(raw),created_by:PlayerId(0),recipient:PlayerId(1),
+            proposal:Proposal::RaidSignup {boss:BossId(0)},window:Window {start:SimTime(1000),end:SimTime(1100)},
+            location:Some(LocationId(0)),obligations:Vec::new(),
+            phase:match raw%3 {0=>CPhase::Closed,1=>CPhase::Expired,_=>CPhase::Refused},
+            via:None,receipt:Some(EventId(raw)),
+        }).collect();
+        store.get_mut(256).unwrap().phase=CPhase::Open;
+        store.get_mut(257).unwrap().phase=CPhase::Proposed;
+        let check=|store:&CommitmentStore,expected:&[CommitmentId]| {
+            assert_eq!(store.open().map(|commitment|commitment.id).collect::<Vec<_>>(),expected);
+            for index in 0..store.len() {assert_eq!(store.is_open(index),Some(expected.contains(&CommitmentId(u32::try_from(index).unwrap()))));}
+            assert_eq!(store.is_open(store.len()),None);
+        };
+        check(&store,&[CommitmentId(256)]);
+        store.seal_all_terminal();
+        check(&store,&[CommitmentId(256)]);
+        let restored:CommitmentStore=postcard::from_bytes(&postcard::to_allocvec(&store).unwrap()).unwrap();
+        check(&restored,&[CommitmentId(256)]);
+        store.get_mut(256).unwrap().phase=CPhase::Closed;
+        store.get_mut(257).unwrap().phase=CPhase::Open;
+        check(&store,&[CommitmentId(257)]);
+        store.get_mut(257).unwrap().phase=CPhase::Closed;
+        store.seal_all_terminal();
+        check(&store,&[]);
     }
 
     fn fixture()->World {

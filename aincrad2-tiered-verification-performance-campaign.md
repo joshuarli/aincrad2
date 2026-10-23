@@ -42,13 +42,64 @@ interleaved seed-10 release pairs. Control and candidate medians were 41,762,626
 had no invariant error, and measured 39,246,790 bytes of owned state. The candidate showed
 no repeatable gain, so I reverted it. The release-speed gate still fails.
 
-The current release profile's largest simulation-side flat leaf was `World::witness_incidents_by`
-at 939 sampled milliseconds. `World::learn_belief_with_causes` reached 610 sampled milliseconds.
-The profile does not identify a single avoidable function that explains the speed gap. Skipping
-the all-dead scan by event kind is unsafe because external battle resolution, live encounters,
-and turn handling can kill players before a later event. Next, profile `World::advance_bounded`
-and `World::apply` on the current build before selecting another candidate. Keep progression
-unrun. Grade biographies after the code and content freeze and ten matching release runs.
+The current release call-stack profile traced `World::advance_bounded` through decisions,
+action application and event dispatch. It attributed 3,794 sampled milliseconds to commitment
+page decoding, including 1,463 beneath relationship memory eviction, 1,041 beneath raid proposals
+and 605 beneath raid announcements. These are diagnostic samples, not release timing evidence.
+Skipping the all-dead scan by event kind remains unsafe because external battle resolution,
+live encounters and turn handling can kill players before a later event.
+
+An incident-edge index experiment passed its focused tests and the Change gates. Ten seed-10
+release runs preserved the same content and battle fingerprints, final hash, and invariant result;
+the sampled owned-state bound was 39,246,790 bytes in both builds. Both executables were
+36,809,336 bytes. I removed the index because the timing run did not record interval host
+observations or hold the shared performance lease, so it cannot establish a speed gain. The
+debug `audit-memory` replay exceeded ten minutes and was stopped after the release batch had
+recorded the memory bound. Before another timing comparison, use the host observer and lease
+throughout each measurement window.
+
+The next candidate checks open commitments directly in live pages. Sealed pages contain only
+terminal commitments, so raid lookup and relationship memory protection can skip their decoding.
+The helpers are private; the state format, query order and memory protection rule are unchanged.
+All 141 focused social tests pass, including the new sealing and restore case.
+
+On 2026-10-23, five alternating release pairs used seed 10, 100 players, five floors, 90 days,
+`exercise.kdl` and `A2_WORKERS=1`. Each run held the existing performance lease and reused the
+gate runner's host observer. All ten pre-checks and immediate post-checks passed, with 31–41
+host frames per run and no observer errors. macOS interval CPU pressure attribution remains
+unsupported. The raw pairs were:
+
+| Pair | Baseline simulation µs | Candidate simulation µs | Baseline command CPU s | Candidate command CPU s |
+|---|---:|---:|---:|---:|
+| 1 | 32,689,869 | 23,324,539 | 42.34 | 32.71 |
+| 2 | 28,385,761 | 22,974,480 | 38.10 | 32.49 |
+| 3 | 28,335,097 | 23,412,374 | 38.07 | 32.87 |
+| 4 | 28,617,198 | 23,330,130 | 38.36 | 32.85 |
+| 5 | 27,479,137 | 22,978,363 | 36.75 | 32.35 |
+
+Median simulation time fell from 28,385,761 µs to 23,324,539 µs (17.8%). Every pair favored
+the candidate by 4,500,774–9,365,330 µs; the median paired difference was -5,287,068 µs.
+The baseline range was 27,479,137–32,689,869 µs and the candidate range was
+22,974,480–23,412,374 µs. Whole-command wall medians were 36.45 s and 31.21 s; command CPU
+medians were 38.10 s and 32.71 s. Every run preserved final hash
+`4df54a34a40f44542f09eaadb90dc72424f2a95a7454f59992b3c34ad17bc4ef`, matching content and
+battle fingerprints, and no invariant error. The sampled owned-state bound rose from
+39,246,790 to 39,249,766 bytes, below 39,321,600 bytes for 100 players. Both executables were
+36,809,336 bytes. The largest sampled process-tree RSS was 2,759,950,336 bytes; this is a
+different measurement from owned state. The candidate executable identity is
+`1b1ecfe6afbb4d3b720a4a52f040d3b19ec76b8428c8a1b7d8d404f83f741bbf`.
+
+I kept the change. Its six Change gates passed all nine declared cases, with a stable source,
+no deferrals and all 16 manual gates omitted. Preparation took 305,686 ms and checks took
+4,733 ms; these are verification durations, not performance results. The broad Change planner
+reports coverage gaps for the preserved review packets, so the run selected the changed source
+and campaign document explicitly.
+
+The candidate's median still exceeds the 5,000,000 µs gate. A separate profile of this build
+still places incident witnessing and belief acquisition among the largest remaining callers.
+Next, inspect whether repeated incident arrivals refresh impressions when every field read by
+the impression rules is unchanged. Keep progression unrun. Grade biographies after the code
+and content freeze and ten matching release runs.
 
 The explicitly selected `worldlab/work-signals` Scenario run passed one seed-42,
 100-player, one-day sample on shipped content for the current source. It produced these
