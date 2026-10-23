@@ -258,17 +258,6 @@ fn already_offered(view: &AgentView<'_>, to: PlayerId, proposal: &Proposal) -> b
         && std::mem::discriminant(&commitment.proposal) == std::mem::discriminant(proposal))
 }
 
-fn kept_fact_sales(view:&AgentView<'_>)->Vec<(PlayerId,FactKindId,u32,u32)> {
-    let mut sales=Vec::new();
-    for commitment in view.commitments.iter().filter(|commitment|commitment.proposer==view.me.id&&commitment.state==CommitmentState::Kept) {
-        let Proposal::Exchange {give,..}=&commitment.proposal else {continue;};
-        for good in &give.goods {if let Good::Fact {fact}=good {sales.push((commitment.recipient,fact.kind,fact.a,fact.b));}}
-    }
-    sales.sort_unstable();
-    sales.dedup();
-    sales
-}
-
 #[derive(Default)]
 struct OfferFacts {
     shared: Vec<BeliefStatus>,
@@ -277,7 +266,6 @@ struct OfferFacts {
     /// The boss room and held route sold whole to a frontliner, worked out at the first
     /// such buyer: it is the same for every buyer.
     navigation: OnceCell<Option<Vec<FactRef>>>,
-    kept_fact_sales: OnceCell<Vec<(PlayerId, FactKindId, u32, u32)>>,
 }
 
 impl OfferFacts {
@@ -375,11 +363,12 @@ fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: 
                 let amount=price(base,storylet.price_multiplier);if amount==0 {return None;}
                 Proposal::Exchange {give:Bundle {goods:facts.into_iter().map(|fact|Good::Fact {fact}).collect()},want:Bundle {goods:vec![Good::Col {amount}]},at:view.me.location,window}
             } else {
-                let valuable=facts.valuable.get_or_init(|| valuable_facts(view, content));
-                let fact = valuable.iter()
+                let fact = facts.valuable.get_or_init(|| valuable_facts(view, content)).iter()
                     .filter(|belief| !crate::agent::presumes_fact(presumed_of(view, to), &belief.fact, belief.value))
-                    .find(|belief| facts.kept_fact_sales.get_or_init(||kept_fact_sales(view))
-                        .binary_search(&(to, belief.fact.kind, belief.fact.a, belief.fact.b)).is_err())?;
+                    .find(|belief| !view.commitments.iter().any(|commitment| {
+                    commitment.proposer == view.me.id && commitment.recipient == to && commitment.state == CommitmentState::Kept
+                        && matches!(&commitment.proposal, Proposal::Exchange { give, .. } if give.goods.iter().any(|good| matches!(good, Good::Fact { fact } if *fact == belief.fact)))
+                }))?;
                 Proposal::Exchange { give: Bundle { goods: vec![Good::Fact { fact: fact.fact.clone() }] },
                     want: Bundle { goods: vec![Good::Col { amount: price(u32::from(content.facts[fact.fact.kind.index()].price), storylet.price_multiplier) }] },
                     at: view.me.location, window }
