@@ -52,6 +52,40 @@ fn card_of<'t>(told:&'t [Chapter],saved:&SavedRun,who:u32)->&'t Chapter {
 }
 
 #[test]
+fn guild_story_history_names_the_bound_guild() {
+    let mut saved=recorded(&[("guild-aim-set",&[1,2],at(86,9,0)),("guild-pact-made",&[3,4],at(90,9,0))]);
+    saved.world.time=at(100,0,0);
+    saved.world.groups.push(a2_sim::guilds::Group {
+        id:a2_base::ids::GroupId(0),name:a2_base::ids::GroupNameId(0),name_serial:0,founded:SimTime::ZERO,dissolved:None,
+        leader:None,members:Vec::new(),purse:0,address:saved.content.population.start,
+        loot_due:Vec::new(),store:Vec::new(),ledger:Vec::new(),dues:saved.content.bands.dues,loot:saved.content.bands.loot,last_dues_week:0,guild:Default::default(),
+    });
+    for event in &mut saved.world.chronicle {event.value=0;event.second=Some(0);}
+    recognise_again(&mut saved);
+    let pattern=u16::try_from(saved.story.definition.patterns.iter().position(|pattern|pattern.name=="guild-aim-then-pact").unwrap()).unwrap();
+    let matched=saved.recognised.matches.iter().find(|matched|matched.pattern==pattern).expect("the aim and pact share their guild");
+    let teller=a2_analysis::stories::Teller {program:&saved.story_program,world:&saved.world,content:&saved.content};
+    let history=saved.story_program.history(pattern).iter().map(|line|teller.say(matched,&line.pieces,&[]).text).collect::<Vec<_>>().join(" ");
+    let guild=saved.world.groups[0].title(&saved.content.bands);
+    assert!(history.contains(&guild),"{history}");
+    let report=super::super::prose::measure(&saved,true);
+    assert!(!report.hits.keys().any(|(lint,_,_)|lint=="an unnamed guild"),"{:?}",report.hits.iter().filter(|((lint,_,_),_)|lint=="an unnamed guild").collect::<Vec<_>>());
+}
+
+#[test]
+fn refusal_thread_title_says_the_recorded_event() {
+    let mut saved=recorded(&[("commitment-refused",&[1,3],at(5,9,0)),("saved",&[1,4],at(5,9,10))]);
+    let refused=saved.content.chronicle_kinds.iter().find(|kind|kind.name=="commitment-refused").unwrap().id;
+    saved.content.chronicle_kinds[refused.index()].significance=5000;
+    let told=chaptered(&saved);
+    let titles:Vec<String>=cards(&told).into_iter().map(|chapter|plainly(&saved,&chapter.title)).collect();
+    let title=titles.iter().find(|title|title.contains(&name(&saved,1))).unwrap_or_else(||panic!("the refusal has a titled card: {titles:?}"));
+    assert!(title.contains("turns down an offer"),"{title}");
+    let report=super::super::prose::measure(&saved,true);
+    assert!(!report.hits.keys().any(|(lint,_,surface)|lint=="'a promise' without terms"&&surface=="front page"),"{:?}",report.hits.iter().filter(|((lint,_,surface),_)|lint=="'a promise' without terms"&&surface=="front page").collect::<Vec<_>>());
+}
+
+#[test]
 fn a_death_is_told_at_the_clock_it_happened_at_and_a_death_is_one_card() {
     let saved=recorded(&[("death",&[1],at(27,6,54)),("death",&[2],at(27,11,6))]);
     let told=chaptered(&saved);

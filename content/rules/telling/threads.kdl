@@ -70,7 +70,7 @@ template "thread-title-boss-retreat" { text "A march that turned back" }
 template "thread-title-raid-announced" { text "A march called by {organizer}" }
 template "thread-title-raid-left" { text "{leaver} and a march left" }
 template "thread-title-commitment-broken" { text "{breaker} and a broken promise" }
-template "thread-title-commitment-refused" { text "{refuser} and a promise remembered" }
+template "thread-title-commitment-refused" { text "{refuser} turns down an offer" }
 template "thread-title-wedding" { text "The wedding of {first_spouse} and {second_spouse}" }
 template "thread-title-widowed" { text "{survivor} widowed" }
 template "thread-title-affair-discovered" { text "{accused} and an affair found out" }

@@ -179,7 +179,7 @@ storylet "guild-aim-then-pact" {
     cooldown-minutes 10080
     told "m" "Set their guild's aim, and a pact followed."
     told "n" "Made a pact for their guild after its aim was set."
-    history "company" "A guild set its aim on day {aim.day} and made a pact on day {pact.day}."
+    history "company" "{c} set its aim on day {aim.day} and made a pact on day {pact.day}."
 }
 fixture "guild-aim-then-pact" {
     event "aim" kind="guild-aim-set" day=1 { member 1; other 2; company 0; detail 0 }
