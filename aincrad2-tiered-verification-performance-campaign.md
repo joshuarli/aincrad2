@@ -97,9 +97,32 @@ and campaign document explicitly.
 
 The candidate's median still exceeds the 5,000,000 µs gate. A separate profile of this build
 still places incident witnessing and belief acquisition among the largest remaining callers.
-Next, inspect whether repeated incident arrivals refresh impressions when every field read by
-the impression rules is unchanged. Keep progression unrun. Grade biographies after the code
-and content freeze and ten matching release runs.
+
+An impression-refresh experiment skipped a fresh reading after a repeated incident when its
+confidence and source standing could not improve. It passed 12 focused tests, including
+confidence and source changes, fresh-reading parity and snapshot continuation. All ten release
+outputs preserved the final hash and 39,249,766-byte owned-state bound. The simulation samples
+in µs were:
+
+| Pair | Accepted build | Impression experiment |
+|---|---:|---:|
+| 1 | 24,571,142 | 27,113,491 |
+| 2 | 32,270,297 | 24,597,196 |
+| 3 | 27,077,533 | 25,108,471 |
+| 4 | 24,703,231 | 24,821,408 |
+| 5 | 24,862,085 | 23,909,887 |
+
+The paired results were mixed, and their spread exceeded the difference between medians.
+`perf-gate-ready` exited 0 but reported a hot FileProvider process with unavailable coalition
+accounting during the final two pairs. This is an inconclusive observational trial, not a
+qualified speed result. I removed the experiment. The accepted implementation remains the
+direct open-commitment lookup above.
+
+Next, investigate reuse of the last belief lookup for each learner. Any remembered index must
+check the current full key before use and fall back on a miss; inserts, removals, direct edits,
+clones and restore must preserve lookup results. Establish the reuse opportunity before keeping
+a cache. Keep progression unrun. Grade biographies after the code and content freeze and ten
+matching release runs.
 
 The explicitly selected `worldlab/work-signals` Scenario run passed one seed-42,
 100-player, one-day sample on shipped content for the current source. It produced these
