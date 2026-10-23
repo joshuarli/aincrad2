@@ -204,8 +204,28 @@ differ from the retained `a7bcb2f5b878…` comparison executable, although its s
 That rebuilt executable has no paired timing evidence. Use the retained executable for the
 accepted comparison; freeze the exact executable before producing a final matching packet.
 
+A projection-inlining trial forced the belief and relationship getters into callers so unused
+fields could be eliminated. The focused model test and all 13 observation tests passed. Five
+alternating release pairs passed the host checks and retained matching world hashes, the same
+owned-state bound and byte-identical passive tuning records after their identity headers:
+
+| Pair | Accepted build µs | Projection-inlining trial µs |
+|---|---:|---:|
+| 1 | 23,461,925 | 22,198,849 |
+| 2 | 22,554,556 | 21,706,041 |
+| 3 | 22,782,198 | 23,607,241 |
+| 4 | 22,227,946 | 21,981,644 |
+| 5 | 22,798,607 | 22,209,824 |
+
+The medians were 22,782,198 and 22,198,849 µs, but the paired differences ranged from
+-1,263,076 to +825,043 µs. Command CPU medians were 32.47 and 31.76 s, also with mixed
+paired differences. The trial retired about 0.75% fewer whole-command instructions and reduced
+the executable by 18,816 bytes. It did not establish a timing gain beyond the observed spread,
+so I removed both hints. Raw measurements and representative passive streams are retained;
+the disposable worlds and candidate executable were removed.
+
 The next performance investigation must target the remaining simulation work; the full-trace
-shortcut and witness-edge trial are settled. Scoped cooking-plan reuse has a diagnostic ceiling
+shortcut, witness-edge trial and projection-inlining trial are settled. Scoped cooking-plan reuse has a diagnostic ceiling
 of only about 2.4%, and duplicate guild audiences less than 0.5%, so both are parked. Skipping
 timed life candidates for followers would lose their recorded rejection counts and is not an
 accepted shortcut. Keep progression unrun. Grade biographies after the code and content freeze
