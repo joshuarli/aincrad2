@@ -23,6 +23,8 @@ Content fingerprint is
 `bf7a6a0b2dc50b8de6f25232bf8e822acee1fddec30b387b2d95e1ad7569f885`.
 The biography text is byte-identical to the earlier `review-65b69f9031e0` packet.
 The current source records bind this reading to the current runs.
+The earlier packet is preserved at
+`.work/preserved-closeout/review-packets/review-65b69f9031e0/`.
 
 The saved worlds and frozen executable remain under
 `.work/tmp/frozen-review-bindable/` because source validation still reads them.

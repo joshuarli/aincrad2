@@ -26,7 +26,8 @@ with its boundaries and remaining obligations in
    diagnostic has matching code/content identities and a passing scripted replay
    witness. Its delegated AI reading fails at median 6/12; human review remains
    unestablished. The three P3 prose checks pass, but the overall prose command
-   finds two vague referents. Sampled state allocation and encoded chronicle
+   found two vague referents. Their template fixes pass focused render/lint tests;
+   the complete saved-world prose rerun is deferred. Sampled state allocation and encoded chronicle
    budgets pass; the unsampled memory peak remains unproved. Visual acceptance
    and pin parity are out of scope. Do not infer
    completion from an implementation queue or old measurements.

@@ -20,7 +20,10 @@ All ten runs pass invariants, native determinism and replay. The matching script
 external-input witness also passes with four input frames and no paid calls.
 Sampled owned state peaks at 39,249,766 B total, or 392,498 B/player rounded up,
 against 393,216. Encoded chronicle peaks at 2,011 B/player-day against 2,048.
-The unsampled intra-day allocation peak remains unproved. The observer sampled
+The unsampled intra-day allocation peak remains unproved. The existing audit
+replay omits daily validation and checkpoint cache allocations, and initializes
+packs through a different ownership path. Its first two lower peak reports are
+diagnostics, not certificates for the original workload. The observer sampled
 4,784,259,072 B of process-tree RSS during the complete batch and evaluation;
 that is a separate memory scope. Release speed fails at 21,817,781 µs against
 5,000,000. The performance lease and interval host checks covered the command.
@@ -53,6 +56,9 @@ the three P3 prose checks: 5.0% shared lines, 80 sentence shapes per 100 lines,
 and mean life-story length 580 characters in the world measure and 556 rendered.
 The overall command fails on two vague referents: an unnamed guild on floor 4
 and a promise without terms on floor 5. Watch measures remain diagnostic.
+The authored templates now name the bound guild and describe the refusal as
+turning down an offer. Both focused render/lint regression tests pass. The saved
+world's complete prose command has not been rerun with the revised packs.
 The earlier 4.0%, 78 and 558/552 results belong to an older diagnostic world.
 
 The cost-aware gate runner is documented in
