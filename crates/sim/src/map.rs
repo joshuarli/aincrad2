@@ -155,6 +155,60 @@ mod tests {
     }
 
     #[test]
+    fn local_route_projection_matches_the_authored_scan_for_parallel_and_loop_edges() {
+        let mut world=ground();
+        let mut content=(*world.content).clone();
+        let mut next_edge_id=u16::try_from(content.edges.len()).expect("test edge count fits");
+        let mut edge=content.edges[ROAD.index()].clone();
+        edge.id=EdgeId(next_edge_id);
+        edge.hidden=true;
+        content.edges.push(edge);
+        next_edge_id+=1;
+        content.edges.push(a2_content::EdgeDef {
+            id:EdgeId(next_edge_id),from:TOWN,to:TOWN,minutes:7,hidden:false,encounter_rate:0,difficulty:0,opens:Opens::Always,
+        });
+        next_edge_id+=1;
+        content.edges.push(a2_content::EdgeDef {
+            id:EdgeId(next_edge_id),from:TOWN,to:TOWN,minutes:9,hidden:false,encounter_rate:0,difficulty:0,opens:Opens::Reached(2),
+        });
+        next_edge_id+=1;
+        let retired_edge=EdgeId(next_edge_id);
+        content.edges.push(a2_content::EdgeDef {
+            id:retired_edge,from:TOWN,to:FIELD,minutes:11,hidden:false,encounter_rate:0,difficulty:0,opens:Opens::Always,
+        });
+        content.retired.push(a2_content::RetiredId::Edge(retired_edge));
+        content.resolve_runtime().unwrap();
+        world.content_fp=content.fingerprint();world.content=std::sync::Arc::new(content);
+        world.players[ME.index()].map=crate::map::Map::new(&world.content);
+        world.players[ME.index()].map.draw(ROAD,true);
+
+        for location in [TOWN,FIELD,HOLLOW,UPPER] {
+            world.players[ME.index()].body.location=location;
+            let expected_routes=world.content.edges.iter().filter_map(|edge| {
+                let to=if edge.from==location {edge.to}else if edge.to==location {edge.from}else{return None;};
+                if world.content.is_retired(edge.id)||!world.edge_open(edge) {return None;}
+                if edge.hidden&&!world.knows_route(ME,location,to) {return None;}
+                Some(a2_protocol::RouteStatus {
+                    fee:if edge.minutes==0 {world.content.hub_travel_fee(location,to).expect("instant routes connect floor hubs")}else{0},
+                    to,
+                    minutes:edge.minutes,
+                })
+            }).collect::<Vec<_>>();
+            let expected_barred=world.content.edges.iter().filter_map(|edge| {
+                let to=if edge.from==location {edge.to}else if edge.to==location {edge.from}else{return None;};
+                if world.content.is_retired(edge.id)||edge.hidden||world.edge_open(edge) {return None;}
+                Some(a2_protocol::BarredRoute {
+                    to,
+                    by:match edge.opens {Opens::Fallen(boss)=>Some(boss),_=>None},
+                })
+            }).collect::<Vec<_>>();
+            let projection=world.observe_projection(ME,Default::default());
+            assert_eq!(projection.here.routes,expected_routes,"routes at {location:?}");
+            assert_eq!(projection.here.barred,expected_barred,"barred routes at {location:?}");
+        }
+    }
+
+    #[test]
     fn a_walked_way_is_never_lost_however_many_facts_arrive_and_a_told_one_can_be() {
         let mut world=ground();
         assert_eq!(walk(&mut world,ME,FIELD),None);
