@@ -1,9 +1,170 @@
 # Aincrad2: cost-aware verification and performance qualification before progression
 
-Status: winding down 2026-10-23. Finish or park the two in-flight items: the
-authored prose referent fixes and the memory-audit lifecycle correction. Start
-no new campaign work. Release speed, biography quality and peak-memory proof
-remain incomplete. The final handoff will replace this notice.
+Status: paused 2026-10-23 at the owner's request. Start no new campaign work.
+
+## Winddown handoff
+
+### Resume
+
+Prompt: "Resume the cost-aware verification and performance campaign from this
+handoff. Re-read current instructions and perform the parent steering checkpoint
+before dispatch. Keep progression qualification unrun."
+
+First command from the repository root: `git status --short`.
+
+Read [BACKLOG](docs/BACKLOG.md#storytelling-and-release-readiness),
+[ROADMAP](docs/ROADMAP.md), [memory accounting](docs/architecture.md#11-memory-budget-per-player)
+and the [current delegated review](experiments/review-3484c694db2e/README.md).
+Confirm the actual checkout and proof before resuming. Do not rerun rejected
+micro-optimizations or rebaseline unchanged inputs merely because a session ended.
+
+### State and direction
+
+Integration branch: `main`, with the final code slice integrated at `28a446c5`.
+Local commits have not been pushed. Accepted runtime
+improvements include live open-commitment queries and the direct bindability
+query. Their qualified paired results are recorded below. The ten matching
+90-day diagnostic runs and replay witness now exist. The delegated AI reading
+of all 100 biographies fails at median 6/12 against 8/12. Five percent score
+4 or below. This reading does not establish human review. These runs match the
+retained `3484c694db2e` executable, not a final freeze after the later prose and
+audit changes. Freeze the normal executable again before current-tree qualification.
+
+The frozen executable's ten-seed maximum simulation time is 21,817,781 µs against
+5,000,000. Sampled owned allocation and encoded chronicle pass. Unsampled peak
+memory remains unproved. The first two audit replays reproduced their hashes
+but counted less backing than the original saved runs. A focused regression
+proved 2,904,952 B of audit content backing versus 4,059,497 B in normal execution.
+Cloning and resolving decoded release packs changed their counted capacities.
+Audit replay also omitted checkpoint and validation cache effects. Intermediate
+decoded-cache peaks remain uncovered, including inside validation workers.
+Observer finalization can also grow and drop backing between captures.
+
+`28a446c5` corrects pack ownership and checkpoint lifecycle parity and fails
+closed on incomplete proof. `audit-memory` removes an old `memory-audit.json`,
+writes `memory-audit-diagnostic.json` with `peak_acceptance: incomplete` and the
+actual `auditor_code`, and exits nonzero. It cannot establish a peak-memory pass.
+The old certificate-producing behavior was wrong. The feature-gated public
+`CheckpointWriter::prepare_for_memory_audit` shares normal preparation with the
+auditor. Snapshot and causal-state formats did not change.
+
+The two authored prose defects are fixed in `faae37c2`: history names the bound
+guild and a refusal title describes turning down an offer. Both focused rendered
+lint tests pass. The broader story family was stopped while an existing simulation
+case remained running. The complete saved-world prose rerun is deferred. Story
+and telling packs changed; causal content definitions did not.
+
+The limiting stage is trustworthy peak-memory proof and the unresolved runtime
+budget. The profile supports no large new cut. Repeated small trials with mixed
+timings remain rejected. The next delivery must establish peak coverage before
+producing new certificates. The next steering checkpoint is after that focused
+proof, before any expensive ten-seed wave. Biography failure requires separate
+cognition work under its owning scope, rather than more authored content or
+inflated grades.
+
+### Open lanes and parked source
+
+No campaign lane remains in flight. The audit lane's `7a979598` is integrated as
+`28a446c5`; range-diff reports the same patch. Its branch
+`fix/memory-audit-lifecycle` is retained as a parked archive, with no pending
+implementation to merge. The complete peak proof is unfinished work on `main`.
+
+The following source is parked and unmerged. Floor, soundtrack and visual work
+belongs to separate owning campaigns. Resume those scopes explicitly, compare
+against current `main`, and run their focused checks before proposing integration.
+No checkout path is needed to preserve these branches.
+
+| Branch | Parked head | Item |
+|---|---|---|
+| `lane/acceptance-ost` | `633ce651` | Ascent soundtrack prompts |
+| `lane/campaign-floor90` | `b1819230` | Floor 90 cards, ladder scales and checks |
+| `lane/fix-frontier-checker` | `0a05fd3e` | Unbuilt frontier source names |
+| `lane/fl-95` | `75b6f7e8` | Unverified floor 95 repairs |
+| `lane/fl-96` | `6dc948a4` | Unverified floor 96 repairs |
+| `lane/fl-98` | `b1bc23d8` | Unverified floor 98 repairs |
+| `lane/fl-99` | `5ab862f7` | Unverified floor 99 repairs |
+| `lane/ost-2-crown` | `d1b225c4` | Crown soundtrack rows |
+| `lane/ost-islands` | `01ef388a` | Islands soundtrack rows |
+| `park/visual-acceptance-review` | `6148b524` | Unverified visual comparison |
+
+The four floor repair commits and visual comparison commit preserve preexisting
+dirty files. Their checks were not run and their content was not accepted on
+`main`. Their checkout sources can be recreated under `.work/wt/` from the named
+branches when their owning work resumes.
+
+### Cleanup and retained artifacts
+
+Nineteen old checkouts were removed with ordinary worktree removal. All source
+branches remain. The ten integrated checkouts had clean status and ancestor
+proof. Nine parked checkouts were clean after their source was preserved. No
+active checkout consumer remained. Useful ignored artifacts were moved to
+`.work/preserved-closeout/<former-checkout-name>/`, preserving 135,893 files and
+1,858,511,087 logical bytes. Rebuildable, unused integrated build outputs were
+removed. No before-and-after disk measurement establishes exact recovered bytes.
+
+One clean non-baseline checkout remains at `.work/wt/memory-audit-lifecycle`,
+branch `fix/memory-audit-lifecycle`, HEAD `7a979598`. The shared kache daemon
+(PID 88064 at closeout) maps its target build-script shim. Its ignored `.work/`
+contains 3,767 files, approximately 1.7 GB of build and saved-test artifacts.
+The closeout guard records this concrete consumer. Keep this checkout until
+the daemon releases it, then inspect and preserve useful artifacts before
+ordinary worktree removal. Do not stop shared kache solely to reclaim it.
+
+The three old review packets moved without content changes to
+`.work/preserved-closeout/review-packets/`. The current packet, scores and source
+records are committed in `experiments/review-3484c694db2e/`.
+
+Frozen worlds, executable, host observations, replay witness and rejected audit
+diagnostics remain in `.work/tmp/frozen-review-bindable/`. Their consumer is
+validation of the committed review and comparison with corrected memory proof.
+The rejected audit reports are under `audit-lifecycle-mismatch/`, outside the
+saved runs' certificate locations. These artifacts are on the normal disk and
+survive a reboot. No resume instruction depends on an active process.
+
+The unregistered `.work/wt/h12tiny` symlink points to an external repository and
+was untouched. The global kache daemon is shared infrastructure, not a campaign
+process, and was not stopped. No removed checkout has a live consumer.
+
+### Not started
+
+Peak-cache coverage and a new valid certificate wave are unfinished. The current
+release-speed failure remains open. The failed biography review and unestablished
+human review remain readiness blockers. The owner has not authorized weakening
+budgets or starting progression. Full release acceptance, Linux gateway-size
+proof on this macOS host, visual acceptance and progression trials were not run.
+
+### Verified at closeout
+
+The current review assessor validates all 100 source records and all 600 grades.
+The documentation gate passed its selected case and omitted 16 manual gates.
+The two focused prose regression tests passed after failing on the old templates.
+The audit regression failed before the fix and passed afterward (one test,
+1.20 seconds). All 14 existing storage snapshot tests passed (1.40 seconds).
+Those are verification durations. The old test's certificate-success expectation
+was wrong and now asserts explicit incomplete status, stale-certificate removal
+and no replacement certificate. No full release build or ten-seed audit followed.
+The integrated audit patch is identical to its tested lane patch by range-diff.
+
+Worktree registrations were pruned and listed again. Every unmerged branch is
+named above. Removed paths are absent. The retained checkout is clean and has
+an explicit guard allowance. The main checkout is clean after this handoff commit.
+No campaign lane, build, test, simulator or watcher remains. The goal is paused
+and the user's crontab is empty. No campaign wakeup was created.
+
+The resume command and all named source paths and branches were checked from a
+clean shell. `.work/` is ignored by `.git/info/exclude`, is a real directory on
+the normal macOS data volume, and its retained artifacts survive reboot. Campaign
+path references use repository-local storage. No lane brief or agent definition
+was created outside the repository. The configured Stop command was inspected
+and the closeout guard checked directly. The interactive `/hooks` trust screen
+is unavailable through this session.
+
+Campaign log: 2026-10-23, paused at owner request after integrating the prose
+fixes and fail-closed audit correction, preserving unfinished source on branches
+and removing 19 obsolete checkouts. Release speed, biography quality and peak
+memory remain incomplete. Progression was not invoked.
+
+## Original campaign brief
 
 Implement this end to end in `joshuarli/aincrad2`. This is a **developer-iteration, regression, memory, and measurement campaign**, not a change to simulation/gameplay content, a progression-tuning campaign, a rewrite of the test framework, or a new CI/PR workflow. Continue unattended through implementation, focused verification, documentation, and a concise completion report. Do not start expensive simulations merely because this prompt mentions them. Respect `AGENTS.md` and owning documentation.
 
