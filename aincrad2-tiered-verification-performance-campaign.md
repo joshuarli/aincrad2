@@ -1,193 +1,68 @@
 # Aincrad2: cost-aware verification and performance qualification before progression
 
-Status: winding down 2026-10-24.
+Status: paused 2026-10-24.
 
-## Steering 2026-10-24
+## Resume
 
-The resumed checkout was `main` at `0b65ecd3`. One retained checkout remains at `.work/wt/memory-audit-lifecycle`. No speed, biography, floor, soundtrack, or visual lane was opened.
-
-The obstruction was incomplete measurement. Validation decodes commitment pages on a worker the thread-local audit cannot see, and `finish_tuning_trace` dropped observer backing before the next capture. Width stayed one: host headroom was not the limit, and a second writer would have shared `memory.rs` and the audit record. Rejected speed trials stayed rejected. An unsafe world pointer failed `a2-sim`'s `-F unsafe-code` and was discarded.
-
-Ruling at close: the proof is on `main`. No ten-seed wave, certificate batch, progression run, or speed trial follows from this campaign. The winddown below is history.
-
-### Peak-coverage proof, integrated
-
-`.work/wt/peak-coverage` on `lane/peak-coverage` recorded a decoded-cache high water only when the cache exceeds five pages. The next parent `capture` adds `high - current` once and then sets high to 0. It does not store the settled cache size; doing so reapplied a released cache onto a later world. `prepare` captures after the validation worker joins, before validation's error returns. `finish_tuning_trace` captures after the closing events and before the observer is cleared. Steady-state sampling does not add that high water. Snapshot encoding still writes the commitment sequence only. The same diff is applied on `main`.
-
-Focused checks in that worktree, after the one-shot clear:
-
-- `decoded_page_excess_is_folded_once` and `validation_decoded_page_peak_is_folded_after_the_worker_joins` with `memory-audit` passed. The validation fixture uses six sealed pages and one `CommitmentReader` on the worker. The parent capture after join exceeds the settled bound by at least one 256-record page. A second take after the cache is cleared adds nothing.
-- `finish_tuning_trace_peak_includes_the_observer_before_it_is_cleared` with `memory-audit` passed.
-- `enabling_during_an_activity_and_finishing_capture_marks_only_observed_minutes` without the feature passed.
-- `memory_audit_replays_exact_saved_world_and_writes_separate_peak_evidence` with `memory-audit` passed. Seed 3, two days, six players: the peak stays at least the saved sample of 5,050,582 and above 393,216 bytes per player, so the command writes `memory-audit-diagnostic.json` with `peak_acceptance: measured`, returns the gate error, and leaves no `memory-audit.json`. Before the one-shot clear the same fixture reported 5,053,444. This rerun did not print a new peak.
-
-An overflow during `run_until` is folded once, at the next capture on that world. Allocator RSS, chronicle backing, fragmentation, and temporaries stay unmeasured. The 393,216 gate is unchanged. The six-player fixture is over the per-player gate because the pack is counted in full. No ten-seed certificate was issued. The retained packet still belongs to executable `3484c694db2e…`.
-
-Release speed still misses 5,000,000 µs. The delegated biography reading still fails at median 6/12. Those are owner decisions, not another pass of this campaign. `.work/wt/peak-coverage` may still hold the lane's build artifacts; `.work/wt/memory-audit-lifecycle` stays.
-
-## Winddown handoff
-
-This section is the 2026-10-23 pause. Its order to establish peak coverage, and its description of `peak_acceptance: incomplete`, are superseded by the steering above. Do not resume from the prompt below.
-
-### Resume
-
-Prompt: "Resume the cost-aware verification and performance campaign from this
-handoff. Re-read current instructions and perform the parent steering checkpoint
-before dispatch. Keep progression qualification unrun."
+Prompt: "Resume the cost-aware verification and performance campaign from this handoff. Re-read current instructions and perform the parent steering checkpoint before dispatch. Keep progression qualification unrun. Do not reopen rejected speed trials or the integrated peak-coverage proof."
 
 First command from the repository root: `git status --short`.
 
-Read [BACKLOG](docs/BACKLOG.md#storytelling-and-release-readiness),
-[ROADMAP](docs/ROADMAP.md), [memory accounting](docs/architecture.md#11-memory-budget-per-player)
-and the [current delegated review](experiments/review-3484c694db2e/README.md).
-Confirm the actual checkout and proof before resuming. Do not rerun rejected
-micro-optimizations or rebaseline unchanged inputs merely because a session ended.
+Read [BACKLOG](docs/BACKLOG.md#storytelling-and-release-readiness), [ROADMAP](docs/ROADMAP.md), [memory accounting](docs/architecture.md#11-memory-budget-per-player) and the [current delegated review](experiments/review-3484c694db2e/README.md). Confirm the checkout and this handoff before dispatch. Do not rerun rejected micro-optimizations or rebaseline unchanged inputs.
 
-### State and direction
+## State
 
-Integration branch: `main`, with the final code slice integrated at `28a446c5`.
-Local commits have not been pushed. Accepted runtime
-improvements include live open-commitment queries and the direct bindability
-query. Their qualified paired results are recorded below. The ten matching
-90-day diagnostic runs and replay witness now exist. The delegated AI reading
-of all 100 biographies fails at median 6/12 against 8/12. Five percent score
-4 or below. This reading does not establish human review. These runs match the
-retained `3484c694db2e` executable, not a final freeze after the later prose and
-audit changes. Freeze the normal executable again before current-tree qualification.
+Integration branch: `main`. The measured memory-audit proof is `9575a923` (`fix(worldlab)!: certify a measured memory peak under the gate`). That revision matched `origin/main` when winddown began. Winddown commits after it are local and are not pushed. No provisional proof commit is waiting. The six-player audit still refuses `memory-audit.json`.
 
-The frozen executable's ten-seed maximum simulation time is 21,817,781 µs against
-5,000,000. Sampled owned allocation and encoded chronicle pass. Unsampled peak
-memory remains unproved. The first two audit replays reproduced their hashes
-but counted less backing than the original saved runs. A focused regression
-proved 2,904,952 B of audit content backing versus 4,059,497 B in normal execution.
-Cloning and resolving decoded release packs changed their counted capacities.
-Audit replay also omitted checkpoint and validation cache effects. Intermediate
-decoded-cache peaks remain uncovered, including inside validation workers.
-Observer finalization can also grow and drop backing between captures.
+Known red, unchanged by this pause: release speed misses 5,000,000 µs (frozen maximum 21,817,781 µs on executable `3484c694db2e…`). The delegated biography reading fails at median 6/12. The retained 100-player packet has no certificate from this tree. Allocator RSS, chronicle backing, fragmentation, and temporaries stay unmeasured. A clean tree does not make those accepted.
 
-`28a446c5` corrects pack ownership and checkpoint lifecycle parity and fails
-closed on incomplete proof. `audit-memory` removes an old `memory-audit.json`,
-writes `memory-audit-diagnostic.json` with `peak_acceptance: incomplete` and the
-actual `auditor_code`, and exits nonzero. It cannot establish a peak-memory pass.
-The old certificate-producing behavior was wrong. The feature-gated public
-`CheckpointWriter::prepare_for_memory_audit` shares normal preparation with the
-auditor. Snapshot and causal-state formats did not change.
+## Direction
 
-The two authored prose defects are fixed in `faae37c2`: history names the bound
-guild and a refusal title describes turning down an offer. Both focused rendered
-lint tests pass. The broader story family was stopped while an existing simulation
-case remained running. The complete saved-world prose rerun is deferred. Story
-and telling packs changed; causal content definitions did not.
+Since the 2026-10-23 pause, the missing measurement landed. `audit-memory` records a decoded commitment page held during validation and the tuning observer after its final events and before it is cleared. Overflow resident bytes are noted once, then cleared, so a released cache is not added onto a later world. `memory-audit.json` is written only when the replay hash matches, the peak covers the saved sample, and the peak is under 393,216 bytes per player. The 393,216 gate is unchanged. An unsafe world pointer was discarded under `-F unsafe-code`.
 
-The limiting stage is trustworthy peak-memory proof and the unresolved runtime
-budget. The profile supports no large new cut. Repeated small trials with mixed
-timings remain rejected. The next delivery must establish peak coverage before
-producing new certificates. The next steering checkpoint is after that focused
-proof, before any expensive ten-seed wave. Biography failure requires separate
-cognition work under its owning scope, rather than more authored content or
-inflated grades.
+Focused checks passed in the lane before integration: `decoded_page_excess_is_folded_once`, `validation_decoded_page_peak_is_folded_after_the_worker_joins`, `finish_tuning_trace_peak_includes_the_observer_before_it_is_cleared`, `enabling_during_an_activity_and_finishing_capture_marks_only_observed_minutes`, and `memory_audit_replays_exact_saved_world_and_writes_separate_peak_evidence`. Seed 3, two days, six players stays at least the saved sample of 5,050,582 and above the per-player gate. Before the one-shot clear that fixture reported 5,053,444. The passing rerun did not print a new peak.
 
-### Open lanes and parked source
+The limiting stage is no longer peak coverage. Release speed, biography quality, and a new freeze plus certificate for the retained packet are owner decisions. Rejected speed trials stay rejected. Progression qualification stays unrun. The next delivery waits on one of those decisions. The next steering checkpoint is before any dispatch after resume.
 
-No campaign lane remains in flight. The audit lane's `7a979598` is integrated as
-`28a446c5`; range-diff reports the same patch. Its branch
-`fix/memory-audit-lifecycle` is retained as a parked archive, with no pending
-implementation to merge. The complete peak proof is unfinished work on `main`.
+## Open lanes
 
-The following source is parked and unmerged. Floor, soundtrack and visual work
-belongs to separate owning campaigns. Resume those scopes explicitly, compare
-against current `main`, and run their focused checks before proposing integration.
-No checkout path is needed to preserve these branches.
+No lane is in flight. `lane/peak-coverage` was merged and its branch was deleted. Recreate a parked checkout at `.work/wt/<name>` from the branch only when that scope resumes.
 
-| Branch | Parked head | Item |
+| Branch | Head | State |
 |---|---|---|
-| `lane/acceptance-ost` | `633ce651` | Ascent soundtrack prompts |
-| `lane/campaign-floor90` | `b1819230` | Floor 90 cards, ladder scales and checks |
-| `lane/fix-frontier-checker` | `0a05fd3e` | Unbuilt frontier source names |
-| `lane/fl-95` | `75b6f7e8` | Unverified floor 95 repairs |
-| `lane/fl-96` | `6dc948a4` | Unverified floor 96 repairs |
-| `lane/fl-98` | `b1bc23d8` | Unverified floor 98 repairs |
-| `lane/fl-99` | `5ab862f7` | Unverified floor 99 repairs |
-| `lane/ost-2-crown` | `d1b225c4` | Crown soundtrack rows |
-| `lane/ost-islands` | `01ef388a` | Islands soundtrack rows |
-| `park/visual-acceptance-review` | `6148b524` | Unverified visual comparison |
+| `fix/memory-audit-lifecycle` | `7a979598` | Parked. The fail-closed audit patch landed as `28a446c5`; this commit is the pre-rebase copy. Do not retry it. |
+| `lane/acceptance-ost` | `633ce651` | Parked soundtrack prompts. Resume that scope explicitly. |
+| `lane/campaign-floor90` | `b1819230` | Parked floor 90 cards. Resume that scope explicitly. |
+| `lane/fix-frontier-checker` | `0a05fd3e` | Parked unbuilt frontier names. Resume that scope explicitly. |
+| `lane/fl-95` | `75b6f7e8` | Parked unverified floor 95 repairs. |
+| `lane/fl-96` | `6dc948a4` | Parked unverified floor 96 repairs. |
+| `lane/fl-98` | `b1bc23d8` | Parked unverified floor 98 repairs. |
+| `lane/fl-99` | `5ab862f7` | Parked unverified floor 99 repairs. |
+| `lane/ost-2-crown` | `d1b225c4` | Parked crown soundtrack rows. |
+| `lane/ost-islands` | `01ef388a` | Parked islands soundtrack rows. |
+| `park/visual-acceptance-review` | `6148b524` | Parked unverified visual comparison. |
 
-The four floor repair commits and visual comparison commit preserve preexisting
-dirty files. Their checks were not run and their content was not accepted on
-`main`. Their checkout sources can be recreated under `.work/wt/` from the named
-branches when their owning work resumes.
+## Cleanup
 
-### Cleanup and retained artifacts
+Removed one checkout, `.work/wt/peak-coverage`, after its source matched `main`. That tree was about 6.8G, nearly all rebuildable `target/`. The output was not preserved. `lane/peak-coverage` was an ancestor of `main` and was deleted.
 
-Nineteen old checkouts were removed with ordinary worktree removal. All source
-branches remain. The ten integrated checkouts had clean status and ancestor
-proof. Nine parked checkouts were clean after their source was preserved. No
-active checkout consumer remained. Useful ignored artifacts were moved to
-`.work/preserved-closeout/<former-checkout-name>/`, preserving 135,893 files and
-1,858,511,087 logical bytes. Rebuildable, unused integrated build outputs were
-removed. No before-and-after disk measurement establishes exact recovered bytes.
+`.work/preserved-closeout/` still holds the earlier parked-checkout copies and review packets. `.work/tmp/frozen-review-bindable/` still holds the frozen worlds, executable, host observations, replay witness, and rejected audit diagnostics. Their consumer is validation of `experiments/review-3484c694db2e/`.
 
-One clean non-baseline checkout remains at `.work/wt/memory-audit-lifecycle`,
-branch `fix/memory-audit-lifecycle`, HEAD `7a979598`. The shared kache daemon
-(PID 88064 at closeout) maps its target build-script shim. Its ignored `.work/`
-contains 3,767 files, approximately 1.7 GB of build and saved-test artifacts.
-The closeout guard records this concrete consumer. Keep this checkout until
-the daemon releases it, then inspect and preserve useful artifacts before
-ordinary worktree removal. Do not stop shared kache solely to reclaim it.
+Retained worktree: `.work/wt/memory-audit-lifecycle`, branch `fix/memory-audit-lifecycle`, HEAD `7a979598`. Tracked status is clean. Ignored nested `.work/` holds the build-script shim mapped by shared kache daemons 22791 and 88064. Those daemons were left running. Remove this checkout only after both release that file.
 
-The three old review packets moved without content changes to
-`.work/preserved-closeout/review-packets/`. The current packet, scores and source
-records are committed in `experiments/review-3484c694db2e/`.
+`.work/wt/h12tiny` is an unregistered symlink to `/Users/josh/d/h12tiny`. It is not a campaign checkout and was left in place.
 
-Frozen worlds, executable, host observations, replay witness and rejected audit
-diagnostics remain in `.work/tmp/frozen-review-bindable/`. Their consumer is
-validation of the committed review and comparison with corrected memory proof.
-The rejected audit reports are under `audit-lifecycle-mismatch/`, outside the
-saved runs' certificate locations. These artifacts are on the normal disk and
-survive a reboot. No resume instruction depends on an active process.
+## Not started
 
-The unregistered `.work/wt/h12tiny` symlink points to an external repository and
-was untouched. The global kache daemon is shared infrastructure, not a campaign
-process, and was not stopped. No removed checkout has a live consumer.
+The owner has not chosen the next delivery. In order, the open decisions are: a new speed approach with evidence that distinguishes it from the rejected trials; a human biography review; a new executable freeze and certificate for the retained 100-player packet. Full release acceptance, a ten-seed audit, Linux gateway-size proof, visual acceptance, and progression trials were not run. Budgets stay unchanged.
 
-### Not started
+## Verified
 
-Peak-cache coverage and a new valid certificate wave are unfinished. The current
-release-speed failure remains open. The failed biography review and unestablished
-human review remain readiness blockers. The owner has not authorized weakening
-budgets or starting progression. Full release acceptance, Linux gateway-size
-proof on this macOS host, visual acceptance and progression trials were not run.
+`git worktree prune` and `git worktree list` show `main` and the one retained checkout. That checkout's tracked status is clean, and `codex-campaign-closeout.py allow` recorded it. The peak-coverage path is gone. `git branch --no-merged main` matches the table above. No campaign test, build, or watcher was running. Crontab is empty and no scheduler wakeup exists. `.work/` is ignored through `.git/info/exclude` and lives on `/dev/disk3s5`, the macOS data volume. The only campaign-doc path containing the letters `/tmp` is `.work/tmp/frozen-review-bindable/`. `df -T` is the Linux check and was not used. The Codex Stop hook command is `"$HOME/.local/bin/codex-campaign-closeout.py" hook` in `~/.codex/config.toml`, with a trusted hash recorded. This session could not open the Codex `/hooks` screen. The closeout marker stays under ignored `.work/` until a Codex stop clears it.
 
-### Verified at closeout
+The resume command and every path and branch named above were opened from `env -i HOME=$HOME PATH=$PATH sh`.
 
-The current review assessor validates all 100 source records and all 600 grades.
-The documentation gate passed its selected case and omitted 16 manual gates.
-The two focused prose regression tests passed after failing on the old templates.
-The audit regression failed before the fix and passed afterward (one test,
-1.20 seconds). All 14 existing storage snapshot tests passed (1.40 seconds).
-Those are verification durations. The old test's certificate-success expectation
-was wrong and now asserts explicit incomplete status, stale-certificate removal
-and no replacement certificate. No full release build or ten-seed audit followed.
-The integrated audit patch is identical to its tested lane patch by range-diff.
-
-Worktree registrations were pruned and listed again. Every unmerged branch is
-named above. Removed paths are absent. The retained checkout is clean and has
-an explicit guard allowance. The main checkout is clean after this handoff commit.
-No campaign lane, build, test, simulator or watcher remains. The goal is paused
-and the user's crontab is empty. No campaign wakeup was created.
-
-The resume command and all named source paths and branches were checked from a
-clean shell. `.work/` is ignored by `.git/info/exclude`, is a real directory on
-the normal macOS data volume, and its retained artifacts survive reboot. Campaign
-path references use repository-local storage. No lane brief or agent definition
-was created outside the repository. The configured Stop command was inspected
-and the closeout guard checked directly. The interactive `/hooks` trust screen
-is unavailable through this session.
-
-Campaign log: 2026-10-23, paused at owner request after integrating the prose
-fixes and fail-closed audit correction, preserving unfinished source on branches
-and removing 19 obsolete checkouts. Release speed, biography quality and peak
-memory remain incomplete. Progression was not invoked.
+Campaign log: 2026-10-24, paused after integrating the measured memory-audit peak at `9575a923`, removing the peak-coverage checkout, and leaving speed, biography quality, and a current-tree 100-player certificate open. Progression was not invoked.
 
 ## Original campaign brief
 
