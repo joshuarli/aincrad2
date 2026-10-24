@@ -428,10 +428,15 @@ impl World {
         let kind_range=|beliefs:&[Belief]|{let start=beliefs.partition_point(|b|b.key.kind<kind_id);(start,start+beliefs[start..].partition_point(|b|b.key.kind<=kind_id))};
         let (mut start,mut end)=kind_range(&self.players[player.index()].beliefs);
         let existing=self.players[player.index()].beliefs[start..end].binary_search_by_key(&incoming.key,|b|b.key).ok().map(|at|start+at);
-        let old=existing.map(|i|self.players[player.index()].beliefs[i].clone());
         let mut misinformation=None;
         let receipt=incoming.evidence.received;
-        if let Some(old)=&old && old.value==incoming.value && receipt.is_some() && (old.evidence.received==receipt||old.evidence.prior_receipts.contains(&receipt)) {return;}
+        // An unchanged repeat delivery with matching receipt teaches nothing new.
+        // Decide from the held belief so no copy is made only to discard it.
+        if let Some(i)=existing {
+            let old=&self.players[player.index()].beliefs[i];
+            if old.value==incoming.value && receipt.is_some() && (old.evidence.received==receipt||old.evidence.prior_receipts.contains(&receipt)) {return;}
+        }
+        let old=existing.map(|i|self.players[player.index()].beliefs[i].clone());
 
         if let Some(old)=old {
             // A caller's changed appointment supersedes their earlier direct notice.
@@ -482,6 +487,10 @@ impl World {
         if misinformation.is_some() {(start,end)=kind_range(&self.players[player.index()].beliefs);}
         let beliefs=&self.players[player.index()].beliefs;
         let changed=existing.is_none_or(|i|{let old=&beliefs[i];old.value!=incoming.value||old.confidence!=incoming.confidence||old.source!=incoming.source||old.hops!=incoming.hops||old.contested!=incoming.contested});
+        // The record below needs the delivery's scalars after the delivery itself
+        // is stored by move. All copies but the small source clone.
+        let (key,value,confidence,hops)=(incoming.key,incoming.value,incoming.confidence,incoming.hops);
+        let source=incoming.source.clone();
         // No memory holds fewer than the pack's limit, so a memory with room for one more under
         // it decides nothing by its own, larger limit, which need not be reckoned.
         let floor_limit=usize::from(self.content.tuning.belief_limit);
@@ -492,7 +501,7 @@ impl World {
         // Replacing a retained key cannot increase either bound. Overfull pinned sets
         // still need eviction when a friendship or intention stops protecting them.
         if let Some(index)=existing && incoming.confidence.get()>=floor&&beliefs.len()<=limit&&kind_count<=usize::from(cap) {
-            self.players[player.index()].beliefs[index]=incoming.clone();
+            self.players[player.index()].beliefs[index]=incoming;
         } else {
             // Protection is asked of very few beliefs: only one that would otherwise be
             // the next to go. It is answered from the few assumptions and the relationship
@@ -525,7 +534,7 @@ impl World {
                 beliefs[index]=retained.clone();
                 if at<=index {beliefs[at..=index].rotate_right(1);} else {beliefs[index..at].rotate_left(1);}
             }
-            let mut pending=match existing {Some(i)=>{beliefs[i]=incoming.clone();None},None=>Some(&incoming)};
+            let mut pending=match existing {Some(i)=>{beliefs[i]=incoming;None},None=>Some(&incoming)};
             // Evictions for the kind's cap stay inside its range, so only its end moves.
             loop {
                 if end-start+usize::from(pending.is_some())<=usize::from(cap){break;}
@@ -563,15 +572,15 @@ impl World {
             if let Some(retained)=pending {let index=beliefs.binary_search_by_key(&retained.key,|b|b.key).expect_err("incoming key is new");insert_belief_with_growth(beliefs,index,retained.clone());}
         }
         self.settle_fame(player,fame);
-        if changed && tracked && self.players[player.index()].beliefs.binary_search_by_key(&incoming.key,|b|b.key).is_ok() {
-            self.propagation.push(PropagationRecord::new(self.time,player,incoming.key,incoming.value,incoming.confidence,incoming.source.clone(),incoming.hops));
+        if changed && tracked && self.players[player.index()].beliefs.binary_search_by_key(&key,|b|b.key).is_ok() {
+            self.propagation.push(PropagationRecord::new(self.time,player,key,value,confidence,source.clone(),hops));
             let causes=causes.iter().copied().map(|event|Reason {reference:a2_protocol::ReasonRef::Event(event),weight:1000}).collect();
-            let event=self.record_with_causes(Receipt::FactLearned {learner:player,what:incoming.key,value:incoming.value,hops:i32::from(incoming.hops)},self.players[player.index()].body.location,Some(Vec::new()),causes,None);
+            let event=self.record_with_causes(Receipt::FactLearned {learner:player,what:key,value,hops:i32::from(hops)},self.players[player.index()].body.location,Some(Vec::new()),causes,None);
             // The recorded learning is where the value was taken in. Not when the value was held already and this
             // only made it surer, nor when this delivery lost to what was held and the record is of a doubt: then
             // the earlier learning stands.
             let beliefs=&mut self.players[player.index()].beliefs;
-            if incoming.value==delivered && !first_learning_stands && let Ok(at)=beliefs.binary_search_by_key(&incoming.key,|b|b.key) {beliefs[at].learned_event=Some(event);}
+            if value==delivered && !first_learning_stands && let Ok(at)=beliefs.binary_search_by_key(&key,|b|b.key) {beliefs[at].learned_event=Some(event);}
         }
         // Relationship feedback learns an observed reputation and can correct another claim.
         // Commit this correction first so mutually sourced reputations cannot blame stale claims forever.
