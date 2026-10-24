@@ -24,6 +24,63 @@ Focused checks passed in the lane before integration: `decoded_page_excess_is_fo
 
 The limiting stage is no longer peak coverage. Release speed, biography quality, and a new freeze plus certificate for the retained packet are owner decisions. Rejected speed trials stay rejected. Progression qualification stays unrun. The next delivery waits on one of those decisions. The next steering checkpoint is before any dispatch after resume.
 
+## 2026-10-24 architectural speed investigation (owner Option 1)
+
+No source was changed; the tree stays clean at `415bf44c`. One bounded
+instrumented diagnostic ran on the current tree (seed 10, 100 players, five
+floors, 90 days, `experiments/exercise.kdl`, `A2_WORKERS=1`, output under
+ignored `.work/tmp/cost-model-s10/`). Read-only inspection covered the
+decision, witnessing, commitment and tuning-trace paths. No ten-seed packet,
+biography grade, progression run, or paired A/B timing was produced: no
+candidate met the leverage bar, so per the owner order there was nothing to
+measure in A/B. Rejected micro-optimizations were not retried.
+
+Behavior is bit-identical across the memory-audit integration. The current
+tree reproduces the frozen executable's seed-10 final hash
+`4df54a34a40f44542f09eaadb90dc72424f2a95a7454f59992b3c34ad17bc4ef`
+with identical content and battle fingerprints, the same floor-1 day-36
+clear, byte-identical chronicle/propagation/tuning stores, 169,617 decisions
+and a 39,249,761 B sampled peak against the frozen 39,249,766 B. The speed
+gap stands at ~21.8M µs against 5,000,000 µs (4.36×).
+
+Current-tree cost model (instrumented shares rank phases; absolute ms are
+not release speed). Simulation 32,056 ms: event 24.9% (305,717 calls, 114
+allocs/call), decision 19.6% (169,617 calls, 79), apply 18.2% (176,129
+calls, 152), offers 10.6% (229,703 calls, 86), view 10.3% (246,052 calls,
+116), review 8.2% (169,617 calls, 36), fight 3.3%, other 3.5%, day start
+0.8% (90 calls, 10,248 allocs/call). Allocation traffic 140.9M requests /
+27.2B bytes, spread across event, view, apply and offers with no phase
+dominant. No phase exceeds 25%; removing 77% of the work would take all of
+the three largest phases together, which is the simulation itself.
+
+Hypotheses examined against current source and rejected without
+implementation. Sharing one observation across a wake's review and decision
+is already the design (`world.rs` builds one projection per wake iteration
+and reuses it for the decide pass). Event-local witness batching can only
+remove indexed re-reads and per-line allocations inside ~17% of samples:
+low single digits. A people-by-place index replaces O(100) scans that cost
+microseconds at this population; it is the named future lever for
+1,000-person worlds ([PERF](docs/PERF.md)), not this gate. Cross-decision
+Deliberation memoization repeats the rejected value caches with added
+stale-subjective-state risk. Systematic borrow-instead-of-clone has no
+limiter evidence: prior single-site clone removals measured no gain and the
+sampler names logic, not allocation, on top. The tuning-trace bindability
+query short-circuits when the trace is off, and the travel/hunt/explore
+belief-uses second view is recorded Tier 3 evidence, so removing it is a
+contract change worth ~3% at most. Each differs from the rejected trials as
+noted, and each fails the leverage criterion on measured shares.
+
+Recommendation: stop performance experimentation on this workload. The gap
+is distributed across rich per-decision cognition (14 careers, ~56 methods,
+~73+ considerations over a subjective world) and per-event history growth,
+with no single structural read-model removal credibly worth 4×. The next
+owner decision should be one of: authorize a parallel-decision design as an
+explicit behavior/format change to be judged by batch; scope cognition
+content (fewer candidates per decision) as a content change with
+requalification; or park speed and proceed with the freeze-plus-certificate
+or human-biography lanes, which are the remaining open deliveries.
+Progression qualification stays unrun.
+
 ## Open lanes
 
 No lane is in flight. `lane/peak-coverage` was merged and its branch was deleted. Recreate a parked checkout at `.work/wt/<name>` from the branch only when that scope resumes.
