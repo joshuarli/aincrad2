@@ -13,11 +13,13 @@ SAMPLED_MEMORY_NOTE = (
     "It cannot prove the peak between samples."
 )
 INSTRUMENTED_MEMORY_NOTE = (
-    "Instrumented peak conservative owned-state allocation bound; excludes chronicle "
-    "backing, allocator overhead, fragmentation and temporary allocations."
+    "Instrumented maximum observed conservative owned-state allocation bound, including "
+    "validation decoded-page cache peaks and tuning observer finalization; excludes "
+    "chronicle backing, allocator overhead, fragmentation and temporary allocations."
 )
 MEMORY_AUDIT_MEASUREMENT = (
-    "instrumented peak conservative owned-state allocation bound; excludes "
+    "instrumented maximum observed conservative owned-state allocation bound, including "
+    "validation decoded-page cache peaks and tuning observer finalization; excludes "
     "chronicle backing, allocator overhead, fragmentation and temporary allocations"
 )
 FLOOR_CLEARED_END_REASON = re.compile(r"FloorCleared \{ boss: BossId\(\d+\) \}")
@@ -107,14 +109,14 @@ def memory_certificate(run, meta):
     if not path.exists():
         return None
     certificate = load(path)
-    fields = {"seed", "code", "content_fingerprint", "final_hash", "players",
-              "peak_bytes", "checkpoints", "below_gate_per_player", "measurement",
-              "speed_acceptance"}
+    fields = {"seed", "code", "auditor_code", "content_fingerprint", "final_hash", "players",
+              "peak_bytes", "checkpoints", "observed_below_gate_per_player", "peak_acceptance",
+              "measurement", "speed_acceptance"}
     if not isinstance(certificate, dict) or set(certificate) != fields:
         raise ValueError(f"{path}: malformed memory audit certificate fields")
     integer(certificate["seed"], f"{path}: seed")
     integer(certificate["players"], f"{path}: players", 1)
-    for key in ("code", "content_fingerprint", "final_hash"):
+    for key in ("code", "auditor_code", "content_fingerprint", "final_hash"):
         digest(certificate[key], f"{path}: {key}")
     for key in ("seed", "code", "content_fingerprint", "final_hash", "players"):
         if certificate[key] != meta[key]:
@@ -122,10 +124,12 @@ def memory_certificate(run, meta):
     peak_bytes = integer(certificate["peak_bytes"], f"{path}: peak_bytes")
     integer(certificate["checkpoints"], f"{path}: checkpoints", 1)
     below_limit = peak_bytes < MEMORY_GATE_BYTES_PER_PLAYER * meta["players"]
-    if type(certificate["below_gate_per_player"]) is not bool:
-        raise ValueError(f"{path}: below_gate_per_player must be boolean")
-    if certificate["below_gate_per_player"] is not below_limit:
+    if type(certificate["observed_below_gate_per_player"]) is not bool:
+        raise ValueError(f"{path}: observed_below_gate_per_player must be boolean")
+    if certificate["observed_below_gate_per_player"] is not below_limit:
         raise ValueError(f"{path}: threshold result conflicts with peak_bytes")
+    if certificate["peak_acceptance"] != "measured":
+        raise ValueError(f"{path}: memory audit did not measure its peak")
     if certificate["measurement"] != MEMORY_AUDIT_MEASUREMENT:
         raise ValueError(f"{path}: unrecognized memory measurement")
     if certificate["speed_acceptance"] != "not-measured":
@@ -245,7 +249,7 @@ def report_batch(root, reference):
         else:
             certificates[seed] = certificate
     certified_failed = [seed for seed, certificate in certificates.items()
-                        if not certificate["below_gate_per_player"]]
+                        if not certificate["observed_below_gate_per_player"]]
     if sampled_failed:
         memory_status = "fail-sampled-bound"
     elif certified_failed:
@@ -282,7 +286,7 @@ def report_batch(root, reference):
         },
         "certificates": {
             str(seed): {
-                "status": "pass-instrumented-bound" if certificate["below_gate_per_player"] else "fail-instrumented-bound",
+                "status": "pass-instrumented-bound" if certificate["observed_below_gate_per_player"] else "fail-instrumented-bound",
                 "peak_bytes": certificate["peak_bytes"],
                 "checkpoints": certificate["checkpoints"],
             }

@@ -111,6 +111,42 @@ lane next, which preserves hashes and therefore the biography binding. Revisit p
 only with a workload whose minutes carry enough co-deciders, or as a deliberate
 requalification of everything.
 
+## 2026-10-24 freeze lane (owner-authorized, AFK)
+
+Freeze identities from the current tree (`7c6876b5`): release
+`caa4d8478bc633b28562f6c499e0041745ab87825743328b32eb702f4a58e565`, executable
+`192a2643c325f5618578f82fb0809ebcd62f1a201ef4502ffe8a7c4cceb0c04d`, content
+`bf7a6a0b2dc50b8de6f25232bf8e822acee1fddec30b387b2d95e1ad7569f885`, battle
+`8142299f0cc7c5b82e62c78d4849db84be0b6d79bcd9f41c3237852534315eb8`. Binaries at
+`.work/tmp/freeze-20261024/bin/` (plain `worldlab`, `worldlab-memory-audit`).
+
+Ten matching release runs regenerated serially (`batch --seeds 1..10 --players 100 --floors 5
+--day-cap 90 --overlay experiments/exercise.kdl --metrics-only`, `A2_WORKERS=1`) under
+`.work/tmp/freeze-20261024/batch/`. All ten per-seed final hashes are byte-identical to the
+retained packet, all end Stalled at day 90, and all ten `worldlab verify` replays pass. The
+scripted external witness (seed 42, player 17, four input frames) passes on the frozen binary
+and reproduces the retained witness hash `da9775a6…` exactly. Slowest seed elapsed 24,903,818
+µs (diagnostic; the speed gate stays parked and failing).
+
+Certificates, per the owner's three-seed scope cut: `audit-memory` passes seeds 1–3 with
+measured peaks 35,597,693 / 36,812,956 / 37,133,718 B (356K–371K per player, under 393,216,
+each covering its saved sample across ~1.19M checkpoints). Seeds 4–10 were not audited; the
+ten-seed loop was stopped after seed 3 and seed 4 left no audit files. `acceptance.py` on the
+new packet reports no failures (chronicle and invariants pass, external replay passes) with
+`certificate_coverage` 3/10 and pending `unsampled-memory-peak` for the remaining seven plus
+the listed `100-biography-human-grades`, which D196 covers. The consumer update that makes
+this verdict possible (new certificate field names, auditor identity, measured-peak wording in
+`experiments/acceptance.py`, all 21 bounded tests passing) is part of this lane.
+
+Biography binding, resolved without new ceremony: no manifest was edited and no review
+directory duplicated. The new runs reproduce the retained runs' per-seed final hashes exactly,
+the retained review still validates against the retained runs, and D196 is the human acceptance
+of those exact texts. Identical lives plus validated scores plus owner acceptance is the binding
+for the freeze packet. `acceptance.py` still lists `100-biography-human-grades` as pending
+because it cannot see D196; this record ties them. A future executable that changes behavior
+(new hashes) needs a new reading. Seeds 4–10 remain uncertified by the owner's scope cut, not
+by oversight. This lane is done.
+
 ## Open lanes
 
 No lane is in flight. `lane/peak-coverage` was merged and its branch was deleted. Recreate a parked checkout at `.work/wt/<name>` from the branch only when that scope resumes.

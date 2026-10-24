@@ -46,19 +46,21 @@ class AcceptanceTests(unittest.TestCase):
             with self.subTest(peak=peak):
                 self.save(self.root / "memory-audit.json", self.certificate(meta, peak))
                 certificate = acceptance.memory_certificate(self.root, meta)
-                self.assertEqual(certificate["below_gate_per_player"], passes)
+                self.assertEqual(certificate["observed_below_gate_per_player"], passes)
 
     def certificate(self, meta, peak_bytes=None, **overrides):
         if peak_bytes is None:
             peak_bytes = 65535 * meta["players"]
         certificate = {
-            "seed": meta["seed"], "code": meta["code"],
+            "seed": meta["seed"], "code": meta["code"], "auditor_code": "d" * 64,
             "content_fingerprint": meta["content_fingerprint"],
             "final_hash": meta["final_hash"], "players": meta["players"],
             "peak_bytes": peak_bytes, "checkpoints": 1,
-            "below_gate_per_player": peak_bytes < acceptance.MEMORY_GATE_BYTES_PER_PLAYER * meta["players"],
+            "observed_below_gate_per_player": peak_bytes < acceptance.MEMORY_GATE_BYTES_PER_PLAYER * meta["players"],
+            "peak_acceptance": "measured",
             "measurement": (
-                "instrumented peak conservative owned-state allocation bound; excludes "
+                "instrumented maximum observed conservative owned-state allocation bound, including "
+                "validation decoded-page cache peaks and tuning observer finalization; excludes "
                 "chronicle backing, allocator overhead, fragmentation and temporary allocations"
             ),
             "speed_acceptance": "not-measured",
@@ -173,7 +175,7 @@ class AcceptanceTests(unittest.TestCase):
             "stale-final-hash": lambda cert: cert.update(final_hash="c" * 64),
             "zero-checkpoints": lambda cert: cert.update(checkpoints=0),
             "boolean-peak": lambda cert: cert.update(peak_bytes=True),
-            "threshold-conflict": lambda cert: cert.update(below_gate_per_player=False),
+            "threshold-conflict": lambda cert: cert.update(observed_below_gate_per_player=False),
             "missing-field": lambda cert: cert.pop("measurement"),
             "unknown-field": lambda cert: cert.update(unreviewed_claim="pass"),
             "speed-claimed": lambda cert: cert.update(speed_acceptance="pass"),
