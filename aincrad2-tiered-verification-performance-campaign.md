@@ -1,8 +1,33 @@
 # Aincrad2: cost-aware verification and performance qualification before progression
 
-Status: paused 2026-10-23 at the owner's request. Start no new campaign work.
+Status: paused 2026-10-24 after the peak-coverage proof landed on `main`. Progression qualification stays unrun. Release speed, biography grading, and a new certificate for the retained 100-player packet stay parked. Do not reopen this lane.
+
+## Steering 2026-10-24
+
+The resumed checkout was `main` at `0b65ecd3`. One retained checkout remains at `.work/wt/memory-audit-lifecycle`. No speed, biography, floor, soundtrack, or visual lane was opened.
+
+The obstruction was incomplete measurement. Validation decodes commitment pages on a worker the thread-local audit cannot see, and `finish_tuning_trace` dropped observer backing before the next capture. Width stayed one: host headroom was not the limit, and a second writer would have shared `memory.rs` and the audit record. Rejected speed trials stayed rejected. An unsafe world pointer failed `a2-sim`'s `-F unsafe-code` and was discarded.
+
+Ruling at close: the proof is on `main`. No ten-seed wave, certificate batch, progression run, or speed trial follows from this campaign. The winddown below is history.
+
+### Peak-coverage proof, integrated
+
+`.work/wt/peak-coverage` on `lane/peak-coverage` recorded a decoded-cache high water only when the cache exceeds five pages. The next parent `capture` adds `high - current` once and then sets high to 0. It does not store the settled cache size; doing so reapplied a released cache onto a later world. `prepare` captures after the validation worker joins, before validation's error returns. `finish_tuning_trace` captures after the closing events and before the observer is cleared. Steady-state sampling does not add that high water. Snapshot encoding still writes the commitment sequence only. The same diff is applied on `main`.
+
+Focused checks in that worktree, after the one-shot clear:
+
+- `decoded_page_excess_is_folded_once` and `validation_decoded_page_peak_is_folded_after_the_worker_joins` with `memory-audit` passed. The validation fixture uses six sealed pages and one `CommitmentReader` on the worker. The parent capture after join exceeds the settled bound by at least one 256-record page. A second take after the cache is cleared adds nothing.
+- `finish_tuning_trace_peak_includes_the_observer_before_it_is_cleared` with `memory-audit` passed.
+- `enabling_during_an_activity_and_finishing_capture_marks_only_observed_minutes` without the feature passed.
+- `memory_audit_replays_exact_saved_world_and_writes_separate_peak_evidence` with `memory-audit` passed. Seed 3, two days, six players: the peak stays at least the saved sample of 5,050,582 and above 393,216 bytes per player, so the command writes `memory-audit-diagnostic.json` with `peak_acceptance: measured`, returns the gate error, and leaves no `memory-audit.json`. Before the one-shot clear the same fixture reported 5,053,444. This rerun did not print a new peak.
+
+An overflow during `run_until` is folded once, at the next capture on that world. Allocator RSS, chronicle backing, fragmentation, and temporaries stay unmeasured. The 393,216 gate is unchanged. The six-player fixture is over the per-player gate because the pack is counted in full. No ten-seed certificate was issued. The retained packet still belongs to executable `3484c694db2e…`.
+
+Release speed still misses 5,000,000 µs. The delegated biography reading still fails at median 6/12. Those are owner decisions, not another pass of this campaign. `.work/wt/peak-coverage` may still hold the lane's build artifacts; `.work/wt/memory-audit-lifecycle` stays.
 
 ## Winddown handoff
+
+This section is the 2026-10-23 pause. Its order to establish peak coverage, and its description of `peak_acceptance: incomplete`, are superseded by the steering above. Do not resume from the prompt below.
 
 ### Resume
 

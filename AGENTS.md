@@ -2,7 +2,7 @@
 
 aincrad2 is the active Rust implementation of a persistent shared JRPG realm simulation. Aincrad3 is paused while Goose develops.
 
-**Next task:** complete the [cost-aware verification and performance campaign](aincrad2-tiered-verification-performance-campaign.md) before resuming progression qualification. The roadmap owns the separate storytelling prerequisites. The [text-client incident feature](docs/DEEP-SIMULATION.md) and history page-size target are complete; visual acceptance is out of scope. The original deep-simulation implementation is complete; Lean qualification is [paused and incomplete](docs/VERIFICATION-STATUS.md).
+**Next task:** the [cost-aware verification and performance campaign](aincrad2-tiered-verification-performance-campaign.md) has integrated its memory-audit measurement. Do not rerun that proof, do not resume progression qualification, and do not reopen rejected speed trials. Release speed still misses 5,000,000 µs, the delegated biography reading still fails at median 6/12, and the retained 100-player packet has no certificate from this tree. Those need a new owner decision. The roadmap owns the separate storytelling prerequisites. The [text-client incident feature](docs/DEEP-SIMULATION.md) and history page-size target are complete; visual acceptance is out of scope. The original deep-simulation implementation is complete; Lean qualification is [paused and incomplete](docs/VERIFICATION-STATUS.md).
 
 Read the owning topic before changing it. [ROADMAP](docs/ROADMAP.md) owns sequencing, [BACKLOG](docs/BACKLOG.md) owns deferred findings, and [DECISIONS](docs/DECISIONS.md) records decisions.
 

@@ -773,14 +773,17 @@ checkpoint preparation and tuning observations. It requires the exact saved fina
 and rejects an observed maximum below the saved daily sampled bound. The report's `code`
 identifies the saved executable; `auditor_code` identifies the executable performing the audit.
 
-`memory-audit-diagnostic.json` records diagnostic evidence, with `peak_acceptance` set to `incomplete`.
-The command exits unsuccessfully because intermediate decoded-page cache peaks during
-validation and tuning observer finalization peaks remain unmeasured.
-`observed_below_gate_per_player` compares the observed
-maximum with 393,216 times the player count; it does not establish the memory gate.
-Each attempt removes `memory-audit.json` before replay, so failure cannot leave an old
-certificate in its place. Audit state lives outside `World`; normal builds compile
-the hooks out, so take release timing from the normal build.
+`memory-audit-diagnostic.json` records the measured peak, with `peak_acceptance` set to `measured`.
+The measured peak includes a decoded commitment page held during validation before the
+page cache evicts it, and the tuning observer after final events are recorded and before
+that observer is cleared. `observed_below_gate_per_player` compares that maximum with
+393,216 times the player count. It does not measure allocator metadata, fragmentation,
+temporary allocations, or chronicle backing, and it does not by itself establish the
+release memory gate. The command writes `memory-audit.json` and succeeds only when the
+replay hash matches, the peak covers the saved daily sample, and the peak is under the
+per-player gate. Otherwise it exits unsuccessfully. Each attempt removes `memory-audit.json`
+before replay, so failure cannot leave an old certificate in its place. Audit state lives
+outside `World`; normal builds compile the hooks out, so take release timing from the normal build.
 
 **Chronicle.** Chronicle storage is measured separately against **< 2 KB per player per
 sim-day** using `chronicle_storage_bytes_per_player_day`: the actual lossless encoding,

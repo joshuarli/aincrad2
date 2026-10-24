@@ -38,8 +38,9 @@ pub fn audit<T>(operation: impl FnOnce() -> T) -> (T, MemoryAudit) {
 /// Each iteration needs a capture when a loop can release nested allocations.
 #[cfg(feature = "memory-audit")]
 pub fn capture(world: &World) {
-    let Some(mut report) = AUDIT.get() else { return; };
-    report.peak_bytes = report.peak_bytes.max(state_allocation_bound(world));
+    let Some(mut report) = AUDIT.get() else { return };
+    let extra = world.standing.commitments.take_decoded_cache_extra();
+    report.peak_bytes = report.peak_bytes.max(state_allocation_bound(world).saturating_add(extra));
     report.checkpoints = report.checkpoints.checked_add(1).expect("memory checkpoint count overflow");
     AUDIT.set(Some(report));
 }
@@ -1669,5 +1670,41 @@ mod tests {
         *until = a2_base::Condition::FatigueHigh;
         world.players[0].mind.intention=Some(intention).into();
         assert_eq!(state_allocation_bound(&world) - nested, u64::try_from(fact_bytes).unwrap());
+    }
+
+    #[cfg(feature = "memory-audit")]
+    #[test]
+    fn validation_decoded_page_peak_is_folded_after_the_worker_joins() {
+        let mut world = world();
+        let base = world.standing.commitments.len();
+        let events = u32::try_from(world.chronicle.len()).unwrap();
+        let count = 6 * 256;
+        let kind = world.content.chronicle_kinds.iter().find(|kind| kind.name == "commitment-kept").expect("fixture declares commitment-kept").id;
+        for offset in 0..count {
+            let id = u32::try_from(base + offset).unwrap();
+            world.standing.commitments.push(Commitment {
+                id: CommitmentId(id), created: SimTime::ZERO, created_by: PlayerId(0), recipient: PlayerId(0),
+                proposal: Proposal::Meet { at: LocationId(0), window: Window { start: SimTime::ZERO, end: SimTime(1) } },
+                window: Window { start: SimTime::ZERO, end: SimTime(1) }, location: None, obligations: Vec::new(),
+                phase: CPhase::Closed, via: None, receipt: Some(EventId(events + u32::try_from(offset).unwrap())),
+            });
+        }
+        for offset in 0..count {
+            let id = events + u32::try_from(offset).unwrap();
+            world.chronicle.push(ChronicleEvent {
+                id: EventId(id), time: SimTime::ZERO, kind, actors: vec![PlayerId(0)], location: LocationId(0),
+                reasons: Vec::new(), item: None, commitment: Some(CommitmentId(u32::try_from(base + offset).unwrap())),
+                value: 0, expedition: None, fact: None, second: None,
+            });
+        }
+        world.standing.commitments.seal_all_terminal();
+        let (valid, audit) = audit(|| {
+            let valid = std::thread::scope(|scope| scope.spawn(|| world.validate_invariants()).join().expect("validation worker panicked"));
+            capture(&world);
+            valid
+        });
+        let settled = state_allocation_bound(&world);
+        let page = u64::try_from(size_of::<Commitment>() * 256).unwrap();
+        assert!(audit.peak_bytes.saturating_sub(settled) >= page, "peak {} settled {settled} page {page} validation {valid:?}", audit.peak_bytes);
     }
 }

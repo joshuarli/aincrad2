@@ -20,12 +20,14 @@ All ten runs pass invariants, native determinism and replay. The matching script
 external-input witness also passes with four input frames and no paid calls.
 Sampled owned state peaks at 39,249,766 B total, or 392,498 B/player rounded up,
 against 393,216. Encoded chronicle peaks at 2,011 B/player-day against 2,048.
-The unsampled intra-day allocation peak remains unproved. The initial audit
-replay omitted daily validation and checkpoint cache allocations, and initialized
-packs through a different ownership path. Those lifecycle differences are now
-corrected. Validation-cache and observer-finalization peaks remain uncovered,
-so `audit-memory` writes an explicitly incomplete diagnostic and exits nonzero.
-Its first two lower peak reports are not certificates for the original workload.
+The release memory gate's sampled daily bound remains a sample, not allocator RSS.
+The initial audit replay omitted daily validation and checkpoint cache allocations,
+and initialized packs through a different ownership path. Those lifecycle differences
+are corrected, and the audit now measures validation decoded-page peaks and tuning
+observer finalization. It writes `memory-audit.json` only when that measured peak
+covers the saved sample and is under 393,216 bytes per player. The earlier lower
+peak reports are not certificates for the original workload. The current tree has
+no new certificate for that workload.
 The normal executable must be frozen again before current-tree qualification.
 The observer sampled
 4,784,259,072 B of process-tree RSS during the complete batch and evaluation;

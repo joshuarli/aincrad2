@@ -1093,10 +1093,13 @@ fn audit_memory(path:&Path)->Result<()> {
     if audit.checkpoints==0{return Err("memory audit captured no states".into());}
     let sampled=fs::read_to_string(path.join("peak-state-bytes.txt"))?.trim().parse::<u64>()?;
     if audit.peak_bytes<sampled {return Err(format!("memory audit peak {} is below saved sampled bound {sampled}",audit.peak_bytes).into());}
-    let report=serde_json::json!({"seed":saved.meta.seed,"code":saved.meta.code,"auditor_code":storage::code_identity()?,"content_fingerprint":saved.meta.content_fingerprint,"final_hash":saved.meta.final_hash,"players":saved.meta.players,"peak_bytes":audit.peak_bytes,"checkpoints":audit.checkpoints,"observed_below_gate_per_player":audit.peak_bytes<MEMORY_GATE_BYTES_PER_PLAYER*u64::from(saved.meta.players),"peak_acceptance":"incomplete","unmeasured":"intra-validation decoded-page cache peaks and tuning observer finalization peaks","measurement":"instrumented maximum observed conservative owned-state allocation bound; excludes chronicle backing, allocator overhead, fragmentation and temporary allocations","speed_acceptance":"not-measured"});
+    let below=audit.peak_bytes<MEMORY_GATE_BYTES_PER_PLAYER*u64::from(saved.meta.players);
+    let report=serde_json::json!({"seed":saved.meta.seed,"code":saved.meta.code,"auditor_code":storage::code_identity()?,"content_fingerprint":saved.meta.content_fingerprint,"final_hash":saved.meta.final_hash,"players":saved.meta.players,"peak_bytes":audit.peak_bytes,"checkpoints":audit.checkpoints,"observed_below_gate_per_player":below,"peak_acceptance":"measured","measurement":"instrumented maximum observed conservative owned-state allocation bound, including validation decoded-page cache peaks and tuning observer finalization; excludes chronicle backing, allocator overhead, fragmentation and temporary allocations","speed_acceptance":"not-measured"});
     fs::write(path.join("memory-audit-diagnostic.json"),serde_json::to_vec_pretty(&report)?)?;
     print_json(&report)?;
-    Err("memory audit remains incomplete: intra-validation decoded-page cache peaks and tuning observer finalization peaks are unmeasured".into())
+    if !below {return Err(format!("memory audit peak {} exceeds {} bytes per player",audit.peak_bytes,MEMORY_GATE_BYTES_PER_PLAYER).into());}
+    fs::write(path.join("memory-audit.json"),serde_json::to_vec_pretty(&report)?)?;
+    Ok(())
 }
 #[cfg(feature="memory-audit")]
 fn audit_saved_memory(saved:&SavedRun)->Result<(World,a2_sim::memory::MemoryAudit)> {
@@ -1112,6 +1115,7 @@ fn replay_for_memory_audit(saved:&SavedRun,release:&a2_release::LoadedRelease,in
     let mut world=World::new_shared(Arc::clone(packs.content()),Arc::clone(packs.battle()),saved.meta.seed).told_in(Arc::clone(packs.telling()));
     for player in &initial.players {if let a2_sim::state::Controller::External(slot)=player.controller {world.setup_external(player.id,slot).map_err(|error|error.to_string())?;}}
     world.validate_invariants()?;
+    a2_sim::memory::capture(&world);
     if world.hash()!=initial.hash() {return Err("initial snapshot differs from fresh seeded world".into());}
     let mut progression=progression_health::Recorder::new(&world);
     world.enable_tuning_trace();
@@ -2040,13 +2044,16 @@ mod tests {
         assert!(audited.peak_bytes>=normal.peak_state.bytes,"audit peak {} must cover saved daily sample {}",audited.peak_bytes,normal.peak_state.bytes);
         assert!(!normal.world.fights.is_empty());
         assert_eq!(state_bytes(&replayed),state_bytes(&normal.world),"checkpoint validation must retain the same resident cache backing");
-        assert!(audit_memory(&root).unwrap_err().to_string().contains("memory audit remains incomplete"));let saved=storage::load(&root).unwrap();
-        assert!(!root.join("memory-audit.json").exists());
+        let refused=audit_memory(&root).unwrap_err().to_string();
+        assert!(refused.contains(&format!("memory audit peak {} exceeds {} bytes per player",audited.peak_bytes,MEMORY_GATE_BYTES_PER_PLAYER)),"{refused}");
+        let saved=storage::load(&root).unwrap();
         let audit:serde_json::Value=serde_json::from_slice(&fs::read(root.join("memory-audit-diagnostic.json")).unwrap()).unwrap();
+        assert!(!root.join("memory-audit.json").exists());
         assert_eq!(audit["final_hash"],saved.meta.final_hash);assert_eq!(audit["code"],saved.meta.code);
         assert_eq!(audit["auditor_code"],storage::code_identity().unwrap());
-        assert_eq!(audit["peak_acceptance"],"incomplete");assert!(audit.get("below_gate_per_player").is_none());
-        assert!(audit["peak_bytes"].as_u64().unwrap()>0);assert!(audit["checkpoints"].as_u64().unwrap()>2);
+        assert_eq!(audit["peak_acceptance"],"measured");assert!(audit.get("below_gate_per_player").is_none());
+        assert!(!audit["observed_below_gate_per_player"].as_bool().unwrap());
+        assert_eq!(audit["peak_bytes"].as_u64().unwrap(),audited.peak_bytes);assert!(audit["checkpoints"].as_u64().unwrap()>2);
         assert_eq!(fs::read(root.join("meta.json")).unwrap(),original);
         fs::write(root.join("memory-audit.json"),b"stale certificate").unwrap();
         fs::write(root.join("peak-state-bytes.txt"),u64::MAX.to_string()).unwrap();

@@ -388,6 +388,8 @@ impl CheckpointWriter {
             };
             (validation.join().expect("invariant validation panicked"),digests)
         });
+        #[cfg(feature="memory-audit")]
+        a2_sim::memory::capture(world);
         valid.map_err(|error|format!("checkpoint violates an invariant: {error}"))?;
         let (chronicle_digest,propagation_digest)=digests?;
         let histories=(std::mem::take(&mut world.chronicle),std::mem::take(&mut world.propagation));

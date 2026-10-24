@@ -198,6 +198,7 @@ impl World {
         assert!(self.tuning_trace.is_some(),"tuning trace is not enabled");
         for raw in 0..self.players.len() {let player=PlayerId(u32::try_from(raw).expect("player fits"));if let Some(activity)=self.players[raw].activity.clone() {self.tuning_episode_ended(player,&activity,EpisodeEnd::Censored);}}
         assert!(self.tuning_trace.as_ref().expect("trace enabled").open.is_empty(),"every observed activity must close or remain active at capture end");
+        #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         let events=self.take_tuning_trace();self.tuning_trace=Default::default();events
     })}
     pub(crate) fn tuning_harmed(&mut self,player:PlayerId,item:ItemKindId,cause:HarmCause,knew:bool) {observer(|| {if self.tuning_trace.is_some() {let time=self.time;self.tuning_event(TuningEvent::Harmed {time,player,item,cause,knew});}})}
@@ -721,5 +722,17 @@ mod tests {
         world.time=SimTime(20);world.enable_tuning_trace();world.time=SimTime(30);let snapshot=world.snapshot();
         let events=world.finish_tuning_trace();assert_eq!(world.snapshot(),snapshot);assert!(world.players[0].activity.is_some());
         assert!(events.iter().any(|event|matches!(event,TuningEvent::Episode {start:SimTime(0),observed_from:SimTime(20),end:SimTime(30),end_reason:EpisodeEnd::Censored,xp:Some(0),col:Some(0),..})));
+    }
+    #[cfg(feature = "memory-audit")]
+    #[test]
+    fn finish_tuning_trace_peak_includes_the_observer_before_it_is_cleared() {
+        let content=crate::tests::fixture();let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
+        assert!(world.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Wait {minutes:60}}).action_failure.is_none());
+        world.time=SimTime(20);world.enable_tuning_trace();world.time=SimTime(30);
+        let (events,audit)=crate::memory::audit(||world.finish_tuning_trace());
+        let after=crate::memory::state_allocation_bound(&world);
+        assert!(!events.is_empty());
+        assert!(world.tuning_trace.is_none());
+        assert!(audit.peak_bytes>after,"peak {} did not include the observer cleared down to {after}",audit.peak_bytes);
     }
 }

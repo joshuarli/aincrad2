@@ -722,11 +722,12 @@ biographies; the decision is recorded in [DECISIONS.md](DECISIONS.md).
 
 `cargo run -p a2-worldlab --features memory-audit -- audit-memory runs/my-world` replays a preserved
 run with passive allocation instrumentation, requires the saved final hash and writes
-`memory-audit-diagnostic.json` with the maximum observed memory bound and the actual auditor executable
-identity. The report marks peak acceptance incomplete and the command exits unsuccessfully:
-intermediate decoded-page cache peaks during validation and tuning observer finalization
-peaks remain unmeasured. The report
-does not establish the memory gate or make a speed claim.
+`memory-audit-diagnostic.json` with `peak_acceptance` set to `measured` and the actual auditor
+executable identity. The measured peak includes a decoded commitment page held during validation
+before cache eviction, and the tuning observer after its final events are recorded and before it
+is cleared. The command writes `memory-audit.json` and succeeds only when that peak also covers
+the saved daily sample and is under 393,216 bytes per player. Otherwise it exits unsuccessfully
+and leaves no certificate. The report does not establish the release memory gate or make a speed claim.
 
 ### Emergence
 

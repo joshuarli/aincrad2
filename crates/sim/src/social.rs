@@ -55,10 +55,10 @@ struct CommitmentChunk {records:u16,decoded_bytes:usize,encoded:EncodedCommitmen
 enum EncodedCommitments {Postcard(Vec<u8>),Zstd(Vec<u8>)}
 
 #[derive(Default)]
-pub struct CommitmentStore {pages:Vec<CommitmentPage>,len:usize,dirty:Vec<u64>,dirty_words:Vec<usize>,eligible_pages:usize,decoded:std::sync::Mutex<VecDeque<(usize,Arc<Vec<Commitment>>)>>}
+pub struct CommitmentStore {pages:Vec<CommitmentPage>,len:usize,dirty:Vec<u64>,dirty_words:Vec<usize>,eligible_pages:usize,decoded:std::sync::Mutex<VecDeque<(usize,Arc<Vec<Commitment>>)>>,#[cfg(feature="memory-audit")] decoded_high_water:std::sync::Mutex<u64>}
 
 impl Clone for CommitmentStore {
-    fn clone(&self)->Self {Self {pages:self.pages.clone(),len:self.len,dirty:self.dirty.clone(),dirty_words:self.dirty_words.clone(),eligible_pages:self.eligible_pages,decoded:std::sync::Mutex::new(VecDeque::new())}}
+    fn clone(&self)->Self {Self {pages:self.pages.clone(),len:self.len,dirty:self.dirty.clone(),dirty_words:self.dirty_words.clone(),eligible_pages:self.eligible_pages,decoded:std::sync::Mutex::new(VecDeque::new()),#[cfg(feature="memory-audit")] decoded_high_water:std::sync::Mutex::new(0)}}
 }
 
 impl std::fmt::Debug for CommitmentStore {
@@ -114,8 +114,30 @@ impl CommitmentStore {
             decoded.push_back((page,Arc::clone(&records)));return records;
         }
         let records=Arc::new(chunk.decode());decoded.push_back((page,Arc::clone(&records)));
-        if decoded.len()>COMMITMENT_DECODED_PAGE_CACHE {decoded.pop_front();}
+        #[cfg(feature="memory-audit")]
+        let overflow_resident=(decoded.len()>COMMITMENT_DECODED_PAGE_CACHE).then(||decoded_resident_bytes(&decoded));
+        let overflow=decoded.len()>COMMITMENT_DECODED_PAGE_CACHE;
+        drop(decoded);
+        #[cfg(feature="memory-audit")]
+        if let Some(resident)=overflow_resident {self.note_decoded_high_water(resident);}
+        if overflow {
+            let mut decoded=self.decoded.lock().expect("commitment page cache lock is not poisoned");
+            if decoded.len()>COMMITMENT_DECODED_PAGE_CACHE {decoded.pop_front();}
+        }
         records
+    }
+    #[cfg(feature="memory-audit")]
+    fn note_decoded_high_water(&self,resident:u64) {
+        let mut high=self.decoded_high_water.lock().expect("commitment page cache lock is not poisoned");
+        *high=(*high).max(resident);
+    }
+    #[cfg(feature="memory-audit")]
+    pub(crate) fn take_decoded_cache_extra(&self)->u64 {
+        let current=decoded_resident_bytes(&self.decoded.lock().expect("commitment page cache lock is not poisoned"));
+        let mut high=self.decoded_high_water.lock().expect("commitment page cache lock is not poisoned");
+        let extra=high.saturating_sub(current);
+        *high=0;
+        extra
     }
     fn invalidate_decoded_page(&mut self,page:usize) {
         self.decoded.get_mut().expect("commitment page cache lock is not poisoned").retain(|(cached,_)|*cached!=page);
@@ -135,10 +157,7 @@ impl CommitmentStore {
         self.pages.iter().filter_map(|page|match page {CommitmentPage::Live(records)=>Some(records.iter()),CommitmentPage::Sealed(_)=>None}).flatten()
     }
     pub(crate) fn storage_backing_bytes(&self)->u64 {
-        let decoded=self.decoded.lock().expect("commitment page cache lock is not poisoned");
-        let decoded=allocation_bytes(decoded.capacity(),std::mem::size_of::<(usize,Arc<Vec<Commitment>>)>())
-            +allocation_bytes(decoded.len(),std::mem::size_of::<Vec<Commitment>>()+2*std::mem::size_of::<usize>())
-            +decoded.iter().map(|(_,records)|allocation_bytes(records.capacity(),std::mem::size_of::<Commitment>())+records.iter().map(crate::memory::commitment_details_backing).sum::<u64>()).sum::<u64>();
+        let decoded=decoded_resident_bytes(&self.decoded.lock().expect("commitment page cache lock is not poisoned"));
         allocation_bytes(self.pages.capacity(),std::mem::size_of::<CommitmentPage>())
             +allocation_bytes(self.dirty.capacity(),std::mem::size_of::<u64>())
             +allocation_bytes(self.dirty_words.capacity(),std::mem::size_of::<usize>())
@@ -190,6 +209,11 @@ impl CommitmentStore {
     }
 }
 
+fn decoded_resident_bytes(decoded:&VecDeque<(usize,Arc<Vec<Commitment>>)>)->u64 {
+    allocation_bytes(decoded.capacity(),std::mem::size_of::<(usize,Arc<Vec<Commitment>>)>() )
+        +allocation_bytes(decoded.len(),std::mem::size_of::<Vec<Commitment>>()+2*std::mem::size_of::<usize>())
+        +decoded.iter().map(|(_,records)|allocation_bytes(records.capacity(),std::mem::size_of::<Commitment>())+records.iter().map(crate::memory::commitment_details_backing).sum::<u64>()).sum::<u64>()
+}
 fn allocation_bytes(capacity:usize,item_size:usize)->u64 {
     u64::try_from(capacity.checked_mul(item_size).expect("commitment allocation fits")).expect("commitment allocation fits")
 }
@@ -1859,6 +1883,25 @@ mod tests {
         let restored:CommitmentHistory=postcard::from_bytes(&flat_bytes).unwrap();
         assert_eq!(restored.commitments.iter().map(|record|record.to_owned_record()).collect::<Vec<_>>(),records);
         assert_eq!(postcard::to_allocvec(&restored).unwrap(),flat_bytes);
+    }
+
+    #[cfg(feature="memory-audit")]
+    #[test]
+    fn decoded_page_excess_is_folded_once() {
+        let count=u32::try_from(6*COMMITMENT_PAGE_RECORDS).unwrap();
+        let records:Vec<_>=(0..count).map(|raw| Commitment {
+            id:CommitmentId(raw), created:SimTime(raw), created_by:PlayerId(0), recipient:PlayerId(0),
+            proposal:Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(0),end:SimTime(1)}},
+            window:Window {start:SimTime(0),end:SimTime(1)}, location:None, obligations:Vec::new(),
+            phase:CPhase::Closed, via:None, receipt:Some(EventId(raw)),
+        }).collect();
+        let mut store:CommitmentStore=records.into_iter().collect();
+        store.seal_all_terminal();
+        assert_eq!(store.iter().count(),usize::try_from(count).unwrap());
+        let page=u64::try_from(std::mem::size_of::<Commitment>()*COMMITMENT_PAGE_RECORDS).unwrap();
+        assert!(store.take_decoded_cache_extra()>=page);
+        store.decoded.lock().expect("commitment page cache lock is not poisoned").clear();
+        assert_eq!(store.take_decoded_cache_extra(),0);
     }
 
     #[test]

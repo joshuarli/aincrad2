@@ -11,7 +11,8 @@ must choose and qualify a new explicit reference revision.
 The accepted 100-person history page is complete. See
 [BACKLOG](BACKLOG.md#storytelling-and-release-readiness) for current readiness evidence.
 The [cost-aware verification and performance campaign](../aincrad2-tiered-verification-performance-campaign.md)
-is active; its local gate catalogue is in [VERIFICATION-GATES](VERIFICATION-GATES.md).
+has integrated its memory-audit measurement. Qualification policy is unchanged.
+Its local gate catalogue is in [VERIFICATION-GATES](VERIFICATION-GATES.md).
 
 The original Deep Simulation implementation closed in October 2026, and the text-client
 incident follow-up is now complete. Lean verification is **incomplete and paused**,
@@ -28,7 +29,10 @@ with its boundaries and remaining obligations in
    unestablished. The three P3 prose checks pass, but the overall prose command
    found two vague referents. Their template fixes pass focused render/lint tests;
    the complete saved-world prose rerun is deferred. Sampled state allocation and encoded chronicle
-   budgets pass; the unsampled memory peak remains unproved. Visual acceptance
+   budgets pass. `audit-memory` measures validation decoded-page peaks and tuning-observer
+   finalization, and it writes a certificate only when that peak covers the saved sample
+   and is under 393,216 bytes per player. The retained 100-player packet has no certificate
+   from this tree. Allocator RSS remains unproved. Visual acceptance
    and pin parity are out of scope. Do not infer
    completion from an implementation queue or old measurements.
 2. **Qualify progression.** Use the shipped pack, no easing overlay, and the stall
