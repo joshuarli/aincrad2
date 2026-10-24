@@ -147,6 +147,117 @@ because it cannot see D196; this record ties them. A future executable that chan
 (new hashes) needs a new reading. Seeds 4–10 remain uncertified by the owner's scope cut, not
 by oversight. This lane is done.
 
+## 2026-10-24 perf second pass (owner-redirected, no code shipped)
+
+At the owner's direction work continued on speed before progression, under the same rules:
+one supported candidate or stop, no micro sequences, no reopened trials. New evidence, all on
+behavior-current code (frozen seed-10 hash reproduced by every measuring binary):
+- Release sampled profile (production binary, seed-10 shape): the intake pipeline dominates
+  sim self-time — `learn_belief_with_causes`, `witness_incidents_by`, `attended_player_mask`,
+  `presume` + ring search ≈ one third combined. No other leaf clears 4%. Prior hotspots
+  (commitment decode, trace_view) are gone from the top, confirming the limiter moved.
+- Ablations (30-day seed-10, iteration build, diagnostic ratios): `presumed-limit 0` −14.6%
+  (presume machinery sized); `gossip-facts 0` ±0% with byte-identical stores (the gossip
+  fact-passing path is dormant in this workload — 83k conversations flow nothing through it).
+- Saturation: `beliefs.at_limit` is 0, so whole-memory eviction never runs; memories sit under
+  cap and most learns take the merge/replace path (~3.3M `FactLearned` records per 90-day run).
+- Audited and rejected without implementation: presume lookup fusion (~2–4%, too close to the
+  reverted belief-position trial), witness vec fusion (~1%), repeat-learn clone shaving
+  (~3–5%, too close to the two reverted clone trials), pairwise attendance queries (~2–3%,
+  quota-exactness risk), shared per-wake Deliberation (~4–5% by duplication count). Combined
+  exact ceiling ≈5–8%, and combining them is the forbidden micro sequence.
+- Verdict unchanged at higher confidence: no single invariant-preserving change credibly
+  reaches double digits, let alone the 77% the gate needs. Anything bigger changes gameplay,
+  records, or hashes — i.e., requalification, not optimization.
+
+## Progression pilots (owner-authorized via @yea, frozen binary `192a…`)
+
+Three stage-1 pilots, shipped pack with no overlay, 200 people, 3 floors, 60 days, seeds 1/2/42
+(`.work/tmp/progression-pilots/`; confirmation and screen seeds untouched): F1 3/3 clears,
+F2 2/3, F3 1/3. Seed 42 cleared all three floors by day 50; seeds 1–2 stalled with ~190 living
+and level requirements met. Both stalls name the same first shortfall: raid muster — 1 signer
+against 3 needed on the last call despite dozens of earlier calls (158 on s1). Pilots judge
+nothing; the characterized baseline is a coordination-reliability gap at muster, not survival
+or levels. Next is diagnosis of signup refusal, then tuning, then the eight-screen — a new
+campaign, not this one.
+
+## Muster diagnosis (read-only, same pilots)
+
+Three compounding gaps behind "1 signer of 3 needed":
+- Meeting knowledge starts with one knower: `call_raid` teaches the RaidMeeting belief only
+  to the organizer, and 72–79% of signup candidacies refuse on `unknown-meeting`. The relay
+  would be gossip fact-passing, which measured fully dormant (see perf pass above).
+- Selection is not the block: join-raid was adopted 789× on s1, matching signup attempts
+  (793). Agents choose it; scoring loses to preparation far less than assumed.
+- Muster churn: 158 calls drew ~5 signups each on average, but the 12-hour notice plus cheap
+  early withdrawal plus keep-vs-alternative scoring bleeds calls below quorum by muster
+  (0/3 attendance on both last calls; even cleared floor 1 shows 90 late + 20 withdrawn of
+  284 raid outcomes). Tuning directions (broadcast path, notice length, obligation balance,
+  ClearBoss priority) are behavior changes for the owner, not taken here.
+
+## V1 tuning round: shorter notice (paired, rejected)
+Variant: `raid-notice-minutes` 720→360 via overlay, pilots 1/2/42, same binary
+(`.work/tmp/coord-v1/`). Verdict: wheel spins faster, muster does not improve. Calls rise
+(639→901, 615→914, 504→613) but signups fall (793→658, 982→939, 611→494) as late
+candidacies jump (62k→86k, 81k→144k) — arrival margin broke. Musters attempted rise
+(521→764, 457→732, 360→468) with passes flat-to-down (34→43, 57→36, 31→35); clears
+unchanged 1/3 (seed 42 day 44 vs 50). V1 is not adopted. Learning: signup generation, not
+bleed time, binds.
+
+## Holder economy (same pilots, read-only)
+
+Of 5,864 ClearBoss-goal intention adoptions on s1: scout/recruit 52%, organize 27%,
+join 13%, gear/train 7%. Holders mostly cannot join (75% unknown-meeting) so they organize
+instead — 1,597 organize adoptions collapsing to 158 announced calls — fragmenting attention
+across calls that each reach ~8 knowers. Inverted pyramid: many callers, few joiners.
+Tuning numbers cannot add the missing broadcast channel; the next step is a mechanism
+proposal (meeting board/crier, wider recruit circle, re-tell across days), owned by the
+owner, not taken here.
+
+## Perf round 1 (kept): move stored beliefs instead of cloning them
+
+Lane `lane/perf-learn` (commit `90a0ca43`), motivated by the release profile's learn-merge
+hotspot plus memory-saturation data, sized before building and never near a rejected trial's
+site. `learn_belief_with_causes` cloned the held belief to test the repeat-delivery fast path
+and cloned the incoming belief again to store it; now the fast path decides from a borrow and
+the delivery moves into place, with scalars saved for the later record. Same values and side
+effects by construction; seed-10 90-day replay hash-identical.
+- Five interleaved release pairs, lease held, gate checks green throughout: medians
+  24,880,835 → 24,030,435 µs (median paired difference −1,647,057, −6.6%), all five pairs
+  favoring the candidate (−3.53M…−0.37M). Hashes exact, peaks identical (39,249,761 B),
+  all Stalled. Change gate 9/9 pass. Speed gate still fails (24.0M vs 5M); this banks
+  ~7% toward it, not a path to it.
+- Ruled out alongside (measured or sized below A/B noise, or touching rejected-trial sites
+  without new evidence): presume lookup fusion, witness vec fusion, pairwise attendance,
+  shared per-wake Deliberation, repeat-learn evidence-clone shaving, commitment-borrow
+  discipline (mask loop already borrows — verified in code, not assumed).
+
+## Trial profile verification + residual map (no new implementation)
+
+Trial-binary profile confirms the win landed at the predicted site: `learn_belief_with_causes`
+1499→1295 (−13.6%), with systemic relief signals around it (`mi_free` −12%, `ulock_wait` −9%,
+`witness_incidents_by` −11% via cache effects; `masks`, `presume`, `ZSTD` flat-to-down).
+No new ≥5% lever emerged; the remaining exact-accessible items above stay ruled out.
+One large lever exists but is a retention-contract change, not an optimization: the 3.34M
+`FactLearned` records per run (per-learn schema validation, expedition logging, consequence
+application, learned_event chaining). Thinning that policy changes hashes and evidence and
+needs an owner design decision stating what stays exact. Parked with that unblock condition;
+the stack pauses here unless the owner takes it or points elsewhere.
+
+## Residual verdict (delegated stop; branch `lane/perf-learn` kept, unmerged)
+
+Code-level analysis of the record path settled the redundancy question against skipping it:
+daily `validate_invariants` re-checks identity, actor cardinality (via precomputed per-kind
+bounds), nerve domains, cause ordering and commitment receipts — but NOT item/fact/value
+slot conformance or typed ID domains, which only record-time validation covers. Gating
+record-time validation would save ~1–2% while removing release's only check there: declined.
+Re-measured the retention-thinning prize downward too: the merge clones (now removed) were
+the majority of learn cost, leaving scaffolding at roughly a third — thinning would buy only
+~3–5% while voiding the freeze packet and the D196 biography binding. Also declined: cost
+exceeds gain. Exact-accessible residual across all examined sites is ~5% combined, each piece
+below A/B noise. The stack closes with round 1 banked; anything further out is content,
+retention-contract, or requalification territory.
+
 ## Open lanes
 
 No lane is in flight. `lane/peak-coverage` was merged and its branch was deleted. Recreate a parked checkout at `.work/wt/<name>` from the branch only when that scope resumes.
