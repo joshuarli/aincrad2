@@ -81,6 +81,36 @@ requalification; or park speed and proceed with the freeze-plus-certificate
 or human-biography lanes, which are the remaining open deliveries.
 Progression qualification stays unrun.
 
+## 2026-10-24 parallel-decision verdict (owner-authorized design)
+
+The owner authorized the parallel-decision design instead of parking speed. The design
+investigation ran read-only against current source plus the 2026-10-24 cost model above; no
+implementation followed because no option meets the criteria. Criteria, set before comparing:
+behavior and final hashes preserved (C1), a credible approach to the 4.36× gap on the seed-10
+shape (C2), bounded scope with no format, snapshot or protocol change (C3), no silently
+skipped decisions (C4), memory gates unchanged (C5).
+
+Measured bounds. Seed 10 makes 169,617 decisions over 129,600 minutes (1.31 per minute on
+average), so co-decided minutes are thin. Generously counting all of view, review, offers and
+decision as parallelizable gives 48.7% against 51.3% that stays serial (event dispatch,
+application, fights, day start). At four workers Amdahl caps that at ~1.6×; at eighteen, ~1.9×;
+realistic occupancy lands far below the cap. Zeroing the entire cognition and perception
+pipeline still yields under 2×. The goal needs 77% of the work removed.
+
+Against the criteria: parallel decisions with serial remake keeps behavior (C1, C4) but fails
+C2 at ~1.6× optimistic with the least gain where the run is slowest, and fails C3 (the
+decision path mixes view building, mind updates, chronicle records and application and must be
+pulled apart first, plus a sound touched-input test). Simultaneous turns fails C1 (more turns
+fail on application; every hash, packet and review binding changes) and C2 identically.
+Shards fail C1 and C3 outright (scheduler, event numbering and snapshot format rewritten).
+Options two and three would additionally invalidate the D196 biography acceptance granted the
+same day, since new hashes need a new packet and a new human grade.
+
+Selection: none. The recommendation stands: park speed and run the freeze-plus-certificate
+lane next, which preserves hashes and therefore the biography binding. Revisit parallelism
+only with a workload whose minutes carry enough co-deciders, or as a deliberate
+requalification of everything.
+
 ## Open lanes
 
 No lane is in flight. `lane/peak-coverage` was merged and its branch was deleted. Recreate a parked checkout at `.work/wt/<name>` from the branch only when that scope resumes.

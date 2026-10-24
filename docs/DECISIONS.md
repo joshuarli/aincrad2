@@ -1682,3 +1682,16 @@ Readiness work, 2026-10-22. `CommitmentHistory.commitments` changes from `Vec<Co
 the flat postcard sequence bytes. This public Rust field type change reduces retained commitment
 memory without dropping history. *Reversed by* a representation that meets the same bound while
 preserving the sequence bytes.
+
+### D196 — Accept the diagnostic biographies and stop the speed campaign
+Owner decision, 2026-10-24. The owner gives the human acceptance for the current 100-life
+diagnostic biography packet (ten 90-day seeds, code identity
+`3484c694db2e049be9bc270a8746588d19d6df18e89cae7d21183c95df5b98a1`, content
+fingerprint `bf7a6a0b2dc50b8de6f25232bf8e822acee1fddec30b387b2d95e1ad7569f885`).
+The delegated AI median of 6/12 stands as a historical input, not the acceptance. Speed work on
+this workload stops: the measured cost model shows no single invariant-preserving structural
+change credibly closing the 4.36× release-speed gap, and the parallel-decision shapes either cap
+near 1.6× while keeping behavior (parallel decisions with serial remake) or change behavior and
+invalidate this acceptance (simultaneous turns, shards). The acceptance binds this packet's
+identities; a freeze regenerates runs and must re-establish the binding before reusing the
+reading. *Reversed by* an owner re-grade on a new packet.

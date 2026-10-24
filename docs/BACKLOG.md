@@ -41,7 +41,10 @@ The [current delegated AI review](../experiments/review-3484c694db2e/README.md)
 contains 100 completed biographies with validated source identities. It fails at
 median 6/12 against 8/12. Five percent score 4 or below, satisfying that separate
 limit. The owner asked the assistant to do the reading. This assessment does not
-establish the human review required by the existing acceptance contract. Repeated
+establish the human review required by the existing acceptance contract. Owner decision,
+2026-10-24 (D196): the owner accepts this 100-life packet as the human review. The acceptance
+binds the code and content identities recorded above; reuse after a freeze must re-establish
+matching runs and review text. Repeated
 betrayals, money losses and mourning often lack a continuing pursuit or a causal
 connection. The stronger entries show goals, skills or belief-led choices.
 Cognition acceptance has not passed. The earlier ungraded review packets and
