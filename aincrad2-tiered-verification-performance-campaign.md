@@ -1,6 +1,6 @@
 # Aincrad2: cost-aware verification and performance qualification before progression
 
-Status: paused 2026-10-24 after the peak-coverage proof landed on `main`. Progression qualification stays unrun. Release speed, biography grading, and a new certificate for the retained 100-player packet stay parked. Do not reopen this lane.
+Status: winding down 2026-10-24.
 
 ## Steering 2026-10-24
 
