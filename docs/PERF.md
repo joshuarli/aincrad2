@@ -47,6 +47,29 @@ exactly that daily checkpoint. `make run` keeps the executable once under
 so a run directory carries no debug symbols; batch commands keep one executable outside
 the seed directories likewise.
 
+## Where a batch worker's memory goes
+
+Measured on one seed (500 people, 5 floors, 60 days, shipped pack, one worker) by sampling resident
+size every two seconds and taking stack samples with `sample` during each phase. The process is not
+leaking: the figures are bounded per seed and gone at exit, and `MIMALLOC_PURGE_DELAY=0` gave the
+same peak, so the allocator is not holding freed pages.
+
+| Phase | Wall | Resident |
+|---|---|---|
+| Simulation | 83 s | 0.2 GiB at day 1, 2.1 GiB at day 60 (about 35 MB a day) |
+| Metrics after the run: restores the daily checkpoints and rebuilds the chronicle (8.6M events) and propagation history in memory (`restore_checkpoint_bytes`, `CommitmentChunk::decode`, `PropagationChunk::decode`, `chronicle_storage::encode`) | about 15 s | jumps to 7.5 GiB |
+| Replay verification (`replay` in `evaluation`): a second run from the input log whose world keeps its whole history, with `World::hash` serialising the whole world into one buffer | about 170 s | climbs to 11.8 GiB |
+
+The simulation's own state stays near its budget (`peak-state-bytes.txt` 0.11 GiB); the run drains
+its chronicle and propagation to disk at each checkpoint, which neither later phase does. A full
+`batch` worker therefore needs about 12 GiB at its peak and a `--metrics-only` worker about 7.5 GiB,
+not the 2 GiB the simulation suggests; size workers from those figures and the host's free memory.
+`--metrics-only` produced the same chronicle, inputs and 8,127 of 8,131 metrics (the four others are
+wall-clock timings) in 113 s against 290 s, so use it for candidate screens and keep the full batch
+for confirmation. The remaining avoidable memory is the two full histories in the evaluation; draining
+the replay at checkpoints as the run does, and hashing through a streaming writer instead of a
+`snapshot()` buffer, are the changes that would remove it. Neither is made.
+
 ## Profiling a run
 
 Every `make run` is an `allocation-audit` build and profiles itself into the run directory;
