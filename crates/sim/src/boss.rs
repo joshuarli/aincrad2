@@ -169,7 +169,7 @@ impl World {
     pub(crate) fn attempt_boss(&mut self,id:PlayerId,episode:EpisodeId) {
         let location=self.players[id.index()].body.location;
         let boss=self.content.bosses.iter().filter(|boss|!self.content.is_retired(boss.id)).find(|boss|boss.location==location).expect("boss validated").clone();
-        assert!(self.bosses[boss.id.index()].fallen.is_none(),"a fallen boss is not fought again");
+        if self.bosses[boss.id.index()].fallen.is_some() {return;}
         let members=self.living_members(&self.group_members(id));
         let raid=self.players[id.index()].raid.filter(|raid|self.raids[raid.index()].active);
         let prepared=self.boss_preparation(boss.id,&members);
@@ -466,6 +466,16 @@ pub(crate) mod tests {
         let setup=restored.boss_setup(&[PlayerId(0)],LORD,EpisodeId(1),0);
         assert_eq!(setup.combatants[1..].iter().map(|actor|actor.species).collect::<Vec<_>>(),[restored.boss_mapping(LORD).species,species]);
         setup.validate(&restored.battle).unwrap();
+    }
+
+    #[test]
+    fn a_company_arriving_after_the_lord_fell_finds_nothing_to_fight() {
+        let mut world=chamber(3);raid(&mut world,&TRUE_PLAN);
+        world.bosses[LORD.index()].hp=0;world.boss_fell(LORD,PlayerId(0));
+        assert!(world.bosses[LORD.index()].fallen.is_some());
+        let settled=world.hash();
+        world.attempt_boss(PlayerId(1),EpisodeId(0));
+        assert_eq!(world.hash(),settled,"an attempt on a lord who is down changes nothing");
     }
 
     #[test]
