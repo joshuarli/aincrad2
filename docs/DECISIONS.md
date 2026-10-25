@@ -1727,5 +1727,6 @@ call is now posted where it musters: observing that place while the call is open
 else changes: calling, telling, sign-up gates, level asks and notice length are as they were. On the
 eight screen seeds (3 to 10) the baseline cleared all three floors in one and the candidate in all
 eight, with no gate marker worse and four better. This changes run hashes, so the freeze packet and
-the acceptance in D196, which bind code identity, no longer describe this tree. *Reversed by*
-removing the board arm in `observe_facts`.
+the acceptance in D196, which bind code identity, no longer describe this tree. The reading
+(`read_raid_board`) follows `expedition_home` on arrival, so what is learned is no line in the outing
+just ended. *Reversed by* removing `read_raid_board` and its call in the arrival path.
