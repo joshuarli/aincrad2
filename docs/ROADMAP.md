@@ -41,9 +41,9 @@ with its boundaries and remaining obligations in
    before twenty fresh qualification seeds. Establish three floors with 200 people;
    then require at least 18 of 20 seeds to clear floor 5 in 60 days with 500 people,
    and floor 10 in 120 days with 1,000 people and a viable surviving front.
-   Status: the 200-person stage passes at 18 of 20 with the raid board of D199; the
-   500-person stage does not (2 of 20), so the 1,000-person stage was not run. Evidence
-   and what limits floor 2 are in [BALANCE](BALANCE.md#open).
+   Status: with D199, D200 and D201 the 200-person stage passes at 20 of 20 and the 500-person
+   stage does not (9 of 20, against 18 asked), so the 1,000-person stage was not run. Evidence and
+   what limits the later floors are in [BALANCE](BALANCE.md#open).
 3. **Make the existing realm playable and observable.** Build on the durable server,
    local gateway and SDK already described in [OPERATIONS](OPERATIONS.md), retaining
    identical simulation outcomes for headless and observed runs. Extend `game/` from

@@ -144,13 +144,23 @@ floor 2 opened, and is not on the critical path as defined here).
 
 ## Open
 
-- No candidate has passed the population qualification stages in [ROADMAP.md](ROADMAP.md). The raid
-  board of [D199](DECISIONS.md#d199--post-a-raid-call-at-its-meeting-place) is the furthest: on twenty
-  fresh seeds (201 to 220) with 200 people it cleared all three floors in 60 days in 18 (interval 70
-  to 97 percent), where the unchanged tree cleared one of eight screen seeds. With 500 people and
-  five floors it cleared floor 5 in 60 days in 2 of 20 (interval 3 to 30 percent) against the 18
-  asked; the 1,000-person stage was not run. Where the days go on floors 2 to 5 is measured in
-  [the next section](#where-floors-2-to-5-spend-their-days).
+- Stage B of [ROADMAP.md](ROADMAP.md) still fails. With the raid board of
+  [D199](DECISIONS.md#d199--post-a-raid-call-at-its-meeting-place) and the raid changes of
+  [D200](DECISIONS.md#d200--a-raider-waits-out-the-leaders-cooking) and
+  [D201](DECISIONS.md#d201--any-formed-raids-leader-holds-to-it), frozen at commit `18a918d5`, on
+  fresh seeds 301 to 320 (60 days, shipped pack, no overlay): 200 people and three floors cleared
+  all three floors in 20 of 20 (Wilson 95 percent interval 84 to 100 percent, latest clear day 50);
+  500 people and five floors cleared floor 5 in 9 of 20 (26 to 66 percent) against the 18 asked.
+  The unchanged-since-D199 tree cleared floor 5 in 2 of 16 screen seeds (4 to 36 percent), the
+  candidate in 8 of 16 (28 to 72 percent) on the same seeds. The 1,000-person stage was not run, nor
+  the 500-person stage C. The eleven short seeds ran out of days: floors 1 to 4 take about 7, 18, 10
+  and 15 days (control medians) and floor 5 opens late. What remains in the muster-to-door step is
+  the leader walking off or cooking, resting or keeping a vigil, which followers outweigh; closing
+  the rest needs a decision on pacing (days per floor), which is not a mechanical or coordination
+  change and is proposed, not made, below.
+- Proposal needing a decision: allow more than 60 days for five floors, or shorten the days a floor
+  takes by a pacing change (boss vitality, encounter rate or experience). Both change pacing or
+  difficulty; neither was tried.
 - The level-based marker bands in [BALANCE-MARKERS.md](BALANCE-MARKERS.md) predate the
   logarithmic scale and the current boss asks.
 - The battle gate's reference-company bands have not been re-measured against current
