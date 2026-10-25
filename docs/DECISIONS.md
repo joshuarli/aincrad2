@@ -1730,3 +1730,14 @@ eight, with no gate marker worse and four better. This changes run hashes, so th
 the acceptance in D196, which bind code identity, no longer describe this tree. The reading
 (`read_raid_board`) follows `expedition_home` on arrival, so what is learned is no line in the outing
 just ended. *Reversed by* removing `read_raid_board` and its call in the arrival path.
+
+### D200 — A raider waits out the leader's cooking
+Progression qualification, 2026-10-25; class: coordination. Formed raids came apart at the muster
+town: on sixteen seeds (500 people, 5 floors, 60 days) floor 2 mustered 279 companies and opened the
+boss's door 16 times, and the commonest reason a follower left was that the leader, hungry, cooked a
+meal first and the follower's own plan outweighed staying. A raider now counts the leader's cooking
+at a kitchen or campfire, with the leader in the same place, as preparation for the raid, as resting
+for a visibly hurt leader already was; a stronger private plan still wins. No number changes. The
+effect was not separable from D201 at the bar set (alone it cleared floor 5 in 5 of 16 seeds against
+2, floors cleared by day 60 +0.31 per seed, interval 0 to 1), and the pair is judged under D201.
+*Reversed by* removing the cooking branch of `raid_preparation_value`.

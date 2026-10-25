@@ -289,6 +289,11 @@ fn raid_preparation_value(view: &Deliberation, content: &Content, action: &Actio
         || view.me.injuries.iter().any(|injury| injury.infected || injury.open || !injury.permanent && !injury.treated && (injury.needs_treatment || injury.severity >= 2 && injury.mends.is_some_and(|until| until > now(view)))) {
         return 0;
     }
+    if let Action::Make {recipe,..} = action {
+        let cooking = matches!(content.recipes[recipe.index()].station, a2_content::Station::Kitchen | a2_content::Station::Campfire);
+        let leader_here = view.here.players.iter().any(|person| person.player == raid.leader);
+        return if cooking && leader_here { raid_goal_value(view, content) } else { 0 };
+    }
     let verb = match action {
         Action::Rest {..} => VerbName::Rest,
         Action::RestToHeal {..} => VerbName::RestToHeal,
@@ -1173,6 +1178,29 @@ mod raid_preparation_tests {
         actor.mind.intention.as_mut().unwrap().utility = 3000;
         actor.me.raid.as_mut().unwrap().next_action = Some(Action::RestToHeal {hours:6});
         assert!(decide(&actor, &content).acts.contains(&Act::LeaveParty), "a stronger private alternative can still win");
+    }
+
+    #[test]
+    fn a_raider_waits_out_the_leaders_cooking_but_not_other_work_at_the_stove() {
+        let (mut content, mut actor) = preparing_raid();
+        let mut cooking = vec![];
+        for station in [a2_content::Station::Kitchen, a2_content::Station::Campfire, a2_content::Station::Forge] {
+            let recipe = super::super::fixtures::recipe(&mut content, a2_content::Made::Part(a2_base::Part::Fittings), 0);
+            content.recipes[recipe.index()].station = station;
+            cooking.push(recipe);
+        }
+        actor.me.raid.as_mut().unwrap().next_action = Some(Action::Make {recipe: cooking[0], item: None, patient: None, commission: None});
+        assert!(!decide(&actor, &content).acts.contains(&Act::LeaveParty), "the company waits for the leader's meal at the kitchen");
+        actor.me.raid.as_mut().unwrap().next_action = Some(Action::Make {recipe: cooking[1], item: None, patient: None, commission: None});
+        assert!(!decide(&actor, &content).acts.contains(&Act::LeaveParty), "and at a campfire");
+        actor.me.raid.as_mut().unwrap().next_action = Some(Action::Make {recipe: cooking[2], item: None, patient: None, commission: None});
+        assert!(decide(&actor, &content).acts.contains(&Act::LeaveParty), "smithing is not a meal");
+        actor.me.raid.as_mut().unwrap().next_action = Some(Action::Make {recipe: cooking[0], item: None, patient: None, commission: None});
+        actor.mind.intention.as_mut().unwrap().utility = 3000;
+        assert!(decide(&actor, &content).acts.contains(&Act::LeaveParty), "a stronger private alternative can still win");
+        actor.mind.intention.as_mut().unwrap().utility = 800;
+        actor.here.players.clear();
+        assert!(decide(&actor, &content).acts.contains(&Act::LeaveParty), "a leader who is elsewhere is not being waited for");
     }
 
     #[test]
