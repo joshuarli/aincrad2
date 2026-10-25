@@ -1741,3 +1741,19 @@ for a visibly hurt leader already was; a stronger private plan still wins. No nu
 effect was not separable from D201 at the bar set (alone it cleared floor 5 in 5 of 16 seeds against
 2, floors cleared by day 60 +0.31 per seed, interval 0 to 1), and the pair is judged under D201.
 *Reversed by* removing the cooking branch of `raid_preparation_value`.
+
+### D201 — Any formed raid's leader holds to it
+Progression qualification, 2026-10-25; class: coordination. The leader of a raid of a guild cohort
+already scored its formed-raid method with a resolve bonus; the leader of every other formed raid
+scored it like any method and often walked off to hunt, shop or heal, taking the company's reason to
+stay with them (on diagnostic seeds the leader's journey was a hop toward the boss room in 4 of the 323
+follower exits that followed a group journey). The leader of any formed raid now gets the pack's
+`obligation-base` as resolve for it while the boss stands, the leader is level for it and a route to
+its room is known; a guild leader keeps the larger of the two. No new number. With D200, on sixteen
+seeds (3 to 18) against a control at the same code otherwise, floor 5 was cleared in 60 days in 8
+against 2 (D201 alone: 2 against 2), floors 2 to 4 fell 2.5, 2.5 and 8 days earlier at the median
+against the control before the expedition-log fix (paired intervals excluding zero), and no run
+failed an invariant. D201 alone first exposed a defect in the expedition log, fixed separately. Of 93 gate marker rows one was
+newly missed (death rate per fight alone against in a group, day 14, which the control missed at
+day 7 and did not read at day 14) and one newly met; misses fell from 32 to 30. This changes run
+hashes. *Reversed by* restoring the guild-only form of `raid_resolve`.

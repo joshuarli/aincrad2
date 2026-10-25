@@ -29,13 +29,13 @@ pub(super) fn value(view:&AgentView<'_>,content:&Content)->i32 {
 // guild cohort and a complete route held by that leader.
 pub(super) fn raid_resolve(view:&Deliberation,content:&Content)->i32 {
     let Some(raid)=view.me.raid.as_ref().filter(|raid|raid.leader==view.me.id) else{return 0;};
-    let Some(group)=view.me.group.as_ref().filter(|group|group.guild.level>0) else{return 0;};
-    if raid.members.iter().filter(|member|group.members.contains(member)).count()<2 {return 0;}
     let boss=&content.bosses[raid.boss.index()];
     if content.is_retired(boss.id)||believes_fallen(view,content,boss.id)||u16::from(view.me.level)<boss.raid_min_level {return 0;}
     let Some(room)=location_selector(view,content,Selector::OwnRaidBossRoom) else{return 0;};
     if room!=view.me.location&&route(view,content,room).is_none() {return 0;}
-    i32::try_from(mul_div(i64::from(value(view,content)),i64::from(content.agent_scoring.guild_cohesion.leader_resolve_multiplier),1000)).expect("validated leadership score fits")
+    let guild=view.me.group.as_ref().filter(|group|group.guild.level>0&&raid.members.iter().filter(|member|group.members.contains(member)).count()>=2)
+        .map_or(0,|_|i32::try_from(mul_div(i64::from(value(view,content)),i64::from(content.agent_scoring.guild_cohesion.leader_resolve_multiplier),1000)).expect("validated leadership score fits"));
+    guild.max(i32::from(content.tuning.obligation_base))
 }
 
 // A transfer's prestige advantage requires both a seen badge and the holder's
@@ -100,6 +100,26 @@ pub(super) mod tests {
         assert!(score(&actor,&mut content)>before);
         content.deeds[0].regard=-1000;
         assert!(score(&actor,&mut content)<before,"a loud ill-regarded name supplies no positive aura");
+    }
+
+    #[test]
+    fn the_leader_of_any_formed_raid_prefers_it_while_the_boss_and_route_stand() {
+        let mut content=pack();let mut actor=view();
+        actor.mind=review(&actor,&content);
+        content.bosses.push(BossDef {id:BossId(0),name:"boss".into(),location:LocationId(2),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:100,xp:0,col:0,field:false,raid_min_level:3,raid_min_size:2});
+        content.methods[0].name="scout-boss-room".into();
+        let curve=CurveId(u16::try_from(content.curves.len()).unwrap());
+        content.curves.push(CurveDef {id:curve,name:"resolve".into(),curve:Curve::new(&[(-6000,-6000),(6000,6000)]).unwrap()});
+        let consideration=ConsiderationId(u16::try_from(content.considerations.len()).unwrap());
+        content.considerations.push(ConsiderationDef {id:consideration,name:"guild-raid-resolve".into(),input:"guild-raid-resolve".into(),argument:None,curve,weight:1000,says:String::new()});
+        content.methods.push(MethodDef {id:MethodId(1),name:"continue-formed-raid".into(),goal:GoalKindId(0),min_minutes:60,considerations:vec![WeightedConsideration {consideration,gate:false}],steps:vec![StepDef {operator:StepOperator::Verb(VerbId(0)),selector:Some("own-raid-boss-room".into()),argument:None,until:None}],says:String::new()});
+        content.goals[0].methods.push(MethodId(1));
+        content.tuning.obligation_base=1500;
+        actor.me.raid=Some(RaidStatus {id:RaidId(0),boss:BossId(0),leader:actor.me.id,members:vec![actor.me.id,PlayerId(1)],next_action:None});
+        let candidates=|actor:&Observation,content:&mut Content| {let held=subjective(actor,content);method_candidates(&Deliberation::new(&held,content),content)};
+        assert_eq!(candidates(&actor,&mut content).iter().find(|candidate|candidate.allowed).unwrap().id,1,"a mustered company's leader goes on to its boss");
+        actor.me.raid.as_mut().unwrap().leader=PlayerId(1);
+        assert_eq!(candidates(&actor,&mut content).iter().find(|candidate|candidate.allowed).unwrap().id,0,"a follower's own plan is not changed by the leader's resolve");
     }
 
     #[test]
