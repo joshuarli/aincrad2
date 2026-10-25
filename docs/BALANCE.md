@@ -108,11 +108,13 @@ The blunt sever threshold sits well above the edged ones (`channel` rows in
   five floors it cleared floor 5 in 60 days in 2 of 20 (interval 3 to 30 percent) against the 18
   asked; the 1,000-person stage was not run. Every seed that fell short had cleared floors 1 to 4
   and run out of days or sign-ups on floor 5. Floor 2 takes about 18 days where later floors take
-  about 11, because no one knows a route to its boss room until a few explorers have been through
-  the labyrinth (none at day 12, a third at day 20). Shorter raid notice and longer dungeon
-  episodes were tried on sixteen seeds and did not help; a notice of 360 minutes also fails the
-  wait invariant (`living player activity Wait ended before`), which is open. Closing the rest is a
-  pacing decision (route knowledge, floor 2 pace) and not a tuning pass.
+  about 11, and few people know a route to its boss room early (none at day 12, a third at day 20).
+  That is not the cause: posting the way to a boss room in every town once anyone had stood in it
+  left floor 2 at day 24.5 against 25.5 on sixteen seeds and was dropped. Shorter raid notice and
+  longer dungeon episodes were also tried on sixteen seeds and did not help; a notice of 360
+  minutes also fails the wait invariant (`living player activity Wait ended before`), which is
+  open. What does bind floor 2 and the later floors is not yet found; closing the gap needs that
+  diagnosis first, then a pacing decision, and is not a tuning pass.
 - The level-based marker bands in [BALANCE-MARKERS.md](BALANCE-MARKERS.md) predate the
   logarithmic scale and the current boss asks.
 - The battle gate's reference-company bands have not been re-measured against current
