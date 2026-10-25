@@ -172,6 +172,12 @@ floor 2 opened, and is not on the critical path as defined here).
   20 (34 to 74 percent) against the 18 asked. Three fresh sets (9, 10 and 11 of 20 as the ease grew) show
   at most a small gain, so the screen's 14 of 16 was selection on favourable seeds, not the effect.
   Stage B still fails; nine seeds ran out of days.
+- Two further eases were screened on seeds 3 to 18 against the tree with D203 (14 of 16 cleared
+  floor 5) and not adopted: 25 percent more hit points per level cleared floor 5 in 9 of 16 and 30
+  percent more experience per encounter in 11 of 16. That both "easier" settings scored below the
+  control is itself the reading: the sixteen-seed screen moves by several seeds between trajectories
+  that differ in nothing the setting touches, as the control's own 14 of 16 on the screen and 11 of
+  20 on fresh seeds also shows. A screen that small cannot rank levers whose effect is a seed or two.
 - Proposal needing a decision: allow more than 60 days for five floors, or shorten the days a floor
   takes further (boss vitality, encounter rate or experience), or ask two of Illfang as well. The company
   asked is no longer the lever that moves the clear count.
