@@ -214,6 +214,10 @@ impl World {
         self.expeditions.iter().find(|expedition|expedition.fights().any(|logged|logged==fight))
     }
     /// The expedition a chronicle event happened on, if the run still holds it.
+    pub(crate) fn outing_of_event(&self,outings:&[(ExpeditionId,usize)],event:EventId)->Option<ExpeditionId> {
+        let actors=&self.chronicle[event.index()].actors;
+        outings.iter().map(|(id,_)|*id).find(|id|self.expedition(*id).is_some_and(|expedition|actors.iter().any(|actor|expedition.members.contains(actor))))
+    }
     pub fn expedition_of_event(&self,event:EventId)->Option<&Expedition> {self.chronicle.get(event.index())?.expedition.and_then(|id|self.expedition(id))}
 
     /// How many labyrinth levels down a place is: 1 for a first level, one more than the

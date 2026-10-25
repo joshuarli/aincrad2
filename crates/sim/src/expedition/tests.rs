@@ -136,6 +136,20 @@ fn a_group_is_one_expedition_until_the_last_of_them_is_home_or_dead() {
 }
 
 #[test]
+fn a_fight_logs_to_an_outing_only_what_happened_to_its_members() {
+    let mut world=world_of(&outing_content(2));
+    for id in [P,Q] {veteran(&mut world,id);}
+    act(&mut world,P,Action::Travel {to:FIELD});
+    world.players[Q.index()].body.location=FIELD;
+    let outings=[(ExpeditionId(0),0usize)];
+    let about=|world:&mut World,leaver:PlayerId|world.record(crate::receipt::Receipt::PartyLeft {leaver,hunts:1,came_apart:0},FIELD);
+    let theirs=about(&mut world,P);
+    let not_theirs=about(&mut world,Q);
+    assert_eq!(world.outing_of_event(&outings,theirs),Some(ExpeditionId(0)));
+    assert_eq!(world.outing_of_event(&outings,not_theirs),None,"one who was not out on it has no line in its log");
+}
+
+#[test]
 fn an_outing_that_weighs_nothing_is_only_counted_and_the_rest_are_kept_and_told_by_weight() {
     let mut content=outing_content(1);content.expeditions.kept=3;content.expeditions.told=2;
     let mut world=world_of(&content);world.queue.clear();
