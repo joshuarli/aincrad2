@@ -165,9 +165,16 @@ floor 2 opened, and is not on the critical path as defined here).
   against the 18 asked, the other ten running out of days. Stage B still fails; the ease took
   it from 9 of 20 on seeds 301 to 320 to 10 of 20 on seeds 321 to 340, which two different seed sets
   cannot call a difference. The floors 11 to 100 generator is unchanged and still asks three.
+- [D203](DECISIONS.md#d203--ask-a-company-of-two-of-the-floor-2-lord-as-well) extended the ease to
+  floor 2 (only floor 1 still asks three). On the sixteen screen seeds floor 5 fell in 14 against 11;
+  frozen at `df680d6b` and run once on fresh seeds 341 to 360, 200 people and three floors cleared in
+  20 of 20 (84 to 100 percent, latest day 45) and 500 people and five floors cleared floor 5 in 11 of
+  20 (34 to 74 percent) against the 18 asked. Three fresh sets (9, 10 and 11 of 20 as the ease grew) show
+  at most a small gain, so the screen's 14 of 16 was selection on favourable seeds, not the effect.
+  Stage B still fails; nine seeds ran out of days.
 - Proposal needing a decision: allow more than 60 days for five floors, or shorten the days a floor
-  takes further (boss vitality, encounter rate, experience, or a company of two on floor 2 as well).
-  Floors 1 and 2 still ask three.
+  takes further (boss vitality, encounter rate or experience), or ask two of Illfang as well. The company
+  asked is no longer the lever that moves the clear count.
 - The level-based marker bands in [BALANCE-MARKERS.md](BALANCE-MARKERS.md) predate the
   logarithmic scale and the current boss asks.
 - The battle gate's reference-company bands have not been re-measured against current
