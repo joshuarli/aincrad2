@@ -158,9 +158,16 @@ floor 2 opened, and is not on the critical path as defined here).
   the leader walking off or cooking, resting or keeping a vigil, which followers outweigh; closing
   the rest needs a decision on pacing (days per floor), which is not a mechanical or coordination
   change and is proposed, not made, below.
+- [D202](DECISIONS.md#d202--ask-a-smaller-company-of-the-later-floor-bosses) eased the later floors
+  as the owner asked (a company of two for the lords of floors 3 to 5). Frozen at `d624cb5d` and
+  run once on fresh seeds 321 to 340: 200 people and three floors cleared in 20 of 20 (84 to 100
+  percent, latest day 47); 500 people and five floors cleared floor 5 in 10 of 20 (30 to 70 percent)
+  against the 18 asked, the other ten running out of days. Stage B still fails; the ease took
+  it from 9 of 20 on seeds 301 to 320 to 10 of 20 on seeds 321 to 340, which two different seed sets
+  cannot call a difference. The floors 11 to 100 generator is unchanged and still asks three.
 - Proposal needing a decision: allow more than 60 days for five floors, or shorten the days a floor
-  takes by a pacing change (boss vitality, encounter rate or experience). Both change pacing or
-  difficulty; neither was tried.
+  takes further (boss vitality, encounter rate, experience, or a company of two on floor 2 as well).
+  Floors 1 and 2 still ask three.
 - The level-based marker bands in [BALANCE-MARKERS.md](BALANCE-MARKERS.md) predate the
   logarithmic scale and the current boss asks.
 - The battle gate's reference-company bands have not been re-measured against current
