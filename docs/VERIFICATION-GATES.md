@@ -71,8 +71,7 @@ executable and Cargo graph hashes, command logs, host samples, memory scopes and
 command.
 Each command log is capped at 16 MiB. The runner retains at most 50 owned run directories.
 It never writes run evidence into Git.
-`gate status` can still list retained version-1, version-2, version-3 and version-4 summaries; they
-remain unchanged and are not rewritten. The gate catalogue uses schema version 2.
+The gate catalogue uses schema version 2.
 Status marks a result `current` only when its stable source fingerprint exactly matches the
 checkout. Any fingerprint difference is conservatively `stale`, including unrelated edits;
 summaries without the source fields are `unknown`. JSON status adds the same applicability

@@ -496,6 +496,133 @@
       }
     },
     {
+      "id": "release/identity",
+      "components": [
+        "release"
+      ],
+      "owner": "crates/release/src/lib.rs",
+      "paths": [
+        "crates/release/src/"
+      ],
+      "tier": "edit",
+      "impact": "release-identity",
+      "resource_class": "small",
+      "change_requires": [],
+      "runner": {
+        "kind": "rust-tests",
+        "cases": [
+          {
+            "id": "release/canonical-identity",
+            "package": "a2-release",
+            "target": "lib",
+            "selector": "tests::canonical_core_identity_ignores_json_property_insertion_order",
+            "fixture": "synthetic release manifest",
+            "oracle": "reordering manifest properties leaves the core identity unchanged",
+            "prepare_timeout_seconds": 240,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "release/partial-pack-refused",
+            "package": "a2-release",
+            "target": "lib",
+            "selector": "loader::tests::partial_wire_packs_cannot_become_a_runtime_release",
+            "fixture": "synthetic wire packs",
+            "oracle": "a release missing a pack role never loads as a runtime release",
+            "prepare_timeout_seconds": 240,
+            "execute_timeout_seconds": 30
+          }
+        ]
+      }
+    },
+    {
+      "id": "cards/check",
+      "components": [
+        "cards"
+      ],
+      "owner": "crates/cards/src/cards.rs",
+      "paths": [
+        "crates/cards/src/",
+        "crates/cards/tests/"
+      ],
+      "tier": "edit",
+      "impact": "card-validation",
+      "resource_class": "small",
+      "change_requires": [],
+      "runner": {
+        "kind": "rust-tests",
+        "cases": [
+          {
+            "id": "cards/mistakes-are-located",
+            "package": "a2-cards",
+            "target": "bin:a2-cards",
+            "selector": "cards::tests::every_kind_of_mistake_is_named_where_it_is",
+            "fixture": "synthetic card with one mistake of each kind",
+            "oracle": "each card mistake is refused and named at its field",
+            "prepare_timeout_seconds": 300,
+            "execute_timeout_seconds": 60
+          }
+        ]
+      }
+    },
+    {
+      "id": "battlelab/contracts",
+      "components": [
+        "battlelab"
+      ],
+      "owner": "crates/battlelab/src/audit.rs",
+      "paths": [
+        "crates/battlelab/src/"
+      ],
+      "tier": "edit",
+      "impact": "battle-audit-contracts",
+      "resource_class": "small",
+      "change_requires": [],
+      "runner": {
+        "kind": "rust-tests",
+        "cases": [
+          {
+            "id": "battlelab/normalized-contracts",
+            "package": "a2-battlelab",
+            "target": "lib",
+            "selector": "audit::tests::normalized_contracts_ignore_comments_locations_and_property_order",
+            "fixture": "synthetic battle contracts",
+            "oracle": "comments, locations and property order never change a normalized contract",
+            "prepare_timeout_seconds": 300,
+            "execute_timeout_seconds": 60
+          }
+        ]
+      }
+    },
+    {
+      "id": "allocation-audit/phases",
+      "components": [
+        "allocation-audit"
+      ],
+      "owner": "crates/allocation-audit/src/lib.rs",
+      "paths": [
+        "crates/allocation-audit/src/"
+      ],
+      "tier": "edit",
+      "impact": "allocation-accounting",
+      "resource_class": "small",
+      "change_requires": [],
+      "runner": {
+        "kind": "rust-tests",
+        "cases": [
+          {
+            "id": "allocation-audit/nested-phases",
+            "package": "a2-allocation-audit",
+            "target": "lib",
+            "selector": "tests::nested_phases_keep_gross_costs_and_attribute_exclusive_cost_once",
+            "fixture": "synthetic nested phases",
+            "oracle": "nested phases keep gross cost and count exclusive cost once",
+            "prepare_timeout_seconds": 240,
+            "execute_timeout_seconds": 30
+          }
+        ]
+      }
+    },
+    {
       "id": "docs/quality",
       "components": [
         "docs"
